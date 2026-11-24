@@ -13,9 +13,7 @@ class WebhookIngressRequestV1:
     body: bytes
 
 
-WebhookHandlerV1 = Callable[
-    [WebhookIngressRequestV1], "WebhookIngressResponseV1 | None"
-]
+WebhookHandlerV1 = Callable[[WebhookIngressRequestV1], "WebhookIngressResponseV1 | None"]
 
 
 @dataclass(frozen=True)
@@ -129,9 +127,7 @@ class WebhookIngressV1:
                 return self._response(503)
         return self._response(204)
 
-    def _handler_response(
-        self, response: WebhookIngressResponseV1
-    ) -> WebhookIngressResponseV1:
+    def _handler_response(self, response: WebhookIngressResponseV1) -> WebhookIngressResponseV1:
         if type(response) is not WebhookIngressResponseV1 or not 200 <= response.status <= 299:
             raise ValueError("webhook handler response is invalid")
         if type(response.body) is not bytes or len(response.body) > self._limits.max_body_bytes:

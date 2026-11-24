@@ -319,40 +319,84 @@ def test_current_feedback_instructions_are_projected_without_rewriting_stored_wo
 def test_retirement_draft_rows_keep_siblings_and_require_identified_changes():
     payload = proposal()
     rows = [
-        {"belief": "olste_a", "disposition": "no_longer_current",
-         "reason": "A is no longer current.",
-         "basis_evidence_handles": ["h_a"]},
-        {"belief": "olste_b", "disposition": "no_longer_current",
-         "reason": "B is no longer current.",
-         "basis_evidence_handles": ["h_b"]},
+        {
+            "belief": "olste_a",
+            "disposition": "no_longer_current",
+            "reason": "A is no longer current.",
+            "basis_evidence_handles": ["h_a"],
+        },
+        {
+            "belief": "olste_b",
+            "disposition": "no_longer_current",
+            "reason": "B is no longer current.",
+            "basis_evidence_handles": ["h_b"],
+        },
     ]
     payload["response"]["objects"][0]["remove"] = copy.deepcopy(rows)
     owner = select(payload, "objects", owner="h_alchemy")
     with pytest.raises(ValueError, match="explicitly remove"):
-        apply_draft_edits(payload, {"updates": [{
-            "target": owner, "fields": {"remove": [rows[0]]},
-        }]}, "one")
+        apply_draft_edits(
+            payload,
+            {
+                "updates": [
+                    {
+                        "target": owner,
+                        "fields": {"remove": [rows[0]]},
+                    }
+                ]
+            },
+            "one",
+        )
     catalog, _ = draft_edit_targets(payload, "one")
     target = next(c["target"] for c in catalog if c.get("belief") == "olste_a")
     reordered = copy.deepcopy(payload)
     reordered["response"]["objects"][0]["remove"].reverse()
-    revised = apply_draft_edits(reordered, {"updates": [{
-        "target": target, "fields": {"reason": "A was explicitly withdrawn."},
-    }]}, "one")
+    revised = apply_draft_edits(
+        reordered,
+        {
+            "updates": [
+                {
+                    "target": target,
+                    "fields": {"reason": "A was explicitly withdrawn."},
+                }
+            ]
+        },
+        "one",
+    )
     assert revised["response"]["objects"][0]["remove"] == [
-        rows[1], {**rows[0], "reason": "A was explicitly withdrawn."},
+        rows[1],
+        {**rows[0], "reason": "A was explicitly withdrawn."},
     ]
     assert revised["response"]["objects"][1] == payload["response"]["objects"][1]
     catalog, _ = draft_edit_targets(revised, "one")
     changed_target = next(c["target"] for c in catalog if c.get("belief") == "olste_a")
     with pytest.raises(ValueError, match="keeps its owner/identity"):
-        apply_draft_edits(revised, {"updates": [{
-            "target": changed_target, "fields": {"belief": "olste_b"},
-        }]}, "one")
+        apply_draft_edits(
+            revised,
+            {
+                "updates": [
+                    {
+                        "target": changed_target,
+                        "fields": {"belief": "olste_b"},
+                    }
+                ]
+            },
+            "one",
+        )
     collection = select(revised, "remove", kind="collection", owner="h_alchemy")
     added = {**rows[0], "belief": "olste_c", "reason": "C was withdrawn."}
-    result = apply_draft_edits(revised, {"removals": [changed_target], "additions": [{
-        "target": collection, "value": added,
-    }]}, "one")
+    result = apply_draft_edits(
+        revised,
+        {
+            "removals": [changed_target],
+            "additions": [
+                {
+                    "target": collection,
+                    "value": added,
+                }
+            ],
+        },
+        "one",
+    )
     assert result["response"]["objects"][0]["remove"] == [rows[1], added]
     assert payload["response"]["objects"][0]["remove"] == rows

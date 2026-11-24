@@ -41,9 +41,12 @@ def test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence(
     record_property,
 ):
     with connection_factory() as connection:
-        record_property("owned_test_database", connection.execute(
-            "SELECT current_database(), oid FROM pg_database WHERE datname=current_database()"
-        ).fetchone())
+        record_property(
+            "owned_test_database",
+            connection.execute(
+                "SELECT current_database(), oid FROM pg_database WHERE datname=current_database()"
+            ).fetchone(),
+        )
     viewer = principal(tenant)
     retrieval = PostgresRetrieval(connection_factory)
     journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
@@ -254,10 +257,12 @@ def test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence(
     request = model.first_request
     assert model.first_loads == (
         (objects[0].object_id,),
-        tuple(sorted(
-            (objects[i].object_id for i in (1, 2, 3) if not missing_bridge or i != 2),
-            key=str,
-        )),
+        tuple(
+            sorted(
+                (objects[i].object_id for i in (1, 2, 3) if not missing_bridge or i != 2),
+                key=str,
+            )
+        ),
     )  # All reached owners hydrate together once, after the owner-only fixed point.
     affected = {
         entry.entry_version_id
@@ -306,13 +311,21 @@ def test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence(
 
 
 def test_large_initial_graph_bounds_hydration_but_keeps_direct_retained_and_correction_roots(
-    connection_factory, evidence_ledger, object_registry, tenant, instant, monkeypatch,
+    connection_factory,
+    evidence_ledger,
+    object_registry,
+    tenant,
+    instant,
+    monkeypatch,
     record_property,
 ):
     with connection_factory() as connection:
-        record_property("owned_test_database", connection.execute(
-            "SELECT current_database(), oid FROM pg_database WHERE datname=current_database()"
-        ).fetchone())
+        record_property(
+            "owned_test_database",
+            connection.execute(
+                "SELECT current_database(), oid FROM pg_database WHERE datname=current_database()"
+            ).fetchone(),
+        )
     from fyralis.app import compose_runtime
     from fyralis.providers import ScriptedProvider
     from fyralis.semantic_loop.object_states import ObjectLocalStateSnapshot

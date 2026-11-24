@@ -11,7 +11,9 @@ from tests.support import native_mcp
 
 @pytest.mark.parametrize("provider_timeout,tool_timeout", ((120.0, 96.0), (0.125, 0.1)))
 def test_native_test_client_binds_read_deadline_to_issued_cli_policy(
-    monkeypatch, provider_timeout, tool_timeout,
+    monkeypatch,
+    provider_timeout,
+    tool_timeout,
 ):
     seen = {}
 

@@ -99,8 +99,9 @@ class EmbeddingReceipts:
                     },
                 )
             except BaseException as receipt_error:
-                error.add_note("Embedding failure receipt also failed: "
-                               + type(receipt_error).__name__)
+                error.add_note(
+                    "Embedding failure receipt also failed: " + type(receipt_error).__name__
+                )
             raise
         self._save(
             prefix + "-response.json",

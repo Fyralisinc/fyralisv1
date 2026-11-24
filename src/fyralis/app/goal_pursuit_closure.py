@@ -69,9 +69,7 @@ def _require_no_measured_contradiction(
             if value["metric"].lower() != metric:
                 continue
             actual = Decimal(value["actual"])
-            if (
-                actual < target if bound["relation"].lower() == "at least" else actual > target
-            ):
+            if actual < target if bound["relation"].lower() == "at least" else actual > target:
                 raise GoalAchievementEvidenceMissing(
                     f"The cited {metric} measurement is {actual}%. "
                     f"The Goal requires {bound['relation'].lower()} {target}%. "
@@ -133,7 +131,8 @@ def close_pursuit_goal(
     required = {criterion.key: criterion for criterion in goal.success_criteria}
     keyed = {condition.completion_key: condition for condition in conditions}
     if required and (
-        len(conditions) != len(required) or keyed.keys() != required.keys()
+        len(conditions) != len(required)
+        or keyed.keys() != required.keys()
         or any(keyed[key].completion_statement != item.statement for key, item in required.items())
     ):
         raise GoalAchievementEvidenceMissing(
@@ -144,25 +143,32 @@ def close_pursuit_goal(
         for segment in assessment.released.answer.segments
         for c in segment.citations
     }
-    basis = tuple(dict.fromkeys((
-        *(by_handle[h] for h in verdict.basis_evidence),
-        *(by_handle[h] for condition in conditions for h in condition.basis_evidence if required),
-    )))
+    basis = tuple(
+        dict.fromkeys(
+            (
+                *(by_handle[h] for h in verdict.basis_evidence),
+                *(
+                    by_handle[h]
+                    for condition in conditions
+                    for h in condition.basis_evidence
+                    if required
+                ),
+            )
+        )
+    )
     originals = service.runtime.evidence.get_many(p.tenant_id, basis, p)
     intent = set((*goal.operation_evidence_ids, *goal.supporting_evidence_ids))
 
     observations = tuple(
-        e for e in originals
+        e
+        for e in originals
         if e.evidence_id not in intent and native_goal_evidence_role(e) == "observation"
     )
     if not observations:
         raise GoalAchievementEvidenceMissing(
             "Add an independent result that shows whether the goal was met, then reassess."
         )
-    if any(
-        condition.status != "satisfied"
-        for condition in conditions
-    ):
+    if any(condition.status != "satisfied" for condition in conditions):
         raise GoalAchievementEvidenceMissing(
             "The current assessment lists a Goal condition without verified completion. "
             "Resolve it before recording achievement."
@@ -170,7 +176,8 @@ def close_pursuit_goal(
     independently_observed = {item.evidence_id: item for item in observations}
     for criterion in required.values():
         witnesses = tuple(
-            item for handle in keyed[criterion.key].basis_evidence
+            item
+            for handle in keyed[criterion.key].basis_evidence
             if (item := independently_observed.get(by_handle[handle])) is not None
         )
         if not service.criterion_has_witness(goal, criterion, witnesses):

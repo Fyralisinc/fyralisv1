@@ -170,9 +170,15 @@ def test_trajectory_requests_one_authorized_baseline_before_goal_start():
 
     class States:
         def load(self, *_args):
-            return SimpleNamespace(targets=(SimpleNamespace(
-                object_id=ObjectId("atlas"), canonical_name="Atlas", current=current,
-            ),))
+            return SimpleNamespace(
+                targets=(
+                    SimpleNamespace(
+                        object_id=ObjectId("atlas"),
+                        canonical_name="Atlas",
+                        current=current,
+                    ),
+                )
+            )
 
         def load_history(self, *_args, before=None, max_candidates=256):
             reads.append((before, max_candidates))
@@ -182,7 +188,9 @@ def test_trajectory_requests_one_authorized_baseline_before_goal_start():
     service._states = States()
     actor = principal(TenantId("trajectory-bounded-baseline"))
     goal = SimpleNamespace(
-        owner_object_id=ObjectId("atlas"), grounded_object_ids=(), contextual_object_ids=(),
+        owner_object_id=ObjectId("atlas"),
+        grounded_object_ids=(),
+        contextual_object_ids=(),
         created_at=started_at,
     )
     trajectory = service._trajectory(actor, SimpleNamespace(), goal, (goal,))
@@ -194,16 +202,25 @@ def test_trajectory_requests_one_authorized_baseline_before_goal_start():
 
 def test_trajectory_preserves_current_when_historical_baseline_is_inaccessible():
     current = SimpleNamespace(
-        object_id=ObjectId("atlas"), state_version=3, summary="Atlas is ready for approval.",
-        active_entries=(), created_at=datetime(2026, 9, 20, tzinfo=UTC),
+        object_id=ObjectId("atlas"),
+        state_version=3,
+        summary="Atlas is ready for approval.",
+        active_entries=(),
+        created_at=datetime(2026, 9, 20, tzinfo=UTC),
         supporting_evidence_ids=("e2",),
     )
 
     class States:
         def load(self, *_args):
-            return SimpleNamespace(targets=(SimpleNamespace(
-                object_id=ObjectId("atlas"), canonical_name="Atlas", current=current,
-            ),))
+            return SimpleNamespace(
+                targets=(
+                    SimpleNamespace(
+                        object_id=ObjectId("atlas"),
+                        canonical_name="Atlas",
+                        current=current,
+                    ),
+                )
+            )
 
         def load_history(self, *_args, **_kwargs):
             raise ObjectLocalStateConflict("history belongs to another access scope")
@@ -212,7 +229,9 @@ def test_trajectory_preserves_current_when_historical_baseline_is_inaccessible()
     service._states = States()
     actor = principal(TenantId("trajectory-private-baseline"))
     goal = SimpleNamespace(
-        owner_object_id=ObjectId("atlas"), grounded_object_ids=(), contextual_object_ids=(),
+        owner_object_id=ObjectId("atlas"),
+        grounded_object_ids=(),
+        contextual_object_ids=(),
         created_at=datetime(2026, 9, 18, tzinfo=UTC),
     )
     trajectory = service._trajectory(actor, SimpleNamespace(), goal, (goal,))

@@ -10,7 +10,11 @@ import {
   homeAttention,
   type GoalAttentionTarget,
 } from "./homeAttention";
-import { goalStructure, savedGoalCondition, currentGoalConditions } from "./goalStructure";
+import {
+  goalStructure,
+  savedGoalCondition,
+  currentGoalConditions,
+} from "./goalStructure";
 import {
   decisionsAfterAssessment,
   type DecisionAcknowledgement,
@@ -90,7 +94,11 @@ export function PersonalGoalHome({
   hasOperationalAttention?: boolean;
   operationalCount?: number;
   onAsk?: () => void;
-  onReadSavedAdvice?: (advice:{threadId?:string;requestId?:string;title:string})=>void;
+  onReadSavedAdvice?: (advice: {
+    threadId?: string;
+    requestId?: string;
+    title: string;
+  }) => void;
 }) {
   const mainRef = useRef<HTMLElement>(null);
   const focusedEntry = useRef<
@@ -124,9 +132,16 @@ export function PersonalGoalHome({
   const [decisionsVisible, setDecisionsVisible] = useState(3);
   const linked = failed ? [] : (data?.core?.items ?? []);
   const personalMode = linked.length > 0;
-  const homeActive=useUI(state=>state.section==="home" && !state.inspectorOpen && !state.utility);
-  const savedAdvice=useSavedCompanyAdvice(homeActive && !personalMode && Boolean(onReadSavedAdvice));
-  const adviceTitle=savedAdvice.data?.title.match(/^[^?？！]*[?？！]/u)?.[0] ?? savedAdvice.data?.title;
+  const homeActive = useUI(
+    (state) =>
+      state.section === "home" && !state.inspectorOpen && !state.utility,
+  );
+  const savedAdvice = useSavedCompanyAdvice(
+    homeActive && !personalMode && Boolean(onReadSavedAdvice),
+  );
+  const adviceTitle =
+    savedAdvice.data?.title.match(/^[^?？！]*[?？！]/u)?.[0] ??
+    savedAdvice.data?.title;
   const allLinkedChecksMet =
     personalMode &&
     linked.every(({ goal, gap }) => {
@@ -207,9 +222,12 @@ export function PersonalGoalHome({
   );
   const decisionAgenda = homeAgenda([], currentRequests, requestGoals);
   const needsYou = agenda.entries.filter(
-    ({ requests, action }) => requests.length > 0 || Boolean(action?.interventions.length),
+    ({ requests, action }) =>
+      requests.length > 0 || Boolean(action?.interventions.length),
   );
-  const suggestions = agenda.entries.filter((entry) => !needsYou.includes(entry));
+  const suggestions = agenda.entries.filter(
+    (entry) => !needsYou.includes(entry),
+  );
   const goalCards = (
     entries: ReturnType<typeof homeAgenda>["entries"],
     label: string,
@@ -218,10 +236,7 @@ export function PersonalGoalHome({
     groupOffset = 0,
   ) =>
     entries.length > 0 && (
-      <section
-        className="home-interventions"
-        aria-label={label}
-      >
+      <section className="home-interventions" aria-label={label}>
         <h2>{label}</h2>
         <div className="home-action-grid">
           {entries.slice(0, limit).map((entry) => (
@@ -305,8 +320,8 @@ export function PersonalGoalHome({
             </div>
             {readOnly && (
               <p className="home-coverage">
-                You can review saved goals. Decisions and goal changes require write
-                access.
+                You can review saved goals. Decisions and goal changes require
+                write access.
               </p>
             )}
           </div>
@@ -337,8 +352,11 @@ export function PersonalGoalHome({
         )}
         {decisionsOnly && (
           <>
-            {goalCards(decisionAgenda.entries, "Decisions to review", decisionsVisible, () =>
-              setDecisionsVisible((count) => count + 3),
+            {goalCards(
+              decisionAgenda.entries,
+              "Decisions to review",
+              decisionsVisible,
+              () => setDecisionsVisible((count) => count + 3),
             )}
             {(waitingLoading ||
               waitingFailed ||
@@ -356,7 +374,9 @@ export function PersonalGoalHome({
           </>
         )}
         <div hidden={decisionsOnly}>
-          {goalCards(needsYou, "Needs you", visible, () => setVisible((count) => count + 3))}
+          {goalCards(needsYou, "Needs you", visible, () =>
+            setVisible((count) => count + 3),
+          )}
           {(waitingFailed || waitingLoading || agenda.unlinked.length > 0) && (
             <DecisionRequests
               items={agenda.unlinked}
@@ -368,7 +388,13 @@ export function PersonalGoalHome({
             />
           )}
           {additionalAttention}
-          {goalCards(suggestions, "Suggested next steps", suggestionsVisible, () => setSuggestionsVisible((count) => count + 3), Math.min(visible, needsYou.length))}
+          {goalCards(
+            suggestions,
+            "Suggested next steps",
+            suggestionsVisible,
+            () => setSuggestionsVisible((count) => count + 3),
+            Math.min(visible, needsYou.length),
+          )}
           {failed ? (
             <p className="home-coverage home-coverage-error" role="alert">
               Your personal goals couldn’t be loaded.{" "}
@@ -388,7 +414,9 @@ export function PersonalGoalHome({
           ) : !personalMode && operationalCount === 0 ? (
             <div className="home-no-actions">
               <p>
-                {savedAdvice.data ? "Start with your saved company conversation." : "Your personal priorities aren’t available yet."}
+                {savedAdvice.data
+                  ? "Start with your saved company conversation."
+                  : "Your personal priorities aren’t available yet."}
               </p>
               {savedAdvice.data && (
                 <div className="home-saved-advice">
@@ -396,9 +424,13 @@ export function PersonalGoalHome({
                   <p>
                     <small>Company-wide · Saved </small>
                     <time dateTime={savedAdvice.data.date}>
-                      {new Date(savedAdvice.data.date).toLocaleDateString(undefined, {
-                        month: "short", day: "numeric",
-                      })}
+                      {new Date(savedAdvice.data.date).toLocaleDateString(
+                        undefined,
+                        {
+                          month: "short",
+                          day: "numeric",
+                        },
+                      )}
                     </time>
                   </p>
                   <button
@@ -406,7 +438,8 @@ export function PersonalGoalHome({
                     className="home-primary"
                     onClick={() => onReadSavedAdvice?.(savedAdvice.data!)}
                   >
-                    Read saved company advice <ProductIcon name="forward" size={16} />
+                    Read saved company advice{" "}
+                    <ProductIcon name="forward" size={16} />
                   </button>
                 </div>
               )}
@@ -527,7 +560,8 @@ export function PersonalGoalHome({
                         key={goal.goal_id}
                         onClick={() => onOpenGoal(goal.goal_id)}
                       >
-                        {goalTitle(goal)} <ProductIcon name="forward" size={16} />
+                        {goalTitle(goal)}{" "}
+                        <ProductIcon name="forward" size={16} />
                       </button>
                     ) : null;
                   })}

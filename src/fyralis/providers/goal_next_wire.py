@@ -12,7 +12,12 @@ from fyralis.providers.goal_gap_wire import schema as gap_schema
 from fyralis.providers.wire_references import resolve_handles
 from fyralis.providers.workflow_composition import GUIDANCE as COMPOSITION_GUIDANCE
 from fyralis.semantic_loop import (
-    GoalNextAction, GoalNextAdmissionError, GoalNextAnswer, GoalNextExecutionRef, GoalNextQuestion, validate_goal_next,
+    GoalNextAction,
+    GoalNextAdmissionError,
+    GoalNextAnswer,
+    GoalNextExecutionRef,
+    GoalNextQuestion,
+    validate_goal_next,
 )
 
 if TYPE_CHECKING:
@@ -219,24 +224,29 @@ def guidance(request: "SemanticTurnRequest") -> str:
     else:
         result = _LEGACY_GUIDANCE
     if current_answer_wire(request):
-        result = result.replace(
-            "For an Action, every referenced state_entry_version_id, capability_entry_version_id and\n"
-            "existing_work_state_version_id must also appear in the supporting factual answer "
-            "segment's\nstate_entry_version_ids, with that State's establishing Evidence cited. "
-            "Listing a State only in\nthe recommendation does not declare answer support. "
-            "Do not invent or silently drop its support.",
-            "For an Action select relevant State versions in state_support; the host separates "
-            "ordinary State from rated capabilities. Select those versions and any existing "
-            "work State in the supporting factual answer segment's basis. The host compiles "
-            "their complete original support. Do not invent or silently drop support.",
-        ).replace(
-            "a citation_handle in a factual answer", "a basis selection in a factual answer"
-        ).replace(
-            "the exact matching binding and scope.",
-            "the matching issued authority; the host binds its exact scope.",
-        ).replace(
-            "Capability fields must reference rated State versions, not an arbitrary person's State entry.",
-            "Choose rated capabilities through state_support; the host classifies their issued State versions.",
+        result = (
+            result.replace(
+                "For an Action, every referenced state_entry_version_id, capability_entry_version_id and\n"
+                "existing_work_state_version_id must also appear in the supporting factual answer "
+                "segment's\nstate_entry_version_ids, with that State's establishing Evidence cited. "
+                "Listing a State only in\nthe recommendation does not declare answer support. "
+                "Do not invent or silently drop its support.",
+                "For an Action select relevant State versions in state_support; the host separates "
+                "ordinary State from rated capabilities. Select those versions and any existing "
+                "work State in the supporting factual answer segment's basis. The host compiles "
+                "their complete original support. Do not invent or silently drop support.",
+            )
+            .replace(
+                "a citation_handle in a factual answer", "a basis selection in a factual answer"
+            )
+            .replace(
+                "the exact matching binding and scope.",
+                "the matching issued authority; the host binds its exact scope.",
+            )
+            .replace(
+                "Capability fields must reference rated State versions, not an arbitrary person's State entry.",
+                "Choose rated capabilities through state_support; the host classifies their issued State versions.",
+            )
         )
         result += (
             " Answer segments use text, factual and one basis list. The host binds inquiry "
@@ -334,18 +344,25 @@ def schema(
     tool_outputs = {
         "type": "array",
         "maxItems": 32,
-        "items": obj({
-            "tool_id": {"type": "string", "minLength": 1, "maxLength": 200},
-            "version": {"type": "integer", "minimum": 1},
-            "pointer": {"type": "string", "maxLength": 1000},
-            "query": nullable({
-                "type": "array", "maxItems": 8,
-                "items": obj({
-                    "pointer": {"type": "string", "minLength": 1, "maxLength": 500},
-                    "value_json": {"type": "string", "minLength": 1, "maxLength": 2000},
-                }),
-            }),
-        }),
+        "items": obj(
+            {
+                "tool_id": {"type": "string", "minLength": 1, "maxLength": 200},
+                "version": {"type": "integer", "minimum": 1},
+                "pointer": {"type": "string", "maxLength": 1000},
+                "query": nullable(
+                    {
+                        "type": "array",
+                        "maxItems": 8,
+                        "items": obj(
+                            {
+                                "pointer": {"type": "string", "minLength": 1, "maxLength": 500},
+                                "value_json": {"type": "string", "minLength": 1, "maxLength": 2000},
+                            }
+                        ),
+                    }
+                ),
+            }
+        ),
     }
     inquiries = [q.investigation_id for q in request.question_uncertainties if q.investigation_id]
     question = gap_schema(evidence, objects, inquiries)["anyOf"][0]["properties"][
@@ -358,28 +375,41 @@ def schema(
             "type": {"const": "question", "type": "string"},
             "purpose": {"type": "string", "enum": ["factual", "owner_choice"]},
             "rationale": text,
-            **({"decision_request": nullable(
-                obj(
-                    {
-                        "authority_binding_id": ref(
-                            [a.authority_binding_id for a in context.decision_authorities]
-                        ),
-                        **({"required_scope": ref([a.required_scope for a in context.decision_authorities])}
-                           if frozen else {}),
-                        "options": {
-                            "type": "array",
-                            "minItems": 1,
-                            "maxItems": 16,
-                            "items": obj(
-                                {"description": text} if current_answer_wire(request)
-                                else {"option_id": text, "description": text}
-                            ),
-                        },
-                        "constraints": {"type": "array", "maxItems": 32, "items": text},
-                    }
-                )
-            )} if request.goal_next_context.decision_authorities or not current_answer_wire(request)
-               else {}),
+            **(
+                {
+                    "decision_request": nullable(
+                        obj(
+                            {
+                                "authority_binding_id": ref(
+                                    [a.authority_binding_id for a in context.decision_authorities]
+                                ),
+                                **(
+                                    {
+                                        "required_scope": ref(
+                                            [a.required_scope for a in context.decision_authorities]
+                                        )
+                                    }
+                                    if frozen
+                                    else {}
+                                ),
+                                "options": {
+                                    "type": "array",
+                                    "minItems": 1,
+                                    "maxItems": 16,
+                                    "items": obj(
+                                        {"description": text}
+                                        if current_answer_wire(request)
+                                        else {"option_id": text, "description": text}
+                                    ),
+                                },
+                                "constraints": {"type": "array", "maxItems": 32, "items": text},
+                            }
+                        )
+                    )
+                }
+                if context.decision_authorities or not current_answer_wire(request)
+                else {}
+            ),
         }
     )
     question["description"] = (
@@ -396,10 +426,16 @@ def schema(
                     {
                         **question["properties"],
                         "purpose": {"type": "string", "const": "factual"},
-                        **({"decision_request": {"type": "null"}}
-                           if "decision_request" in question["properties"] else {}),
-                        **({"required_tool_outputs": {**tool_outputs, "minItems": 1}}
-                           if has_output_schemas else {}),
+                        **(
+                            {"decision_request": {"type": "null"}}
+                            if "decision_request" in question["properties"]
+                            else {}
+                        ),
+                        **(
+                            {"required_tool_outputs": {**tool_outputs, "minItems": 1}}
+                            if has_output_schemas
+                            else {}
+                        ),
                     }
                 )
             )
@@ -415,8 +451,16 @@ def schema(
                                 obj(
                                     {
                                         **decision["properties"],
-                                        **({"required_scope": {"type": "string", "const": authority.required_scope}}
-                                           if frozen else {}),
+                                        **(
+                                            {
+                                                "required_scope": {
+                                                    "type": "string",
+                                                    "const": authority.required_scope,
+                                                }
+                                            }
+                                            if frozen
+                                            else {}
+                                        ),
                                         "authority_binding_id": {
                                             "type": "string",
                                             "const": authority.authority_binding_id,
@@ -444,15 +488,25 @@ def schema(
         expectation_object if context.operations is not None else nullable(expectation_object)
     )
     exemption = {"type": "null"} if context.operations is not None else nullable(text)
-    execution_field = {}
+    execution_field: dict[str, Any] = {}
     if frozen:
-        routes = [obj({
-            "capability": obj({
-                "capability_id": {"type": "string", "const": binding.capability.capability_id},
-                "version": {"type": "integer", "const": binding.capability.version},
-            }),
-            "binding_version": {"type": "integer", "const": binding.binding_version},
-        }) for binding in context.execution_bindings]
+        routes = [
+            obj(
+                {
+                    "capability": obj(
+                        {
+                            "capability_id": {
+                                "type": "string",
+                                "const": binding.capability.capability_id,
+                            },
+                            "version": {"type": "integer", "const": binding.capability.version},
+                        }
+                    ),
+                    "binding_version": {"type": "integer", "const": binding.binding_version},
+                }
+            )
+            for binding in context.execution_bindings
+        ]
         if operations is None or operations.oneoff_available:
             routes.insert(0, {"type": "null"})
         execution_field["execution"] = {"anyOf": routes}
@@ -475,11 +529,14 @@ def schema(
             "rationale": text,
             "constraints": text,
             "subject_handles": array(objects, maximum=8),
-            **({"state_support": array(state_ids, maximum=64)}
-               if current_answer_wire(request) else {
-                   "state_entry_version_ids": array(state_ids),
-                   "capability_entry_version_ids": array(capability_ids),
-               }),
+            **(
+                {"state_support": array(state_ids, maximum=64)}
+                if current_answer_wire(request)
+                else {
+                    "state_entry_version_ids": array(state_ids),
+                    "capability_entry_version_ids": array(capability_ids),
+                }
+            ),
             "existing_work_state_version_id": (
                 nullable(ref(state_ids)) if operations is None else {"type": "null"}
             ),
@@ -575,7 +632,8 @@ def parse(
                 raise ValueError("goal_next_state_categories_host_owned")
             entries = {
                 entry.entry_version_id: entry
-                for state in request.object_local_states for entry in state.entries
+                for state in request.object_local_states
+                for entry in state.entries
                 if entry.entry_version_id is not None
             }
             support = recommendation.pop("state_support", None)
@@ -583,12 +641,14 @@ def parse(
                 not isinstance(version, str) or version not in entries for version in support
             ):
                 raise ValueError("goal_next_state_support_not_issued")
-            recommendation["state_entry_version_ids"] = list(dict.fromkeys(
-                version for version in support if entries[version].capability is None
-            ))
-            recommendation["capability_entry_version_ids"] = list(dict.fromkeys(
-                version for version in support if entries[version].capability is not None
-            ))
+            recommendation["state_entry_version_ids"] = list(
+                dict.fromkeys(version for version in support if entries[version].capability is None)
+            )
+            recommendation["capability_entry_version_ids"] = list(
+                dict.fromkeys(
+                    version for version in support if entries[version].capability is not None
+                )
+            )
         if recommendation.get("execution") is not None and not frozen_goal_next_v19(request):
             choices = execution_choices(request)
             selection = recommendation["execution"]
@@ -622,14 +682,16 @@ def parse(
                 raise ValueError("goal_next_decision_scope_host_owned")
             options = decision.get("options")
             if not isinstance(options, list) or any(
-                not isinstance(option, dict) or set(option) != {"description"}
-                for option in options
+                not isinstance(option, dict) or set(option) != {"description"} for option in options
             ):
                 raise ValueError("goal_next_decision_option_ids_host_owned")
-            decision = {**decision, "options": [
-                {"option_id": f"option-{index}", "description": option["description"]}
-                for index, option in enumerate(options, start=1)
-            ]}
+            decision = {
+                **decision,
+                "options": [
+                    {"option_id": f"option-{index}", "description": option["description"]}
+                    for index, option in enumerate(options, start=1)
+                ],
+            }
         if isinstance(decision, dict) and "required_scope" not in decision:
             authorities = {
                 value.authority_binding_id: value
@@ -667,10 +729,14 @@ def parse(
     operations = request.goal_next_context.operations if request.goal_next_context else None
     if operations is not None and any(tool.output_schema is not None for tool in operations.tools):
         item = details.recommendation
-        if isinstance(item, (GoalNextAction, GoalNextQuestion)) and (
-            (isinstance(item, GoalNextAction) and item.execution is None)
-            or (isinstance(item, GoalNextQuestion) and item.purpose == "factual")
-        ) and not item.required_tool_outputs:
+        if (
+            isinstance(item, (GoalNextAction, GoalNextQuestion))
+            and (
+                (isinstance(item, GoalNextAction) and item.execution is None)
+                or (isinstance(item, GoalNextQuestion) and item.purpose == "factual")
+            )
+            and not item.required_tool_outputs
+        ):
             raise GoalNextAdmissionError(
                 "goal_next_tool_outputs_required: Name the issued tool IDs, versions and "
                 "JSON Pointer fields that this one-off step needs to retrieve or verify."

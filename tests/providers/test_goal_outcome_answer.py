@@ -94,13 +94,19 @@ def test_bad_outcomes_are_rejected(defect):
         _parse_transport_response(context, json.dumps(raw).encode())
 
 
-@pytest.mark.parametrize("metadata", [
-    {},
-    {"existing_work_state_version_id": "old-work-version"},
-    {"existing_work_status": None, "target_condition_ids": []},
-    {"existing_work_state_version_id": "work-version", "existing_work_status": "moving",
-     "target_condition_ids": ["condition-1"]},
-])
+@pytest.mark.parametrize(
+    "metadata",
+    [
+        {},
+        {"existing_work_state_version_id": "old-work-version"},
+        {"existing_work_status": None, "target_condition_ids": []},
+        {
+            "existing_work_state_version_id": "work-version",
+            "existing_work_status": "moving",
+            "target_condition_ids": ["condition-1"],
+        },
+    ],
+)
 def test_legacy_next_decode_keeps_digest_fields_absent(metadata):
     from fyralis.answering import GoalNextAcceptance
     from fyralis.semantic_loop import GoalNextAction, goal_digest
@@ -132,7 +138,10 @@ def test_legacy_next_decode_keeps_digest_fields_absent(metadata):
 
     details = GoalNextAnswer(status="ready", recommendation=old)
     assert details.model_dump(mode="json")["recommendation"] == original
-    if original["existing_work_state_version_id"] is not None and "existing_work_status" not in original:
+    if (
+        original["existing_work_state_version_id"] is not None
+        and "existing_work_status" not in original
+    ):
         with pytest.raises(ValueError, match="reference and status"):
             validate_goal_next(details, request())
     accepted = GoalNextAcceptance(command_id="old-accept", status="recommendation_only")
@@ -146,11 +155,14 @@ def test_goal_next_goal_retains_absent_and_explicit_condition_metadata(condition
     from tests.providers.test_goal_next_answer import request
 
     turn = request()
-    original = {"type": "goal", "desired_state": "Obtain the certificate.",
-                "rationale": "An issued source establishes the dependency.",
-                "owner_handle": turn.context.resolved_objects[0].handle.model_dump(mode="json"),
-                "existing_goal_id": None,
-                "basis_evidence": [turn.model_evidence_handles[0].model_dump(mode="json")]}
+    original = {
+        "type": "goal",
+        "desired_state": "Obtain the certificate.",
+        "rationale": "An issued source establishes the dependency.",
+        "owner_handle": turn.context.resolved_objects[0].handle.model_dump(mode="json"),
+        "existing_goal_id": None,
+        "basis_evidence": [turn.model_evidence_handles[0].model_dump(mode="json")],
+    }
     if conditions is not None:
         original["target_condition_ids"] = conditions
     decoded = GoalNextGoal.model_validate_json(json.dumps(original))

@@ -57,7 +57,5 @@ def test_access_scope_digest_retains_order_and_unicode_bytes():
         policy_version=1,
         compartments=frozenset({"z", "café"}),
     )
-    expected = hashlib.sha256(
-        '["tenant-élan","person-Δ",1,["café","z"]]'.encode()
-    ).hexdigest()
+    expected = hashlib.sha256('["tenant-élan","person-Δ",1,["café","z"]]'.encode()).hexdigest()
     assert state_access_scope_digest(principal) == expected

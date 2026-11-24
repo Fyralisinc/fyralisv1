@@ -392,6 +392,19 @@
   font-size: 13px;
   color: var(--muted);
 }
-.source-claim > p { font-size: var(--type-reading); line-height: 1.65; color: var(--ink); max-width: 72ch; }
+.source-claim > p {
+  font-size: var(--type-reading);
+  line-height: 1.65;
+  color: var(--ink);
+  max-width: 72ch;
+}
 
-.source-finder input { font-size: var(--type-reading); min-height: 44px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+.source-finder input {
+  font-size: var(--type-reading);
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+}

@@ -16,6 +16,7 @@ from fyralis.evaluation.github_code_embedding_representative import (
     MINIMUM_SEMANTIC_RECALL_GAIN,
     evaluate_representative_code_embedding_v1,
 )
+
 from scripts.run_github_code_embedding_ablation import _documents, _write_immutable
 from scripts.run_github_learned_code_embedding_ablation import (
     PINNED_MODEL_FILES,

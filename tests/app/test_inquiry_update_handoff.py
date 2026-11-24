@@ -232,7 +232,9 @@ def test_identity_activated_inquiry_is_delivered_before_update_and_replay(
         assert connection.execute(
             "SELECT count(*) FROM semantic_runs.object_local_state_entry_versions"
         ).fetchone() == (1,)
-        assert connection.execute("SELECT count(*) FROM semantic_runs.goal_versions").fetchone() == (1,)
+        assert connection.execute(
+            "SELECT count(*) FROM semantic_runs.goal_versions"
+        ).fetchone() == (1,)
 
 
 def test_selected_inquiry_survives_publication_rollback_and_saved_candidate_recovery(

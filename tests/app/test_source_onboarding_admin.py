@@ -154,12 +154,8 @@ def test_multi_service_source_reports_partial_state_without_claiming_suite_activ
         installation_generation=1,
         secret_reference=SourceSecretReferenceV1(secret_id="vault://gmail"),
     )
-    gmail.record_authority_verified(
-        installation_generation=1, authority_reference="google:example"
-    )
-    gmail.record_scope_selected(
-        installation_generation=1, scope_ids=("user@example.com",)
-    )
+    gmail.record_authority_verified(installation_generation=1, authority_reference="google:example")
+    gmail.record_scope_selected(installation_generation=1, scope_ids=("user@example.com",))
     gmail.record_bounded_canary_passed(installation_generation=1, item_count=1)
     gmail.record_ready(installation_generation=1)
     gmail.activate(installation_generation=1)

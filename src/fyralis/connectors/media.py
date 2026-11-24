@@ -82,7 +82,7 @@ def inspect_media(content: bytes) -> MediaInspection:
             if content[8:12] != b"WAVE":
                 raise ValueError("invalid or unsupported image") from error
 
-    import av
+    import av  # type: ignore[import-not-found]
 
     try:
         with av.open(BytesIO(content), mode="r", options={"protocol_whitelist": "pipe"}) as stream:

@@ -179,7 +179,7 @@ class LocalSpeechTransport:
 
 def transcribe(original: Path, directory: Path) -> SpeechReading:
     """Executed only in the finite child. Module import does not load weights or run inference."""
-    from faster_whisper import WhisperModel  # type: ignore[import-untyped]
+    from faster_whisper import WhisperModel  # type: ignore[import-not-found]
 
     model = WhisperModel(
         str(directory),

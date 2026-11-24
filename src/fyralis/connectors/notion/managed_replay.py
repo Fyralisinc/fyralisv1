@@ -115,9 +115,11 @@ class ManagedNotionPreparedRowObservationV1:
     def __post_init__(self, _token: object) -> None:
         if _token is not _MANAGED_WINDOW_TOKEN:
             raise TypeError("Notion row observation must be created by its verifier")
-        accounted = (set(self._prepared.rows)
-                     | {p.row_id for p in self.unavailable_points}
-                     | {p.row_id for p in self.unsupported_points})
+        accounted = (
+            set(self._prepared.rows)
+            | {p.row_id for p in self.unavailable_points}
+            | {p.row_id for p in self.unsupported_points}
+        )
         if accounted != {self.row_id} or self.row_id not in self.inventory.row_page_ids:
             raise ValueError("Notion row observation must account for exactly its requested row")
 
@@ -152,8 +154,12 @@ class ManagedNotionPreparedRowObservationV1:
 
 
 def prepare_managed_notion_row_observation_from_v3_v1(
-    captures: tuple[tuple[RawDeliveryV1, bytes], ...], *, authority: ManagedNotionAuthorityV2,
-    data_source_id: str, row_id: str, max_depth: int = 32,
+    captures: tuple[tuple[RawDeliveryV1, bytes], ...],
+    *,
+    authority: ManagedNotionAuthorityV2,
+    data_source_id: str,
+    row_id: str,
+    max_depth: int = 32,
 ) -> ManagedNotionPreparedRowObservationV1:
     view = managed_notion_data_source_view_v2(authority)
     if view is None:
@@ -169,7 +175,13 @@ def prepare_managed_notion_row_observation_from_v3_v1(
         raise ValueError("Notion row observation requires captured current schema")
     return ManagedNotionPreparedRowObservationV1(
         _prepare_data_source_rows_from_v3(
-            captures, authority=view, data_source_id=data_source_id, max_depth=max_depth,
-            managed_authority=authority, observed_row_ids=frozenset({row_id}),
-        ), row_id=row_id, _token=_MANAGED_WINDOW_TOKEN,
+            captures,
+            authority=view,
+            data_source_id=data_source_id,
+            max_depth=max_depth,
+            managed_authority=authority,
+            observed_row_ids=frozenset({row_id}),
+        ),
+        row_id=row_id,
+        _token=_MANAGED_WINDOW_TOKEN,
     )

@@ -100,8 +100,12 @@ async function askFromWork(
   await user.click(
     within(dialog).getByRole("button", { name: "Send to Fyralis" }),
   );
-  const answer = await screen.findByRole("main", { name: "Ask Fyralis conversation" });
-  await waitFor(() => expect(answer.querySelector(".conversation-answer")).not.toBeNull());
+  const answer = await screen.findByRole("main", {
+    name: "Ask Fyralis conversation",
+  });
+  await waitFor(() =>
+    expect(answer.querySelector(".conversation-answer")).not.toBeNull(),
+  );
   return answer;
 }
 
@@ -124,10 +128,18 @@ it("returns to Work from an answer when Work is already the selected section, pr
   ).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Open installed work" }));
   expect(useWork).toHaveBeenCalledTimes(1);
-  await user.click(screen.getByRole("button", { name: "Return to conversation" }));
-  const returned = await screen.findByRole("main", { name: "Ask Fyralis conversation" });
-  expect(await within(returned).findByText("What needs my attention first?")).toBeVisible();
-  expect(screen.queryByRole("region", { name: "Installed company work" })).toBeNull();
+  await user.click(
+    screen.getByRole("button", { name: "Return to conversation" }),
+  );
+  const returned = await screen.findByRole("main", {
+    name: "Ask Fyralis conversation",
+  });
+  expect(
+    await within(returned).findByText("What needs my attention first?"),
+  ).toBeVisible();
+  expect(
+    screen.queryByRole("region", { name: "Installed company work" }),
+  ).toBeNull();
   expect(
     fetch.mock.calls.filter(([url]) => String(url) === "/api/ask"),
   ).toHaveLength(1);
@@ -160,7 +172,9 @@ it("keeps a late inline reply saved after explicit same-section Work navigation"
   await user.click(screen.getByRole("button", { name: "Work" }));
   expect(answer).not.toBeVisible();
   await act(async () => complete());
-  const returnToConversation = await screen.findByRole("button", { name: "Return to conversation" });
+  const returnToConversation = await screen.findByRole("button", {
+    name: "Return to conversation",
+  });
   expect(answer).not.toBeVisible();
   expect(
     screen.getByRole("region", { name: "Installed company work" }),
@@ -171,9 +185,15 @@ it("keeps a late inline reply saved after explicit same-section Work navigation"
   await user.click(screen.getByRole("button", { name: "Open installed work" }));
   expect(useWork).toHaveBeenCalledTimes(1);
   await user.click(returnToConversation);
-  const returned = await screen.findByRole("main", { name: "Ask Fyralis conversation" });
-  expect(await within(returned).findByText("Which work can proceed?")).toBeVisible();
-  await waitFor(() => expect(returned.querySelectorAll(".conversation-answer")).toHaveLength(2));
+  const returned = await screen.findByRole("main", {
+    name: "Ask Fyralis conversation",
+  });
+  expect(
+    await within(returned).findByText("Which work can proceed?"),
+  ).toBeVisible();
+  await waitFor(() =>
+    expect(returned.querySelectorAll(".conversation-answer")).toHaveLength(2),
+  );
   expect(
     fetch.mock.calls.filter(([url]) => String(url) === "/api/ask"),
   ).toHaveLength(2);
@@ -212,10 +232,21 @@ it("advances a newly submitted teaching intent once and never advances it on nav
         headers: { "Content-Type": "application/json" },
       });
     const response = await original(input, init);
-    if (url.startsWith("/api/ask/threads/") && !init?.method && response.ok && issuedRequest) {
+    if (
+      url.startsWith("/api/ask/threads/") &&
+      !init?.method &&
+      response.ok &&
+      issuedRequest
+    ) {
       const thread = await response.json();
-      return Response.json({ ...thread, messages: thread.messages.map((message: { conversation_id: string }) =>
-        message.conversation_id === issuedRequest ? { ...message, message_receipt: { workflow: advanced } } : message) });
+      return Response.json({
+        ...thread,
+        messages: thread.messages.map((message: { conversation_id: string }) =>
+          message.conversation_id === issuedRequest
+            ? { ...message, message_receipt: { workflow: advanced } }
+            : message,
+        ),
+      });
     }
     if (url !== "/api/ask") return response;
     const answer = await response.json();
@@ -240,9 +271,13 @@ it("advances a newly submitted teaching intent once and never advances it on nav
   expect(threadId).toBeTruthy();
   await user.click(screen.getByRole("button", { name: "Refresh method" }));
   await user.click(screen.getByRole("button", { name: "Work" }));
-  await user.click(await screen.findByRole("button", { name: "Return to conversation" }));
+  await user.click(
+    await screen.findByRole("button", { name: "Return to conversation" }),
+  );
   await screen.findByText("Who should review this packet?");
-  expect(new URLSearchParams(window.location.search).get("thread")).toBe(threadId);
+  expect(new URLSearchParams(window.location.search).get("thread")).toBe(
+    threadId,
+  );
   expect(commands()).toHaveLength(1);
 });
 

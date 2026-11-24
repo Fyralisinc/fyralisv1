@@ -310,11 +310,14 @@ def test_actual_mcp_wrong_reuse_is_corrected_without_manual_coverage_copying(
                 await session.initialize()
                 selected = await session.call_tool(
                     "select_learning_questions",
-                    current_authored_arguments("select_learning_questions", {
-                        "result": handles.issue(
-                            model.discover_learning(discovery).model_dump(mode="json")
-                        ),
-                    }),
+                    current_authored_arguments(
+                        "select_learning_questions",
+                        {
+                            "result": handles.issue(
+                                model.discover_learning(discovery).model_dump(mode="json")
+                            ),
+                        },
+                    ),
                 )
                 ids = selected.structured_content["seed_ids"]
                 unrelated = ""

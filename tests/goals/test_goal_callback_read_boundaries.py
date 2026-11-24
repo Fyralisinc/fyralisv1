@@ -213,7 +213,10 @@ def test_history_checks_shared_input_once_per_page_and_freshly_after_withdrawal(
     app, model, reader, goal = maintained
     owner = app.objects.get(reader.tenant_id, goal.owner_object_id, reader)
     extra = commit_evidence(
-        app.evidence, reader.tenant_id, source="history-uncited-context", item="support",
+        app.evidence,
+        reader.tenant_id,
+        source="history-uncited-context",
+        item="support",
         content=f"{owner.canonical_name}: Atlas readiness is reported context, not approval.",
     )
     bind_objects(app.objects, extra, (owner,), reader)
@@ -226,10 +229,14 @@ def test_history_checks_shared_input_once_per_page_and_freshly_after_withdrawal(
     assert extra.evidence_id not in cited
     # Generate multiplicity over one real frozen input closure, without extra
     # company examples, fake permissions or extra model/provider contacts.
-    selected = page.model_copy(update={"assessments": tuple(
-        original.model_copy(update={"assessment_id": f"history-shared-{i}"})
-        for i in range(visits)
-    )})
+    selected = page.model_copy(
+        update={
+            "assessments": tuple(
+                original.model_copy(update={"assessment_id": f"history-shared-{i}"})
+                for i in range(visits)
+            )
+        }
+    )
     monkeypatch.setattr(app.goal_gaps._store, "history", lambda *a, **k: selected)
     check = Mock(wraps=app.semantic_loop.reauthorize_question_inputs)
     monkeypatch.setattr(app.semantic_loop, "reauthorize_question_inputs", check)
@@ -242,14 +249,26 @@ def test_history_checks_shared_input_once_per_page_and_freshly_after_withdrawal(
     assert check.call_count == 1  # A new page starts a fresh authority boundary.
 
     if visits > 1:
-        malformed = original.model_copy(update={"released": original.released.model_copy(
-            update={"receipt": original.released.receipt.model_copy(
-                update={"answer_digest": "0" * 64}
-            )}
-        )})
-        selected = page.model_copy(update={"assessments": (
-            selected.assessments[0], malformed, selected.assessments[-1],
-        )})
+        malformed = original.model_copy(
+            update={
+                "released": original.released.model_copy(
+                    update={
+                        "receipt": original.released.receipt.model_copy(
+                            update={"answer_digest": "0" * 64}
+                        )
+                    }
+                )
+            }
+        )
+        selected = page.model_copy(
+            update={
+                "assessments": (
+                    selected.assessments[0],
+                    malformed,
+                    selected.assessments[-1],
+                )
+            }
+        )
         check.reset_mock()
         assert len(app.goal_gaps.history(reader, goal.goal_id).assessments) == 2
         assert check.call_count == 2  # A filtered failure clears tentative checks.

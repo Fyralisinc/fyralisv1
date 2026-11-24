@@ -147,9 +147,7 @@ def test_folder_discovery_recurses_from_team_for_explicit_review(
 
     assert result == FigmaFolderDiscoveryV1(
         folders=(
-            FigmaDiscoveredFolderV1(
-                folder_id="folder-a", name="Product", parent_folder_id=None
-            ),
+            FigmaDiscoveredFolderV1(folder_id="folder-a", name="Product", parent_folder_id=None),
             FigmaDiscoveredFolderV1(
                 folder_id="folder-b", name="Launch", parent_folder_id="folder-a"
             ),
@@ -174,13 +172,10 @@ def test_folder_discovery_rejects_inconsistent_parent_and_request_overrun(
     )
     monkeypatch.setattr("fyralis.connectors.figma.native.build_opener", lambda *_args: opener)
     with pytest.raises(FigmaError, match="inconsistent authority"):
-        discover_figma_folders_v1(
-            SecretStr("token"), team_ids=("team-1",), folder_ids=()
-        )
+        discover_figma_folders_v1(SecretStr("token"), team_ids=("team-1",), folder_ids=())
 
     opener.open.return_value = response(
-        b'{"name":"Atlas","folders":['
-        b'{"id":"folder-a","name":"Product","parent_folder_id":null}]}'
+        b'{"name":"Atlas","folders":[{"id":"folder-a","name":"Product","parent_folder_id":null}]}'
     )
     with pytest.raises(FigmaError, match="request bound"):
         discover_figma_folders_v1(
@@ -784,9 +779,7 @@ def test_webhook_client_idempotently_prepares_then_activates_selected_context() 
         webhook_ids=("22",),
         webhook_passcode_reference="secret://figma/webhook",
     )
-    native.activate(
-        prepared_authority, endpoint="https://fyralis.example/webhooks/figma"
-    )
+    native.activate(prepared_authority, endpoint="https://fyralis.example/webhooks/figma")
     activate = cast(Mock, native._opener).open.call_args_list[2].args[0]
     assert activate.full_url == "https://api.figma.com/v2/webhooks/22"
     assert json.loads(activate.data) == {"status": "ACTIVE"}

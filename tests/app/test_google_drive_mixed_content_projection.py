@@ -217,9 +217,7 @@ def test_only_grounded_current_mixed_selection_releases_routes(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
 ) -> None:
     now = datetime(2030, 1, 1, tzinfo=UTC)
-    _, permission, file, root, authority, policy, objects = _registered_inputs(
-        connection_factory
-    )
+    _, permission, file, root, authority, policy, objects = _registered_inputs(connection_factory)
     state = PostgresGoogleDriveDocumentState(connection_factory)
     selected = state.select_current_file(
         authority,

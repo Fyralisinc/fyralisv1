@@ -190,12 +190,15 @@ def _bind(
             raise ValueError("goal_object_not_grounded")
         desired_state = call.desired_state or (predecessor.desired_state if predecessor else "")
         closed_revision = (
-            call.operation == "revise" and predecessor is not None and predecessor.status == "closed"
+            call.operation == "revise"
+            and predecessor is not None
+            and predecessor.status == "closed"
         )
         operations.append(
             GoalOperation(
                 superseded_by_goal_id=predecessor.superseded_by_goal_id
-                if closed_revision and predecessor is not None else None,
+                if closed_revision and predecessor is not None
+                else None,
                 goal_id=goal_id,
                 operation=call.operation,
                 ordinal=ordinal,
@@ -205,7 +208,8 @@ def _bind(
                 standing=call.standing,
                 status="closed" if call.operation == "close" or closed_revision else "active",
                 close_reason=predecessor.close_reason
-                if closed_revision and predecessor is not None else call.close_reason,
+                if closed_revision and predecessor is not None
+                else call.close_reason,
                 grounded_object_ids=tuple(sorted(grounded, key=str)),
                 contextual_object_ids=tuple(sorted(contextual, key=str)),
                 operation_evidence_ids=source_ids,

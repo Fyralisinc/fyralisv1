@@ -153,8 +153,10 @@ def test_complete_current_row_publishes_before_unrelated_rows_and_query_seal(mon
         edited_at = [NOW + timedelta(minutes=1)]
 
         def transform(path, body):
-            rows = body["results"] if path.endswith("/query") else (
-                [body] if path == "/v1/pages/row-one" else []
+            rows = (
+                body["results"]
+                if path.endswith("/query")
+                else ([body] if path == "/v1/pages/row-one" else [])
             )
             for row in rows:
                 if row.get("id") == "row-one":
@@ -167,6 +169,7 @@ def test_complete_current_row_publishes_before_unrelated_rows_and_query_seal(mon
             return body
 
         with lifecycle_provider(transform) as (origin, _provider_state):
+
             def provider():
                 return NotionActivationBindingProviderV1(
                     state=PostgresAcquisitionState(source),
@@ -208,13 +211,18 @@ def test_complete_current_row_publishes_before_unrelated_rows_and_query_seal(mon
                 if message.resource_id != "data_source/table-alpha/page/row-one/metadata":
                     return
                 delivery = RawDeliveryV1(
-                    stream_name="fyralis.v1.raw.notion", partition=0, offset=offset,
+                    stream_name="fyralis.v1.raw.notion",
+                    partition=0,
+                    offset=offset,
                     message=broker.messages[offset],
                 )
                 consumer = QueuedConsumer()
                 consumer.deliveries.append(delivery)
                 aggregate_worker = NotionAggregateWorker(
-                    consumer, loader, capability, expected_tenant_id=tenant,
+                    consumer,
+                    loader,
+                    capability,
+                    expected_tenant_id=tenant,
                     validate_fenced_delivery=loader.validate_fenced_delivery,
                     visibility_observer=capability.visibility_observer,
                 )
@@ -226,6 +234,7 @@ def test_complete_current_row_publishes_before_unrelated_rows_and_query_seal(mon
 
             runner.worker.after_stage = observe_recorded
             import fyralis.app.source_activation_notion as activation
+
             original_probe = activation.durable_cycle_complete_probe_v1
             probes = []
 
@@ -245,8 +254,10 @@ def test_complete_current_row_publishes_before_unrelated_rows_and_query_seal(mon
                 produced = []
                 for offset in range(first, len(broker.messages)):
                     delivery = RawDeliveryV1(
-                        stream_name="fyralis.v1.raw.notion", partition=0,
-                        offset=offset, message=broker.messages[offset],
+                        stream_name="fyralis.v1.raw.notion",
+                        partition=0,
+                        offset=offset,
+                        message=broker.messages[offset],
                     )
                     message = deserialize_raw_capture_message(delivery.message)
                     if message.capture_id in held:
@@ -315,13 +326,15 @@ def test_complete_current_row_publishes_before_unrelated_rows_and_query_seal(mon
             from fyralis.workflows import DocumentRouteCoordinator
 
             coordinator = DocumentRouteCoordinator(EvidenceLedger(_route, clock=clock), clock=clock)
-            assert coordinator.run_once(
-                tenant, "freshness", source_instance_id=instance
-            )
+            assert coordinator.run_once(tenant, "freshness", source_instance_id=instance)
             with _route() as connection:
-                pending = {row[0] for row in connection.execute(
-                    "SELECT evidence_id FROM evidence.route_outbox WHERE tenant_id=%s", (tenant,)
-                ).fetchall()}
+                pending = {
+                    row[0]
+                    for row in connection.execute(
+                        "SELECT evidence_id FROM evidence.route_outbox WHERE tenant_id=%s",
+                        (tenant,),
+                    ).fetchall()
+                }
             assert {s.evidence_id for s in current_a.sections} <= pending
 
             from fyralis.app.notion_installation_authority import NotionAuthorityUnavailable
@@ -331,23 +344,28 @@ def test_complete_current_row_publishes_before_unrelated_rows_and_query_seal(mon
             from fyralis.ingestion import AuthorityAssertionV1
 
             point = next(
-                m for m in reversed(messages)
+                m
+                for m in reversed(messages)
                 if m.resource_id == "data_source/table-alpha/page/row-one/metadata"
             )
             assertion = AuthorityAssertionV1(
-                tenant_id=tenant, source_instance_id=instance,
-                connector_installation_id=connector, installation_generation=1,
+                tenant_id=tenant,
+                source_instance_id=instance,
+                connector_installation_id=connector,
+                installation_generation=1,
                 source_type="notion",
             )
             installation = loader(assertion)
             lc.pause(installation_generation=1)
             assert ledger.document_manifest(tenant, instance, akey, principal) is None
-            with pytest.raises((
-                NotionAuthorityUnavailable, NotionSingleOperatorAuthorizationUnavailable
-            )):
+            with pytest.raises(
+                (NotionAuthorityUnavailable, NotionSingleOperatorAuthorizationUnavailable)
+            ):
                 capability.project_data_source_row(
-                    installation=installation, assertion=assertion,
-                    data_source_id="table-alpha", row_id="row-one",
+                    installation=installation,
+                    assertion=assertion,
+                    data_source_id="table-alpha",
+                    row_id="row-one",
                     closing_capture_id=point.capture_id,
                 )
             lc.resume_to_ready(installation_generation=1)
@@ -360,8 +378,10 @@ def test_complete_current_row_publishes_before_unrelated_rows_and_query_seal(mon
             )
             before_restart = ledger.document_manifest(tenant, instance, akey, principal)
             assert restarted.project_data_source_row(
-                installation=loader(assertion), assertion=assertion,
-                data_source_id="table-alpha", row_id="row-one",
+                installation=loader(assertion),
+                assertion=assertion,
+                data_source_id="table-alpha",
+                row_id="row-one",
                 closing_capture_id=point.capture_id,
             )
             assert ledger.document_manifest(tenant, instance, akey, principal) == before_restart
@@ -375,12 +395,17 @@ def test_complete_current_row_publishes_before_unrelated_rows_and_query_seal(mon
             assert len(probes) == reproved
             # Actual broker replay remains idempotent after both owners are reconstructed.
             replay_offset = next(
-                i for i, raw in enumerate(broker.messages)
+                i
+                for i, raw in enumerate(broker.messages)
                 if deserialize_raw_capture_message(raw).capture_id == point.capture_id
             )
             capability = restarted
-            trigger(RawDeliveryV1(
-                stream_name="fyralis.v1.raw.notion", partition=0, offset=replay_offset,
-                message=broker.messages[replay_offset],
-            ))
+            trigger(
+                RawDeliveryV1(
+                    stream_name="fyralis.v1.raw.notion",
+                    partition=0,
+                    offset=replay_offset,
+                    message=broker.messages[replay_offset],
+                )
+            )
             assert ledger.document_manifest(tenant, instance, akey, principal) == before_restart

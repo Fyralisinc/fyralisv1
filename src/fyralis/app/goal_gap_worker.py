@@ -50,8 +50,12 @@ GoalGapWorkerAuthorizer = Callable[[PrincipalContext], bool]
 
 
 class GoalGapChangeRouter:
-    def __init__(self, connect: Callable[[], AbstractContextManager[Connection[Any]]], *,
-                 capability_reader: PostgresCapabilityStore | None = None) -> None:
+    def __init__(
+        self,
+        connect: Callable[[], AbstractContextManager[Connection[Any]]],
+        *,
+        capability_reader: PostgresCapabilityStore | None = None,
+    ) -> None:
         self._connect = connect
         self._capability_reader = capability_reader
 

@@ -50,6 +50,7 @@ def test_native_combined_account_effect_crash_equivalence(
         payload = dict(response.structured_content)
         receipt_budgets.append(payload.pop("session_time_budget"))
         return payload
+
     account = "The saved account preserves its full reasoning and qualification. " * 100
 
     def runner(command, prompt, workspace, timeout, environment, abort=None):
@@ -74,11 +75,14 @@ def test_native_combined_account_effect_crash_equivalence(
                 assert "explanation" not in schema["required"]
                 selected = await session.call_tool(
                     "select_learning_questions",
-                    current_authored_arguments("select_learning_questions", {
-                        "result": handles.issue(
-                            model.discover_learning(discovery).model_dump(mode="json")
-                        )
-                    }),
+                    current_authored_arguments(
+                        "select_learning_questions",
+                        {
+                            "result": handles.issue(
+                                model.discover_learning(discovery).model_dump(mode="json")
+                            )
+                        },
+                    ),
                 )
                 assert not selected.is_error, selected
                 seed_id = selected.structured_content["seed_ids"][0]

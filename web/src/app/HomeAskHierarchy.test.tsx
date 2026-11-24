@@ -1,4 +1,4 @@
-import { findAskSurface } from '../test/askSurface';
+import { findAskSurface } from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
@@ -110,17 +110,21 @@ it("puts the answer before a named goal action and retains an unsent follow-up t
   await user.click(
     await screen.findByRole("button", { name: /Ask about your company/ }),
   );
-  fireEvent.change(await screen.findByRole("textbox", { name: "Ask Fyralis" }), {
-    target: { value: "What prevents Atlas launch?" },
-  });
+  fireEvent.change(
+    await screen.findByRole("textbox", { name: "Ask Fyralis" }),
+    {
+      target: { value: "What prevents Atlas launch?" },
+    },
+  );
   await user.click(screen.getByRole("button", { name: "Send to Fyralis" }));
   const result = await findAskSurface();
   const goal = await within(result).findByRole("button", {
     name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
   });
   expect(
-    result.querySelector(".conversation-answer")!.compareDocumentPosition(goal) &
-      Node.DOCUMENT_POSITION_FOLLOWING,
+    result
+      .querySelector(".conversation-answer")!
+      .compareDocumentPosition(goal) & Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
   expect(goal).toHaveTextContent("Open goal");
   expect(within(result).getByRole("textbox")).toBeVisible();
@@ -130,7 +134,9 @@ it("puts the answer before a named goal action and retains an unsent follow-up t
   );
   await user.click(goal);
   await screen.findByRole("main", { name: "Goal detail" });
-  await user.click(screen.getByRole("button", { name: /Return to conversation/ }));
+  await user.click(
+    screen.getByRole("button", { name: /Return to conversation/ }),
+  );
   const returned = await findAskSurface();
   expect(
     await within(returned).findByRole("textbox", { name: "Ask Fyralis" }),
@@ -143,7 +149,10 @@ it("puts the answer before a named goal action and retains an unsent follow-up t
   await user.click(
     within(returned).getByRole("button", { name: "Send to Fyralis" }),
   );
-  await within(returned).findByText(/What still needs my decision\?\s+Keep this draft\./,{selector:'.conversation-question'});
+  await within(returned).findByText(
+    /What still needs my decision\?\s+Keep this draft\./,
+    { selector: ".conversation-question" },
+  );
   const posts = fetch.mock.calls.filter(
     ([path, init]) => String(path) === "/api/ask" && init?.method === "POST",
   );

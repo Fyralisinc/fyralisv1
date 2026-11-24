@@ -3,7 +3,7 @@
 import asyncio
 import json
 from collections.abc import Awaitable, Callable, Mapping
-from typing import Any
+from typing import Any, cast
 
 from pydantic import ValidationError
 
@@ -106,14 +106,15 @@ class ScenarioHttpApp:
             await self._send(send, 500, {"error": "scenario_unavailable"})
 
     def _view(self, principal: PrincipalContext, scenario: Any) -> dict[str, Any]:
-        return (
+        return cast(
+            dict[str, Any],
             scenario.model_dump(mode="json")
             | {
                 "allowed_actions": self._service.allowed_actions(
                     principal, scenario, actor_object_id=self._actor
                 )
             }
-            | self._service.display_metadata(principal, scenario)
+            | self._service.display_metadata(principal, scenario),
         )
 
     def _payload(self, principal: PrincipalContext, result: Any, action: str) -> Any:

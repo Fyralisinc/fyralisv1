@@ -42,10 +42,16 @@ from tests.support.semantic_loop_object_states import _start_run
 
 
 @pytest.mark.parametrize(
-    "identity_mode", [
-        "none", "match", "existing_match", "widen",
-        "create_reads", "compact_search", "scale_search",
-    ]
+    "identity_mode",
+    [
+        "none",
+        "match",
+        "existing_match",
+        "widen",
+        "create_reads",
+        "compact_search",
+        "scale_search",
+    ],
 )
 def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
     connection_factory,
@@ -94,10 +100,15 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
             assert current_search[0] is None
             current_search[0] = set()
             old_search_replays[0] = tuple(seed.replay for seed in session.searches)
-            previous = (session.searches.copy(), session._context_preparation,
-                        session._prepared_request_inputs, session._delivered_turn,
-                        session.issued.copy(), session._issued_source_references.copy(),
-                        session._document_preparation)
+            previous = (
+                session.searches.copy(),
+                session._context_preparation,
+                session._prepared_request_inputs,
+                session._delivered_turn,
+                session.issued.copy(),
+                session._issued_source_references.copy(),
+                session._document_preparation,
+            )
             try:
                 result = original_search(session, questions, **kwargs)
             except BaseException:
@@ -111,7 +122,8 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                 with original_connect() as connection:
                     persisted = connection.execute(
                         "SELECT searches_json FROM workflow_assimilation.shared_identity_sessions "
-                        "WHERE tenant_id=%s AND batch_id=%s", (str(tenant), session.batch_id),
+                        "WHERE tenant_id=%s AND batch_id=%s",
+                        (str(tenant), session.batch_id),
                     ).fetchone()[0]
                 assert persisted == [seed.model_dump(mode="json") for seed in previous[0]]
                 raise
@@ -127,7 +139,8 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
             if current_search[0] is not None and identifiers:
                 repeated = current_search[0].intersection(identifiers)
                 assert not repeated, (
-                    "Search reacquired fresh original bodies within one handoff", sorted(repeated),
+                    "Search reacquired fresh original bodies within one handoff",
+                    sorted(repeated),
                 )
                 current_search[0].update(identifiers)
             return original_candidate_load(*args, **kwargs)
@@ -154,11 +167,16 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                     primitive_work["lexical_queries"] += 1
                     # Retain the exact failed query recipe even when the SQL deadline
                     # fires before the operation reaches its aggregate work receipt.
-                    record_property("native_state_query", json.dumps(
-                        {"sql": text, "params": params}, default=str,
-                    ))
-                if ("SELECT DISTINCT ON (effect.object_id,effect.access_scope_digest)"
-                        in " ".join(text.split())):
+                    record_property(
+                        "native_state_query",
+                        json.dumps(
+                            {"sql": text, "params": params},
+                            default=str,
+                        ),
+                    )
+                if "SELECT DISTINCT ON (effect.object_id,effect.access_scope_digest)" in " ".join(
+                    text.split()
+                ):
                     primitive_work["assimilation_corpus_queries"] += 1
                 if text.startswith("SELECT * FROM semantic_runs.object_local_state_effects "):
                     primitive_work["full_state_owner_reads"] += len(params[-1])
@@ -208,7 +226,9 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
             return original_replay_hydration(tenant_id, principal, request, payload, **kwargs)
 
         monkeypatch.setattr(
-            app.retrieval, "_hydrate_search_replay_with_exposure", guarded_replay_hydration,
+            app.retrieval,
+            "_hydrate_search_replay_with_exposure",
+            guarded_replay_hydration,
         )
 
     if compact_search:
@@ -328,36 +348,57 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
         # Maya is already a selected root through S1. S2 has a genuine unbound Maya
         # mention, so matching it changes source grounding without creating/widening roots.
         incoming = candidate(
-            tenant, "decisions", "existing-match-source", "1", order=3,
+            tenant,
+            "decisions",
+            "existing-match-source",
+            "1",
+            order=3,
             content="Maya must review Project Lantern's compatibility before its August 9 release.",
-        ).model_copy(update={
-            "attributes": (("native_signal_type", "architecture_decisions.adr.decision"),),
-        })
+        ).model_copy(
+            update={
+                "attributes": (("native_signal_type", "architecture_decisions.adr.decision"),),
+            }
+        )
         matched_source = app.evidence.append_for_identity(incoming, "held:existing-match").evidence
         bind_objects(app.objects, matched_source, (project,), viewer)
         ids += (matched_source.evidence_id,)
     if scale_search or compact_search:
         extra_ids = []
         topics = (
-            "cold-start sequencing", "durable checkpoint synchronization",
-            "network partition diagnosis", "schema upgrade compatibility",
-            "cross-region replication", "crash recovery ordering",
-            "certificate rotation", "garbage collection safety",
-            "query admission fairness", "backpressure propagation",
-            "disk compaction scheduling", "snapshot retention ownership",
-            "transaction conflict handling", "dependency rollout criteria",
-            "release artifact provenance", "observability cardinality limits",
-            "degraded-mode availability", "resource reservation accounting",
-            "failover readiness evidence", "retry idempotency requirements",
-            "routing-table reconciliation", "audit record completeness",
-            "deadline cancellation behavior", "operator escalation scope",
-            "binary format compatibility", "restoration verification evidence",
-            "load-shedding thresholds", "draining shutdown guarantees",
+            "cold-start sequencing",
+            "durable checkpoint synchronization",
+            "network partition diagnosis",
+            "schema upgrade compatibility",
+            "cross-region replication",
+            "crash recovery ordering",
+            "certificate rotation",
+            "garbage collection safety",
+            "query admission fairness",
+            "backpressure propagation",
+            "disk compaction scheduling",
+            "snapshot retention ownership",
+            "transaction conflict handling",
+            "dependency rollout criteria",
+            "release artifact provenance",
+            "observability cardinality limits",
+            "degraded-mode availability",
+            "resource reservation accounting",
+            "failover readiness evidence",
+            "retry idempotency requirements",
+            "routing-table reconciliation",
+            "audit record completeness",
+            "deadline cancellation behavior",
+            "operator escalation scope",
+            "binary format compatibility",
+            "restoration verification evidence",
+            "load-shedding thresholds",
+            "draining shutdown guarantees",
         )
         for n in range(1, 30 if scale_search else 2):
             text = (
                 "Project Lantern requires Maya's compatibility review before the August 9 release."
-                if compact_search else "Project Lantern uses Lumen for its diagnostic feed."
+                if compact_search
+                else "Project Lantern uses Lumen for its diagnostic feed."
                 if n == 1
                 else (
                     f"Project Lantern retains release note {n} about {topics[n - 2]}. "
@@ -462,6 +503,7 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                     inspect_packet(child)
 
         inspect_packet(event)
+
     preparations = []
     identity_reads = []
     identity_context_work = []
@@ -513,8 +555,10 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
         work["state_writer"] += 1
         effects = kwargs.get("effects", args[4] if len(args) > 4 else ())
         touched_state_predecessors.update(
-            mutation.predecessor_version_id for effect in effects
-            for mutation in effect.entry_mutations if mutation.predecessor_version_id is not None
+            mutation.predecessor_version_id
+            for effect in effects
+            for mutation in effect.entry_mutations
+            if mutation.predecessor_version_id is not None
         )
         return state_writer(*args, **kwargs)
 
@@ -537,18 +581,24 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
         return preview(request)
 
     def identities(*args, **kwargs):
-        needed = set(object_states._state_context_object_ids(args[3])) | set(
-            kwargs.get("extra_object_ids", ())
-        ) | {
-            oid for entry in kwargs.get("extra_entries", ())
-            for oid in (*entry.grounded_object_ids, *entry.contextual_object_ids)
-        }
+        needed = (
+            set(object_states._state_context_object_ids(args[3]))
+            | set(kwargs.get("extra_object_ids", ()))
+            | {
+                oid
+                for entry in kwargs.get("extra_entries", ())
+                for oid in (*entry.grounded_object_ids, *entry.contextual_object_ids)
+            }
+        )
         requested = tuple(sorted(needed - set(kwargs.get("exclude_object_ids", ())), key=str))
         result = context_objects(*args, **kwargs)
-        identity_context_work.append({
-            "needed_ids": len(needed), "requested_ids": len(requested),
-            "returned_ids": len(result),
-        })
+        identity_context_work.append(
+            {
+                "needed_ids": len(needed),
+                "requested_ids": len(requested),
+                "returned_ids": len(result),
+            }
+        )
         if requested:
             identity_reads.append(requested)
         return result
@@ -593,7 +643,8 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
             primitive_work["routing_tokenized_texts"] += 1
             primitive_work["routing_tokenized_characters"] += len(text)
             primitive_work[
-                "identity_surface_tokenized_texts" if identity_surface_depth[0]
+                "identity_surface_tokenized_texts"
+                if identity_surface_depth[0]
                 else "routing_fact_signal_tokenized_texts"
             ] += 1
             if identity_surface_depth[0]:
@@ -642,7 +693,9 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
         result = project_state(*args, **kwargs)
         if measured[0]:
             router_selected_versions.update(
-                entry.entry_version_id for owner in result for entry in owner.entries
+                entry.entry_version_id
+                for owner in result
+                for entry in owner.entries
                 if entry.entry_version_id is not None
             )
             primitive_work["routing_projections"] += 1
@@ -730,42 +783,54 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
         def count_assimilation(*args, **kwargs):
             previous = kwargs.get("previous")
             work["assimilation_preparation"] += 1
-            work["assimilation_corpus_builds" if previous is None
-                 else "assimilation_extensions"] += 1
+            work[
+                "assimilation_corpus_builds" if previous is None else "assimilation_extensions"
+            ] += 1
             corpus_depth[0] += 1
             before_bodies = len(state_body_reads)
             try:
                 result, prepared = assimilation_prepare(*args, **kwargs)
             finally:
                 corpus_depth[0] -= 1
-            corpus_reads.append({
-                "fresh": previous is None,
-                "compact_rows": len(prepared.rows),
-                "loaded_versions": len(prepared.loaded_versions),
-                "authorized_routing_candidates": len(prepared.entries),
-                "body_requests": sum(
-                    len(versions) for versions in state_body_reads[before_bodies:]
-                ),
-                "repeated_body_requests": sum(
-                    len(set(versions) & previous.loaded_versions)
-                    for versions in state_body_reads[before_bodies:]
-                ) if previous is not None else 0,
-            })
+            corpus_reads.append(
+                {
+                    "fresh": previous is None,
+                    "compact_rows": len(prepared.rows),
+                    "loaded_versions": len(prepared.loaded_versions),
+                    "authorized_routing_candidates": len(prepared.entries),
+                    "body_requests": sum(
+                        len(versions) for versions in state_body_reads[before_bodies:]
+                    ),
+                    "repeated_body_requests": sum(
+                        len(set(versions) & previous.loaded_versions)
+                        for versions in state_body_reads[before_bodies:]
+                    )
+                    if previous is not None
+                    else 0,
+                }
+            )
             return result, prepared
 
         def count_hydration(store, tenant_id, principal, snapshot, versions, **kwargs):
             before_bodies = len(state_body_reads)
             prior = set(kwargs["previous"].full_entries)
             result = assimilation_hydrate(
-                store, tenant_id, principal, snapshot, versions, **kwargs,
+                store,
+                tenant_id,
+                principal,
+                snapshot,
+                versions,
+                **kwargs,
             )
-            selected_body_hydrations.append({
-                "selected_versions": len(versions),
-                "body_requests": sum(len(ids) for ids in state_body_reads[before_bodies:]),
-                "repeated_body_requests": sum(
-                    len(set(ids) & prior) for ids in state_body_reads[before_bodies:]
-                ),
-            })
+            selected_body_hydrations.append(
+                {
+                    "selected_versions": len(versions),
+                    "body_requests": sum(len(ids) for ids in state_body_reads[before_bodies:]),
+                    "repeated_body_requests": sum(
+                        len(set(ids) & prior) for ids in state_body_reads[before_bodies:]
+                    ),
+                }
+            )
             return result
 
         def count_selected(store, tenant_id, principal, snapshot, object_ids, **kwargs):
@@ -778,7 +843,8 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                 if kwargs.get("include_content", True):
                     if compact_search:
                         assert set(versions) <= (
-                            router_selected_versions | delivered_state_versions
+                            router_selected_versions
+                            | delivered_state_versions
                             | touched_state_predecessors
                         ), "State read hydrated unselected untouched bodies"
                     primitive_work["full_state_body_rows"] += len(versions)
@@ -824,13 +890,18 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                 assert search_failure == "pair_mismatch"
                 result, exposure = kwargs["acquired_searches"][0]
                 assert exposure.evidence
-                kwargs["acquired_searches"] = ((
-                    result, exposure.model_copy(update={"evidence": ()}),
-                ),)
+                kwargs["acquired_searches"] = (
+                    (
+                        result,
+                        exposure.model_copy(update={"evidence": ()}),
+                    ),
+                )
             return advance_search(request, prepared, **kwargs)
 
         monkeypatch.setattr(
-            app.semantic_loop, "advance_identity_context", fail_acquired_search_once,
+            app.semantic_loop,
+            "advance_identity_context",
+            fail_acquired_search_once,
         )
 
     class Model(CodexCliProvider):
@@ -847,7 +918,8 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
             projected = reconciliation_request(request, identity_pending=True)
             delivered_state_versions.update(
                 entry.entry_version_id
-                for owner in request.object_local_states for entry in owner.entries
+                for owner in request.object_local_states
+                for entry in owner.entries
                 if entry.entry_version_id is not None
             )
             self.references = reference_choices(projected, sources)
@@ -887,12 +959,10 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                                         {
                                             "action": "match",
                                             "mention": {
-                                                "text": "Maya" if identity_mode == "existing_match"
+                                                "text": "Maya"
+                                                if identity_mode == "existing_match"
                                                 else "Project Lantern",
-                                                "choice": None,
-                                                "passage": card["passages"][0][
-                                                    "handle"
-                                                ],
+                                                "passage": card["passages"][0]["handle"],
                                             },
                                             "targets": [link["selector"]],
                                             "support": [],
@@ -905,7 +975,6 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                                 },
                             }
                         ],
-                        "finish": True,
                     }
                 response = proposal["response"]
                 response.pop("investigation_assessment")
@@ -946,7 +1015,6 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                                             "action": "create",
                                             "mention": {
                                                 "text": "Obscura",
-                                                "choice": None,
                                                 "passage": self.source_cards[0]["passages"][0][
                                                     "handle"
                                                 ],
@@ -966,7 +1034,6 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                                 },
                             }
                         ],
-                        "finish": True,
                     }
                     newest = make_run_handle(
                         tenant, self.snapshot, HandleKind.EVIDENCE, str(documents[-1][0])
@@ -1021,7 +1088,6 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                                             "action": "create",
                                             "mention": {
                                                 "text": "Lumen",
-                                                "choice": None,
                                                 "passage": self.source_cards[1]["passages"][0][
                                                     "handle"
                                                 ],
@@ -1076,29 +1142,38 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                                     assert len(search_body_reads) == 0
                                     search_failure_events.append("explicit_retry")
                                     searched = await sdk.call_tool(
-                                        "search_memory", {"questions": [remote_name]},
+                                        "search_memory",
+                                        {"questions": [remote_name]},
                                     )
                                 assert not searched.is_error, searched
                                 assert remote_name in json.dumps(searched.structured_content)
                                 tool_work.append(("search_new_root", dict(work), before_work))
                         if composed_reads:
                             before_work = dict(work)
-                            lookup_sources = [{
-                                "source": "S1", "names": ["Project Lantern Auxiliary"],
-                            }]
+                            lookup_sources = [
+                                {
+                                    "source": "S1",
+                                    "names": ["Project Lantern Auxiliary"],
+                                }
+                            ]
                             if compact_search:
                                 lookup_sources[0]["names"] += [
                                     f"Unmatched lookup label {index}" for index in range(8)
                                 ]
-                                lookup_sources.append({
-                                    "source": "S2", "names": [
-                                        f"Independent absent label {index}" for index in range(8)
-                                    ],
-                                })
+                                lookup_sources.append(
+                                    {
+                                        "source": "S2",
+                                        "names": [
+                                            f"Independent absent label {index}"
+                                            for index in range(8)
+                                        ],
+                                    }
+                                )
                             current_lookup[0] = compact_search
                             try:
                                 looked = await sdk.call_tool(
-                                    "lookup_objects", {"lookup": {"sources": lookup_sources}},
+                                    "lookup_objects",
+                                    {"lookup": {"sources": lookup_sources}},
                                 )
                             finally:
                                 current_lookup[0] = False
@@ -1112,11 +1187,7 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                             )
                             read = await sdk.call_tool(
                                 "read_evidence",
-                                {
-                                    "reads": [
-                                        {"evidence": newest, "part": "full"}
-                                    ]
-                                },
+                                {"reads": [{"evidence": newest, "part": "full"}]},
                             )
                             assert not read.is_error, read
                             assert documents[-1][1] in str(read.structured_content)
@@ -1129,11 +1200,7 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                                 handle = self.references.display({"evidence": handle})["evidence"]
                                 historical = await sdk.call_tool(
                                     "read_evidence",
-                                    {
-                                        "reads": [
-                                            {"evidence": handle, "part": "full"}
-                                        ]
-                                    },
+                                    {"reads": [{"evidence": handle, "part": "full"}]},
                                 )
                                 assert not historical.is_error, historical
                                 assert text in str(historical.structured_content)
@@ -1187,7 +1254,6 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                                                     "action": "match",
                                                     "mention": {
                                                         "text": "auxiliary",
-                                                        "choice": None,
                                                         "passage": self.source_cards[0]["passages"][
                                                             0
                                                         ]["handle"],
@@ -1201,13 +1267,13 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                                         },
                                     }
                                 ],
-                                "finish": True,
                             }
                         before = len(preparations), len(identity_reads)
                         before_work = dict(work)
-                        rejected = await assess_fixture_support(sdk, await sdk.call_tool(
-                            "stage_state_changes", {"submission": proposal}
-                        ))
+                        rejected = await assess_fixture_support(
+                            sdk,
+                            await sdk.call_tool("stage_state_changes", {"submission": proposal}),
+                        )
                         assert not rejected.is_error, json.dumps(rejected.structured_content)
                         rejection = rejected.structured_content
                         assert not rejection["settled"]
@@ -1246,25 +1312,36 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                             )
                         before = len(preparations), len(identity_reads)
                         before_work = dict(work)
-                        corrected = await assess_fixture_support(sdk, await sdk.call_tool(
-                            "amend_state_changes",
-                            {
-                                "amendment": {
-                                    "removals": [draft_choice(
-                                        rejection, fields=("beliefs", "remove"),
-                                        owner=proposal["response"]["objects"][0]["object"],
-                                    )],
-                                    "additions": [{
-                                        "target": draft_choice(
-                                            rejection, kind="collection", label="objects",
-                                        ),
-                                        "value": {
-                                            **proposal["response"]["objects"][0], "object": owner,
-                                        },
-                                    }],
-                                }
-                            },
-                        ))
+                        corrected = await assess_fixture_support(
+                            sdk,
+                            await sdk.call_tool(
+                                "amend_state_changes",
+                                {
+                                    "amendment": {
+                                        "removals": [
+                                            draft_choice(
+                                                rejection,
+                                                fields=("beliefs", "remove"),
+                                                owner=proposal["response"]["objects"][0]["object"],
+                                            )
+                                        ],
+                                        "additions": [
+                                            {
+                                                "target": draft_choice(
+                                                    rejection,
+                                                    kind="collection",
+                                                    label="objects",
+                                                ),
+                                                "value": {
+                                                    **proposal["response"]["objects"][0],
+                                                    "object": owner,
+                                                },
+                                            }
+                                        ],
+                                    }
+                                },
+                            ),
+                        )
                         assert not corrected.is_error
                         receipt = corrected.structured_content
                         assert receipt["settled"], json.dumps(receipt)
@@ -1297,22 +1374,30 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                             # Change only Goal rationale after a settled two-creation draft.
                             # The identity/State proposal is byte-for-byte unchanged.
                             before_work = dict(work)
-                            amended = await assess_fixture_support(sdk, await sdk.call_tool(
-                                "amend_state_changes",
-                                {
-                                    "amendment": {
-                                        "updates": [{
-                                            "target": draft_choice(
-                                                receipt, fields=("reason", "desired_state"),
-                                            ),
-                                            "fields": {"reason": (
-                                                "The original pursuit continues; "
-                                                "Maya owns the compatibility step."
-                                            )},
-                                        }],
-                                    }
-                                },
-                            ))
+                            amended = await assess_fixture_support(
+                                sdk,
+                                await sdk.call_tool(
+                                    "amend_state_changes",
+                                    {
+                                        "amendment": {
+                                            "updates": [
+                                                {
+                                                    "target": draft_choice(
+                                                        receipt,
+                                                        fields=("reason", "desired_state"),
+                                                    ),
+                                                    "fields": {
+                                                        "reason": (
+                                                            "The original pursuit continues; "
+                                                            "Maya owns the compatibility step."
+                                                        )
+                                                    },
+                                                }
+                                            ],
+                                        }
+                                    },
+                                ),
+                            )
                             assert not amended.is_error, amended
                             receipt = amended.structured_content
                             assert receipt["settled"], receipt
@@ -1329,11 +1414,7 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                             before_work = dict(work)
                             late = await sdk.call_tool(
                                 "read_evidence",
-                                {
-                                    "reads": [
-                                        {"evidence": handle, "part": "full"}
-                                    ]
-                                },
+                                {"reads": [{"evidence": handle, "part": "full"}]},
                             )
                             assert not late.is_error, late
                             assert text in str(late.structured_content)
@@ -1343,7 +1424,7 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                             assert c.execute(
                                 "SELECT count(*) FROM "
                                 "semantic_runs.object_local_state_entry_versions"
-                             ).fetchone() == (initial_entry_count,)
+                            ).fetchone() == (initial_entry_count,)
                             assert c.execute(
                                 "SELECT count(*) FROM semantic_runs.goal_versions"
                             ).fetchone() == (2 if composed_reads else 1,)
@@ -1431,9 +1512,8 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
         if scale_search:
             assert len(rows) == 3124 and rows[-1] == (answer,)
         else:
-            assert (
-                len(rows) == (initial_entry_count + 2 if composed_reads else 2)
-                and rows[-1] == (answer,)
+            assert len(rows) == (initial_entry_count + 2 if composed_reads else 2) and rows[-1] == (
+                answer,
             )
         if composed_reads:
             current_rows = c.execute(
@@ -1578,8 +1658,9 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
             )
             assert all(item["repeated_body_requests"] == 0 for item in corpus_reads), totals
             assert selected_body_hydrations, totals
-            assert all(item["repeated_body_requests"] == 0
-                       for item in selected_body_hydrations), totals
+            assert all(item["repeated_body_requests"] == 0 for item in selected_body_hydrations), (
+                totals
+            )
             assert max(map(len, state_body_reads), default=0) < 1417, (
                 "dense owner was fully hydrated before selection: " + json.dumps(totals)
             )
@@ -1638,12 +1719,17 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                 "author_prior_original",
                 "author_late_original",
             }:
-                assert after == {**before, **{
-                    field: before.get(field, 0) + 1
-                    for field in (
-                        "incremental_state", "assimilation_preparation", "assimilation_extensions",
-                    )
-                }}, (phase, totals)
+                assert after == {
+                    **before,
+                    **{
+                        field: before.get(field, 0) + 1
+                        for field in (
+                            "incremental_state",
+                            "assimilation_preparation",
+                            "assimilation_extensions",
+                        )
+                    },
+                }, (phase, totals)
             elif phase == "author_repeat":
                 assert after == before, (phase, totals)
         assert work["incremental_state"] == (3 if compact_search else 1) + len(documents), totals
@@ -1661,7 +1747,10 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
 
 
 def test_native_existing_match_gate_detects_disabled_reuse_after_publication_and_replay(
-    connection_factory, tenant, monkeypatch, record_property,
+    connection_factory,
+    tenant,
+    monkeypatch,
+    record_property,
 ):
     prepare = SemanticLoop._prepare_changed_identity_context
 
@@ -1673,13 +1762,21 @@ def test_native_existing_match_gate_detects_disabled_reuse_after_publication_and
     monkeypatch.setattr(SemanticLoop, "_prepare_changed_identity_context", creation_only)
     with pytest.raises(AssertionError, match="existing binding repeated cold preparation"):
         test_native_stage_amend_publication_and_cold_replay_bound_total_work(
-            connection_factory, tenant, monkeypatch, "existing_match", record_property,
+            connection_factory,
+            tenant,
+            monkeypatch,
+            "existing_match",
+            record_property,
         )
 
 
 @pytest.mark.parametrize("failure", ["rollback", "pair_mismatch"])
 def test_native_search_handoff_failure_rolls_back_then_explicit_retry_publishes_and_replays(
-    connection_factory, tenant, monkeypatch, record_property, failure,
+    connection_factory,
+    tenant,
+    monkeypatch,
+    record_property,
+    failure,
 ):
     captured = []
 
@@ -1689,7 +1786,11 @@ def test_native_search_handoff_failure_rolls_back_then_explicit_retry_publishes_
             captured.append(json.loads(value))
 
     test_native_stage_amend_publication_and_cold_replay_bound_total_work(
-        connection_factory, tenant, monkeypatch, "compact_search", capture,
+        connection_factory,
+        tenant,
+        monkeypatch,
+        "compact_search",
+        capture,
         search_failure=failure,
     )
     assert len(captured) == 1
@@ -1700,10 +1801,16 @@ def test_native_search_handoff_failure_rolls_back_then_explicit_retry_publishes_
 
 
 @pytest.mark.parametrize(
-    "regression", ["reacquire_fresh", "rehydrate_prior", "hydrate_all_state"],
+    "regression",
+    ["reacquire_fresh", "rehydrate_prior", "hydrate_all_state"],
 )
 def test_compact_native_gate_rejects_redundant_search_work_before_publication(
-    connection_factory, tenant, monkeypatch, record_property, caplog, regression,
+    connection_factory,
+    tenant,
+    monkeypatch,
+    record_property,
+    caplog,
+    regression,
 ):
     if regression == "reacquire_fresh":
         search = retrieval_postgres.PostgresRetrieval._search_with_replay_and_exposure
@@ -1714,7 +1821,9 @@ def test_compact_native_gate_rejects_redundant_search_work_before_publication(
             return result
 
         monkeypatch.setattr(
-            retrieval_postgres.PostgresRetrieval, "_search_with_replay_and_exposure", reacquire,
+            retrieval_postgres.PostgresRetrieval,
+            "_search_with_replay_and_exposure",
+            reacquire,
         )
         expected = "Search reacquired fresh original bodies within one handoff"
     elif regression == "rehydrate_prior":
@@ -1724,7 +1833,10 @@ def test_compact_native_gate_rejects_redundant_search_work_before_publication(
             if session.searches:
                 previous = session.searches[-1]
                 session.app.retrieval._hydrate_search_replay_with_exposure(
-                    session.tenant, session.principal, previous.request, previous.replay,
+                    session.tenant,
+                    session.principal,
+                    previous.request,
+                    previous.replay,
                 )
             return search(session, questions, **kwargs)
 
@@ -1735,23 +1847,38 @@ def test_compact_native_gate_rejects_redundant_search_work_before_publication(
 
         def reacquire(store, tenant_id, principal, snapshot, versions, *, previous, **kwargs):
             return hydrate(
-                store, tenant_id, principal, snapshot, tuple(previous.entries),
-                previous=previous, **kwargs,
+                store,
+                tenant_id,
+                principal,
+                snapshot,
+                tuple(previous.entries),
+                previous=previous,
+                **kwargs,
             )
 
         monkeypatch.setattr(
-            object_states.PostgresObjectLocalStateStore, "hydrate_assimilation_state", reacquire,
+            object_states.PostgresObjectLocalStateStore,
+            "hydrate_assimilation_state",
+            reacquire,
         )
         expected = "State read hydrated unselected untouched bodies"
     if regression == "hydrate_all_state":
         with pytest.raises(AssertionError, match=expected):
             test_native_stage_amend_publication_and_cold_replay_bound_total_work(
-                connection_factory, tenant, monkeypatch, "compact_search", record_property,
+                connection_factory,
+                tenant,
+                monkeypatch,
+                "compact_search",
+                record_property,
             )
     else:
         with pytest.raises(BaseExceptionGroup):
             test_native_stage_amend_publication_and_cold_replay_bound_total_work(
-                connection_factory, tenant, monkeypatch, "compact_search", record_property,
+                connection_factory,
+                tenant,
+                monkeypatch,
+                "compact_search",
+                record_property,
             )
         assert expected in caplog.text
     # The deliberately expensive handoff is caught before canonical publication.
@@ -1782,7 +1909,9 @@ def test_composed_native_gate_detects_disabled_prepared_advancement_after_public
     def lose_one_read_advancement(loop, request, prepared, **kwargs):
         advanced = advance(loop, request, prepared, **kwargs)
         if (
-            advanced is not None and not discarded and not kwargs.get("acquired_searches")
+            advanced is not None
+            and not discarded
+            and not kwargs.get("acquired_searches")
             and set(prepared.request.document_read_evidence_handles)
             < set(request.document_read_evidence_handles)
         ):
@@ -1840,7 +1969,10 @@ def test_composed_native_gate_detects_repeated_scoring_after_successful_publicat
 
 
 def test_composed_native_gate_detects_rehydration_of_unchanged_batch_after_publication(
-    connection_factory, tenant, monkeypatch, record_property,
+    connection_factory,
+    tenant,
+    monkeypatch,
+    record_property,
 ):
     """An exact successful operation must not hide repeated original-source hydration."""
     prepare = _BatchSession._prepare_current_context
@@ -1854,7 +1986,11 @@ def test_composed_native_gate_detects_rehydration_of_unchanged_batch_after_publi
         AssertionError, match="unchanged batch recipe rehydrated exact originals"
     ) as rejected:
         test_native_stage_amend_publication_and_cold_replay_bound_total_work(
-            connection_factory, tenant, monkeypatch, "create_reads", record_property,
+            connection_factory,
+            tenant,
+            monkeypatch,
+            "create_reads",
+            record_property,
         )
     totals = json.loads(str(rejected.value).splitlines()[0].split(": ", 1)[1])
     assert totals["canonical_publication"] == 1
@@ -1863,21 +1999,26 @@ def test_composed_native_gate_detects_rehydration_of_unchanged_batch_after_publi
 
 
 def test_composed_native_gate_detects_dense_matching_after_successful_publication(
-    connection_factory, tenant, monkeypatch, record_property,
+    connection_factory,
+    tenant,
+    monkeypatch,
+    record_property,
 ):
     """Scanning zero-strength entries preserves results but must fail the work bound."""
+
     def dense_matches(signal, terms, semantic, owner, index):
-        return (
-            set(index.inputs)
-            if owner is None else set(index.owners.get(owner, ()))
-        )
+        return set(index.inputs) if owner is None else set(index.owners.get(owner, ()))
 
     monkeypatch.setattr(state_routing, "_matching_state_entries", dense_matches)
     with pytest.raises(
         AssertionError, match="sparse State matching scanned every eligible entry"
     ) as rejected:
         test_native_stage_amend_publication_and_cold_replay_bound_total_work(
-            connection_factory, tenant, monkeypatch, "scale_search", record_property,
+            connection_factory,
+            tenant,
+            monkeypatch,
+            "scale_search",
+            record_property,
         )
     totals = json.loads(str(rejected.value).splitlines()[0].split(": ", 1)[1])
     assert totals["canonical_publication"] == 1

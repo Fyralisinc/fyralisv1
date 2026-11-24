@@ -105,9 +105,7 @@ def test_normalization_accepts_bounded_provider_start_time_skew() -> None:
 
     result = normalize_fireflies_transcript_capture_v1(_capture(provider))
 
-    assert result.header.meeting_started_at == datetime(
-        2026, 10, 28, 18, 58, 11, tzinfo=UTC
-    )
+    assert result.header.meeting_started_at == datetime(2026, 10, 28, 18, 58, 11, tzinfo=UTC)
 
     transcript["dateString"] = "2026-10-28T18:53:59.000Z"  # type: ignore[index]
     with pytest.raises(FirefliesNormalizationError, match="meeting date"):

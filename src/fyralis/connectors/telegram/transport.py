@@ -13,6 +13,7 @@ from fyralis.connectors.runtime import (
     RawDeliveryV1,
 )
 from fyralis.connectors.telegram_documents import adapt_telegram_message_v1
+from fyralis.evidence import EvidenceKind, RevisionCapability
 from fyralis.foundation import Contract
 from fyralis.ingestion import (
     APPEND_COMMAND_DOMAIN_V1,
@@ -190,8 +191,8 @@ class TelegramRawNormalizerV1:
                         revision_key=occurrence.revision_key,
                         predecessor_revision_key=None,
                         revision_order=collection_version,
-                        revision_capability="full_snapshot_total_order",
-                        kind="message",
+                        revision_capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
+                        kind=EvidenceKind.MESSAGE,
                         content="\n\n".join(block.text for block in occurrence.blocks),
                         source_created_at=occurrence.source_created_at,
                         source_updated_at=occurrence.source_updated_at,

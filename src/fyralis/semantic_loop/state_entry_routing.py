@@ -173,8 +173,11 @@ def route_active_state_entries(
         trace=trace,
     )
     return _pack_scored_state_entries(
-        scored, hard_required_entries=hard_required_entries,
-        max_entries=max_entries, max_characters=max_characters, trace=trace,
+        scored,
+        hard_required_entries=hard_required_entries,
+        max_entries=max_entries,
+        max_characters=max_characters,
+        trace=trace,
     )
 
 
@@ -214,12 +217,19 @@ def _score_active_state_entries(
     original_candidates = tuple(candidates)
     inputs = {version: _entry_inputs(candidate) for version, candidate in versions.items()}
     reusable = previous is not None and previous.index.inputs == inputs
-    index = previous.index if reusable and previous is not None else _index_state_entries(
-        original_candidates, previous.index if previous is not None else None, inputs=inputs,
+    index = (
+        previous.index
+        if reusable and previous is not None
+        else _index_state_entries(
+            original_candidates,
+            previous.index if previous is not None else None,
+            inputs=inputs,
+        )
     )
     metadata = {
-        item.object_id: tuple(sorted(set((item.name, *item.aliases)),
-                                     key=lambda name: (-len(name), name)))
+        item.object_id: tuple(
+            sorted(set((item.name, *item.aliases)), key=lambda name: (-len(name), name))
+        )
         for item in object_metadata
     }
     identity_mentions = previous.identity_mentions.copy() if previous is not None else {}
@@ -237,17 +247,29 @@ def _score_active_state_entries(
         # Labels can affect duplicate credit only for identities that already
         # supply this signal's structural routing path. Raw text never changes.
         identity_names = tuple(
-            (oid, metadata[oid]) for oid in sorted(set(signal.object_ids), key=str)
+            (oid, metadata[oid])
+            for oid in sorted(set(signal.object_ids), key=str)
             if oid in metadata and (oid in index.owners or oid in index.relationships)
         )
         old = previous.signals.get(signal.signal_id) if reusable and previous is not None else None
         scored = (
-            old if old is not None and old.signal == signal
-            and old.semantic == semantic and old.owner == read_owner
-            and old.identity_names == identity_names and old.trace == trace
+            old
+            if old is not None
+            and old.signal == signal
+            and old.semantic == semantic
+            and old.owner == read_owner
+            and old.identity_names == identity_names
+            and old.trace == trace
             else _score_state_signal(
-                signal, semantic, read_owner, versions, index, identity_names,
-                identity_mentions, identity_surfaces, trace,
+                signal,
+                semantic,
+                read_owner,
+                versions,
+                index,
+                identity_names,
+                identity_mentions,
+                identity_surfaces,
+                trace,
             )
         )
         signal_scores[signal.signal_id] = scored
@@ -263,29 +285,46 @@ def _score_active_state_entries(
     if requested_owners:
         # A read's owner is its scope, not merely a relevance hint. Repeated sources
         # for one owner must not buy more turns than another requested subject.
-        per_signal = [tuple(sorted(
-            (version for version in versions
-             if versions[version].object_id == owner and version in matched_versions),
-            key=lambda version: (-best_scores[version], version),
-        )) for owner in requested_owners]
+        per_signal = [
+            tuple(
+                sorted(
+                    (
+                        version
+                        for version in versions
+                        if versions[version].object_id == owner and version in matched_versions
+                    ),
+                    key=lambda version: (-best_scores[version], version),
+                )
+            )
+            for owner in requested_owners
+        ]
     costs = {
         version: len(candidate.entry.dimension or "") + len(candidate.entry.statement)
         for version, candidate in versions.items()
     }
     return _ScoredStateEntries(
-        versions=versions, handles=handles,
+        versions=versions,
+        handles=handles,
         matches={version: tuple(value) for version, value in matches.items()},
-        best_scores=best_scores, rankings=tuple(per_signal), costs=costs,
-        corrected_entries=frozenset(corrected_entries), requested_owners=requested_owners,
-        index=index, signals=signal_scores, identity_mentions=identity_mentions,
-        identity_surfaces=identity_surfaces, trace=trace,
+        best_scores=best_scores,
+        rankings=tuple(per_signal),
+        costs=costs,
+        corrected_entries=frozenset(corrected_entries),
+        requested_owners=requested_owners,
+        index=index,
+        signals=signal_scores,
+        identity_mentions=identity_mentions,
+        identity_surfaces=identity_surfaces,
+        trace=trace,
     )
 
 
 def _entry_inputs(candidate: AuthorizedStateEntryCandidate) -> _EntryInputs:
     entry = candidate.entry
     return (
-        candidate.object_id, entry.dimension or "", entry.statement,
+        candidate.object_id,
+        entry.dimension or "",
+        entry.statement,
         frozenset(entry.full_support_evidence_ids),
         frozenset(entry.full_support_grounded_object_ids) - {candidate.object_id},
         frozenset(entry.contextual_object_ids) - {candidate.object_id},
@@ -295,11 +334,16 @@ def _entry_inputs(candidate: AuthorizedStateEntryCandidate) -> _EntryInputs:
 def _index_state_entries(
     candidates: tuple[AuthorizedStateEntryCandidate, ...],
     previous: _StateEntryIndex | None = None,
-    *, inputs: dict[str, _EntryInputs] | None = None,
+    *,
+    inputs: dict[str, _EntryInputs] | None = None,
 ) -> _StateEntryIndex:
-    incoming = inputs if inputs is not None else {
-        candidate.entry.entry_version_id: _entry_inputs(candidate) for candidate in candidates
-    }
+    incoming = (
+        inputs
+        if inputs is not None
+        else {
+            candidate.entry.entry_version_id: _entry_inputs(candidate) for candidate in candidates
+        }
+    )
     # Grow the already checked batch view without reparsing its original text. Any
     # changed old support/content takes the ordinary fresh path. Record order,
     # presentation metadata and newly exposed names are not text dependencies.
@@ -337,13 +381,21 @@ def _index_state_entries(
         for oid in grounded | contextual:
             _add_index_posting(relationships, changed_relationships, oid, version)
     return _StateEntryIndex(
-        incoming, tokens, support, owners, words, evidence, relationships,
+        incoming,
+        tokens,
+        support,
+        owners,
+        words,
+        evidence,
+        relationships,
     )
 
 
 def _add_index_posting[PostingKey: str](
-    postings: dict[PostingKey, set[str]], changed: set[PostingKey],
-    key: PostingKey, version: str,
+    postings: dict[PostingKey, set[str]],
+    changed: set[PostingKey],
+    key: PostingKey,
+    version: str,
 ) -> None:
     if key not in changed:
         postings[key] = set(postings.get(key, ()))
@@ -352,8 +404,11 @@ def _add_index_posting[PostingKey: str](
 
 
 def _matching_state_entries(
-    signal: StateEntryRoutingSignal, terms: set[str], semantic: Collection[str],
-    owner: ObjectId | None, index: _StateEntryIndex,
+    signal: StateEntryRoutingSignal,
+    terms: set[str],
+    semantic: Collection[str],
+    owner: ObjectId | None,
+    index: _StateEntryIndex,
 ) -> set[str]:
     """Recall the exact union of existing pathways before computing their strengths."""
     matched = set(semantic)
@@ -370,8 +425,11 @@ def _matching_state_entries(
 
 
 def _score_state_signal(
-    signal: StateEntryRoutingSignal, semantic: tuple[str, ...], owner: ObjectId | None,
-    versions: Mapping[str, AuthorizedStateEntryCandidate], index: _StateEntryIndex,
+    signal: StateEntryRoutingSignal,
+    semantic: tuple[str, ...],
+    owner: ObjectId | None,
+    versions: Mapping[str, AuthorizedStateEntryCandidate],
+    index: _StateEntryIndex,
     identity_names: _IdentityNames = (),
     identity_mentions: dict[_MentionKey, tuple[frozenset[str], frozenset[str]]] | None = None,
     identity_surfaces: dict[str, frozenset[str]] | None = None,
@@ -393,8 +451,12 @@ def _score_state_signal(
         for oid, pattern in patterns.items()
     }
     paths: dict[StatePathway, dict[str, tuple[int, int]]] = {
-        "object": {}, "relationship": {}, "lexical": {}, "correction": {},
-        "semantic": {}, "provenance": {},
+        "object": {},
+        "relationship": {},
+        "lexical": {},
+        "correction": {},
+        "semantic": {},
+        "provenance": {},
     }
     for version in _matching_state_entries(signal, terms, semantic, owner, index):
         candidate = versions[version]
@@ -408,17 +470,26 @@ def _score_state_signal(
             paths["object"][version] = (1, 0)
         if grounded & objects or contextual & objects:
             paths["relationship"][version] = (
-                2 * len(grounded & objects) + len(contextual & objects), len(grounded & objects),
+                2 * len(grounded & objects) + len(contextual & objects),
+                len(grounded & objects),
             )
         dimension, statement = index.tokens[version]
         dimension_overlap, statement_overlap = len(dimension & terms), len(statement & terms)
         if (dimension_overlap or statement_overlap) and _independent_lexical_overlap(
-            candidate, terms, dimension, statement,
+            candidate,
+            terms,
+            dimension,
+            statement,
             objects & ({candidate.object_id} | grounded | contextual),
-            names_by_object, patterns, source_names, mentions, surfaces,
+            names_by_object,
+            patterns,
+            source_names,
+            mentions,
+            surfaces,
         ):
             paths["lexical"][version] = (
-                dimension_overlap + statement_overlap, dimension_overlap,
+                dimension_overlap + statement_overlap,
+                dimension_overlap,
             )
         if corrected & support:
             paths["correction"][version] = (1, 0)
@@ -441,15 +512,21 @@ def _score_state_signal(
         for version, values in ranks.items()
     }
     return _SignalStateScores(
-        signal, semantic, owner,
-        {version: tuple(value) for version, value in matches.items()}, scores,
+        signal,
+        semantic,
+        owner,
+        {version: tuple(value) for version, value in matches.items()},
+        scores,
         tuple(sorted(scores, key=lambda version: (-scores[version], version))),
-        frozenset(paths["correction"]), identity_names, trace,
+        frozenset(paths["correction"]),
+        identity_names,
+        trace,
     )
 
 
 def _identity_surface_terms(
-    text: str, pattern: re.Pattern[str] | None,
+    text: str,
+    pattern: re.Pattern[str] | None,
     surfaces: dict[str, frozenset[str]] | None = None,
 ) -> frozenset[str]:
     if pattern is None:
@@ -465,9 +542,13 @@ def _identity_surface_terms(
 
 
 def _independent_lexical_overlap(
-    candidate: AuthorizedStateEntryCandidate, query: set[str],
-    dimension: set[str], statement: set[str], structural_ids: set[ObjectId],
-    names: Mapping[ObjectId, tuple[str, ...]], patterns: Mapping[ObjectId, re.Pattern[str] | None],
+    candidate: AuthorizedStateEntryCandidate,
+    query: set[str],
+    dimension: set[str],
+    statement: set[str],
+    structural_ids: set[ObjectId],
+    names: Mapping[ObjectId, tuple[str, ...]],
+    patterns: Mapping[ObjectId, re.Pattern[str] | None],
     source_names: Mapping[ObjectId, frozenset[str]],
     mentions: dict[_MentionKey, tuple[frozenset[str], frozenset[str]]],
     surfaces: dict[str, frozenset[str]],
@@ -545,25 +626,29 @@ def _pack_scored_state_entries(
             selected.append(version)
             selected_set.add(version)
             characters += costs[version]
-    decisions = tuple(
-        StateEntryRoutingDecision(
-            entry=versions[version].entry.handle,
-            entry_version_id=version,
-            selection="detailed" if version in selected_set else "omitted",
-            reason=(
-                "hard_required"
-                if version in required
-                else "ranked_match"
-                if version in selected_set
-                else "no_match"
-                if not matches[version]
-                else "budget"
-            ),
-            matches=tuple(matches[version]),
-            score=best_scores[version],
+    decisions = (
+        tuple(
+            StateEntryRoutingDecision(
+                entry=versions[version].entry.handle,
+                entry_version_id=version,
+                selection="detailed" if version in selected_set else "omitted",
+                reason=(
+                    "hard_required"
+                    if version in required
+                    else "ranked_match"
+                    if version in selected_set
+                    else "no_match"
+                    if not matches[version]
+                    else "budget"
+                ),
+                matches=tuple(matches[version]),
+                score=best_scores[version],
+            )
+            for version in sorted(versions)
         )
-        for version in sorted(versions)
-    ) if trace else ()
+        if trace
+        else ()
+    )
     return StateEntryRoutingResult(
         detailed_entry_version_ids=tuple(selected),
         omitted_entry_version_ids=tuple(sorted(versions.keys() - selected_set)) if trace else (),
@@ -590,8 +675,9 @@ def _name_pattern(names: Sequence[str]) -> re.Pattern[str] | None:
             groups.append((re.compile(prefix, re.I), prefix, [re.escape(name[1:])]))
     if not groups:
         return None
-    alternatives = "|".join(prefix + "(?:" + "|".join(suffixes) + ")"
-                            for _, prefix, suffixes in groups)
+    alternatives = "|".join(
+        prefix + "(?:" + "|".join(suffixes) + ")" for _, prefix, suffixes in groups
+    )
     return re.compile(r"(?<!\w)(?:" + alternatives + r")(?!\w)", re.I)
 
 

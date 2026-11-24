@@ -279,11 +279,14 @@ def test_machine_disconnect_failure_fences_generation_for_retry() -> None:
     calls: list[object] = []
     app, _store = _app(calls)
     common = [("csrf_token", "csrf"), ("generation", "2")]
-    assert _post(
-        app,
-        "/credentials",
-        [*common, ("base_url", "https://grafana.example"), ("credential", "token")],
-    ).status == 303
+    assert (
+        _post(
+            app,
+            "/credentials",
+            [*common, ("base_url", "https://grafana.example"), ("credential", "token")],
+        ).status
+        == 303
+    )
     assert _post(app, "/selection", [*common, ("resource_id", "dashboard:a")]).status == 303
     assert _post(app, "/canary", common).status == 303
     assert _post(app, "/ready", common).status == 303
@@ -302,11 +305,14 @@ def test_machine_disconnect_failure_fences_generation_for_retry() -> None:
     attention = app.handle("GET", "/", {}, b"", csrf_token="csrf").body
     assert b"Cleanup-only credential" in attention
     assert b"official token instructions" in attention
-    assert _post(
-        app,
-        "/cleanup-credential",
-        [*common, ("credential", "replacement-admin-token")],
-    ).status == 303
+    assert (
+        _post(
+            app,
+            "/cleanup-credential",
+            [*common, ("credential", "replacement-admin-token")],
+        ).status
+        == 303
+    )
     assert [value.get_secret_value() for value in cleanup_credentials] == [
         "replacement-admin-token"
     ]
@@ -326,9 +332,12 @@ def test_machine_disconnect_failure_fences_generation_for_retry() -> None:
     assert failed_retirement.status == 400
     assert b"private-custody-failure" not in failed_retirement.body
     assert app._bridge.lifecycle.snapshot.state is SourceConnectionStateV1.DISCONNECTED  # type: ignore[attr-defined]
-    assert b"Retire local credentials again" in app.handle(  # type: ignore[attr-defined]
-        "GET", "/", {}, b"", csrf_token="csrf"
-    ).body
+    assert (
+        b"Retire local credentials again"
+        in app.handle(  # type: ignore[attr-defined]
+            "GET", "/", {}, b"", csrf_token="csrf"
+        ).body
+    )
     assert _post(app, "/disconnect", common).status == 303
     assert retired == [True]
 

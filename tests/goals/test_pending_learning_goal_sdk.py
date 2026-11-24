@@ -78,11 +78,14 @@ class SdkPendingSharedModel(PendingSharedModel):
                 await sdk.initialize()
                 selected = await sdk.call_tool(
                     "select_learning_questions",
-                    current_authored_arguments("select_learning_questions", {
-                        "result": handles.issue(
-                            self.discover_learning(self.discovery).model_dump(mode="json")
-                        )
-                    }),
+                    current_authored_arguments(
+                        "select_learning_questions",
+                        {
+                            "result": handles.issue(
+                                self.discover_learning(self.discovery).model_dump(mode="json")
+                            )
+                        },
+                    ),
                 )
                 assert not selected.is_error, selected
                 ids = selected.structured_content["seed_ids"]
@@ -113,10 +116,13 @@ class SdkPendingSharedModel(PendingSharedModel):
                     assert not explained.is_error, explained
                     published = await sdk.call_tool(
                         "publish_learning_capabilities",
-                        current_authored_arguments("publish_learning_capabilities", {
-                            "seed_id": seed_id,
-                            "publication": handles.issue(self.publication(context, index)),
-                        }),
+                        current_authored_arguments(
+                            "publish_learning_capabilities",
+                            {
+                                "seed_id": seed_id,
+                                "publication": handles.issue(self.publication(context, index)),
+                            },
+                        ),
                     )
                     assert not published.is_error, published
                     assert published.structured_content["status"] == "published", (
@@ -170,9 +176,11 @@ class SdkPendingSharedModel(PendingSharedModel):
                         continuation = None
                         while True:
                             page = await sdk.call_tool(
-                                "read_goal_source", {
-                                    "source": token, "continuation": continuation,
-                                }
+                                "read_goal_source",
+                                {
+                                    "source": token,
+                                    "continuation": continuation,
+                                },
                             )
                             assert not page.is_error, page
                             continuation = page.structured_content["continuation"]

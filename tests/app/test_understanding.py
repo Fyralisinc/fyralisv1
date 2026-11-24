@@ -14,10 +14,14 @@ from tests.app.test_contextual_reports import reports as reports
 def test_authenticated_understanding_has_explicit_scope_and_no_inference(reports):
     app, viewer, first, second, subject, _ = reports
     from tests.capabilities.test_inquiry_loop import observed
-    source,_ = observed(app,viewer,subject,"Line 2: a reported check.","read-original")
+
+    source, _ = observed(app, viewer, subject, "Line 2: a reported check.", "read-original")
     policy = GoalHostPolicy(
-        principal=viewer, actor_object_id=app.goal_clarifications._authorizer(viewer, first.object_id).actor_object_id,
-        human_report_owner_object_ids=frozenset({first.object_id})
+        principal=viewer,
+        actor_object_id=app.goal_clarifications._authorizer(
+            viewer, first.object_id
+        ).actor_object_id,
+        human_report_owner_object_ids=frozenset({first.object_id}),
     )
     host = ProductGoalBrowserHttpApp(
         app,
@@ -45,7 +49,7 @@ def test_authenticated_understanding_has_explicit_scope_and_no_inference(reports
             )
             assert result.status_code == 200, result.text
             assert result.json()["entries"]
-            assert (await client.get("/evidence/"+str(source.evidence_id))).status_code==200
+            assert (await client.get("/evidence/" + str(source.evidence_id))).status_code == 200
             assert result.json()["subject_name"] == "Line 2"
             assert "not an exhaustive" in result.json()["coverage"]
             denied = await client.get(
@@ -59,11 +63,11 @@ def test_authenticated_understanding_has_explicit_scope_and_no_inference(reports
 def test_contextual_ask_cited_answer_and_saved_scope_withdrawal(
     reports, connection_factory, instant
 ):
-    from fyralis.app import compose_runtime, UnderstandingContext, read_understanding
+    from fyralis.app import UnderstandingContext, compose_runtime, read_understanding
     from fyralis.foundation import FrozenClock
     from fyralis.product.ask import ProductAskHttpApp
     from fyralis.semantic_loop import AnswerCall, AnswerSegment, SemanticTurnResponse
-    from tests.capabilities.test_inquiry_loop import observed, CONFIG
+    from tests.capabilities.test_inquiry_loop import CONFIG, observed
 
     app, viewer, first, _, subject, _ = reports
     source, _ = observed(
@@ -168,9 +172,12 @@ def test_contextual_ask_cited_answer_and_saved_scope_withdrawal(
             calls = model.calls
             identifier = response.json()["conversation_id"]
             followup = {
-                "request_id": "thread-subject-followup", "thread_id": "subject-followup",
-                "parent_request_id": identifier, "mode": "quick_answer",
-                "question": "What does the operator check?", "message_text": "What does the operator check?",
+                "request_id": "thread-subject-followup",
+                "thread_id": "subject-followup",
+                "parent_request_id": identifier,
+                "mode": "quick_answer",
+                "question": "What does the operator check?",
+                "message_text": "What does the operator check?",
             }
             http._understanding_owners = frozenset()
             denied = await client.post("/ask", json=followup)
@@ -191,9 +198,14 @@ def test_contextual_ask_cited_answer_and_saved_scope_withdrawal(
                 continued_body = continued.json()
             assert continued_body["status"] == "completed", continued_body
             http._understanding_owners = frozenset()
-            followup.update(request_id="second-thread-followup", parent_request_id=continued_body["conversation_id"])
+            followup.update(
+                request_id="second-thread-followup",
+                parent_request_id=continued_body["conversation_id"],
+            )
             calls = model.calls
-            assert (await client.get("/ask/" + continued_body["conversation_id"])).status_code == 403
+            assert (
+                await client.get("/ask/" + continued_body["conversation_id"])
+            ).status_code == 403
             denied = await client.post("/ask", json=followup)
             assert denied.status_code == 403, denied.text
             assert model.calls == calls

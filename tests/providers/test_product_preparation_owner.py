@@ -17,10 +17,21 @@ from tests.providers.test_product_ask_host_contract import overflow_turn
 
 
 def answer_wire():
-    return {"calls": [{"tool": "answer", "segments": [{
-        "text": "The small independent subject remains pending.", "factual": True,
-        "basis": ["version-small"],
-    }], "coverage_statement": "The omitted subject remains an explicit gap."}]}
+    return {
+        "calls": [
+            {
+                "tool": "answer",
+                "segments": [
+                    {
+                        "text": "The small independent subject remains pending.",
+                        "factual": True,
+                        "basis": ["version-small"],
+                    }
+                ],
+                "coverage_statement": "The omitted subject remains an explicit gap.",
+            }
+        ]
+    }
 
 
 @pytest.mark.parametrize("route", ["cli", "budgeted-cli", "explicit-api"])
@@ -39,17 +50,32 @@ def test_one_actual_product_preparation_per_contact_with_exact_fitted_accounting
         from fyralis.providers.ask_responses import AskResponsesProvider
 
         def invoke(body, send):
-            contacts.append((body["instructions"] + "\n" + body["input"],
-                             body["text"]["format"]["schema"]))
-            return {"status": "completed", "output": [{"type": "message", "content": [{
-                "type": "output_text", "text": json.dumps(answer_wire()),
-            }]}]}
+            contacts.append(
+                (body["instructions"] + "\n" + body["input"], body["text"]["format"]["schema"])
+            )
+            return {
+                "status": "completed",
+                "output": [
+                    {
+                        "type": "message",
+                        "content": [
+                            {
+                                "type": "output_text",
+                                "text": json.dumps(answer_wire()),
+                            }
+                        ],
+                    }
+                ],
+            }
 
         provider = AskResponsesProvider(
-            CodexCliConfig(), invoke=invoke,
-            client=httpx2.Client(transport=httpx2.MockTransport(
-                lambda _: pytest.fail("No HTTP contact in a scripted projection test")
-            )),
+            CodexCliConfig(),
+            invoke=invoke,
+            client=httpx2.Client(
+                transport=httpx2.MockTransport(
+                    lambda _: pytest.fail("No HTTP contact in a scripted projection test")
+                )
+            ),
         )
     else:
         provider = ProductAskCliProvider(CodexCliConfig(), runner=runner)
@@ -57,7 +83,8 @@ def test_one_actual_product_preparation_per_contact_with_exact_fitted_accounting
     provider._build_question = builder
     delegate = (
         BudgetedModelAdapter(provider, physical_call_limit=2)
-        if route == "budgeted-cli" else provider
+        if route == "budgeted-cli"
+        else provider
     )
     request = overflow_turn()
     try:
@@ -81,9 +108,9 @@ def test_one_actual_product_preparation_per_contact_with_exact_fitted_accounting
             assert actual_prompt == prompt
             assert "version-overflow" not in json.dumps(actual_schema)
             assert "version-small" in json.dumps(actual_schema)
-            assert chars == len(json.dumps(
-                actual_schema, ensure_ascii=False, separators=(",", ":")
-            ))
+            assert chars == len(
+                json.dumps(actual_schema, ensure_ascii=False, separators=(",", ":"))
+            )
         assert contacts[0] == contacts[1]
         if route == "budgeted-cli":
             for record in delegate.records:
@@ -139,15 +166,29 @@ def test_failed_contact_clears_preparation_before_explicit_correction(failure, r
             if len(attempts) == 1 and failure == "transport":
                 raise RuntimeError("Controlled transport failure")
             wire = answer_wire() if len(attempts) > 1 else {"calls": []}
-            return {"status": "completed", "output": [{"type": "message", "content": [{
-                "type": "output_text", "text": json.dumps(wire),
-            }]}]}
+            return {
+                "status": "completed",
+                "output": [
+                    {
+                        "type": "message",
+                        "content": [
+                            {
+                                "type": "output_text",
+                                "text": json.dumps(wire),
+                            }
+                        ],
+                    }
+                ],
+            }
 
         provider = AskResponsesProvider(
-            CodexCliConfig(), invoke=invoke,
-            client=httpx2.Client(transport=httpx2.MockTransport(
-                lambda _: pytest.fail("No HTTP contact in a scripted failure test")
-            )),
+            CodexCliConfig(),
+            invoke=invoke,
+            client=httpx2.Client(
+                transport=httpx2.MockTransport(
+                    lambda _: pytest.fail("No HTTP contact in a scripted failure test")
+                )
+            ),
         )
     else:
         provider = ProductAskCliProvider(CodexCliConfig(), runner=runner)

@@ -2,6 +2,7 @@
 
 import json
 from datetime import timedelta
+from typing import ClassVar
 
 import pytest
 
@@ -121,7 +122,7 @@ def test_native_discovery_corrected_selection_paging_restart_and_checked_complet
     class Model:
         attempted_early = False
         saw_root = False
-        inspected = set()
+        inspected: ClassVar[set[str]] = set()
 
         def next(self, context):
             f = context.frame
@@ -132,7 +133,9 @@ def test_native_discovery_corrected_selection_paging_restart_and_checked_complet
                 return WorkDecision(
                     kind="invoke",
                     invocation=invocation(
-                        work, "search", SEARCH,
+                        work,
+                        "search",
+                        SEARCH,
                         questions=["Release launch canary qualification requirements"],
                     ),
                 )
@@ -152,8 +155,11 @@ def test_native_discovery_corrected_selection_paging_restart_and_checked_complet
             if reads and reads[-1].key != invalid_id:
                 last = reads[-1]
                 inspect = WorkRecordRead(
-                    mode="read", collection="results", key=last.key,
-                    revision=last.revision, pointer="/data/next_offset",
+                    mode="read",
+                    collection="results",
+                    key=last.key,
+                    revision=last.revision,
+                    pointer="/data/next_offset",
                 )
                 if f.inspection is None or f.inspection.request != inspect:
                     return WorkDecision(kind="inspect", inspection=inspect)
@@ -166,7 +172,9 @@ def test_native_discovery_corrected_selection_paging_restart_and_checked_complet
             return WorkDecision(
                 kind="invoke",
                 invocation=invocation(
-                    work, f"page-{offset}" if reads else "unissued-locator", SOURCE,
+                    work,
+                    f"page-{offset}" if reads else "unissued-locator",
+                    SOURCE,
                     search_command_id=search_id,
                     source_locator=root if reads else "jira://company/UNISSUED",
                     offset=offset,
@@ -213,8 +221,9 @@ def test_native_discovery_corrected_selection_paging_restart_and_checked_complet
     assert not current.inputs
     assert any("Completion evidence does not meet" in m for m in current.messages)
     assert pages[-1].complete
-    assert model.inspected == {r.command_id for r in current.results
-                               if r.tool == SOURCE and r.status == "completed"}
+    assert model.inspected == {
+        r.command_id for r in current.results if r.tool == SOURCE and r.status == "completed"
+    }
     first = next(r for r in current.results if r.tool == SOURCE and r.status == "completed")
     assert all(not i.candidate.access.required_compartments for i in pages[0].evidence)
     assert first.access.required_compartments == frozenset({"private"})

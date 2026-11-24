@@ -125,13 +125,11 @@ it("retains an independent next suggestion beside a decision without a second pr
   const onOpenGoal = vi.fn();
   const view = render(<HomeGoalCard entry={entry} onOpenGoal={onOpenGoal} />);
   expect(screen.getAllByRole("button")).toHaveLength(1);
-  await userEvent
-    .setup()
-    .click(
-      screen.getByRole("button", {
-        name: `Open goal: ${focus.goal.desired_state}`,
-      }),
-    );
+  await userEvent.setup().click(
+    screen.getByRole("button", {
+      name: `Open goal: ${focus.goal.desired_state}`,
+    }),
+  );
   expect(onOpenGoal).toHaveBeenCalledWith(focus.goal.goal_id, {
     kind: "decision",
     id: fixtureWaiting[0].item_id,

@@ -313,9 +313,13 @@ def test_native_sdk_rejection_source_expansion_and_correction_share_one_call(
                 for source in session.packet()["sources"]:
                     continuation = None
                     while True:
-                        read = await sdk.call_tool("read_identity_source", {
-                            "source": source["handle"], "continuation": continuation,
-                        })
+                        read = await sdk.call_tool(
+                            "read_identity_source",
+                            {
+                                "source": source["handle"],
+                                "continuation": continuation,
+                            },
+                        )
                         continuation = read.structured_content["continuation"]
                         if tail in read.structured_content["text"] or continuation is None:
                             break

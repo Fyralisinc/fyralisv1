@@ -386,8 +386,7 @@ class ParameterizedWorkPreparer:
         return tuple(
             VerifierResourceMismatch(key, tool, requested, granted)
             for key, tool, requested in checks
-            if tool in tools
-            and not requested <= (granted := frozenset(tools[tool].resource_ids))
+            if tool in tools and not requested <= (granted := frozenset(tools[tool].resource_ids))
         )
 
     @staticmethod
@@ -603,9 +602,11 @@ class ParameterizedWorkPreparer:
             checks=checks,
             tools=tools,
             max_model_calls=min(authority.max_model_calls, self.new_work_limits[0])
-            if self.new_work_limits else authority.max_model_calls,
+            if self.new_work_limits
+            else authority.max_model_calls,
             max_tool_calls=min(authority.max_tool_calls, self.new_work_limits[1])
-            if self.new_work_limits else authority.max_tool_calls,
+            if self.new_work_limits
+            else authority.max_tool_calls,
             deadline=deadline,
             maintenance=maintenance,
             step_bindings=recipe.step_bindings,

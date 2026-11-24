@@ -45,6 +45,7 @@ class _IdentityContextRead:
 @dataclass
 class _IdentityReadOperation:
     """Shared read data inside one call; source authority remains source-specific."""
+
     cursor: Any
     available: int
     version: int
@@ -52,7 +53,8 @@ class _IdentityReadOperation:
     flows: dict[tuple[EvidenceId, EvidenceId], bool] = field(default_factory=dict)
     rows: dict[tuple[Any, ...], list[Any]] = field(default_factory=dict)
     sources: dict[tuple[Any, ...], tuple[list[IdentitySource], IdentitySource]] = field(
-        default_factory=dict)
+        default_factory=dict
+    )
     native_rows: dict[tuple[Any, ...], list[Any]] = field(default_factory=dict)
     native_proofs: dict[tuple[Any, ...], list[EvidenceId]] = field(default_factory=dict)
     native_visible: dict[tuple[Any, ...], bool] = field(default_factory=dict)
@@ -116,31 +118,57 @@ class IdentityContextReader:
         exclude_candidate_ids: tuple[ObjectId, ...] = (),
         exact_names_only: bool = False,
     ) -> tuple[IdentityContext, int]:
-        return self.read_many(tenant, principal, (_IdentityContextRead(
-            trigger_id, context_ids, candidate_names, checked_names, candidate_ids,
-            exclude_candidate_ids, exact_names_only,
-        ),), as_of_sequence)[0]
+        return self.read_many(
+            tenant,
+            principal,
+            (
+                _IdentityContextRead(
+                    trigger_id,
+                    context_ids,
+                    candidate_names,
+                    checked_names,
+                    candidate_ids,
+                    exclude_candidate_ids,
+                    exact_names_only,
+                ),
+            ),
+            as_of_sequence,
+        )[0]
 
     def read_many(
-        self, tenant: TenantId, principal: PrincipalContext,
-        reads: tuple[_IdentityContextRead, ...], as_of_sequence: int | None,
+        self,
+        tenant: TenantId,
+        principal: PrincipalContext,
+        reads: tuple[_IdentityContextRead, ...],
+        as_of_sequence: int | None,
     ) -> tuple[tuple[IdentityContext, int], ...]:
         if not reads:
             return ()
         with self.connect() as connection, connection.cursor(row_factory=dict_row) as cur:
             available = cur.execute(
                 "SELECT COALESCE(max(evidence_sequence),0) AS n FROM evidence.items WHERE "
-                "tenant_id=%s", (str(tenant),),
+                "tenant_id=%s",
+                (str(tenant),),
             ).fetchone()
             assert available is not None
             operation = _IdentityReadOperation(cur, available["n"], _registry_version(cur, tenant))
-            return tuple(self._read(
-                tenant, principal, item.trigger_id, item.context_ids, as_of_sequence,
-                candidate_names=item.candidate_names, checked_names=item.checked_names,
-                candidate_ids=item.candidate_ids, exclude_candidate_ids=item.exclude_candidate_ids,
-                exact_names_only=item.exact_names_only, _operation=operation,
-                _derive_candidate_names=item.derive_candidate_names,
-            ) for item in reads)
+            return tuple(
+                self._read(
+                    tenant,
+                    principal,
+                    item.trigger_id,
+                    item.context_ids,
+                    as_of_sequence,
+                    candidate_names=item.candidate_names,
+                    checked_names=item.checked_names,
+                    candidate_ids=item.candidate_ids,
+                    exclude_candidate_ids=item.exclude_candidate_ids,
+                    exact_names_only=item.exact_names_only,
+                    _operation=operation,
+                    _derive_candidate_names=item.derive_candidate_names,
+                )
+                for item in reads
+            )
 
     def _read(
         self,
@@ -181,6 +209,7 @@ class IdentityContextReader:
                 if pair not in _operation.flows:
                     _operation.flows[pair] = _support_can_flow(cur, tenant, trigger_id, key)
                 return _operation.flows[pair]
+
             # Scope through the existing name/alias indexes before hydrating Objects.
             scope_sql = ""
             scope_args: tuple[object, ...] = ()
@@ -246,8 +275,13 @@ class IdentityContextReader:
                     if exact_names_only
                     else (list(candidate_names), list(candidate_names), token_query)
                 )
-            row_key = (cutoff, candidate_names, candidate_ids, exclude_candidate_ids,
-                       exact_names_only)
+            row_key = (
+                cutoff,
+                candidate_names,
+                candidate_ids,
+                exclude_candidate_ids,
+                exact_names_only,
+            )
             if row_key not in _operation.rows:
                 _operation.rows[row_key] = (
                     []
@@ -307,16 +341,20 @@ class IdentityContextReader:
                     "fact_key,%s,%s,%s) AS visible FROM objects.native_identity_support "
                     "WHERE tenant_id=%s AND object_id=ANY(%s) "
                     "GROUP BY tenant_id,object_id,fact_kind,fact_key",
-                    (str(principal.principal_id), sorted(principal.compartments), cutoff,
-                     str(tenant), missing),
+                    (
+                        str(principal.principal_id),
+                        sorted(principal.compartments),
+                        cutoff,
+                        str(tenant),
+                        missing,
+                    ),
                 ).fetchall():
                     key = (cutoff, proof["object_id"], proof["fact_kind"], proof["fact_key"])
                     native_proofs[key] = [EvidenceId(e) for e in proof["evidence_ids"]]
                     native_at_cutoff[key] = proof["visible"]
                 native_loaded.update((cutoff, key) for key in missing)
 
-            def supported(object_id: str, kind: str, key: str,
-                          old_ids: Sequence[str]) -> bool:
+            def supported(object_id: str, kind: str, key: str, old_ids: Sequence[str]) -> bool:
                 proofs = native_proofs.get((cutoff, object_id, kind, key))
                 if proofs is not None:
                     # Renew authority for the same previously observed native fact;
@@ -335,15 +373,25 @@ class IdentityContextReader:
             # Provider-native syntax is an indexed identity lookup independent of
             # whatever display name the model proposes. Never guess export scope.
             c = trigger.candidate
-            native_keys = tuple(dict.fromkeys(
-                [("jira.user.id", match.group(1)) for match in re.finditer(
-                    r"\[~accountid:([^\]\s]+)\]",
-                    c.content.replace("[jira:user:", "[~accountid:"))]
-                + [("slack.user.id", match.group(1)) for match in re.finditer(
-                    r"<@([A-Z0-9]+)>", c.content)]
-                + [("jira.issue.key", match.group(0)) for match in re.finditer(
-                    r"\b[A-Z][A-Z0-9]+-\d+\b", c.content)]
-            ))[:64]
+            native_keys = tuple(
+                dict.fromkeys(
+                    [
+                        ("jira.user.id", match.group(1))
+                        for match in re.finditer(
+                            r"\[~accountid:([^\]\s]+)\]",
+                            c.content.replace("[jira:user:", "[~accountid:"),
+                        )
+                    ]
+                    + [
+                        ("slack.user.id", match.group(1))
+                        for match in re.finditer(r"<@([A-Z0-9]+)>", c.content)
+                    ]
+                    + [
+                        ("jira.issue.key", match.group(0))
+                        for match in re.finditer(r"\b[A-Z][A-Z0-9]+-\d+\b", c.content)
+                    ]
+                )
+            )[:64]
             exact_native_ids: set[ObjectId] = set()
             if native_keys and not candidate_ids:
                 native_key = (trigger_id, cutoff, native_keys)
@@ -362,19 +410,32 @@ class IdentityContextReader:
                         "AND objects.identity_visible(o.tenant_id,o.object_id,%s,%s) "
                         "AND objects.identity_reference_visible(r.tenant_id,r.source_instance_id,"
                         "r.reference_namespace,r.reference_value,%s,%s)",
-                        (Jsonb([dict(namespace=namespace, value=value)
-                                for namespace, value in native_keys]), str(tenant),
-                         str(c.source_instance_id), version, version, str(principal.principal_id),
-                         sorted(principal.compartments), str(principal.principal_id),
-                         sorted(principal.compartments)),
+                        (
+                            Jsonb(
+                                [
+                                    dict(namespace=namespace, value=value)
+                                    for namespace, value in native_keys
+                                ]
+                            ),
+                            str(tenant),
+                            str(c.source_instance_id),
+                            version,
+                            version,
+                            str(principal.principal_id),
+                            sorted(principal.compartments),
+                            str(principal.principal_id),
+                            sorted(principal.compartments),
+                        ),
                     ).fetchall()
                 native_rows = _operation.native_rows[native_key]
                 load_native_proofs([row["object_id"] for row in native_rows])
                 for row in native_rows:
                     native_object_id = ObjectId(row["object_id"])
                     if native_object_id in exclude_candidate_ids or not supported(
-                        str(native_object_id), "reference", row["source_reference_id"],
-                        row["evidence_ids"] or []
+                        str(native_object_id),
+                        "reference",
+                        row["source_reference_id"],
+                        row["evidence_ids"] or [],
                     ):
                         continue
                     exact_native_ids.add(native_object_id)
@@ -422,8 +483,12 @@ class IdentityContextReader:
                             c.author_locator,
                         ),
                     ).fetchall()
-                    if any(not supported(str(author.object_id), r["fact_kind"], r["fact_key"],
-                                         r["evidence_ids"]) for r in author_support):
+                    if any(
+                        not supported(
+                            str(author.object_id), r["fact_kind"], r["fact_key"], r["evidence_ids"]
+                        )
+                        for r in author_support
+                    ):
                         author = None
                 newer = cur.execute(
                     "SELECT 1 FROM evidence.items WHERE tenant_id=%s AND source_instance_id=%s "
@@ -510,7 +575,7 @@ class IdentityContextReader:
                         sources.append(source(value))
                 if sum(len(s.text) for s in sources) + len(c.content) > 48000:
                     raise IdentityValidationError("identity context budget exceeded")
-    
+
                 trigger_source = source(trigger)
                 _operation.sources[source_key] = (sources, trigger_source)
             sources, trigger_source = _operation.sources[source_key]
@@ -536,22 +601,39 @@ class IdentityContextReader:
                     if author_row is not None:
                         rows = [author_row, *rows]
             candidates = []
-            missing_display = [row["object_id"] for row in rows
-                               if (cutoff, row["object_id"]) not in _operation.display_names]
+            missing_display = [
+                row["object_id"]
+                for row in rows
+                if (cutoff, row["object_id"]) not in _operation.display_names
+            ]
             if missing_display:
-                display_names = {row["object_id"]: row["display_name"] for row in cur.execute(
-                    "SELECT object_id,objects.native_identity_display_name(tenant_id,object_id,"
-                    "%s,%s,%s) AS display_name FROM objects.objects WHERE tenant_id=%s "
-                    "AND object_id=ANY(%s)",
-                    (str(principal.principal_id), sorted(principal.compartments), cutoff,
-                     str(tenant), missing_display),
-                ).fetchall()}
-                _operation.display_names.update({(cutoff, key): value
-                                                 for key, value in display_names.items()})
-            display_names = {row["object_id"]: _operation.display_names.get(
-                (cutoff, row["object_id"])) for row in rows}
-            rows = [{**row, "canonical_name": display_names[row["object_id"]]}
-                    for row in rows if display_names.get(row["object_id"]) is not None]
+                display_names = {
+                    row["object_id"]: row["display_name"]
+                    for row in cur.execute(
+                        "SELECT object_id,objects.native_identity_display_name(tenant_id,object_id,"
+                        "%s,%s,%s) AS display_name FROM objects.objects WHERE tenant_id=%s "
+                        "AND object_id=ANY(%s)",
+                        (
+                            str(principal.principal_id),
+                            sorted(principal.compartments),
+                            cutoff,
+                            str(tenant),
+                            missing_display,
+                        ),
+                    ).fetchall()
+                }
+                _operation.display_names.update(
+                    {(cutoff, key): value for key, value in display_names.items()}
+                )
+            display_names = {
+                row["object_id"]: _operation.display_names.get((cutoff, row["object_id"]))
+                for row in rows
+            }
+            rows = [
+                {**row, "canonical_name": display_names[row["object_id"]]}
+                for row in rows
+                if display_names.get(row["object_id"]) is not None
+            ]
             # The ordered candidate query has already checked Object visibility. Hydrate
             # support and visible aliases in bounded pages on this same connection instead
             # of opening a connection and issuing three queries for every candidate.
@@ -613,9 +695,18 @@ class IdentityContextReader:
                         "r.reference_namespace,r.reference_value,%s,%s) "
                         "ORDER BY r.object_id,r.source_instance_id,r.reference_namespace,"
                         "r.reference_value",
-                        (missing, str(tenant), version, cutoff, str(tenant), version,
-                         str(principal.principal_id), sorted(principal.compartments),
-                         str(principal.principal_id), sorted(principal.compartments)),
+                        (
+                            missing,
+                            str(tenant),
+                            version,
+                            cutoff,
+                            str(tenant),
+                            version,
+                            str(principal.principal_id),
+                            sorted(principal.compartments),
+                            str(principal.principal_id),
+                            sorted(principal.compartments),
+                        ),
                     ).fetchall()
                     for metadata_key in missing:
                         _operation.definitions[(cutoff, metadata_key)] = []
@@ -623,25 +714,36 @@ class IdentityContextReader:
                         _operation.references[(cutoff, metadata_key)] = []
                     for definition in definition_rows:
                         _operation.definitions[(cutoff, str(definition["object_id"]))].append(
-                            EvidenceId(definition["evidence_id"]))
+                            EvidenceId(definition["evidence_id"])
+                        )
                     for alias in alias_rows:
                         _operation.aliases[(cutoff, str(alias["object_id"]))].append(alias)
                     for reference in reference_rows:
                         _operation.references[(cutoff, str(reference["issued_id"]))].append(
-                            reference)
+                            reference
+                        )
                     load_native_proofs(list({row["object_id"] for row in reference_rows}))
                     _operation.metadata_loaded.update((cutoff, key) for key in missing)
                 definitions = {key: _operation.definitions[(cutoff, key)] for key in ids}
                 aliases: dict[str, list[str]] = {}
                 for alias in (row for key in ids for row in _operation.aliases[(cutoff, key)]):
-                    if supported(alias["object_id"], "alias", alias["normalized_alias"],
-                                 alias["evidence_ids"] or []):
+                    if supported(
+                        alias["object_id"],
+                        "alias",
+                        alias["normalized_alias"],
+                        alias["evidence_ids"] or [],
+                    ):
                         aliases.setdefault(str(alias["object_id"]), []).append(alias["alias"])
                 references: dict[str, list[SourceReferenceInput]] = {}
-                for reference in (row for key in ids
-                                  for row in _operation.references[(cutoff, key)]):
-                    if supported(reference["object_id"], "reference",
-                                 reference["source_reference_id"], reference["evidence_ids"] or []):
+                for reference in (
+                    row for key in ids for row in _operation.references[(cutoff, key)]
+                ):
+                    if supported(
+                        reference["object_id"],
+                        "reference",
+                        reference["source_reference_id"],
+                        reference["evidence_ids"] or [],
+                    ):
                         references.setdefault(str(reference["issued_id"]), []).append(
                             SourceReferenceInput(
                                 source_instance_id=reference["source_instance_id"],
@@ -652,8 +754,9 @@ class IdentityContextReader:
                 for row in page:
                     object_id = ObjectId(row["object_id"])
                     object_key = str(object_id)
-                    if not supported(object_key, "object", object_key,
-                                     definitions.get(object_key, [])):
+                    if not supported(
+                        object_key, "object", object_key, definitions.get(object_key, [])
+                    ):
                         continue
                     allowed = aliases.get(object_key, [])
                     if (
@@ -693,33 +796,56 @@ class IdentityContextReader:
             # Project authorized matching origins to their current identity. Keep their
             # supported labels as orientation; no label/proof/history is moved or copied.
             candidate_keys = tuple(candidate.object_id for candidate in candidates)
-            missing_representatives = tuple(key for key in candidate_keys
-                if (cutoff, key) not in _operation.representatives)
+            missing_representatives = tuple(
+                key for key in candidate_keys if (cutoff, key) not in _operation.representatives
+            )
             if missing_representatives:
                 fresh_representatives = visible_identity_representatives(
-                    cur, tenant, principal, missing_representatives, version, cutoff,
+                    cur,
+                    tenant,
+                    principal,
+                    missing_representatives,
+                    version,
+                    cutoff,
                 )
-                _operation.representatives.update({(cutoff, key): fresh_representatives.get(key)
-                                                   for key in missing_representatives})
-            representatives = {key: representative_id for key in candidate_keys
-                               if (representative_id := _operation.representatives[
-                                   (cutoff, key)]) is not None}
-            missing_heads = {key for key in representatives.values()
-                             if (cutoff, key) not in _operation.heads}
+                _operation.representatives.update(
+                    {
+                        (cutoff, key): fresh_representatives.get(key)
+                        for key in missing_representatives
+                    }
+                )
+            representatives = {
+                key: representative_id
+                for key in candidate_keys
+                if (representative_id := _operation.representatives[(cutoff, key)]) is not None
+            }
+            missing_heads = {
+                key for key in representatives.values() if (cutoff, key) not in _operation.heads
+            }
             if missing_heads:
-                new_heads = {ObjectId(row["object_id"]): row for row in cur.execute(
-                    "SELECT o.object_id,objects.native_identity_display_name(o.tenant_id,"
-                    "o.object_id,%s,%s,%s) AS canonical_name,o.object_kind,EXISTS ("
-                    "SELECT 1 FROM objects.identity_definition_support s,"
-                    "unnest(s.evidence_ids) sid JOIN evidence.items e ON e.evidence_id=sid "
-                    "WHERE s.tenant_id=o.tenant_id AND s.object_id=o.object_id "
-                    "AND e.tenant_id=s.tenant_id AND e.evidence_sequence>%s) AS future "
-                    "FROM objects.objects o WHERE o.tenant_id=%s AND o.object_id=ANY(%s)",
-                    (str(principal.principal_id), sorted(principal.compartments), cutoff,
-                     cutoff, str(tenant), list(missing_heads)),
-                ).fetchall()}
-                _operation.heads.update({(cutoff, key): new_heads.get(key)
-                                         for key in missing_heads})
+                new_heads = {
+                    ObjectId(row["object_id"]): row
+                    for row in cur.execute(
+                        "SELECT o.object_id,objects.native_identity_display_name(o.tenant_id,"
+                        "o.object_id,%s,%s,%s) AS canonical_name,o.object_kind,EXISTS ("
+                        "SELECT 1 FROM objects.identity_definition_support s,"
+                        "unnest(s.evidence_ids) sid JOIN evidence.items e ON e.evidence_id=sid "
+                        "WHERE s.tenant_id=o.tenant_id AND s.object_id=o.object_id "
+                        "AND e.tenant_id=s.tenant_id AND e.evidence_sequence>%s) AS future "
+                        "FROM objects.objects o WHERE o.tenant_id=%s AND o.object_id=ANY(%s)",
+                        (
+                            str(principal.principal_id),
+                            sorted(principal.compartments),
+                            cutoff,
+                            cutoff,
+                            str(tenant),
+                            list(missing_heads),
+                        ),
+                    ).fetchall()
+                }
+                _operation.heads.update(
+                    {(cutoff, key): new_heads.get(key) for key in missing_heads}
+                )
             heads = {key: _operation.heads[(cutoff, key)] for key in representatives.values()}
             combined: dict[ObjectId, IdentityCandidate] = {}
             for candidate in candidates:
@@ -730,23 +856,34 @@ class IdentityContextReader:
                 if current is None or current["future"] or current["canonical_name"] is None:
                     continue
                 prior = combined.get(representative)
-                family_labels = tuple(dict.fromkeys((
-                    *(prior.aliases if prior else ()),
-                    *((candidate.name,) if representative != candidate.object_id else ()),
-                    *candidate.aliases,
-                )))
-                refs = tuple(dict.fromkeys((
-                    *(prior.native_references if prior else ()), *candidate.native_references,
-                )))
-                combined[representative] = candidate.model_copy(update={
-                    "object_id": representative, "name": current["canonical_name"],
-                    "kind": ObjectKind(current["object_kind"]), "aliases": family_labels,
-                    "native_references": refs,
-                })
+                family_labels = tuple(
+                    dict.fromkeys(
+                        (
+                            *(prior.aliases if prior else ()),
+                            *((candidate.name,) if representative != candidate.object_id else ()),
+                            *candidate.aliases,
+                        )
+                    )
+                )
+                refs = tuple(
+                    dict.fromkeys(
+                        (
+                            *(prior.native_references if prior else ()),
+                            *candidate.native_references,
+                        )
+                    )
+                )
+                combined[representative] = candidate.model_copy(
+                    update={
+                        "object_id": representative,
+                        "name": current["canonical_name"],
+                        "kind": ObjectKind(current["object_kind"]),
+                        "aliases": family_labels,
+                        "native_references": refs,
+                    }
+                )
             candidates = list(combined.values())
-            exact_native_ids = {
-                representatives.get(key, key) for key in exact_native_ids
-            }
+            exact_native_ids = {representatives.get(key, key) for key in exact_native_ids}
 
             # Source-linked identities precede lexical matches; opaque ID is only a stable tie-
             # break.
@@ -873,9 +1010,12 @@ class IdentityContextReader:
                         status="resolved",
                     )
                     left, right = (
-                        (max(0, b.mention.start - 150),
-                         min(len(value.candidate.content), b.mention.end + 150))
-                        if b.mention is not None else (0, len(value.candidate.content))
+                        (
+                            max(0, b.mention.start - 150),
+                            min(len(value.candidate.content), b.mention.end + 150),
+                        )
+                        if b.mention is not None
+                        else (0, len(value.candidate.content))
                     )
                     excerpts.append(source(value, start=left, end=right, hints=(hint,)))
                     seen.add(key)

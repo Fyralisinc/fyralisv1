@@ -40,9 +40,14 @@ def test_author_only_preflight_uses_remaining_contact_then_preserves_exhausted_s
     assert tuple(model.records) == before and len(calls) == 2
 
 
-@pytest.mark.parametrize("stage,minimum", [
-    ("atomic-joint-batch", 1), ("atomic-joint-proposal-review", 1), ("person-goals-prepare", 2),
-])
+@pytest.mark.parametrize(
+    "stage,minimum",
+    [
+        ("atomic-joint-batch", 1),
+        ("atomic-joint-proposal-review", 1),
+        ("person-goals-prepare", 2),
+    ],
+)
 def test_atomic_preflight_runs_before_transport_or_external_reservation(stage, minimum, tmp_path):
     reservations = []
     schema, output = tmp_path / "schema.json", tmp_path / "response.json"
@@ -96,8 +101,12 @@ def test_interruption_keeps_trial_charge_and_original_failure_label(tmp_path, fa
         raise failure("interrupted")
 
     model = CompanyTrialProvider(
-        CodexCliConfig(), call_limit=1, character_limit=100, runner=interrupted,
-        reserve_call=lambda: reservations.append(True), record_sink=saved.append,
+        CodexCliConfig(),
+        call_limit=1,
+        character_limit=100,
+        runner=interrupted,
+        reserve_call=lambda: reservations.append(True),
+        record_sink=saved.append,
     )
     model._request = _request()
     with pytest.raises(failure):
@@ -116,7 +125,10 @@ def test_interruption_keeps_trial_charge_and_original_failure_label(tmp_path, fa
 @pytest.mark.parametrize("sink", [False, True])
 @pytest.mark.parametrize("failure", [KeyboardInterrupt, RuntimeError, None])
 def test_trial_receipt_fault_preserves_primary_and_inmemory_charge(
-    tmp_path, monkeypatch, sink, failure,
+    tmp_path,
+    monkeypatch,
+    sink,
+    failure,
 ):
     schema, output = tmp_path / "schema.json", tmp_path / "response.json"
     schema.write_text("{}")
@@ -133,14 +145,19 @@ def test_trial_receipt_fault_preserves_primary_and_inmemory_charge(
         raise OSError("record disk unavailable")
 
     model = CompanyTrialProvider(
-        CodexCliConfig(), call_limit=1, character_limit=100, runner=transport,
+        CodexCliConfig(),
+        call_limit=1,
+        character_limit=100,
+        runner=transport,
         record_sink=failed_sink if sink else None,
     )
     model._request = _request()
     if not sink:
-        monkeypatch.setattr(model, "_save", lambda suffix, value: (
-            failed_sink(None) if suffix == "response.json" else None
-        ))
+        monkeypatch.setattr(
+            model,
+            "_save",
+            lambda suffix, value: failed_sink(None) if suffix == "response.json" else None,
+        )
     with pytest.raises(type(primary) if primary is not None else OSError) as caught:
         model._call(command, "prompt", tmp_path, 1)
     if primary is not None:
@@ -153,7 +170,9 @@ def test_trial_receipt_fault_preserves_primary_and_inmemory_charge(
 
 @pytest.mark.parametrize("call_limit", [1, 2])
 def test_trial_context_survives_other_author_before_separate_review_contact(
-    tmp_path, monkeypatch, call_limit,
+    tmp_path,
+    monkeypatch,
+    call_limit,
 ):
     barrier = Barrier(2)
     observed = []
@@ -163,23 +182,33 @@ def test_trial_context_survives_other_author_before_separate_review_contact(
         Path(command[-1]).write_text("{}")
         return subprocess.CompletedProcess(command, 0)
 
-    model = CompanyTrialProvider(CodexCliConfig(), call_limit=call_limit,
-                                 character_limit=100, runner=transport)
-    monkeypatch.setattr(CodexCliProvider, "propose_atomic_joint_batch",
-                        lambda self, request: request)
+    model = CompanyTrialProvider(
+        CodexCliConfig(), call_limit=call_limit, character_limit=100, runner=transport
+    )
+    monkeypatch.setattr(
+        CodexCliProvider, "propose_atomic_joint_batch", lambda self, request: request
+    )
     base = _request()
 
     def author_then_review(name):
-        request = base.model_copy(update={"context": base.context.model_copy(update={
-            "snapshot": base.context.snapshot.model_copy(update={"scope_id": name})
-        })})
+        request = base.model_copy(
+            update={
+                "context": base.context.model_copy(
+                    update={"snapshot": base.context.snapshot.model_copy(update={"scope_id": name})}
+                )
+            }
+        )
         assert model.propose_atomic_joint_batch(request) is request
         barrier.wait(timeout=5)
         schema, output = tmp_path / f"{name}-schema.json", tmp_path / f"{name}-response.json"
         schema.write_text("{}")
         try:
-            model._call(("fixture", "--output-schema", str(schema), "--output-last-message",
-                         str(output)), name, tmp_path, 1)
+            model._call(
+                ("fixture", "--output-schema", str(schema), "--output-last-message", str(output)),
+                name,
+                tmp_path,
+                1,
+            )
             return True
         except PhysicalCallLimitExceeded:
             return False
@@ -189,9 +218,7 @@ def test_trial_context_survives_other_author_before_separate_review_contact(
         assert sum(future.result(timeout=5) for future in futures) == call_limit
     assert len(observed) == call_limit
     assert all(prompt == scope for prompt, scope in observed)
-    assert {record.semantic_run_id for record in model.records} == {
-        scope for _, scope in observed
-    }
+    assert {record.semantic_run_id for record in model.records} == {scope for _, scope in observed}
     assert [record.ordinal for record in model.records] == list(range(1, call_limit + 1))
 
 
@@ -265,8 +292,7 @@ def test_atomic_joint_request_is_metered_and_missing_context_fails_before_transp
         calls.append(args)
         return subprocess.CompletedProcess(args[0], 0)
 
-    model = CompanyTrialProvider(CodexCliConfig(), call_limit=1, character_limit=100,
-                                 runner=run)
+    model = CompanyTrialProvider(CodexCliConfig(), call_limit=1, character_limit=100, runner=run)
     schema = tmp_path / "schema.json"
     schema.write_text("{}")
     output = tmp_path / "response.json"
@@ -276,11 +302,17 @@ def test_atomic_joint_request_is_metered_and_missing_context_fails_before_transp
     assert calls == [] and model.records == []
 
     request = _request()
-    monkeypatch.setattr(CodexCliProvider, "propose_atomic_joint_batch",
-                        lambda self, received, *args, **kwargs: received)
+    monkeypatch.setattr(
+        CodexCliProvider,
+        "propose_atomic_joint_batch",
+        lambda self, received, *args, **kwargs: received,
+    )
     assert model.propose_atomic_joint_batch(request) is request
     assert model._request is request
-    monkeypatch.setattr(CodexCliProvider, "review_atomic_joint_proposal",
-                        lambda self, received, *args, **kwargs: received)
+    monkeypatch.setattr(
+        CodexCliProvider,
+        "review_atomic_joint_proposal",
+        lambda self, received, *args, **kwargs: received,
+    )
     assert model.review_atomic_joint_proposal(request, {}, {}) is request
     assert model._request is request

@@ -11,11 +11,7 @@ from fyralis.app.authorization import (
 )
 from fyralis.connectors import (
     DiscordNativeControlV1,
-)
-from fyralis.connectors import (
     SignalNativeControlV1,
-)
-from fyralis.connectors import (
     SignalNativeEventKindV1,
 )
 from fyralis.foundation import AccessLabel
@@ -124,9 +120,7 @@ class DiscordLifecycleControlHandlerV1:
                     ),
                     authority_version=int(lifecycle.observed_at.timestamp() * 1_000_000) + 1,
                     lifecycle_state=(
-                        "retracted"
-                        if lifecycle.event_type == "MESSAGE_UPDATE"
-                        else "deleted"
+                        "retracted" if lifecycle.event_type == "MESSAGE_UPDATE" else "deleted"
                     ),
                 )
                 for message_id in message_ids
@@ -156,9 +150,7 @@ class SignalLifecycleControlHandlerV1:
             return
         authority = self._authority()
         installation = authority.installation
-        reference = (
-            f'["{observation.account_aci}","{observation.conversation_id}"]'
-        )
+        reference = f'["{observation.account_aci}","{observation.conversation_id}"]'
         if (
             installation.source_type != "signal"
             or control.authority_digest != authority.authority_digest

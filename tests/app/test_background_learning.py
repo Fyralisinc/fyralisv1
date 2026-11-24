@@ -105,8 +105,11 @@ def test_claim_freezes_only_snapshot_and_keeps_exact_bootstrap_cutoffs(
     assert job is not None
     actual = RetrievalSnapshot.model_validate_json(json.dumps(job["snapshot"]))
     expected = original(
-        principal.tenant_id, principal, BootstrapRequest(
-            mode=BootstrapMode.ASSIMILATION, scope_id=RunId(job["job_id"]),
+        principal.tenant_id,
+        principal,
+        BootstrapRequest(
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=RunId(job["job_id"]),
             trigger_evidence_id=EvidenceId(latest),
         ),
     ).snapshot

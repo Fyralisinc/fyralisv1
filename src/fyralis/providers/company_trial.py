@@ -128,8 +128,13 @@ class CompanyTrialProvider(CodexCliProvider):
                     self._usage[key] = self._usage.get(key, 0) + value
 
     def _call(
-        self, command: Any, prompt: str, workspace: Path, timeout: float,
-        environment: Any = None, abort: Any = None,
+        self,
+        command: Any,
+        prompt: str,
+        workspace: Path,
+        timeout: float,
+        environment: Any = None,
+        abort: Any = None,
     ) -> Any:
         with self._trial_lock:
             return self._call_locked(command, prompt, workspace, timeout, environment, abort)
@@ -162,8 +167,10 @@ class CompanyTrialProvider(CodexCliProvider):
         try:
             self._save(
                 "request.json",
-                json.dumps({"prompt": prompt, "schema": json.loads(schema),
-                            "timeout_seconds": timeout}) + "\n",
+                json.dumps(
+                    {"prompt": prompt, "schema": json.loads(schema), "timeout_seconds": timeout}
+                )
+                + "\n",
             )
             result = self._transport(
                 command,
@@ -223,10 +230,10 @@ class CompanyTrialProvider(CodexCliProvider):
                     if receipt_error is None:
                         receipt_error = failure
                     else:
-                        receipt_error.add_note("Call record sink also failed: "
-                                               + type(failure).__name__)
+                        receipt_error.add_note(
+                            "Call record sink also failed: " + type(failure).__name__
+                        )
             if receipt_error is not None:
                 if primary_error is None:
                     raise receipt_error
-                primary_error.add_note("Call receipt also failed: "
-                                       + type(receipt_error).__name__)
+                primary_error.add_note("Call receipt also failed: " + type(receipt_error).__name__)

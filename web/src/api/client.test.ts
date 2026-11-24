@@ -9,6 +9,14 @@ const json = (body: unknown) =>
     headers: { "Content-Type": "application/json" },
   });
 
+const readBlobText = (blob: Blob) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.addEventListener("load", () => resolve(String(reader.result)));
+    reader.addEventListener("error", () => reject(reader.error));
+    reader.readAsText(blob);
+  });
+
 describe("product API client", () => {
   afterEach(async () => {
     // Each case owns a separate browser lifetime, including a prior suspended session.
@@ -22,46 +30,73 @@ describe("product API client", () => {
 
   it("downloads the exact artifact revision using the active browser session context", async () => {
     activateBrowserSession({
-      authenticated: true, csrf_token: "csrf",
-      actor_object_id: "requester", session_context: "bound-file", context_required: true,
+      authenticated: true,
+      csrf_token: "csrf",
+      actor_object_id: "requester",
+      session_context: "bound-file",
+      context_required: true,
     });
-    const fetch = vi.fn().mockResolvedValue(new Response("approved bytes", {
-      headers: { "X-Fyralis-Session-Context": "bound-file" },
-    }));
+    const fetch = vi.fn().mockResolvedValue(
+      new Response("approved bytes", {
+        headers: { "X-Fyralis-Session-Context": "bound-file" },
+      }),
+    );
     vi.stubGlobal("fetch", fetch);
     const file = await workApi.download(
-      {resource_id:"files",artifact_id:"case:release.md",logical_revision:2,
-       sha256:"digest",media_type:"text/markdown",byte_count:14},
+      {
+        resource_id: "files",
+        artifact_id: "case:release.md",
+        logical_revision: 2,
+        sha256: "digest",
+        media_type: "text/markdown",
+        byte_count: 14,
+      },
       new AbortController().signal,
     );
-    expect(await file.text()).toBe("approved bytes");
+    expect(await readBlobText(file)).toBe("approved bytes");
     const [path, init] = fetch.mock.calls[0];
-    expect(path).toBe("/api/artifacts/files/case%3Arelease.md?revision=2&download=1");
+    expect(path).toBe(
+      "/api/artifacts/files/case%3Arelease.md?revision=2&download=1",
+    );
     expect(init.credentials).toBe("same-origin");
     expect(init.headers.get("X-Fyralis-Session-Context")).toBe("bound-file");
   });
 
   it("withholds a download if the operator changes while the bytes arrive", async () => {
     activateBrowserSession({
-      authenticated: true, csrf_token: "csrf",
-      actor_object_id: "requester", session_context: "first-file", context_required: true,
+      authenticated: true,
+      csrf_token: "csrf",
+      actor_object_id: "requester",
+      session_context: "first-file",
+      context_required: true,
     });
     const response = new Response("private bytes", {
       headers: { "X-Fyralis-Session-Context": "first-file" },
     });
-    const blob = vi.spyOn(response,"blob").mockImplementation(async () => {
+    const blob = vi.spyOn(response, "blob").mockImplementation(async () => {
       activateBrowserSession({
-        authenticated: true, csrf_token: "csrf-new",
-        actor_object_id: "another", session_context: "second-file", context_required: true,
+        authenticated: true,
+        csrf_token: "csrf-new",
+        actor_object_id: "another",
+        session_context: "second-file",
+        context_required: true,
       });
       return new Blob(["private bytes"]);
     });
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response));
-    await expect(workApi.download(
-      {resource_id:"files", artifact_id:"brief.md", logical_revision:1,
-       sha256:"digest", media_type:"text/markdown",byte_count:13},
-      new AbortController().signal,
-    )).rejects.toMatchObject({status:401,code:"session_changed"});
+    await expect(
+      workApi.download(
+        {
+          resource_id: "files",
+          artifact_id: "brief.md",
+          logical_revision: 1,
+          sha256: "digest",
+          media_type: "text/markdown",
+          byte_count: 13,
+        },
+        new AbortController().signal,
+      ),
+    ).rejects.toMatchObject({ status: 401, code: "session_changed" });
     expect(blob).toHaveBeenCalledOnce();
   });
 

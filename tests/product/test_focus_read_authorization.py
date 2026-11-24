@@ -118,8 +118,8 @@ def test_persisted_ask_revocation_returns_expected_http_failure_then_recovers(co
     import asyncio
     import json
 
-    from fyralis.product import ProductAskHttpApp
     from fyralis.answering import QuestionReleaseReceipt
+    from fyralis.product import ProductAskHttpApp
 
     app, provider, request = prepared(connection_factory)
     request = request.model_copy(update={"question_run_id": "product-ask:source-recovery"})
@@ -132,8 +132,11 @@ def test_persisted_ask_revocation_returns_expected_http_failure_then_recovers(co
     assert row["status"] == "completed" and row["release_receipt"] is not None
     cited = {str(c.evidence_id) for s in answer.segments for c in s.citations}
     receipt = QuestionReleaseReceipt.model_validate_json(json.dumps(row["release_receipt"]))
-    uncited = next(str(item.evidence_id) for item in receipt.inputs.exposure.evidence
-                   if str(item.evidence_id) not in cited)
+    uncited = next(
+        str(item.evidence_id)
+        for item in receipt.inputs.exposure.evidence
+        if str(item.evidence_id) not in cited
+    )
     calls = len(provider.requests)
     http = ProductAskHttpApp(app.answering, authenticate=lambda _: request.principal)
 
@@ -143,9 +146,17 @@ def test_persisted_ask_revocation_returns_expected_http_failure_then_recovers(co
         async def send(message):
             sent.append(message)
 
-        asyncio.run(http({"type": "http", "method": "GET", "path": "/ask/" + str(
-            request.question_run_id
-        ) + ("/events" if events else "")}, None, send))
+        asyncio.run(
+            http(
+                {
+                    "type": "http",
+                    "method": "GET",
+                    "path": "/ask/" + str(request.question_run_id) + ("/events" if events else ""),
+                },
+                None,
+                send,
+            )
+        )
         body = sent[-1]["body"].decode()
         return sent[0]["status"], json.loads(body.removeprefix("data: ").strip())
 
@@ -155,12 +166,18 @@ def test_persisted_ask_revocation_returns_expected_http_failure_then_recovers(co
             "SELECT access_compartments FROM evidence.items WHERE tenant_id=%s AND evidence_id=%s",
             (str(request.tenant_id), uncited),
         ).fetchone()[0]
-        c.execute("UPDATE evidence.items SET access_compartments=ARRAY['revoked'] "
-                  "WHERE tenant_id=%s AND evidence_id=%s", (str(request.tenant_id), uncited))
+        c.execute(
+            "UPDATE evidence.items SET access_compartments=ARRAY['revoked'] "
+            "WHERE tenant_id=%s AND evidence_id=%s",
+            (str(request.tenant_id), uncited),
+        )
     assert read() == (422, {"error": "answer_unavailable"})
     assert read(events=True)[1] == {"status": "failed", "error": "answer_unavailable"}
     with connection_factory() as c:
-        c.execute("UPDATE evidence.items SET access_compartments=%s "
-                  "WHERE tenant_id=%s AND evidence_id=%s", (original, str(request.tenant_id), uncited))
+        c.execute(
+            "UPDATE evidence.items SET access_compartments=%s "
+            "WHERE tenant_id=%s AND evidence_id=%s",
+            (original, str(request.tenant_id), uncited),
+        )
     assert read()[1]["answer"] == answer.rendered_text
     assert len(provider.requests) == calls

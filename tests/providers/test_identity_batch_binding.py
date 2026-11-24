@@ -60,15 +60,15 @@ def test_unique_accepted_creation_binds_bare_initial_state_owner(monkeypatch):
             "open_investigations": [],
         }
     }
-    bound = json.loads(resolve_initial_state(
-        payload,
-        {"local_to_object_ids": {"S2": {"h_swan_local": "id"}}},
-        NS(context=NS(tenant_id="t", snapshot="s")),
-    ))
+    bound = json.loads(
+        resolve_initial_state(
+            payload,
+            {"local_to_object_ids": {"S2": {"h_swan_local": "id"}}},
+            NS(context=NS(tenant_id="t", snapshot="s")),
+        )
+    )
     assert bound["response"]["objects"][0]["object"] == "created"
-    assert bound["response"]["objects"][0]["beliefs"][0]["contextual_objects"] == [
-        "created"
-    ]
+    assert bound["response"]["objects"][0]["beliefs"][0]["contextual_objects"] == ["created"]
 
 
 def test_bare_initial_state_owner_rejects_duplicate_local_creation_id(monkeypatch):
@@ -78,14 +78,14 @@ def test_bare_initial_state_owner_rejects_duplicate_local_creation_id(monkeypatc
     monkeypatch.setattr(
         reconciliation,
         "reconciliation_request",
-        lambda turn: NS(objects=[
-            NS(object=NS(token="first"), beliefs=[]),
-            NS(object=NS(token="second"), beliefs=[]),
-        ]),
+        lambda turn: NS(
+            objects=[
+                NS(object=NS(token="first"), beliefs=[]),
+                NS(object=NS(token="second"), beliefs=[]),
+            ]
+        ),
     )
-    monkeypatch.setattr(
-        fyralis.retrieval, "make_run_handle", lambda *args: NS(token=args[-1])
-    )
+    monkeypatch.setattr(fyralis.retrieval, "make_run_handle", lambda *args: NS(token=args[-1]))
     with pytest.raises(ValueError, match="accepted new Object"):
         resolve_initial_state(
             {

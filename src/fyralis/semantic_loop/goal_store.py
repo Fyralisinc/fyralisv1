@@ -558,13 +558,23 @@ class PostgresGoalStore:
                         "New Goal owner must be a visible current representative"
                     )
                 if previous is not None and previous.success_criteria:
-                    if op.close_reason == "achieved" and op.operation == "close" and not verified_criteria:
-                        raise GoalStoreConflict("Achievement requires verification of every declared Goal criterion")
+                    if (
+                        op.close_reason == "achieved"
+                        and op.operation == "close"
+                        and not verified_criteria
+                    ):
+                        raise GoalStoreConflict(
+                            "Achievement requires verification of every declared Goal criterion"
+                        )
                     if op.desired_state != previous.desired_state and not explicit_criteria:
-                        raise GoalStoreConflict("Changing a Goal with declared criteria requires an explicit revision")
-                if op.success_criteria and (
-                    previous is None or op.success_criteria != previous.success_criteria
-                ) and not explicit_criteria:
+                        raise GoalStoreConflict(
+                            "Changing a Goal with declared criteria requires an explicit revision"
+                        )
+                if (
+                    op.success_criteria
+                    and (previous is None or op.success_criteria != previous.success_criteria)
+                    and not explicit_criteria
+                ):
                     raise GoalStoreConflict("Goal criteria require an authenticated declaration")
                 if previous and not _visible_versions(cursor, tenant_id, principal, (previous,)):
                     raise GoalStoreConflict("Goal predecessor is no longer accessible or grounded")
@@ -581,7 +591,8 @@ class PostgresGoalStore:
             for op in operations:
                 previous = predecessors[op.goal_id]
                 if op.superseded_by_goal_id is None or (
-                    op.operation == "revise" and previous is not None
+                    op.operation == "revise"
+                    and previous is not None
                     and previous.status == "closed"
                 ):
                     # This revision retains the already-validated historical link;
@@ -628,9 +639,8 @@ class PostgresGoalStore:
                 )
                 version = GoalVersion(
                     **op.model_dump(exclude={"success_criteria"}),
-                    success_criteria=op.success_criteria or (
-                        previous.success_criteria if previous is not None else ()
-                    ),
+                    success_criteria=op.success_criteria
+                    or (previous.success_criteria if previous is not None else ()),
                     tenant_id=tenant_id,
                     semantic_run_id=semantic_run_id,
                     version=op.expected_version + 1,
@@ -722,7 +732,8 @@ def _validate_transition(op: GoalOperation, previous: GoalVersion | None) -> Non
         if op.operation == "revise":
             if previous.status == "closed":
                 if (
-                    op.status != "closed" or op.close_reason != previous.close_reason
+                    op.status != "closed"
+                    or op.close_reason != previous.close_reason
                     or op.desired_state != previous.desired_state
                     or op.superseded_by_goal_id != previous.superseded_by_goal_id
                     or not set(previous.supporting_evidence_ids) <= set(op.supporting_evidence_ids)
@@ -807,7 +818,9 @@ def _visible_versions(
     # Resolve the union in this read once. Scope membership below still comes from
     # each Goal's own support/bindings; shared computation grants no shared authority.
     identifiers = (
-        object_ids | contextual_ids | {obj for _, obj in bindings}
+        object_ids
+        | contextual_ids
+        | {obj for _, obj in bindings}
         | {author for authors in authors_by_evidence.values() for author in authors}
     )
     representatives = visible_identity_representatives(
@@ -845,10 +858,13 @@ def _visible_versions(
     for version, grounded, authorized in eligible:
         authorized_owners = {
             representatives[identifier]
-            for identifier in authorized if identifier in representatives
+            for identifier in authorized
+            if identifier in representatives
         }
-        if (representatives.get(version.owner_object_id) in authorized_owners
-                and version.owner_object_id in grounded):
+        if (
+            representatives.get(version.owner_object_id) in authorized_owners
+            and version.owner_object_id in grounded
+        ):
             context = tuple(
                 identifier
                 for identifier in version.contextual_object_ids

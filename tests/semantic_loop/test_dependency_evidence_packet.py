@@ -191,6 +191,7 @@ def test_empty_support_only_target_keeps_scope_in_first_model_packet(
     )
     from fyralis.providers.codex_cli import _native_joint_payload
     from fyralis.semantic_loop import reconciliation_request
+
     projected = reconciliation_request(turn)
     assert projected.objects[0].write_scope == "visible_support_only"
     packet = _native_joint_payload(projected)

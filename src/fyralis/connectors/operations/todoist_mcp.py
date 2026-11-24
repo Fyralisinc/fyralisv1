@@ -1,8 +1,8 @@
 """An account-scoped Todoist task reader and exact description update."""
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from hashlib import sha256
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from pydantic import Field
 
@@ -128,8 +128,11 @@ def todoist_mcp_bindings(
                 raise ValueError("Unknown Todoist operation")
             return {"structuredContent": payload.model_dump(mode="json")}
 
-    def resolve(role):
-        def exact(context: ToolContext, args: TodoistTask) -> tuple[ToolResource, ...]:
+    def resolve(
+        role: Literal["input", "target"],
+    ) -> Callable[[ToolContext, Contract], tuple[ToolResource, ...]]:
+        def exact(context: ToolContext, raw: Contract) -> tuple[ToolResource, ...]:
+            args = TodoistTask.model_validate(raw)
             if args.resource_id != resource:
                 raise ToolRejected(
                     "resource_denied", "Choose the exact task in the connected Todoist account."
@@ -145,7 +148,10 @@ def todoist_mcp_bindings(
 
         return exact
 
-    def confirm(_, context: ToolContext, args: TodoistDescription) -> TodoistTaskSnapshot | None:
+    def confirm(
+        _transport: McpTransport, context: ToolContext, raw: Contract
+    ) -> TodoistTaskSnapshot | None:
+        args = TodoistDescription.model_validate(raw)
         if context.acknowledgment_json is None:
             return None
         acknowledgment = TodoistTaskSnapshot.model_validate_json(context.acknowledgment_json)

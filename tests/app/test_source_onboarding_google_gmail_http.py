@@ -88,9 +88,7 @@ def test_google_gmail_forms_drive_explicit_disabled_lifecycle() -> None:
         installation_generation=7,
         origin="https://fyralis.example",
     )
-    assert b"without enabling ingestion" in app.handle(
-        "GET", "/", {}, b"", csrf_token="csrf"
-    ).body
+    assert b"without enabling ingestion" in app.handle("GET", "/", {}, b"", csrf_token="csrf").body
     assert _post(app, "connect").status == 303
     selection = app.handle("GET", "/", {}, b"", csrf_token="csrf")
     assert b"Select Gmail mailboxes" in selection.body
@@ -120,27 +118,45 @@ def test_google_gmail_forms_reject_origin_csrf_generation_and_empty_scope() -> N
         installation_generation=7,
         origin="https://fyralis.example",
     )
-    assert app.handle(
-        "POST",
-        "/connect",
-        {"content-type": "application/x-www-form-urlencoded", "origin": "https://wrong.example"},
-        b"csrf_token=csrf&generation=7",
-        csrf_token="csrf",
-    ).status == 403
-    assert app.handle(
-        "POST",
-        "/connect",
-        {"content-type": "application/x-www-form-urlencoded", "origin": "https://fyralis.example"},
-        b"csrf_token=wrong&generation=7",
-        csrf_token="csrf",
-    ).status == 403
-    assert app.handle(
-        "POST",
-        "/connect",
-        {"content-type": "application/x-www-form-urlencoded", "origin": "https://fyralis.example"},
-        b"csrf_token=csrf&generation=8",
-        csrf_token="csrf",
-    ).status == 400
+    assert (
+        app.handle(
+            "POST",
+            "/connect",
+            {
+                "content-type": "application/x-www-form-urlencoded",
+                "origin": "https://wrong.example",
+            },
+            b"csrf_token=csrf&generation=7",
+            csrf_token="csrf",
+        ).status
+        == 403
+    )
+    assert (
+        app.handle(
+            "POST",
+            "/connect",
+            {
+                "content-type": "application/x-www-form-urlencoded",
+                "origin": "https://fyralis.example",
+            },
+            b"csrf_token=wrong&generation=7",
+            csrf_token="csrf",
+        ).status
+        == 403
+    )
+    assert (
+        app.handle(
+            "POST",
+            "/connect",
+            {
+                "content-type": "application/x-www-form-urlencoded",
+                "origin": "https://fyralis.example",
+            },
+            b"csrf_token=csrf&generation=8",
+            csrf_token="csrf",
+        ).status
+        == 400
+    )
     assert _post(app, "connect").status == 303
     assert _post(app, "selection", {"mailbox": ""}).status == 400
     assert bridge.lifecycle.snapshot.selected_scope_ids == ()

@@ -11,7 +11,12 @@ from pydantic import (
 )
 
 from fyralis.foundation import Contract, HandleKind, RunHandle
-from fyralis.foundation.goal_limits import (GOAL_NEXT_BASIS, GOAL_EXECUTION_BINDINGS, GOAL_MANAGED_DESTINATIONS, GOAL_RELATED_CANDIDATES)
+from fyralis.foundation.goal_limits import (
+    GOAL_EXECUTION_BINDINGS,
+    GOAL_MANAGED_DESTINATIONS,
+    GOAL_NEXT_BASIS,
+    GOAL_RELATED_CANDIDATES,
+)
 from fyralis.semantic_loop.capabilities import CapabilityReference
 from fyralis.semantic_loop.decisions import DecisionOption, DecisionScope
 from fyralis.semantic_loop.goal_gap import GoalGapInquiryProposal
@@ -113,9 +118,9 @@ class GoalNextOperations(Contract):
         default=None, exclude_if=lambda value: value is None
     )
     handoffs: tuple[Literal["factual", "owner_choice", "action", "managed_goal"], ...]
-    managed_goal_ids: Annotated[tuple[str, ...], Field(max_length=GOAL_MANAGED_DESTINATIONS)] | None = Field(
-        default=None, exclude_if=lambda v: v is None
-    )
+    managed_goal_ids: (
+        Annotated[tuple[str, ...], Field(max_length=GOAL_MANAGED_DESTINATIONS)] | None
+    ) = Field(default=None, exclude_if=lambda v: v is None)
     approval_bindings: dict[str, str] = Field(
         default_factory=dict, max_length=100, exclude_if=lambda v: not v
     )
@@ -135,7 +140,9 @@ class GoalNextContext(Contract):
     )
     operations: GoalNextOperations | None = Field(default=None, exclude_if=lambda v: v is None)
     gap_conditions: Annotated[tuple[GoalNextConditionCandidate, ...], Field(max_length=8)] = ()
-    related_goals: Annotated[tuple[GoalNextGoalCandidate, ...], Field(max_length=GOAL_RELATED_CANDIDATES)] = ()
+    related_goals: Annotated[
+        tuple[GoalNextGoalCandidate, ...], Field(max_length=GOAL_RELATED_CANDIDATES)
+    ] = ()
     related_goals_complete: bool = False
     execution_bindings: tuple[GoalNextExecutionRef, ...] = Field(
         default=(), max_length=GOAL_EXECUTION_BINDINGS, exclude_if=lambda v: not v

@@ -10,6 +10,7 @@ from fyralis.providers.pursuit_dispatch import model_call, physical_model_reques
 
 def test_explicit_restart_uses_fresh_authority_and_preserves_closed_allowance(goal_company):
     from datetime import timedelta
+
     from fyralis.execution.goal_pursuit import PursuitAllowance
 
     _, host, p, goal, service, *_ = goal_company
@@ -99,7 +100,7 @@ def test_explicit_restart_uses_fresh_authority_and_preserves_closed_allowance(go
             expected_version=paused.version,
             authorization_id="second-grant",
         )
-    active = service.control_pursuit(
+    service.control_pursuit(
         p,
         new.pursuit_id,
         command_id="explicit-resume",
@@ -119,7 +120,7 @@ def test_explicit_restart_uses_fresh_authority_and_preserves_closed_allowance(go
     assert service.read_pursuit(p, new.pursuit_id).allowance.unsettled == ("unknown-contact",)
 
 
-from tests.execution.test_goal_completion import goal_company as goal_company
+from tests.execution.test_goal_completion import goal_company as goal_company  # noqa: E402
 
 
 def start(case, calls=2):

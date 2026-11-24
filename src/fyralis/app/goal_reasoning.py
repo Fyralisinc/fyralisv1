@@ -199,8 +199,10 @@ class GoalReasoningSession:
         if self.principal is None or self.turn is None:
             raise PermissionError("No active Goal principal")
         return make_run_handle(
-            self.principal.tenant_id, self.turn.request.context.snapshot,
-            HandleKind.OBJECT, str(object_id),
+            self.principal.tenant_id,
+            self.turn.request.context.snapshot,
+            HandleKind.OBJECT,
+            str(object_id),
         )
 
     def acquire_original(self, evidence_id: EvidenceId) -> RunHandle:
@@ -213,8 +215,10 @@ class GoalReasoningSession:
         if self.principal is None or self.turn is None:
             raise PermissionError("No active Goal principal")
         handle = make_run_handle(
-            self.principal.tenant_id, self.turn.request.context.snapshot,
-            HandleKind.EVIDENCE, str(evidence_id),
+            self.principal.tenant_id,
+            self.turn.request.context.snapshot,
+            HandleKind.EVIDENCE,
+            str(evidence_id),
         )
         reader = self.turn.reacquire_evidence
         if reader is None:

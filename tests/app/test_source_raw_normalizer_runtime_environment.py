@@ -50,9 +50,7 @@ def test_enabled_role_registers_configured_source_and_durable_dependencies(
 
     def compose(environment: dict[str, str], **values: Any) -> RoleProcess:
         observed.update(values)
-        return RoleProcess(
-            settings=load_role_settings(RuntimeRole.RAW_NORMALIZER, environment)
-        )
+        return RoleProcess(settings=load_role_settings(RuntimeRole.RAW_NORMALIZER, environment))
 
     monkeypatch.setattr(runtime, "compose_concrete_raw_normalizer_role_process", compose)
     environment = {
@@ -75,9 +73,7 @@ def test_enabled_role_registers_configured_source_and_durable_dependencies(
     )
 
     assert observed["capabilities"].sources == ("jira",)
-    assert observed["configuration"].consumer_group_id == (
-        "fyralis-source-normalizer-v1"
-    )
+    assert observed["configuration"].consumer_group_id == ("fyralis-source-normalizer-v1")
     assert observed["configuration"].normalized_publisher_kafka.client_id == (
         "fyralis-source-normalizer-v1"
     )
@@ -121,9 +117,7 @@ def test_enabled_role_registers_grafana_poll_and_webhook_normalizer(
 
     def compose(environment: dict[str, str], **values: Any) -> RoleProcess:
         observed.update(values)
-        return RoleProcess(
-            settings=load_role_settings(RuntimeRole.RAW_NORMALIZER, environment)
-        )
+        return RoleProcess(settings=load_role_settings(RuntimeRole.RAW_NORMALIZER, environment))
 
     monkeypatch.setattr(runtime, "compose_concrete_raw_normalizer_role_process", compose)
     environment = {
@@ -184,11 +178,11 @@ def test_enabled_role_registers_figma_with_shared_raw_reader_binding(
                         "secret_mount_root": str(tmp_path / "figma-token"),
                         "artifact_directory": str(tmp_path / "figma-artifacts"),
                         "required_compartments": ["design"],
-                            "operator_id": "operator-1",
-                            "cycle_id": "0123456789abcdef0123456789abcdef",
-                            "webhook_secret_namespace": "fyralis",
-                            "webhook_secret_name": "figma-webhook",
-                            "webhook_secret_mount_root": str(tmp_path / "figma-webhook"),
+                        "operator_id": "operator-1",
+                        "cycle_id": "0123456789abcdef0123456789abcdef",
+                        "webhook_secret_namespace": "fyralis",
+                        "webhook_secret_name": "figma-webhook",
+                        "webhook_secret_mount_root": str(tmp_path / "figma-webhook"),
                     },
                     {
                         "source_key": "ashby",
@@ -246,7 +240,7 @@ def test_enabled_role_registers_figma_with_shared_raw_reader_binding(
                             "arn:aws:iam::210987654321:role/FyralisWorkload"
                         ),
                         "external_id": "01234567-89ab-cdef-0123-456789abcdef",
-                    }
+                    },
                 ],
             }
         )
@@ -255,9 +249,7 @@ def test_enabled_role_registers_figma_with_shared_raw_reader_binding(
 
     def compose(environment: dict[str, str], **values: Any) -> RoleProcess:
         observed.update(values)
-        return RoleProcess(
-            settings=load_role_settings(RuntimeRole.RAW_NORMALIZER, environment)
-        )
+        return RoleProcess(settings=load_role_settings(RuntimeRole.RAW_NORMALIZER, environment))
 
     monkeypatch.setattr(runtime, "compose_concrete_raw_normalizer_role_process", compose)
     environment = {
@@ -280,10 +272,6 @@ def test_enabled_role_registers_figma_with_shared_raw_reader_binding(
     )
 
     assert observed["capabilities"].sources == ("figma", "ashby", "hibob", "aws")
-    figma = next(
-        item
-        for item in observed["capabilities"].registrations
-        if item.source == "figma"
-    )
+    figma = next(item for item in observed["capabilities"].registrations if item.source == "figma")
     assert figma.ingress_kinds == frozenset({"figma_rest", "figma_webhook"})
     assert callable(observed["bind_raw_object_reader"])

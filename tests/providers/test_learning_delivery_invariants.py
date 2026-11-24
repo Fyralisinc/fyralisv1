@@ -18,8 +18,10 @@ from tests.providers.test_learning_delivery_budget import _large_view, collect_m
 def test_selection_correction_is_independent_of_pending_material_then_completes():
     view = _large_view()
     selected, submitted = [], []
-    rejection = {"status": "rejected", "reason": "Question selection already acknowledged; "
-                 "do not replace it"}
+    rejection = {
+        "status": "rejected",
+        "reason": "Question selection already acknowledged; do not replace it",
+    }
 
     def select(payload):
         selected.append(payload)
@@ -49,7 +51,8 @@ def test_selection_correction_is_independent_of_pending_material_then_completes(
                 assert server._pending_material()
                 scopes = set(server._material_views)
                 mistaken = await sdk.call_tool(
-                    "select_learning_questions", {"result": {"seeds": []}},
+                    "select_learning_questions",
+                    {"result": {"seeds": []}},
                 )
                 assert not mistaken.is_error and mistaken.structured_content == rejection
                 assert set(server._material_views) == scopes and server._pending_material()
@@ -58,10 +61,16 @@ def test_selection_correction_is_independent_of_pending_material_then_completes(
                 assert corrected["seed_ids"] == ["seed"]
                 assert corrected["prepared_question"] == view
                 assert not server._pending_material()
-                result = await sdk.call_tool("submit_learning_result", {
-                    "seed_id": "seed",
-                    "result": {"decision": "no_candidate", "reason": "The evidence is bounded."},
-                })
+                result = await sdk.call_tool(
+                    "submit_learning_result",
+                    {
+                        "seed_id": "seed",
+                        "result": {
+                            "decision": "no_candidate",
+                            "reason": "The evidence is bounded.",
+                        },
+                    },
+                )
                 assert not result.is_error and result.structured_content["status"] == "accepted"
                 assert len(selected) == 2 and len(submitted) == 1
 
@@ -82,14 +91,18 @@ def test_all_learning_tools_return_argument_correction_beside_pending_material()
         raise AssertionError("Invalid arguments must not reach a native callback")
 
     callbacks = dict.fromkeys(LEARNING_DELIVERY_TOOLS - {"lookup_investigations"}, unexpected)
-    callbacks.update({
-        "prepare_learning_question": lambda _: copy.deepcopy(view),
-        "learning_submission_schema": lambda _: {"type": "object"},
-        "capability_publication_schema": lambda _: {"type": "object"},
-        "_material_authorize": lambda _: {"binding": "native-question"},
-    })
+    callbacks.update(
+        {
+            "prepare_learning_question": lambda _: copy.deepcopy(view),
+            "learning_submission_schema": lambda _: {"type": "object"},
+            "capability_publication_schema": lambda _: {"type": "object"},
+            "_material_authorize": lambda _: {"binding": "native-question"},
+        }
+    )
     with CodexSearchMcpServer(
-        None, learning_pass_tools=callbacks, lookup_investigations=unexpected,
+        None,
+        learning_pass_tools=callbacks,
+        lookup_investigations=unexpected,
     ) as server:
 
         async def actor():
@@ -103,7 +116,7 @@ def test_all_learning_tools_return_argument_correction_beside_pending_material()
                 scopes = set(server._material_views)
                 assert server._pending_material()
                 registered = {t.name for t in (await sdk.list_tools()).tools}
-                assert LEARNING_DELIVERY_TOOLS <= registered
+                assert LEARNING_DELIVERY_TOOLS <= registered  # noqa: SIM300
                 for tool in sorted(LEARNING_DELIVERY_TOOLS):
                     rejected = await sdk.call_tool(tool, {"unexpected": True})
                     assert rejected.is_error or rejected.structured_content["status"] == "rejected"
@@ -118,15 +131,18 @@ def test_all_learning_tools_return_argument_correction_beside_pending_material()
 def test_oversized_delivery_requires_native_owner_not_selection_order(monkeypatch):
     packet = {"seed_ids": ["unrelated-first", "actual"], "entries": ["body " * 20_000]}
     with CodexSearchMcpServer(
-        None, learning_pass_tools={"select_learning_questions": lambda _: packet},
+        None,
+        learning_pass_tools={"select_learning_questions": lambda _: packet},
     ) as server:
+
         def fail(error):
             raise error
 
         monkeypatch.setattr(server, "_abort_host_defect", fail)
         with pytest.raises(SemanticHostDefect, match="no native read owner"):
             server._finalize_learning_response(
-                CallToolResult(content=[], structured_content=packet), "select_learning_questions",
+                CallToolResult(content=[], structured_content=packet),
+                "select_learning_questions",
             )
         assert not server._material_views
 
@@ -142,10 +158,13 @@ def test_selection_pages_follow_prepared_owner_without_counting_seed_order():
         assert payload["seed_id"] == "prepared-owner"
         return {"binding": "prepared-question"}
 
-    with CodexSearchMcpServer(None, learning_pass_tools={
-        "select_learning_questions": lambda _: copy.deepcopy(selected),
-        "_material_authorize": authorize,
-    }) as server:
+    with CodexSearchMcpServer(
+        None,
+        learning_pass_tools={
+            "select_learning_questions": lambda _: copy.deepcopy(selected),
+            "_material_authorize": authorize,
+        },
+    ) as server:
 
         async def actor():
             async with (
@@ -157,11 +176,18 @@ def test_selection_pages_follow_prepared_owner_without_counting_seed_order():
                 first = await sdk.call_tool("select_learning_questions", {"result": {"seeds": []}})
                 page = first.structured_content
                 assert page["seed_id"] == "prepared-owner"
-                wrong = await sdk.call_tool("prepare_learning_question", {
-                    "seed_id": "another-question", "continuation": page["continuation"],
-                })
+                wrong = await sdk.call_tool(
+                    "prepare_learning_question",
+                    {
+                        "seed_id": "another-question",
+                        "continuation": page["continuation"],
+                    },
+                )
                 assert wrong.is_error
-                assert await collect_material(sdk, first) == {"seed_id": "prepared-owner", **selected}
+                assert await collect_material(sdk, first) == {
+                    "seed_id": "prepared-owner",
+                    **selected,
+                }
                 assert len(authorized) > 1 and server._host_defect is None
 
         asyncio.run(actor())

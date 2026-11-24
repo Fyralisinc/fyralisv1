@@ -156,8 +156,10 @@ class ComposedModel:
                 schema = publication_tool.input_schema
                 assert "new:<child change key>" in publication_tool.description
                 create_branch = next(
-                    branch for branch in schema["properties"]["publication"]["properties"]
-                    ["changes"]["items"]["anyOf"]
+                    branch
+                    for branch in schema["properties"]["publication"]["properties"]["changes"][
+                        "items"
+                    ]["anyOf"]
                     if branch["properties"]["operation"].get("const") == "create"
                 )
                 component = create_branch["properties"]["definition"]["properties"]["steps"]

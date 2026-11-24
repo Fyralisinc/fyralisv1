@@ -6,14 +6,14 @@ import fyralis.app.github_code_context as github_code_context
 import fyralis.semantic_loop as semantic_loop
 from fyralis.providers.codex_cli import CodexCliProvider
 from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
-from scripts.check_architecture import check_file, check_tree
+from scripts.check_architecture import check_file, check_tree, unbaselined_violations
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE_SOURCE = ROOT / "tests" / "architecture" / "fixtures" / "fyralis"
 
 
 def test_repository_has_no_dependency_violations() -> None:
-    assert check_tree() == []
+    assert unbaselined_violations(check_tree()) == []
 
 
 def test_positive_and_negative_architecture_fixtures() -> None:

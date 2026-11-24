@@ -41,9 +41,7 @@ def test_dispatches_post_to_only_the_exact_bound_provider_path_and_preserves_raw
 
 def test_unknown_path_path_variants_and_non_post_methods_never_dispatch() -> None:
     handled: list[WebhookIngressRequestV1] = []
-    ingress = WebhookIngressV1(
-        (WebhookRouteBindingV1("/webhooks/github", handled.append),)
-    )
+    ingress = WebhookIngressV1((WebhookRouteBindingV1("/webhooks/github", handled.append),))
 
     assert ingress.handle("POST", "/webhooks/unknown", {}, b"").status == 404
     assert ingress.handle("POST", "/webhooks/github/", {}, b"").status == 404
@@ -115,9 +113,9 @@ def test_verified_provider_can_return_one_bounded_challenge_response() -> None:
             body=b"verified-challenge",
         )
 
-    response = WebhookIngressV1(
-        (WebhookRouteBindingV1("/webhooks/slack", challenge),)
-    ).handle("POST", "/webhooks/slack", {}, b'{"type":"url_verification"}')
+    response = WebhookIngressV1((WebhookRouteBindingV1("/webhooks/slack", challenge),)).handle(
+        "POST", "/webhooks/slack", {}, b'{"type":"url_verification"}'
+    )
 
     assert response.status == 200
     assert response.body == b"verified-challenge"
@@ -132,11 +130,7 @@ def test_handler_cannot_escape_response_bounds_or_control_http_framing() -> None
         WebhookIngressResponseV1(200, {"Transfer-Encoding": "chunked"}, b"x"),
     ):
         ingress = WebhookIngressV1(
-            (
-                WebhookRouteBindingV1(
-                    "/webhooks/slack", lambda request, value=response: value
-                ),
-            )
+            (WebhookRouteBindingV1("/webhooks/slack", lambda request, value=response: value),)
         )
         assert ingress.handle("POST", "/webhooks/slack", {}, b"").status == 503
 
@@ -171,9 +165,7 @@ def test_bindings_and_limits_reject_ambiguous_or_unbounded_construction() -> Non
 
 def test_loopback_http_server_exposes_only_the_exact_dispatcher() -> None:
     handled: list[WebhookIngressRequestV1] = []
-    application = WebhookIngressV1(
-        (WebhookRouteBindingV1("/webhooks/github", handled.append),)
-    )
+    application = WebhookIngressV1((WebhookRouteBindingV1("/webhooks/github", handled.append),))
     server = build_webhook_ingress_server_v1(application)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -206,9 +198,7 @@ def test_loopback_http_server_exposes_only_the_exact_dispatcher() -> None:
 
 def test_http_server_rejects_duplicate_signature_and_content_length_headers() -> None:
     handled: list[WebhookIngressRequestV1] = []
-    application = WebhookIngressV1(
-        (WebhookRouteBindingV1("/webhooks/github", handled.append),)
-    )
+    application = WebhookIngressV1((WebhookRouteBindingV1("/webhooks/github", handled.append),))
     server = build_webhook_ingress_server_v1(application)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -217,9 +207,7 @@ def test_http_server_rejects_duplicate_signature_and_content_length_headers() ->
             ("X-Hub-Signature-256", "sha256=first", "sha256=second"),
             ("Content-Length", "0", "0"),
         ):
-            connection = http.client.HTTPConnection(
-                "127.0.0.1", server.server_port, timeout=2
-            )
+            connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=2)
             connection.putrequest("POST", "/webhooks/github", skip_host=False)
             connection.putheader(name, first)
             connection.putheader(name, second)
@@ -285,9 +273,7 @@ def test_nonce_suffix_is_opt_in_and_preserves_the_original_request_path() -> Non
 def test_nonce_suffix_rejects_path_and_query_variants_before_dispatch() -> None:
     calls = []
     prefix = "/webhooks/notion/setup/"
-    ingress = WebhookIngressV1(
-        (WebhookRouteBindingV1(prefix, calls.append, nonce_suffix=True),)
-    )
+    ingress = WebhookIngressV1((WebhookRouteBindingV1(prefix, calls.append, nonce_suffix=True),))
     for suffix in ("", "a/b", "a?x=y", "a#fragment", "%2F", "%61", "a.b", "a" * 1025):
         assert ingress.handle("POST", prefix + suffix, {}, b"").status == 404
     assert ingress.handle("GET", prefix + "nonce", {}, b"").status == 405

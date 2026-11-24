@@ -70,29 +70,32 @@ class CementLearning(PlantLearning):
                     chosen = (
                         await sdk.call_tool(
                             "select_learning_questions",
-                            current_authored_arguments("select_learning_questions", {
-                                "result": {
-                                    "seeds": [
-                                        {
-                                            "ordinal": 1,
-                                            "hypothesis": "Can reported remaining stock meet "
-                                            "this order?",
-                                            "why_useful": "The later planner correction "
-                                            "changes feasibility.",
-                                            "focus_object_ids": sorted(
-                                                {
-                                                    row["object_id"]
+                            current_authored_arguments(
+                                "select_learning_questions",
+                                {
+                                    "result": {
+                                        "seeds": [
+                                            {
+                                                "ordinal": 1,
+                                                "hypothesis": "Can reported remaining stock meet "
+                                                "this order?",
+                                                "why_useful": "The later planner correction "
+                                                "changes feasibility.",
+                                                "focus_object_ids": sorted(
+                                                    {
+                                                        row["object_id"]
+                                                        for row in discovery["frontier_entries"]
+                                                    }
+                                                ),
+                                                "source_entry_version_ids": [
+                                                    row["entry_version_id"]
                                                     for row in discovery["frontier_entries"]
-                                                }
-                                            ),
-                                            "source_entry_version_ids": [
-                                                row["entry_version_id"]
-                                                for row in discovery["frontier_entries"]
-                                            ],
-                                        }
-                                    ],
-                                }
-                            }),
+                                                ],
+                                            }
+                                        ],
+                                    }
+                                },
+                            ),
                         )
                     ).structured_content
                     seed = chosen["seed_ids"][0]

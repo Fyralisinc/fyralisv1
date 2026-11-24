@@ -554,8 +554,6 @@ def test_assumed_role_discovers_enabled_regions_with_bounded_sdk_call() -> None:
             assert values["region_name"] == "us-east-1"
             return EC2()
 
-    client = AwsReadOnlyClientV1(
-        authority(), session=Session(), sdk=OfficialSdk()
-    )
+    client = AwsReadOnlyClientV1(authority(), session=Session(), sdk=OfficialSdk())
     assert client.enabled_regions() == ("us-east-1", "us-west-2")
     assert calls == [("describe_regions", {"AllRegions": False}), ("close", {})]

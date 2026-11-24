@@ -14,7 +14,7 @@ from urllib.request import ProxyHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parent
 PROFILE = (
-    '(version 1)(allow default)(deny network*)'
+    "(version 1)(allow default)(deny network*)"
     '(allow network-outbound (remote ip "localhost:*"))'
     '(allow network-inbound (local ip "localhost:*"))'
     '(allow network-bind (local ip "localhost:*"))'

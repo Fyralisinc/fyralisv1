@@ -241,13 +241,13 @@ class _ReadContinuations:
                 "goal-source", self.goal_resource(source), card["next_offset"]
             )
         return result
+
+
 class _CodeSearchNeedArguments(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     question: Annotated[str, Field(min_length=1, max_length=512)]
     evidence_handles: Annotated[list[str], Field(min_length=1, max_length=8)]
-
-
 
 
 def _identity_json_input(value: object) -> IdentityModelOutput:
@@ -313,9 +313,8 @@ def _learning_source_read_feedback(error: LearningSourceReadError, name: str) ->
     }
     return _LearningSourceReadFeedback(
         code=error.code,
-        field=error.field or (
-            "source_reads" if name == "search_state_history" else "source_locator"
-        ),
+        field=error.field
+        or ("source_reads" if name == "search_state_history" else "source_locator"),
         reason=reasons[error.code],
         instruction="For discovery, put business labels in questions and omit source_reads. "
         "Use a returned exact source_locator for a corrected read; do not invent an address "
@@ -332,6 +331,7 @@ def _learning_argument_issues(
     Select a compatible union branch, rather than reporting every other operation's
     requirements. Values are never echoed; the accompanying schema is authoritative.
     """
+
     def issue(path: list[Any], code: str, **details: Any) -> dict[str, Any]:
         pointer = "/" + "/".join(str(p).replace("~", "~0").replace("/", "~1") for p in path)
         return {"path": pointer, "code": code, **details}
@@ -345,28 +345,43 @@ def _learning_argument_issues(
                 groups.setdefault(child.schema_path[0], []).append(child)
             if isinstance(error.instance, dict):
                 operations = [o.get("properties", {}).get("operation", {}) for o in options]
-                allowed = sorted({v for o in operations for v in o.get("enum", [o.get("const")])
-                                  if isinstance(v, str)})
+                allowed = sorted(
+                    {
+                        v
+                        for o in operations
+                        for v in o.get("enum", [o.get("const")])
+                        if isinstance(v, str)
+                    }
+                )
                 if allowed and "operation" not in error.instance:
                     return [issue([*path, "operation"], "required", allowed=allowed)]
                 if allowed:
                     matching = {
-                        i for i, o in enumerate(operations)
+                        i
+                        for i, o in enumerate(operations)
                         if error.instance.get("operation") in o.get("enum", [o.get("const")])
                     }
                     groups = {i: g for i, g in groups.items() if i in matching} or groups
-                object_groups = {i: g for i, g in groups.items()
-                                 if options[i].get("type") != "null"}
+                object_groups = {
+                    i: g for i, g in groups.items() if options[i].get("type") != "null"
+                }
                 groups = object_groups or groups
-            candidates = [[item for child in group for item in collect(child)]
-                          for group in groups.values()]
+            candidates = [
+                [item for child in group for item in collect(child)] for group in groups.values()
+            ]
             return min(candidates, key=len) if candidates else []
         if error.validator == "required":
-            return [issue([*path, key], "required") for key in error.validator_value
-                    if key not in error.instance]
+            return [
+                issue([*path, key], "required")
+                for key in error.validator_value
+                if key not in error.instance
+            ]
         if error.validator == "additionalProperties":
-            return [issue([*path, key], "extra_forbidden") for key in sorted(error.instance)
-                    if key not in error.schema.get("properties", {})]
+            return [
+                issue([*path, key], "extra_forbidden")
+                for key in sorted(error.instance)
+                if key not in error.schema.get("properties", {})
+            ]
         details = {}
         if error.validator in {"type", "enum", "const"}:
             details["expected"] = error.validator_value
@@ -393,8 +408,13 @@ class _ContractMcpServer(MCPServer):
                             "type": "object",
                             "$defs": (tool.output_schema or {}).get("$defs", {}),
                             "anyOf": [
-                                {key: value for key, value in (tool.output_schema or
-                                 {"type": "object"}).items() if key != "$defs"},
+                                {
+                                    key: value
+                                    for key, value in (
+                                        tool.output_schema or {"type": "object"}
+                                    ).items()
+                                    if key != "$defs"
+                                },
                                 MaterialPage.model_json_schema(),
                             ],
                         }
@@ -406,12 +426,12 @@ class _ContractMcpServer(MCPServer):
             ]
         if self.references is None:
             return tools
-        return [tool.model_copy(update={"input_schema": self.references.schema(tool.input_schema)})
-                for tool in tools]
+        return [
+            tool.model_copy(update={"input_schema": self.references.schema(tool.input_schema)})
+            for tool in tools
+        ]
 
-    async def call_tool(
-        self, name: str, arguments: dict[str, Any], context: Any = None
-    ) -> Any:
+    async def call_tool(self, name: str, arguments: dict[str, Any], context: Any = None) -> Any:
         try:
             return await super().call_tool(name, arguments, context)
         except ToolError as error:
@@ -433,9 +453,12 @@ class _ContractMcpServer(MCPServer):
                 tool.input_schema for tool in await self.list_tools() if tool.name == name
             )
             return _argument_rejection(
-                name, schema,
-                [{"path": list(issue["loc"]), "code": issue["type"]}
-                 for issue in error.__cause__.errors(include_input=False, include_url=False)],
+                name,
+                schema,
+                [
+                    {"path": list(issue["loc"]), "code": issue["type"]}
+                    for issue in error.__cause__.errors(include_input=False, include_url=False)
+                ],
             )
 
 
@@ -468,12 +491,10 @@ class _StrictSearchArguments(Extension):
         ) = None
         self.refresh_state_draft: Callable[[], dict[str, Any]] | None = None
         self.learning_delivery_boundary: Callable[[dict[str, Any]], dict[str, Any]] | None = None
-        self.learning_response: (
-            Callable[[CallToolResult, str], CallToolResult] | None
-        ) = None
-        self.learning_admission: (
-            Callable[[CallToolRequestParams], CallToolResult | None] | None
-        ) = None
+        self.learning_response: Callable[[CallToolResult, str], CallToolResult] | None = None
+        self.learning_admission: Callable[[CallToolRequestParams], CallToolResult | None] | None = (
+            None
+        )
         self._delivery_lock = asyncio.Lock()
 
     async def intercept_tool_call(
@@ -497,8 +518,13 @@ class _StrictSearchArguments(Extension):
                     failed = result.is_error or bool(
                         (result.structured_content or {}).get("source_is_error")
                     )
-                    boundary({"phase": "rollback" if failed else "commit",
-                              "response": result.structured_content, "tool": params.name})
+                    boundary(
+                        {
+                            "phase": "rollback" if failed else "commit",
+                            "response": result.structured_content,
+                            "tool": params.name,
+                        }
+                    )
                 return result
             except BaseException:
                 if boundary is not None:
@@ -519,24 +545,33 @@ class _StrictSearchArguments(Extension):
         if contract is not None and self.contract_override is not None:
             contract = self.contract_override(params.name, dict(params.arguments or {}), contract)
         if self.pass_budget_enabled:
-            if self.pass_control_reserve and params.name not in self.pass_control_tools and (
-                self.pass_calls >= self.pass_tool_limit - self.pass_control_reserve
+            if (
+                self.pass_control_reserve
+                and params.name not in self.pass_control_tools
+                and (self.pass_calls >= self.pass_tool_limit - self.pass_control_reserve)
             ):
                 self._rejected("source_allowance_reserved_for_submission")
                 return CallToolResult(
-                    content=[TextContent(type="text", text="Source allowance exhausted; submit "
-                                        "delivered support or preserve uncertainty.")],
-                    structured_content={"acknowledged": False,
+                    content=[
+                        TextContent(
+                            type="text",
+                            text="Source allowance exhausted; submit "
+                            "delivered support or preserve uncertainty.",
+                        )
+                    ],
+                    structured_content={
+                        "acknowledged": False,
                         "error": "Source allowance exhausted; submission/correction reserved.",
-                        "budget": {"total_calls_remaining": max(
-                                       0, self.pass_tool_limit - self.pass_calls),
-                                   "source_calls_remaining": 0,
-                                   "total_call_limit": self.pass_tool_limit}},
+                        "budget": {
+                            "total_calls_remaining": max(0, self.pass_tool_limit - self.pass_calls),
+                            "source_calls_remaining": 0,
+                            "total_call_limit": self.pass_tool_limit,
+                        },
+                    },
                 )
             self.pass_calls += 1
-            if (
-                self.pass_calls > self.pass_tool_limit
-                and (self.pass_control_reserve or params.name not in self.pass_control_tools)
+            if self.pass_calls > self.pass_tool_limit and (
+                self.pass_control_reserve or params.name not in self.pass_control_tools
             ):
                 checkpoint = (
                     self.checkpoint_budget(params.name, dict(params.arguments or {}))
@@ -551,11 +586,17 @@ class _StrictSearchArguments(Extension):
         supplied = set(params.arguments or {})
         required = set(contract.get("required", ())) if contract is not None else set()
         declared = set(contract.get("properties", ())) if contract is not None else set()
-        issues = [
-            *({"path": [key], "code": "missing"} for key in sorted(required - supplied)),
-            *({"path": [key], "code": "extra_forbidden"}
-              for key in sorted(supplied - declared)),
-        ] if contract is not None else []
+        issues = (
+            [
+                *({"path": [key], "code": "missing"} for key in sorted(required - supplied)),
+                *(
+                    {"path": [key], "code": "extra_forbidden"}
+                    for key in sorted(supplied - declared)
+                ),
+            ]
+            if contract is not None
+            else []
+        )
         validation_errors: list[Any] = []
         outer_issues = list(issues)
         if contract is not None and not issues:
@@ -580,7 +621,8 @@ class _StrictSearchArguments(Extension):
             )
             if invalid_learning_call is not None:
                 result = invalid_learning_call(
-                    params.arguments, _learning_argument_issues(validation_errors, outer_issues),
+                    params.arguments,
+                    _learning_argument_issues(validation_errors, outer_issues),
                     contract or {},
                 )
                 return CallToolResult(
@@ -627,10 +669,14 @@ class _StrictSearchArguments(Extension):
         ):
             draft_status = await asyncio.to_thread(self.refresh_state_draft)
             if draft_status.get("settled") is False:
-                response = response.model_copy(update={
-                    "structured_content": {**response.structured_content,
-                                           "draft_status": draft_status},
-                })
+                response = response.model_copy(
+                    update={
+                        "structured_content": {
+                            **response.structured_content,
+                            "draft_status": draft_status,
+                        },
+                    }
+                )
         if self.references is not None and isinstance(response, CallToolResult):
             payload = response.structured_content
             if payload is not None:
@@ -641,18 +687,24 @@ class _StrictSearchArguments(Extension):
                 for packet in (payload, payload.get("canonical_feedback", {})):
                     if isinstance(packet, dict) and "context_delta" in packet:
                         self.references.issue(packet["context_delta"])
-                for packet in (payload, payload.get("feedback", {}),
-                               payload.get("amendment", {})):
+                for packet in (payload, payload.get("feedback", {}), payload.get("amendment", {})):
                     if isinstance(packet, dict):
                         for key in ("draft_digest", "repair_digest", "digest"):
                             if key in packet:
                                 self.references.issue({key: packet[key]})
-                rejected = (response.is_error or payload.get("error") or payload.get("code")
-                            or payload.get("status") == "rejected"
-                            or payload.get("settled") is False
-                            or params.name == "read_state_draft")
-                shown = (self.references.feedback(payload) if rejected
-                         else self.references.issue(payload))
+                rejected = (
+                    response.is_error
+                    or payload.get("error")
+                    or payload.get("code")
+                    or payload.get("status") == "rejected"
+                    or payload.get("settled") is False
+                    or params.name == "read_state_draft"
+                )
+                shown = (
+                    self.references.feedback(payload)
+                    if rejected
+                    else self.references.issue(payload)
+                )
                 if isinstance(draft_status, dict):
                     shown["draft_status"] = self.references.feedback(draft_status)
                 if payload.get("settled") is True:
@@ -661,13 +713,20 @@ class _StrictSearchArguments(Extension):
                         "result:{done:true}, or amend the candidate using its issued edit_targets. "
                         "The host retains unchanged siblings."
                     )
-                response = response.model_copy(update={
-                    "structured_content": shown,
-                    "content": [TextContent(type="text", text="Result is in structuredContent.")],
-                })
-        if isinstance(response, CallToolResult) and response.is_error and (
-            response.structured_content or {}
-        ).get("error") == f"{params.name}_invalid_arguments":
+                response = response.model_copy(
+                    update={
+                        "structured_content": shown,
+                        "content": [
+                            TextContent(type="text", text="Result is in structuredContent.")
+                        ],
+                    }
+                )
+        if (
+            isinstance(response, CallToolResult)
+            and response.is_error
+            and (response.structured_content or {}).get("error")
+            == f"{params.name}_invalid_arguments"
+        ):
             self._rejected(f"{params.name}_invalid_arguments")
         if (
             params.name == "read_evidence"
@@ -705,11 +764,22 @@ class _StrictSearchArguments(Extension):
             if response.structured_content.get("context_delta") == {}:
                 label += " No context changes; retain all previously issued State and Evidence."
             response = response.model_copy(
-                update={"content": [TextContent(type="text", text=label)],
-                        "structured_content": {**response.structured_content,
-                            **({"tool_budget": {"limit": self.pass_tool_limit,
-                                "remaining": max(0, self.pass_tool_limit-self.pass_calls)}}
-                               if self.expose_shared_budget else {})}}
+                update={
+                    "content": [TextContent(type="text", text=label)],
+                    "structured_content": {
+                        **response.structured_content,
+                        **(
+                            {
+                                "tool_budget": {
+                                    "limit": self.pass_tool_limit,
+                                    "remaining": max(0, self.pass_tool_limit - self.pass_calls),
+                                }
+                            }
+                            if self.expose_shared_budget
+                            else {}
+                        ),
+                    },
+                }
             )
         return response
 
@@ -1815,8 +1885,8 @@ class CodexSearchMcpServer:
                     "Returns context_delta and state_reads; compare the selected State and "
                     "coverage before staging. A lookup binds no identity and grants no write "
                     "authority. Repeat incomplete names for further identity candidates."
-                    if state_read_enabled else
-                    "Look up names for multiple incoming sources. Repeat incomplete names "
+                    if state_read_enabled
+                    else "Look up names for multiple incoming sources. Repeat incomplete names "
                     "to receive further candidates; previously returned candidates remain usable."
                 ),
             )
@@ -1912,7 +1982,8 @@ class CodexSearchMcpServer:
                     dict[str, Any], WithJsonSchema(inline_schema(submission_schema))
                 ]
             self._mcp.tool(
-                name="stage_state_changes", structured_output=True,
+                name="stage_state_changes",
+                structured_output=True,
                 description="Stage the complete proposed final submission without publishing. "
                 "Mechanically validate issued references and operations. Complete any issued "
                 "source support assessments through amend_state_changes before settlement. "
@@ -1926,13 +1997,24 @@ class CodexSearchMcpServer:
                 "the full proposal after recovery. Historical drafts permit source-row selection. "
                 "Grants no authority.",
             )
-            def read_state_draft(query: Annotated[dict[str, Any], WithJsonSchema({
-                "type": "object", "additionalProperties": False,
-                "properties": {
-                    "candidate": {"type": "string", "enum": ["pending", "last_settled"]},
-                    "evidence": {"type": "array", "items": {"type": "string"}},
-                },
-            })]) -> dict[str, object]:
+            def read_state_draft(
+                query: Annotated[
+                    dict[str, Any],
+                    WithJsonSchema(
+                        {
+                            "type": "object",
+                            "additionalProperties": False,
+                            "properties": {
+                                "candidate": {
+                                    "type": "string",
+                                    "enum": ["pending", "last_settled"],
+                                },
+                                "evidence": {"type": "array", "items": {"type": "string"}},
+                            },
+                        }
+                    ),
+                ],
+            ) -> dict[str, object]:
                 return review_result("read", query)
 
             amendment_schema = draft_edit_schema(submission_schema)
@@ -1976,10 +2058,12 @@ class CodexSearchMcpServer:
             "Completeness covers only the requested scope and filters. "
             "Supply owner, objects or goal for scope; omitted other fields use defaults. "
             "History uses goal only. Continue with query={cursor:<returned token>}; the host "
-            "restores scope, filters and limit. " + (
+            "restores scope, filters and limit. "
+            + (
                 "Batch independent queries as query={queries:[...]}. If one fails no new "
                 "receipts are saved. Dependent cursors require an earlier call."
-                if batch_enabled else "Batching is unavailable in this session."
+                if batch_enabled
+                else "Batching is unavailable in this session."
             ),
         )
         def lookup_goals_tool(query: dict[str, Any]) -> dict[str, object]:
@@ -2247,10 +2331,13 @@ class CodexSearchMcpServer:
                     if result.get("code") == "submission_format_invalid":
                         result = {**result, "issues": issues, "input_schema": schema}
                     return result
+
                 return learning_call("submit_learning_result", action)
+
             strict_arguments.invalid_learning_submit = invalid_standalone_submission
 
             if read_history is not None:
+
                 @self._mcp.tool(name="read_learning_history", structured_output=True)
                 def read_learning_history(
                     entry_version_id: str,
@@ -2276,9 +2363,11 @@ class CodexSearchMcpServer:
                             raise SemanticHostDefect(
                                 "Learning history read emitted an invalid host view"
                             ) from error
+
                     return learning_call("read_learning_history", action)
 
             if read_source is not None:
+
                 @self._mcp.tool(name="read_learning_source", structured_output=True)
                 def read_learning_source(
                     source_locator: LearningSourceReference,
@@ -2289,17 +2378,22 @@ class CodexSearchMcpServer:
 
                     def action() -> dict[str, object]:
                         offset = self._read_continuations.resolve(
-                            "source", ("", source_locator, scope) if scope != "item"
-                            else ("", source_locator), continuation
+                            "source",
+                            ("", source_locator, scope)
+                            if scope != "item"
+                            else ("", source_locator),
+                            continuation,
                         )
                         value = read_source(
-                            source_locator, offset=offset,
+                            source_locator,
+                            offset=offset,
                             **({"scope": scope} if scope != "item" else {}),
                         )
                         try:
                             return self._read_continuations.page(
                                 "source",
-                                ("", source_locator, scope) if scope != "item"
+                                ("", source_locator, scope)
+                                if scope != "item"
                                 else ("", source_locator),
                                 SourceReadPage.model_validate_json(json.dumps(value)).model_dump(
                                     mode="json"
@@ -2310,6 +2404,7 @@ class CodexSearchMcpServer:
                             raise SemanticHostDefect(
                                 "Learning source read emitted an invalid host view"
                             ) from error
+
                     return learning_call("read_learning_source", action)
 
             @self._mcp.tool(
@@ -2475,6 +2570,7 @@ class CodexSearchMcpServer:
             )
 
         if "read_goal_sources" in callbacks:
+
             @self._mcp.tool(structured_output=True)
             def read_goal_sources(
                 sources: Annotated[list[str], Field(min_length=1, max_length=4)],
@@ -2524,6 +2620,7 @@ class CodexSearchMcpServer:
         self._mcp.tool(structured_output=True)(submit_goal_reasoning)
 
         if "correct_goal_reasoning" in callbacks:
+
             @self._mcp.tool(structured_output=True)
             def correct_goal_reasoning(choice: str) -> dict[str, Any]:
                 """Correct one issued reference in the retained rejected Goal draft.
@@ -2532,9 +2629,7 @@ class CodexSearchMcpServer:
                 exact saved draft. Every other field is preserved; the full native draft,
                 permissions and limits are rechecked.
                 """
-                return invoke(
-                    "correct_goal_reasoning", {"choice": choice}
-                )
+                return invoke("correct_goal_reasoning", {"choice": choice})
 
     def _register_learning_pass(
         self,
@@ -2602,7 +2697,12 @@ class CodexSearchMcpServer:
                         result = learning_pass_tools[name](payload)
                         if name == "select_learning_questions":
                             result = self._read_continuations.material(result)
-                            owner = (result.get("prepared_question") or {}).get("seed_id")
+                            prepared_question = result.get("prepared_question")
+                            owner = (
+                                prepared_question.get("seed_id")
+                                if isinstance(prepared_question, dict)
+                                else None
+                            )
                         else:
                             # The native callback has resolved/authorized this question.
                             owner = payload.get("seed_id")
@@ -2883,8 +2983,11 @@ class CodexSearchMcpServer:
                         "source_locator": source_locator,
                         **({"scope": scope} if scope != "item" else {}),
                         "offset": self._read_continuations.resolve(
-                            "source", (seed_id, source_locator, scope) if scope != "item"
-                            else (seed_id, source_locator), continuation
+                            "source",
+                            (seed_id, source_locator, scope)
+                            if scope != "item"
+                            else (seed_id, source_locator),
+                            continuation,
                         ),
                     },
                 )
@@ -2894,7 +2997,8 @@ class CodexSearchMcpServer:
                 try:
                     return self._read_continuations.page(
                         "source",
-                        (seed_id, source_locator, scope) if scope != "item"
+                        (seed_id, source_locator, scope)
+                        if scope != "item"
                         else (seed_id, source_locator),
                         MaterialSourceRead.model_validate_json(json.dumps(view)).model_dump(
                             mode="json"

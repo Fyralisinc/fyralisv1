@@ -75,9 +75,7 @@ def test_builds_disabled_secret_reference_only_configurations() -> None:
         credential_variable_name="FYRALIS_COMPANY_NOTION_TOKEN",
         base_url="https://api.notion.com",
         notion_version="2022-06-28",
-        page_compartments={
-            "39770bc46e418044866ed8d161a51864": frozenset({"team:product"})
-        },
+        page_compartments={"39770bc46e418044866ed8d161a51864": frozenset({"team:product"})},
     )
 
     assert slack.enabled is False

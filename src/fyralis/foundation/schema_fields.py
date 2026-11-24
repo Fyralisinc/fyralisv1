@@ -28,4 +28,3 @@ def declared_schema_at(schema: dict[str, Any], pointer: str) -> dict[str, Any]:
             raise ValueError("Only local closed schema references are supported")
         current = schema.get("$defs", {})[reference.removeprefix("#/$defs/")]
     return current
-

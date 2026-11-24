@@ -1,4 +1,3 @@
-from fyralis.app.media_contributions import MediaContributionService, MediaContributionStatus, MediaSubmission, MediaUploadReceipt
 from fyralis.app.authority_binding_http import AuthorityBindingHttpApp
 from fyralis.app.authority_bindings import (
     AuthorityBindingAuthorizer,
@@ -132,6 +131,12 @@ from fyralis.app.improvement import (
     NativeMeasurement,
     ProgramVersion,
 )
+from fyralis.app.media_contributions import (
+    MediaContributionService,
+    MediaContributionStatus,
+    MediaSubmission,
+    MediaUploadReceipt,
+)
 from fyralis.app.person_goal_http import PersonGoalHttpApp
 from fyralis.app.review_observer import ReviewEvidenceObserver, ReviewSource
 from fyralis.app.scenario_http import ScenarioHttpApp
@@ -148,7 +153,6 @@ from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
 from fyralis.app.work_artifacts import WorkArtifactService
 
 __all__ = [
-    "MediaContributionService", "MediaContributionStatus", "MediaSubmission", "MediaUploadReceipt",
     "AdoptionFact",
     "AuthorityBindingAuthorizer",
     "AuthorityBindingDenied",
@@ -241,6 +245,10 @@ __all__ = [
     "IdentityIngestionResult",
     "ImprovementResult",
     "ImprovementService",
+    "MediaContributionService",
+    "MediaContributionStatus",
+    "MediaSubmission",
+    "MediaUploadReceipt",
     "NativeMeasurement",
     "PersonGoalHttpApp",
     "ProgramVersion",
@@ -276,14 +284,14 @@ from fyralis.app.workflow_authoring import (
 
 __all__ += ["WorkflowAuthoringService", "WorkflowCommand"]
 
-from fyralis.app.workflow_authoring_store import (
+from fyralis.app.workflow_authoring_store import (  # noqa: E402
     AuthoringConflict,
     AuthoringNotFound,
 )
 
 __all__ += ["AuthoringConflict", "AuthoringNotFound"]
 
-from fyralis.app.runtime_settings import (
+from fyralis.app.runtime_settings import (  # noqa: E402
     RuntimeSettings,
     RuntimeSettingsService,
     SettingsConflict,
@@ -292,26 +300,26 @@ from fyralis.app.runtime_settings import (
 
 __all__ += ["RuntimeSettings", "RuntimeSettingsService", "SettingsConflict", "SettingsUpdate"]
 
-from .capability_inquiries import HumanAnswer, HumanInquiryService, HumanInquiryReview
-from .human_requests import HumanInteraction
-from .human_inquiry_worker import HumanInquiryWorker
+from .capability_inquiries import HumanAnswer, HumanInquiryReview, HumanInquiryService  # noqa: E402
+from .human_inquiry_worker import HumanInquiryWorker  # noqa: E402
+from .human_requests import HumanInteraction  # noqa: E402
 
 __all__ += [
     "HumanAnswer",
-    "HumanInquiryService",
     "HumanInquiryReview",
-    "HumanInteraction",
+    "HumanInquiryService",
     "HumanInquiryWorker",
+    "HumanInteraction",
 ]
 
-from .capability_inquiries import HumanQuestionCard
+from .capability_inquiries import HumanQuestionCard  # noqa: E402
 
 __all__ += ["HumanQuestionCard"]
 
-from .understanding import UnderstandingContext, WorkUnderstanding, read_understanding
+from .understanding import UnderstandingContext, WorkUnderstanding, read_understanding  # noqa: E402
 
 __all__ += ["UnderstandingContext", "WorkUnderstanding", "read_understanding"]
 
-from .human_contact import ContactPolicy, ContactWindow
+from .human_contact import ContactPolicy, ContactWindow  # noqa: E402
 
 __all__ += ["ContactPolicy", "ContactWindow"]

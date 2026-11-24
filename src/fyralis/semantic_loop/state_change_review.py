@@ -22,7 +22,8 @@ def _digest(value: Any) -> str:
 
 
 def source_review_approval(
-    payload: dict[str, Any], request: BeliefReconciliationRequest,
+    payload: dict[str, Any],
+    request: BeliefReconciliationRequest,
 ) -> dict[str, str]:
     """Host review binds exact canonical meaning and the context actually reviewed."""
     canonical = question_review.normalize({"identity_batch": None, **payload}, request)
@@ -30,7 +31,8 @@ def source_review_approval(
 
 
 def source_review_feedback(
-    review: dict[str, Any] | None, payload: dict[str, Any],
+    review: dict[str, Any] | None,
+    payload: dict[str, Any],
     request: BeliefReconciliationRequest,
 ) -> dict[str, Any] | None:
     """A model amendment or acknowledgment cannot approve an external source review."""
@@ -41,9 +43,10 @@ def source_review_feedback(
     if review.get("approved") == source_review_approval(payload, request):
         return None
     return {
-        "code": "source_review_required", "path": "response",
+        "code": "source_review_required",
+        "path": "response",
         "error": "Known source-review findings remain unresolved. Correct the affected "
-                 "answers; trusted source review must approve this exact candidate and context.",
+        "answers; trusted source review must approve this exact candidate and context.",
         "source_review": copy.deepcopy(review["feedback"]),
     }
 
@@ -195,9 +198,7 @@ def _merge_draft_fields(original: dict[str, Any], fields: dict[str, Any]) -> dic
     return result
 
 
-def apply_draft_edits(
-    payload: dict[str, Any], edits: dict[str, Any], scope: str
-) -> dict[str, Any]:
+def apply_draft_edits(payload: dict[str, Any], edits: dict[str, Any], scope: str) -> dict[str, Any]:
     """Apply issued updates/additions/removals without asking authors to retain siblings."""
     if set(edits) - {"updates", "additions", "removals"}:
         raise ValueError(
@@ -327,6 +328,7 @@ def apply_draft_edits(
 
     return apply(payload, ())  # type: ignore[no-any-return]
 
+
 def apply_path_replacements(payload: dict[str, Any], edits: list[dict[str, Any]]) -> dict[str, Any]:
     """Edit paths against the original proposal; canonical staging validates the result."""
     candidate = copy.deepcopy(payload)
@@ -406,8 +408,12 @@ def apply_replacements(
         touched: set[tuple[str, int]] = set()
         for edit in edits:
             owner, index = edit.get("object"), edit.get("belief_index")
-            if (not isinstance(owner, str) or owner not in objects
-                    or type(index) is not int or "belief" not in edit):
+            if (
+                not isinstance(owner, str)
+                or owner not in objects
+                or type(index) is not int
+                or "belief" not in edit
+            ):
                 raise ValueError(
                     "direct amendment requires an issued Object, belief_index and belief"
                 )

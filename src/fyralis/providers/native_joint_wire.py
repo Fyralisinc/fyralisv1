@@ -178,6 +178,7 @@ def schema(base: dict[str, Any]) -> dict[str, Any]:
 
 def expand(proposal: dict[str, Any]) -> dict[str, Any]:
     """Fill structural defaults only; never infer meaning or support."""
+
     def rows(value: Any, path: str) -> Iterator[dict[str, Any]]:
         if not isinstance(value, list):
             raise ValueError(f"{path} must be an array")

@@ -1,4 +1,4 @@
-import { findAskSurface } from '../test/askSurface';
+import { findAskSurface } from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   fireEvent,
@@ -32,33 +32,76 @@ it("does not claim an offline question was saved and explicitly recovers exact w
   preview.delay(0);
   let offline = false;
   const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-    if (offline && String(input).startsWith('/api/ask')) throw new TypeError('Offline');
+    if (offline && String(input).startsWith("/api/ask"))
+      throw new TypeError("Offline");
     return preview.fetch(input, init);
   });
-  vi.stubGlobal('fetch', fetch);
-  vi.stubGlobal('EventSource', class extends EventTarget { close() {} });
+  vi.stubGlobal("fetch", fetch);
+  vi.stubGlobal(
+    "EventSource",
+    class extends EventTarget {
+      close() {}
+    },
+  );
   const user = userEvent.setup();
-  render(<QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false},mutations:{retry:false}}})}><App/></QueryClientProvider>);
-  await user.click(await screen.findByRole('button',{name:/Ask about your company/}));
+  render(
+    <QueryClientProvider
+      client={
+        new QueryClient({
+          defaultOptions: {
+            queries: { retry: false },
+            mutations: { retry: false },
+          },
+        })
+      }
+    >
+      <App />
+    </QueryClientProvider>,
+  );
+  await user.click(
+    await screen.findByRole("button", { name: /Ask about your company/ }),
+  );
   const chat = await findAskSurface();
-  const input = await within(chat).findByRole('textbox',{name:'Ask Fyralis'});
-  const text = 'Keep this exact thought — 東京';
+  const input = await within(chat).findByRole("textbox", {
+    name: "Ask Fyralis",
+  });
+  const text = "Keep this exact thought — 東京";
   offline = true;
-  fireEvent.change(input,{target:{value:text}});
-  await user.click(within(chat).getByRole('button',{name:'Send to Fyralis'}));
-  await within(chat).findByRole('alert');
-  expect(chat).not.toHaveTextContent('Your question is saved');
+  fireEvent.change(input, { target: { value: text } });
+  await user.click(
+    within(chat).getByRole("button", { name: "Send to Fyralis" }),
+  );
+  await within(chat).findByRole("alert");
+  expect(chat).not.toHaveTextContent("Your question is saved");
   expect(input).toHaveValue(text);
-  expect(within(chat).queryByRole('heading',{name:'What would help you move forward?'})).toBeNull();
+  expect(
+    within(chat).queryByRole("heading", {
+      name: "What would help you move forward?",
+    }),
+  ).toBeNull();
   offline = false;
-  await user.click(within(chat).getByRole('button',{name:'Check saved reply'}));
-  expect(await within(chat).findByText(/wasn’t received|couldn’t confirm|not received/i)).toBeVisible();
+  await user.click(
+    within(chat).getByRole("button", { name: "Check saved reply" }),
+  );
+  expect(
+    await within(chat).findByText(
+      /wasn’t received|couldn’t confirm|not received/i,
+    ),
+  ).toBeVisible();
   expect(input).toHaveValue(text);
-  await user.click(within(chat).getByRole('button',{name:'Send to Fyralis'}));
-  await waitFor(()=>expect(chat.querySelectorAll('.conversation-turn')).toHaveLength(1));
-  expect(within(chat).getByText(text,{selector:'.conversation-question'})).toBeVisible();
-  await waitFor(()=>expect(input).toHaveValue(''));
-  expect(chat.querySelector('.conversation-save')).not.toHaveTextContent('Writing hasn’t saved');
+  await user.click(
+    within(chat).getByRole("button", { name: "Send to Fyralis" }),
+  );
+  await waitFor(() =>
+    expect(chat.querySelectorAll(".conversation-turn")).toHaveLength(1),
+  );
+  expect(
+    within(chat).getByText(text, { selector: ".conversation-question" }),
+  ).toBeVisible();
+  await waitFor(() => expect(input).toHaveValue(""));
+  expect(chat.querySelector(".conversation-save")).not.toHaveTextContent(
+    "Writing hasn’t saved",
+  );
 });
 it("keeps follow-ups in one transcript and reopens separate saved threads and writing", async () => {
   const preview = createPreviewApi();
@@ -252,37 +295,108 @@ it("recovers the exact accepted request without clearing an identical newer draf
   expect(recovered).toBe(true);
 });
 
-it('stops only the active reply and preserves a newer unfinished thought',async()=>{
-  const preview=createPreviewApi();preview.delay(0);
-  let issued='',thread='',stopped=false;
-  let stream:ReadableStreamDefaultController<Uint8Array>|undefined;
-  const query='Explain the company situation';
-  const reply=()=>({conversation_id:issued,status:stopped?'cancelled':'pending',query,goal_id:null,mode:'quick_answer'});
-  const fetch=vi.fn(async(input:RequestInfo|URL,init?:RequestInit)=>{
-    const path=String(input);
-    if(path==='/api/ask'&&init?.method==='POST'){
-      const body=JSON.parse(String(init.body));issued='product-ask:'+body.request_id;thread=body.thread_id;
-      return new Response(JSON.stringify(reply()),{status:202});
+it("stops only the active reply and preserves a newer unfinished thought", async () => {
+  const preview = createPreviewApi();
+  preview.delay(0);
+  let issued = "",
+    thread = "",
+    stopped = false;
+  let stream: ReadableStreamDefaultController<Uint8Array> | undefined;
+  const query = "Explain the company situation";
+  const reply = () => ({
+    conversation_id: issued,
+    status: stopped ? "cancelled" : "pending",
+    query,
+    goal_id: null,
+    mode: "quick_answer",
+  });
+  const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const path = String(input);
+    if (path === "/api/ask" && init?.method === "POST") {
+      const body = JSON.parse(String(init.body));
+      issued = "product-ask:" + body.request_id;
+      thread = body.thread_id;
+      return new Response(JSON.stringify(reply()), { status: 202 });
     }
-    if(issued&&path===`/api/ask/${encodeURIComponent(issued)}/events`) return new Response(new ReadableStream<Uint8Array>({start(controller){stream=controller;}}));
-    if(issued&&path===`/api/ask/${encodeURIComponent(issued)}/cancel`){
-      stopped=true;stream?.enqueue(new TextEncoder().encode('data: '+JSON.stringify(reply())+'\n\n'));stream?.close();
+    if (issued && path === `/api/ask/${encodeURIComponent(issued)}/events`)
+      return new Response(
+        new ReadableStream<Uint8Array>({
+          start(controller) {
+            stream = controller;
+          },
+        }),
+      );
+    if (issued && path === `/api/ask/${encodeURIComponent(issued)}/cancel`) {
+      stopped = true;
+      stream?.enqueue(
+        new TextEncoder().encode("data: " + JSON.stringify(reply()) + "\n\n"),
+      );
+      stream?.close();
       return new Response(JSON.stringify(reply()));
     }
-    if(issued&&path===`/api/ask/${encodeURIComponent(issued)}`) return new Response(JSON.stringify(reply()));
-    if(thread&&path==='/api/ask/threads/'+thread) return new Response(JSON.stringify({thread_id:thread,goal_id:null,title:query,updated_at:'',draft:'',draft_revision:0,messages:[reply()]}));
-    return preview.fetch(input,init);
+    if (issued && path === `/api/ask/${encodeURIComponent(issued)}`)
+      return new Response(JSON.stringify(reply()));
+    if (thread && path === "/api/ask/threads/" + thread)
+      return new Response(
+        JSON.stringify({
+          thread_id: thread,
+          goal_id: null,
+          title: query,
+          updated_at: "",
+          draft: "",
+          draft_revision: 0,
+          messages: [reply()],
+        }),
+      );
+    return preview.fetch(input, init);
   });
-  vi.stubGlobal('fetch',fetch);vi.stubGlobal('EventSource',class extends EventTarget{close(){}});
-  const user=userEvent.setup();render(<QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false},mutations:{retry:false}}})}><App/></QueryClientProvider>);
-  await user.click(await screen.findByRole('button',{name:/Ask about your company/}));
-  const chat=await findAskSurface();const input=await within(chat).findByRole('textbox');
-  fireEvent.change(input,{target:{value:query}});await user.click(within(chat).getByRole('button',{name:'Send to Fyralis'}));
-  await waitFor(()=>expect(stream).toBeDefined());
-  fireEvent.change(input,{target:{value:'Keep this newer thought — 東京'}});
-  await user.click(within(chat).getByRole('button',{name:'Stop reply'}));
-  await waitFor(()=>expect(chat).toHaveTextContent('Reply stopped.'));
-  expect(input).toHaveValue('Keep this newer thought — 東京');
-  expect(fetch.mock.calls.filter(([url,init])=>String(url).endsWith('/cancel')&&init?.method==='POST')).toHaveLength(1);
-  expect(fetch.mock.calls.filter(([url,init])=>String(url)==='/api/ask'&&init?.method==='POST')).toHaveLength(1);
+  vi.stubGlobal("fetch", fetch);
+  vi.stubGlobal(
+    "EventSource",
+    class extends EventTarget {
+      close() {}
+    },
+  );
+  const user = userEvent.setup();
+  render(
+    <QueryClientProvider
+      client={
+        new QueryClient({
+          defaultOptions: {
+            queries: { retry: false },
+            mutations: { retry: false },
+          },
+        })
+      }
+    >
+      <App />
+    </QueryClientProvider>,
+  );
+  await user.click(
+    await screen.findByRole("button", { name: /Ask about your company/ }),
+  );
+  const chat = await findAskSurface();
+  const input = await within(chat).findByRole("textbox");
+  fireEvent.change(input, { target: { value: query } });
+  await user.click(
+    within(chat).getByRole("button", { name: "Send to Fyralis" }),
+  );
+  await waitFor(() => expect(stream).toBeDefined());
+  fireEvent.change(input, {
+    target: { value: "Keep this newer thought — 東京" },
+  });
+  await user.click(within(chat).getByRole("button", { name: "Stop reply" }));
+  await waitFor(() => expect(chat).toHaveTextContent("Reply stopped."));
+  expect(input).toHaveValue("Keep this newer thought — 東京");
+  expect(
+    fetch.mock.calls.filter(
+      ([url, init]) =>
+        String(url).endsWith("/cancel") && init?.method === "POST",
+    ),
+  ).toHaveLength(1);
+  expect(
+    fetch.mock.calls.filter(
+      ([url, init]) => String(url) === "/api/ask" && init?.method === "POST",
+    ),
+  ).toHaveLength(1);
 });

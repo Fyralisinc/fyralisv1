@@ -366,7 +366,8 @@ def test_first_reply_and_registration_race_consumes_one_event(event_database, mo
 
     work_id = "reply-registration-race-" + first
     work, events, _ = event_service(
-        event_database, [WorkDecision(kind="invoke", invocation=request(command="request")), wait()],
+        event_database,
+        [WorkDecision(kind="invoke", invocation=request(command="request")), wait()],
     )
     work.submit(P, frame(command_id=work_id, planning_required=False).request)
     work.tick(P, work_id)
@@ -389,15 +390,21 @@ def test_first_reply_and_registration_race_consumes_one_event(event_database, mo
 
     monkeypatch.setattr(events, "_lock_thread", coordinate)
     with ThreadPoolExecutor(max_workers=2) as pool:
-        registration = pool.submit(events.register, P, work_id, expectation,
-                                   expected_version=current.version)
+        registration = pool.submit(
+            events.register, P, work_id, expectation, expected_version=current.version
+        )
         ingestion = pool.submit(events.ingest, P, incoming)
         assert registration.result(timeout=10) == expectation
-        assert ingestion.result(timeout=10).status == ("pending" if first == "ingest" else "delivered")
+        assert ingestion.result(timeout=10).status == (
+            "pending" if first == "ingest" else "delivered"
+        )
     app = ProductWorkHttpApp(work, authenticate=lambda _: P)
     status, data = http(app, "GET", "/work/" + work_id)
     assert status == 200 and data["work"]["status"] == "queued"
-    assert len(data["work"]["inputs"]) == 1 and data["work"]["inputs"][0]["key"] == incoming.inputs[0].key
+    assert (
+        len(data["work"]["inputs"]) == 1
+        and data["work"]["inputs"][0]["key"] == incoming.inputs[0].key
+    )
     assert data["work"]["model_calls"] == 2 and data["work"]["tool_calls"] == 1
     with event_database() as conn:
         assert conn.execute(
@@ -408,7 +415,9 @@ def test_first_reply_and_registration_race_consumes_one_event(event_database, mo
 
 @pytest.mark.parametrize("recovery", ["registration", "inbox-replay"])
 def test_reply_backlog_can_reach_valid_event_behind_revoked_originals(
-    event_database, recovery, record_testsuite_property,
+    event_database,
+    recovery,
+    record_testsuite_property,
 ):
     from fyralis.product.work import ProductWorkHttpApp
     from tests.execution.test_work_authority import http
@@ -416,14 +425,22 @@ def test_reply_backlog_can_reach_valid_event_behind_revoked_originals(
     work_id = "reply-behind-revoked-items-" + recovery
     principal = P.model_copy(update={"principal_id": PrincipalId(work_id)})
     work, events, provider = event_service(
-        event_database, [WorkDecision(kind="invoke", invocation=request(command="request")), wait()],
+        event_database,
+        [WorkDecision(kind="invoke", invocation=request(command="request")), wait()],
     )
-    provider["grant"] = provider["grant"].model_copy(update={"principal_id": principal.principal_id})
+    provider["grant"] = provider["grant"].model_copy(
+        update={"principal_id": principal.principal_id}
+    )
     check = CompletionCheck(
-        key="current-report", description="Read back the current report", tool=REF,
-        pointer="/content_json", equals_json=json.dumps(canonical_json({"revision": "R3"})),
+        key="current-report",
+        description="Read back the current report",
+        tool=REF,
+        pointer="/content_json",
+        equals_json=json.dumps(canonical_json({"revision": "R3"})),
     )
-    work.submit(principal, frame(command_id=work_id, planning_required=False, checks=(check,)).request)
+    work.submit(
+        principal, frame(command_id=work_id, planning_required=False, checks=(check,)).request
+    )
     work.tick(principal, work_id)
     current = work.tick(principal, work_id)
     api = ProductWorkHttpApp(work, authenticate=lambda _: principal)
@@ -448,7 +465,9 @@ def test_reply_backlog_can_reach_valid_event_behind_revoked_originals(
 
     for index in range(2):
         # Cold workers must continue behind the last page examined by their predecessor.
-        events = WorkEventService(work, authorize_event=authorize, authorize_expectation=lambda *_: True)
+        events = WorkEventService(
+            work, authorize_event=authorize, authorize_expectation=lambda *_: True
+        )
         if recovery == "registration":
             events.register(principal, work_id, expectation, expected_version=current.version)
         else:
@@ -467,11 +486,18 @@ def test_reply_backlog_can_reach_valid_event_behind_revoked_originals(
     assert events.replay(principal, valid.connection_id, valid.native_event_id).frame == opened
 
     provider["artifact"] = json.loads(opened.inputs[0].content_json)["revision"]
-    work.runner.model = Script([
-        WorkDecision(kind="invoke", invocation=request('{"resource_id":"F-1","count":3}', "verify-report")),
-        WorkDecision(kind="complete", evidence_commands=("verify-report",)),
-    ])
-    worker = WorkWorker(work, principal=lambda _, actor: principal if actor == principal.principal_id else None)
+    work.runner.model = Script(
+        [
+            WorkDecision(
+                kind="invoke",
+                invocation=request('{"resource_id":"F-1","count":3}', "verify-report"),
+            ),
+            WorkDecision(kind="complete", evidence_commands=("verify-report",)),
+        ]
+    )
+    worker = WorkWorker(
+        work, principal=lambda _, actor: principal if actor == principal.principal_id else None
+    )
     worker.run_once(limit=100)
     worker.run_once(limit=100)
     status, final = http(api, "GET", link)
@@ -489,7 +515,8 @@ def test_reply_backlog_can_reach_valid_event_behind_revoked_originals(
             (work_id,),
         ).fetchone() == (1,)
     record_testsuite_property(
-        "verified_reply_" + recovery, f"{link} waiting -> queued -> completed; recovery used 0 tool calls"
+        "verified_reply_" + recovery,
+        f"{link} waiting -> queued -> completed; recovery used 0 tool calls",
     )
 
 

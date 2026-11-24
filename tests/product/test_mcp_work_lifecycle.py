@@ -18,8 +18,8 @@ from mcp.server.mcpserver import MCPServer
 from fyralis.app import GoalHostPolicy, compose_runtime
 from fyralis.app.company_work_installation import CompanyWorkInstallation
 from fyralis.app.goal_declarations import CreateGoalRequest
-from fyralis.app.workflow_authoring import WorkflowAuthoringPolicy, WorkflowOperator
 from fyralis.app.work_deferred import DeferredJobRoute
+from fyralis.app.workflow_authoring import WorkflowAuthoringPolicy, WorkflowOperator
 from fyralis.connectors.operations.mcp import (
     McpOperation,
     McpReadInstallation,
@@ -43,11 +43,18 @@ from fyralis.execution.workflow_authoring import TrustedVerificationProfile, Wor
 from fyralis.foundation import AccessLabel, Contract, FrozenClock, RunId
 from fyralis.objects import ObjectKind, ObjectPublicationFence
 from fyralis.providers.workflow_authoring import WorkflowAuthoringProposal
-from fyralis.semantic_loop import AnswerCall, AnswerSegment, GoalGapAnswerDetails, GoalGapBrief
-from fyralis.semantic_loop import GoalNextAction, GoalNextAnswer, SemanticTurnResponse
+from fyralis.semantic_loop import (
+    AnswerCall,
+    AnswerSegment,
+    AuthorityBinding,
+    GoalGapAnswerDetails,
+    GoalGapBrief,
+    GoalNextAction,
+    GoalNextAnswer,
+    SemanticTurnResponse,
+)
 from fyralis.semantic_loop.goal_assessment import GoalAchievementAssessment
 from fyralis.semantic_loop.goal_outcomes import GoalExpectationDraft
-from fyralis.semantic_loop import AuthorityBinding
 from fyralis.semantic_loop.types import MessageInterpretation
 from fyralis.tools import (
     ToolConnection,
@@ -60,7 +67,6 @@ from fyralis.tools import (
 from fyralis.tools.authority import PostgresToolAuthority
 from tests.product.test_goal_work_recovery_journey import ASK, BrowserRoutes
 from tests.retrieval.conftest import commit_evidence, principal, register_object
-
 
 ACCOUNTS = ("north-ledger", "south-ledger")
 RECORD = "100"
@@ -815,8 +821,17 @@ class LedgerLifecycleModel(LedgerModel):
 
 
 def install(
-    connect, tmp_path, tenant, clock, model, bindings, *,
-    baseline_content=BASELINE, model_limit=28, tool_limit=20, deadline=None,
+    connect,
+    tmp_path,
+    tenant,
+    clock,
+    model,
+    bindings,
+    *,
+    baseline_content=BASELINE,
+    model_limit=28,
+    tool_limit=20,
+    deadline=None,
 ):
     p = principal(tenant)
     basic = compose_runtime(connect, model, clock=clock)
@@ -843,7 +858,11 @@ def install(
     )
     reviewer = operator.model_copy(update={"actor_object_id": reviewer_actor.object_id})
     baseline = commit_evidence(
-        basic.evidence, tenant, source="mcp-ledger-baseline", item="records", content=baseline_content
+        basic.evidence,
+        tenant,
+        source="mcp-ledger-baseline",
+        item="records",
+        content=baseline_content,
     )
     label = AccessLabel(tenant_id=tenant)
     workspace = tmp_path / "company-files"

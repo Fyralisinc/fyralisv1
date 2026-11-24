@@ -32,9 +32,7 @@ def _request(tenant, cutoff, *, question="Inspect original", versions=(1,)):
 
 def _lexicons(connect, tenant, request):
     with connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
-        return _load_search_lexicons(
-            cursor, tenant, principal(tenant), request.snapshot, request
-        )
+        return _load_search_lexicons(cursor, tenant, principal(tenant), request.snapshot, request)
 
 
 def test_visible_source_lexicon_needs_one_permission_check_not_full_source_history(
@@ -42,7 +40,10 @@ def test_visible_source_lexicon_needs_one_permission_check_not_full_source_histo
 ):
     for index in range(24):
         commit_evidence(
-            evidence_ledger, tenant, source="lexicon-target", item=str(index),
+            evidence_ledger,
+            tenant,
+            source="lexicon-target",
+            item=str(index),
             content=f"Independent observation {index}.",
         )
     cutoff = snapshot(retrieval, tenant)
@@ -83,16 +84,28 @@ def test_source_lexicon_keeps_versions_frozen_cutoff_frames_and_fresh_access(
         evidence_ledger, tenant, source="lexicon-target", item="v1", content="First record."
     )
     earlier = snapshot(retrieval, tenant)
-    evidence_ledger.register_source(SourceDescriptor(
-        tenant_id=tenant, source_instance_id=SourceInstanceId("lexicon-target"),
-        descriptor_version=2, source_type="synthetic", semantic_role="updated role",
-        authority_notes="updated authority", freshness_notes="updated freshness",
-        revision_capability=RevisionCapability.IMMUTABLE_EVENT,
-    ))
-    evidence_ledger.append(record.candidate.model_copy(update={
-        "source_item_key": "v2", "source_locator": "synthetic://lexicon-target/v2/r1",
-        "content": "Second descriptor record.",
-    }), "source-lexicon-v2")
+    evidence_ledger.register_source(
+        SourceDescriptor(
+            tenant_id=tenant,
+            source_instance_id=SourceInstanceId("lexicon-target"),
+            descriptor_version=2,
+            source_type="synthetic",
+            semantic_role="updated role",
+            authority_notes="updated authority",
+            freshness_notes="updated freshness",
+            revision_capability=RevisionCapability.IMMUTABLE_EVENT,
+        )
+    )
+    evidence_ledger.append(
+        record.candidate.model_copy(
+            update={
+                "source_item_key": "v2",
+                "source_locator": "synthetic://lexicon-target/v2/r1",
+                "content": "Second descriptor record.",
+            }
+        ),
+        "source-lexicon-v2",
+    )
     current = snapshot(retrieval, tenant)
     request = _request(tenant, current, versions=(1, 2))
     before = _lexicons(connection_factory, tenant, request)
@@ -118,17 +131,22 @@ def test_source_lexicon_keeps_versions_frozen_cutoff_frames_and_fresh_access(
         connection.execute(
             "UPDATE evidence.items SET access_compartments=ARRAY['private']::text[] "
             "WHERE tenant_id=%s AND source_instance_id='lexicon-target' "
-            "AND source_descriptor_version=1", (str(tenant),),
+            "AND source_descriptor_version=1",
+            (str(tenant),),
         )
     assert _lexicons(connection_factory, tenant, request)[1] == before[1][1:]
     assert not _lexicons(connection_factory, tenant, earlier_request)[1]
     with connection_factory() as connection:
         connection.execute(
             "UPDATE evidence.items SET access_compartments=ARRAY[]::text[] "
-            "WHERE tenant_id=%s AND source_instance_id='lexicon-target'", (str(tenant),),
+            "WHERE tenant_id=%s AND source_instance_id='lexicon-target'",
+            (str(tenant),),
         )
     restored = _lexicons(connection_factory, tenant, request)
     assert restored == before
-    assert compile_questions(
-        request.questions, request.anchors, frozen_at=current.frozen_at, sources=restored[1]
-    ) == frames
+    assert (
+        compile_questions(
+            request.questions, request.anchors, frozen_at=current.frozen_at, sources=restored[1]
+        )
+        == frames
+    )

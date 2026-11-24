@@ -1,5 +1,20 @@
 # Explicitly deferred work
 
+## 2026-11-23 — Retire the canonical CI debt baselines
+
+The bootstrap CI records 532 existing architecture violations by exact path, diagnostic and
+multiplicity, plus 25 existing frontend failures by exact test identity. These are reviewed debt,
+not accepted target behavior. Owner: engineering team. Remove entries only when the corresponding
+import boundary or frontend behavior is repaired and its ordinary check passes; the ratchets must
+never expand merely to make a PR green. Gate: both baseline files are empty and the raw architecture
+and frontend commands pass before claiming those surfaces debt-free.
+
+The prototype UI checks remain outside CI because they read an untracked developer snapshot under
+the local preview directory. Promote a stable, non-sensitive fixture into the repository and restore
+those tests to the ordinary Vitest inventory before claiming prototype coverage. The exhaustive
+`make test-all` suite remains available but is not the bootstrap production-blocking backend gate;
+promote it only after its scope, runtime and failures are inventoried and made maintainable.
+
 ## 2026-11-23 — Install repository workflow enforcement and reconcile the trunk
 
 The written Git/GitHub policy is prepared, but its target controls are not yet installed: reconcile

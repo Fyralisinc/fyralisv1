@@ -298,7 +298,8 @@ export function WorkHub({
     !completedResult.isError &&
     completedResult.data?.assignment.assignment_id ===
       firstCompleted?.assignment_id &&
-    completedResult.data?.assignment.pursuit_id === firstCompleted?.pursuit_id &&
+    completedResult.data?.assignment.pursuit_id ===
+      firstCompleted?.pursuit_id &&
     completedResult.data?.assignment.status === "achieved"
       ? completedResult.data.observation?.finding
       : undefined;
@@ -555,7 +556,10 @@ export function WorkHub({
       let page =
         filter === "paused"
           ? { items: [], next_cursor: null }
-          : await workApi.list(filter, more ? (cursor ?? undefined) : undefined);
+          : await workApi.list(
+              filter,
+              more ? (cursor ?? undefined) : undefined,
+            );
       const latest = [...page.items];
       for (
         let index = 1;
@@ -595,7 +599,11 @@ export function WorkHub({
       );
       setItems((old) => {
         const rows = more ? [...old, ...latest] : latest;
-        return [...new Map(rows.map((item) => [item.request.command_id, item])).values()];
+        return [
+          ...new Map(
+            rows.map((item) => [item.request.command_id, item]),
+          ).values(),
+        ];
       });
       if (more) pagesLoaded.current++;
       setCursor(page.next_cursor);
@@ -967,7 +975,10 @@ export function WorkHub({
     return (
       <main className="work-hub work-assignment-page" ref={writingRef}>
         <div className="work-assignment-sheet">
-          <button className="work-quiet work-back" onClick={() => selectWork("")}>
+          <button
+            className="work-quiet work-back"
+            onClick={() => selectWork("")}
+          >
             <span aria-hidden="true">←</span> All work
           </button>
           <div className="work-assignment-body" ref={detailRef}>
@@ -990,7 +1001,9 @@ export function WorkHub({
     >
       <header className="work-heading">
         <div>
-          <h1 ref={listHeadingRef} tabIndex={-1}>Work</h1>
+          <h1 ref={listHeadingRef} tabIndex={-1}>
+            Work
+          </h1>
         </div>
         {onAsk && (
           <button className="work-primary" onClick={() => onAsk(selectedWork)}>
@@ -1083,12 +1096,16 @@ export function WorkHub({
                   <ul className="work-queue-assignments">
                     {group.map((assignment) => {
                       const result =
-                        assignment.assignment_id === firstCompleted?.assignment_id
+                        assignment.assignment_id ===
+                        firstCompleted?.assignment_id
                           ? verifiedSummary
                           : undefined;
                       const done = assignment.status === "achieved";
                       return (
-                        <li key={assignment.assignment_id} data-verified={Boolean(result)}>
+                        <li
+                          key={assignment.assignment_id}
+                          data-verified={Boolean(result)}
+                        >
                           <button
                             className="work-queue-entry"
                             onClick={() => selectWork(assignment.assignment_id)}
@@ -1096,7 +1113,9 @@ export function WorkHub({
                             <span className="work-queue-copy">
                               <strong>{assignment.title}</strong>
                               {result || !done ? (
-                                <span>{result ?? assignmentStatus(assignment)}</span>
+                                <span>
+                                  {result ?? assignmentStatus(assignment)}
+                                </span>
                               ) : null}
                             </span>
                             <span className="work-queue-action">
@@ -1120,32 +1139,31 @@ export function WorkHub({
               </button>
             )}
             <ul className="work-list">
-              {visibleWork
-                .map((work, index) => (
-                  <li key={work.request.command_id}>
-                    <button
-                      className="work-list-item"
-                      aria-pressed={selected === work.request.command_id}
-                      aria-label={`${workTitle(work)} · ${work.status.replaceAll("_", " ")}`}
-                      aria-describedby={`work-case-${index}`}
-                      onClick={() => selectWork(work.request.command_id)}
-                    >
-                      <span className="work-list-label">
-                        <strong>{workTitle(work)}</strong>
-                      </span>
-                      <span className="work-status" data-status={work.status}>
-                        {" "}
-                        · {work.status.replaceAll("_", " ")}
-                      </span>
-                    </button>
-                    <span
-                      id={`work-case-${index}`}
-                      className="work-case work-list-case"
-                    >
-                      {workCase(work)}
+              {visibleWork.map((work, index) => (
+                <li key={work.request.command_id}>
+                  <button
+                    className="work-list-item"
+                    aria-pressed={selected === work.request.command_id}
+                    aria-label={`${workTitle(work)} · ${work.status.replaceAll("_", " ")}`}
+                    aria-describedby={`work-case-${index}`}
+                    onClick={() => selectWork(work.request.command_id)}
+                  >
+                    <span className="work-list-label">
+                      <strong>{workTitle(work)}</strong>
                     </span>
-                  </li>
-                ))}
+                    <span className="work-status" data-status={work.status}>
+                      {" "}
+                      · {work.status.replaceAll("_", " ")}
+                    </span>
+                  </button>
+                  <span
+                    id={`work-case-${index}`}
+                    className="work-case work-list-case"
+                  >
+                    {workCase(work)}
+                  </span>
+                </li>
+              ))}
             </ul>
             {!visibleWork.length &&
               !assignmentItems.length &&

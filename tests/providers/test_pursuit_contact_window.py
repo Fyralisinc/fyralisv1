@@ -28,20 +28,23 @@ def allowance(seconds, *, proof=lambda: None):
         False,
         proof,
     )
-    value = lambda: PursuitGatewayAllowance(
-        scope,
-        model="synthetic",
-        now=lambda: now,
-        call_timeout=300,
-        record_response=lambda *a: None,
-        host_reserve=lambda raw: host.append(raw) or "host",
-    )
+
+    def value():
+        return PursuitGatewayAllowance(
+            scope,
+            model="synthetic",
+            now=lambda: now,
+            call_timeout=300,
+            record_response=lambda *a: None,
+            host_reserve=lambda raw: host.append(raw) or "host",
+        )
+
     return value, reserved, settled, host
 
 
 def test_short_remaining_window_denies_before_any_native_or_host_reservation():
     make, reserved, settled, host = allowance(13)
-    with pytest.raises(PursuitDispatchDenied, match="contact|window|time") as denied:
+    with pytest.raises(PursuitDispatchDenied, match=r"contact|window|time") as denied:
         make()
     assert denied.value.reason == "deadline"
     assert reserved == settled == host == []
@@ -58,7 +61,7 @@ def test_contact_window_is_checked_again_after_proof_before_physical_reservation
     make, reserved, settled, host = allowance(400, proof=proof)
     gateway = make()
     clock[0] = 1101
-    with pytest.raises(PursuitDispatchDenied, match="contact|window|time") as denied:
+    with pytest.raises(PursuitDispatchDenied, match=r"contact|window|time") as denied:
         gateway.reserve("work_A", True, b"{}")
     assert denied.value.reason == "deadline"
     assert reserved == settled == host == []

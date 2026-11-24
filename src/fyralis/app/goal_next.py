@@ -10,8 +10,6 @@ from psycopg.errors import SerializationFailure, UniqueViolation
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from fyralis.foundation.goal_limits import GOAL_DISCOVERY_LEADS, GOAL_MANAGED_DESTINATIONS
-
 from fyralis.answering import (
     FrozenGoalNext,
     GapWatch,
@@ -40,10 +38,10 @@ from fyralis.app.capability_execution import CapabilityExecutionService
 from fyralis.app.decisions import DecisionService, DecisionWriteRequest
 from fyralis.app.goal_declarations import CreateGoalRequest, GoalDeclarationService
 from fyralis.app.goal_feedback import (
+    _original_packet_config,
     load_feedback,
     load_feedback_sources,
     lock_feedback,
-    _original_packet_config,
 )
 from fyralis.app.goal_gap_inquiries import admit_inquiry_proposals, current_next_inquiry
 from fyralis.app.goal_gaps import GoalGapAuthorizer, GoalGapService
@@ -64,6 +62,7 @@ from fyralis.execution import (
     WorkRequest,
 )
 from fyralis.foundation import AccessLabel, Clock, HandleKind, PrincipalContext, RunId, SystemClock
+from fyralis.foundation.goal_limits import GOAL_DISCOVERY_LEADS, GOAL_MANAGED_DESTINATIONS
 from fyralis.retrieval import (
     PostgresRetrieval,
     RetrievalError,
@@ -113,7 +112,9 @@ class GoalNextService:
         | None = None,
     ) -> None:
         self.pursuit_guard: Callable[[PrincipalContext, str], None] | None = None
-        self.pursuit_operations: Callable[[PrincipalContext, GoalVersion], GoalNextOperations | None] | None = None
+        self.pursuit_operations: (
+            Callable[[PrincipalContext, GoalVersion], GoalNextOperations | None] | None
+        ) = None
         self._reasoner = reasoner
         self._execution_options = execution_options
         self._connect, self._answering, self._retrieval = connect, answering, retrieval
@@ -335,7 +336,9 @@ class GoalNextService:
                 if result is not None:
                     if current:
                         self._answering.reauthorize(principal, result.released)
-                        self.check_state_versions(principal, result.released.receipt.state_entry_ids)
+                        self.check_state_versions(
+                            principal, result.released.receipt.state_entry_ids
+                        )
                         with self._connect() as connection:
                             check_next_changes(
                                 connection,
@@ -553,16 +556,31 @@ class GoalNextService:
             and goal.standing == "declared"
         )
 
-    def _adopt_work_launch(self, principal: PrincipalContext, goal_id: str, run_id: str, visible: GoalNextRun, payload: dict[str, Any]) -> dict[str, Any]:
+    def _adopt_work_launch(
+        self,
+        principal: PrincipalContext,
+        goal_id: str,
+        run_id: str,
+        visible: GoalNextRun,
+        payload: dict[str, Any],
+    ) -> dict[str, Any]:
         """Manual launch uses the same native adoption transaction as pursuit handoff."""
         if visible.proposal_digest is None:
             raise GoalNextConflict("Work launch requires a current proposal digest")
         with self._connect() as connection, connection.transaction():
             connection.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
-            self.accept(principal, goal_id, run_id, GoalNextAcceptRequest(
-                command_id="work-adopt:" + run_id, expected_goal_version_id=visible.goal_version_id,
-                expected_gap_assessment_id=visible.gap_assessment_id,
-                proposal_digest=visible.proposal_digest), _connection=connection)
+            self.accept(
+                principal,
+                goal_id,
+                run_id,
+                GoalNextAcceptRequest(
+                    command_id="work-adopt:" + run_id,
+                    expected_goal_version_id=visible.goal_version_id,
+                    expected_gap_assessment_id=visible.gap_assessment_id,
+                    proposal_digest=visible.proposal_digest,
+                ),
+                _connection=connection,
+            )
             row = connection.execute(
                 "SELECT work_launch FROM semantic_runs.goal_next_runs WHERE tenant_id=%s AND run_id=%s FOR UPDATE",
                 (str(principal.tenant_id), run_id),
@@ -627,8 +645,13 @@ class GoalNextService:
         prepared = preparer(principal, command)
         if isinstance(prepared, PreparationFeedback):
             return prepared
-        intent = self._adopt_work_launch(principal, goal_id, run_id, visible,
-            {"kind": "prepared", "value": command.model_dump(mode="json")})
+        intent = self._adopt_work_launch(
+            principal,
+            goal_id,
+            run_id,
+            visible,
+            {"kind": "prepared", "value": command.model_dump(mode="json")},
+        )
         command = PreparationCommand.model_validate_json(json.dumps(intent["value"]))
         return execution.work.prepare_command(principal, command)
 
@@ -676,8 +699,13 @@ class GoalNextService:
                 tenant_id=principal.tenant_id, required_compartments=principal.compartments
             ),
         )
-        intent = self._adopt_work_launch(principal, goal_id, run_id, visible,
-            {"kind": "request", "value": request.model_dump(mode="json")})
+        intent = self._adopt_work_launch(
+            principal,
+            goal_id,
+            run_id,
+            visible,
+            {"kind": "request", "value": request.model_dump(mode="json")},
+        )
         request = WorkRequest.model_validate_json(json.dumps(intent["value"]))
         return execution.submit(
             principal,
@@ -688,7 +716,9 @@ class GoalNextService:
         )
 
     @staticmethod
-    def _guard_pursuit_launch(principal: PrincipalContext, visible: GoalNextRun, execution: CapabilityExecutionService) -> None:
+    def _guard_pursuit_launch(
+        principal: PrincipalContext, visible: GoalNextRun, execution: CapabilityExecutionService
+    ) -> None:
         coordinator = getattr(execution.work, "goal_pursuit_service", None)
         if coordinator is not None:
             state = coordinator.pursuits.find(principal, visible.goal_id, visible.goal_version_id)
@@ -701,7 +731,8 @@ class GoalNextService:
         goal_id: str,
         run_id: str,
         request: GoalNextAcceptRequest,
-        *, _connection: Connection[Any] | None = None,
+        *,
+        _connection: Connection[Any] | None = None,
     ) -> GoalNextRun:
         visible = self.read(principal, goal_id, run_id)
         row = self._store.get(principal, run_id=run_id)
@@ -734,6 +765,7 @@ class GoalNextService:
             and (self._inquiry_authorizer is None or not self._inquiry_authorizer(principal, goal))
         ):
             raise GoalNextDenied("Inquiry admission is not authorized")
+
         @contextmanager
         def accepting_connection() -> Iterator[Connection[Any]]:
             if _connection is not None:
@@ -803,8 +835,10 @@ class GoalNextService:
                                             blocking_reason=item.materiality,
                                             authority_binding_id=requested.authority_binding_id,
                                             authority_binding_version=next(
-                                                a.version for a in decision_context.decision_authorities
-                                                if a.authority_binding_id == requested.authority_binding_id
+                                                a.version
+                                                for a in decision_context.decision_authorities
+                                                if a.authority_binding_id
+                                                == requested.authority_binding_id
                                             ),
                                             required_scope=requested.required_scope,
                                             related_goal_ids=(goal_id,),
@@ -1008,7 +1042,9 @@ class GoalNextService:
             if self._authorizer is None or not self._authorizer(principal, current.goal):
                 raise GoalNextDenied("Next resolution is not authorized")
             if current.goal.standing != "declared":
-                raise GoalNextDenied("Proposed Goal requires explicit adoption before Next execution")
+                raise GoalNextDenied(
+                    "Proposed Goal requires explicit adoption before Next execution"
+                )
             if current.goal.status != "active":
                 raise GoalNextNotReady("inactive")
             gap = current.current_gap
@@ -1059,14 +1095,22 @@ class GoalNextService:
             if len(gap_text) > 20_000:
                 # Orientation is bounded; the frozen assessment and originals stay complete.
                 note = "\n[Explanation abbreviated; use the structured conditions and cited originals.]"
-                gap_text = gap_text[:20_000 - len(note)] + note
-            operations = self.pursuit_operations(principal, current.goal) if self.pursuit_operations else None
+                gap_text = gap_text[: 20_000 - len(note)] + note
+            operations = (
+                self.pursuit_operations(principal, current.goal)
+                if self.pursuit_operations
+                else None
+            )
             if operations is not None and operations.managed_goal_ids:
                 managed = self._goals.load(
-                    principal.tenant_id, principal, snapshot, goal_ids=operations.managed_goal_ids,
-                    limit=GOAL_MANAGED_DESTINATIONS, publication_sequence=catalog.publication_sequence,
+                    principal.tenant_id,
+                    principal,
+                    snapshot,
+                    goal_ids=operations.managed_goal_ids,
+                    limit=GOAL_MANAGED_DESTINATIONS,
+                    publication_sequence=catalog.publication_sequence,
                 )
-                related = tuple({g.goal_id:g for g in (*related,*managed.goals)}.values())
+                related = tuple({g.goal_id: g for g in (*related, *managed.goals)}.values())
             next_context = GoalNextContext(
                 operations=operations,
                 correction_feedback=command.correction_feedback,
@@ -1134,10 +1178,11 @@ class GoalNextService:
                 else ()
             )
             assessment_context = assessment.released.receipt.request.goal_assessment_context
-            required = () if assessment_context is None else assessment_context.required_evidence_ids
+            required = (
+                () if assessment_context is None else assessment_context.required_evidence_ids
+            )
             packet_config = (
-                _original_packet_config(self._config, search_rounds=1)
-                if required else self._config
+                _original_packet_config(self._config, search_rounds=1) if required else self._config
             )
             request = QuestionRequest(
                 required_evidence_ids=required,
@@ -1169,7 +1214,8 @@ class GoalNextService:
                 goal_publication_sequence=catalog.publication_sequence,
                 goal_next_context=next_context,
                 config=SemanticExecutionConfig.model_validate(
-                    packet_config.model_dump() | {
+                    packet_config.model_dump()
+                    | {
                         "goal_gap": False,
                         "prompt_version": self._config.prompt_version + ":goal-next-v20",
                         "max_search_rounds": min(self._config.max_search_rounds, 1),

@@ -132,15 +132,22 @@ class AssimilationHandles:
                 # ReconciliationDelta's replace is a transport wrapper, not a new
                 # semantic field. Its scalar/list members retain the parent kind.
                 reference_field = (
-                    "evidence_id" if field == "identity_evidence_ids"
-                    else field if key == "replace" else key
+                    "evidence_id"
+                    if field == "identity_evidence_ids"
+                    else field
+                    if key == "replace"
+                    else key
                 )
                 target = value.get("path")
                 if key in {"replacement", "current", "value"}:
                     if isinstance(target, str):
                         reference_field = next(
-                            (part for part in reversed(target.split("/"))
-                             if part and not part.isdecimal()), key
+                            (
+                                part
+                                for part in reversed(target.split("/"))
+                                if part and not part.isdecimal()
+                            ),
+                            key,
                         )
                     elif isinstance(target, list):
                         reference_field = next(
@@ -169,6 +176,7 @@ class AssimilationHandles:
 
     def search_question(self, question: str) -> str:
         """Resolve explicit selectors, never arbitrary prose or source text."""
+
         def resolve(match: re.Match[str]) -> str:
             kind, reference = match.groups()
             canonical = self._reference(reference, "decode", "/questions")
@@ -209,5 +217,5 @@ GUIDANCE = (
     "never invent or expand them. S#/C# and S#/N# remain source-local identity selectors. "
     "The host owns draft digests: amend through issued edit_targets using updates, "
     "additions and explicit removals; unchanged siblings remain intact. "
-    "After settled:true finish with {\"result\":{\"done\":true}}.\n"
+    'After settled:true finish with {"result":{"done":true}}.\n'
 )

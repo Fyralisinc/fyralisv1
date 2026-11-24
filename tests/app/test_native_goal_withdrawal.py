@@ -112,49 +112,61 @@ def test_selected_goal_withdrawal_keeps_state_and_supported_goal_through_cold_re
                                 ],
                             }
                         }
-                        accepted = await assess_fixture_support(sdk, await sdk.call_tool(
-                            "stage_state_changes", {"submission": self.proposed}
-                        ))
+                        accepted = await assess_fixture_support(
+                            sdk,
+                            await sdk.call_tool(
+                                "stage_state_changes", {"submission": self.proposed}
+                            ),
+                        )
                         assert accepted.structured_content["settled"], accepted
                         # The author judges the first Goal unsupported and withdraws it.
                         # Mechanical validation does not discover that semantic omission.
                         self.stages.append("withdraw")
                         original_objects = copy.deepcopy(self.proposed["response"]["objects"])
                         bad = (
-                            await assess_fixture_support(sdk, await sdk.call_tool(
-                                "amend_state_changes",
-                                {
-                                    "amendment": {
-                                        "updates": [{
-                                            "target": draft_choice(
-                                                accepted.structured_content,
-                                                label=goal["desired_state"],
-                                            ),
-                                            "fields": {"reason": None},
-                                        }],
-                                    }
-                                },
-                            ))
+                            await assess_fixture_support(
+                                sdk,
+                                await sdk.call_tool(
+                                    "amend_state_changes",
+                                    {
+                                        "amendment": {
+                                            "updates": [
+                                                {
+                                                    "target": draft_choice(
+                                                        accepted.structured_content,
+                                                        label=goal["desired_state"],
+                                                    ),
+                                                    "fields": {"reason": None},
+                                                }
+                                            ],
+                                        }
+                                    },
+                                ),
+                            )
                         ).structured_content
                         # Null rationale is invalid; removal must be explicit.
                         assert not bad["settled"]
-                        accepted = await assess_fixture_support(sdk, await sdk.call_tool(
-                            "amend_state_changes",
-                            {
-                                "amendment": {
-                                    "removals": [draft_choice(
-                                        bad, label=goal["desired_state"],
-                                    )],
-                                }
-                            },
-                        ))
+                        accepted = await assess_fixture_support(
+                            sdk,
+                            await sdk.call_tool(
+                                "amend_state_changes",
+                                {
+                                    "amendment": {
+                                        "removals": [
+                                            draft_choice(
+                                                bad,
+                                                label=goal["desired_state"],
+                                            )
+                                        ],
+                                    }
+                                },
+                            ),
+                        )
                         assert self.proposed["response"]["objects"] == original_objects
                     else:
                         raise AssertionError("Unexpected independent review/correction contact")
                     assert accepted.structured_content["settled"], accepted
-                    return {
-                        "result": {"done": True}
-                    }
+                    return {"result": {"done": True}}
 
             result = asyncio.run(drive())
             Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(result))

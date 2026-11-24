@@ -32,7 +32,9 @@ class GoalExpectation(Contract):
 
 
 class GoalOutcomeEvaluateRequest(Contract):
-    source_evidence_ids: tuple[EvidenceId, ...] = Field(default=(), max_length=GOAL_ASSESSMENT_SOURCES, exclude_if=lambda v: not v)
+    source_evidence_ids: tuple[EvidenceId, ...] = Field(
+        default=(), max_length=GOAL_ASSESSMENT_SOURCES, exclude_if=lambda v: not v
+    )
     command_id: Command
     expected_assessment_id: str | None
 

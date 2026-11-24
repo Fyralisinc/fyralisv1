@@ -258,9 +258,16 @@ export function useLogout() {
 }
 
 // A fresh Ask submission can start the first proposal. Reading or resuming a saved answer cannot.
-export async function advanceSubmittedWorkflow(answer: AskResponse, submittedSession: number): Promise<AskResponse> {
+export async function advanceSubmittedWorkflow(
+  answer: AskResponse,
+  submittedSession: number,
+): Promise<AskResponse> {
   const workflow = answer.message_receipt?.workflow;
-  if (workflow?.phase === "drafting" && workflow.revision === 1 && currentSessionVersion() === submittedSession) {
+  if (
+    workflow?.phase === "drafting" &&
+    workflow.revision === 1 &&
+    currentSessionVersion() === submittedSession
+  ) {
     try {
       const result = await workflowsApi.command(workflow.authoring_id, {
         command_id: `${workflow.authoring_id}:first-plan`,
@@ -268,12 +275,19 @@ export async function advanceSubmittedWorkflow(answer: AskResponse, submittedSes
         operation: "advance",
         payload: {},
       });
-      answer = { ...answer, message_receipt: { ...answer.message_receipt, workflow: result.workflow } };
+      answer = {
+        ...answer,
+        message_receipt: {
+          ...answer.message_receipt,
+          workflow: result.workflow,
+        },
+      };
     } catch {
       // Retain the receipt for explicit recovery under the same session and allowance.
     }
   }
-  if (currentSessionVersion() !== submittedSession) throw new ApiError(401, "session_changed");
+  if (currentSessionVersion() !== submittedSession)
+    throw new ApiError(401, "session_changed");
   return answer;
 }
 
@@ -332,7 +346,9 @@ export function useAsk(pendingScope?: string) {
                 },
                 pendingScope,
               )
-              .then((answer) => advanceSubmittedWorkflow(answer, submittedSession))
+              .then((answer) =>
+                advanceSubmittedWorkflow(answer, submittedSession),
+              )
               .then((answer) => ({ ...answer, query: question }));
       let resolvedMode = mode;
       let resolvedOptions = options;
@@ -615,15 +631,38 @@ export function useCompany(
   };
 }
 export function useSavedCompanyAdvice(enabled: boolean) {
-  return useQuery({queryKey:['saved-company-advice'],enabled:enabled && !fixture(),retry:false,
-    queryFn:async()=>{
-      const listing=await api.askThreads();
-      const relevant=(title:string)=>/\b(priorit(?:y|ies|ize)|focus|most important|needs? my attention)\b/i.test(title);
-      return [
-        ...listing.threads.filter(t=>!t.goal_id && relevant(t.title)).map(t=>({threadId:t.thread_id,requestId:undefined as string|undefined,title:t.title,date:t.updated_at})),
-        ...(listing.older_answers ?? []).filter(a=>relevant(a.title)).map(a=>({threadId:undefined as string|undefined,requestId:a.request_id,title:a.title,date:a.updated_at})),
-      ].sort((a,b)=>b.date.localeCompare(a.date))[0] ?? null;
-    }});
+  return useQuery({
+    queryKey: ["saved-company-advice"],
+    enabled: enabled && !fixture(),
+    retry: false,
+    queryFn: async () => {
+      const listing = await api.askThreads();
+      const relevant = (title: string) =>
+        /\b(priorit(?:y|ies|ize)|focus|most important|needs? my attention)\b/i.test(
+          title,
+        );
+      return (
+        [
+          ...listing.threads
+            .filter((t) => !t.goal_id && relevant(t.title))
+            .map((t) => ({
+              threadId: t.thread_id,
+              requestId: undefined as string | undefined,
+              title: t.title,
+              date: t.updated_at,
+            })),
+          ...(listing.older_answers ?? [])
+            .filter((a) => relevant(a.title))
+            .map((a) => ({
+              threadId: undefined as string | undefined,
+              requestId: a.request_id,
+              title: a.title,
+              date: a.updated_at,
+            })),
+        ].sort((a, b) => b.date.localeCompare(a.date))[0] ?? null
+      );
+    },
+  });
 }
 export function useStateContext(goalId?: string, enabled = true) {
   const client = useQueryClient();

@@ -62,14 +62,22 @@ class GoalFeedbackMaintenance:
 
         def result(
             status: Literal["idle", "completed", "pending", "needs_attention", "failed"],
-            *, pending: bool = False, error: str | None = None,
-            pending_evidence_id: str | None = None, pending_batch_id: str | None = None,
+            *,
+            pending: bool = False,
+            error: str | None = None,
+            pending_evidence_id: str | None = None,
+            pending_batch_id: str | None = None,
         ) -> GoalFeedbackMaintenanceResult:
             return GoalFeedbackMaintenanceResult(
-                status=status, processed=len(processed), pending=pending,
-                evidence_ids=tuple(processed), batch_ids=tuple(batches), error=error,
+                status=status,
+                processed=len(processed),
+                pending=pending,
+                evidence_ids=tuple(processed),
+                batch_ids=tuple(batches),
+                error=error,
                 refreshes_requested=refreshes_requested,
-                pending_evidence_id=pending_evidence_id, pending_batch_id=pending_batch_id,
+                pending_evidence_id=pending_evidence_id,
+                pending_batch_id=pending_batch_id,
             )
 
         try:
@@ -81,8 +89,11 @@ class GoalFeedbackMaintenance:
             if candidate is None:
                 pending = bool(self._completed_refresh_candidates(principal, goal_ids, 1))
                 return result(
-                    "pending" if pending else
-                    "completed" if processed or refreshes_requested else "idle",
+                    "pending"
+                    if pending
+                    else "completed"
+                    if processed or refreshes_requested
+                    else "idle",
                     pending=pending,
                 )
             source = EvidenceId(candidate["evidence_id"])
@@ -90,32 +101,51 @@ class GoalFeedbackMaintenance:
                 return result("needs_attention", pending=True, error="feedback_scope_unavailable")
             if candidate["batch_status"] in {"running", "retryable"}:
                 return result(
-                    "needs_attention", pending=True,
+                    "needs_attention",
+                    pending=True,
                     error="existing_feedback_batch_requires_explicit_recovery",
-                    pending_evidence_id=str(source), pending_batch_id=candidate["batch_id"],
+                    pending_evidence_id=str(source),
+                    pending_batch_id=candidate["batch_id"],
                 )
             if candidate["batch_status"] == "failed":
-                return result("failed", pending=True, error="feedback_batch_failed",
-                              pending_evidence_id=str(source),
-                              pending_batch_id=candidate["batch_id"])
+                return result(
+                    "failed",
+                    pending=True,
+                    error="feedback_batch_failed",
+                    pending_evidence_id=str(source),
+                    pending_batch_id=candidate["batch_id"],
+                )
             if candidate["leased"]:
-                return result("needs_attention", pending=True, error="feedback_route_is_leased",
-                              pending_evidence_id=str(source))
+                return result(
+                    "needs_attention",
+                    pending=True,
+                    error="feedback_route_is_leased",
+                    pending_evidence_id=str(source),
+                )
             try:
                 outcome = self._runner.run(
                     principal,
                     (source,),
-                    **({"route_event_ids": (candidate["event_id"],)}
-                       if candidate["identity_ready"] else {}),
+                    route_event_ids=(candidate["event_id"],)
+                    if candidate["identity_ready"]
+                    else None,
                 )
             except Exception as error:
-                return result("failed", pending=True, error=type(error).__name__,
-                              pending_evidence_id=str(source))
+                return result(
+                    "failed",
+                    pending=True,
+                    error=type(error).__name__,
+                    pending_evidence_id=str(source),
+                )
             batches.append(outcome.batch.batch_id)
             if not outcome.acknowledged or outcome.batch.status != "complete":
-                return result("failed", pending=True, error="feedback_assimilation_incomplete",
-                              pending_evidence_id=str(source),
-                              pending_batch_id=outcome.batch.batch_id)
+                return result(
+                    "failed",
+                    pending=True,
+                    error="feedback_assimilation_incomplete",
+                    pending_evidence_id=str(source),
+                    pending_batch_id=outcome.batch.batch_id,
+                )
             processed.append(str(source))
             try:
                 refreshes_requested += self._request_completed_refreshes(principal, goal_ids, limit)
@@ -182,9 +212,15 @@ class GoalFeedbackMaintenance:
                            'automatic:feedback:'||item.evidence_id||':'||goal.goal_id)
                    ORDER BY item.evidence_sequence,goal.goal_id LIMIT %s""",
                 (
-                    str(principal.tenant_id), list(_SOURCES), sorted(principal.compartments),
-                    str(principal.principal_id), sorted(map(str, self._owners)),
-                    list(goal_ids), list(goal_ids), str(principal.principal_id), limit,
+                    str(principal.tenant_id),
+                    list(_SOURCES),
+                    sorted(principal.compartments),
+                    str(principal.principal_id),
+                    sorted(map(str, self._owners)),
+                    list(goal_ids),
+                    list(goal_ids),
+                    str(principal.principal_id),
+                    limit,
                 ),
             ).fetchall()
 
@@ -194,17 +230,24 @@ class GoalFeedbackMaintenance:
         if self._app.evidence.get(principal.tenant_id, source, principal) is None:
             return False
         goal_id = attributes.get("goal_id")
-        ids = ((goal_id,) if goal_id else
-               tuple(value for value in attributes.get("related_goal_ids", "").split(",") if value))
+        ids = (
+            (goal_id,)
+            if goal_id
+            else tuple(
+                value for value in attributes.get("related_goal_ids", "").split(",") if value
+            )
+        )
         snapshot = self._app.retrieval.freeze_snapshot(
             principal.tenant_id, principal, RunId("goal-feedback-authorization")
         )
-        goals = self._app.goals.load(
-            principal.tenant_id, principal, snapshot, goal_ids=ids
-        ).goals
-        return bool(ids) and {goal.goal_id for goal in goals} == set(ids) and all(
-            goal.owner_object_id in self._owners
-            and self._authorize(principal, goal) for goal in goals
+        goals = self._app.goals.load(principal.tenant_id, principal, snapshot, goal_ids=ids).goals
+        return (
+            bool(ids)
+            and {goal.goal_id for goal in goals} == set(ids)
+            and all(
+                goal.owner_object_id in self._owners and self._authorize(principal, goal)
+                for goal in goals
+            )
         )
 
     def _candidate(
@@ -244,8 +287,12 @@ class GoalFeedbackMaintenance:
                          AND (cardinality(%s::text[])=0 OR goal.goal_id=ANY(%s)))
                    ORDER BY route.created_at,route.event_id LIMIT 1""",
                 (
-                    str(principal.tenant_id), list(_SOURCES), sorted(principal.compartments),
-                    str(principal.principal_id), sorted(map(str, self._owners)),
-                    list(goal_ids), list(goal_ids),
+                    str(principal.tenant_id),
+                    list(_SOURCES),
+                    sorted(principal.compartments),
+                    str(principal.principal_id),
+                    sorted(map(str, self._owners)),
+                    list(goal_ids),
+                    list(goal_ids),
                 ),
             ).fetchone()

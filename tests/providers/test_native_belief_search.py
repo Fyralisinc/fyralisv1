@@ -122,13 +122,22 @@ def test_native_belief_search_uses_fresh_issued_evidence_and_rejects_fabrication
                     assert not staged.is_error
                     packet = staged.structured_content
                     assert packet["source_support_required"] and not packet["settled"]
-                    checked = await session.call_tool("amend_state_changes", {"amendment": {
-                        "support_checks": [{
-                            "target": row["target"], "assessment": "supported",
-                            "evidence": row["basis_evidence_handles"],
-                            "reason": "The newly issued source explicitly reports launch approval.",
-                        } for row in packet["source_support_checks"]],
-                    }})
+                    checked = await session.call_tool(
+                        "amend_state_changes",
+                        {
+                            "amendment": {
+                                "support_checks": [
+                                    {
+                                        "target": row["target"],
+                                        "assessment": "supported",
+                                        "evidence": row["basis_evidence_handles"],
+                                        "reason": "The newly issued source explicitly reports launch approval.",
+                                    }
+                                    for row in packet["source_support_checks"]
+                                ],
+                            }
+                        },
+                    )
                     assert not checked.is_error and checked.structured_content["settled"]
 
         asyncio.run(invoke())
@@ -176,10 +185,13 @@ def test_interpretation_permission_does_not_change_reconciliation_tool_scope(nat
         STATE_ONLY_PROTOCOL_VERSION,
     )
 
-    request = reconciliation_request(native_turn()).model_copy(update={
-        "protocol_version": INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION
-        if native else STATE_ONLY_PROTOCOL_VERSION,
-    })
+    request = reconciliation_request(native_turn()).model_copy(
+        update={
+            "protocol_version": INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION
+            if native
+            else STATE_ONLY_PROTOCOL_VERSION,
+        }
+    )
     prompt = CodexCliProvider(CodexCliConfig()).render_belief_reconciliation_prompt(request)
     assert "Use general knowledge to interpret language" in prompt
     assert "Use company evidence to establish company-specific facts" in prompt

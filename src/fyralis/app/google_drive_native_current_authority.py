@@ -407,6 +407,15 @@ class DriveStructuralEvidenceReaderV1:
         self._evidence = evidence
         self._approval = current_approval
 
+    def source_locators(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> dict[EvidenceId, str]:
+        return {
+            item.evidence_id: item.candidate.source_locator
+            for evidence_id in dict.fromkeys(evidence_ids)
+            if (item := self.get(tenant_id, evidence_id, principal)) is not None
+        }
+
     def get(
         self, tenant_id: TenantId, evidence_id: EvidenceId, principal: PrincipalContext
     ) -> Evidence | None:

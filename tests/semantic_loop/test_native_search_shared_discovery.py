@@ -38,19 +38,28 @@ from tests.support.semantic_loop_state_discovery import seed
 
 
 def test_native_goal_multi_question_search_publication_and_fresh_replay(
-    maintained, monkeypatch, record_property,
+    maintained,
+    monkeypatch,
+    record_property,
 ):
     app, model, reader, goal = maintained
     owners, originals = [], []
     for ordinal, name in enumerate(("Aster", "Birch", "Cedar", "Dogwood")):
         owner = register_object(app.objects, reader.tenant_id, name, f"batch-{ordinal}")
         owners.append(owner)
-        originals.append(seed(
-            app.connect, app.evidence, app.objects, reader.tenant_id, owner,
-            f"{name} is waiting for its receiving reviewer.",
-        ))
+        originals.append(
+            seed(
+                app.connect,
+                app.evidence,
+                app.objects,
+                reader.tenant_id,
+                owner,
+                f"{name} is waiting for its receiving reviewer.",
+            )
+        )
     questions = tuple(
-        owner.canonical_name + " receiving reviewer"
+        owner.canonical_name
+        + " receiving reviewer"
         + (" and certificate readiness" if ordinal == 0 else "")
         for ordinal, owner in enumerate(owners)
     )
@@ -110,16 +119,18 @@ def test_native_goal_multi_question_search_publication_and_fresh_replay(
             assert tuple(hydration[before_hydration:]) == result  # Original query order.
             # Independent scalar reads retain each question's relevance and full allowance.
             expected = tuple(
-                app.object_states.search(*args[:3], question, **limits)
-                for question in questions
+                app.object_states.search(*args[:3], question, **limits) for question in questions
             )
             assert result == expected
             for discovery, owner in zip(result, owners, strict=True):
                 assert discovery.targets[0].object_id == owner.object_id
             current = session.turn.current_turn()
             assert all(
-                any(owner.canonical_name in entry.statement
-                    for state in current.object_local_states for entry in state.entries)
+                any(
+                    owner.canonical_name in entry.statement
+                    for state in current.object_local_states
+                    for entry in state.entries
+                )
                 for owner in owners
             )
             # The exhausted exploratory budget still permits issued exact original reads;
@@ -149,7 +160,8 @@ def test_native_goal_multi_question_search_publication_and_fresh_replay(
         assert result["gap"]["status"] == result["next"]["status"] == "completed"
 
     assessment = PostgresGoalGapStore(app.connect).get_assessment(
-        reader, app.goal_gaps.get(reader, goal.goal_id).current_gap.assessment_id,
+        reader,
+        app.goal_gaps.get(reader, goal.goal_id).current_gap.assessment_id,
     )
     # Search support belongs to the full release even when the answer cites only the certificate.
     assert {item.evidence_id for item in originals} <= set(assessment.released.receipt.evidence_ids)
@@ -231,21 +243,33 @@ saved=app.goal_next.read(p,sys.argv[3],sys.argv[4]);assert saved.status=='comple
 print(hashlib.sha256(saved.answer.model_dump_json().encode()).hexdigest())
 """
     cold = subprocess.run(
-        [sys.executable, "-c", script, dsn, reader.model_dump_json(), goal.goal_id,
-         saved.run_id, assessment.assessment_id],
-        capture_output=True, text=True, timeout=60,
+        [
+            sys.executable,
+            "-c",
+            script,
+            dsn,
+            reader.model_dump_json(),
+            goal.goal_id,
+            saved.run_id,
+            assessment.assessment_id,
+        ],
+        capture_output=True,
+        text=True,
+        timeout=60,
         env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
     )
     assert cold.returncode == 0, cold.stderr
-    assert cold.stdout.strip() == hashlib.sha256(
-        saved.answer.model_dump_json().encode()
-    ).hexdigest()
+    assert (
+        cold.stdout.strip() == hashlib.sha256(saved.answer.model_dump_json().encode()).hexdigest()
+    )
     record_property("native_shared_discovery", json.dumps(proof))
 
 
 @pytest.mark.parametrize("originals_only", [False, True])
 def test_native_product_multi_question_search_keeps_embedding_policy_and_replays(
-    maintained, monkeypatch, originals_only,
+    maintained,
+    monkeypatch,
+    originals_only,
 ):
     app, _model, reader, _goal = maintained
     owners = [
@@ -253,8 +277,14 @@ def test_native_product_multi_question_search_keeps_embedding_policy_and_replays
         for name in ("Beta", "Gamma")
     ]
     for owner in owners:
-        seed(app.connect, app.evidence, app.objects, reader.tenant_id, owner,
-             f"{owner.canonical_name} requires security clearance before launch.")
+        seed(
+            app.connect,
+            app.evidence,
+            app.objects,
+            reader.tenant_id,
+            owner,
+            f"{owner.canonical_name} requires security clearance before launch.",
+        )
     queries, batches = [], []
 
     class ForbiddenEmbedding:
@@ -301,48 +331,73 @@ def test_native_product_multi_question_search_keeps_embedding_policy_and_replays
                 for owner in owners:
                     source = next(
                         item
-                        for context in (*(search.results for search in turn.search_results),
-                                        turn.context)
+                        for context in (
+                            *(search.results for search in turn.search_results),
+                            turn.context,
+                        )
                         for item in context.visible_evidence
                         if owner.canonical_name in item.content
                     )
-                    segments.append(AnswerSegment(
-                        text=owner.canonical_name + " requires security clearance before launch.",
-                        factual=True, citation_handles=(source.handle,),
-                    ))
+                    segments.append(
+                        AnswerSegment(
+                            text=owner.canonical_name
+                            + " requires security clearance before launch.",
+                            factual=True,
+                            citation_handles=(source.handle,),
+                        )
+                    )
             else:
                 assert len(batches) == 1
                 args, limits, results = batches[0]
                 assert args[3] == questions
                 assert limits["embedding_discovery"] is False
-                assert {key: limits[key] for key in (
-                    "max_objects", "max_entries", "max_characters",
-                )} == {"max_objects": 20, "max_entries": 64, "max_characters": 40_000}
+                assert {
+                    key: limits[key]
+                    for key in (
+                        "max_objects",
+                        "max_entries",
+                        "max_characters",
+                    )
+                } == {"max_objects": 20, "max_entries": 64, "max_characters": 40_000}
                 assert results == tuple(
                     app.object_states.search(*args[:3], question, **limits)
                     for question in questions
                 )
                 for owner in owners:
                     entry = next(
-                        entry for state in turn.object_local_states for entry in state.entries
+                        entry
+                        for state in turn.object_local_states
+                        for entry in state.entries
                         if owner.canonical_name in entry.statement
                     )
-                    segments.append(AnswerSegment(
-                        text=entry.statement, factual=True,
-                        citation_handles=entry.supporting_evidence_handles,
-                        state_entry_version_ids=(entry.entry_version_id,),
-                    ))
-            return SemanticTurnResponse(calls=(AnswerCall(
-                segments=tuple(segments), coverage_statement="The two clearance requirements.",
-            ),))
+                    segments.append(
+                        AnswerSegment(
+                            text=entry.statement,
+                            factual=True,
+                            citation_handles=entry.supporting_evidence_handles,
+                            state_entry_version_ids=(entry.entry_version_id,),
+                        )
+                    )
+            return SemanticTurnResponse(
+                calls=(
+                    AnswerCall(
+                        segments=tuple(segments),
+                        coverage_statement="The two clearance requirements.",
+                    ),
+                )
+            )
 
     model = ProductModel()
     monkeypatch.setattr(app.semantic_loop, "_model", model)
     request = QuestionRequest(
-        tenant_id=reader.tenant_id, principal=reader,
+        tenant_id=reader.tenant_id,
+        principal=reader,
         question_run_id=RunId("native-product-batch-" + str(originals_only)),
-        question=("What do the original source records say about Beta and Gamma?"
-                  if originals_only else "What is Alpha's status?"),
+        question=(
+            "What do the original source records say about Beta and Gamma?"
+            if originals_only
+            else "What is Alpha's status?"
+        ),
         config=SemanticExecutionConfig(product_question=True),
     )
     request = request.model_copy(update={"snapshot": app.answering.freeze_product_request(request)})

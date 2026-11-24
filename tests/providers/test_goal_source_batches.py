@@ -503,7 +503,10 @@ def test_native_batch_reads_publish_gap_next_with_acl_recovery_and_cold_replay(
                         },
                     }
                 packet = (
-                    await sdk.call_tool("submit_goal_reasoning", {"result": authored_answer({"calls": [call]}, view.schema)})
+                    await sdk.call_tool(
+                        "submit_goal_reasoning",
+                        {"result": authored_answer({"calls": [call]}, view.schema)},
+                    )
                 ).structured_content
                 assert packet["status"] == ("pending" if stage == "gap" else "completed"), packet
                 observed.append((stage, basis))

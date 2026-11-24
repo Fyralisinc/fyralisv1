@@ -10,7 +10,11 @@ import { goalTitle } from "./goalPresentation";
 afterEach(() => vi.unstubAllGlobals());
 it("keeps the title-only Ask fallback usable before a direct Goal has loaded", () => {
   // Direct links have no cached catalog record when the private draft is created.
-  expect(goalTitle({ desired_state: "this goal" } as Parameters<typeof goalTitle>[0])).toBe("this goal");
+  expect(
+    goalTitle({ desired_state: "this goal" } as Parameters<
+      typeof goalTitle
+    >[0]),
+  ).toBe("this goal");
 });
 it.each([false, true])(
   "keeps the Ask title aligned with the cached visible goal while focus loads, mismatched=%s",

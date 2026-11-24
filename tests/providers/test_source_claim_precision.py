@@ -59,9 +59,9 @@ def test_answered_question_contract_preserves_historical_wire_and_binds_reply(ki
     assert "answered_question" not in old.model_dump(mode="json")
     with pytest.raises(ValueError, match="requires its reply Evidence"):
         cls.model_validate_json(json.dumps({**fields, "answered_question": "Which receipt?"}))
-    issued = cls.model_validate_json(json.dumps({
-        **fields, "answer_evidence_id": "reply", "answered_question": "Which receipt?"
-    }))
+    issued = cls.model_validate_json(
+        json.dumps({**fields, "answer_evidence_id": "reply", "answered_question": "Which receipt?"})
+    )
     assert cls.model_validate_json(issued.model_dump_json()) == issued
 
 

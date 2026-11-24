@@ -170,9 +170,12 @@ def _disposable_database() -> Iterator[tuple[str, dict[str, str], dict[str, str]
                 "SELECT count(*) FROM pg_stat_activity WHERE datid=%s", (owned_oid,)
             ).fetchone() == (0,)
             admin.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(database)))
-            assert admin.execute(
-                "SELECT oid FROM pg_database WHERE datname=%s", (database,)
-            ).fetchone() is None
+            assert (
+                admin.execute(
+                    "SELECT oid FROM pg_database WHERE datname=%s", (database,)
+                ).fetchone()
+                is None
+            )
             for role in roles.values():
                 admin.execute(sql.SQL("DROP ROLE IF EXISTS {}").format(sql.Identifier(role)))
 

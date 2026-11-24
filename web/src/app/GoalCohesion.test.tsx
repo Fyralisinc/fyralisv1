@@ -1,5 +1,5 @@
-import { getAskReturn } from '../test/askSurface';
-import { findAskSurface } from '../test/askSurface';
+import { getAskReturn } from "../test/askSurface";
+import { findAskSurface } from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -114,7 +114,7 @@ it("keeps the blocker and the exact personal action in one progress thread", asy
     within(thread).getByRole("button", { name: /Review blocker: Review Maya/ }),
   ).toBeVisible();
   expect(
-    screen.queryByRole("heading",{name:"How you can help"}),
+    screen.queryByRole("heading", { name: "How you can help" }),
   ).toBeNull();
   const position = screen.getByRole("region", { name: "Where things stand" });
   expect(

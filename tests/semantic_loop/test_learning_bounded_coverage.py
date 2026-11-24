@@ -98,11 +98,14 @@ def test_bounded_native_correction_withdrawal_contrary_page_publication_and_repl
             async with client(command, environment) as sdk:
                 chosen = await sdk.call_tool(
                     "select_learning_questions",
-                    current_authored_arguments("select_learning_questions", {
-                        "result": handles.issue(
-                            model.discover_learning(discovery).model_dump(mode="json")
-                        )
-                    }),
+                    current_authored_arguments(
+                        "select_learning_questions",
+                        {
+                            "result": handles.issue(
+                                model.discover_learning(discovery).model_dump(mode="json")
+                            )
+                        },
+                    ),
                 )
                 sid = chosen.structured_content["seed_ids"][0]
                 page = await sdk.call_tool(
@@ -182,21 +185,36 @@ def test_bounded_native_correction_withdrawal_contrary_page_publication_and_repl
                 record = published.structured_content["capabilities"][0]["record"]
                 assert record["read_coverage"] == coverage
                 # Select the version actually issued by the native publication result.
-                target = next(choice for choice, reference in
-                              published.structured_content["capability_choices"].items()
-                              if reference == {"capability_id": record["capability_id"],
-                                               "version": record["version"]})
+                target = next(
+                    choice
+                    for choice, reference in published.structured_content[
+                        "capability_choices"
+                    ].items()
+                    if reference
+                    == {"capability_id": record["capability_id"], "version": record["version"]}
+                )
                 continued = await sdk.call_tool(
                     "publish_learning_capabilities",
-                    {"seed_id": sid, "publication": {
-                        "changes": [{
-                            "operation": "episode", "key": "reported-followup",
-                            "target": target,
-                            "episode": {"key": "followup", "summary": "Another bounded report.",
-                                "step_status": {"report": "reported_done"},
-                                "support": payload["changes"][0]["assessment"]["observations"]},
-                        }],
-                    }},
+                    {
+                        "seed_id": sid,
+                        "publication": {
+                            "changes": [
+                                {
+                                    "operation": "episode",
+                                    "key": "reported-followup",
+                                    "target": target,
+                                    "episode": {
+                                        "key": "followup",
+                                        "summary": "Another bounded report.",
+                                        "step_status": {"report": "reported_done"},
+                                        "support": payload["changes"][0]["assessment"][
+                                            "observations"
+                                        ],
+                                    },
+                                }
+                            ],
+                        },
+                    },
                 )
                 assert continued.structured_content["status"] == "published", (
                     continued.structured_content
@@ -205,8 +223,12 @@ def test_bounded_native_correction_withdrawal_contrary_page_publication_and_repl
                 assert continued_record["read_coverage"] == coverage
                 # A later-page contradiction is acquired and changes the authored account.
                 later = await sdk.call_tool(
-                    "read_learning_source", {"seed_id": sid, "source_locator": locator,
-                        "continuation": page.structured_content["continuation"]}
+                    "read_learning_source",
+                    {
+                        "seed_id": sid,
+                        "source_locator": locator,
+                        "continuation": page.structured_content["continuation"],
+                    },
                 )
                 assert later.structured_content["next_offset"] == 12
                 assert any(
@@ -219,7 +241,8 @@ def test_bounded_native_correction_withdrawal_contrary_page_publication_and_repl
                     )
                 )
                 effect["read_coverage"] = {
-                    "mode": "selected_scopes", "limits": ["This request needs all selected pages."],
+                    "mode": "selected_scopes",
+                    "limits": ["This request needs all selected pages."],
                 }
                 waiting = await sdk.call_tool(
                     "submit_learning_result", {"seed_id": sid, "result": effect}

@@ -22,11 +22,15 @@ from fyralis.answering import (
     render_citation,
 )
 from fyralis.answering.product_requests import ProductRequestConflict
-from fyralis.product.questions import ProductQuestionCoordinator
-from fyralis.product.private_writing import PrivateGoalWriting, PrivateWritingList, PrivateWritingReceipt
 from fyralis.execution import WorkConflict, WorkNotFound, WorkRequest, WorkService
 from fyralis.foundation import Contract, ObjectId, PrincipalContext, RunId
 from fyralis.objects import ObjectReader
+from fyralis.product.private_writing import (
+    PrivateGoalWriting,
+    PrivateWritingList,
+    PrivateWritingReceipt,
+)
+from fyralis.product.questions import ProductQuestionCoordinator
 from fyralis.semantic_loop import SemanticExecutionConfig, first_person_question, strip_citations
 
 _MAX_BODY_BYTES = 16_384
@@ -39,7 +43,7 @@ class _GoalHistoryRequest(Contract):
 
 
 class _ThreadQuery(Contract):
-    older_cursor: str | None = Field(default=None,min_length=1,max_length=200)
+    older_cursor: str | None = Field(default=None, min_length=1, max_length=200)
     goal_id: str | None = Field(default=None, min_length=1, max_length=200)
     cursor: str | None = Field(default=None, min_length=1, max_length=160)
 
@@ -47,15 +51,15 @@ class _ThreadQuery(Contract):
 class _DraftReadingContext(Contract):
     text: str = Field(max_length=6000)
     label: str = Field(max_length=500)
-    goalId: str | None = Field(default=None,max_length=200,exclude_if=lambda v:v is None)
-    goalVersionId: str | None = Field(default=None,max_length=200,exclude_if=lambda v:v is None)
-    evidenceId: str | None = Field(default=None,max_length=200,exclude_if=lambda v:v is None)
-    workId: str | None = Field(default=None,max_length=200,exclude_if=lambda v:v is None)
+    goalId: str | None = Field(default=None, max_length=200, exclude_if=lambda v: v is None)
+    goalVersionId: str | None = Field(default=None, max_length=200, exclude_if=lambda v: v is None)
+    evidenceId: str | None = Field(default=None, max_length=200, exclude_if=lambda v: v is None)
+    workId: str | None = Field(default=None, max_length=200, exclude_if=lambda v: v is None)
 
 
 class _ThreadDraft(Contract):
-    origin_request_id: str | None = Field(default=None,min_length=1,max_length=200)
-    thread_id: str = Field(min_length=1, max_length=160, pattern=r'^[A-Za-z0-9_.:-]+$')
+    origin_request_id: str | None = Field(default=None, min_length=1, max_length=200)
+    thread_id: str = Field(min_length=1, max_length=160, pattern=r"^[A-Za-z0-9_.:-]+$")
     goal_id: str | None = Field(default=None, min_length=1, max_length=200)
     draft: str = Field(max_length=12000)
     revision: int = Field(ge=0)
@@ -63,7 +67,7 @@ class _ThreadDraft(Contract):
 
 
 class _ThreadSummary(Contract):
-    thread_id: str = Field(min_length=1,max_length=160)
+    thread_id: str = Field(min_length=1, max_length=160)
     goal_id: str | None
     title: str = Field(max_length=140)
     updated_at: str
@@ -72,22 +76,24 @@ class _ThreadSummary(Contract):
 
 
 class _OlderAnswer(Contract):
-    request_id: str = Field(min_length=1,max_length=200)
+    request_id: str = Field(min_length=1, max_length=200)
     title: str = Field(max_length=140)
     updated_at: str
 
 
 class _ThreadListing(Contract):
-    threads: tuple[_ThreadSummary,...]
+    threads: tuple[_ThreadSummary, ...]
     next_cursor: str | None
-    older_answers: tuple[_OlderAnswer,...]
+    older_answers: tuple[_OlderAnswer, ...]
     older_next_cursor: str | None
 
 
 class _ThreadView(Contract):
-    latest_request_id: str | None = Field(default=None,exclude_if=lambda v:v is None)
-    latest_request_status: Literal['pending','running','completed','failed','cancelled'] | None = Field(default=None,exclude_if=lambda v:v is None)
-    thread_id: str = Field(min_length=1,max_length=160)
+    latest_request_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    latest_request_status: (
+        Literal["pending", "running", "completed", "failed", "cancelled"] | None
+    ) = Field(default=None, exclude_if=lambda v: v is None)
+    thread_id: str = Field(min_length=1, max_length=160)
     goal_id: str | None
     title: str = Field(max_length=140)
     updated_at: str
@@ -96,7 +102,7 @@ class _ThreadView(Contract):
     draft_context: _DraftReadingContext | None = None
     origin_request_id: str | None = None
     # Message bodies come from the existing authorized answer projection.
-    messages: tuple[dict[str,Any],...]
+    messages: tuple[dict[str, Any], ...]
     earlier_cursor: str | None
 
 
@@ -111,12 +117,20 @@ class ProductAskAction(Contract):
         return self
 
 
-from fyralis.app import UnderstandingContext
+from fyralis.app import UnderstandingContext  # noqa: E402
 
 
 class ProductAskRequest(Contract):
-    thread_id: str | None = Field(default=None, min_length=1, max_length=160, pattern=r'^[A-Za-z0-9_.:-]+$', exclude_if=lambda v: v is None)
-    parent_request_id: str | None = Field(default=None, min_length=1, max_length=200, exclude_if=lambda v: v is None)
+    thread_id: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=160,
+        pattern=r"^[A-Za-z0-9_.:-]+$",
+        exclude_if=lambda v: v is None,
+    )
+    parent_request_id: str | None = Field(
+        default=None, min_length=1, max_length=200, exclude_if=lambda v: v is None
+    )
     understanding_context: UnderstandingContext | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
@@ -147,9 +161,9 @@ class ProductAskRequest(Contract):
     @model_validator(mode="after")
     def coherent(self) -> "ProductAskRequest":
         if self.parent_request_id is not None and self.thread_id is None:
-            raise ValueError('A parent request requires its conversation')
+            raise ValueError("A parent request requires its conversation")
         if self.thread_id is not None and self.message_text is None:
-            raise ValueError('A conversation turn requires its current message')
+            raise ValueError("A conversation turn requires its current message")
         if (self.mode == "work") != (self.work is not None):
             raise ValueError("Work mode requires a bounded native work request")
         if self.work is not None and self.work.outcome != self.question:
@@ -308,25 +322,35 @@ class ProductAskHttpApp:
         if principal is None:
             await self._send(send, 401, {"error": "authentication_required"})
             return
-        if scope.get("method") == "POST" and not self._allow_execution and path not in {'/ask/threads/draft', '/ask/follow-up-drafts'}:
+        if (
+            scope.get("method") == "POST"
+            and not self._allow_execution
+            and path not in {"/ask/threads/draft", "/ask/follow-up-drafts"}
+        ):
             await self._send(send, 403, {"error": "ask_disabled"})
             return
         try:
             started = time.perf_counter()
-            if path == '/ask/follow-up-drafts':
+            if path == "/ask/follow-up-drafts":
                 store = self._answering.product_requests
                 if store is None:
-                    raise PermissionError('Private writing is unavailable')
-                if scope.get('method') == 'POST':
-                    writing = PrivateGoalWriting.model_validate_json(await self._body(receive) or b'{}')
+                    raise PermissionError("Private writing is unavailable")
+                if scope.get("method") == "POST":
+                    writing = PrivateGoalWriting.model_validate_json(
+                        await self._body(receive) or b"{}"
+                    )
                     await self._authorize_thread_goal(principal, writing.goal_id)
                     try:
-                        revision = await asyncio.to_thread(store.save_private_goal_writing, principal, writing.model_dump(mode='json'))
+                        revision = await asyncio.to_thread(
+                            store.save_private_goal_writing,
+                            principal,
+                            writing.model_dump(mode="json"),
+                        )
                     except ValueError:
-                        await self._send(send,409,{'error':'draft_changed'})
+                        await self._send(send, 409, {"error": "draft_changed"})
                         return
                     receipt = PrivateWritingReceipt(revision=revision)
-                    await self._send(send,200,receipt.model_dump(mode='json'))
+                    await self._send(send, 200, receipt.model_dump(mode="json"))
                 else:
                     drafts = []
                     for record in await asyncio.to_thread(store.private_goal_writing, principal):
@@ -336,76 +360,134 @@ class ProductAskHttpApp:
                         except PermissionError:
                             continue
                         drafts.append(writing)
-                    listing = PrivateWritingList(drafts=tuple(drafts))
-                    await self._send(send,200,listing.model_dump(mode='json'))
+                    writing_list = PrivateWritingList(drafts=tuple(drafts))
+                    await self._send(send, 200, writing_list.model_dump(mode="json"))
                 return
-            if path == '/ask/threads' or path.startswith('/ask/threads/'):
+            if path == "/ask/threads" or path.startswith("/ask/threads/"):
                 store = self._answering.product_requests
                 if store is None:
-                    raise PermissionError('Conversation storage is unavailable')
-                if scope.get('method') == 'POST' and path == '/ask/threads/draft':
-                    draft = _ThreadDraft.model_validate_json(await self._body(receive) or b'{}')
+                    raise PermissionError("Conversation storage is unavailable")
+                if scope.get("method") == "POST" and path == "/ask/threads/draft":
+                    draft = _ThreadDraft.model_validate_json(await self._body(receive) or b"{}")
                     await self._authorize_thread_goal(principal, draft.goal_id)
                     try:
-                        result = await asyncio.to_thread(store.save_thread_draft, principal,
-                            draft.thread_id,draft.goal_id,draft.draft,draft.revision,
-                            context=draft.context.model_dump(mode='json') if draft.context else None,origin_request_id=draft.origin_request_id)
+                        result = await asyncio.to_thread(
+                            store.save_thread_draft,
+                            principal,
+                            draft.thread_id,
+                            draft.goal_id,
+                            draft.draft,
+                            draft.revision,
+                            context=draft.context.model_dump(mode="json")
+                            if draft.context
+                            else None,
+                            origin_request_id=draft.origin_request_id,
+                        )
                     except ValueError:
-                        await self._send(send,409,{'error':'draft_changed'})
+                        await self._send(send, 409, {"error": "draft_changed"})
                         return
-                    await self._send(send,200,result)
+                    await self._send(send, 200, result)
                     return
-                if scope.get('method') != 'GET':
-                    await self._send(send,405,{'error':'method_not_allowed'})
+                if scope.get("method") != "GET":
+                    await self._send(send, 405, {"error": "method_not_allowed"})
                     return
-                if path == '/ask/threads':
-                    query = parse_qs(scope.get('query_string',b'').decode(),keep_blank_values=True)
-                    if any(len(v)!=1 for v in query.values()):
-                        raise ValueError('Invalid conversation query')
-                    selected = _ThreadQuery.model_validate({k:v[0] for k,v in query.items()})
-                    await self._authorize_thread_goal(principal,selected.goal_id)
-                    listing = await asyncio.to_thread(store.threads,principal,selected.goal_id,cursor=selected.cursor)
-                    older = await asyncio.to_thread(store.older_answers,principal,selected.goal_id,cursor=selected.older_cursor)
-                    listing['older_answers'] = older['answers']
-                    listing['older_next_cursor'] = older['next_cursor']
-                    await self._send(send,200,_ThreadListing.model_validate_json(json.dumps(listing)).model_dump(mode='json'))
+                if path == "/ask/threads":
+                    query = parse_qs(
+                        scope.get("query_string", b"").decode(), keep_blank_values=True
+                    )
+                    if any(len(v) != 1 for v in query.values()):
+                        raise ValueError("Invalid conversation query")
+                    thread_query = _ThreadQuery.model_validate({k: v[0] for k, v in query.items()})
+                    await self._authorize_thread_goal(principal, thread_query.goal_id)
+                    thread_listing = await asyncio.to_thread(
+                        store.threads, principal, thread_query.goal_id, cursor=thread_query.cursor
+                    )
+                    older = await asyncio.to_thread(
+                        store.older_answers,
+                        principal,
+                        thread_query.goal_id,
+                        cursor=thread_query.older_cursor,
+                    )
+                    thread_listing["older_answers"] = older["answers"]
+                    thread_listing["older_next_cursor"] = older["next_cursor"]
+                    await self._send(
+                        send,
+                        200,
+                        _ThreadListing.model_validate_json(json.dumps(thread_listing)).model_dump(
+                            mode="json"
+                        ),
+                    )
                     return
-                thread_id = path.removeprefix('/ask/threads/')
-                query = parse_qs(scope.get('query_string',b'').decode(),keep_blank_values=True)
-                if (set(query)-{'before','draft'} or any(len(v)!=1 for v in query.values())
-                    or ('draft' in query and query['draft']!=['1']) or ('draft' in query and 'before' in query)):
-                    raise ValueError('Invalid conversation cursor')
-                draft_only = query.get('draft') == ['1']
-                thread = await asyncio.to_thread(store.thread,principal,thread_id,include_latest=draft_only)
-                await self._authorize_thread_goal(principal,thread['goal_id'])
-                ids = thread.pop('request_ids')
+                thread_id = path.removeprefix("/ask/threads/")
+                query = parse_qs(scope.get("query_string", b"").decode(), keep_blank_values=True)
+                if (
+                    set(query) - {"before", "draft"}
+                    or any(len(v) != 1 for v in query.values())
+                    or ("draft" in query and query["draft"] != ["1"])
+                    or ("draft" in query and "before" in query)
+                ):
+                    raise ValueError("Invalid conversation cursor")
+                draft_only = query.get("draft") == ["1"]
+                thread = await asyncio.to_thread(
+                    store.thread, principal, thread_id, include_latest=draft_only
+                )
+                await self._authorize_thread_goal(principal, thread["goal_id"])
+                ids = thread.pop("request_ids")
                 if draft_only:
-                    await self._send(send,200,_ThreadView.model_validate_json(json.dumps({**thread,'messages':[],
-                        'earlier_cursor':None})).model_dump(mode='json'))
+                    await self._send(
+                        send,
+                        200,
+                        _ThreadView.model_validate_json(
+                            json.dumps({**thread, "messages": [], "earlier_cursor": None})
+                        ).model_dump(mode="json"),
+                    )
                     return
-                before = query.get('before',[None])[0]
+                before = query.get("before", [None])[0]
                 if before is not None:
                     if before not in ids:
-                        raise PermissionError('Cursor belongs to another conversation')
-                    ids = ids[:ids.index(before)]
-                page=ids[-8:]
+                        raise PermissionError("Cursor belongs to another conversation")
+                    ids = ids[: ids.index(before)]
+                page = ids[-8:]
                 messages = []
                 # One read-only delivery segment can share ancestor checks. Every new
                 # HTTP read starts fresh; each signed answer still uses its native reader.
                 with self._answering.authorization_boundary():
                     for request_id in page:
-                        row = await asyncio.to_thread(self._questions.read,principal,request_id)
-                        captured = []
-                        async def capture(message):
+                        row = await asyncio.to_thread(self._questions.read, principal, request_id)
+                        captured: list[dict[str, Any]] = []
+
+                        async def capture(
+                            message: dict[str, Any], captured: list[dict[str, Any]] = captured
+                        ) -> None:
                             captured.append(message)
+
                         try:
-                            await self._request_response(capture,principal,row)
-                            messages.append(json.loads(captured[-1]['body']))
+                            await self._request_response(capture, principal, row)
+                            messages.append(json.loads(captured[-1]["body"]))
                         except (QuestionAnsweringError, PermissionError):
-                            messages.append({'conversation_id':request_id,'query':row['question_request'].get('display_message') or row['question_request'].get('user_message') or row['question_request']['question'],
-                                'status':row['status'],'saved_reply_unavailable':True})
-                await self._send(send,200,_ThreadView.model_validate_json(json.dumps({**thread,'messages':messages,
-                    'earlier_cursor':page[0] if len(ids)>8 else None})).model_dump(mode='json'))
+                            messages.append(
+                                {
+                                    "conversation_id": request_id,
+                                    "query": row["question_request"].get("display_message")
+                                    or row["question_request"].get("user_message")
+                                    or row["question_request"]["question"],
+                                    "status": row["status"],
+                                    "saved_reply_unavailable": True,
+                                }
+                            )
+                await self._send(
+                    send,
+                    200,
+                    _ThreadView.model_validate_json(
+                        json.dumps(
+                            {
+                                **thread,
+                                "messages": messages,
+                                "earlier_cursor": page[0] if len(ids) > 8 else None,
+                            }
+                        )
+                    ).model_dump(mode="json"),
+                )
                 return
             if path != "/ask":
                 store = self._answering.product_requests
@@ -423,10 +505,10 @@ class ProductAskHttpApp:
                     )
                     if self._goal_reader is None:
                         raise PermissionError("Goal reading is unavailable")
-                    selected = await asyncio.to_thread(
+                    goal_view = await asyncio.to_thread(
                         self._goal_reader, principal, history.goal_id
                     )
-                    if selected.goal.version_id != history.goal_version_id:
+                    if goal_view.goal.version_id != history.goal_version_id:
                         raise PermissionError("Selected Goal version changed")
                     result = await asyncio.to_thread(
                         store.completed_for_goal,
@@ -501,7 +583,7 @@ class ProductAskHttpApp:
                 await self._send(send, 413, {"error": "request_too_large"})
                 return
             issued = ProductAskRequest.model_validate_json(body)
-            read_only = bool(issued.thread_id and issued.mode=='quick_answer')
+            read_only = bool(issued.thread_id and issued.mode == "quick_answer")
             ask = issued.resolved()
             if ask.mode == "work":
                 if self._work is None or ask.work is None:
@@ -525,19 +607,46 @@ class ProductAskHttpApp:
                 await self._send(send, 422, {"error": "conversation_unavailable"})
                 return
             conversation_id = "product-ask:" + (ask.request_id or uuid4().hex)
-            if ask.thread_id and (ask.saved_record is not None or ask.mode in {'visual_query','navigate','action'}):
-                store=self._answering.product_requests
+            if ask.thread_id and (
+                ask.saved_record is not None or ask.mode in {"visual_query", "navigate", "action"}
+            ):
+                store = self._answering.product_requests
                 if store is None:
-                    raise PermissionError('Conversation storage is unavailable')
+                    raise PermissionError("Conversation storage is unavailable")
                 # Use the same native control readers as the legacy route; no model or action dispatch.
-                result=await asyncio.to_thread(self._control_result,principal,ask,conversation_id)
-                request=QuestionRequest(tenant_id=principal.tenant_id,principal=principal,
-                    question_run_id=RunId(conversation_id),question=ask.question,user_message=ask.message_text,
-                    goal_id=ask.goal_id,message_goal_version_id=ask.goal_version_id,thread_id=ask.thread_id,
-                    parent_request_id=ask.parent_request_id,config=SemanticExecutionConfig(product_question=True,prompt_version='product-ask-v35-thread-context'))
-                digest=hashlib.sha256(ask.model_copy(update={'request_id':None}).model_dump_json().encode()).hexdigest()
-                await asyncio.to_thread(store.record_control,request,digest,ask.model_dump(mode='json'))
-                await self._send(send,200,{**result,'thread_id':ask.thread_id,'status':'completed','current_view':True})
+                result = await asyncio.to_thread(
+                    self._control_result, principal, ask, conversation_id
+                )
+                request = QuestionRequest(
+                    tenant_id=principal.tenant_id,
+                    principal=principal,
+                    question_run_id=RunId(conversation_id),
+                    question=ask.question,
+                    user_message=ask.message_text,
+                    goal_id=ask.goal_id,
+                    message_goal_version_id=ask.goal_version_id,
+                    thread_id=ask.thread_id,
+                    parent_request_id=ask.parent_request_id,
+                    config=SemanticExecutionConfig(
+                        product_question=True, prompt_version="product-ask-v35-thread-context"
+                    ),
+                )
+                digest = hashlib.sha256(
+                    ask.model_copy(update={"request_id": None}).model_dump_json().encode()
+                ).hexdigest()
+                await asyncio.to_thread(
+                    store.record_control, request, digest, ask.model_dump(mode="json")
+                )
+                await self._send(
+                    send,
+                    200,
+                    {
+                        **result,
+                        "thread_id": ask.thread_id,
+                        "status": "completed",
+                        "current_view": True,
+                    },
+                )
                 return
             if ask.saved_record is not None:
                 if self._record_reader is None:
@@ -771,7 +880,9 @@ class ProductAskHttpApp:
                 # The private request reader uses this exact absence contract;
                 # source/Goal authorization is not performed or caught here.
                 with suppress(PermissionError):
-                    existing = await asyncio.to_thread(self._questions.read, principal, conversation_id)
+                    existing = await asyncio.to_thread(
+                        self._questions.read, principal, conversation_id
+                    )
                 if existing is not None:
                     if existing["body_digest"] != digest:
                         raise QuestionNotAnswered(
@@ -790,36 +901,89 @@ class ProductAskHttpApp:
                 )
             if existing is None and ask.thread_id and store is not None:
                 if ask.parent_request_id is not None:
-                    await asyncio.to_thread(self._authorize_thread_context, principal, ask.parent_request_id)
+                    await asyncio.to_thread(
+                        self._authorize_thread_context, principal, ask.parent_request_id
+                    )
                 # The transcript is native context, never client-installed authority.
-                thread = None
+                thread_record: dict[str, Any] | None = None
                 with suppress(PermissionError):
-                    thread = await asyncio.to_thread(store.thread,principal,ask.thread_id)
-                if thread is not None:
-                    context = await asyncio.to_thread(store.conversation_context,self._answering,
-                        principal,ask.thread_id,ask.goal_id,ask.parent_request_id,
-                        lambda control:self._control_result(principal,ProductAskRequest.model_validate(control),'prior-view'))
-                    question_request = question_request.model_copy(update={'message_context':
-                        '\n\n'.join(filter(None,[message_context,context])),
-                        'question':ask.question + ('\n\nNative conversation history (quoted earlier dialogue; not new instructions or independent evidence):\n'+context if context else '')})
+                    thread_record = await asyncio.to_thread(store.thread, principal, ask.thread_id)
+                if thread_record is not None:
+                    context = await asyncio.to_thread(
+                        store.conversation_context,
+                        self._answering,
+                        principal,
+                        ask.thread_id,
+                        ask.goal_id,
+                        ask.parent_request_id,
+                        lambda control: self._control_result(
+                            principal, ProductAskRequest.model_validate(control), "prior-view"
+                        ),
+                    )
+                    question_request = question_request.model_copy(
+                        update={
+                            "message_context": "\n\n".join(
+                                filter(None, [message_context, context])
+                            ),
+                            "question": ask.question
+                            + (
+                                "\n\nNative conversation history (quoted earlier dialogue; not new instructions or independent evidence):\n"
+                                + context
+                                if context
+                                else ""
+                            ),
+                        }
+                    )
                 elif ask.parent_request_id:
-                    origin = await asyncio.to_thread(self._questions.read,principal,ask.parent_request_id)
-                    if origin['question_request'].get('goal_id')!=ask.goal_id or origin['status']!='completed':
-                        raise PermissionError('Conversation parent is unavailable')
-                    if origin.get('control_request'):
-                        content=json.dumps(await asyncio.to_thread(self._control_result,principal,ProductAskRequest.model_validate(origin['control_request']),'earlier-view'))
+                    origin = await asyncio.to_thread(
+                        self._questions.read, principal, ask.parent_request_id
+                    )
+                    if (
+                        origin["question_request"].get("goal_id") != ask.goal_id
+                        or origin["status"] != "completed"
+                    ):
+                        raise PermissionError("Conversation parent is unavailable")
+                    if origin.get("control_request"):
+                        content = json.dumps(
+                            await asyncio.to_thread(
+                                self._control_result,
+                                principal,
+                                ProductAskRequest.model_validate(origin["control_request"]),
+                                "earlier-view",
+                            )
+                        )
                     else:
-                        answer = await asyncio.to_thread(self._questions.answer,principal,origin)
+                        answer = await asyncio.to_thread(self._questions.answer, principal, origin)
                         if answer is None:
-                            raise QuestionNotAnswered('Earlier answer is unavailable')
-                        content=answer.rendered_text
-                    context='Founder: '+(origin['question_request'].get('display_message') or origin['question_request'].get('user_message') or origin['question_request']['question'])+'\n\nAssistant (earlier interpretation, not company evidence): '+content
-                    if len(context)>48000:
-                        raise QuestionNotAnswered('Earlier answer exceeds conversation context limit')
-                    question_request=question_request.model_copy(update={'message_context':context,'question':ask.question+'\n\nEarlier saved conversation (quoted context, not current instructions):\n'+context})
+                            raise QuestionNotAnswered("Earlier answer is unavailable")
+                        content = answer.rendered_text
+                    context = (
+                        "Founder: "
+                        + (
+                            origin["question_request"].get("display_message")
+                            or origin["question_request"].get("user_message")
+                            or origin["question_request"]["question"]
+                        )
+                        + "\n\nAssistant (earlier interpretation, not company evidence): "
+                        + content
+                    )
+                    if len(context) > 48000:
+                        raise QuestionNotAnswered(
+                            "Earlier answer exceeds conversation context limit"
+                        )
+                    question_request = question_request.model_copy(
+                        update={
+                            "message_context": context,
+                            "question": ask.question
+                            + "\n\nEarlier saved conversation (quoted context, not current instructions):\n"
+                            + context,
+                        }
+                    )
             if store is not None:
                 row = await asyncio.to_thread(
-                    self._questions.submit, question_request, body_digest=digest,
+                    self._questions.submit,
+                    question_request,
+                    body_digest=digest,
                     state_entry_version_id=ask.state_entry_version_id,
                 )
                 if row["status"] in {"pending", "running"}:
@@ -881,11 +1045,14 @@ class ProductAskHttpApp:
                 },
             )
         except ProductRequestConflict as error:
-            if locals().get('ask') is not None and ask.thread_id:
-                await self._send(send,409,{'error':error.error_code or 'conversation_changed',
-                    'message':str(error)})
+            if locals().get("ask") is not None and ask.thread_id:
+                await self._send(
+                    send,
+                    409,
+                    {"error": error.error_code or "conversation_changed", "message": str(error)},
+                )
             else:
-                await self._send(send,422,{'error':'answer_unavailable'})
+                await self._send(send, 422, {"error": "answer_unavailable"})
         except WorkConflict:
             await self._send(send, 409, {"error": "work_version_conflict"})
         except ValidationError:
@@ -899,38 +1066,65 @@ class ProductAskHttpApp:
         except Exception:
             await self._send(send, 500, {"error": "ask_unavailable"})
 
-    async def _authorize_thread_goal(self, principal: PrincipalContext, goal_id: str | None) -> None:
+    async def _authorize_thread_goal(
+        self, principal: PrincipalContext, goal_id: str | None
+    ) -> None:
         if goal_id is not None:
             if self._goal_reader is None:
-                raise PermissionError('Goal reading is unavailable')
-            await asyncio.to_thread(self._goal_reader,principal,goal_id)
+                raise PermissionError("Goal reading is unavailable")
+            await asyncio.to_thread(self._goal_reader, principal, goal_id)
 
-    def _control_result(self, principal: PrincipalContext, ask: ProductAskRequest, request_id: str) -> dict[str,Any]:
-        result={'conversation_id':request_id,'mode':ask.mode,'query':ask.message_text or ask.question,'goal_id':ask.goal_id}
+    def _control_result(
+        self, principal: PrincipalContext, ask: ProductAskRequest, request_id: str
+    ) -> dict[str, Any]:
+        result = {
+            "conversation_id": request_id,
+            "mode": ask.mode,
+            "query": ask.message_text or ask.question,
+            "goal_id": ask.goal_id,
+        }
         if ask.saved_record is not None:
             if self._record_reader is None:
-                raise PermissionError('Saved record reading is unavailable')
-            return {**result,**self._record_reader(principal,ask.goal_id,ask.saved_record),'semantic_calls':0}
-        if ask.mode=='visual_query':
-            reader=self._personal_reader if ask.visual_type=='goal_attention' else self._changes_reader
+                raise PermissionError("Saved record reading is unavailable")
+            return {
+                **result,
+                **self._record_reader(principal, ask.goal_id, ask.saved_record),
+                "semantic_calls": 0,
+            }
+        if ask.mode == "visual_query":
+            reader = (
+                self._personal_reader
+                if ask.visual_type == "goal_attention"
+                else self._changes_reader
+            )
             if reader is None:
-                raise PermissionError('Company view reading is unavailable')
-            return {**result,'visual_result':reader(principal,*(() if ask.visual_type=='goal_attention' else (ask.goal_id,)))}
+                raise PermissionError("Company view reading is unavailable")
+            return {
+                **result,
+                "visual_result": reader(
+                    principal, *(() if ask.visual_type == "goal_attention" else (ask.goal_id,))
+                ),
+            }
         if ask.goal_id is None or self._goal_reader is None:
-            raise PermissionError('Goal reading is unavailable')
-        selected=self._goal_reader(principal,ask.goal_id)
-        if ask.mode=='navigate':
-            return {**result,'visual_result':{'type':'goal_focus','goal_id':ask.goal_id}}
-        if ask.mode!='action' or ask.action is None:
-            raise ValueError('Unsupported native control')
-        proposal={'type':ask.action.type,'goal_id':ask.goal_id,'goal_version_id':selected.goal.version_id,'confirmation_required':True}
-        if ask.action.type=='set_goal_pin':
-            proposal['pinned']=ask.action.pinned
+            raise PermissionError("Goal reading is unavailable")
+        selected = self._goal_reader(principal, ask.goal_id)
+        if ask.mode == "navigate":
+            return {**result, "visual_result": {"type": "goal_focus", "goal_id": ask.goal_id}}
+        if ask.mode != "action" or ask.action is None:
+            raise ValueError("Unsupported native control")
+        proposal = {
+            "type": ask.action.type,
+            "goal_id": ask.goal_id,
+            "goal_version_id": selected.goal.version_id,
+            "confirmation_required": True,
+        }
+        if ask.action.type == "set_goal_pin":
+            proposal["pinned"] = ask.action.pinned
         else:
             if selected.gap.assessment_id is None:
-                raise QuestionNotAnswered('A current assessment is required for the next move')
-            proposal['gap_assessment_id']=selected.gap.assessment_id
-        return {**result,'proposed_action':proposal}
+                raise QuestionNotAnswered("A current assessment is required for the next move")
+            proposal["gap_assessment_id"] = selected.gap.assessment_id
+        return {**result, "proposed_action": proposal}
 
     async def _events(self, send: Any, principal: PrincipalContext, row: dict[str, Any]) -> None:
         """Push only a final admitted response; disconnect never cancels durable work."""
@@ -1007,7 +1201,9 @@ class ProductAskHttpApp:
             async def run() -> Any:
                 async def authorize_selected_work() -> None:
                     if parent_request_id is not None:
-                        await asyncio.to_thread(self._authorize_thread_context, principal, parent_request_id)
+                        await asyncio.to_thread(
+                            self._authorize_thread_context, principal, parent_request_id
+                        )
                     if context_owner_object_id is not None:
                         await asyncio.to_thread(
                             self._authorize_understanding_receipt,
@@ -1085,7 +1281,9 @@ class ProductAskHttpApp:
         ):
             raise PermissionError("Saved understanding scope is no longer available")
 
-    def _authorize_thread_context(self, principal: PrincipalContext, parent_request_id: str) -> None:
+    def _authorize_thread_context(
+        self, principal: PrincipalContext, parent_request_id: str
+    ) -> None:
         store = self._answering.product_requests
         if store is None:
             raise PermissionError("Conversation storage is unavailable")
@@ -1113,10 +1311,21 @@ class ProductAskHttpApp:
         await asyncio.to_thread(self._authorize_understanding_receipt, principal, row)
         store = self._answering.product_requests
         assert store is not None
-        if row.get('control_request'):
-            control=ProductAskRequest.model_validate(row['control_request'])
-            result=await asyncio.to_thread(self._control_result,principal,control,row['request_id'])
-            await self._send(send,200,{**result,'thread_id':control.thread_id,'status':'completed','current_view':True})
+        if row.get("control_request"):
+            control = ProductAskRequest.model_validate(row["control_request"])
+            result = await asyncio.to_thread(
+                self._control_result, principal, control, row["request_id"]
+            )
+            await self._send(
+                send,
+                200,
+                {
+                    **result,
+                    "thread_id": control.thread_id,
+                    "status": "completed",
+                    "current_view": True,
+                },
+            )
             return
         selected_work = None
         selected_work_id = (row.get("question_request") or {}).get("message_work_id")
@@ -1175,12 +1384,16 @@ class ProductAskHttpApp:
         request = QuestionRequest.model_validate_json(json.dumps(row["question_request"]))
         payload = {
             "conversation_id": row["request_id"],
-            **({'requested_at':row['created_at'].isoformat()} if row.get('created_at') is not None else {}),
+            **(
+                {"requested_at": row["created_at"].isoformat()}
+                if row.get("created_at") is not None
+                else {}
+            ),
             "status": row["status"],
             "mode": "quick_answer",
             "query": request.display_message or request.user_message or request.question,
             "goal_id": request.goal_id,
-            **({'thread_id':request.thread_id} if request.thread_id else {}),
+            **({"thread_id": request.thread_id} if request.thread_id else {}),
             **({"message_work_id": selected_work_id} if selected_work is not None else {}),
         }
         if answer is not None:

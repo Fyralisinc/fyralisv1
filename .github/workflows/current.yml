@@ -1,9 +1,30 @@
 name: Current system
-on: [push, pull_request]
+on:
+  push:
+    branches:
+      - main
+      - codex/fyralisv1-consolidated
+  pull_request:
+
 jobs:
-  current:
+  static:
+    name: Static, contracts, and package
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --frozen --all-groups
+      - run: >-
+          make consolidation-check lint typecheck architecture contracts package-check
+
+  backend:
+    name: Current backend behavior
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     services:
       postgres:
         image: pgvector/pgvector:pg16
@@ -15,19 +36,57 @@ jobs:
           --health-timeout 5s --health-retries 12
     env:
       FYRALIS_TEST_ADMIN_DSN: postgresql://postgres:postgres@localhost:5432/postgres
-      FYRALIS_WHATSAPP_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
           enable-cache: true
       - run: uv sync --frozen --all-groups
-      - run: make check
-      - run: npm ci --prefix services/whatsapp-gateway
+      - run: make test-current
+
+  frontend:
+    name: Current frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20.20.0"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --prefix web --ignore-scripts --no-audit --no-fund
+      - run: make frontend-check
+
+  whatsapp:
+    name: WhatsApp gateway
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 12
+    env:
+      FYRALIS_WHATSAPP_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20.20.0"
+          cache: npm
+          cache-dependency-path: services/whatsapp-gateway/package-lock.json
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --frozen --all-groups
+      - run: npm ci --prefix services/whatsapp-gateway --ignore-scripts --no-audit --no-fund
       - run: >-
           PYTHONPATH=src:. uv run python scripts/migrate.py
           --database-url "$FYRALIS_WHATSAPP_TEST_DATABASE_URL"

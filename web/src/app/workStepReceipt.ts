@@ -45,7 +45,7 @@ export function workToolTitle(tool: Result["tool"]) {
 
 function object(value: unknown): Record<string, unknown> | undefined {
   return value && typeof value === "object" && !Array.isArray(value)
-    ? value as Record<string, unknown>
+    ? (value as Record<string, unknown>)
     : undefined;
 }
 
@@ -54,7 +54,11 @@ function text(value: unknown) {
 }
 
 export function cloudWatchReading(result: Result) {
-  if (toolKind(result.tool) !== "mcp.cloudwatch.alarm.read" || result.status !== "completed") return undefined;
+  if (
+    toolKind(result.tool) !== "mcp.cloudwatch.alarm.read" ||
+    result.status !== "completed"
+  )
+    return undefined;
   const data = resultData(result);
   const name = text(data?.native_id);
   const resource = text(data?.resource_id);
@@ -71,37 +75,55 @@ function adfText(value: unknown): string | undefined {
 }
 
 function receipt(facts: Fact[], summary?: string, recordedText?: string) {
-  const fields = facts.filter((fact): fact is [string, string | number] => fact[1] !== undefined);
+  const fields = facts.filter(
+    (fact): fact is [string, string | number] => fact[1] !== undefined,
+  );
   return {
     fields,
-    summary: summary ?? fields.slice(0, 2).map(([label, value]) => `${label} ${value}`).join(" · "),
+    summary:
+      summary ??
+      fields
+        .slice(0, 2)
+        .map(([label, value]) => `${label} ${value}`)
+        .join(" · "),
     text: recordedText,
   };
 }
 
-export function describeWorkStep(result: Result, invocation?: Invocation): StepReceipt | undefined {
+export function describeWorkStep(
+  result: Result,
+  invocation?: Invocation,
+): StepReceipt | undefined {
   if (result.status !== "completed") return undefined;
   const data = resultData(result);
   if (!data) return undefined;
   const record = object(data.record);
   const content = parseObject(data.content_json);
-  const args = invocation?.command_id === result.command_id &&
+  const args =
+    invocation?.command_id === result.command_id &&
     invocation.tool.tool_id === result.tool.tool_id &&
     invocation.tool.version === result.tool.version
-    ? parseObject(invocation.arguments_json) : undefined;
+      ? parseObject(invocation.arguments_json)
+      : undefined;
   const nativeId = text(data.native_id);
   const kind = toolKind(result.tool);
   switch (kind) {
     case "mcp.drive.file.read":
       return receipt([
-        ["File", text(record?.name)], ["Revision", text(data.revision) ?? text(record?.headRevisionId)],
+        ["File", text(record?.name)],
+        ["Revision", text(data.revision) ?? text(record?.headRevisionId)],
       ]);
     case "drive.packet.export.start": {
       const id = text(data.job_id);
       const revision = text(args?.revision);
       if (!id) return undefined;
-      return receipt([["Input revision", revision], ["Export job", id]],
-        revision ? `Started ${id} for revision ${revision}.` : `Started ${id}.`);
+      return receipt(
+        [
+          ["Input revision", revision],
+          ["Export job", id],
+        ],
+        revision ? `Started ${id} for revision ${revision}.` : `Started ${id}.`,
+      );
     }
     case "drive.packet.export.status": {
       const verified = data.status === "completed" && data.verified === true;
@@ -109,76 +131,168 @@ export function describeWorkStep(result: Result, invocation?: Invocation): StepR
       const jobId = text(data.job_id);
       const resource = text(data.resource_id);
       const pending = data.status === "pending";
-      const result = receipt([
-        ["Export job", jobId], ["Status", text(data.status)], ["Packet revision", revision],
-      ], verified && revision ? `Verified the export of revision ${revision}.` :
-        pending ? "The export was still pending." : undefined);
+      const result = receipt(
+        [
+          ["Export job", jobId],
+          ["Status", text(data.status)],
+          ["Packet revision", revision],
+        ],
+        verified && revision
+          ? `Verified the export of revision ${revision}.`
+          : pending
+            ? "The export was still pending."
+            : undefined,
+      );
       return {
         ...result,
-        observation: jobId && resource && (pending || verified)
-          ? { key: JSON.stringify([kind, resource, jobId]), pending } : undefined,
+        observation:
+          jobId && resource && (pending || verified)
+            ? { key: JSON.stringify([kind, resource, jobId]), pending }
+            : undefined,
       };
     }
     case "mcp.cloudwatch.alarm.read":
-      return receipt([["Alarm", nativeId], ["State", text(record?.StateValue)]]);
+      return receipt([
+        ["Alarm", nativeId],
+        ["State", text(record?.StateValue)],
+      ]);
     case "github.release.read":
-      return receipt([["Release", text(data.tag)], ["Build", text(data.build)]]);
+      return receipt([
+        ["Release", text(data.tag)],
+        ["Build", text(data.build)],
+      ]);
     case "mcp.ramp.transaction.read": {
-      const amount = typeof record?.amount === "number" ? record.amount : undefined;
-      const charge = text([amount, text(record?.currency_code)].filter((part) => part !== undefined).join(" "));
-      return receipt([["Status", text(record?.state)], ["Amount", charge], ["Merchant", text(record?.merchant_name)]]);
+      const amount =
+        typeof record?.amount === "number" ? record.amount : undefined;
+      const charge = text(
+        [amount, text(record?.currency_code)]
+          .filter((part) => part !== undefined)
+          .join(" "),
+      );
+      return receipt([
+        ["Status", text(record?.state)],
+        ["Amount", charge],
+        ["Merchant", text(record?.merchant_name)],
+      ]);
     }
     case "mcp.fireflies.transcript.read":
-      return receipt([["Meeting", text(record?.title)]], undefined, text(object(record?.summary)?.overview));
+      return receipt(
+        [["Meeting", text(record?.title)]],
+        undefined,
+        text(object(record?.summary)?.overview),
+      );
     case "jira.issue.read": {
       const fields = object(content?.fields);
-      return receipt([["Issue", text(content?.key)], ["Status", text(object(fields?.status)?.name)]],
-        undefined, adfText(fields?.description));
+      return receipt(
+        [
+          ["Issue", text(content?.key)],
+          ["Status", text(object(fields?.status)?.name)],
+        ],
+        undefined,
+        adfText(fields?.description),
+      );
     }
     case "mcp.grafana.dashboard.read":
-      return receipt([["Dashboard", text(record?.title)], ["Revision", typeof record?.version === "number" ? record.version : undefined]]);
+      return receipt([
+        ["Dashboard", text(record?.title)],
+        [
+          "Revision",
+          typeof record?.version === "number" ? record.version : undefined,
+        ],
+      ]);
     case "mcp.docusign.envelope.read":
-      return receipt([["Envelope", nativeId], ["Status", text(record?.status)], ["Completed at", text(record?.completedDateTime)]]);
+      return receipt([
+        ["Envelope", nativeId],
+        ["Status", text(record?.status)],
+        ["Completed at", text(record?.completedDateTime)],
+      ]);
     case "mcp.calendar.event.read":
-      return receipt([["Event", text(record?.summary)], ["Starts at", text(object(record?.start)?.dateTime)], ["Status", text(record?.status)]]);
+      return receipt([
+        ["Event", text(record?.summary)],
+        ["Starts at", text(object(record?.start)?.dateTime)],
+        ["Status", text(record?.status)],
+      ]);
     case "slack.dm.open":
-      return receipt([["Conversation", text(data.conversation_id)]], "Opened a Slack direct message.");
+      return receipt(
+        [["Conversation", text(data.conversation_id)]],
+        "Opened a Slack direct message.",
+      );
     case "slack.dm.post":
-      return receipt([["Conversation", text(data.conversation_id)]], "Sent the question in Slack.", text(content?.text));
+      return receipt(
+        [["Conversation", text(data.conversation_id)]],
+        "Sent the question in Slack.",
+        text(content?.text),
+      );
     case "slack.dm.thread.read": {
       if (!Array.isArray(content?.messages)) return undefined;
       const replies = content.messages.flatMap((message) => {
         const row = object(message);
         const messageText = text(row?.text);
-        return nativeId && row?.thread_ts === nativeId && messageText ? [messageText] : [];
+        return nativeId && row?.thread_ts === nativeId && messageText
+          ? [messageText]
+          : [];
       });
       const conversation = text(data.conversation_id);
       return {
-        ...receipt([["Conversation", conversation], ["Thread messages read", replies.length]],
+        ...receipt(
+          [
+            ["Conversation", conversation],
+            ["Thread messages read", replies.length],
+          ],
           replies.length
             ? `Slack returned ${replies.length} ${replies.length === 1 ? "message" : "messages"}.`
-            : "No thread messages on this check.", text(replies.join("\n\n"))),
+            : "No thread messages on this check.",
+          text(replies.join("\n\n")),
+        ),
         textLabel: "Messages returned by Slack",
       };
     }
     case "jira.comment.create":
-      return receipt([["Issue ID", text(data.resource_id)], ["Comment ID", nativeId]],
-        nativeId ? `Saved Jira comment ${nativeId}.` : undefined, text(data.text) ?? adfText(content?.body));
+      return receipt(
+        [
+          ["Issue ID", text(data.resource_id)],
+          ["Comment ID", nativeId],
+        ],
+        nativeId ? `Saved Jira comment ${nativeId}.` : undefined,
+        text(data.text) ?? adfText(content?.body),
+      );
     case "slack.message.post":
-      return receipt([["Channel ID", text(content?.channel)], ["Message ID", nativeId]],
-        "Saved the Slack announcement.", text(content?.text));
+      return receipt(
+        [
+          ["Channel ID", text(content?.channel)],
+          ["Message ID", nativeId],
+        ],
+        "Saved the Slack announcement.",
+        text(content?.text),
+      );
     case "jira.comments.read": {
       const comments = Array.isArray(content?.comments) ? content.comments : [];
-      const comment = comments.map(object).find((row) => nativeId && row?.id === nativeId);
+      const comment = comments
+        .map(object)
+        .find((row) => nativeId && row?.id === nativeId);
       const issue = text(object(content?.issue)?.key);
-      return receipt([["Issue", issue], ["Comment ID", nativeId]],
-        data.verified === true && nativeId ? `Verified saved Jira comment ${nativeId}.` : undefined,
-        adfText(comment?.body));
+      return receipt(
+        [
+          ["Issue", issue],
+          ["Comment ID", nativeId],
+        ],
+        data.verified === true && nativeId
+          ? `Verified saved Jira comment ${nativeId}.`
+          : undefined,
+        adfText(comment?.body),
+      );
     }
     case "slack.handoff.verify":
-      return receipt([["Channel ID", text(data.resource_id)], ["Message ID", nativeId]],
-        data.verified === true ? "Verified the exact saved Slack announcement." : undefined,
-        text(data.text));
+      return receipt(
+        [
+          ["Channel ID", text(data.resource_id)],
+          ["Message ID", nativeId],
+        ],
+        data.verified === true
+          ? "Verified the exact saved Slack announcement."
+          : undefined,
+        text(data.text),
+      );
   }
   return undefined;
 }

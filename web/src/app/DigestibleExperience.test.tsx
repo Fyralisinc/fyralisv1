@@ -1,5 +1,5 @@
-import { getAskReturn } from '../test/askSurface';
-import { findAskSurface, getAskSurface } from '../test/askSurface';
+import { getAskReturn } from "../test/askSurface";
+import { findAskSurface, getAskSurface } from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   fireEvent,
@@ -67,7 +67,9 @@ it("keeps cited answers and follow-up in one view across two turns", async () =>
   const result = await findAskSurface();
   expect(result.tagName).toBe("MAIN");
   expect(
-    within(result).getByText("What prevents launch?", {selector: ".conversation-question"}),
+    within(result).getByText("What prevents launch?", {
+      selector: ".conversation-question",
+    }),
   ).toBeVisible();
   expect(screen.getAllByRole("textbox", { name: "Ask Fyralis" })).toHaveLength(
     1,
@@ -91,14 +93,27 @@ it("keeps cited answers and follow-up in one view across two turns", async () =>
   expect(
     result.querySelector(".answer-source-inventory summary")?.textContent,
   ).toBe(priorSources);
-  await within(result).findByText("What should happen next?", {selector: ".conversation-question"});
-  const earlier=within(result).getByText("What prevents launch?", {selector:".conversation-question"});
+  await within(result).findByText("What should happen next?", {
+    selector: ".conversation-question",
+  });
+  const earlier = within(result).getByText("What prevents launch?", {
+    selector: ".conversation-question",
+  });
   expect(earlier).toBeVisible();
-  await user.click(within(earlier.closest("article")!).getByText(/How we know/));
-  expect(within(earlier.closest("article")!).getByText(/team update/)).toBeVisible();
-  expect(within(earlier.closest("article")!).getByRole("button",{name:"Read original source ↗"})).toBeVisible();
+  await user.click(
+    within(earlier.closest("article")!).getByText(/How we know/),
+  );
   expect(
-    within(result).getAllByRole("button", { name: "Read original source ↗" }).length,
+    within(earlier.closest("article")!).getByText(/team update/),
+  ).toBeVisible();
+  expect(
+    within(earlier.closest("article")!).getByRole("button", {
+      name: "Read original source ↗",
+    }),
+  ).toBeVisible();
+  expect(
+    within(result).getAllByRole("button", { name: "Read original source ↗" })
+      .length,
   ).toBeGreaterThan(0);
   const sent = fetch.mock.calls.filter(
     ([path, init]) => String(path) === "/api/ask" && init?.method === "POST",
@@ -118,7 +133,9 @@ it("keeps the inline conversation and next thought visible when a reply finishes
   });
   await user.click(screen.getByRole("button", { name: "Send to Fyralis" }));
   const result = await findAskSurface();
-  await within(result).findByText("What prevents launch?", {selector: ".conversation-question"});
+  await within(result).findByText("What prevents launch?", {
+    selector: ".conversation-question",
+  });
   const input = within(result).getByRole("textbox", { name: "Ask Fyralis" });
   fireEvent.change(input, { target: { value: "What should happen next?" } });
   preview.delay(250);
@@ -155,7 +172,7 @@ it("resumes the original Ask draft directly", async () => {
     target: { value: "Keep this unfinished thought" },
   });
   await user.click(getAskReturn(/^← /));
-  await user.click(screen.getByRole("button",{name:/Ask Fyralis about/}));
+  await user.click(screen.getByRole("button", { name: /Ask Fyralis about/ }));
   expect(screen.getByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(
     "Keep this unfinished thought",
   );
@@ -169,7 +186,7 @@ it("resumes Goal writing in the single dock without a new Ask dialog", async () 
     target: { value: "My inline follow-up" },
   });
   await user.click(getAskReturn(/^← /));
-  await user.click(screen.getByRole("button",{name:/Ask Fyralis about/}));
+  await user.click(screen.getByRole("button", { name: /Ask Fyralis about/ }));
   expect(screen.getAllByRole("textbox", { name: "Ask Fyralis" })).toHaveLength(
     1,
   );
@@ -181,7 +198,11 @@ it("resumes Goal writing in the single dock without a new Ask dialog", async () 
   );
   await user.clear(screen.getByRole("textbox", { name: "Ask Fyralis" }));
   await user.click(getAskReturn(/^← /));
-  await waitFor(()=>expect(screen.getByRole('button',{name:/Ask Fyralis about/})).toHaveFocus());
+  await waitFor(() =>
+    expect(
+      screen.getByRole("button", { name: /Ask Fyralis about/ }),
+    ).toHaveFocus(),
+  );
 });
 it("opens Updates as a reading destination with source return and normal navigation", async () => {
   const { user } = setup();

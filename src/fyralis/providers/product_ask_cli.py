@@ -21,9 +21,9 @@ from fyralis.providers.codex_cli import (
 from fyralis.providers.codex_transport import CodexCliConfig, ProcessRunner, _safe_progress_event
 from fyralis.providers.wire_references import IssuedReferenceError
 from fyralis.semantic_loop import (
-    GoalNextAdmissionError,
     GOAL_READING_GUIDANCE,
     SOURCE_CLAIM_PRECISION_GUIDANCE,
+    GoalNextAdmissionError,
     RunMode,
     SemanticModelPreflightError,
     SemanticModelProtocolError,
@@ -304,13 +304,13 @@ class ProductAskCliProvider(CodexCliProvider):
         if request.mode != RunMode.QUESTION or request.max_input_characters is None:
             self._pending_question.set(None)
             return super().response_schema_characters(request)
-        return len(json.dumps(
-            self._prepared_question(request).schema, ensure_ascii=False, separators=(",", ":")
-        ))
+        return len(
+            json.dumps(
+                self._prepared_question(request).schema, ensure_ascii=False, separators=(",", ":")
+            )
+        )
 
-    def _prepare_question(
-        self, request: SemanticTurnRequest
-    ) -> tuple[str, SemanticTurnRequest]:
+    def _prepare_question(self, request: SemanticTurnRequest) -> tuple[str, SemanticTurnRequest]:
         prepared = self._prepared_question(request)
         return prepared.prompt, prepared.request
 
@@ -326,9 +326,19 @@ class ProductAskCliProvider(CodexCliProvider):
         originals_only = requires_originals(
             request.question_user_message or request.context.trigger.question or ""
         )
-        query_terms = tuple(filter(None, _question_state_tsquery(
-            request.question_user_message or _raw_question(request.context.trigger.question or "")
-        ).split(" | "))) if originals_only else ()
+        query_terms = (
+            tuple(
+                filter(
+                    None,
+                    _question_state_tsquery(
+                        request.question_user_message
+                        or _raw_question(request.context.trigger.question or "")
+                    ).split(" | "),
+                )
+            )
+            if originals_only
+            else ()
+        )
 
         def lead_description(dimension: str | None) -> dict[str, Any]:
             if not originals_only:
@@ -405,21 +415,35 @@ class ProductAskCliProvider(CodexCliProvider):
             payload = {
                 key: payload[key]
                 for key in (
-                    "mode", "phase", "capabilities", "allowed_tools",
-                    "remaining_search_rounds", "search_limits", "protocol_issues",
-                    "repair_scope", "repair_instructions", "question_state_selection_truncated",
-                    "goal_saved_context", "goal_saved_context_policy",
+                    "mode",
+                    "phase",
+                    "capabilities",
+                    "allowed_tools",
+                    "remaining_search_rounds",
+                    "search_limits",
+                    "protocol_issues",
+                    "repair_scope",
+                    "repair_instructions",
+                    "question_state_selection_truncated",
+                    "goal_saved_context",
+                    "goal_saved_context_policy",
                 )
                 if key in payload
             }
             payload["context"] = {
-                "trigger": {"question": request.question_user_message or _raw_question(
-                    str(trigger.get("question", ""))
-                )},
-                **{key: context[key] for key in (
-                    "visible_evidence_handles", "retrieval_coverage",
-                    "unsettled_reconciliation_coverage",
-                ) if key in context},
+                "trigger": {
+                    "question": request.question_user_message
+                    or _raw_question(str(trigger.get("question", "")))
+                },
+                **{
+                    key: context[key]
+                    for key in (
+                        "visible_evidence_handles",
+                        "retrieval_coverage",
+                        "unsettled_reconciliation_coverage",
+                    )
+                    if key in context
+                },
             }
             # Preserve referents without restoring derived factual premises. The
             # ordinary native reader appends this exact JSON orientation after
@@ -461,9 +485,13 @@ class ProductAskCliProvider(CodexCliProvider):
                 ]
             payload["source_leads"] = [
                 {
-                    **{key: lead[key] for key in (
-                        "read_original_references", "unread_original_references",
-                    )},
+                    **{
+                        key: lead[key]
+                        for key in (
+                            "read_original_references",
+                            "unread_original_references",
+                        )
+                    },
                     **lead_description(lead["question"]),
                 }
                 for lead in question_quotes.source_leads(request, visible)
@@ -556,9 +584,18 @@ class ProductAskCliProvider(CodexCliProvider):
                 "segment.text", "the finding's claim, conditions or uncertainty"
             )
         prefix = (
-            (STATE_COMPOSITION_GUIDANCE if request.question_state_composition else
-             GUIDANCE + (STATE_ANSWER_GUIDANCE if request.question_state_answers
-                         else FINDING_GUIDANCE if request.question_findings else ""))
+            (
+                STATE_COMPOSITION_GUIDANCE
+                if request.question_state_composition
+                else GUIDANCE
+                + (
+                    STATE_ANSWER_GUIDANCE
+                    if request.question_state_answers
+                    else FINDING_GUIDANCE
+                    if request.question_findings
+                    else ""
+                )
+            )
             + (goal_next_wire.guidance(request) if request.goal_next_context is not None else "")
             + SOURCE_CLAIM_PRECISION_GUIDANCE
             + "\nA correction changes the current claim, not what the earlier source said. "
@@ -577,27 +614,31 @@ class ProductAskCliProvider(CodexCliProvider):
             + quote_guidance
             + "\nQUESTION_RECORDS_JSON\n"
         )
-        suffix = "" if request.question_state_composition else (
-            "\nFINAL ANSWER CHECK: Answer the current message, not every supplied record. "
-            "Put the useful conclusion first. Each requested part needs a supported answer "
-            "or a material explicit gap; preserve conflicting conditions that change it. "
-            "For a simple explanation, keep the conclusion and the qualification that changes "
-            "its meaning. Use everyday words a person outside the team understands. An offer "
-            "is not active insurance; a successful test is not a live rollout. Keep separate "
-            "causes separate: slow failure and duplicate error logging are different problems. "
-            "Translate jargon into everyday language; do not carry forward provider "
-            "names, code, versions or numbers merely because they appeared earlier. "
-            "Respect the requested sentence count without stuffing details "
-            "into long sentences. "
-            "For a multi-part comparison, use a short takeaway, then bold subject labels with "
-            "short bullets for individual changes and unresolved decisions, "
-            "not dense paragraphs. "
-            "A segment with more than three sentences must use bullet lines. "
-            "Keep the practical "
-            "consequence of material objections, not just the fact that a decision is open. "
-            "An update alone needs a brief acknowledgement, no Search or unsolicited audit. "
-            "Use the issued citation fields; keep reference tokens out of prose. "
-            "Return only the issued JSON schema."
+        suffix = (
+            ""
+            if request.question_state_composition
+            else (
+                "\nFINAL ANSWER CHECK: Answer the current message, not every supplied record. "
+                "Put the useful conclusion first. Each requested part needs a supported answer "
+                "or a material explicit gap; preserve conflicting conditions that change it. "
+                "For a simple explanation, keep the conclusion and the qualification that changes "
+                "its meaning. Use everyday words a person outside the team understands. An offer "
+                "is not active insurance; a successful test is not a live rollout. Keep separate "
+                "causes separate: slow failure and duplicate error logging are different problems. "
+                "Translate jargon into everyday language; do not carry forward provider "
+                "names, code, versions or numbers merely because they appeared earlier. "
+                "Respect the requested sentence count without stuffing details "
+                "into long sentences. "
+                "For a multi-part comparison, use a short takeaway, then bold subject labels with "
+                "short bullets for individual changes and unresolved decisions, "
+                "not dense paragraphs. "
+                "A segment with more than three sentences must use bullet lines. "
+                "Keep the practical "
+                "consequence of material objections, not just the fact that a decision is open. "
+                "An update alone needs a brief acknowledgement, no Search or unsolicited audit. "
+                "Use the issued citation fields; keep reference tokens out of prose. "
+                "Return only the issued JSON schema."
+            )
         )
 
         def render() -> str:
@@ -608,11 +649,18 @@ class ProductAskCliProvider(CodexCliProvider):
         entries = {
             entry["entry_version_id"]: entry
             for state in payload.get("object_local_states", [])
-            for entry in state.get("entries", []) if entry.get("entry_version_id")
+            for entry in state.get("entries", [])
+            if entry.get("entry_version_id")
         }
-        priority = tuple(dict.fromkeys((
-            *request.state_entry_priority, *request.question_state_entry_version_ids, *entries,
-        )))
+        priority = tuple(
+            dict.fromkeys(
+                (
+                    *request.state_entry_priority,
+                    *request.question_state_entry_version_ids,
+                    *entries,
+                )
+            )
+        )
         priority_set = set(priority)
         leads = {
             lead.entry_version_id: {
@@ -626,31 +674,43 @@ class ProductAskCliProvider(CodexCliProvider):
         states = payload.get("object_local_states", [])
         questions = payload.get("state_questions", [])
 
-        def project(
-            retained: set[str], delivered_leads: set[str]
-        ) -> SemanticTurnRequest:
+        def project(retained: set[str], delivered_leads: set[str]) -> SemanticTurnRequest:
             if entries:
                 payload["object_local_states"] = [
-                    {**state, "entries": [entry for entry in state.get("entries", [])
-                                          if entry.get("entry_version_id") in retained]}
+                    {
+                        **state,
+                        "entries": [
+                            entry
+                            for entry in state.get("entries", [])
+                            if entry.get("entry_version_id") in retained
+                        ],
+                    }
                     for state in states
-                    if any(entry.get("entry_version_id") in retained
-                           for entry in state.get("entries", []))
+                    if any(
+                        entry.get("entry_version_id") in retained
+                        for entry in state.get("entries", [])
+                    )
                 ]
                 if "state_questions" in payload:
-                    payload["state_questions"] = [item for item in questions
-                                                 if item["entry_version_id"] in retained]
-            omitted = {version: lead for version, lead in leads.items()
-                       if version in delivered_leads}
+                    payload["state_questions"] = [
+                        item for item in questions if item["entry_version_id"] in retained
+                    ]
+            omitted = {
+                version: lead for version, lead in leads.items() if version in delivered_leads
+            }
             for version, entry in entries.items():
                 if version not in retained:
                     omitted[version] = {
                         "entry_version_id": version,
                         "question": entry.get("dimension") or f"State entry {version}",
-                        "original_references": list(dict.fromkeys((
-                            *entry.get("supporting_evidence_handles", []),
-                            *entry.get("corroborating_evidence_handles", []),
-                        ))),
+                        "original_references": list(
+                            dict.fromkeys(
+                                (
+                                    *entry.get("supporting_evidence_handles", []),
+                                    *entry.get("corroborating_evidence_handles", []),
+                                )
+                            )
+                        ),
                     }
             if omitted or leads:
                 payload["omitted_state_leads"] = [omitted[v] for v in priority if v in omitted]
@@ -664,9 +724,11 @@ class ProductAskCliProvider(CodexCliProvider):
                     "exhaustive": False,
                     "policy": (
                         "These are retrieval leads labelled only by matching current-question "
-                        "words, not learned answers. " if originals_only else
-                        "These questions are retrieval leads, not learned answers. "
-                    ) + "Read evidence:<original_reference> for a necessary missing facet within "
+                        "words, not learned answers. "
+                        if originals_only
+                        else "These questions are retrieval leads, not learned answers. "
+                    )
+                    + "Read evidence:<original_reference> for a necessary missing facet within "
                     "the remaining Search allowance, or state that coverage gap explicitly. "
                     "Unread or omitted information is not a negative finding. Further unlisted "
                     "candidates remain searchable: ask Search about the missing subject/facet.",
@@ -680,17 +742,31 @@ class ProductAskCliProvider(CodexCliProvider):
                 return request
             # Keep the delivered entry, its complete support and its schema choices
             # together. A discovery lead cannot be used as a learned-answer citation.
-            return request.model_copy(update={"object_local_states": tuple(
-                state.model_copy(update={"entries": tuple(
-                    entry for entry in state.entries if entry.entry_version_id in retained
-                )}) for state in request.object_local_states
-                if any(entry.entry_version_id in retained for entry in state.entries)
-            )})
+            return request.model_copy(
+                update={
+                    "object_local_states": tuple(
+                        state.model_copy(
+                            update={
+                                "entries": tuple(
+                                    entry
+                                    for entry in state.entries
+                                    if entry.entry_version_id in retained
+                                )
+                            }
+                        )
+                        for state in request.object_local_states
+                        if any(entry.entry_version_id in retained for entry in state.entries)
+                    )
+                }
+            )
 
         def fits(prepared: SemanticTurnRequest) -> bool:
-            return len(render()) + len(json.dumps(
-                _strict_output_schema(prepared), ensure_ascii=False,
-            )) <= (request.max_input_characters or 100_000)
+            return len(render()) + len(
+                json.dumps(
+                    _strict_output_schema(prepared),
+                    ensure_ascii=False,
+                )
+            ) <= (request.max_input_characters or 100_000)
 
         prepared = project(set(entries), set())
         retained = set(entries)
@@ -727,9 +803,16 @@ class ProductAskCliProvider(CodexCliProvider):
             return super().preflight(request)
         try:
             prepared = self._prepared_question(request)
-            if len(prepared.prompt) + len(json.dumps(
-                prepared.schema, ensure_ascii=False,
-            )) > request.max_input_characters:
+            if (
+                len(prepared.prompt)
+                + len(
+                    json.dumps(
+                        prepared.schema,
+                        ensure_ascii=False,
+                    )
+                )
+                > request.max_input_characters
+            ):
                 raise SemanticModelPreflightError("question_input_budget_exceeded")
         except BaseException:
             self._pending_question.set(None)

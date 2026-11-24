@@ -41,11 +41,12 @@ def owner_case():
                         ),
                     ),
                 }
-            )
+            ),
         }
     )
     assert tuple(item.object for item in reconciliation_request(shared.turn).objects) == (
-        first.handle, sibling.handle,
+        first.handle,
+        sibling.handle,
     )
     previous = {"identity_batch": None, **final("unissued_owner")}
     sibling_row = copy.deepcopy(previous["response"]["objects"][0])

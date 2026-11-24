@@ -99,9 +99,7 @@ def main(
                     "source onboarding TLS certificate and key must be supplied together"
                 )
             tls_enabled = tls_paths[0] is not None
-            validate_source_onboarding_listen_v1(
-                args.host, args.port, tls_enabled=tls_enabled
-            )
+            validate_source_onboarding_listen_v1(args.host, args.port, tls_enabled=tls_enabled)
             config = load_source_onboarding_runtime_config_v1(args.config)
             runtime = compose_source_onboarding_runtime_v1(config, environment=environment)
             server = build_source_onboarding_admin_server(

@@ -7,7 +7,7 @@ import json
 from collections.abc import Awaitable, Callable, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import suppress
-from typing import Any, Literal, Protocol
+from typing import Any, Literal, Protocol, cast
 from urllib.parse import parse_qs
 from uuid import uuid4
 
@@ -335,12 +335,13 @@ def _saved_judgment_text(answer: GroundedAnswer) -> str:
 def _saved_next_summary(nxt: GoalNextAnswer) -> dict[str, Any]:
     item = nxt.recommendation
     if item is None:
-        text = ("No next step was recommended." if nxt.status == "no_next"
-                else "The saved context was insufficient to recommend a next step.")
+        text = (
+            "No next step was recommended."
+            if nxt.status == "no_next"
+            else "The saved context was insufficient to recommend a next step."
+        )
     else:
-        field = {"question": "question", "action": "statement", "goal": "desired_state"}[
-            item.type
-        ]
+        field = {"question": "question", "action": "statement", "goal": "desired_state"}[item.type]
         text = f"Saved next {item.type}: {getattr(item, field)}\n{item.rationale}"
     return {"text": text, "factual": False, "citations": []}
 
@@ -689,13 +690,18 @@ class ProductGoalService:
                 raise GoalGapDenied("Saved context belongs to another selected Goal")
             return request
         current = self._gaps.get(
-            request.principal, request.goal_id, snapshot=request.snapshot,
-            publication_sequence=request.goal_publication_sequence, include_connections=False,
+            request.principal,
+            request.goal_id,
+            snapshot=request.snapshot,
+            publication_sequence=request.goal_publication_sequence,
+            include_connections=False,
         )
         if not self._authorizer(request.principal, current.goal):
             raise GoalGapDenied("Goal is inaccessible")
-        if (request.message_goal_version_id is not None
-                and request.message_goal_version_id != current.goal.version_id):
+        if (
+            request.message_goal_version_id is not None
+            and request.message_goal_version_id != current.goal.version_id
+        ):
             # The message still refers to the founder's original version. Do not
             # relabel it or attach a different version's saved assessment. Ordinary
             # authorized Ask can answer; report admission separately returns the
@@ -709,44 +715,66 @@ class ProductGoalService:
             assessment = PostgresGoalGapStore(self._connect).get_assessment(
                 request.principal, gap.assessment_id
             )
-            if (assessment is None or assessment.goal_id != request.goal_id
-                    or assessment.goal_version_id != current.goal.version_id
-                    or assessment.released.answer != gap.answer):
+            if (
+                assessment is None
+                or assessment.goal_id != request.goal_id
+                or assessment.goal_version_id != current.goal.version_id
+                or assessment.released.answer != gap.answer
+            ):
                 raise GoalGapDenied("Authorized saved assessment no longer matches its receipt")
-            records.append(SavedGoalRecord(
-                kind="assessment", record_id=gap.assessment_id, freshness=gap.freshness,
-                text=_saved_judgment_text(gap.answer),
-            ))
+            records.append(
+                SavedGoalRecord(
+                    kind="assessment",
+                    record_id=gap.assessment_id,
+                    freshness=gap.freshness,
+                    text=_saved_judgment_text(gap.answer),
+                )
+            )
             dependencies.extend(release_inputs(assessment.released))
             originals.extend(c.evidence_id for s in gap.answer.segments for c in s.citations)
             latest = self._latest_next(request.principal, request.goal_id, gap)
-            if (latest is not None and latest.answer is not None
-                    and latest.freshness != "unavailable"):
+            if (
+                latest is not None
+                and latest.answer is not None
+                and latest.freshness != "unavailable"
+            ):
                 store = PostgresGoalNextStore(self._connect)
                 row = store.get(request.principal, run_id=latest.run_id)
                 result = None if row is None or row["released"] is None else store.released(row)
-                if (result is None or result.frozen.gap.goal_id != request.goal_id
-                        or result.frozen.command.expected_goal_version_id != current.goal.version_id
-                        or result.frozen.gap.assessment_id != gap.assessment_id
-                        or result.released.answer != latest.answer):
+                if (
+                    result is None
+                    or result.frozen.gap.goal_id != request.goal_id
+                    or result.frozen.command.expected_goal_version_id != current.goal.version_id
+                    or result.frozen.gap.assessment_id != gap.assessment_id
+                    or result.released.answer != latest.answer
+                ):
                     raise GoalGapDenied("Authorized saved Next no longer matches its receipt")
-                records.append(SavedGoalRecord(
-                    kind="next", record_id=latest.run_id, freshness=latest.freshness,
-                    text=_saved_judgment_text(latest.answer),
-                ))
+                records.append(
+                    SavedGoalRecord(
+                        kind="next",
+                        record_id=latest.run_id,
+                        freshness=latest.freshness,
+                        text=_saved_judgment_text(latest.answer),
+                    )
+                )
                 dependencies.extend(next_inputs(result))
                 originals.extend(c.evidence_id for s in latest.answer.segments for c in s.citations)
         supplied = {record.kind for record in records}
         kinds: tuple[Literal["assessment", "next"], ...] = ("assessment", "next")
-        return QuestionRequest.model_validate_json(request.model_copy(update={
-            "goal_saved_context": SavedGoalContext(
-                goal_id=current.goal.goal_id, goal_version_id=current.goal.version_id,
-                records=tuple(records),
-                not_supplied=tuple(kind for kind in kinds if kind not in supplied),
-            ),
-            "goal_feedback_inputs": unique_inputs(tuple(dependencies)),
-            "context_evidence_ids": tuple(dict.fromkeys(originals)),
-        }).model_dump_json())
+        return QuestionRequest.model_validate_json(
+            request.model_copy(
+                update={
+                    "goal_saved_context": SavedGoalContext(
+                        goal_id=current.goal.goal_id,
+                        goal_version_id=current.goal.version_id,
+                        records=tuple(records),
+                        not_supplied=tuple(kind for kind in kinds if kind not in supplied),
+                    ),
+                    "goal_feedback_inputs": unique_inputs(tuple(dependencies)),
+                    "context_evidence_ids": tuple(dict.fromkeys(originals)),
+                }
+            ).model_dump_json()
+        )
 
     def ask_saved(
         self, principal: PrincipalContext, goal_id: str | None, kind: str
@@ -832,18 +860,25 @@ class ProductGoalService:
         answer = None if record is None else record.answer
         freshness = "unavailable" if record is None else record.freshness
         label = "assessment" if kind == "gap" else "next step"
-        note = (f"Saved {label}: {freshness}. Reading the existing record; "
-                "no new assessment or recommendation was generated.")
+        note = (
+            f"Saved {label}: {freshness}. Reading the existing record; "
+            "no new assessment or recommendation was generated."
+        )
         text = note if answer is None else answer.rendered_text + "\n" + note
         summary = None
         if kind == "gap" and answer is not None and current.current_gap.brief is not None:
             brief = current.current_gap.brief
             citations = {c.evidence_id: c for segment in answer.segments for c in segment.citations}
-            if brief.evidence_ids and all(evidence_id in citations for evidence_id in brief.evidence_ids):
+            if brief.evidence_ids and all(
+                evidence_id in citations for evidence_id in brief.evidence_ids
+            ):
                 summary = {
-                    "text": brief.position, "factual": True,
-                    "citations": [citations[evidence_id].model_dump(mode="json")
-                                  for evidence_id in brief.evidence_ids],
+                    "text": brief.position,
+                    "factual": True,
+                    "citations": [
+                        citations[evidence_id].model_dump(mode="json")
+                        for evidence_id in brief.evidence_ids
+                    ],
                 }
         if kind == "next" and answer is not None and answer.goal_next is not None:
             summary = _saved_next_summary(answer.goal_next)
@@ -852,7 +887,9 @@ class ProductGoalService:
             **({"summary_segment": summary} if summary is not None else {}),
             "answer": text,
             "freshness": freshness,
-            "coverage_statement": note if answer is None else answer.coverage_statement + "\n" + note,
+            "coverage_statement": note
+            if answer is None
+            else answer.coverage_statement + "\n" + note,
             "segments": [
                 *([summary] if kind == "next" and summary is not None else []),
                 *(
@@ -973,7 +1010,9 @@ class ProductGoalService:
                         completion = ProductGoalCompletion(
                             reason=version.reason,
                             recorded_at=version.created_at.isoformat(),
-                            evidence_ids=tuple(str(value) for value in version.operation_evidence_ids),
+                            evidence_ids=tuple(
+                                str(value) for value in version.operation_evidence_ids
+                            ),
                         )
                         break
             return ProductGoalFocus(
@@ -1838,37 +1877,54 @@ class ProductGoalService:
                      AND v.goal_id=ANY(%s) AND a.created_at<=%s
                      AND a.record->'released'->'receipt'->'inputs'->'state_entry_ids' ?| %s::text[]
                    ORDER BY v.goal_id""",
-                (str(principal.tenant_id), gap_principal_digest(principal), list(goals),
-                 index.snapshot.frozen_at, list(entries)),
+                (
+                    str(principal.tenant_id),
+                    gap_principal_digest(principal),
+                    list(goals),
+                    index.snapshot.frozen_at,
+                    list(entries),
+                ),
             ).fetchall()
         impacts: dict[str, list[ProductGoalImpact]] = {}
         for goal_id, assessment_id, input_ids in candidates:
             try:
                 current = self._gaps.get(
-                    principal, goal_id, snapshot=index.snapshot,
+                    principal,
+                    goal_id,
+                    snapshot=index.snapshot,
                     publication_sequence=index.publication_sequence or None,
                     include_connections=False,
                 )
             except GoalGapDenied:
                 continue
             gap = current.current_gap
-            if (not self._authorizer(principal, current.goal)
-                    or current.goal.version_id != goals[goal_id].version_id
-                    or gap.goal_version_id != current.goal.version_id
-                    or gap.freshness != "current" or gap.assessment_id != assessment_id):
+            if (
+                not self._authorizer(principal, current.goal)
+                or current.goal.version_id != goals[goal_id].version_id
+                or gap.goal_version_id != current.goal.version_id
+                or gap.freshness != "current"
+                or gap.assessment_id != assessment_id
+            ):
                 continue
             for version_id in sorted(set(input_ids) & entries.keys()):
                 support = set(entries[version_id].full_support_evidence_ids)
                 conditions = tuple(
-                    condition for condition in gap.conditions
+                    condition
+                    for condition in gap.conditions
                     if support and support <= set(condition.evidence_ids)
                 )
                 if conditions:
-                    impacts.setdefault(version_id, []).append(ProductGoalImpact(
-                        goal_id=goal_id, goal_version_id=current.goal.version_id,
-                        goal_title=(gap.brief.title if gap.brief else current.goal.desired_state),
-                        assessment_id=assessment_id, conditions=conditions,
-                    ))
+                    impacts.setdefault(version_id, []).append(
+                        ProductGoalImpact(
+                            goal_id=goal_id,
+                            goal_version_id=current.goal.version_id,
+                            goal_title=(
+                                gap.brief.title if gap.brief else current.goal.desired_state
+                            ),
+                            assessment_id=assessment_id,
+                            conditions=conditions,
+                        )
+                    )
         return {key: tuple(values) for key, values in impacts.items()}
 
     def _state_changes(
@@ -2000,7 +2056,8 @@ class ProductGoalService:
         changes = self._state_changes(principal, index, state, limit=None, impacts=impacts)
         if goal_id is not None:
             changes = tuple(
-                change for change in changes
+                change
+                for change in changes
                 if any(impact.goal_id == goal_id for impact in change.goal_impacts)
             )
         entries = {
@@ -2018,16 +2075,18 @@ class ProductGoalService:
                 f"{entry.created_at.isoformat()}|state-entry:{entry_id}|capability",
                 "capability",
                 ProductCapability(
-                    object_id=target.object_id, statement=entry.statement,
-                    strength=entry.capability.strength, confidence=entry.capability.confidence,
+                    object_id=target.object_id,
+                    statement=entry.statement,
+                    strength=entry.capability.strength,
+                    confidence=entry.capability.confidence,
                     evidence_ids=tuple(str(value) for value in entry.full_support_evidence_ids),
                 ),
             )
             for entry_id, (target, entry) in entries.items()
-            if entry.capability is not None and (
-                goal_id is None or any(
-                    impact.goal_id == goal_id for impact in impacts.get(entry_id, ())
-                )
+            if entry.capability is not None
+            and (
+                goal_id is None
+                or any(impact.goal_id == goal_id for impact in impacts.get(entry_id, ()))
             )
         )
         cards.sort(key=lambda card: card[0], reverse=True)
@@ -2091,12 +2150,15 @@ class ProductGoalService:
         active_goals = tuple(summary for summary in index.goals if summary.status == "active")
 
         def read_gap(summary: ProductGoalSummary) -> GoalWithGap:
-            return self._gaps.get(
-                principal,
-                summary.goal_id,
-                snapshot=index.snapshot,
-                publication_sequence=index.publication_sequence,
-                include_connections=False,
+            return cast(
+                GoalWithGap,
+                self._gaps.get(
+                    principal,
+                    summary.goal_id,
+                    snapshot=index.snapshot,
+                    publication_sequence=index.publication_sequence,
+                    include_connections=False,
+                ),
             )
 
         # These are independent read-only boundaries with their own connections and fresh
@@ -3104,8 +3166,9 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
                     {"object_id": str(provider.object_id), "name": provider.canonical_name},
                 )
         super().__init__(
-            ProductGoalApiHttpApp(runtime, bearer_secret=bearer_secret, policy=policy,
-                                  ask_enabled=operations["ask"]),
+            ProductGoalApiHttpApp(
+                runtime, bearer_secret=bearer_secret, policy=policy, ask_enabled=operations["ask"]
+            ),
             bearer_secret=bearer_secret,
             origin=origin,
             secure_cookie=secure_cookie,
@@ -3117,7 +3180,9 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
             identity=BrowserIdentity(
                 tenant_id=str(policy.principal.tenant_id),
                 principal_id=str(policy.principal.principal_id),
-                actor_object_id=None if policy.actor_object_id is None else str(policy.actor_object_id),
+                actor_object_id=None
+                if policy.actor_object_id is None
+                else str(policy.actor_object_id),
                 policy_revision=hashlib.sha256(policy.model_dump_json().encode()).hexdigest(),
             ),
             require_session_context=require_session_context,

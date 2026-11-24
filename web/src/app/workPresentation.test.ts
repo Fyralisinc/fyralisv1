@@ -239,8 +239,9 @@ it("uses the native exact verdict instead of a complete-looking readback", () =>
     completion_commands: ["wrong-draft", "exact-draft"],
     verified_checks: { exact: "exact-draft" },
   };
-  expect(verificationResults(completed).map(({ key, passed }) => [key, passed]))
-    .toEqual([["exact-draft", true]]);
+  expect(
+    verificationResults(completed).map(({ key, passed }) => [key, passed]),
+  ).toEqual([["exact-draft", true]]);
   const mixed: WorkFrame = {
     ...completed,
     request: {
@@ -258,9 +259,18 @@ it("uses the native exact verdict instead of a complete-looking readback", () =>
     },
     verified_checks: { exact: "exact-draft", "old-hours": "wrong-draft" },
   };
-  expect(verificationResults(mixed).map(({ key, passed, checks }) => [key, passed, checks]))
-    .toEqual([
-      ["wrong-draft", true, [{ label: "Record the former hours", passed: true }]],
-      ["exact-draft", true, [{ label: "Compare the approved staffing plan", passed: true }]],
-    ]);
+  expect(
+    verificationResults(mixed).map(({ key, passed, checks }) => [
+      key,
+      passed,
+      checks,
+    ]),
+  ).toEqual([
+    ["wrong-draft", true, [{ label: "Record the former hours", passed: true }]],
+    [
+      "exact-draft",
+      true,
+      [{ label: "Compare the approved staffing plan", passed: true }],
+    ],
+  ]);
 });

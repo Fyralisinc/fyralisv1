@@ -5,6 +5,7 @@ import copy
 
 def authored_answer(result, response_schema):
     """Keep retained fixture meaning; author the currently issued answer representation."""
+
     def answer_properties(node):
         if isinstance(node, dict):
             properties = node.get("properties", {})
@@ -30,8 +31,10 @@ def authored_answer(result, response_schema):
             continue
         for segment in call.get("segments", []):
             if "basis" not in segment:
-                segment["basis"] = [*segment.pop("state_entry_version_ids", []),
-                                    *segment.pop("citation_handles", [])]
+                segment["basis"] = [
+                    *segment.pop("state_entry_version_ids", []),
+                    *segment.pop("citation_handles", []),
+                ]
             if "claim" in properties["segments"]["items"]["properties"]:
                 # Keep the entire historical fixture sentence, including any
                 # qualifications already in it; this is not semantic extraction.
@@ -41,8 +44,9 @@ def authored_answer(result, response_schema):
                 segment.setdefault("uncertainty", [])
         gap_schema = properties.get("goal_gap", {})
         if "anyOf" in gap_schema:
-            gap_schema = next((node for node in gap_schema["anyOf"]
-                               if node.get("type") == "object"), {})
+            gap_schema = next(
+                (node for node in gap_schema["anyOf"] if node.get("type") == "object"), {}
+            )
         conditions = gap_schema.get("properties", {}).get("conditions", {}).get("items", {})
         if conditions and "interventions" not in conditions.get("properties", {}):
             for condition in (call.get("goal_gap") or {}).get("conditions", []):
@@ -51,12 +55,21 @@ def authored_answer(result, response_schema):
         next_value = call.get("goal_next") or {}
         recommendation = next_value.get("recommendation")
         if isinstance(recommendation, dict):
-            variants = properties.get("goal_next", {}).get("properties", {}).get(
-                "recommendation", {}
-            ).get("anyOf", [])
-            branch = next((node.get("properties", {}) for node in variants
-                           if node.get("properties", {}).get("type", {}).get("const")
-                           == recommendation.get("type")), {})
+            variants = (
+                properties.get("goal_next", {})
+                .get("properties", {})
+                .get("recommendation", {})
+                .get("anyOf", [])
+            )
+            branch = next(
+                (
+                    node.get("properties", {})
+                    for node in variants
+                    if node.get("properties", {}).get("type", {}).get("const")
+                    == recommendation.get("type")
+                ),
+                {},
+            )
             if branch:
                 if "reviewed_investigation_ids" not in branch:
                     recommendation.pop("reviewed_investigation_ids", None)

@@ -1,7 +1,9 @@
 """Agreed contact windows only affect attention; native inbox remains voluntary."""
 
 from datetime import UTC, datetime
+
 import pytest
+
 from fyralis.app.human_contact import ContactPolicy, ContactWindow
 
 
@@ -31,8 +33,10 @@ def test_overnight_local_weekday_and_dst_do_not_create_or_shorten_snoozes():
 
 def test_attention_gates_highlighting_without_blocking_explicit_inbox(monkeypatch):
     import asyncio
-    import httpx2 as httpx
     from types import SimpleNamespace
+
+    import httpx2 as httpx
+
     from fyralis.foundation import PrincipalContext
     from fyralis.product.human_inquiries import ProductHumanInquiryHttpApp
 

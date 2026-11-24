@@ -48,7 +48,9 @@ def test_assessment_capacity_denial_survives_normalized_answer_failure(goal_comp
     assert effects.read_text() == "{}"
 
 
-@pytest.mark.parametrize("phase,pause_wins", [("select", False), ("execute", False), ("execute", True)])
+@pytest.mark.parametrize(
+    "phase,pause_wins", [("select", False), ("execute", False), ("execute", True)]
+)
 def test_known_host_cap_reaches_original_work_without_another_contact(
     goal_company, tmp_path, monkeypatch, phase, pause_wins
 ):
@@ -70,8 +72,11 @@ def test_known_host_cap_reaches_original_work_without_another_contact(
         def gate():
             if pause_wins:
                 service.control_pursuit(
-                    p, current.pursuit_id, command_id="pause-before-host-denies",
-                    expected_version=current.version, kind="pause",
+                    p,
+                    current.pursuit_id,
+                    command_id="pause-before-host-denies",
+                    expected_version=current.version,
+                    kind="pause",
                 )
             calls.check_pursuit_contact()
 
@@ -211,16 +216,18 @@ def test_reply_poll_uses_remaining_pursuit_capacity_and_cannot_replay(goal_compa
             authority(principal, command), max_tool_calls=2
         )
 
-    _, host, p, _, service, state, _, _ = install_world(
-        goal_company, tmp_path, before_start=capped
-    )
+    _, host, p, _, service, state, _, _ = install_world(goal_company, tmp_path, before_start=capped)
     state = advance_until(service, p, state.pursuit_id, "execute")
     assert state.step and state.work_id and state.status == "active", state.message
     store = service.pursuits
     store.reserve(p, state.pursuit_id, "previous-step-tool", "tool")
     with store.claim(p, state.pursuit_id) as claim:
         waiting = store.change(
-            p, state.pursuit_id, claim, "external-wait", "work_wait",
+            p,
+            state.pursuit_id,
+            claim,
+            "external-wait",
+            "work_wait",
             {"status": "waiting", "wait_reason": "work"},
         )
     assert waiting.allowance.tool_calls == 1
@@ -277,10 +284,10 @@ def test_reserved_tool_identity_does_not_bypass_pause_or_deadline(goal_company, 
 def test_multi_contact_phase_retains_owned_claim_without_extending_allowance(
     goal_company, threaded
 ):
+    from fyralis.execution import WorkConflict
     from fyralis.foundation import FrozenClock
     from fyralis.providers.pursuit_dispatch import model_call
     from tests.execution.test_goal_pursuit import start
-    from fyralis.execution import WorkConflict
 
     _, host, p, _, service, *_ = goal_company
     state = start(goal_company, calls=4)
@@ -293,6 +300,7 @@ def test_multi_contact_phase_retains_owned_claim_without_extending_allowance(
                 model_call(lambda: setattr(clock, "_instant", clock.now() + timedelta(seconds=110)))
             if threaded:
                 from concurrent.futures import ThreadPoolExecutor
+
                 from fyralis.providers.pursuit_dispatch import current_dispatch
 
                 meter = current_dispatch()
@@ -311,9 +319,11 @@ def test_multi_contact_phase_retains_owned_claim_without_extending_allowance(
             "phase",
             {"message": "Three bounded contacts settled"},
         )
-        with pytest.raises(WorkConflict, match="already advancing"):
-            with service.pursuits.claim(p, state.pursuit_id):
-                pass
+        with (
+            pytest.raises(WorkConflict, match="already advancing"),
+            service.pursuits.claim(p, state.pursuit_id),
+        ):
+            pass
     assert completed.allowance.model_calls == 3 and not completed.allowance.unsettled
     assert completed.allowance.deadline == state.allowance.deadline
     assert completed.allowance.model_limit == state.allowance.model_limit
@@ -321,10 +331,10 @@ def test_multi_contact_phase_retains_owned_claim_without_extending_allowance(
 
 
 def test_expired_or_replaced_claim_cannot_dispatch_or_revive(goal_company):
+    from fyralis.execution import WorkConflict
     from fyralis.foundation import FrozenClock
     from fyralis.providers.pursuit_dispatch import current_dispatch
     from tests.execution.test_goal_pursuit import start
-    from fyralis.execution import WorkConflict
 
     _, host, p, _, service, *_ = goal_company
     state = start(goal_company, calls=4)
@@ -348,11 +358,11 @@ def test_expired_or_replaced_claim_cannot_dispatch_or_revive(goal_company):
 
 @pytest.mark.parametrize("boundary", ["pause", "deadline", "unsettled"])
 def test_stopped_owned_claim_does_not_renew_or_dispatch(goal_company, boundary):
+    from fyralis.execution import WorkConflict
+    from fyralis.execution.goal_pursuit_store import PursuitStopped
     from fyralis.foundation import FrozenClock
     from fyralis.providers.pursuit_dispatch import current_dispatch
     from tests.execution.test_goal_pursuit import start
-    from fyralis.execution.goal_pursuit_store import PursuitStopped
-    from fyralis.execution import WorkConflict
 
     _, host, p, _, service, *_ = goal_company
     state = start(goal_company, calls=4)
@@ -394,8 +404,8 @@ def test_stopped_owned_claim_does_not_renew_or_dispatch(goal_company, boundary):
 
 
 def test_oversized_required_history_is_capacity_not_replanning(goal_company, tmp_path, monkeypatch):
-    from tests.retrieval.conftest import commit_evidence
     from fyralis.foundation.goal_limits import GoalInputCapacity
+    from tests.retrieval.conftest import commit_evidence
 
     runtime, host, p, goal, service, state, model, effects = install_world(goal_company, tmp_path)
     originals = tuple(
@@ -457,8 +467,9 @@ def test_oversized_required_history_is_capacity_not_replanning(goal_company, tmp
         closed.status == "achieved"
         and runtime.goal_gaps.read_goal(p, goal.goal_id).close_reason == "achieved"
     )
-    from scripts.goal_work_trial import _cold_read
     from types import SimpleNamespace
+
+    from scripts.goal_work_trial import _cold_read
 
     assert _cold_read(
         (runtime, host, p, goal, service, state, SimpleNamespace(path=effects), None, None),

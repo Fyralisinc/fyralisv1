@@ -75,8 +75,10 @@ class ScientificModel:
         self.discovery_requests.append(request)
         entry_ids = tuple(sorted(item.entry_version_id for item in request.frontier_entries))
         by_entry = {item.entry_version_id: item for item in request.frontier_entries}
-        groups = (entry_ids,) if self.seed_count == 1 or request.max_questions == 1 else (
-            entry_ids[:3], entry_ids[3:]
+        groups = (
+            (entry_ids,)
+            if self.seed_count == 1 or request.max_questions == 1
+            else (entry_ids[:3], entry_ids[3:])
         )
         return LearningDiscoveryOutput(
             seeds=tuple(

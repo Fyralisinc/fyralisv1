@@ -33,15 +33,20 @@ def absent_original(*, partial=False, changed=False):
     original = after.context.visible_evidence[0].model_copy(update={"handle": current})
     if changed:
         original = original.model_copy(update={"content": original.content + " Changed."})
-    after = after.model_copy(update={
-        "context": after.context.model_copy(update={"visible_evidence": (original,)}),
-        "model_evidence_handles": (current,),
-    })
+    after = after.model_copy(
+        update={
+            "context": after.context.model_copy(update={"visible_evidence": (original,)}),
+            "model_evidence_handles": (current,),
+        }
+    )
     port.identities[current.token] = canonical
-    port.value = after.model_copy(update={
-        "context": after.context.model_copy(update={"visible_evidence": ()}),
-        "model_evidence_handles": (), "object_local_states": (),
-    })
+    port.value = after.model_copy(
+        update={
+            "context": after.context.model_copy(update={"visible_evidence": ()}),
+            "model_evidence_handles": (),
+            "object_local_states": (),
+        }
+    )
     port.principal = PrincipalContext(
         tenant_id=after.context.tenant_id, principal_id="viewer", policy_version=1
     )
@@ -131,24 +136,41 @@ def correction_case(kind="Person"):
     turn, good = _case()
     person = ContextObject(
         handle=RunHandle(kind=HandleKind.OBJECT, token="person-alex"),
-        kind="person", canonical_name="Alex Rivera",
+        kind="person",
+        canonical_name="Alex Rivera",
     )
-    turn = turn.model_copy(update={"context": turn.context.model_copy(update={
-        "resolved_objects": (*turn.context.resolved_objects, person,
-                             person.model_copy(update={
-                                 "handle": RunHandle(kind=HandleKind.OBJECT, token="person-bea"),
-                                 "canonical_name": "Bea Rivera",
-                             })),
-    })})
+    turn = turn.model_copy(
+        update={
+            "context": turn.context.model_copy(
+                update={
+                    "resolved_objects": (
+                        *turn.context.resolved_objects,
+                        person,
+                        person.model_copy(
+                            update={
+                                "handle": RunHandle(kind=HandleKind.OBJECT, token="person-bea"),
+                                "canonical_name": "Bea Rivera",
+                            }
+                        ),
+                    ),
+                }
+            )
+        }
+    )
     if kind == "Person":
         intervention = {
-            "person": person.handle.token, "kind": "confirm", "reason": "Timing is unknown.",
-            "action": "Confirm issuer timing.", "intended_effect": "Clarify timing.",
-            "priority": "uncertain", "priority_reason": "No urgency established.",
+            "person": person.handle.token,
+            "kind": "confirm",
+            "reason": "Timing is unknown.",
+            "action": "Confirm issuer timing.",
+            "intended_effect": "Clarify timing.",
+            "priority": "uncertain",
+            "priority_reason": "No urgency established.",
             "basis_evidence": ["e1"],
         }
         good["calls"][0]["goal_gap"]["conditions"][0]["interventions"] = [
-            copy.deepcopy(intervention), copy.deepcopy(intervention)
+            copy.deepcopy(intervention),
+            copy.deepcopy(intervention),
         ]
         good["calls"][0]["goal_gap"]["conditions"][0]["interventions"][0]["person"] = "person-bea"
     broken = copy.deepcopy(good)
@@ -157,8 +179,9 @@ def correction_case(kind="Person"):
     else:
         broken["calls"][0]["segments"][0]["citation_handles"] = ["typo"]
     port = NativeSession(turn)
-    tools = CodexCliProvider(CodexCliConfig(executable="/providers-disabled/codex"))\
-        ._goal_reasoning_tools(port)
+    tools = CodexCliProvider(
+        CodexCliConfig(executable="/providers-disabled/codex")
+    )._goal_reasoning_tools(port)
     packet = tools["read_goal_reasoning"]({})
     for card in packet["original_sources"]:
         read_all(tools, card)
@@ -173,23 +196,36 @@ def test_sdk_narrow_reference_repair_preserves_every_valid_draft_sibling(kind, d
     async def actor():
         with CodexSearchMcpServer(None, goal_reasoning_tools=tools) as server:
             async with sdk_for(server) as sdk:
-                rejected = (await sdk.call_tool(
-                    "submit_goal_reasoning", {"result": broken}
-                )).structured_content
+                rejected = (
+                    await sdk.call_tool("submit_goal_reasoning", {"result": broken})
+                ).structured_content
                 correction = rejected["reference_correction"]
                 assert rejected["reference_issue"]["kind"] == kind
                 if kind == "Person":
-                    assert next(c for c in correction["choices"] if c["handle"] == desired)[
-                        "canonical_name"
-                    ] == "Alex Rivera"
+                    assert (
+                        next(c for c in correction["choices"] if c["handle"] == desired)[
+                            "canonical_name"
+                        ]
+                        == "Alex Rivera"
+                    )
                 choice = next(c["choice"] for c in correction["choices"] if c["handle"] == desired)
-                rejected_choice = (await sdk.call_tool("correct_goal_reasoning", {
-                    "choice": "invented",
-                })).structured_content
+                rejected_choice = (
+                    await sdk.call_tool(
+                        "correct_goal_reasoning",
+                        {
+                            "choice": "invented",
+                        },
+                    )
+                ).structured_content
                 assert rejected_choice["status"] == "rejected"
-                repaired = (await sdk.call_tool("correct_goal_reasoning", {
-                    "choice": choice,
-                })).structured_content
+                repaired = (
+                    await sdk.call_tool(
+                        "correct_goal_reasoning",
+                        {
+                            "choice": choice,
+                        },
+                    )
+                ).structured_content
                 assert repaired == {"status": "completed"}, repaired.get("reason")
 
     asyncio.run(actor())
@@ -204,25 +240,42 @@ def test_narrow_repair_expires_on_new_question_or_replaced_full_draft():
     rejected = tools["submit_goal_reasoning"]({"result": broken})
     correction = rejected["reference_correction"]
     turn = port.turn.current_turn()
-    changed = turn.model_copy(update={"context": turn.context.model_copy(update={
-        "snapshot": turn.context.snapshot.model_copy(update={"scope_id": "another-question"}),
-    })})
+    changed = turn.model_copy(
+        update={
+            "context": turn.context.model_copy(
+                update={
+                    "snapshot": turn.context.snapshot.model_copy(
+                        update={"scope_id": "another-question"}
+                    ),
+                }
+            )
+        }
+    )
     port.turn.current_turn = lambda: changed
     with pytest.raises(ValueError, match="stale"):
-        tools["correct_goal_reasoning"]({
-            "correction_id": correction["correction_id"], "choice": "c1",
-        })
+        tools["correct_goal_reasoning"](
+            {
+                "correction_id": correction["correction_id"],
+                "choice": "c1",
+            }
+        )
     assert not port.accepted
     port.turn.current_turn = lambda: turn
     new = tools["submit_goal_reasoning"]({"result": broken})["reference_correction"]
     with pytest.raises(ValueError, match="stale"):
-        tools["correct_goal_reasoning"]({
-            "correction_id": correction["correction_id"], "choice": "c1",
-        })
+        tools["correct_goal_reasoning"](
+            {
+                "correction_id": correction["correction_id"],
+                "choice": "c1",
+            }
+        )
     choice = next(row["choice"] for row in new["choices"] if row["handle"] == "person-alex")
-    assert tools["correct_goal_reasoning"]({
-        "correction_id": new["correction_id"], "choice": choice,
-    }) == {"status": "completed"}
+    assert tools["correct_goal_reasoning"](
+        {
+            "correction_id": new["correction_id"],
+            "choice": choice,
+        }
+    ) == {"status": "completed"}
 
 
 def test_narrow_reference_corrections_chain_then_preserve_complete_result():
@@ -234,11 +287,13 @@ def test_narrow_reference_corrections_chain_then_preserve_complete_result():
         correction = rejected["reference_correction"]
         assert correction["correction_id"] not in previous
         previous.append(correction["correction_id"])
-        choice = next(row["choice"] for row in correction["choices"]
-                      if row["handle"] == desired)
-        rejected = tools["correct_goal_reasoning"]({
-            "correction_id": correction["correction_id"], "choice": choice,
-        })
+        choice = next(row["choice"] for row in correction["choices"] if row["handle"] == desired)
+        rejected = tools["correct_goal_reasoning"](
+            {
+                "correction_id": correction["correction_id"],
+                "choice": choice,
+            }
+        )
     assert rejected == {"status": "completed"}
     assert port.accepted[0] == _parse_transport_response(
         turn, json.dumps(good).encode(), strict_goal_gap=True
@@ -249,16 +304,27 @@ def test_changed_current_eligibility_denies_old_repair_choice_then_explicit_draf
     port, tools, turn, good, broken = correction_case()
     rejected = tools["submit_goal_reasoning"]({"result": broken})
     correction = rejected["reference_correction"]
-    choice = next(row["choice"] for row in correction["choices"]
-                  if row["handle"] == "person-alex")
-    changed = turn.model_copy(update={"context": turn.context.model_copy(update={
-        "resolved_objects": tuple(obj for obj in turn.context.resolved_objects
-                                  if obj.handle.token != "person-alex"),
-    })})
+    choice = next(row["choice"] for row in correction["choices"] if row["handle"] == "person-alex")
+    changed = turn.model_copy(
+        update={
+            "context": turn.context.model_copy(
+                update={
+                    "resolved_objects": tuple(
+                        obj
+                        for obj in turn.context.resolved_objects
+                        if obj.handle.token != "person-alex"
+                    ),
+                }
+            )
+        }
+    )
     port.turn.current_turn = lambda: changed
-    again = tools["correct_goal_reasoning"]({
-        "correction_id": correction["correction_id"], "choice": choice,
-    })
+    again = tools["correct_goal_reasoning"](
+        {
+            "correction_id": correction["correction_id"],
+            "choice": choice,
+        }
+    )
     assert again["status"] == "rejected" and not port.accepted
     assert all(row["handle"] != "person-alex" for row in again["reference_correction"]["choices"])
     good["calls"][0]["goal_gap"]["conditions"][0]["interventions"] = []
@@ -268,11 +334,16 @@ def test_changed_current_eligibility_denies_old_repair_choice_then_explicit_draf
 def test_arbitrary_extra_dictionary_cannot_trigger_a_prior_original_acquisition():
     port, tools, result, acquired, _, _, _ = absent_original()
     old = result["result"]["calls"][0]["segments"][0]["citation_handles"][0]
-    invalid = {"calls": [{"tool": "abstain", "reason": "No supported answer."}],
-               "extra": {"citation_handles": [old]}}
-    work = tools["_goal_submission_work"]({
-        "tool": "submit_goal_reasoning", "arguments": {"result": invalid},
-    })
+    invalid = {
+        "calls": [{"tool": "abstain", "reason": "No supported answer."}],
+        "extra": {"citation_handles": [old]},
+    }
+    work = tools["_goal_submission_work"](
+        {
+            "tool": "submit_goal_reasoning",
+            "arguments": {"result": invalid},
+        }
+    )
     assert work["additional_calls"] == 0 and not acquired and not port.accepted
 
 
@@ -285,9 +356,12 @@ def test_exhausted_format_allowance_precedes_any_implicit_original_acquisition()
         assert tools["submit_goal_reasoning"](bad)["status"] == "rejected"
     assert not acquired
     with pytest.raises(CodexCliProtocolError, match="format correction exhausted"):
-        tools["_goal_submission_work"]({
-            "tool": "submit_goal_reasoning", "arguments": result,
-        })
+        tools["_goal_submission_work"](
+            {
+                "tool": "submit_goal_reasoning",
+                "arguments": result,
+            }
+        )
     with pytest.raises(CodexCliProtocolError, match="format correction exhausted"):
         tools["submit_goal_reasoning"](result)
     assert not acquired and not port.accepted

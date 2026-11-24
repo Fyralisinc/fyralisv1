@@ -320,10 +320,12 @@ def test_changed_ask_instruction_needs_explicit_steering_on_original_link(goal_c
         )
 
     with ThreadPoolExecutor(max_workers=2) as workers:
-        first, parallel = tuple(workers.map(
-            lambda command: ask("Complete this goal.", command),
-            ("first-delegation", "simultaneous-expanded-goal-delegation"),
-        ))
+        first, parallel = tuple(
+            workers.map(
+                lambda command: ask("Complete this goal.", command),
+                ("first-delegation", "simultaneous-expanded-goal-delegation"),
+            )
+        )
     link = first["goal_pursuit"]["pursuit_id"]
     assert parallel["goal_pursuit"]["pursuit_id"] == link
     assert len(service.pursuits.read_lineage(p, link)) == 1
@@ -566,7 +568,9 @@ def test_short_contact_window_then_evidence_only_recovery_on_original_link(goal_
 
 
 @pytest.mark.parametrize("legacy", [False, True], ids=["expired-lease", "legacy-live-lease"])
-def test_fresh_assessment_after_lost_contact_uses_its_own_run(goal_company, tmp_path, monkeypatch, legacy):
+def test_fresh_assessment_after_lost_contact_uses_its_own_run(
+    goal_company, tmp_path, monkeypatch, legacy
+):
     class LostWorker(BaseException):
         pass
 
@@ -581,7 +585,10 @@ def test_fresh_assessment_after_lost_contact_uses_its_own_run(goal_company, tmp_
         content="Synthetic CRM original: conversion=26%; qualified population=100.",
     )
     service.supply_pursuit_sources(
-        p, state.pursuit_id, command_id="save-independent-result", evidence_ids=(measurement.evidence_id,)
+        p,
+        state.pursuit_id,
+        command_id="save-independent-result",
+        evidence_ids=(measurement.evidence_id,),
     )
     original = advance_until(service, p, state.pursuit_id, "reassess")
     assert original.phase == "reassess" and original.status == "active"
@@ -596,7 +603,10 @@ def test_fresh_assessment_after_lost_contact_uses_its_own_run(goal_company, tmp_
         assert context is not None and context.pursuit_id == scope.pursuit_id
         assert measurement.evidence_id in context.required_evidence_ids
         gateway = PursuitGatewayAllowance(
-            scope, model="controlled", now=host.clock.now, call_timeout=120,
+            scope,
+            model="controlled",
+            now=host.clock.now,
+            call_timeout=120,
             record_response=lambda *_: None,
         )
         key = gateway.reserve("ask", True, b"{}")
@@ -604,7 +614,9 @@ def test_fresh_assessment_after_lost_contact_uses_its_own_run(goal_company, tmp_
         if scope.pursuit_id == original.pursuit_id:
             gateway.finish(key, True, b'{"truncated":true}', 200, "TimeoutError")
             raise LostWorker
-        assert context.assessment_only and SemanticToolName.SEARCH_MEMORY not in request.allowed_tools
+        assert (
+            context.assessment_only and SemanticToolName.SEARCH_MEMORY not in request.allowed_tools
+        )
         result = deliberate(request)
         gateway.finish(key, True, b'{"usage":{"input_tokens":3,"output_tokens":4}}', 200, None)
         return result
@@ -614,14 +626,18 @@ def test_fresh_assessment_after_lost_contact_uses_its_own_run(goal_company, tmp_
     model.deliberate = through_gateway
     with monkeypatch.context() as prior_runtime, pytest.raises(LostWorker):
         if legacy:
-            prior_runtime.setattr(goal_gaps, "_pursuit_refresh_command", lambda _, key: "external:" + key)
-            prior_runtime.setattr(runtime.goal_gaps, "_authorize_refresh_execution", lambda *_: None)
+            prior_runtime.setattr(
+                goal_gaps, "_pursuit_refresh_command", lambda _, key: "external:" + key
+            )
+            prior_runtime.setattr(
+                runtime.goal_gaps, "_authorize_refresh_execution", lambda *_: None
+            )
         service.advance_pursuit(p, original.pursuit_id)
     stopped = service.read_pursuit(p, original.pursuit_id)
     assert stopped.status == "needs_attention" and stopped.allowance.unsettled == (contacts[0][1],)
     assert read_assignment(service, p, original.pursuit_id).assignment.status == "needs_attention"
     with host.connect() as connection:
-        orphan, = connection.execute(
+        (orphan,) = connection.execute(
             "SELECT active_refresh_id FROM semantic_runs.goal_gap_views WHERE tenant_id=%s AND goal_id=%s",
             (str(p.tenant_id), goal.goal_id),
         ).fetchone()
@@ -648,9 +664,11 @@ def test_fresh_assessment_after_lost_contact_uses_its_own_run(goal_company, tmp_
             (str(p.tenant_id), orphan),
         )
     assert store.pending(p, goal_ids=(goal.goal_id,)) == ()
-    with service.dispatch_scope(p, successor.pursuit_id):
-        with pytest.raises(goal_gaps.GoalGapDenied, match="different"):
-            runtime.goal_gaps.run_refresh(p, orphan)
+    with (
+        service.dispatch_scope(p, successor.pursuit_id),
+        pytest.raises(goal_gaps.GoalGapDenied, match="different"),
+    ):
+        runtime.goal_gaps.run_refresh(p, orphan)
     if legacy:
         for _ in range(3):
             service.maintain_pursuits(lambda *_: p, limit=1)
@@ -662,7 +680,10 @@ def test_fresh_assessment_after_lost_contact_uses_its_own_run(goal_company, tmp_
     assert (ready.status, ready.phase) == ("active", "close"), ready.message
     check = runtime.goal_gaps.pursuit_refresh_for_command(p, successor.pursuit_id, key)
     assert check.status == "completed" and check.refresh_id == check.canonical_refresh_id != orphan
-    assert check.frozen_request.question_request.question_run_id != frozen.frozen_request.question_request.question_run_id
+    assert (
+        check.frozen_request.question_request.question_run_id
+        != frozen.frozen_request.question_request.question_run_id
+    )
     with service.dispatch_scope(p, successor.pursuit_id):
         assert runtime.goal_gaps.refresh(p, goal.goal_id, key).assessment_id == ready.assessment_id
     assert service.advance_pursuit(p, successor.pursuit_id).status == "achieved"

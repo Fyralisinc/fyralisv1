@@ -138,11 +138,14 @@ def test_learning_denial_translates_after_native_cleanup_and_restores(deferred):
     assert service.capability_reader._authorized.get() is None
 
 
-@pytest.mark.parametrize("error", [
-    SemanticRunConflict("Saved receipt changed"),
-    SemanticHostDefect("invalid native input"),
-    ValueError("changed receipt"),
-])
+@pytest.mark.parametrize(
+    "error",
+    [
+        SemanticRunConflict("Saved receipt changed"),
+        SemanticHostDefect("invalid native input"),
+        ValueError("changed receipt"),
+    ],
+)
 def test_question_authorization_preserves_actual_faults(error):
     service, request, _, _, verifier = case()
     verifier.side_effect = error

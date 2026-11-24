@@ -218,7 +218,7 @@ def test_approval_and_resources_do_not_inherit_display_limits(
 ):
     from tests.support.goal_work_causal import install_causal_world
 
-    runtime, host, p, goal, service, state, *_ = install_causal_world(
+    runtime, _host, p, goal, service, state, *_ = install_causal_world(
         connection_factory, tmp_path, tenant, instant
     )
     authorities = runtime.decision_service.available_authorities(p, goal.goal_id)
@@ -242,7 +242,7 @@ def test_approval_and_resources_do_not_inherit_display_limits(
         )
     issued = runtime.decision_service.available_authorities(p, goal.goal_id)
     assert len(issued) == 17 and selected.binding_id in {a.binding_id for a in issued}
-    ordered = tuple(a for a in issued if a.binding_id != selected.binding_id) + (selected,)
+    ordered = (*tuple(a for a in issued if a.binding_id != selected.binding_id), selected)
     monkeypatch.setattr(runtime.decision_service, "available_authorities", lambda *a: ordered)
     granted = state.model_copy(
         update={
@@ -305,7 +305,7 @@ def test_native_child_outside_discovery_page_is_issued_and_reauthorized(
             p, "admit-off-page", "Complete this Goal.", child.goal_id, child.version_id
         )
 
-    runtime, host, p, goal, service, state, model, effects = install_world(
+    runtime, _host, p, _goal, service, state, model, effects = install_world(
         goal_company, tmp_path, before_start=admit
     )
     load = runtime.goals.load
@@ -367,7 +367,9 @@ def test_native_child_outside_discovery_page_is_issued_and_reauthorized(
 
 
 def test_missing_tool_result_corrects_before_authoring_and_completes_on_same_assignment(
-    goal_company, tmp_path, monkeypatch,
+    goal_company,
+    tmp_path,
+    monkeypatch,
 ):
     import json
 
@@ -387,26 +389,46 @@ def test_missing_tool_result_corrects_before_authoring_and_completes_on_same_ass
         answer = original(turn)
         if turn.goal_next_context is None:
             return answer
-        tool = next(tool for tool in turn.goal_next_context.operations.tools
-                    if tool.tool_id == CHECK.tool_id)
+        tool = next(
+            tool
+            for tool in turn.goal_next_context.operations.tools
+            if tool.tool_id == CHECK.tool_id
+        )
         selected.append(turn)
         assert set(tool.model_dump().get("output_schema", {}).get("properties", {})) == {"done"}
         from fyralis.semantic_loop.goal_next import GoalNextQueryTerm, GoalNextToolOutput
+
         item = answer.calls[0].goal_next.recommendation
         pointer = "/window_assignments" if len(selected) == 1 else "/done"
-        call = answer.calls[0].model_copy(update={"goal_next": answer.calls[0].goal_next.model_copy(
-            update={"recommendation": item.model_copy(update={"required_tool_outputs": (
-                GoalNextToolOutput(
-                    tool_id=tool.tool_id, version=tool.version, pointer=pointer,
-                    query=(GoalNextQueryTerm(pointer="/resource_id", value_json='"company-files"'),),
-                ),
-            )})},
-        )})
+        call = answer.calls[0].model_copy(
+            update={
+                "goal_next": answer.calls[0].goal_next.model_copy(
+                    update={
+                        "recommendation": item.model_copy(
+                            update={
+                                "required_tool_outputs": (
+                                    GoalNextToolOutput(
+                                        tool_id=tool.tool_id,
+                                        version=tool.version,
+                                        pointer=pointer,
+                                        query=(
+                                            GoalNextQueryTerm(
+                                                pointer="/resource_id", value_json='"company-files"'
+                                            ),
+                                        ),
+                                    ),
+                                )
+                            }
+                        )
+                    },
+                )
+            }
+        )
         return answer.model_copy(update={"calls": (call,)})
 
     def author(request):
         assert len(selected) == 2
-        promised, = request.next_context.required_tool_outputs
+        (promised,) = request.next_context.required_tool_outputs
         assert promised.pointer == "/done"
         assert promised.query[0].value_json == '"company-files"'
         assert json.loads(effects.read_text()) == {}
@@ -418,11 +440,18 @@ def test_missing_tool_result_corrects_before_authoring_and_completes_on_same_ass
         if decision.invocation is not None and decision.invocation.tool == CHECK:
             if not wrong_queries:
                 wrong_queries.append(decision.invocation.command_id)
-                return decision.model_copy(update={"invocation": decision.invocation.model_copy(
-                    update={"arguments_json": decision.invocation.arguments_json.replace(
-                        '"company-files"', '"wrong-period"',
-                    )},
-                )})
+                return decision.model_copy(
+                    update={
+                        "invocation": decision.invocation.model_copy(
+                            update={
+                                "arguments_json": decision.invocation.arguments_json.replace(
+                                    '"company-files"',
+                                    '"wrong-period"',
+                                )
+                            },
+                        )
+                    }
+                )
             assert "exact lookup values" in context.frame.messages[-1]
             assert not any(result.tool == CHECK for result in context.frame.results)
         return decision
@@ -434,15 +463,23 @@ def test_missing_tool_result_corrects_before_authoring_and_completes_on_same_ass
     assert state.status == "active", state.message
     assert len(authored) == len(wrong_queries) == len(json.loads(effects.read_text())) == 1
     readback = commit_evidence(
-        runtime.evidence, p.tenant_id, source="synthetic-crm", item="tool-output-verified-retest",
+        runtime.evidence,
+        p.tenant_id,
+        source="synthetic-crm",
+        item="tool-output-verified-retest",
         content="Synthetic CRM original: conversion=26%; qualified population=100; independent retest.",
     )
     service.supply_pursuit_sources(
-        p, initial.pursuit_id, command_id="original-retest", evidence_ids=(readback.evidence_id,),
+        p,
+        initial.pursuit_id,
+        command_id="original-retest",
+        evidence_ids=(readback.evidence_id,),
     )
     assert advance_until(service, p, initial.pursuit_id, "close").phase == "close"
     assert service.advance_pursuit(p, initial.pursuit_id).status == "achieved"
     assert runtime.goal_gaps.read_goal(p, goal.goal_id).close_reason == "achieved"
     same = read_assignment(service, p, initial.pursuit_id)
-    assert same.assignment.assignment_id == initial.pursuit_id and same.assignment.status == "achieved"
+    assert (
+        same.assignment.assignment_id == initial.pursuit_id and same.assignment.status == "achieved"
+    )
     assert same.observation.evidence_ids == (readback.evidence_id,)

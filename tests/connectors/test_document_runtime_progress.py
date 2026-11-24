@@ -17,7 +17,8 @@ class Checkpoints:
         self.current = DocumentCheckpoint(
             tenant_id=TenantId("progress-tenant"),
             source_instance_id=SourceInstanceId("runtime-docs"),
-            cursor=cursor, requires_full_resync=full_resync,
+            cursor=cursor,
+            requires_full_resync=full_resync,
         )
         self.failures = []
         self.completions = []
@@ -34,9 +35,12 @@ class Checkpoints:
 
     def complete(self, checkpoint, attempt, page, **counts):
         self.completions.append(counts)
-        self.current = checkpoint.model_copy(update={
-            "cursor": page.next_cursor, "requires_full_resync": False,
-        })
+        self.current = checkpoint.model_copy(
+            update={
+                "cursor": page.next_cursor,
+                "requires_full_resync": False,
+            }
+        )
 
 
 class ReceiptWriter:
@@ -58,11 +62,15 @@ class ReceiptWriter:
 
 
 def page(name, next_cursor, *, has_more=True):
-    occurrence = _occurrence(TenantId("progress-tenant")).model_copy(update={
-        "document_key": name,
-    })
+    occurrence = _occurrence(TenantId("progress-tenant")).model_copy(
+        update={
+            "document_key": name,
+        }
+    )
     return DocumentPollPage(
-        occurrences=(occurrence,), next_cursor=next_cursor, has_more=has_more,
+        occurrences=(occurrence,),
+        next_cursor=next_cursor,
+        has_more=has_more,
     )
 
 
@@ -83,7 +91,9 @@ def test_repeated_cursor_stops_before_page_effects_and_corrected_retry_completes
     # Prior pages can already have committed receipts. Retry retains their exact
     # commands; correction does not pretend to roll back those previous effects.
     connector._pages["third" if cycle else "next"] = page(
-        "third" if cycle else "second", "done", has_more=False,
+        "third" if cycle else "second",
+        "done",
+        has_more=False,
     )
     result = runner.sync_once(TenantId("progress-tenant"))
     assert result.end_cursor == "done" and not result.gap_detected
@@ -95,7 +105,8 @@ def test_repeated_cursor_stops_before_page_effects_and_corrected_retry_completes
 def test_resumed_self_cursor_rejects_before_effects_but_terminal_cursor_can_repeat():
     checkpoints, writer = Checkpoints(cursor="saved"), ReceiptWriter()
     connector = SyntheticDocumentConnector(
-        SourceInstanceId("runtime-docs"), {"saved": page("first", "saved")},
+        SourceInstanceId("runtime-docs"),
+        {"saved": page("first", "saved")},
     )
     runner = DocumentConnectorRunner(connector, writer, checkpoints)
     with pytest.raises(ValueError, match="repeated a pagination cursor"):
@@ -109,7 +120,8 @@ def test_resumed_self_cursor_rejects_before_effects_but_terminal_cursor_can_repe
 def test_full_resync_tracks_actual_restart_cursor_not_old_checkpoint():
     checkpoints, writer = Checkpoints(cursor="saved", full_resync=True), ReceiptWriter()
     connector = SyntheticDocumentConnector(
-        SourceInstanceId("runtime-docs"), {
+        SourceInstanceId("runtime-docs"),
+        {
             None: page("first", "saved"),
             "saved": page("second", "saved", has_more=False),
         },

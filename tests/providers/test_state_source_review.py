@@ -33,8 +33,10 @@ def scenario(*, restored=None, current=None, checkpoints=None):
         return ()
 
     session = StateReviewSession(
-        lambda: current[0], validator=validate,
-        checkpoint=checkpoints.append, restored=restored,
+        lambda: current[0],
+        validator=validate,
+        checkpoint=checkpoints.append,
+        restored=restored,
     )
     if restored is None:
         assert session.stage_issued(payload)["settled"]
@@ -47,9 +49,16 @@ def answer(payload):
 
 def edit(session, **fields):
     view = session.read_issued({})
-    return session.amend_issued({"updates": [{
-        "target": draft_choice(view, fields=tuple(fields)), "fields": fields,
-    }]})
+    return session.amend_issued(
+        {
+            "updates": [
+                {
+                    "target": draft_choice(view, fields=tuple(fields)),
+                    "fields": fields,
+                }
+            ]
+        }
+    )
 
 
 def pending(session, result):
@@ -121,9 +130,11 @@ def test_changed_original_requires_new_review_even_when_proposal_is_unchanged():
     assert session.approve_source_review(candidate)["settled"]
     original = current[0]
     first, *rest = original.evidence
-    current[0] = original.model_copy(update={
-        "evidence": (first.model_copy(update={"content": "The source was corrected."}), *rest),
-    })
+    current[0] = original.model_copy(
+        update={
+            "evidence": (first.model_copy(update={"content": "The source was corrected."}), *rest),
+        }
+    )
     pending(session, session.amend_issued({"updates": []}))
     assert "approved" not in checkpoints[-1]["source_review"]
     # Returning to old bytes cannot revive an approval invalidated by new context.
@@ -161,7 +172,8 @@ def test_cold_restore_preserves_review_and_current_authority(approved_before_res
         assert session.approve_source_review(candidate)["settled"]
     saved = copy.deepcopy(checkpoints[-1])
     restored, _, _, after, validations = scenario(
-        restored=saved, current=current,
+        restored=saved,
+        current=current,
     )
     current[0] = current[0].model_copy(update={"protocol_issue_codes": ("revoked",)})
     denied = restored.amend_issued({"updates": []})
@@ -219,26 +231,59 @@ def test_actual_mcp_correction_needs_host_review_without_exposing_approval_tool(
             assert not any("approve" in name or "source_review" in name for name in names)
             view = (await sdk.call_tool("read_state_draft", {"query": {}})).structured_content
             assert "same reporter" in str(view)
-            empty = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {
-                "amendment": {"updates": []},
-            }))).structured_content
+            empty = (
+                await assess_fixture_support(
+                    sdk,
+                    await sdk.call_tool(
+                        "amend_state_changes",
+                        {
+                            "amendment": {"updates": []},
+                        },
+                    ),
+                )
+            ).structured_content
             pending(session, empty)
-            correction = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {
-                "updates": [{
-                    "target": draft_choice(view, fields=("current_answer",)),
-                    "fields": {"current_answer": CORRECTED},
-                }],
-            }}))).structured_content
+            correction = (
+                await assess_fixture_support(
+                    sdk,
+                    await sdk.call_tool(
+                        "amend_state_changes",
+                        {
+                            "amendment": {
+                                "updates": [
+                                    {
+                                        "target": draft_choice(view, fields=("current_answer",)),
+                                        "fields": {"current_answer": CORRECTED},
+                                    }
+                                ],
+                            }
+                        },
+                    ),
+                )
+            ).structured_content
             pending(session, correction)
-            current = (await sdk.call_tool("read_state_draft", {
-                "query": {},
-            })).structured_content
+            current = (
+                await sdk.call_tool(
+                    "read_state_draft",
+                    {
+                        "query": {},
+                    },
+                )
+            ).structured_content
             candidate = current["submission"]
             assert answer(candidate) == CORRECTED
             assert session.approve_source_review(candidate)["settled"]
-            acknowledged = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {
-                "amendment": {"updates": []},
-            }))).structured_content
+            acknowledged = (
+                await assess_fixture_support(
+                    sdk,
+                    await sdk.call_tool(
+                        "amend_state_changes",
+                        {
+                            "amendment": {"updates": []},
+                        },
+                    ),
+                )
+            ).structured_content
             assert acknowledged["settled"], acknowledged
             return candidate
 

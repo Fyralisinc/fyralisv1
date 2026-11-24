@@ -9,7 +9,7 @@ from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Annotated, Any, Literal, TypeVar, cast
+from typing import Annotated, Any, Literal, cast
 
 from psycopg import Connection
 from psycopg.rows import dict_row
@@ -355,9 +355,7 @@ class _TrialCanonicalImportReceiptBase(Contract):
     published_evidence_count: Annotated[int, Field(ge=0)] = Field(
         default=0, exclude_if=lambda value: value == 0
     )
-    historical_evidence_count: Literal[0] = Field(
-        default=0, exclude_if=lambda value: value == 0
-    )
+    historical_evidence_count: Literal[0] = Field(default=0, exclude_if=lambda value: value == 0)
     evidence_ids: tuple[EvidenceId, ...] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -377,10 +375,16 @@ class _TrialCanonicalImportReceiptBase(Contract):
         ):
             raise ValueError("metadata-only observation counts do not add up")
         if not self.evidence_count and (
-            self.metadata_observation_count != self.observation_count or any((
-                self.binding_count, self.evidence_characters, self.evidence_utf8_bytes,
-                self.trigger_token_upper_bound, self.planned_batches,
-            ))
+            self.metadata_observation_count != self.observation_count
+            or any(
+                (
+                    self.binding_count,
+                    self.evidence_characters,
+                    self.evidence_utf8_bytes,
+                    self.trigger_token_upper_bound,
+                    self.planned_batches,
+                )
+            )
         ):
             raise ValueError("zero Evidence requires honest metadata-only/no-model-work counts")
         if self.pending_routes + self.published_evidence_count != self.evidence_count:
@@ -469,8 +473,10 @@ class TrialCanonicalImportReceiptV3(Contract):
             raise ValueError("Jira observation categories do not balance")
         if self.evidence_count != self.observation_count:
             raise ValueError("Jira trial import requires one Evidence per observation")
-        if (self.pending_routes + self.historical_evidence_count
-                + self.published_evidence_count != self.evidence_count):
+        if (
+            self.pending_routes + self.historical_evidence_count + self.published_evidence_count
+            != self.evidence_count
+        ):
             raise ValueError("Jira import must account for routed and historical Evidence")
         if not self.pending_routes and self.planned_batches:
             raise ValueError("historical-only Jira import cannot plan model work")
@@ -573,9 +579,7 @@ class CompanySourceImportReceiptV1(Contract):
 
     @model_validator(mode="after")
     def exact_membership(self) -> "CompanySourceImportReceiptV1":
-        if not self.evidence_count and (
-            not self.metadata_observation_count or self.binding_count
-        ):
+        if not self.evidence_count and (not self.metadata_observation_count or self.binding_count):
             raise ValueError("zero company Evidence requires explicit metadata-only observations")
         if len(set(self.evidence_ids)) != self.evidence_count:
             raise ValueError("company receipt requires exact unique Evidence membership")
@@ -668,10 +672,9 @@ def _command(kind: str, value: object) -> str:
     return f"source-trial-v1-{kind}-{_digest(value)[:32]}"
 
 
-_ImportReceipt = TypeVar("_ImportReceipt", bound=Contract)
-
-
-def _retain_import_receipt(path: Path, receipt: _ImportReceipt) -> _ImportReceipt:
+def _retain_import_receipt[ImportReceipt: Contract](
+    path: Path, receipt: ImportReceipt
+) -> ImportReceipt:
     """Keep immutable import-time proof after rechecking source/control/grounding now."""
     if path.exists():
         existing = type(receipt).model_validate_json(path.read_bytes())
@@ -681,7 +684,9 @@ def _retain_import_receipt(path: Path, receipt: _ImportReceipt) -> _ImportReceip
         if previous.get("evidence_ids") is None:
             current.pop("evidence_ids", None)
         if previous != current:
-            raise TrialSourceImportError("trial import receipt belongs to different verified inputs")
+            raise TrialSourceImportError(
+                "trial import receipt belongs to different verified inputs"
+            )
         return existing
     _atomic_receipt(path, receipt)
     return receipt
@@ -975,7 +980,8 @@ class TrialSourceImporterV1:
                     )
                     previous = {section.section_key: section.content_digest for section in prior}
                     contents = tuple(
-                        section.content for section in normalized.sections
+                        section.content
+                        for section in normalized.sections
                         if previous.get(section.section_key) != section.content_digest
                     )
                     if not contents:
@@ -1192,8 +1198,9 @@ class TrialSourceImporterV1:
                 )
             # Metadata-only deletion/no-op updates do not invent proof for a new
             # Object. Reuse an already authorized source identity when available.
-            known = objects.resolve_source_reference(value.authority_assertion.tenant_id,
-                                                      task.reference, principal)
+            known = objects.resolve_source_reference(
+                value.authority_assertion.tenant_id, task.reference, principal
+            )
             container_id = None if known is None else known.object_id
         return _ImportResult(value, imported, document_route_id, container_id, actor_id)
 
@@ -1221,20 +1228,37 @@ class TrialSourceImporterV1:
                 "SELECT predecessor_revision_key FROM evidence.document_revisions "
                 "WHERE tenant_id=%s AND source_instance_id=%s AND document_key=%s "
                 "AND revision_key=%s",
-                (str(occurrence.tenant_id), str(occurrence.source_instance_id),
-                 occurrence.document_key, occurrence.revision_key),
+                (
+                    str(occurrence.tenant_id),
+                    str(occurrence.source_instance_id),
+                    occurrence.document_key,
+                    occurrence.revision_key,
+                ),
             ).fetchone()
-            head = None if existing is not None else connection.execute(
-                "SELECT current_revision_key FROM evidence.document_heads "
-                "WHERE tenant_id=%s AND source_instance_id=%s AND document_key=%s",
-                (str(occurrence.tenant_id), str(occurrence.source_instance_id),
-                 occurrence.document_key),
-            ).fetchone()
+            head = (
+                None
+                if existing is not None
+                else connection.execute(
+                    "SELECT current_revision_key FROM evidence.document_heads "
+                    "WHERE tenant_id=%s AND source_instance_id=%s AND document_key=%s",
+                    (
+                        str(occurrence.tenant_id),
+                        str(occurrence.source_instance_id),
+                        occurrence.document_key,
+                    ),
+                ).fetchone()
+            )
         predecessor = existing[0] if existing is not None else None if head is None else head[0]
         occurrence = occurrence.model_copy(update={"predecessor_revision_key": predecessor})
-        prior = () if predecessor is None else evidence.prior_document_sections(
-            occurrence.tenant_id, occurrence.source_instance_id,
-            occurrence.document_key, predecessor,
+        prior = (
+            ()
+            if predecessor is None
+            else evidence.prior_document_sections(
+                occurrence.tenant_id,
+                occurrence.source_instance_id,
+                occurrence.document_key,
+                predecessor,
+            )
         )
         return normalize_document(occurrence, prior_sections=prior), prior
 
@@ -1285,8 +1309,13 @@ class TrialSourceImporterV1:
                     "OR head.document_key=('notion:' || %s || ':' || revision.revision_key "
                     "|| ':notion-offline-normalizer-v2'))) "
                     "ORDER BY head.document_key",
-                    (str(tenant), str(source), normalized.occurrence.document_key,
-                     value.payload.page_id, value.payload.page_id),
+                    (
+                        str(tenant),
+                        str(source),
+                        normalized.occurrence.document_key,
+                        value.payload.page_id,
+                        value.payload.page_id,
+                    ),
                 ).fetchall()
             for old in legacy:
                 retired_key = f"trial-notion-v2-supersession:{value.provider_revision_id}"
@@ -1297,14 +1326,18 @@ class TrialSourceImporterV1:
                 ).fetchone()
                 if not old["is_active"] and replay is None:
                     continue
-                retirement = normalized.occurrence.model_copy(update={
-                    "document_key": old["document_key"],
-                    "revision_key": retired_key,
-                    "is_deleted": True,
-                    "blocks": (),
-                    "attributes": (*normalized.occurrence.attributes,
-                                   ("trial_document_transition", "legacy_identity_supersession")),
-                })
+                retirement = normalized.occurrence.model_copy(
+                    update={
+                        "document_key": old["document_key"],
+                        "revision_key": retired_key,
+                        "is_deleted": True,
+                        "blocks": (),
+                        "attributes": (
+                            *normalized.occurrence.attributes,
+                            ("trial_document_transition", "legacy_identity_supersession"),
+                        ),
+                    }
+                )
                 retired, _ = self._document_revision(retirement, evidence, connect)
                 receipt = evidence.append_document_revision(
                     retired, _command("supersede-notion-v1", [identity, old["document_key"]])
@@ -1313,12 +1346,20 @@ class TrialSourceImporterV1:
                     extra_routes.append(receipt.route_event_id)
             self._after_stage("notion_legacy_superseded")
             result = self._admit_imported(
-                task, principal, objects, document.inserted_evidence, normalized,
+                task,
+                principal,
+                objects,
+                document.inserted_evidence,
+                normalized,
                 document.route_event_id,
             )
             return _ImportResult(
-                result.observation, result.evidence, result.document_route_id,
-                result.container_object_id, result.actor_object_id, tuple(extra_routes),
+                result.observation,
+                result.evidence,
+                result.document_route_id,
+                result.container_object_id,
+                result.actor_object_id,
+                tuple(extra_routes),
             )
 
     @staticmethod
@@ -1514,8 +1555,10 @@ class TrialSourceImporterV1:
             ).fetchall()
         if len(rows) != len(evidence_ids):
             raise TrialSourceImportError("canonical route count differs from imported Evidence")
-        if any(row[0] not in {"pending", "published"}
-               or int(row[2]) != 1 or int(row[1]) < 1 for row in rows):
+        if any(
+            row[0] not in {"pending", "published"} or int(row[2]) != 1 or int(row[1]) < 1
+            for row in rows
+        ):
             raise TrialSourceImportError(
                 "trial Evidence is not pending with an exact source-container binding"
             )
@@ -1685,17 +1728,23 @@ class TrialThinkNoWorkReceiptV1(Contract):
     model_calls_external: Literal[0] = 0
     completed_batches: Literal[0] = 0
     batches: tuple[()] = ()
-    reason: Literal["historical_evidence_only", "already_published", "no_pending_routes",
-                    "metadata_only"]
+    reason: Literal[
+        "historical_evidence_only", "already_published", "no_pending_routes", "metadata_only"
+    ]
 
     @model_validator(mode="after")
     def accounted_no_work(self) -> "TrialThinkNoWorkReceiptV1":
-        if (self.historical_evidence_count + self.published_evidence_count
-                + self.metadata_observation_count < 1):
+        if (
+            self.historical_evidence_count
+            + self.published_evidence_count
+            + self.metadata_observation_count
+            < 1
+        ):
             raise ValueError("no-work receipt requires preserved Evidence or metadata observations")
         if self.reason == "metadata_only" and (
             not self.metadata_observation_count
-            or self.historical_evidence_count or self.published_evidence_count
+            or self.historical_evidence_count
+            or self.published_evidence_count
         ):
             raise ValueError("metadata-only work cannot claim historical/published Evidence")
         return self
@@ -1972,13 +2021,22 @@ class TrialThinkPlannerV1:
         fallback_id = controls.semantic_config.company_state_owner_object_id
         if controls.understanding_contract == "company-v1" and fallback_id is None:
             raise TrialSourceImportError("company Think requires a company State owner Object")
-        exact_ids = list(map(str, imported.evidence_ids)) if imported.evidence_ids is not None else None
+        exact_ids = (
+            None
+            if isinstance(imported, TrialCanonicalImportReceiptV4)
+            else (
+                list(map(str, imported.evidence_ids)) if imported.evidence_ids is not None else None
+            )
+        )
         with self._connect() as connection:
             if exact_ids is None:
                 legacy_sources = (
                     [imported.source_instance_id]
                     if isinstance(imported, TrialCanonicalImportReceiptV3)
-                    else [item.source_instance_id for item in cast(_TrialCanonicalImportReceiptBase, imported).inputs]
+                    else [
+                        item.source_instance_id
+                        for item in cast(_TrialCanonicalImportReceiptBase, imported).inputs
+                    ]
                 )
                 inventory = connection.execute(
                     "SELECT evidence_id FROM evidence.items WHERE tenant_id=%s "
@@ -2008,8 +2066,13 @@ class TrialThinkPlannerV1:
             current_historical = current_published = current_pending = 0
             for identity, event, status, suppressed, order, head, head_order in statuses:
                 if event is None:
-                    if not (suppressed and order is not None and head != identity
-                            and head_order is not None and head_order > order):
+                    if not (
+                        suppressed
+                        and order is not None
+                        and head != identity
+                        and head_order is not None
+                        and head_order > order
+                    ):
                         raise TrialSourceImportError("current Evidence lost its required route")
                     current_historical += 1
                 elif status == "published":
@@ -2203,15 +2266,21 @@ class TrialThinkPlannerV1:
             raise TrialSourceImportError("Think preflight does not cover the imported Evidence")
         if not rows:
             no_work = TrialThinkNoWorkReceiptV1(
-                tenant_id=imported.tenant_id, corpus_digest=imported.corpus_digest,
+                tenant_id=imported.tenant_id,
+                corpus_digest=imported.corpus_digest,
                 import_receipt_digest=import_receipt_digest,
                 historical_evidence_count=historical_count,
                 published_evidence_count=published_count,
                 metadata_observation_count=getattr(imported, "metadata_observation_count", 0),
-                reason=("metadata_only" if not imported.evidence_count
-                        else "historical_evidence_only" if historical_count and not published_count
-                        else "already_published" if published_count and not historical_count
-                        else "no_pending_routes"),
+                reason=(
+                    "metadata_only"
+                    if not imported.evidence_count
+                    else "historical_evidence_only"
+                    if historical_count and not published_count
+                    else "already_published"
+                    if published_count and not historical_count
+                    else "no_pending_routes"
+                ),
             )
             _atomic_receipt(receipt_path, no_work)
             return no_work
@@ -2487,8 +2556,9 @@ class TrialScriptedThinkControllerV1:
         batch_limit: int,
         github_authority: TrustedGitHubAuthorityV1 | None = None,
     ) -> TrialScriptedThinkReceiptV1 | TrialThinkNoWorkReceiptV1:
-        plan = _read_think_preflight(preflight_receipt_path, preflight_receipt_digest,
-                                     github_authority=github_authority)
+        plan = _read_think_preflight(
+            preflight_receipt_path, preflight_receipt_digest, github_authority=github_authority
+        )
         if isinstance(plan, TrialThinkNoWorkReceiptV1):
             _atomic_receipt(receipt_path, plan)
             return plan
@@ -2675,8 +2745,9 @@ class TrialLiveThinkControllerV1:
         batch_limit: int | None = None,
         github_authority: TrustedGitHubAuthorityV1 | None = None,
     ) -> TrialLiveThinkReceiptV2 | TrialThinkNoWorkReceiptV1:
-        plan = _read_think_preflight(preflight_receipt_path, preflight_receipt_digest,
-                                     github_authority=github_authority)
+        plan = _read_think_preflight(
+            preflight_receipt_path, preflight_receipt_digest, github_authority=github_authority
+        )
         if isinstance(plan, TrialThinkNoWorkReceiptV1):
             _atomic_receipt(receipt_path, plan)
             return plan

@@ -11,7 +11,10 @@ from psycopg import Connection
 from psycopg.types.json import Jsonb
 
 from fyralis.execution.goal_pursuit import (
-    GoalPursuit, GoalPursuitFailure, GoalPursuitRestartAuthorization, GoalStepBasis,
+    GoalPursuit,
+    GoalPursuitFailure,
+    GoalPursuitRestartAuthorization,
+    GoalStepBasis,
 )
 from fyralis.execution.store import WorkConflict
 from fyralis.foundation import Clock, PrincipalContext, PursuitDispatchDenied
@@ -37,7 +40,11 @@ class GoalPursuitStore:
             state, active, until = self._load(connection, p, pursuit_id, lock=True)
             if active != token or until is None or until <= self.clock.now():
                 raise WorkConflict("Pursuit lease expired or changed")
-            if state.status != "active" or state.allowance.unsettled or state.allowance.deadline <= self.clock.now():
+            if (
+                state.status != "active"
+                or state.allowance.unsettled
+                or state.allowance.deadline <= self.clock.now()
+            ):
                 return  # The native reservation retains its precise stop reason.
             connection.execute(
                 "UPDATE tool_execution.goal_pursuits SET lease_until=%s "
@@ -178,7 +185,9 @@ class GoalPursuitStore:
             )
             saved = self._load(connection, p, state.pursuit_id, lock=True)[0]
             if saved.instruction != state.instruction:
-                raise WorkConflict("An assignment with different instructions already exists for this Goal")
+                raise WorkConflict(
+                    "An assignment with different instructions already exists for this Goal"
+                )
             return saved
 
     def restart(
@@ -219,16 +228,23 @@ class GoalPursuitStore:
                 "ORDER BY admission_number DESC LIMIT 1",
                 (str(p.tenant_id), old.goal_id, old.goal_version),
             ).fetchone()
-            issued = GoalPursuitRestartAuthorization.model_validate_json(canonical_json(authorization))
+            issued = GoalPursuitRestartAuthorization.model_validate_json(
+                canonical_json(authorization)
+            )
             retained = set(issued.retained_unsettled_requests)
-            terminal_unknown = {
-                row[0] for row in conn.execute(
-                    "SELECT command_id FROM tool_execution.goal_pursuit_events "
-                    "WHERE tenant_id=%s AND pursuit_id=%s AND kind='settled_unknown' "
-                    "AND command_id=ANY(%s)",
-                    (str(p.tenant_id), old.pursuit_id, list(retained)),
-                ).fetchall()
-            } if retained else set()
+            terminal_unknown = (
+                {
+                    row[0]
+                    for row in conn.execute(
+                        "SELECT command_id FROM tool_execution.goal_pursuit_events "
+                        "WHERE tenant_id=%s AND pursuit_id=%s AND kind='settled_unknown' "
+                        "AND command_id=ANY(%s)",
+                        (str(p.tenant_id), old.pursuit_id, list(retained)),
+                    ).fetchall()
+                }
+                if retained
+                else set()
+            )
             if (
                 current.version != old.version
                 or head != (old.pursuit_id,)
@@ -469,7 +485,10 @@ class GoalPursuitStore:
             state.work_id == work_id
             and state.step == step
             and state.phase == "execute"
-            and (state.status == "active" or (state.status == "waiting" and state.wait_reason == "work"))
+            and (
+                state.status == "active"
+                or (state.status == "waiting" and state.wait_reason == "work")
+            )
             and not state.allowance.unsettled
         )
 
@@ -485,12 +504,9 @@ class GoalPursuitStore:
     ) -> bool:
         """Reserve one physical read jointly with the exact waiting Work command."""
         old, _, _ = self._load(connection, p, step.pursuit_id, lock=True)
-        if (
-            not self.owns_reply_poll(old, step, work_id)
-            or (
-                keep_tool_calls > 0
-                and old.allowance.tool_limit - old.allowance.tool_calls <= keep_tool_calls
-            )
+        if not self.owns_reply_poll(old, step, work_id) or (
+            keep_tool_calls > 0
+            and old.allowance.tool_limit - old.allowance.tool_calls <= keep_tool_calls
         ):
             return False
         current, _ = self._reserve(connection, old, request_id, "tool", replay_tool=False)
@@ -628,16 +644,19 @@ class GoalPursuitStore:
             self._write(
                 connection,
                 current,
-                current.model_copy(update={
-                    "status": "needs_attention",
-                    "wait_reason": denial.error_code,
-                    "message": str(denial),
-                    "failure": GoalPursuitFailure(
-                        kind="capacity"
-                        if denial.reason in {"model_limit", "tool_limit", "deadline", "unsettled"}
-                        else "execution"
-                    ),
-                }),
+                current.model_copy(
+                    update={
+                        "status": "needs_attention",
+                        "wait_reason": denial.error_code,
+                        "message": str(denial),
+                        "failure": GoalPursuitFailure(
+                            kind="capacity"
+                            if denial.reason
+                            in {"model_limit", "tool_limit", "deadline", "unsettled"}
+                            else "execution"
+                        ),
+                    }
+                ),
                 f"{work_id}:dispatch-denied:{work_version}",
                 "work_dispatch_denied",
                 {"reason": denial.reason},

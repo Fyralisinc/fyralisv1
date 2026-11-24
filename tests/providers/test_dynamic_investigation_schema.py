@@ -104,6 +104,7 @@ def test_frozen_native_schema_accepts_later_inquiry_and_final_parser_checks_iden
             }
         }
         if action != "forged":
+
             async def stage():
                 async with (
                     httpx2.AsyncClient(
@@ -118,12 +119,16 @@ def test_frozen_native_schema_accepts_later_inquiry_and_final_parser_checks_iden
                     )
                     if action != "covered_existing":
                         assert candidate.structured_content["source_support_required"]
-                        assert "reason" in candidate.structured_content[
-                            "source_support_checks"
-                        ][0]["question_and_claim"]
+                        assert (
+                            "reason"
+                            in candidate.structured_content["source_support_checks"][0][
+                                "question_and_claim"
+                            ]
+                        )
                     staged = await assess_fixture_support(session, candidate)
                     assert staged.structured_content["settled"], staged
                     return {"done": True}
+
             result = asyncio.run(stage())
         schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
         if "result" in schema.get("properties", {}):

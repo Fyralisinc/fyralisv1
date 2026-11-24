@@ -13,8 +13,8 @@ from fyralis.app.capability_requests import CapabilityOperationGrant
 from fyralis.app.compose import RuntimeApplication
 from fyralis.app.goal_declaration_http import GoalDeclarationHttpApp
 from fyralis.app.goal_declarations import GoalDeclarationGrant
-from fyralis.app.human_contact import ContactPolicy
 from fyralis.app.goal_gap_http import GoalGapHttpApp
+from fyralis.app.human_contact import ContactPolicy
 from fyralis.app.shared_identity_batch import SharedBatchModel, SharedIdentityBatchRunner
 from fyralis.foundation import Contract, ObjectId, PrincipalContext, parse_bearer_authorization
 from fyralis.semantic_loop import GoalVersion, Role

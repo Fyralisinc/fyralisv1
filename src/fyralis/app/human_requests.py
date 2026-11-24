@@ -179,7 +179,8 @@ class HumanRequestStore:
                         "SELECT question_id FROM semantic_runs.human_requests r WHERE "
                         "tenant_id=%s AND "
                         "recipient_object_id=%s AND state IN ('open','snoozed') AND "
-                        "next_eligible_at<=%s AND NOT " + _OBSOLETE
+                        "next_eligible_at<=%s AND NOT "
+                        + _OBSOLETE
                         + " ORDER BY created_at,question_id LIMIT 50"
                     ),
                     (str(tenant), str(person), self.clock.now()),
@@ -190,7 +191,8 @@ class HumanRequestStore:
         with self.connect() as c:
             row = c.execute(
                 (
-                    "SELECT CASE WHEN state IN ('open','snoozed') AND " + _OBSOLETE
+                    "SELECT CASE WHEN state IN ('open','snoozed') AND "
+                    + _OBSOLETE
                     + " THEN 'superseded' ELSE state END,revision,next_eligible_at FROM "
                     "semantic_runs.human_requests r WHERE tenant_id=%s AND question_id=%s"
                 ),
@@ -260,7 +262,8 @@ class HumanRequestStore:
                 return old[1]
             row = c.execute(
                 (
-                    "SELECT CASE WHEN state IN ('open','snoozed') AND " + _OBSOLETE
+                    "SELECT CASE WHEN state IN ('open','snoozed') AND "
+                    + _OBSOLETE
                     + " THEN 'superseded' ELSE state END,revision "
                     "FROM semantic_runs.human_requests r WHERE tenant_id=%s "
                     "AND question_id=%s FOR UPDATE"

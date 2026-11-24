@@ -49,9 +49,7 @@ class HiBobWebhookWakeHandlerV1:
         self._broker = broker
         self._now = now
 
-    def __call__(
-        self, request: WebhookIngressRequestV1
-    ) -> WebhookIngressResponseV1 | None:
+    def __call__(self, request: WebhookIngressRequestV1) -> WebhookIngressResponseV1 | None:
         # Bob validates the endpoint before revealing the generated signing secret. This
         # exact, side-effect-free response is the only request accepted without authority.
         if request.body in _PING_BODIES:

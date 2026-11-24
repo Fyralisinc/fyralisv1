@@ -24,6 +24,8 @@ from fyralis.app.demonstrations import DemonstrationService
 from fyralis.app.improvement import ImprovementResult, ImprovementService
 from fyralis.app.preparation import CompanyWorkPreparation
 from fyralis.app.work_artifacts import WorkArtifactService, digest
+from fyralis.app.work_deferred import DeferredJobIntake
+from fyralis.app.work_replies import WorkReplyIntake
 from fyralis.connectors import local_format_bindings, read_table
 from fyralis.evidence import (
     Evidence,
@@ -61,8 +63,6 @@ from fyralis.foundation import (
     TenantId,
     can_read,
 )
-from fyralis.app.work_deferred import DeferredJobIntake
-from fyralis.app.work_replies import WorkReplyIntake
 from fyralis.objects import ObjectPublicationFence
 from fyralis.semantic_loop import PostgresCapabilityStore
 from fyralis.tools import (
@@ -143,7 +143,7 @@ class CompanyWorkInstallation:
         workflow_qualify: Any = None,
         knowledge_scopes: Mapping[str, AccessLabel] | None = None,
         reply_poll_seconds: int | None = None,
-        deferred_jobs: tuple["DeferredJobRoute", ...] = (),
+        deferred_jobs: tuple[DeferredJobRoute, ...] = (),
         goal_completion_scope: str | None = None,
         goal_completion_approvals: Mapping[str, str] | None = None,
         pursuit_gate: Callable[[], None] | None = None,
@@ -175,7 +175,10 @@ class CompanyWorkInstallation:
         self.reply_intake: WorkReplyIntake | None = None
         self.pursuit_gate, self.pursuit_provider_free = pursuit_gate, pursuit_provider_free
         self.pursuit_restart_authorizer = pursuit_restart_authorizer
-        if verification_recovery_seconds is not None and not 1 <= verification_recovery_seconds <= 300:
+        if (
+            verification_recovery_seconds is not None
+            and not 1 <= verification_recovery_seconds <= 300
+        ):
             raise ValueError("Verification recovery requires a window of at most five minutes")
         self.verification_recovery_seconds = verification_recovery_seconds
         self.goal_completion_approvals = dict(goal_completion_approvals or {})
@@ -205,9 +208,7 @@ class CompanyWorkInstallation:
         from fyralis.providers.workflow_authoring import WorkflowResourceReference
 
         allowed = {
-            (tool.connection_id, resource)
-            for tool in tools
-            for resource in tool.resource_ids
+            (tool.connection_id, resource) for tool in tools for resource in tool.resource_ids
         }
         if p.tenant_id != self.tenant_id or not allowed:
             return ()
@@ -564,8 +565,8 @@ class CompanyWorkInstallation:
     def work_factory(
         self, evidence: EvidenceLedger, capabilities: PostgresCapabilityStore
     ) -> tuple[WorkService, CapabilityExecutionService]:
-        from fyralis.connectors import artifact_bindings
         from fyralis.connectors import (
+            artifact_bindings,
             document_handoff_bindings,
         )
 
@@ -644,7 +645,6 @@ class CompanyWorkInstallation:
             self.work.runner.is_deferred_wait = self.deferred_intake.is_deferred_wait
         self.reply_intake = None
         if self.reply_poll_seconds is not None:
-
             self.reply_intake = WorkReplyIntake(self, interval_seconds=self.reply_poll_seconds)
             intake = self.reply_intake
             self.work.runner.resolve_external_wait = intake.resolve_wait
@@ -948,8 +948,8 @@ class CompanyWorkInstallation:
                         self.observe(p, work_id)
                         if self.goal_completion is not None:
                             self.goal_completion.poll(p, work_id)
-                        deferred = (
-                            self.deferred_intake is not None and self.deferred_intake.poll(p, work_id)
+                        deferred = self.deferred_intake is not None and self.deferred_intake.poll(
+                            p, work_id
                         )
                         if self.reply_intake is not None and not deferred:
                             self.reply_intake.poll(p, work_id)

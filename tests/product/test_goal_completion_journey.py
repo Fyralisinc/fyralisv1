@@ -75,8 +75,7 @@ class SemanticControl:
                 for e in request.context.visible_evidence
             ), "Original acceptance terms must be issued before optional Work reports"
             assert (
-                "goal.verify checks this assessment afterwards"
-                in request.context.trigger.question
+                "goal.verify checks this assessment afterwards" in request.context.trigger.question
             )
             assert (
                 "Work-authored plans and reports cannot add acceptance terms"
@@ -248,12 +247,15 @@ class WorkControl:
                 recorded = page.entries
             else:
                 recorded = f.records["results"]
-            if not any(row.label == "goal.read · completed" and not row.invalidated for row in recorded):
+            if not any(
+                row.label == "goal.read · completed" and not row.invalidated for row in recorded
+            ):
                 if len(recorded) < f.record_counts["results"]:
                     return WorkDecision(
                         kind="inspect",
                         inspection=WorkRecordList(
-                            mode="list", collection="results",
+                            mode="list",
+                            collection="results",
                             offset=page.next_offset if page is not None and page.next_offset else 0,
                             limit=32,
                         ),

@@ -103,10 +103,10 @@ function GoalWorkOverview({
         more
           ? [
               ...new Map(
-                [...old, ...page.items.filter((job) => !job.request.goal_step)].map((item) => [
-                  item.request.command_id,
-                  item,
-                ]),
+                [
+                  ...old,
+                  ...page.items.filter((job) => !job.request.goal_step),
+                ].map((item) => [item.request.command_id, item]),
               ).values(),
             ]
           : page.items.filter((job) => !job.request.goal_step),

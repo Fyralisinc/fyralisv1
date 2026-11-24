@@ -169,11 +169,17 @@ GUIDANCE += (
 def guidance(request: "SemanticTurnRequest") -> str:
     if not request.allow_goal_gap:
         return ""
-    current_pursuit = request.instructions.startswith("Host Goal grounding contract: goal-gap-v16.\n")
+    current_pursuit = request.instructions.startswith(
+        "Host Goal grounding contract: goal-gap-v16.\n"
+    )
     if is_execution_check(request):
         execution = _EXECUTION_GUIDANCE
         if current_pursuit:
-            execution = execution.replace("GOAL_GAP_CONTRACT execution check", "GOAL_GAP_CONTRACT goal-gap-v16 execution check", 1)
+            execution = execution.replace(
+                "GOAL_GAP_CONTRACT execution check",
+                "GOAL_GAP_CONTRACT goal-gap-v16 execution check",
+                1,
+            )
         context = request.goal_assessment_context
         assert context is not None
         if context.success_criteria:
@@ -244,7 +250,8 @@ def _object(properties: dict[str, Any]) -> dict[str, Any]:
 def capability_choices(capability_context: tuple["CapabilityView", ...]) -> dict[str, Any]:
     """One issued selector map for the schema, display and exact native expansion."""
     return {
-        "GC" + hashlib.sha256(
+        "GC"
+        + hashlib.sha256(
             json.dumps([view.record.capability_id, view.record.version]).encode()
         ).hexdigest()[:12]: view.record
         for view in capability_context
@@ -279,11 +286,11 @@ def inquiry_array_schema(
     return result
 
 
-
-
 def is_execution_check(request: "SemanticTurnRequest") -> bool:
     context = request.goal_assessment_context
     return request.allow_goal_gap and context is not None and context.execution_check
+
+
 def schema(
     evidence_tokens: list[str],
     object_tokens: list[str],
@@ -311,42 +318,64 @@ def schema(
 
     if execution_check:
         basis = array(evidence_tokens, 1)
-        return _object({
-            "achievement": _object({
-                "status": {"type": "string", "enum": ["achieved", "not_achieved", "undetermined"]},
-                "rationale": text(360),
-                "basis_evidence": basis,
-            }),
-            "brief": _object({
-                "title": text(96), "position": text(350), "basis_evidence": basis,
-            }),
-            "conditions": {
-                "type": "array", "minItems": len(criterion_keys) or 1,
-                "maxItems": len(criterion_keys) or 8,
-                "items": _object({
-                    **({"completion_key": {"type": "string", "enum": list(criterion_keys)}}
-                       if criterion_keys else {}),
-                    "label": text(100),
-                    "summary": text(240),
-                    "status": {
-                        "type": "string", "enum": ["satisfied", "unsatisfied", "blocked", "unknown"],
-                    },
-                    "basis_evidence": array(evidence_tokens, 1, 4),
-                }),
-            },
-            "answered_inquiries": {
-                "type": "array", "maxItems": 3 if inquiry_ids else 0,
-                "items": _object({
-                    "investigation_id": {"type": "string", "enum": inquiry_ids}
-                    if inquiry_ids else text(200),
-                    "answer": text(240),
-                    "basis_evidence": array(evidence_tokens, 1, 4),
-                }),
-            },
-            "next_review_at": nullable({"type": "string", "format": "date-time"}),
-            "review_reason": nullable(text(240)),
-            "review_basis_evidence": array(evidence_tokens, maximum=4),
-        })
+        return _object(
+            {
+                "achievement": _object(
+                    {
+                        "status": {
+                            "type": "string",
+                            "enum": ["achieved", "not_achieved", "undetermined"],
+                        },
+                        "rationale": text(360),
+                        "basis_evidence": basis,
+                    }
+                ),
+                "brief": _object(
+                    {
+                        "title": text(96),
+                        "position": text(350),
+                        "basis_evidence": basis,
+                    }
+                ),
+                "conditions": {
+                    "type": "array",
+                    "minItems": len(criterion_keys) or 1,
+                    "maxItems": len(criterion_keys) or 8,
+                    "items": _object(
+                        {
+                            **(
+                                {"completion_key": {"type": "string", "enum": list(criterion_keys)}}
+                                if criterion_keys
+                                else {}
+                            ),
+                            "label": text(100),
+                            "summary": text(240),
+                            "status": {
+                                "type": "string",
+                                "enum": ["satisfied", "unsatisfied", "blocked", "unknown"],
+                            },
+                            "basis_evidence": array(evidence_tokens, 1, 4),
+                        }
+                    ),
+                },
+                "answered_inquiries": {
+                    "type": "array",
+                    "maxItems": 3 if inquiry_ids else 0,
+                    "items": _object(
+                        {
+                            "investigation_id": {"type": "string", "enum": inquiry_ids}
+                            if inquiry_ids
+                            else text(200),
+                            "answer": text(240),
+                            "basis_evidence": array(evidence_tokens, 1, 4),
+                        }
+                    ),
+                },
+                "next_review_at": nullable({"type": "string", "format": "date-time"}),
+                "review_reason": nullable(text(240)),
+                "review_basis_evidence": array(evidence_tokens, maximum=4),
+            }
+        )
 
     proposal = _object(
         {
@@ -420,15 +449,29 @@ def schema(
     return nullable(
         _object(
             {
-                "achievement": nullable(_object({
-                    "status": {"type": "string", "enum": ["achieved", "not_achieved", "undetermined"]},
-                    "rationale": text(2000),
-                    "basis_evidence": array(evidence_tokens, 1),
-                })),
-                "answered_inquiries": {"type": "array", "maxItems": 3, "items": _object({
-                    "investigation_id": text(1000), "answer": text(2000),
-                    "basis_evidence": array(evidence_tokens, 1),
-                })},
+                "achievement": nullable(
+                    _object(
+                        {
+                            "status": {
+                                "type": "string",
+                                "enum": ["achieved", "not_achieved", "undetermined"],
+                            },
+                            "rationale": text(2000),
+                            "basis_evidence": array(evidence_tokens, 1),
+                        }
+                    )
+                ),
+                "answered_inquiries": {
+                    "type": "array",
+                    "maxItems": 3,
+                    "items": _object(
+                        {
+                            "investigation_id": text(1000),
+                            "answer": text(2000),
+                            "basis_evidence": array(evidence_tokens, 1),
+                        }
+                    ),
+                },
                 "completion_basis_digest": nullable(
                     {"type": "string", "pattern": "^[a-f0-9]{64}$"}
                 ),
@@ -588,15 +631,19 @@ def parse(
             }:
                 raise ValueError("Gap condition is incomplete")
             condition = dict(condition)
-            if current_answer_wire(request) and request.capability_context and (
-                "capability_uses" not in condition
+            if (
+                current_answer_wire(request)
+                and request.capability_context
+                and ("capability_uses" not in condition)
             ):
                 raise ValueError(
                     "goal_gap_capability_uses_required: select applicable issued capabilities "
                     "or explicitly choose [] when none applies"
                 )
-            if current_answer_wire(request) and not request.capability_context and (
-                "capability_uses" in condition
+            if (
+                current_answer_wire(request)
+                and not request.capability_context
+                and ("capability_uses" in condition)
             ):
                 raise ValueError("goal_gap_capability_uses_not_enabled")
             uses = []
@@ -648,13 +695,18 @@ def parse(
         if achievement is not None:
             if not isinstance(achievement, dict):
                 raise ValueError("Goal achievement must be an object")
-            achievement = {**achievement, "basis_evidence": handles(
-                achievement["basis_evidence"], evidence, "achievement.basis_evidence"
-            )}
+            achievement = {
+                **achievement,
+                "basis_evidence": handles(
+                    achievement["basis_evidence"], evidence, "achievement.basis_evidence"
+                ),
+            }
         answered = raw.get("answered_inquiries", [])
         if not isinstance(answered, list) or any(
-            not isinstance(i, dict) or set(i) != {"investigation_id", "answer", "basis_evidence"}
-            or i["investigation_id"] not in candidate_ids for i in answered
+            not isinstance(i, dict)
+            or set(i) != {"investigation_id", "answer", "basis_evidence"}
+            or i["investigation_id"] not in candidate_ids
+            for i in answered
         ):
             raise ValueError("Inquiry answers require issued IDs and complete original basis")
         details = GoalGapAnswerDetails.model_validate_json(
@@ -663,7 +715,12 @@ def parse(
                     **raw,
                     "achievement": achievement,
                     "answered_inquiries": [
-                        {**i, "basis_evidence": handles(i["basis_evidence"], evidence, "answered_inquiries.basis_evidence")}
+                        {
+                            **i,
+                            "basis_evidence": handles(
+                                i["basis_evidence"], evidence, "answered_inquiries.basis_evidence"
+                            ),
+                        }
                         for i in raw.get("answered_inquiries", [])
                         if isinstance(i, dict)
                     ],
@@ -695,8 +752,13 @@ def execution_answer(
     from fyralis.semantic_loop import AnswerCall, AnswerSegment
 
     fields = {
-        "achievement", "brief", "conditions", "answered_inquiries",
-        "next_review_at", "review_reason", "review_basis_evidence",
+        "achievement",
+        "brief",
+        "conditions",
+        "answered_inquiries",
+        "next_review_at",
+        "review_reason",
+        "review_basis_evidence",
     }
     if not isinstance(raw, dict) or set(raw) != fields:
         raise ValueError("Execution check requires the compact goal_gap fields")
@@ -705,7 +767,9 @@ def execution_answer(
     if not isinstance(raw["conditions"], list) or not raw["conditions"]:
         raise ValueError("Execution check requires current Goal conditions")
     if not isinstance(raw["achievement"], dict) or set(raw["achievement"]) != {
-        "status", "rationale", "basis_evidence",
+        "status",
+        "rationale",
+        "basis_evidence",
     }:
         raise ValueError("Execution check requires a cited achievement verdict")
     context = request.goal_assessment_context
@@ -713,24 +777,41 @@ def execution_answer(
     conditions = []
     for condition in raw["conditions"]:
         if not isinstance(condition, dict) or set(condition) != {
-            "label", "summary", "status", "basis_evidence",
+            "label",
+            "summary",
+            "status",
+            "basis_evidence",
         } | ({"completion_key"} if criteria else set()):
             raise ValueError("Execution conditions require label, summary, status and Evidence")
         if criteria and condition["completion_key"] not in criteria:
             raise ValueError("Use an admitted Goal criterion key")
-        conditions.append({
-            **condition,
-            **({"interventions": []} if goal_gap_people(request) or not current_answer_wire(request)
-               else {}),
-            **({"capability_uses": []} if request.capability_context else {}),
-            **({"completion_statement": criteria[condition["completion_key"]]} if criteria else {}),
-        })
-    if criteria and (len(conditions) != len(criteria)
-                     or {item["completion_key"] for item in conditions} != criteria.keys()):
+        conditions.append(
+            {
+                **condition,
+                **(
+                    {"interventions": []}
+                    if goal_gap_people(request) or not current_answer_wire(request)
+                    else {}
+                ),
+                **({"capability_uses": []} if request.capability_context else {}),
+                **(
+                    {"completion_statement": criteria[condition["completion_key"]]}
+                    if criteria
+                    else {}
+                ),
+            }
+        )
+    if criteria and (
+        len(conditions) != len(criteria)
+        or {item["completion_key"] for item in conditions} != criteria.keys()
+    ):
         raise ValueError("One evaluation is required for every admitted Goal criterion")
     details, _ = parse(
-        request, {**raw, "conditions": conditions, "supporting_inquiries": []},
-        evidence=evidence, objects={}, strict=True,
+        request,
+        {**raw, "conditions": conditions, "supporting_inquiries": []},
+        evidence=evidence,
+        objects={},
+        strict=True,
     )
     assert details is not None and details.brief is not None and details.achievement is not None
     segments = [

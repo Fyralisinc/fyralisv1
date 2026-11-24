@@ -189,26 +189,43 @@ def test_decision_store_is_versioned_idempotent_and_requires_visible_references(
     assert committed.status == "committed"
     assert committed.chosen_option_id == "approve"
     assert store.open(tenant, viewer, context.snapshot) == ()
-    assert store.current(tenant, viewer, context.snapshot, decision_id=value.decision_id) == committed
+    assert (
+        store.current(tenant, viewer, context.snapshot, decision_id=value.decision_id) == committed
+    )
     if "valid_to" in bounds:
         with pytest.raises(DecisionConflict, match="no longer current"):
             store.commit(
-                tenant, viewer, context.snapshot, command_id="expired-choice",
-                decision_id=value.decision_id, chosen_option_id="approve",
-                actor_object_id=person.object_id, authority=current_authority,
-                at=bounds["valid_to"], expected_version=2,
+                tenant,
+                viewer,
+                context.snapshot,
+                command_id="expired-choice",
+                decision_id=value.decision_id,
+                chosen_option_id="approve",
+                actor_object_id=person.object_id,
+                authority=current_authority,
+                at=bounds["valid_to"],
+                expected_version=2,
             )
     authorities.write(
-        tenant, viewer, context.snapshot, command_id="revoke-maya",
+        tenant,
+        viewer,
+        context.snapshot,
+        command_id="revoke-maya",
         binding=AuthorityBinding.model_validate(
-            current_authority.model_dump(exclude={"version", "created_at"})
-            | {"status": "revoked"}
-        ), expected_version=1,
+            current_authority.model_dump(exclude={"version", "created_at"}) | {"status": "revoked"}
+        ),
+        expected_version=1,
     )
     with pytest.raises(DecisionConflict, match="no longer current"):
         store.commit(
-            tenant, viewer, context.snapshot, command_id="revoked-choice",
-            decision_id=value.decision_id, chosen_option_id="approve",
-            actor_object_id=person.object_id, authority=current_authority,
-            at=datetime(2026, 9, 17, 1, tzinfo=UTC), expected_version=2,
+            tenant,
+            viewer,
+            context.snapshot,
+            command_id="revoked-choice",
+            decision_id=value.decision_id,
+            chosen_option_id="approve",
+            actor_object_id=person.object_id,
+            authority=current_authority,
+            at=datetime(2026, 9, 17, 1, tzinfo=UTC),
+            expected_version=2,
         )

@@ -6,7 +6,11 @@ import { request } from "../api/client";
 import { SavedMediaContributions } from "./MediaOriginal";
 import "../design/human-questions.css";
 
-import { QuestionReply, CurrentUnderstanding, type Question } from "./QuestionReply";
+import {
+  QuestionReply,
+  CurrentUnderstanding,
+  type Question,
+} from "./QuestionReply";
 export function HumanQuestions({
   showAttention = false,
 }: {

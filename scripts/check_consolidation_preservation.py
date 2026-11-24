@@ -119,12 +119,14 @@ REQUIRED_HISTORY_GUARANTEES = frozenset(
 
 
 def pytest_targets(makefile: str) -> dict[str, list[str]]:
-    """Read literal pytest arguments from current Makefile recipes, including continuations."""
+    """Read pytest arguments and inherited Make target coverage."""
     targets: dict[str, list[str]] = {}
+    dependencies: dict[str, list[str]] = {}
     owner = ""
     for line in makefile.replace("\\\n", " ").splitlines():
         if line and not line[0].isspace() and ":" in line and not line.startswith("#"):
-            owner = line.split(":", 1)[0]
+            owner, declared = line.split(":", 1)
+            dependencies[owner] = declared.split()
         if not line.startswith("\t"):
             continue
         words = shlex.split(line, comments=True)
@@ -136,7 +138,20 @@ def pytest_targets(makefile: str) -> dict[str, list[str]]:
             for value in arguments
             if value == "tests" or value.startswith(("tests/", "demo/"))
         )
-    return targets
+    resolved: dict[str, list[str]] = {}
+
+    def inherited(name: str, seen: frozenset[str] = frozenset()) -> list[str]:
+        if name in seen:
+            return []
+        expanded = list(targets.get(name, ()))
+        for dependency in dependencies.get(name, ()):
+            expanded.extend(inherited(dependency, seen | {name}))
+        return list(dict.fromkeys(expanded))
+
+    for name in dependencies.keys() | targets.keys():
+        if selected := inherited(name):
+            resolved[name] = selected
+    return resolved
 
 
 def learning_host_gate_errors(makefile: str) -> list[str]:

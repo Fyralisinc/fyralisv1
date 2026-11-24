@@ -2241,19 +2241,31 @@ class PostgresScientificLearningLoop:
             answer_need = initial.capability_need or initial.human_need
             if answer_need is not None and answer_need.answer_evidence_id:
                 identifiers = answer_need.answer_evidence_ids or (answer_need.answer_evidence_id,)
-                if answer_need.answer_evidence_id not in identifiers or len(set(identifiers)) != len(identifiers):
+                if answer_need.answer_evidence_id not in identifiers or len(
+                    set(identifiers)
+                ) != len(identifiers):
                     raise ValueError("Targeted answer group must cover its anchor exactly once")
                 with self._connect() as connection:
                     answers = connection.execute(
                         "SELECT evidence_id,source_locator FROM evidence.items WHERE tenant_id=%s "
                         "AND evidence_id=ANY(%s) AND evidence_sequence<=%s ORDER BY array_position(%s::text[],evidence_id)",
-                        (str(request.tenant_id), list(identifiers), request.snapshot.evidence_cutoff_sequence,list(identifiers)),
+                        (
+                            str(request.tenant_id),
+                            list(identifiers),
+                            request.snapshot.evidence_cutoff_sequence,
+                            list(identifiers),
+                        ),
                     ).fetchall()
                 if len(answers) != len(identifiers):
-                    raise PermissionError("Targeted human answer group is absent from this snapshot")
-                pages = tuple(self._retrieval.read_source_page(
-                    request.tenant_id, request.principal, request.snapshot, locator, offset=0
-                ) for locator in dict.fromkeys(locator for _,locator in answers))
+                    raise PermissionError(
+                        "Targeted human answer group is absent from this snapshot"
+                    )
+                pages = tuple(
+                    self._retrieval.read_source_page(
+                        request.tenant_id, request.principal, request.snapshot, locator, offset=0
+                    )
+                    for locator in dict.fromkeys(locator for _, locator in answers)
+                )
                 initial = initial.model_copy(update={"source_read_pages": pages})
             context = initial
             if resume_checkpoint is not None:
@@ -2497,7 +2509,9 @@ class PostgresScientificLearningLoop:
             return receipt.model_dump(mode="json")
 
         def read_source(
-            source_locator: str, offset: int | None = None, *,
+            source_locator: str,
+            offset: int | None = None,
+            *,
             scope: Literal["item", "conversation"] = "item",
         ) -> dict[str, object]:
             ensure_active()
@@ -3326,9 +3340,7 @@ class PostgresScientificLearningLoop:
             references.append(discovery.capability_need.capability)
         # Pure dependency hints only batch fresh receipt checks; native authority
         # still runs for the complete original input on every invocation.
-        setattr(  # noqa: B010 - Optional metadata is outside Callable's declared type.
-            authorize, "_capability_references", tuple(dict.fromkeys(references))
-        )
+        setattr(authorize, "_capability_references", tuple(dict.fromkeys(references)))  # noqa: B010
         authorize(principal)
         return authorize
 
@@ -4011,7 +4023,10 @@ class PostgresScientificLearningLoop:
                     snapshot.frozen_at,
                     snapshot.object_cutoff_version,
                     snapshot.evidence_cutoff_sequence,
-                    list(need.answer_evidence_ids or ((need.answer_evidence_id,) if need.answer_evidence_id else ())),
+                    list(
+                        need.answer_evidence_ids
+                        or ((need.answer_evidence_id,) if need.answer_evidence_id else ())
+                    ),
                     _question_state_tsquery(question),
                 ),
             ).fetchall()

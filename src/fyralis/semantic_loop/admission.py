@@ -700,8 +700,9 @@ class TrustedAdmission:
             )
             statement_digests = {
                 item.entry_version_id: item.statement_digest
-                for item in (() if target.current is None
-                             else target.current.active_entry_conflicts)
+                for item in (
+                    () if target.current is None else target.current.active_entry_conflicts
+                )
             }
             statement_digests.update(
                 (item.entry_version_id, object_local_state_statement_digest(item.statement))
@@ -712,15 +713,18 @@ class TrustedAdmission:
                 active_statements.setdefault(statement_digest, set()).add(version_id)
             active_dimensions = {
                 item.dimension: item.entry_version_id
-                for item in (() if target.current is None
-                             else target.current.active_entry_conflicts)
+                for item in (
+                    () if target.current is None else target.current.active_entry_conflicts
+                )
                 if item.dimension is not None
             }
-            active_dimensions.update({
-                normalize_object_local_state_dimension(entry.dimension): entry.entry_version_id
-                for entry in current_entries
-                if entry.dimension is not None
-            })
+            active_dimensions.update(
+                {
+                    normalize_object_local_state_dimension(entry.dimension): entry.entry_version_id
+                    for entry in current_entries
+                    if entry.dimension is not None
+                }
+            )
             mutations: list[ObjectLocalStateEntryMutation] = []
             supporting_evidence_ids: list[EvidenceId] = []
             effect_grounded: set[ObjectId] = {target.object_id}
@@ -801,10 +805,13 @@ class TrustedAdmission:
                     dimension=dimension,
                     lifecycle=addition.lifecycle,
                     statement=statement,
-                    basis_evidence_ids=tuple(dict.fromkeys(
-                        evidence_id for item in basis
-                        for evidence_id in item.full_support_evidence_ids
-                    )),
+                    basis_evidence_ids=tuple(
+                        dict.fromkeys(
+                            evidence_id
+                            for item in basis
+                            for evidence_id in item.full_support_evidence_ids
+                        )
+                    ),
                     grounded_object_ids=tuple(sorted(entry_grounded, key=str)),
                     contextual_object_ids=contextual_ids(addition.contextual_objects),
                     predecessor_version_id=None,
@@ -881,10 +888,13 @@ class TrustedAdmission:
                     lifecycle=predecessor.lifecycle,
                     support_mode=revision.support_mode,
                     statement=statement,
-                    basis_evidence_ids=tuple(dict.fromkeys(
-                        evidence_id for item in basis
-                        for evidence_id in item.full_support_evidence_ids
-                    )),
+                    basis_evidence_ids=tuple(
+                        dict.fromkeys(
+                            evidence_id
+                            for item in basis
+                            for evidence_id in item.full_support_evidence_ids
+                        )
+                    ),
                     grounded_object_ids=tuple(sorted(entry_grounded, key=str)),
                     contextual_object_ids=tuple(sorted(revised_contextual, key=str)),
                     predecessor_version_id=predecessor.entry_version_id,
@@ -969,10 +979,13 @@ class TrustedAdmission:
                     dimension=predecessor.dimension,
                     lifecycle=predecessor.lifecycle,
                     statement=None,
-                    basis_evidence_ids=tuple(dict.fromkeys(
-                        evidence_id for item in basis
-                        for evidence_id in item.full_support_evidence_ids
-                    )),
+                    basis_evidence_ids=tuple(
+                        dict.fromkeys(
+                            evidence_id
+                            for item in basis
+                            for evidence_id in item.full_support_evidence_ids
+                        )
+                    ),
                     grounded_object_ids=tuple(sorted(closure_grounded, key=str)),
                     predecessor_version_id=predecessor.entry_version_id,
                     close_disposition=closure.disposition,

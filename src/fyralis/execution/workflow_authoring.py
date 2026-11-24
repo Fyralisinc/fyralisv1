@@ -22,10 +22,10 @@ from fyralis.execution.preparation_contracts import (
     ExactWriteReadback,
     LiteralValue,
     PreparationTemplate,
-    QualifiedStep,
     PursuitBoundStep,
-    StepRequirement,
+    QualifiedStep,
     SlotValue,
+    StepRequirement,
 )
 from fyralis.execution.preparation_validation import (
     PreparationSchemaValidation,
@@ -125,10 +125,15 @@ def expand_workflow_steps(
     for step in draft.method.steps:
         parents = tuple(leaf for key in step.depends_on for leaf in parent_leaves[key])
         if step.component is None:
-            leaves.append(WorkflowLeaf(
-                step.key, step.key, step.tools, depends_on=parents,
-                readiness_checks=step.readiness_checks,
-            ))
+            leaves.append(
+                WorkflowLeaf(
+                    step.key,
+                    step.key,
+                    step.tools,
+                    depends_on=parents,
+                    readiness_checks=step.readiness_checks,
+                )
+            )
             parent_leaves[step.key] = (step.key,)
             continue
         component = issued.get(step.component)
@@ -136,7 +141,8 @@ def expand_workflow_steps(
             raise ValueError("Use an exact currently issued component/binding reference")
         child_keys = {leaf.key: step.key + "::" + leaf.key for leaf in component.steps}
         requirements = {
-            requirement.step_key: requirement for requirement in component.preparation.step_requirements
+            requirement.step_key: requirement
+            for requirement in component.preparation.step_requirements
         }
         for leaf in component.steps:
             identity = QualifiedStep(
@@ -151,11 +157,16 @@ def expand_workflow_steps(
             child_dependencies = (
                 tuple(child_keys[key] for key in requirement.depends_on) if requirement else ()
             )
-            leaves.append(WorkflowLeaf(
-                child_keys[leaf.key], step.key, leaf.tools, identity,
-                depends_on=(*parents, *child_dependencies),
-                readiness_checks=requirement.readiness_checks if requirement else (),
-            ))
+            leaves.append(
+                WorkflowLeaf(
+                    child_keys[leaf.key],
+                    step.key,
+                    leaf.tools,
+                    identity,
+                    depends_on=(*parents, *child_dependencies),
+                    readiness_checks=requirement.readiness_checks if requirement else (),
+                )
+            )
         parent_leaves[step.key] = tuple(child_keys.values())
     if len(leaves) > 12 or len({s.key for s in leaves}) != len(leaves):
         raise ValueError("Use at most twelve unique executable leaf steps")
@@ -171,7 +182,8 @@ def workflow_step_requirements(
             depends_on=tuple(keys[key] for key in leaf.depends_on),
             readiness_checks=leaf.readiness_checks,
         )
-        for leaf in leaves if leaf.depends_on or leaf.readiness_checks
+        for leaf in leaves
+        if leaf.depends_on or leaf.readiness_checks
     )
 
 
@@ -319,7 +331,9 @@ class TrustedVerificationProfile(Contract):
         if self.exact_write is not None and (
             self.exact_write.write_tool == self.tool or not self.requires_resources
         ):
-            raise ValueError("An exact-write profile needs an independent tool and pinned resources")
+            raise ValueError(
+                "An exact-write profile needs an independent tool and pinned resources"
+            )
         return self
 
 
@@ -487,7 +501,8 @@ def _preserve_components(
     handoffs = {canonical_json(h.model_dump(mode="json")) for h in draft.preparation.handoffs}
     offered = {
         coverage.check_key: installed_profiles[coverage.profile_id].exact_write
-        for coverage in draft.checks.coverage if coverage.profile_id in installed_profiles
+        for coverage in draft.checks.coverage
+        if coverage.profile_id in installed_profiles
     }
     for step in draft.method.steps:
         if step.component is None:
@@ -767,7 +782,8 @@ def compile_workflow(
     planned = {tool for step in expanded for tool in step.tools}
     missing_writers = {
         profile.exact_write.write_tool.tool_id
-        for profile in profiles if profile.exact_write is not None
+        for profile in profiles
+        if profile.exact_write is not None
         and profile.exact_write.write_tool in planned - verified_writes
     }
     for tool_id in sorted(missing_writers):
@@ -903,9 +919,14 @@ def compile_workflow(
     )
     steps = tuple(
         PursuitBoundStep(
-            local_step_key=step.key, proposal_receipt_id=proposal_receipt_id,
-            draft_digest=draft.digest, key=keys[step.key], tools=step.tools,
-        ) if proposal_receipt_id is not None else DraftBoundStep(
+            local_step_key=step.key,
+            proposal_receipt_id=proposal_receipt_id,
+            draft_digest=draft.digest,
+            key=keys[step.key],
+            tools=step.tools,
+        )
+        if proposal_receipt_id is not None
+        else DraftBoundStep(
             local_step_key=step.key,
             draft_evidence_id=draft_evidence_id,
             draft_digest=draft.digest,
@@ -946,7 +967,8 @@ def compile_workflow(
         update={
             "checks": tuple(
                 check.model_copy(update={"exact_write": exact_checks[check.key]})
-                if check.key in exact_checks else check
+                if check.key in exact_checks
+                else check
                 for check in draft.preparation.checks
             ),
             "handoffs": handoffs,

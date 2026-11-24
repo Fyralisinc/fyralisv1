@@ -6,7 +6,10 @@ import { useEffect, useState, type ReactElement, type ReactNode } from "react";
 // Each test render owns its cache; cleanup cannot leave requests or private data behind.
 function ProductTestBoundary({ children }: { children: ReactNode }) {
   const [client] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } }),
+    () =>
+      new QueryClient({
+        defaultOptions: { queries: { retry: false, gcTime: 0 } },
+      }),
   );
   useEffect(() => () => client.clear(), [client]);
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;

@@ -46,9 +46,7 @@ class IdentityWireMention(Contract):
     passage: str | None = Field(default=None, min_length=1)
     quote: str | None = Field(default=None, min_length=1)
     occurrence: int | None = Field(default=None, ge=1)
-    choice: str | None = Field(
-        default=None, min_length=1, exclude_if=lambda value: value is None
-    )
+    choice: str | None = Field(default=None, min_length=1, exclude_if=lambda value: value is None)
 
     @model_validator(mode="after")
     def anchored(self) -> "IdentityWireMention":
@@ -111,9 +109,11 @@ class IdentitySourceLookup(Contract):
     source: str
     names: tuple[str, ...] = Field(min_length=1, max_length=12)
     questions: tuple[str, ...] = Field(
-        default=(), max_length=8, exclude_if=lambda value: not value,
+        default=(),
+        max_length=8,
+        exclude_if=lambda value: not value,
         description="Exact existing State questions to read for the named Objects, "
-                    "even if their current answer does not match this source's topic.",
+        "even if their current answer does not match this source's topic.",
     )
 
 
@@ -128,15 +128,21 @@ class IdentityBatchLookup(Contract):
             raise ValueError("lookup_objects accepts at most 64 source/name pairs")
         if sum(len(source.questions) for source in self.sources) > 8:
             raise ValueError("lookup_objects accepts at most eight exact State questions")
-        if any(not question.strip() or len(question) > 200
-               for source in self.sources for question in source.questions):
+        if any(
+            not question.strip() or len(question) > 200
+            for source in self.sources
+            for question in source.questions
+        ):
             raise ValueError("State questions must contain 1..200 characters")
         return self
 
 
 def joint_identity_schema(
-    schema: dict[str, Any], *, allow_terminal_identity: bool = True,
-    selector_mode: bool = False, passage_mode: bool = False
+    schema: dict[str, Any],
+    *,
+    allow_terminal_identity: bool = True,
+    selector_mode: bool = False,
+    passage_mode: bool = False,
 ) -> dict[str, Any]:
     """Extend the batch envelope without exposing unreachable terminal identity shapes."""
     if not allow_terminal_identity:
@@ -161,9 +167,7 @@ def joint_identity_schema(
                         fields["owner"] = {"type": "string", "minLength": 1}
                     fields["grounded_objects"]["items"] = {"type": "string", "minLength": 1}
                     if "contextual_objects" in fields:
-                        fields["contextual_objects"]["items"] = {
-                            "type": "string", "minLength": 1
-                        }
+                        fields["contextual_objects"]["items"] = {"type": "string", "minLength": 1}
     identity = (
         IdentityWireBatchDecisions.model_json_schema()
         if selector_mode
@@ -178,12 +182,18 @@ def joint_identity_schema(
         mention["quote"] = {"type": "null"}
         # Canonical/saved decoding keeps historical occurrence numbers. The
         # native model schema below exposes only the host-issued choice.
-        mention["occurrence"] = {"anyOf": [
-            {"type": "integer", "minimum": 1}, {"type": "null"},
-        ]}
-        mention["choice"] = {"anyOf": [
-            {"type": "string", "minLength": 1}, {"type": "null"},
-        ]}
+        mention["occurrence"] = {
+            "anyOf": [
+                {"type": "integer", "minimum": 1},
+                {"type": "null"},
+            ]
+        }
+        mention["choice"] = {
+            "anyOf": [
+                {"type": "string", "minLength": 1},
+                {"type": "null"},
+            ]
+        }
 
     def strict(node: object) -> None:
         if isinstance(node, dict):

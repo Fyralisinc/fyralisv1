@@ -8,18 +8,32 @@ from fyralis.semantic_loop.object_states import _active_entry_rows, _entry_recor
 
 def test_full_current_body_reconstructs_thousand_revision_support_using_compact_ancestors():
     now = datetime(2026, 10, 28, tzinfo=UTC)
-    lineage = [{
-        "tenant_id": "test", "entry_id": "status", "entry_version_id": f"version-{n}",
-        "object_id": "owner", "access_scope_digest": "a" * 64,
-        "operation": "add" if n == 0 else "revise", "dimension": "status",
-        "basis_state_entry_version_ids": [], "basis_evidence_ids": ["source"],
-        "grounded_object_ids": ["owner"],
-        "predecessor_version_id": None if n == 0 else f"version-{n - 1}",
-        "support_mode": "replace" if n == 0 else "extend", "formation_mode": "observed",
-        "has_statement": True,
-    } for n in range(1000)]
-    root = {**lineage[-1], "entry_version": 1000, "statement": "Current supported wording.",
-            "entry_version_digest": "b" * 64, "created_at": now}
+    lineage = [
+        {
+            "tenant_id": "test",
+            "entry_id": "status",
+            "entry_version_id": f"version-{n}",
+            "object_id": "owner",
+            "access_scope_digest": "a" * 64,
+            "operation": "add" if n == 0 else "revise",
+            "dimension": "status",
+            "basis_state_entry_version_ids": [],
+            "basis_evidence_ids": ["source"],
+            "grounded_object_ids": ["owner"],
+            "predecessor_version_id": None if n == 0 else f"version-{n - 1}",
+            "support_mode": "replace" if n == 0 else "extend",
+            "formation_mode": "observed",
+            "has_statement": True,
+        }
+        for n in range(1000)
+    ]
+    root = {
+        **lineage[-1],
+        "entry_version": 1000,
+        "statement": "Current supported wording.",
+        "entry_version_digest": "b" * 64,
+        "created_at": now,
+    }
     queries = []
 
     class Cursor:
@@ -32,8 +46,14 @@ def test_full_current_body_reconstructs_thousand_revision_support_using_compact_
                 assert "entry.entry_version_digest" not in query
                 self.result = lineage
             elif "FROM evidence.items" in query:
-                self.result = [{"evidence_id": "source", "source_created_at": now,
-                                "source_updated_at": None, "attributes": []}]
+                self.result = [
+                    {
+                        "evidence_id": "source",
+                        "source_created_at": now,
+                        "source_updated_at": None,
+                        "attributes": [],
+                    }
+                ]
             else:
                 self.result = [root]
 

@@ -1,5 +1,31 @@
 # Implementation journey
 
+## 2026-11-24 — Canonical CI blocks new regressions while exposing inherited debt
+
+Current position: the `current` workflow is split into independently bounded static/package,
+provider-free backend, frontend and WhatsApp jobs and runs for pull requests plus updates to `main`
+or the temporary canonical branch. It uses ordinary GitHub-hosted Actions and needs no GitHub plan
+upgrade. `test-current` now names the reviewed consolidation behavior gate; the exhaustive suite
+remains available as `test-all`. Canonical Ruff and Prettier output is applied once so formatting is
+an executable gate rather than an inherited failure.
+
+Requirement→affected paths→proof: the static job covers consolidation custody, formatting, lint,
+typing, the exact 532-occurrence architecture debt ratchet, contracts and installed-wheel contents.
+The provider-free current-behavior target passes with stale authority-count and standalone-contact
+fixtures corrected to the active runtime contract. The reproducible frontend inventory collects 675
+tests: 650 pass and exactly 25 reviewed failures remain; a new failure, a stale failure entry or a
+lower collection count fails. Its production build passes. PostgreSQL migrations and all 32
+WhatsApp gateway tests pass. GitHub execution, human review and merge remain pending; local checks
+do not claim live-model quality, provider qualification or production operation.
+
+Lifecycle accounting: added two exact debt baselines and the frontend ratchet; modified the current
+workflow, Make targets, formatter configuration, affected proof fixtures and engineering records.
+Superseded the single serial 30-minute workflow and the ambiguous exhaustive `test-current` alias.
+Retired no runtime, schema, migration, receipt or historical proof. Preserved the exhaustive/raw
+test commands and all active production paths. Cleanup of 532 architecture occurrences, 25 frontend
+failures, the developer-owned prototype fixture and eventual exhaustive-suite promotion remains
+explicitly deferred in `todo.md`.
+
 ## 2026-11-23 — Repository contribution workflow prepared on a review branch
 
 Current position: `AGENTS.md`, `CONTRIBUTING.md` and `docs/engineering/git-workflow.md` now define

@@ -154,7 +154,9 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         "table_overrides": {
             **{
                 name: privileges
-                for name, privileges in policy["principals"]["notion-aggregate"]["table_overrides"].items()
+                for name, privileges in policy["principals"]["notion-aggregate"][
+                    "table_overrides"
+                ].items()
                 if not name.startswith("connector_runtime.")
             },
             **projection_connector_reads,
@@ -163,7 +165,8 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         },
     }
     assert {
-        name: privileges for name, privileges in document_projection["table_overrides"].items()
+        name: privileges
+        for name, privileges in document_projection["table_overrides"].items()
         if name.startswith("connector_runtime.")
     } == projection_connector_reads
     assert "memory" not in policy["principals"]["notion-aggregate"]["tables"]
@@ -248,7 +251,10 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
             "connector_runtime.ingestion_resources": ["SELECT", "INSERT", "UPDATE"],
             "connector_runtime.jira_installation_authorities": ["SELECT", "INSERT"],
             "connector_runtime.jira_source_onboarding_contexts": [
-                "SELECT", "INSERT", "UPDATE", "DELETE"
+                "SELECT",
+                "INSERT",
+                "UPDATE",
+                "DELETE",
             ],
             "connector_runtime.raw_capture_attempts": ["SELECT", "INSERT", "UPDATE"],
             "connector_runtime.slack_installation_authorities": ["SELECT", "INSERT"],
@@ -522,7 +528,12 @@ def test_database_object_inventory_rejects_missing_extra_or_wrong_kind() -> None
     assert validate_database_object_inventory(policy, tuple(changed))
 
     functions = tuple(
-        (item["schema"], item["name"], item["arguments"], item.get("security_definer_sha256", False))
+        (
+            item["schema"],
+            item["name"],
+            item["arguments"],
+            item.get("security_definer_sha256", False),
+        )
         for item in policy["functions"]
     )
     assert validate_database_function_inventory(policy, functions) == ()
@@ -536,7 +547,8 @@ def test_document_retirement_receipts_have_only_named_journal_privileges() -> No
     policy = load_database_access_policy(POLICY)
     table = "ingestion.pipeline_delivery_receipts"
     assert policy["principals"]["document-projection"]["table_overrides"][table] == [
-        "SELECT", "INSERT"
+        "SELECT",
+        "INSERT",
     ]
     for name, principal in policy["principals"].items():
         if name in {"evidence-coordinator", "document-projection"}:

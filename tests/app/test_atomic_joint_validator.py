@@ -32,46 +32,70 @@ def test_rejections_select_only_exact_existing_rows() -> None:
     previous = {"identity_batch": None, **final("N2")}
     error = JointResponsePathError(
         "joint State requires an accepted new Object with empty State",
-        "/response/objects/0/object", "object_owner",
+        "/response/objects/0/object",
+        "object_owner",
     )
     assert _validation_targets(error, previous) == [
         {"path": "/response/objects/0/object", "kind": "object_owner"}
     ]
-    assert _validation_targets(
-        JointResponsePathError("bad", "/response/objects/2/object", "object_owner"),
-        previous,
-    ) == []
+    assert (
+        _validation_targets(
+            JointResponsePathError("bad", "/response/objects/2/object", "object_owner"),
+            previous,
+        )
+        == []
+    )
 
     fixture = SharedFixture()
     request = reconciliation_request(fixture.turn, identity_pending=True)
     opening = InvestigateCall(
         focus_objects=(fixture.object,),
-        question="What blocks access?", materiality="Access matters.",
+        question="What blocks access?",
+        materiality="Access matters.",
         resolution_need="A partner decision.",
         seed_evidence_handles=(request.evidence[0].handle,),
     )
     response = SemanticTurnResponse(calls=(opening,))
     output = BeliefReconciliationOutput(open_investigations=(opening,))
-    previous["response"]["open_investigations"] = [{
-        "question": "What blocks access?", "seed_evidence_handles": ["h_trigger"],
-    }]
+    previous["response"]["open_investigations"] = [
+        {
+            "question": "What blocks access?",
+            "seed_evidence_handles": ["h_trigger"],
+        }
+    ]
     assert _canonical_call_targets(
         ("semantic_repair[1]|call_1:invalid_investigation_request[novelty]",),
-        response, output, previous, previous,
+        response,
+        output,
+        previous,
+        previous,
     ) == [{"path": "/response/open_investigations/0", "kind": "opening_row"}]
-    assert _canonical_call_targets(
-        ("invalid_investigation_request",), response, output, previous, previous,
-    ) == []
+    assert (
+        _canonical_call_targets(
+            ("invalid_investigation_request",),
+            response,
+            output,
+            previous,
+            previous,
+        )
+        == []
+    )
     second = opening.model_copy(update={"question": "What else blocks access?"})
-    previous["response"]["open_investigations"].append({
-        "question": "What else blocks access?", "seed_evidence_handles": ["h_trigger"],
-    })
+    previous["response"]["open_investigations"].append(
+        {
+            "question": "What else blocks access?",
+            "seed_evidence_handles": ["h_trigger"],
+        }
+    )
     assert _canonical_call_targets(
-        ("semantic_repair[1,2]|call_1:invalid_investigation_request[one],"
-         "call_2:invalid_investigation_request[two]",),
+        (
+            "semantic_repair[1,2]|call_1:invalid_investigation_request[one],"
+            "call_2:invalid_investigation_request[two]",
+        ),
         SemanticTurnResponse(calls=(opening, second)),
         BeliefReconciliationOutput(open_investigations=(opening, second)),
-        previous, previous,
+        previous,
+        previous,
     ) == [
         {"path": "/response/open_investigations/0", "kind": "opening_row"},
         {"path": "/response/open_investigations/1", "kind": "opening_row"},
@@ -79,20 +103,45 @@ def test_rejections_select_only_exact_existing_rows() -> None:
 
 
 def test_invalid_identity_wire_keeps_its_exact_proposal_target() -> None:
-    previous = {"identity_batch": {
-        "sources": [{"source": "S1", "decisions": {"proposals": [{
-            "action": "invented", "mention": {
-                "text": "Lantern", "passage": "S1/P1", "quote": None, "occurrence": 1,
-            }, "targets": [], "local_id": None, "name": None, "kind": None,
-            "support": [], "reason": "A named project.", "author_fallback": False,
-        }]} }], "finish": True,
-    }, **final()}
+    previous = {
+        "identity_batch": {
+            "sources": [
+                {
+                    "source": "S1",
+                    "decisions": {
+                        "proposals": [
+                            {
+                                "action": "invented",
+                                "mention": {
+                                    "text": "Lantern",
+                                    "passage": "S1/P1",
+                                    "quote": None,
+                                    "occurrence": 1,
+                                },
+                                "targets": [],
+                                "local_id": None,
+                                "name": None,
+                                "kind": None,
+                                "support": [],
+                                "reason": "A named project.",
+                                "author_fallback": False,
+                            }
+                        ]
+                    },
+                }
+            ],
+            "finish": True,
+        },
+        **final(),
+    }
     with pytest.raises(ValidationError) as error:
         IdentityWireBatchDecisions.model_validate_json(json.dumps(previous["identity_batch"]))
-    assert _validation_targets(error.value, previous) == [{
-        "path": "/identity_batch/sources/0/decisions/proposals/0",
-        "kind": "identity_proposal",
-    }]
+    assert _validation_targets(error.value, previous) == [
+        {
+            "path": "/identity_batch/sources/0/decisions/proposals/0",
+            "kind": "identity_proposal",
+        }
+    ]
 
 
 class AtomicProposalModel:
@@ -102,9 +151,7 @@ class AtomicProposalModel:
     def __init__(self) -> None:
         self.calls = 0
 
-    def propose_atomic_joint_batch(
-        self, request, sources, search, lookup, current, **kwargs
-    ):
+    def propose_atomic_joint_batch(self, request, sources, search, lookup, current, **kwargs):
         self.calls += 1
         assert sources[0]["passages"]
         assert kwargs["repair_feedback"] is None
@@ -164,8 +211,7 @@ class AtomicProposalModel:
 
 
 SOURCE = (
-    "Start Project Lantern, our continuing recovery engine. "
-    "Its delivery milestone is August 7."
+    "Start Project Lantern, our continuing recovery engine. Its delivery milestone is August 7."
 )
 
 
@@ -204,9 +250,7 @@ def test_atomic_initial_candidate_link_uses_issued_catalog_handle(
     from fyralis.objects import ObjectKind
 
     app, ids, viewer = staged(connection_factory, tenant, ("Jessica Payne joined the review.",))
-    register_object(
-        app.objects, tenant, "Jessica Payne", "jessica-person", kind=ObjectKind.PERSON
-    )
+    register_object(app.objects, tenant, "Jessica Payne", "jessica-person", kind=ObjectKind.PERSON)
 
     class Captured(Exception):
         pass
@@ -267,9 +311,7 @@ class TwoRepairAtomicModel(AtomicProposalModel):
             assert feedback["code"] == "identity_rejected"
         kwargs["repair_feedback"] = None
         proposal = super().propose_atomic_joint_batch(*args, **kwargs)
-        mention = proposal["identity_batch"]["sources"][0]["decisions"]["proposals"][0][
-            "mention"
-        ]
+        mention = proposal["identity_batch"]["sources"][0]["decisions"]["proposals"][0]["mention"]
         if self.calls == 1:
             mention.pop("passage")
             mention["quote"] = SOURCE
@@ -329,9 +371,7 @@ def test_local_review_request_for_full_context_reaches_full_correction(connectio
 class ContextualAtomicModel(AtomicProposalModel):
     def propose_atomic_joint_batch(self, request, sources, search, lookup, current, **kwargs):
         found = lookup(
-            IdentityBatchLookup.model_validate_json(
-                '{"sources":[{"source":"S1","names":["OL"]}]}'
-            )
+            IdentityBatchLookup.model_validate_json('{"sources":[{"source":"S1","names":["OL"]}]}')
         )
         assert found["sources"][0]["candidates"]
         visible = current()
@@ -399,9 +439,7 @@ def test_atomic_joint_fault_rolls_back_identity_state_goal_and_route(
         ).fetchone() == (0,)
 
 
-def test_atomic_joint_replays_saved_candidate_after_publication_fault(
-    connection_factory, tenant
-):
+def test_atomic_joint_replays_saved_candidate_after_publication_fault(connection_factory, tenant):
     app, ids, viewer = staged(
         connection_factory,
         tenant,
@@ -452,7 +490,7 @@ def test_atomic_joint_can_repair_two_distinct_errors_within_three_call_allowance
     assert result.acknowledged
     assert model.calls == 3
     assert counts(connection_factory)[0] == before[0] + 1
-    assert counts(connection_factory)[2] == [('published',)]
+    assert counts(connection_factory)[2] == [("published",)]
 
 
 def test_atomic_joint_repairs_repeated_identity_mention_without_rewriting_goals(
@@ -476,9 +514,9 @@ def test_atomic_joint_repairs_repeated_identity_mention_without_rewriting_goals(
             assert feedback["code"] == "identity_rejected"
             assert feedback["issues"][0]["path"][-1] == "mention"
             amended = copy.deepcopy(previous)
-            amended["identity_batch"]["sources"][0]["decisions"]["proposals"][0][
-                "mention"
-            ]["occurrence"] = 1
+            amended["identity_batch"]["sources"][0]["decisions"]["proposals"][0]["mention"][
+                "occurrence"
+            ] = 1
             return amended
 
     model = LocalIdentityRepair()
@@ -516,9 +554,12 @@ def test_atomic_joint_repairs_invalid_state_owner_without_rewriting_siblings(
         def review_atomic_joint_proposal(self, request, previous, feedback):
             self.repairs += 1
             assert feedback["code"] == "joint_response_invalid"
-            assert feedback["targets"] == [{
-                "path": "/response/objects/0/object", "kind": "object_owner",
-            }]
+            assert feedback["targets"] == [
+                {
+                    "path": "/response/objects/0/object",
+                    "kind": "object_owner",
+                }
+            ]
             amended = copy.deepcopy(previous)
             amended["response"]["objects"][0]["object"] = "S1/N1"
             return amended
@@ -549,7 +590,9 @@ def test_atomic_joint_corrects_unissued_reference_before_publication_and_replays
     connection_factory, tenant, unissued, field
 ):
     app, ids, viewer = staged(
-        connection_factory, tenant, (SOURCE,),
+        connection_factory,
+        tenant,
+        (SOURCE,),
         write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
     )
 
@@ -569,10 +612,12 @@ def test_atomic_joint_corrects_unissued_reference_before_publication_and_replays
                     assert unissued in feedback["error"]
                     assert "investigation_decisions[0].investigation" in feedback["error"]
                     assert feedback["requires_inquiry_lookup"]
-                    assert feedback["targets"] == [{
-                        "path": "/response/investigation_decisions/0",
-                        "kind": "investigation_decision_row",
-                    }]
+                    assert feedback["targets"] == [
+                        {
+                            "path": "/response/investigation_decisions/0",
+                            "kind": "investigation_decision_row",
+                        }
+                    ]
                 with connection_factory() as connection:
                     assert connection.execute(
                         "SELECT count(*) FROM semantic_runs.object_local_state_entry_versions"
@@ -592,16 +637,18 @@ def test_atomic_joint_corrects_unissued_reference_before_publication_and_replays
             if field == "contextual_objects":
                 proposal["response"]["objects"][0]["beliefs"][0][field] = [unissued]
             else:
-                basis = proposal["response"]["objects"][0]["beliefs"][0][
-                    "basis_evidence_handles"
+                basis = proposal["response"]["objects"][0]["beliefs"][0]["basis_evidence_handles"]
+                proposal["response"][field] = [
+                    {
+                        "investigation": unissued,
+                        "disposition": "keep_open",
+                        "reason": "The milestone remains unresolved.",
+                        "evidence_handles": basis,
+                        "working_state": "The source states August 7.",
+                        "next_needed": "Delivery evidence.",
+                        "durability": "local_only",
+                    }
                 ]
-                proposal["response"][field] = [{
-                    "investigation": unissued, "disposition": "keep_open",
-                    "reason": "The milestone remains unresolved.",
-                    "evidence_handles": basis,
-                    "working_state": "The source states August 7.",
-                    "next_needed": "Delivery evidence.", "durability": "local_only",
-                }]
             self.previous = copy.deepcopy(proposal)
             return proposal
 
@@ -622,9 +669,7 @@ def test_atomic_joint_corrects_unissued_reference_before_publication_and_replays
     assert (model.calls, model.repairs) == (1, 1)
 
 
-def test_atomic_joint_repairs_identity_passage_with_its_source_card(
-    connection_factory, tenant
-):
+def test_atomic_joint_repairs_identity_passage_with_its_source_card(connection_factory, tenant):
     app, ids, viewer = staged(
         connection_factory,
         tenant,
@@ -651,10 +696,12 @@ def test_atomic_joint_repairs_identity_passage_with_its_source_card(
         def review_atomic_joint_proposal(self, request, previous, feedback):
             self.repairs += 1
             assert feedback["code"] == "identity_passage_required"
-            assert feedback["targets"] == [{
-                "path": "/identity_batch/sources/0/decisions/proposals/0/mention",
-                "kind": "identity_mention",
-            }]
+            assert feedback["targets"] == [
+                {
+                    "path": "/identity_batch/sources/0/decisions/proposals/0/mention",
+                    "kind": "identity_mention",
+                }
+            ]
             assert feedback["source_cards"][0]["source"] == "S1"
             amended = copy.deepcopy(previous)
             mention = amended["identity_batch"]["sources"][0]["decisions"]["proposals"][0][
@@ -690,9 +737,9 @@ def test_atomic_joint_repairs_unsupported_goal_owner_without_rewriting_state(
             proposal = super().propose_atomic_joint_batch(
                 request, sources, search, lookup, current, **kwargs
             )
-            proposal["response"]["goal_updates"][0]["owner"] = proposal["response"][
-                "goal_updates"
-            ][0]["contextual_objects"][0]
+            proposal["response"]["goal_updates"][0]["owner"] = proposal["response"]["goal_updates"][
+                0
+            ]["contextual_objects"][0]
             return proposal
 
         def review_atomic_joint_proposal(self, request, previous, feedback):
@@ -731,9 +778,9 @@ def test_new_state_context_uses_saved_proposal_review_and_full_validation(
         (SOURCE,),
         write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
     )
-    assert SharedIdentityBatchRunner(app, AtomicProposalModel(), CONFIG).run(
-        viewer, ids
-    ).acknowledged
+    assert (
+        SharedIdentityBatchRunner(app, AtomicProposalModel(), CONFIG).run(viewer, ids).acknowledged
+    )
     later = candidate(
         tenant,
         "decisions",
@@ -766,8 +813,7 @@ def test_new_state_context_uses_saved_proposal_review_and_full_validation(
         return turn.model_copy(
             update={
                 "object_local_states": tuple(
-                    owner.model_copy(update={"entries": ()})
-                    for owner in turn.object_local_states
+                    owner.model_copy(update={"entries": ()}) for owner in turn.object_local_states
                 ),
                 "required_state_review_entry_handles": (),
             }
@@ -808,10 +854,7 @@ def test_new_state_context_uses_saved_proposal_review_and_full_validation(
                 for item in projected.object_catalog
                 if item.canonical_name == "Project Lantern"
             )
-            owner = next(
-                link for link in card["candidate_links"]
-                if link.get("object") == lantern
-            )
+            owner = next(link for link in card["candidate_links"] if link.get("object") == lantern)
             basis = projected.trigger_evidence_handles[0]
             proposal = {"identity_batch": None, **final(owner["object"])}
             response = proposal["response"]
@@ -824,7 +867,8 @@ def test_new_state_context_uses_saved_proposal_review_and_full_validation(
             )
             if unchanged_review:
                 response["objects"][0]["beliefs"][0].update(
-                    belief=prior_entry, stable_question=None,
+                    belief=prior_entry,
+                    stable_question=None,
                 )
             if feedback is not None:
                 response["objects"][0]["beliefs"][0].update(
@@ -874,9 +918,12 @@ def test_new_state_context_uses_saved_proposal_review_and_full_validation(
             assert len(feedback["new_state"]) == 1
             assert counts(connection_factory)[:2] == before_review
             with connection_factory() as connection:
-                assert connection.execute(
-                    "SELECT count(*) FROM semantic_runs.object_local_state_entry_versions"
-                ).fetchone()[0] == before_state
+                assert (
+                    connection.execute(
+                        "SELECT count(*) FROM semantic_runs.object_local_state_entry_versions"
+                    ).fetchone()[0]
+                    == before_state
+                )
             if request_full_repair:
                 return None
             amended = copy.deepcopy(previous)
@@ -888,6 +935,7 @@ def test_new_state_context_uses_saved_proposal_review_and_full_validation(
     model = ContextReviewModel()
     if interrupted:
         from fyralis.app import shared_identity_batch as native
+
         original_guard = native._new_unreviewed_state
         held_once = False
 
@@ -988,7 +1036,9 @@ def test_exhausted_joint_correction_settles_and_explicit_reassessment_completes(
     from fyralis.workflows import AssimilationStatus
 
     app, ids, viewer = staged(
-        connection_factory, tenant, (SOURCE,),
+        connection_factory,
+        tenant,
+        (SOURCE,),
         write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
     )
 
@@ -1017,7 +1067,8 @@ def test_exhausted_joint_correction_settles_and_explicit_reassessment_completes(
     assert app.assimilation_batches.get_batch(tenant, batch_id) == failed
 
     routes = stage_source_reassessment(
-        connection_factory, viewer,
+        connection_factory,
+        viewer,
         original_event_ids=tuple(m.event_id for m in failed.members),
         command_id="explicit-corrected-joint-reassessment",
     )
@@ -1040,8 +1091,12 @@ def test_native_search_uses_delivered_evidence_without_rebuilding_state_for_nove
     from fyralis.semantic_loop import InlineSearchQuestions
 
     app, ids, viewer = staged(
-        connection_factory, tenant, (SOURCE,),
-        write_capabilities=frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE, RunCapability.GOAL}),
+        connection_factory,
+        tenant,
+        (SOURCE,),
+        write_capabilities=frozenset(
+            {RunCapability.SEARCH, RunCapability.OBJECT_STATE, RunCapability.GOAL}
+        ),
     )
     previews = 0
     original = app.semantic_loop.preview_identity_turn
@@ -1056,7 +1111,9 @@ def test_native_search_uses_delivered_evidence_without_rebuilding_state_for_nove
     class SearchModel(AtomicProposalModel):
         def propose_atomic_joint_batch(self, request, sources, search, lookup, current, **kwargs):
             before = previews
-            result = search(InlineSearchQuestions(questions=("Project Lantern delivery milestone",)))
+            result = search(
+                InlineSearchQuestions(questions=("Project Lantern delivery milestone",))
+            )
             assert previews == before, "Evidence novelty must use the already-delivered boundary"
             assert result.remaining_search_rounds == CONFIG.max_search_rounds - 1
             return super().propose_atomic_joint_batch(
@@ -1222,4 +1279,3 @@ def test_native_issued_goal_basis_read_corrects_unknown_ref_and_completes_replay
     before = counts(connection_factory)
     assert runner.run(viewer, (later.evidence_id,)).replayed
     assert model.calls == (2 if interrupted else 1) and counts(connection_factory) == before
-

@@ -9,7 +9,10 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from fyralis.answering.goal_next_types import (
-    FrozenGoalNext, GoalNextConflict, GoalNextResolveRequest, ReleasedGoalNext,
+    FrozenGoalNext,
+    GoalNextConflict,
+    GoalNextResolveRequest,
+    ReleasedGoalNext,
 )
 from fyralis.answering.types import GroundedAnswer
 from fyralis.foundation import EvidenceId, PrincipalContext
@@ -72,32 +75,40 @@ class PostgresGoalNextStore:
             row = cur.fetchone()
         if row is None:
             return None
-        command = GoalNextResolveRequest.model_validate_json(json.dumps(row['command']))
-        answer = GroundedAnswer.model_validate_json(json.dumps(row['answer']))
+        command = GoalNextResolveRequest.model_validate_json(json.dumps(row["command"]))
+        answer = GroundedAnswer.model_validate_json(json.dumps(row["answer"]))
         if (
-            row['goal_id'] != row['frozen_goal_id']
-            or row['frozen_goal_id'] != row['released_goal_id']
-            or row['command'] != row['saved_command']
-            or row['assessment'] != row['saved_assessment']
-            or goal_digest([row['goal_id'], command.model_dump(mode='json')])
-            != row['request_digest']
-            or goal_digest(answer.goal_next) != row['proposal_digest']
+            row["goal_id"] != row["frozen_goal_id"]
+            or row["frozen_goal_id"] != row["released_goal_id"]
+            or row["command"] != row["saved_command"]
+            or row["assessment"] != row["saved_assessment"]
+            or goal_digest([row["goal_id"], command.model_dump(mode="json")])
+            != row["request_digest"]
+            or goal_digest(answer.goal_next) != row["proposal_digest"]
         ):
-            raise GoalNextConflict('Stored Next original membership differs from publication')
+            raise GoalNextConflict("Stored Next original membership differs from publication")
         details = answer.goal_next
         if details is None or details.recommendation is None:
-            raise GoalNextConflict('Original-source packet requires a released recommendation')
+            raise GoalNextConflict("Original-source packet requires a released recommendation")
         by_handle = {c.handle: c.evidence_id for s in answer.segments for c in s.citations}
         context = (
-            GoalAssessmentContext.model_validate_json(json.dumps(row['assessment']))
-            if row['assessment'] is not None else None
+            GoalAssessmentContext.model_validate_json(json.dumps(row["assessment"]))
+            if row["assessment"] is not None
+            else None
         )
-        ids = tuple(dict.fromkeys((
-            *(by_handle[h] for h in details.recommendation.basis_evidence),
-            *((s.evidence_id for s in context.sources if s.role != 'goal_intent')
-              if context else ()),
-        )))
-        return row['goal_id'], command.expected_goal_version_id, ids
+        ids = tuple(
+            dict.fromkeys(
+                (
+                    *(by_handle[h] for h in details.recommendation.basis_evidence),
+                    *(
+                        (s.evidence_id for s in context.sources if s.role != "goal_intent")
+                        if context
+                        else ()
+                    ),
+                )
+            )
+        )
+        return row["goal_id"], command.expected_goal_version_id, ids
 
     def claim(self, principal: PrincipalContext, run_id: str) -> bool:
         with self._connect() as conn:

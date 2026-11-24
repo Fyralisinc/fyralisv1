@@ -56,9 +56,7 @@ def _case():  # type: ignore[no-untyped-def]
 def test_permission_fenced_drive_adaptation_replays_without_provider_credentials() -> None:
     authority, adaptation, raw, message = _case()
 
-    replayed, contract = replay_google_drive_adaptation_v1(
-        message, raw, authority=authority
-    )
+    replayed, contract = replay_google_drive_adaptation_v1(message, raw, authority=authority)
 
     assert replayed == adaptation
     assert contract == "google_drive.document.v1"
@@ -69,9 +67,7 @@ def test_drive_adaptation_reaches_sealed_document_projection() -> None:
     normalizer = DocumentRawNormalizerV1(
         source="google_drive",
         replay=lambda raw_message, payload, _delivery: (
-            replay_google_drive_adaptation_v1(
-                raw_message, payload, authority=authority
-            )[0],
+            replay_google_drive_adaptation_v1(raw_message, payload, authority=authority)[0],
         ),
         projection_contract=lambda _adaptation: "google_drive.document.v1",
         producer_versions=ProducerVersionsV1(
@@ -110,4 +106,3 @@ def test_drive_adaptation_replay_rejects_authority_drift(change: dict[str, objec
         replay_google_drive_adaptation_v1(
             message.model_copy(update=change), raw, authority=authority
         )
-

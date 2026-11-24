@@ -111,23 +111,40 @@ export function readExactDecision(decision: DecisionVersion | undefined) {
   const args = parseObject(action?.arguments_json);
   if (!args || tool?.tool_id !== toolId) return undefined;
 
-  const resultBasis = (Array.isArray(record?.results) ? record.results : []).flatMap((value) => {
+  const resultBasis = (
+    Array.isArray(record?.results) ? record.results : []
+  ).flatMap((value) => {
     const result = object(value);
     const ref = object(result?.tool);
-    return result?.status === "completed" && typeof result.command_id === "string" &&
-      typeof ref?.tool_id === "string" && typeof ref.version === "number" &&
+    return result?.status === "completed" &&
+      typeof result.command_id === "string" &&
+      typeof ref?.tool_id === "string" &&
+      typeof ref.version === "number" &&
       typeof result.data_json === "string"
-      ? [{ commandId: result.command_id, toolId: ref.tool_id, toolVersion: ref.version, dataJson: result.data_json }]
+      ? [
+          {
+            commandId: result.command_id,
+            toolId: ref.tool_id,
+            toolVersion: ref.version,
+            dataJson: result.data_json,
+          },
+        ]
       : [];
   });
-  const originalSources = [...new Set(
-    (Array.isArray(record?.inputs) ? record.inputs : []).flatMap((value) => {
-      const input = object(value);
-      return input?.kind === "evidence" && typeof input.key === "string" &&
-        input.key.startsWith("goal-original:") && typeof input.reference === "string" &&
-        decision.basis_evidence_ids.includes(input.reference) ? [input.reference] : [];
-    }),
-  )];
+  const originalSources = [
+    ...new Set(
+      (Array.isArray(record?.inputs) ? record.inputs : []).flatMap((value) => {
+        const input = object(value);
+        return input?.kind === "evidence" &&
+          typeof input.key === "string" &&
+          input.key.startsWith("goal-original:") &&
+          typeof input.reference === "string" &&
+          decision.basis_evidence_ids.includes(input.reference)
+          ? [input.reference]
+          : [];
+      }),
+    ),
+  ];
   const patch =
     toolId === "alpen.patch_source" ? readAlpenPatch(args) : undefined;
   const file =
@@ -175,17 +192,19 @@ export function readExactDecision(decision: DecisionVersion | undefined) {
     exactRecord,
     resultBasis,
     originalSources,
-    binding: typeof record?.work_id === "string" &&
+    binding:
+      typeof record?.work_id === "string" &&
       typeof action?.command_id === "string" &&
-      typeof action.arguments_json === "string" && typeof tool.version === "number"
-      ? {
-          workId: record.work_id,
-          commandId: action.command_id,
-          toolId,
-          toolVersion: tool.version,
-          argumentsJson: action.arguments_json,
-        }
-      : undefined,
+      typeof action.arguments_json === "string" &&
+      typeof tool.version === "number"
+        ? {
+            workId: record.work_id,
+            commandId: action.command_id,
+            toolId,
+            toolVersion: tool.version,
+            argumentsJson: action.arguments_json,
+          }
+        : undefined,
     title,
     actionTitle,
     consequence,

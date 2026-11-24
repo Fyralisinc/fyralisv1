@@ -173,8 +173,13 @@ def read_reopen(connect, name, ready, *, initial_pursuit=None):
 
 
 def serve(
-    args, *, install_case=install, model_label="scripted", on_progress=None,
-    initial_pursuit=None, restore_current=None,
+    args,
+    *,
+    install_case=install,
+    model_label="scripted",
+    on_progress=None,
+    initial_pursuit=None,
+    restore_current=None,
 ):
     receipts = args.receipts.resolve()
     receipts.mkdir(parents=True, exist_ok=True)

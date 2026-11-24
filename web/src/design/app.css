@@ -1172,6 +1172,12 @@
   }
 }
 
-.session-screen .primary:disabled { opacity: .5; }
+.session-screen .primary:disabled {
+  opacity: 0.5;
+}
 
-.choice-list button > strong { font-size: var(--type-reading); font-weight: 600; line-height: 1.5; }
+.choice-list button > strong {
+  font-size: var(--type-reading);
+  font-weight: 600;
+  line-height: 1.5;
+}

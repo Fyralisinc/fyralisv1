@@ -997,11 +997,10 @@ it("loads authorized examples directly and previews the exact revision before at
   expect(workApi.preview).toHaveBeenCalledWith(report);
   expect(
     within(preview).getByRole("button", { name: "Download original file" }),
-  ).toHaveAttribute(
-    "title",
-    "accepted-example.csv",
-  );
-  expect(screen.getByRole("heading", {name: "accepted-example.csv · revision 3"})).toBeVisible();
+  ).toHaveAttribute("title", "accepted-example.csv");
+  expect(
+    screen.getByRole("heading", { name: "accepted-example.csv · revision 3" }),
+  ).toBeVisible();
   fireEvent.click(select);
   fireEvent.change(
     screen.getByRole("textbox", {
@@ -1272,11 +1271,10 @@ it("keeps the exact original download available when a text preview cannot be pr
       "button",
       { name: "Download original file" },
     ),
-  ).toHaveAttribute(
-    "title",
-    "accepted-example.csv",
-  );
-  expect(screen.getByRole("heading", {name: "accepted-example.csv · revision 3"})).toBeVisible();
+  ).toHaveAttribute("title", "accepted-example.csv");
+  expect(
+    screen.getByRole("heading", { name: "accepted-example.csv · revision 3" }),
+  ).toBeVisible();
   expect(workflowsApi.command).not.toHaveBeenCalled();
 });
 

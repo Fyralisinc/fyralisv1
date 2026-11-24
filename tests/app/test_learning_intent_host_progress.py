@@ -40,8 +40,15 @@ def test_actual_pilot_preserves_pending_publication_and_learns_new_batches(
         connection_factory, model.registry, principal.tenant_id, principal
     )
     _append_connected_observed_states(
-        connection_factory, instant, model.ledger, model.registry, principal.tenant_id,
-        principal, workflow, projects[:3], loop._object_states,
+        connection_factory,
+        instant,
+        model.ledger,
+        model.registry,
+        principal.tenant_id,
+        principal,
+        workflow,
+        projects[:3],
+        loop._object_states,
     )
     _batches(connection_factory, principal, 6, 10)
     later_model = ScientificModel()
@@ -80,6 +87,7 @@ def test_pilot_still_stops_at_real_failure_or_budget_pause(tenant, status):
     from fyralis.foundation import PrincipalContext
 
     calls = []
+
     def poll(*args, **options):
         calls.append(options)
         return {"status": status}
@@ -87,7 +95,9 @@ def test_pilot_still_stops_at_real_failure_or_budget_pause(tenant, status):
     pilot = PilotAutomationLoop(
         SimpleNamespace(learning_worker=SimpleNamespace(run_once=poll), work_installation=None),
         PrincipalContext(tenant_id=tenant, principal_id="pilot", policy_version=1),
-        AutomationSettings(enabled=True, run_work=False), authorized=True, record=lambda _: None,
+        AutomationSettings(enabled=True, run_work=False),
+        authorized=True,
+        record=lambda _: None,
     )
     assert pilot.run_once()["status"] == "needs_attention"
     assert pilot.run_once()["status"] == "stopped"

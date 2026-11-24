@@ -30,9 +30,9 @@ from fyralis.answering import (
 from fyralis.answering.goal_gap_store import PURSUIT_REFRESH_PREFIX
 from fyralis.app.goal_feedback import (
     GOAL_FEEDBACK_SOURCES,
+    _original_packet_config,
     load_feedback,
     load_feedback_sources,
-    _original_packet_config,
 )
 from fyralis.app.goal_gap_inquiries import (
     GapInquiryAdmission,
@@ -265,7 +265,9 @@ class GoalGapService:
     def pursuit_refresh_for_command(
         self, principal: PrincipalContext, pursuit_id: str, command_id: str
     ) -> GapRefresh | None:
-        saved = self._store.get_by_command(principal, _pursuit_refresh_command(pursuit_id, command_id))
+        saved = self._store.get_by_command(
+            principal, _pursuit_refresh_command(pursuit_id, command_id)
+        )
         if saved is not None:
             return saved
         legacy = self._store.get_by_command(principal, "external:" + command_id)
@@ -273,8 +275,12 @@ class GoalGapService:
             context = legacy.frozen_request.question_request.goal_assessment_context
             # Keep exact owned work and already published releases readable in old journals.
             # An unfinished alias never grants permission to execute another command's request.
-            if context is not None and context.pursuit_id == pursuit_id and (
-                legacy.refresh_id == legacy.canonical_refresh_id or legacy.status == "completed"
+            if (
+                context is not None
+                and context.pursuit_id == pursuit_id
+                and (
+                    legacy.refresh_id == legacy.canonical_refresh_id or legacy.status == "completed"
+                )
             ):
                 return legacy
         return None
@@ -460,7 +466,9 @@ class GoalGapService:
                             self._answering.reauthorize_saved(principal, prior_source.released)
                         except (FyralisError, PermissionError):
                             continue
-                        prior_sources.extend(prior_source.released.receipt.request.context_evidence_ids)
+                        prior_sources.extend(
+                            prior_source.released.receipt.request.context_evidence_ids
+                        )
                         prior_sources.extend(
                             citation.evidence_id
                             for segment in prior_source.released.answer.segments
@@ -531,21 +539,28 @@ class GoalGapService:
                     if pursuit_id is not None and (
                         pursuit_context is None or pursuit_context.pursuit_id != pursuit_id
                     ):
-                        raise GoalGapDenied("Current assessment belongs to a different execution scope")
+                        raise GoalGapDenied(
+                            "Current assessment belongs to a different execution scope"
+                        )
                     if pursuit_context is not None:
                         completion_sources = tuple(
                             str(e) for e in pursuit_context.required_evidence_ids
                         )
                         completion_context = (
-                            "\nNATIVE_GOAL_ASSESSMENT_CONTEXT\n" + pursuit_context.model_dump_json()
+                            "\nNATIVE_GOAL_ASSESSMENT_CONTEXT\n"
+                            + pursuit_context.model_dump_json()
                             + "\nAssess the declared outcome against current original evidence. "
                             "Work success is not Goal achievement. Return achievement status, "
                             "rationale and cited original basis. Conditions and plans do not "
                             "add acceptance terms. This answer is the current assessment; "
                             "do not require a prior final assessment or goal.verify.\n"
                         )
-                    assessment_only = pursuit_context is not None and pursuit_context.assessment_only
-                    execution_check = pursuit_context is not None and pursuit_context.execution_check
+                    assessment_only = (
+                        pursuit_context is not None and pursuit_context.assessment_only
+                    )
+                    execution_check = (
+                        pursuit_context is not None and pursuit_context.execution_check
+                    )
                     gap_version = "goal-gap-v16" if pursuit_context is not None else "goal-gap-v14"
                     if assessment_only or execution_check:
                         packet_config = _original_packet_config(self._config, search_rounds=0)
@@ -555,11 +570,11 @@ class GoalGapService:
                         "Summarize the verified progress and exact remaining conditions. "
                         "If an operation or observation is still needed, name it in the condition "
                         "so Next can decide how to obtain it. "
-                        "The desired outcome is: " + goal.desired_state
+                        "The desired outcome is: " + goal.desired_state + focus
+                        if execution_check or assessment_only
+                        else self._question(goal, assessed_at, pursuit=pursuit_context is not None)
+                        + context
                         + focus
-                        if execution_check or assessment_only else self._question(
-                            goal, assessed_at, pursuit=pursuit_context is not None
-                        ) + context + focus
                     )
                     request = QuestionRequest(
                         goal_assessment_context=pursuit_context,
@@ -583,7 +598,11 @@ class GoalGapService:
                         ),
                         context_object_ids=tuple(
                             sorted(
-                                {ObjectId(o) for row in connections for o in row["input_object_ids"]}
+                                {
+                                    ObjectId(o)
+                                    for row in connections
+                                    for o in row["input_object_ids"]
+                                }
                             )
                         ),
                         goal_feedback_context=feedback if feedback.episodes else None,
@@ -596,10 +615,13 @@ class GoalGapService:
                         goal_publication_sequence=publication,
                         snapshot=snapshot,
                         config=SemanticExecutionConfig.model_validate(
-                            packet_config.model_dump() | {
+                            packet_config.model_dump()
+                            | {
                                 "goal_gap": True,
                                 "max_activated_investigations_per_run": (
-                                    0 if assessment_only else packet_config.max_activated_investigations_per_run
+                                    0
+                                    if assessment_only
+                                    else packet_config.max_activated_investigations_per_run
                                 ),
                                 "prompt_version": self._config.prompt_version + ":" + gap_version,
                             }
@@ -828,7 +850,12 @@ class GoalGapService:
             with self._answering.authorization_boundary():
                 try:
                     self.reauthorize_assessment(principal, assessment, current=True)
-                except (SemanticRunConflict, QuestionCoverageChanged, QuestionInputsChanged, GoalGapConflict):
+                except (
+                    SemanticRunConflict,
+                    QuestionCoverageChanged,
+                    QuestionInputsChanged,
+                    GoalGapConflict,
+                ):
                     # A changed input affects applicability. Return the stored answer only
                     # after separately authorizing its complete historical closure.
                     self._answering.reauthorize_saved(principal, assessment.released)
@@ -907,7 +934,8 @@ class GoalGapService:
         context = request.goal_assessment_context
         native = (
             self.assessment_context_reader(principal, goal.goal_id, goal.version_id)
-            if self.assessment_context_reader is not None else None
+            if self.assessment_context_reader is not None
+            else None
         )
         if context is None and native is not None:
             raise QuestionInputsChanged("Assessment lacks the required pursuit originals; reassess")
@@ -1076,7 +1104,8 @@ class GoalGapService:
             ),
             supporting_questions=(
                 tuple(q for q in admission.questions if q.current and q.current.status == "open")
-                if current_projection else admission.questions
+                if current_projection
+                else admission.questions
             ),
             inquiry_admission=admission,
             goal_version_id=assessment.goal_version_id,

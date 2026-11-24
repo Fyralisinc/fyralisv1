@@ -13,9 +13,9 @@ from typing import Annotated, Literal
 from pydantic import Field, JsonValue, ValidationError, model_validator
 
 from fyralis.execution import (
-    CapabilityBindingRef,
     BindingProposal,
     BindingRequest,
+    CapabilityBindingRef,
     WorkflowComponent,
     WorkflowDraft,
     WorkflowSelection,
@@ -100,9 +100,7 @@ class WorkflowAuthoringRequest(Contract):
         }:
             raise ValueError("Native approval routes must reference issued write tools")
         tool_resources = {
-            (tool.connection_id, resource)
-            for tool in self.tools
-            for resource in tool.resource_ids
+            (tool.connection_id, resource) for tool in self.tools for resource in tool.resource_ids
         }
         if any(
             (ref.connection_id, ref.native_id) not in tool_resources
@@ -348,7 +346,8 @@ class CodexWorkflowAuthoringModel:
 
     def propose(self, request: WorkflowAuthoringRequest) -> WorkflowAuthoringProposal:
         prompt = (
-            AUTHORING_GUIDANCE + COMPOSITION_GUIDANCE
+            AUTHORING_GUIDANCE
+            + COMPOSITION_GUIDANCE
             + "\nNATIVE_WORKFLOW_DRAFT_SCHEMA\n"
             + json.dumps(WorkflowDraft.model_json_schema(), ensure_ascii=False, sort_keys=True)
             + "\nWORKFLOW_AUTHORING_REQUEST_JSON\n"

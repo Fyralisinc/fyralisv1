@@ -1,6 +1,5 @@
 """Finite delivery, original group integrity, correction and durable publication recovery."""
 
-import io
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -19,11 +18,11 @@ from tests.capabilities.test_human_inquiry_loop import HumanLearning
 from tests.capabilities.test_inquiry_loop import CONFIG, NoModel, observed
 from tests.capabilities.test_media_inquiry_loop import GroupIntake
 from tests.connectors.test_media_reading_core import (
+    FakeMediaTransport,
+    FakeSpeechTransport,
     audio,
     image,
     pdf,
-    FakeMediaTransport,
-    FakeSpeechTransport,
 )
 from tests.retrieval.conftest import principal, register_object
 
@@ -193,7 +192,7 @@ def test_native_crash_recovery_reuses_saved_readings_and_publishes_group_once(
     with connection_factory() as c:
         count = c.execute("SELECT count(*) FROM evidence.document_revisions").fetchone()[0]
     assert count == (2 if crash == "after_publication_commit" else 0)
-    result = MediaContributionWorker(
+    MediaContributionWorker(
         case.app.media, native_proof=case.proof, authorized=True, reader_factory=case.reader
     ).run_once(case.origin)
     assert len(case.reads) == 2
@@ -293,8 +292,8 @@ def test_worker_source_gate_refuses_before_perception(
 def test_reader_hold_preserves_originals_and_explicit_correction_or_permitted_continuation(
     connection_factory, tenant, instant, tmp_path, failure
 ):
-    from fyralis.providers import ConversationAllowanceExceeded
     from fyralis.ingestion import MediaInterpretation
+    from fyralis.providers import ConversationAllowanceExceeded
 
     case = prepare(connection_factory, tenant, instant, tmp_path)
 
@@ -370,11 +369,10 @@ def test_reader_hold_preserves_originals_and_explicit_correction_or_permitted_co
 def test_media_report_uses_real_team_composition_and_preserves_human_attribution(
     connection_factory, tenant, instant, tmp_path, operation_grant
 ):
-    from scripts.company_human_processing import TeamHumanProcessing, install_processing
-    from scripts.serve_company_preview import compose_company_profile
     from fyralis.app.human_inquiry_qualification import HumanInquiryDispatchGate
     from fyralis.app.runtime_settings import AutomationSettings
-    from tests.retrieval.conftest import principal
+    from scripts.company_human_processing import TeamHumanProcessing, install_processing
+    from scripts.serve_company_preview import compose_company_profile
 
     case = prepare(
         connection_factory, tenant, instant, tmp_path, submit=False, operation_grant=operation_grant

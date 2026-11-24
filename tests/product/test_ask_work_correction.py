@@ -9,8 +9,8 @@ import httpx2
 import pytest
 
 from fyralis.providers.ask_responses import AskResponsesProvider
-from fyralis.providers.product_ask_cli import ProductAskCliProvider
 from fyralis.providers.codex_transport import CodexCliConfig
+from fyralis.providers.product_ask_cli import ProductAskCliProvider
 from tests.support.modular_company_seed import NoSemanticCalls
 from tests.support.unfamiliar_company_scenario import install, upload
 from tests.support.unfamiliar_work_journey import Api, AuthorControl

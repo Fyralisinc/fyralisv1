@@ -16,12 +16,16 @@ QUERY = {"lookup": {"sources": [{"source": "S1", "names": ["Atlas"]}]}}
 
 def server_options(refresh):
     return {
-        "identity_batch_tools": {"lookup": lambda _: {
-            "sources": [],
-            "context_delta": {"required_state_review_entry_handles": {"replace": []}},
-        }},
+        "identity_batch_tools": {
+            "lookup": lambda _: {
+                "sources": [],
+                "context_delta": {"required_state_review_entry_handles": {"replace": []}},
+            }
+        },
         "state_review_tools": {
-            "stage": lambda _: {}, "amend": lambda _: {}, "read": lambda _: {},
+            "stage": lambda _: {},
+            "amend": lambda _: {},
+            "read": lambda _: {},
             "refresh": refresh,
         },
     }
@@ -58,7 +62,10 @@ def test_native_refresh_host_fault_aborts_before_model_receives_feedback(tmp_pat
     with CodexSearchMcpServer(lambda _: None, **server_options(broken)) as server:
         with pytest.raises(SemanticHostDefect, match="context refresh failed"):
             _run_process(
-                _client_command(marker, "lookup_objects", QUERY), "", tmp_path, 5,
+                _client_command(marker, "lookup_objects", QUERY),
+                "",
+                tmp_path,
+                5,
                 child_environment={"TEST_TOKEN": server.token, "TEST_URL": server.url},
                 abort=server.raise_if_host_defect,
             )
@@ -76,22 +83,37 @@ def test_native_refreshed_required_choices_match_the_delivered_body_without_anot
 
     refs = AssimilationHandles()
     owner, entry = "h_new_owner", "olste_new_required"
-    delta = {"objects": {"upsert": [{
-        "object": owner, "current_beliefs": [{
-            "belief": entry, "stable_question": "What governs release?",
-            "current_answer": "Release still requires sign-off.",
-        }],
-    }]}}
+    delta = {
+        "objects": {
+            "upsert": [
+                {
+                    "object": owner,
+                    "current_beliefs": [
+                        {
+                            "belief": entry,
+                            "stable_question": "What governs release?",
+                            "current_answer": "Release still requires sign-off.",
+                        }
+                    ],
+                }
+            ]
+        }
+    }
     # The real Session error uses a typed tuple. The refresh callback is appended
     # after the SDK's ordinary JSON serialization and must traverse that array too.
-    tools = server_options(lambda _: {
-        "settled": False,
-        "required_state_reviews": ({"object": owner, "belief": entry,
-                                    "question": "What governs release?"},),
-        "canonical_feedback": {"object": "h_rejected_not_issued"},
-    })
+    tools = server_options(
+        lambda _: {
+            "settled": False,
+            "required_state_reviews": (
+                {"object": owner, "belief": entry, "question": "What governs release?"},
+            ),
+            "canonical_feedback": {"object": "h_rejected_not_issued"},
+        }
+    )
     tools["identity_batch_tools"]["lookup"] = lambda _: {
-        "sources": [], "context_delta": delta, "state_reads": [{"object": owner}],
+        "sources": [],
+        "context_delta": delta,
+        "state_reads": [{"object": owner}],
     }
     server = CodexSearchMcpServer(lambda _: None, references=refs, **tools)
 
@@ -106,7 +128,8 @@ def test_native_refreshed_required_choices_match_the_delivered_body_without_anot
             assert review["belief"] == body["current_beliefs"][0]["belief"]
             assert review["object"].startswith("R") and review["belief"].startswith("R")
             assert refs.decode({"object": review["object"], "belief": review["belief"]}) == {
-                "object": owner, "belief": entry,
+                "object": owner,
+                "belief": entry,
             }
             assert body["current_beliefs"][0]["current_answer"] == (
                 "Release still requires sign-off."

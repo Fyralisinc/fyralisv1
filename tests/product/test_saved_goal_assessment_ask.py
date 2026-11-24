@@ -28,31 +28,43 @@ def saved_context(goal_id="goal:research", goal_version_id="goalv:research:1"):
     return SavedGoalContext(
         goal_id=goal_id,
         goal_version_id=goal_version_id,
-        records=(SavedGoalRecord(
-            kind="assessment", record_id="gap:research:1", freshness="current",
-            text="Whether the August note replaces the July preprint remains unknown.",
-        ),),
+        records=(
+            SavedGoalRecord(
+                kind="assessment",
+                record_id="gap:research:1",
+                freshness="current",
+                text="Whether the August note replaces the July preprint remains unknown.",
+            ),
+        ),
         not_supplied=("next",),
     )
 
 
 def product_request(reader, goal, run_id):
     return QuestionRequest(
-        tenant_id=reader.tenant_id, principal=reader, question_run_id=RunId(run_id),
+        tenant_id=reader.tenant_id,
+        principal=reader,
+        question_run_id=RunId(run_id),
         question="Using the saved assessment and its originals, what is still unknown?",
         user_message="Using the saved assessment and its originals, what is still unknown?",
         goal_id=goal.goal_id,
         config=SemanticExecutionConfig(
-            product_question=True, prompt_version="product-ask-v35-qualified-findings",
+            product_question=True,
+            prompt_version="product-ask-v35-qualified-findings",
         ),
     )
 
 
 def product_goals(runtime):
     return ProductGoalService(
-        connect=runtime.connect, retrieval=runtime.retrieval, goals=runtime.goals,
-        gaps=runtime.goal_gaps, goal_next=runtime.goal_next, graph=runtime.goal_graphs,
-        object_states=runtime.object_states, authorizer=lambda p, g: True,
+        connect=runtime.connect,
+        retrieval=runtime.retrieval,
+        goals=runtime.goals,
+        gaps=runtime.goal_gaps,
+        goal_next=runtime.goal_next,
+        graph=runtime.goal_graphs,
+        object_states=runtime.object_states,
+        authorizer=lambda p, g: True,
     )
 
 
@@ -63,8 +75,10 @@ def test_absent_saved_context_retains_frozen_question_and_turn_json():
     context = saved_context()
     with pytest.raises(ValueError, match="unique"):
         SavedGoalContext(
-            goal_id=context.goal_id, goal_version_id=context.goal_version_id,
-            records=(*context.records, *context.records), not_supplied=("next",),
+            goal_id=context.goal_id,
+            goal_version_id=context.goal_version_id,
+            records=(*context.records, *context.records),
+            not_supplied=("next",),
         )
 
 
@@ -94,20 +108,32 @@ def test_post_replay_reads_frozen_request_before_new_goal_enrichment():
 
     base = turn()
     reader = principal(base.context.tenant_id)
-    body = {"request_id": "provider-test", "question": "Explain this saved assessment.",
-            "goal_id": "goal:research", "goal_version_id": "goalv:old"}
+    body = {
+        "request_id": "provider-test",
+        "question": "Explain this saved assessment.",
+        "goal_id": "goal:research",
+        "goal_version_id": "goalv:old",
+    }
     ask = ProductAskRequest.model_validate(body).resolved()
     frozen = QuestionRequest(
-        tenant_id=reader.tenant_id, principal=reader,
+        tenant_id=reader.tenant_id,
+        principal=reader,
         question_run_id=RunId("product-ask:provider-test"),
-        question=ask.question, goal_id=ask.goal_id, message_goal_version_id="goalv:old",
+        question=ask.question,
+        goal_id=ask.goal_id,
+        message_goal_version_id="goalv:old",
         snapshot=base.context.snapshot.model_copy(update={"scope_id": "product-ask:provider-test"}),
         config=SemanticExecutionConfig(product_question=True),
     )
-    digest = hashlib.sha256(ask.model_copy(update={"request_id": None}).model_dump_json()
-                            .encode()).hexdigest()
-    row = {"status": "completed", "request_id": "product-ask:provider-test", "body_digest": digest,
-           "question_request": frozen.model_dump(mode="json")}
+    digest = hashlib.sha256(
+        ask.model_copy(update={"request_id": None}).model_dump_json().encode()
+    ).hexdigest()
+    row = {
+        "status": "completed",
+        "request_id": "product-ask:provider-test",
+        "body_digest": digest,
+        "question_request": frozen.model_dump(mode="json"),
+    }
     observed = []
 
     class Store:
@@ -120,11 +146,16 @@ def test_post_replay_reads_frozen_request_before_new_goal_enrichment():
             observed.append("same frozen request")
             return row
 
-    answering = SimpleNamespace(product_requests=Store(),
+    answering = SimpleNamespace(
+        product_requests=Store(),
         product_config=SemanticExecutionConfig(),
-        freeze_product_request=lambda request: request.snapshot)
-    app = ProductAskHttpApp(answering, authenticate=lambda headers: reader,
-        question_context_reader=lambda request: pytest.fail("New Goal version must not be read"))
+        freeze_product_request=lambda request: request.snapshot,
+    )
+    app = ProductAskHttpApp(
+        answering,
+        authenticate=lambda headers: reader,
+        question_context_reader=lambda request: pytest.fail("New Goal version must not be read"),
+    )
 
     async def saved(send, who, saved_row, **kwargs):
         assert who == reader and saved_row is row
@@ -134,31 +165,59 @@ def test_post_replay_reads_frozen_request_before_new_goal_enrichment():
     status, result = asyncio.run(http_request(app, (), "/ask", "POST", body))
     assert status == 200 and result == {"frozen": True}
     assert observed == ["same frozen request"]
-    status, _ = asyncio.run(http_request(app, (), "/ask", "POST", {
-        **body, "question": "A different question.",
-    }))
+    status, _ = asyncio.run(
+        http_request(
+            app,
+            (),
+            "/ask",
+            "POST",
+            {
+                **body,
+                "question": "A different question.",
+            },
+        )
+    )
     assert status == 422 and observed == ["same frozen request"]
 
 
 def test_saved_context_survives_actual_complete_cli_overflow_with_original_support(tmp_path):
     base = turn()
     support = base.context.visible_evidence[0].handle
-    entries = tuple(ObjectLocalStateEntryContext(
-        entry=ObjectLocalStateEntryHandle(token=f"entry-{index}"),
-        entry_version_id=f"version-{index}", dimension=f"What happened in review {index}?",
-        statement=("A review was reported; publication remains unverified. " * 45),
-        supporting_evidence_handles=(support,), support_evidence_count=1,
-    ) for index in range(80))
-    request = base.model_copy(update={
-        "goal_saved_context": saved_context().model_copy(update={"records": (
-            saved_context().records[0].model_copy(update={
-                "text": saved_context().records[0].text + (" Dated qualification remains. " * 900),
-            }),
-        )}),
-        "object_local_states": (ObjectLocalStateContext(
-            object_handle=base.context.resolved_objects[0].handle, entries=entries,
-        ),),
-    })
+    entries = tuple(
+        ObjectLocalStateEntryContext(
+            entry=ObjectLocalStateEntryHandle(token=f"entry-{index}"),
+            entry_version_id=f"version-{index}",
+            dimension=f"What happened in review {index}?",
+            statement=("A review was reported; publication remains unverified. " * 45),
+            supporting_evidence_handles=(support,),
+            support_evidence_count=1,
+        )
+        for index in range(80)
+    )
+    request = base.model_copy(
+        update={
+            "goal_saved_context": saved_context().model_copy(
+                update={
+                    "records": (
+                        saved_context()
+                        .records[0]
+                        .model_copy(
+                            update={
+                                "text": saved_context().records[0].text
+                                + (" Dated qualification remains. " * 900),
+                            }
+                        ),
+                    )
+                }
+            ),
+            "object_local_states": (
+                ObjectLocalStateContext(
+                    object_handle=base.context.resolved_objects[0].handle,
+                    entries=entries,
+                ),
+            ),
+        }
+    )
     provider = ProductAskCliProvider(CodexCliConfig(), runner=lambda *a: pytest.fail("No call"))
     raw, raw_request = provider._prepare_question(
         request.model_copy(update={"max_input_characters": 1_000_000})
@@ -182,28 +241,40 @@ def test_saved_assessment_is_labeled_derived_in_cli_and_inherited_api(originals)
 
     from fyralis.providers.ask_responses import AskResponsesProvider
 
-    message = "Use original sources to explain the saved assessment." if originals else (
-        "Explain the saved assessment."
+    message = (
+        "Use original sources to explain the saved assessment."
+        if originals
+        else ("Explain the saved assessment.")
     )
     base = turn(message)
-    request = base.model_copy(update={
-        "goal_saved_context": saved_context(),
-        "context": base.context.model_copy(update={"trigger": base.context.trigger.model_copy(
-            update={"question": message},
-        )}),
-    })
+    request = base.model_copy(
+        update={
+            "goal_saved_context": saved_context(),
+            "context": base.context.model_copy(
+                update={
+                    "trigger": base.context.trigger.model_copy(
+                        update={"question": message},
+                    )
+                }
+            ),
+        }
+    )
     providers = [
         ProductAskCliProvider(CodexCliConfig(), runner=lambda *a: pytest.fail("No call")),
-        AskResponsesProvider(CodexCliConfig(), invoke=lambda *a: pytest.fail("No call"),
-            client=httpx2.Client(transport=httpx2.MockTransport(
-                lambda _: pytest.fail("No API call")))),
+        AskResponsesProvider(
+            CodexCliConfig(),
+            invoke=lambda *a: pytest.fail("No call"),
+            client=httpx2.Client(
+                transport=httpx2.MockTransport(lambda _: pytest.fail("No API call"))
+            ),
+        ),
     ]
     try:
         for provider in providers:
             prompt = provider.render_prompt(request)
-            packet = json.JSONDecoder().raw_decode(
-                prompt.partition("QUESTION_RECORDS_JSON\n")[2]
-            )[0]
+            packet = json.JSONDecoder().raw_decode(prompt.partition("QUESTION_RECORDS_JSON\n")[2])[
+                0
+            ]
             assert packet["goal_saved_context"]["records"][0]["record_id"] == "gap:research:1"
             assert "derived" in packet["goal_saved_context_policy"]
             assert "original Evidence" in packet["goal_saved_context_policy"]
@@ -253,7 +324,8 @@ def test_native_enrichment_preserves_uncited_closure_withdrawal_and_principal_sc
         ).fetchone()[0]
         conn.execute(
             "UPDATE evidence.items SET access_compartments=ARRAY['withdrawn-saved-input']::text[] "
-            "WHERE tenant_id=%s AND evidence_id=%s", (reader.tenant_id, withdrawn),
+            "WHERE tenant_id=%s AND evidence_id=%s",
+            (reader.tenant_id, withdrawn),
         )
     try:
         with pytest.raises((QuestionNotAnswered, RetrievalError)):
@@ -266,7 +338,8 @@ def test_native_enrichment_preserves_uncited_closure_withdrawal_and_principal_sc
         with runtime.connect() as conn:
             conn.execute(
                 "UPDATE evidence.items SET access_compartments=%s WHERE tenant_id=%s "
-                "AND evidence_id=%s", (old, reader.tenant_id, withdrawn),
+                "AND evidence_id=%s",
+                (old, reader.tenant_id, withdrawn),
             )
     runtime.answering.reauthorize_feedback(enriched)
     assert service.enrich_question(enriched) == enriched
@@ -275,9 +348,13 @@ def test_native_enrichment_preserves_uncited_closure_withdrawal_and_principal_sc
     assert not foreign.goal_saved_context.records
     assert len(model.requests) == calls
     with pytest.raises(ValueError, match="selected Goal"):
-        QuestionRequest.model_validate_json(enriched.model_copy(update={
-            "goal_id": "a-different-goal",
-        }).model_dump_json())
+        QuestionRequest.model_validate_json(
+            enriched.model_copy(
+                update={
+                    "goal_id": "a-different-goal",
+                }
+            ).model_dump_json()
+        )
 
 
 def test_native_saved_context_freezes_freshness_and_old_requests_do_not_enrich(maintained):
@@ -294,11 +371,14 @@ def test_native_saved_context_freezes_freshness_and_old_requests_do_not_enrich(m
         == after.goal_saved_context.records[0].record_id
     )
     assert service.enrich_question(before) == before
-    legacy = product_request(reader, goal, "frozen-old").model_copy(update={
-        "config": SemanticExecutionConfig(
-            product_question=True, prompt_version="product-ask-v33-source-reference-recovery",
-        ),
-    })
+    legacy = product_request(reader, goal, "frozen-old").model_copy(
+        update={
+            "config": SemanticExecutionConfig(
+                product_question=True,
+                prompt_version="product-ask-v33-source-reference-recovery",
+            ),
+        }
+    )
     calls = len(model.requests)
     assert service.enrich_question(legacy) == legacy
     assert "goal_saved_context" not in legacy.model_dump(mode="json")

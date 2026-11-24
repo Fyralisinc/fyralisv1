@@ -20,8 +20,13 @@ def test_verifier_dates_actual_cohort_execution_without_rewriting_old_readings(
     from tests.support.goal_work_causal import CausalWorld, Reading
 
     ledger, p = EvidenceLedger(connection_factory), principal(tenant)
-    policy = commit_evidence(ledger, tenant, source="synthetic-policy", item="approved",
-        content="Approved queue blue; fixed O001-O100 cohort; retain false handover.")
+    policy = commit_evidence(
+        ledger,
+        tenant,
+        source="synthetic-policy",
+        item="approved",
+        content="Approved queue blue; fixed O001-O100 cohort; retain false handover.",
+    )
     path = tmp_path / "world.json"
     path.write_text(json.dumps(dict(enterprise_queue="legacy", handover_ready=False, commands={})))
     clock = SimpleNamespace(now=lambda: instant)
@@ -45,8 +50,8 @@ def test_conditional_rejection_read_reassessment_then_exact_action_completes(
     connection_factory, tmp_path, tenant, instant
 ):
     """Captured failure shape through native boundaries; scripted, not model qualification."""
-    from fyralis.providers.workflow_authoring import WorkflowAuthoringProposal
     from fyralis.foundation import HandleKind
+    from fyralis.providers.workflow_authoring import WorkflowAuthoringProposal
     from fyralis.retrieval import make_run_handle
     from fyralis.semantic_loop import GoalNextAnswer, GoalNextQuestion
     from tests.support.goal_work_causal import READ
@@ -65,41 +70,60 @@ def test_conditional_rejection_read_reassessment_then_exact_action_completes(
             answer = result.calls[0]
             selected = answer.goal_next
             if self.next_count == 2:
-                selected = selected.model_copy(update={
-                    "recommendation": selected.recommendation.model_copy(update={
-                        "constraints": "Read current configuration; write copper only if needed; "
-                        "skip an already completed correction. Bob must approve each exact write.",
-                    }),
-                })
+                selected = selected.model_copy(
+                    update={
+                        "recommendation": selected.recommendation.model_copy(
+                            update={
+                                "constraints": "Read current configuration; write copper only if needed; "
+                                "skip an already completed correction. Bob must approve each exact write.",
+                            }
+                        ),
+                    }
+                )
             elif self.next_count == 3:
-                assert "no conditional dispatch guard" in request.goal_next_context.correction_feedback
-                selected = GoalNextAnswer(status="ready", recommendation=GoalNextQuestion(
-                    purpose="factual",
-                    question="What are the current onboarding configuration and cohort results?",
-                    rationale="Reconcile the current state before selecting an exact correction.",
-                    materiality="Current state determines whether a correction is still needed.",
-                    resolution_need="Read current policy, configuration and all 100 results.",
-                    focus_objects=(make_run_handle(
-                        self.tenant_id, request.context.snapshot, HandleKind.OBJECT,
-                        str(self.owner_id),
-                    ),),
-                    basis_evidence=selected.recommendation.basis_evidence,
-                    novelty_reason="Bounded reconciliation after unsupported conditional Work.",
-                ))
+                assert (
+                    "no conditional dispatch guard" in request.goal_next_context.correction_feedback
+                )
+                selected = GoalNextAnswer(
+                    status="ready",
+                    recommendation=GoalNextQuestion(
+                        purpose="factual",
+                        question="What are the current onboarding configuration and cohort results?",
+                        rationale="Reconcile the current state before selecting an exact correction.",
+                        materiality="Current state determines whether a correction is still needed.",
+                        resolution_need="Read current policy, configuration and all 100 results.",
+                        focus_objects=(
+                            make_run_handle(
+                                self.tenant_id,
+                                request.context.snapshot,
+                                HandleKind.OBJECT,
+                                str(self.owner_id),
+                            ),
+                        ),
+                        basis_evidence=selected.recommendation.basis_evidence,
+                        novelty_reason="Bounded reconciliation after unsupported conditional Work.",
+                    ),
+                )
             elif self.next_count == 4:
                 assert self.selected[-1].type == "question"
-                assert any(r.tool == READ and r.status == "completed"
-                           for r in self.decisions[-1].frame.results)
+                assert any(
+                    r.tool == READ and r.status == "completed"
+                    for r in self.decisions[-1].frame.results
+                )
                 # New cycle must issue an exact correction, not carry forward the rejected
                 # model-invented conditional. Required Bob approval remains native.
                 assert "only if" not in selected.recommendation.constraints
             self.selected.append(selected.recommendation)
-            return result.model_copy(update={
-                "calls": (answer.model_copy(update={"goal_next": selected}),),
-            })
+            return result.model_copy(
+                update={
+                    "calls": (answer.model_copy(update={"goal_next": selected}),),
+                }
+            )
 
         def propose(self, request):
-            if "skip an already completed correction" in getattr(request.next_context, "constraints", ""):
+            if "skip an already completed correction" in getattr(
+                request.next_context, "constraints", ""
+            ):
                 self.rejected.append(request)
                 return WorkflowAuthoringProposal(
                     kind="unsupported",
@@ -110,8 +134,13 @@ def test_conditional_rejection_read_reassessment_then_exact_action_completes(
 
     model = CorrectingController()
     env = install(
-        connection_factory, tmp_path, tenant, instant,
-        semantic_model=model, work_model=model, proposer=model,
+        connection_factory,
+        tmp_path,
+        tenant,
+        instant,
+        semantic_model=model,
+        work_model=model,
+        proposer=model,
     )
     result = run_trial(env, tmp_path / "trial", write_tool=UPDATE)
     assert result["metrics"] == [18, 18, 0]  # The driver measures after writes, not reads.

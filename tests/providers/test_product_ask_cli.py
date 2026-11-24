@@ -97,7 +97,6 @@ def test_cli_product_message_uses_one_accounted_contact_without_api_key(tmp_path
                             {
                                 "text": "Recorded as your correction.",
                                 "factual": False,
-
                                 "basis": [],
                             }
                         ],
@@ -162,8 +161,10 @@ def test_cli_retains_state_citations_and_explicit_bad_reference_correction(tmp_p
                             {
                                 "text": entry.statement,
                                 "factual": True,
-
-                                "basis": [*([entry.entry_version_id]), *(["unissued"] if len(seen) == 1 else [])],
+                                "basis": [
+                                    *([entry.entry_version_id]),
+                                    *(["unissued"] if len(seen) == 1 else []),
+                                ],
                             }
                         ],
                         "coverage_statement": "Proposal; approval remains unknown.",

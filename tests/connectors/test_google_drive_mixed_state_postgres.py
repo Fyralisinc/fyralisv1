@@ -40,9 +40,7 @@ def _registered_inputs(connection_factory):  # type: ignore[no-untyped-def]
 def test_exact_mixed_content_permission_and_policy_lineage_is_atomically_selected(
     connection_factory,
 ) -> None:
-    _, permission, file, root, authority, policy, objects = _registered_inputs(
-        connection_factory
-    )
+    _, permission, file, root, authority, policy, objects = _registered_inputs(connection_factory)
     state = PostgresGoogleDriveDocumentState(connection_factory)
 
     selected = state.select_current_file(
@@ -65,9 +63,7 @@ def test_exact_mixed_content_permission_and_policy_lineage_is_atomically_selecte
     adaptation = state.current_file_adaptation(authority, "sheet-child", objects=objects)
     assert adaptation is not None
     assert adaptation.occurrence.document_key == "google-drive:file:sheet-child"
-    with state.locked_current_file_adaptation(
-        authority, "sheet-child", objects=objects
-    ) as locked:
+    with state.locked_current_file_adaptation(authority, "sheet-child", objects=objects) as locked:
         assert locked == (selected, adaptation)
     with state.locked_current_selection_adaptation(
         authority, "sheet-child", objects=objects
@@ -154,9 +150,7 @@ def test_mixed_file_selection_requires_current_root_and_compare_and_swap(
 def test_mixed_file_selection_fails_closed_on_generation_or_payload_change(
     connection_factory,
 ) -> None:
-    _, permission, file, root, authority, policy, objects = _registered_inputs(
-        connection_factory
-    )
+    _, permission, file, root, authority, policy, objects = _registered_inputs(connection_factory)
     state = PostgresGoogleDriveDocumentState(connection_factory)
     state.select_current_file(
         authority,

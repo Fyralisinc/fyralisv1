@@ -25,9 +25,16 @@ def test_real_paginated_company_reads_and_completeness_correction():
             if parsed.path == "/rest/api/3/issue/100/comment/800":
                 payload = {
                     "id": "800",
-                    "body": {"type": "doc", "version": 1, "content": [
-                        {"type": "paragraph", "content": [{"type": "text", "text": "Approved handover"}]},
-                    ]},
+                    "body": {
+                        "type": "doc",
+                        "version": 1,
+                        "content": [
+                            {
+                                "type": "paragraph",
+                                "content": [{"type": "text", "text": "Approved handover"}],
+                            },
+                        ],
+                    },
                 }
             elif parsed.path.endswith("/comment") or parsed.path.endswith("/changelog"):
                 state["pages"] += 1
@@ -104,10 +111,14 @@ def test_real_paginated_company_reads_and_completeness_correction():
             assert json.loads(last["content_json"])["issue"] == expected_issue
         state["issue_id"] = "101"
         pages = state["pages"]
-        denied = dispatcher.invoke(P, ToolInvocation(
-            command_id="mismatch", tool=next(b.ref for b in bindings if b.ref.tool_id == "jira.comments.read"),
-            arguments_json='{"resource_id":"100"}',
-        ))
+        denied = dispatcher.invoke(
+            P,
+            ToolInvocation(
+                command_id="mismatch",
+                tool=next(b.ref for b in bindings if b.ref.tool_id == "jira.comments.read"),
+                arguments_json='{"resource_id":"100"}',
+            ),
+        )
         assert denied.status == "rejected" and state["pages"] == pages
         state["issue_id"] = "100"
         assert call("jira.comments.read", resource_id="100")["next_cursor"] == "1"
@@ -119,15 +130,23 @@ def test_real_paginated_company_reads_and_completeness_correction():
 
         state["after_identity"] = revoke_after_identity
         pages = state["pages"]
-        blocked = dispatcher.invoke(P, ToolInvocation(
-            command_id="revoked-between-reads", tool=ref, arguments_json='{"resource_id":"100"}',
-        ))
+        blocked = dispatcher.invoke(
+            P,
+            ToolInvocation(
+                command_id="revoked-between-reads",
+                tool=ref,
+                arguments_json='{"resource_id":"100"}',
+            ),
+        )
         assert blocked.status == "rejected" and state["pages"] == pages
         grants[ref] = active
         state["after_identity"] = None
         assert call("jira.comments.read", resource_id="100", start_at=1)["complete"]
         checked = call(
-            "jira.comments.read", resource_id="100", comment_id="800", expected_text="Approved handover",
+            "jira.comments.read",
+            resource_id="100",
+            comment_id="800",
+            expected_text="Approved handover",
         )
         assert checked["verified"] is True and checked["native_id"] == "800"
         assert json.loads(checked["content_json"])["issue"] == {"id": "100", "key": "STR-4366"}
@@ -136,9 +155,14 @@ def test_real_paginated_company_reads_and_completeness_correction():
             {"resource_id": "100", "comment_id": "800", "expected_text": "Changed handover"},
             {"resource_id": "100", "comment_id": "800"},
         ):
-            refused = dispatcher.invoke(P, ToolInvocation(
-                command_id="wrong-verification", tool=ref, arguments_json=json.dumps(arguments),
-            ))
+            refused = dispatcher.invoke(
+                P,
+                ToolInvocation(
+                    command_id="wrong-verification",
+                    tool=ref,
+                    arguments_json=json.dumps(arguments),
+                ),
+            )
             assert refused.status == "rejected" and refused.data_json is None
         assert call("jira.transitions.read", resource_id="100")["complete"]
         assert not call("slack.thread.read", resource_id="C123", thread_ts="1.0")["complete"]

@@ -200,28 +200,40 @@ it("keeps writing and allows an explicit retry when a successful HTTP response h
 });
 it("keeps the correction reachable when the latest Goal has no assessed requirements", async () => {
   const { user, focus, preview, view, node, fetch } = setup();
-  await user.click(screen.getByRole('button',{name:'Update or correct this requirement'}));
-  const text = 'Keep the exact correction after revision — 東京';
-  fireEvent.change(screen.getByRole('textbox',{name:'Your update or correction'}),{target:{value:text}});
+  await user.click(
+    screen.getByRole("button", { name: "Update or correct this requirement" }),
+  );
+  const text = "Keep the exact correction after revision — 東京";
+  fireEvent.change(
+    screen.getByRole("textbox", { name: "Your update or correction" }),
+    { target: { value: text } },
+  );
   const latest = structuredClone(focus);
-  latest.goal.version_id = 'atlas-unassessed-version';
+  latest.goal.version_id = "atlas-unassessed-version";
   latest.gap.goal_version_id = latest.goal.version_id;
   latest.gap.conditions = [];
-  latest.gap.freshness = 'unavailable';
+  latest.gap.freshness = "unavailable";
   latest.gap.assessment_id = null;
   preview.data.focuses.atlas.goal.version_id = latest.goal.version_id;
-  await user.click(screen.getByRole('button',{name:'Save update'}));
-  await screen.findByRole('alert');
+  await user.click(screen.getByRole("button", { name: "Save update" }));
+  await screen.findByRole("alert");
   view.rerender(node(latest));
-  expect(await screen.findByRole('textbox',{name:'Your update or correction'})).toHaveValue(text);
-  await user.click(screen.getByRole('button',{name:'Use latest version'}));
-  await user.click(screen.getByRole('button',{name:'Save update'}));
-  expect(await screen.findByText('Update saved')).toBeVisible();
-  const posts = fetch.mock.calls.filter(([path,init])=>String(path)==='/api/ask/feedback'&&init?.method==='POST').map(([,init])=>JSON.parse(String(init?.body)));
+  expect(
+    await screen.findByRole("textbox", { name: "Your update or correction" }),
+  ).toHaveValue(text);
+  await user.click(screen.getByRole("button", { name: "Use latest version" }));
+  await user.click(screen.getByRole("button", { name: "Save update" }));
+  expect(await screen.findByText("Update saved")).toBeVisible();
+  const posts = fetch.mock.calls
+    .filter(
+      ([path, init]) =>
+        String(path) === "/api/ask/feedback" && init?.method === "POST",
+    )
+    .map(([, init]) => JSON.parse(String(init?.body)));
   expect(posts).toHaveLength(2);
   expect(posts[1].text).toBe(text);
   expect(posts[1].goal_version_id).toBe(latest.goal.version_id);
-  expect(JSON.parse(posts[1].context)).not.toHaveProperty('condition_id');
+  expect(JSON.parse(posts[1].context)).not.toHaveProperty("condition_id");
 });
 it("retains pending custody and the eventual receipt while the requirement unmounts and reopens", async () => {
   const { user, fetch, view, node } = setup();

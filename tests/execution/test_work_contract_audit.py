@@ -53,12 +53,19 @@ def test_bound_identity_is_in_the_actual_emitted_provider_schema():
     def transport(command, prompt, workspace, timeout):
         schema = json.loads((workspace / "company-work-response.schema.json").read_text())
         from tests.support.work_decision_wire import work_wire
-        choice = next(item for item in schema["properties"]["decision"]["anyOf"] if item["properties"]["kind"]["const"] == "plan")
+
+        choice = next(
+            item
+            for item in schema["properties"]["decision"]["anyOf"]
+            if item["properties"]["kind"]["const"] == "plan"
+        )
         properties = choice["properties"]["plan"]["properties"]
         assert properties["steps"]["items"]["properties"]["key"]["enum"] == [ISSUED]
         assert properties["steps"]["items"]["properties"]["depends_on"]["items"]["enum"] == [ISSUED]
         assert "completion_keys" not in properties and "version" not in properties
-        (workspace / "company-work-response.json").write_text(json.dumps(work_wire(proposal(ISSUED))))
+        (workspace / "company-work-response.json").write_text(
+            json.dumps(work_wire(proposal(ISSUED)))
+        )
         return subprocess.CompletedProcess(command, 0, "", "")
 
     model = CodexWorkModel(CodexCliConfig(), runner=transport)

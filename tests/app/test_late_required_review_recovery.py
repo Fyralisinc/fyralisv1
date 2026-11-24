@@ -86,7 +86,8 @@ def test_late_identity_required_review_uses_retained_full_author_then_publishes_
                     if len(contacts) == 1:
                         assert not packet.get("required_state_review_entry_handles")
                         proof["initial_mosaic_context"] = [
-                            row["state_context"] for row in packet["object_catalog"]
+                            row["state_context"]
+                            for row in packet["object_catalog"]
                             if row["canonical_name"] == "Mosaic service"
                         ]
                         # This broad candidate lookup offers an identity choice without an
@@ -131,9 +132,9 @@ def test_late_identity_required_review_uses_retained_full_author_then_publishes_
                                                     "targets": [candidate["selector"]],
                                                     "support": [],
                                                     "reason": (
-                                                    "The partial name denotes "
-                                                    "this existing service."
-                                                ),
+                                                        "The partial name denotes "
+                                                        "this existing service."
+                                                    ),
                                                     "author_fallback": False,
                                                 }
                                             ]
@@ -171,12 +172,15 @@ def test_late_identity_required_review_uses_retained_full_author_then_publishes_
                             },
                         }
                         staged_result = (
-                            await assess_fixture_support(sdk, await sdk.call_tool(
-                                "stage_state_changes",
-                                {
-                                    "submission": proposal,
-                                },
-                            ))
+                            await assess_fixture_support(
+                                sdk,
+                                await sdk.call_tool(
+                                    "stage_state_changes",
+                                    {
+                                        "submission": proposal,
+                                    },
+                                ),
+                            )
                         ).structured_content
                         assert staged_result["settled"], staged_result
                         self.first_sibling = copy.deepcopy(proposal["response"]["objects"][0])
@@ -230,30 +234,33 @@ def test_late_identity_required_review_uses_retained_full_author_then_publishes_
                         assert required["question"] == "Recorded control 00"
                         assert required["belief"] in required_context
                         amended = (
-                            await assess_fixture_support(sdk, await sdk.call_tool(
-                                "amend_state_changes",
-                                {
-                                    "amendment": {
-                                        "additions": [
-                                            {
-                                                "target": draft_choice(
-                                                    view, kind="collection", label="objects"
-                                                ),
-                                                "value": {
-                                                    "object": required["object"],
-                                                    "beliefs": [
-                                                        {
-                                                            "belief": required["belief"],
-                                                            "decision": "unaffected",
-                                                        }
-                                                    ],
-                                                    "remove": [],
-                                                },
-                                            }
-                                        ],
-                                    }
-                                },
-                            ))
+                            await assess_fixture_support(
+                                sdk,
+                                await sdk.call_tool(
+                                    "amend_state_changes",
+                                    {
+                                        "amendment": {
+                                            "additions": [
+                                                {
+                                                    "target": draft_choice(
+                                                        view, kind="collection", label="objects"
+                                                    ),
+                                                    "value": {
+                                                        "object": required["object"],
+                                                        "beliefs": [
+                                                            {
+                                                                "belief": required["belief"],
+                                                                "decision": "unaffected",
+                                                            }
+                                                        ],
+                                                        "remove": [],
+                                                    },
+                                                }
+                                            ],
+                                        }
+                                    },
+                                ),
+                            )
                         ).structured_content
                         assert amended["settled"], amended
                         after_view = (

@@ -30,8 +30,11 @@ def test_lease_fence_records_exact_failure_then_valid_lease_publishes(
         with connection_factory() as connection:
             connection.execute(
                 "UPDATE semantic_runs.goal_gap_views SET lease_until="
-                + ("NULL" if failure == "expiry_missing"
-                   else "clock_timestamp()-interval '1 second'")
+                + (
+                    "NULL"
+                    if failure == "expiry_missing"
+                    else "clock_timestamp()-interval '1 second'"
+                )
                 + " WHERE tenant_id=%s AND view_id=%s",
                 (str(principal.tenant_id), lease.view_id),
             )
@@ -66,7 +69,8 @@ def test_lease_fence_records_exact_failure_then_valid_lease_publishes(
     # lease, otherwise use the still valid lease that the mistaken caller did not hold.
     valid = (
         store.claim(principal, refresh.refresh_id)
-        if failure in {"expired", "expiry_missing"} else lease
+        if failure in {"expired", "expiry_missing"}
+        else lease
     )
     assert valid is not None
     assessment = store.publish(principal, valid, released, watches=())

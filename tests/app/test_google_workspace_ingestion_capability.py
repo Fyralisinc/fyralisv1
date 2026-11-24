@@ -29,9 +29,7 @@ def test_governed_calendar_event_custody_reaches_document_envelopes(
         (200, {}, terminal_calendar_list_page()),
     ]
     with mock_source(responses) as (base_url, _requests):
-        worker, _, _, configuration, _, objects, broker = _worker(
-            connection_factory, base_url
-        )
+        worker, _, _, configuration, _, objects, broker = _worker(connection_factory, base_url)
         for step in range(3):
             assert worker.process_one(now=NOW + timedelta(microseconds=step)) is not None
 
@@ -63,4 +61,3 @@ def test_governed_calendar_event_custody_reaches_document_envelopes(
         isinstance(deserialize_normalized_envelope(item.payload).root, DocumentProjectionEnvelopeV1)
         for item in outputs
     )
-

@@ -34,12 +34,14 @@ def captured_case():
             "evidence": case["sources"][g["source"]]["captured_handle"],
             "quote": g["quote"],
             "reason": g["reason"],
-            "pursuit_support": [{
-                "evidence": case["sources"][
-                    case["goal_basis_source"][g["goal"]]
-                ]["captured_handle"],
-                "quote": case["sources"][case["goal_basis_source"][g["goal"]]]["content"],
-            }],
+            "pursuit_support": [
+                {
+                    "evidence": case["sources"][case["goal_basis_source"][g["goal"]]][
+                        "captured_handle"
+                    ],
+                    "quote": case["sources"][case["goal_basis_source"][g["goal"]]]["content"],
+                }
+            ],
         }
         for g in case["role_gaps"]
     ]
@@ -200,10 +202,13 @@ def test_shared_pursuit_context_preserves_native_lineage_and_basis_for_both_cons
     from tests.providers.test_goal_reconciliation import request
 
     issued = request(existing=True)
-    evidence = issued.evidence[0].model_copy(update={
-        "source_item_key": "slack:channel:parent:reply", "parent_item_id": "parent",
-        "surface": "slack.reply",
-    })
+    evidence = issued.evidence[0].model_copy(
+        update={
+            "source_item_key": "slack:channel:parent:reply",
+            "parent_item_id": "parent",
+            "surface": "slack.reply",
+        }
+    )
     issued = issued.model_copy(update={"evidence": (evidence, *issued.evidence[1:])})
     shared = review.context(issued)
     packet = review.packet(issued, {"response": {"goal_updates": []}})
@@ -218,15 +223,18 @@ def test_shared_pursuit_context_preserves_native_lineage_and_basis_for_both_cons
     assert authored["goals"] == shared["current_goals"]
     assert authored["participation_context"]["source_lineage"] == shared["source_lineage"]
     assert "current_goals" not in authored["participation_context"]
-    assert authored["participation_context"]["pursuit_sources"][0][
-        "visible_basis_evidence"
-    ] == [issued.evidence[0].handle.token]
+    assert authored["participation_context"]["pursuit_sources"][0]["visible_basis_evidence"] == [
+        issued.evidence[0].handle.token
+    ]
 
 
 def test_existing_pursuit_gap_requires_its_delivered_original_basis_or_stays_uncertain():
     case, inputs, gaps, _ = captured_case()
-    current = {"complete": False, "reviewed_evidence": inputs["trigger_evidence"],
-               "gaps": [gaps[0]]}
+    current = {
+        "complete": False,
+        "reviewed_evidence": inputs["trigger_evidence"],
+        "gaps": [gaps[0]],
+    }
     missing = copy.deepcopy(current)
     missing["gaps"][0].pop("pursuit_support")
     with pytest.raises(jsonschema.ValidationError):
@@ -235,9 +243,12 @@ def test_existing_pursuit_gap_requires_its_delivered_original_basis_or_stays_unc
         review.feedback(inputs, missing)
     unrelated = copy.deepcopy(current)
     fee_parent = case["sources"]["fee_parent"]
-    unrelated["gaps"][0]["pursuit_support"] = [{
-        "evidence": fee_parent["captured_handle"], "quote": fee_parent["content"],
-    }]
+    unrelated["gaps"][0]["pursuit_support"] = [
+        {
+            "evidence": fee_parent["captured_handle"],
+            "quote": fee_parent["content"],
+        }
+    ]
     with pytest.raises(ValueError, match="issued basis"):
         review.feedback(inputs, unrelated)
     unavailable = copy.deepcopy(inputs)
@@ -248,11 +259,23 @@ def test_existing_pursuit_gap_requires_its_delivered_original_basis_or_stays_unc
     ):
         review.feedback(unavailable, current)
     # Retain scope uncertainty without a made-up transfer when acquisition cannot resolve it.
-    observation = {"evidence": fee_parent["captured_handle"], "quote": fee_parent["content"],
-                   "reason": "Miner payments do not establish roles in user EE-basefee design."}
-    assert review.feedback(inputs, {"complete": True,
-        "reviewed_evidence": inputs["trigger_evidence"], "gaps": [],
-        "observations": [observation]}) is None
+    observation = {
+        "evidence": fee_parent["captured_handle"],
+        "quote": fee_parent["content"],
+        "reason": "Miner payments do not establish roles in user EE-basefee design.",
+    }
+    assert (
+        review.feedback(
+            inputs,
+            {
+                "complete": True,
+                "reviewed_evidence": inputs["trigger_evidence"],
+                "gaps": [],
+                "observations": [observation],
+            },
+        )
+        is None
+    )
     assert review.feedback(inputs, current)["targets"][0]["goals"] == [
         case["goals"]["vk"]["handle"]
     ]

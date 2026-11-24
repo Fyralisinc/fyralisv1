@@ -90,9 +90,11 @@ def main() -> None:
     active_settings = None
     if args.runtime_settings is not None:
         from fyralis.app.runtime_settings import RuntimeSettingsService
+
         managers = tuple(o.principal for o in config.operators if o.manage_runtime_settings)
         runtime_settings = RuntimeSettingsService(
-            args.runtime_settings, config.learning_principal.tenant_id,
+            args.runtime_settings,
+            config.learning_principal.tenant_id,
             lambda principal: principal in managers,
         )
         active_settings = runtime_settings.active.settings
@@ -100,10 +102,18 @@ def main() -> None:
         parser.error("Automatic work requires explicit --runtime-settings")
     secrets = tuple(SecretStr(o.secret_file.read_text().strip()) for o in config.operators)
     # Constructor validates credentials before admitting any sessions or inference.
-    calls = AskCalls(args.receipts, calls=args.max_calls, **({
-        "input_bytes": active_settings.provider.input_bytes,
-        "input_tokens": active_settings.provider.input_tokens,
-    } if active_settings else {}))
+    calls = AskCalls(
+        args.receipts,
+        calls=args.max_calls,
+        **(
+            {
+                "input_bytes": active_settings.provider.input_bytes,
+                "input_tokens": active_settings.provider.input_tokens,
+            }
+            if active_settings
+            else {}
+        ),
+    )
 
     def connect() -> psycopg.Connection[tuple[Any, ...]]:
         return psycopg.connect(
@@ -116,12 +126,18 @@ def main() -> None:
         CodexCliConfig(
             model=args.model,
             reasoning_effort=args.reasoning_effort,
-            timeout_seconds=active_settings.provider.timeout_seconds if active_settings else args.timeout_seconds,
-            **({
-                "native_context_characters": active_settings.provider.native_context_characters,
-                "native_tool_calls": active_settings.provider.native_tool_calls,
-                "response_bytes": active_settings.provider.response_bytes,
-            } if active_settings else {}),
+            timeout_seconds=active_settings.provider.timeout_seconds
+            if active_settings
+            else args.timeout_seconds,
+            **(
+                {
+                    "native_context_characters": active_settings.provider.native_context_characters,
+                    "native_tool_calls": active_settings.provider.native_tool_calls,
+                    "response_bytes": active_settings.provider.response_bytes,
+                }
+                if active_settings
+                else {}
+            ),
         ),
         runner=calls.invoke,
         tool_runner=calls.invoke,
@@ -168,12 +184,18 @@ def main() -> None:
             ),
         )
         if runtime_settings is not None:
-            runtime_settings.automation_status = lambda: {"status": "disabled" if not active_settings.automation.enabled else "not_authorized"}
+            runtime_settings.automation_status = lambda: {
+                "status": "disabled" if not active_settings.automation.enabled else "not_authorized"
+            }
         if args.authorize_automation and active_settings.automation.enabled:
             from fyralis.app.pilot_worker import PilotAutomationLoop
+
             automatic = PilotAutomationLoop(
-                runtime, config.learning_principal, active_settings.automation,
-                authorized=True, record=lambda value: calls.save("automation-status.json", value),
+                runtime,
+                config.learning_principal,
+                active_settings.automation,
+                authorized=True,
+                record=lambda value: calls.save("automation-status.json", value),
             )
             runtime_settings.automation_status = lambda: automatic.last
             automatic.start()
@@ -209,11 +231,15 @@ def main() -> None:
                 "model": args.model,
                 "reasoning": args.reasoning_effort,
                 "timeout_seconds": provider.config.timeout_seconds,
-                **({"runtime_settings": runtime_settings.active.model_dump(mode="json")}
-                   if runtime_settings else {}),
+                **(
+                    {"runtime_settings": runtime_settings.active.model_dump(mode="json")}
+                    if runtime_settings
+                    else {}
+                ),
                 "origin": f"http://{args.hostname}:{args.port}",
                 "scope": "bounded automatic Learning; no intake or actuator"
-                if automatic is not None else "human-operated pilot; no actuator",
+                if automatic is not None
+                else "human-operated pilot; no actuator",
             },
         )
         uvicorn.run(
@@ -227,7 +253,11 @@ def main() -> None:
         )
     finally:
         if automatic is not None:
-            automatic.close(timeout=provider.config.timeout_seconds * active_settings.automation.learning_max_passes_per_cycle + 30)
+            automatic.close(
+                timeout=provider.config.timeout_seconds
+                * active_settings.automation.learning_max_passes_per_cycle
+                + 30
+            )
         calls.close()
 
 

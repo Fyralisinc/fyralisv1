@@ -147,7 +147,9 @@ it("a successful old submission does not clear text edited while it was pending"
   fireEvent.change(screen.getByLabelText("Your reply"), {
     target: { value: "My newer thought" },
   });
-  await act(async () => finish({ kind: "work", work: { ...waiting, version: 6 } }));
+  await act(async () =>
+    finish({ kind: "work", work: { ...waiting, version: 6 } }),
+  );
   expect(screen.getByLabelText("Your reply")).toHaveValue("My newer thought");
 });
 

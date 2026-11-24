@@ -30,25 +30,41 @@ def test_known_uncached_other_question_reference_does_not_hydrate_current_capabi
     operations_env, monkeypatch
 ):
     e = operations_env
-    _observed_batch(e, "hydration-wide-paperwork", {
-        f"unrelated-history-{index}": f"CementCo attributed filing serial{index}."
-        for index in range(65)
-    })
+    _observed_batch(
+        e,
+        "hydration-wide-paperwork",
+        {
+            f"unrelated-history-{index}": f"CementCo attributed filing serial{index}."
+            for index in range(65)
+        },
+    )
     wide = _publish_wide_capability(e, monkeypatch)
     foreign_owner = register_object(e.app.objects, e.tenant, "Quartz Research", "quartz")
-    observed(e.app, e.origin, foreign_owner,
-             "Quartz Research sensor alignment is recorded separately.", "other-question-only")
+    observed(
+        e.app,
+        e.origin,
+        foreign_owner,
+        "Quartz Research sensor alignment is recorded separately.",
+        "other-question-only",
+    )
     loop = e.app.scientific_learning_loop
     handles = LearningHandles()
     known_context = []
 
     def known_author(discovery, select, prepare, **options):
-        seeds = select(LearningDiscoveryOutput(seeds=(LearningSeedProposal(
-            ordinal=1, hypothesis="What alignment was reported for Quartz?",
-            why_useful="Keep the independent attributed observation available.",
-            focus_object_ids=(foreign_owner.object_id,),
-            source_entry_version_ids=("other-question-only:1",),
-        ),)))
+        seeds = select(
+            LearningDiscoveryOutput(
+                seeds=(
+                    LearningSeedProposal(
+                        ordinal=1,
+                        hypothesis="What alignment was reported for Quartz?",
+                        why_useful="Keep the independent attributed observation available.",
+                        focus_object_ids=(foreign_owner.object_id,),
+                        source_entry_version_ids=("other-question-only:1",),
+                    ),
+                )
+            )
+        )
         question = prepare(seeds[0])
         context = question.current()
         assert "other-question-only:1" in {
@@ -57,49 +73,75 @@ def test_known_uncached_other_question_reference_does_not_hydrate_current_capabi
         known_context.append(context)
         handles.issue(context.model_dump(mode="json"))
         question.explain("Quartz's attributed report does not establish a reusable capability.")
-        assert question.submit(LearningHypothesisOutput(
-            decision="no_candidate", reason="Preserve the reported local fact without inference.",
-            capability_review=capability_review(question.current()),
-        ))["status"] == "accepted"
+        assert (
+            question.submit(
+                LearningHypothesisOutput(
+                    decision="no_candidate",
+                    reason="Preserve the reported local fact without inference.",
+                    capability_review=capability_review(question.current()),
+                )
+            )["status"]
+            == "accepted"
+        )
 
     monkeypatch.setattr(e.learning, "run_learning_pass_with_tools", known_author)
     known_run = RunId("known-other-question")
     known_snapshot = e.app.retrieval.freeze_snapshot(e.tenant, e.origin, known_run)
-    assert loop.run_pass_with_tools(
-        ScientificLearningFrontierRequest(
-            tenant_id=e.tenant, principal=e.origin, learning_run_id=known_run,
-            learning_scope="workflow_authoring:known-other-question",
-            source_entry_version_ids=("other-question-only:1",),
-        ),
-        ScientificLearningSeedRequest(
-            tenant_id=e.tenant, principal=e.origin, snapshot=known_snapshot,
-            learning_scope="workflow_authoring:known-other-question",
-        ),
-    ).status == "completed"
+    assert (
+        loop.run_pass_with_tools(
+            ScientificLearningFrontierRequest(
+                tenant_id=e.tenant,
+                principal=e.origin,
+                learning_run_id=known_run,
+                learning_scope="workflow_authoring:known-other-question",
+                source_entry_version_ids=("other-question-only:1",),
+            ),
+            ScientificLearningSeedRequest(
+                tenant_id=e.tenant,
+                principal=e.origin,
+                snapshot=known_snapshot,
+                learning_scope="workflow_authoring:known-other-question",
+            ),
+        ).status
+        == "completed"
+    )
 
-    foreign_id = handles.decode(handles.issue({
-        "entry_version_ids": ["other-question-only:1"],
-    }))["entry_version_ids"][0]
+    foreign_id = handles.decode(
+        handles.issue(
+            {
+                "entry_version_ids": ["other-question-only:1"],
+            }
+        )
+    )["entry_version_ids"][0]
     assert foreign_id == "other-question-only:1"
     checks = []
 
     def current_author(discovery, select, prepare, **options):
-        seeds = select(LearningDiscoveryOutput(seeds=(LearningSeedProposal(
-            ordinal=1, hypothesis="Does the procedure establish dispatch capacity?",
-            why_useful="Keep procedure separate from unknown current capacity.",
-            focus_object_ids=(e.owner.object_id,),
-            source_entry_version_ids=tuple(
-                entry.entry_version_id for entry in discovery.frontier_entries
-            ),
-        ),)))
+        seeds = select(
+            LearningDiscoveryOutput(
+                seeds=(
+                    LearningSeedProposal(
+                        ordinal=1,
+                        hypothesis="Does the procedure establish dispatch capacity?",
+                        why_useful="Keep procedure separate from unknown current capacity.",
+                        focus_object_ids=(e.owner.object_id,),
+                        source_entry_version_ids=tuple(
+                            entry.entry_version_id for entry in discovery.frontier_entries
+                        ),
+                    ),
+                )
+            )
+        )
         question = prepare(seeds[0])
         context = question.current()
         eligible = {
             entry.entry_version_id for history in context.trajectories for entry in history.entries
         }
         support = {
-            ref.entry_version_id for view in context.capability_context
-            for step in view.record.definition.steps for ref in step.support
+            ref.entry_version_id
+            for view in context.capability_context
+            for step in view.record.definition.steps
+            for ref in step.support
         }
         assert foreign_id not in eligible | support
         legitimate = sorted(support - eligible)[0]
@@ -148,31 +190,48 @@ def test_known_uncached_other_question_reference_does_not_hydrate_current_capabi
 
         entry = context.trajectories[0].entries[0]
         question.explain("The qualified procedure does not establish available dispatch capacity.")
-        assert question.submit(LearningHypothesisOutput(
-            decision="no_candidate", reason="No new scientific claim follows from these reads.",
-            capability_review=capability_review(question.current()),
-            request_assessment=CapabilityRequestAssessment(
-                capability=wide, status="unknown", summary="Available capacity remains unknown.",
-                observations=(LearningObservation(
-                    entry_version_id=entry.entry_version_id, quote=entry.statement,
-                ),),
-            ),
-        ))["status"] == "accepted"
+        assert (
+            question.submit(
+                LearningHypothesisOutput(
+                    decision="no_candidate",
+                    reason="No new scientific claim follows from these reads.",
+                    capability_review=capability_review(question.current()),
+                    request_assessment=CapabilityRequestAssessment(
+                        capability=wide,
+                        status="unknown",
+                        summary="Available capacity remains unknown.",
+                        observations=(
+                            LearningObservation(
+                                entry_version_id=entry.entry_version_id,
+                                quote=entry.statement,
+                            ),
+                        ),
+                    ),
+                )
+            )["status"]
+            == "accepted"
+        )
 
     monkeypatch.setattr(e.learning, "run_learning_pass_with_tools", current_author)
     current_run = RunId("current-capability-hydration")
     snapshot = e.app.retrieval.freeze_snapshot(e.tenant, e.origin, current_run)
     result = loop.run_pass_with_tools(
         ScientificLearningFrontierRequest(
-            tenant_id=e.tenant, principal=e.origin, learning_run_id=current_run,
-            learning_scope="current-capability-hydration", capability_snapshot=snapshot,
+            tenant_id=e.tenant,
+            principal=e.origin,
+            learning_run_id=current_run,
+            learning_scope="current-capability-hydration",
+            capability_snapshot=snapshot,
             capability_need=CapabilityNeed(
-                capability=wide, requested_outcome="Confirm dispatch capacity",
+                capability=wide,
+                requested_outcome="Confirm dispatch capacity",
                 materiality="Procedure does not establish current available capacity.",
             ),
         ),
         ScientificLearningSeedRequest(
-            tenant_id=e.tenant, principal=e.origin, snapshot=snapshot,
+            tenant_id=e.tenant,
+            principal=e.origin,
+            snapshot=snapshot,
             learning_scope="current-capability-hydration",
         ),
     )

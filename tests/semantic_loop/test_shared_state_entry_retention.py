@@ -269,9 +269,10 @@ def test_absent_retained_entries_do_not_abort_authorized_refresh(
                 if any(entry.entry in retained for entry in owner.entries)
             )
             assert retained_owner.write_scope == "visible_support_only"
-            assert tuple(
-                owner for owner in refreshed.object_local_states if owner != retained_owner
-            ) == baseline.object_local_states
+            assert (
+                tuple(owner for owner in refreshed.object_local_states if owner != retained_owner)
+                == baseline.object_local_states
+            )
             support_only_write = SemanticTurnResponse(
                 calls=(
                     UpdateObjectStateCall(
@@ -292,8 +293,7 @@ def test_absent_retained_entries_do_not_abort_authorized_refresh(
                 refreshed_request, support_only_write
             )
             assert any(
-                "object_state_visible_target_support_only" in issue
-                for issue in support_only_issues
+                "object_state_visible_target_support_only" in issue for issue in support_only_issues
             ), support_only_issues
             wrong_owner = SemanticTurnResponse(
                 calls=(

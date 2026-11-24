@@ -20,13 +20,13 @@ import psycopg
 from psycopg import sql
 from pydantic import BaseModel, ConfigDict
 
+from fyralis.answering import QuestionRequest
 from fyralis.app import compose_runtime
 from fyralis.app.capability_inquiries import HumanAnswer
 from fyralis.app.goal_declarations import GoalDeclarationGrant
 from fyralis.app.human_inquiry_qualification import HumanInquiryDispatchGate
 from fyralis.app.human_inquiry_worker import HumanInquiryWorker
 from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
-from fyralis.answering import QuestionRequest
 from fyralis.foundation import FrozenClock, PrincipalContext, PrincipalId, RunId, TenantId
 from fyralis.objects import ObjectKind
 from fyralis.providers.codex_transport import CodexCliConfig, _run_process
@@ -251,6 +251,7 @@ class Database:
 
 def recorded_intake(directory):
     import asyncio
+
     from tests.support.native_mcp import client
 
     events = [
@@ -402,10 +403,9 @@ def run_case(db, directory, case, model, calls, *, live, gate=None, baseline=Fal
     name, connect = db.create(case["id"])
     if calls:
         calls.phase = case["id"] + ":digital-intake"
-    app, origin, people, company, raw, runner, host, learning = seed_case(
+    app, origin, people, company, raw, runner, host, _learning = seed_case(
         connect, case, model, live=live, prior=prior
     )
-    initial_calls = 0 if calls is None else calls.budget.snapshot()["physical_calls"]
     receipt = {
         "case": case["id"],
         "records": case["records"],
@@ -447,7 +447,7 @@ def run_case(db, directory, case, model, calls, *, live, gate=None, baseline=Fal
     # Respect the real attention projection: do not deliver a policy-suppressed question.
     selected = None
     for question in questions:
-        for person_name, person in people.items():
+        for person_name, _person in people.items():
             employee = origin.model_copy(update={"principal_id": PrincipalId(person_name)})
             inbox = app.human_inquiries.inbox(employee)
             if any(q["question_id"] == question["question_id"] for q in inbox):
@@ -578,6 +578,7 @@ def run_case(db, directory, case, model, calls, *, live, gate=None, baseline=Fal
 
 def cold_read(path):
     from types import SimpleNamespace
+
     from fyralis.foundation import ObjectId
 
     value = json.loads(Path(path).read_text())

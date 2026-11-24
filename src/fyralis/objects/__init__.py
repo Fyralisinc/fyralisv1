@@ -60,10 +60,10 @@ from fyralis.objects.native_identity import NativeIdentityClaim, admit_native_id
 from fyralis.objects.payload import normalize_alias
 from fyralis.objects.postgres import ObjectFaultInjector, ObjectPublicationFence, ObjectRegistry
 from fyralis.objects.resolution import (
-    is_grammatical_reference,
     GroundingCandidate,
     GroundingMatch,
     exact_grounding_matches,
+    is_grammatical_reference,
 )
 from fyralis.objects.types import (
     AddAliasRequest,
@@ -168,8 +168,8 @@ __all__ = [
     "ResolutionKind",
     "SourceReferenceInput",
     "admit_native_identity",
-    "exact_grounding_matches",
     "anchor_identity_output",
+    "exact_grounding_matches",
     "is_grammatical_reference",
     "normalize_alias",
     "source_spans",

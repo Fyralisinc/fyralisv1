@@ -71,9 +71,9 @@ def test_document_continuation_recovers_and_publishes_only_trigger(
     advances = []
     advance = app.semantic_loop.advance_identity_context
 
-    def advancing(request, prepared):
+    def advancing(request, prepared, **kwargs):
         advances.append(request)
-        return advance(request, prepared)
+        return advance(request, prepared, **kwargs)
 
     monkeypatch.setattr(app.semantic_loop, "advance_identity_context", advancing)
 
@@ -94,7 +94,9 @@ def test_document_continuation_recovers_and_publishes_only_trigger(
                 read(("h_unissued",))
             before_read = len(initial_reads)
             result, turn = read((seed,))
-            assert len(initial_reads) == before_read
+            # A new section extends the prepared source scope and reranks State
+            # once without rebuilding raw preparation; exact recovery reuses it.
+            assert len(initial_reads) == before_read + int(len(calls) == 1)
             assert turn == app.semantic_loop.preview_identity_turn(
                 advances[-1], retain_issued_state_entries=True
             )

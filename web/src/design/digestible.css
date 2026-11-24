@@ -217,5 +217,17 @@
 }
 
 /* Account actions stay reachable above the shared dock. */
-.topbar .account-menu > div > button { min-height: 44px; width: 100%; padding: 8px 12px; font-size: var(--type-control); line-height: 1.4; border: 0; border-radius: 8px; background: transparent; text-align: start; }
-.topbar .account-menu > div > button:hover { background: var(--accent-soft); }
+.topbar .account-menu > div > button {
+  min-height: 44px;
+  width: 100%;
+  padding: 8px 12px;
+  font-size: var(--type-control);
+  line-height: 1.4;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  text-align: start;
+}
+.topbar .account-menu > div > button:hover {
+  background: var(--accent-soft);
+}

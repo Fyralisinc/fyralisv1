@@ -33,18 +33,14 @@ class State:
     def __init__(self) -> None:
         self.wakes: list[tuple[object, object, datetime]] = []
 
-    def wake_resource(
-        self, installation: object, resource: object, *, now: datetime
-    ) -> bool:
+    def wake_resource(self, installation: object, resource: object, *, now: datetime) -> bool:
         self.wakes.append((installation, resource, now))
         return len(self.wakes) == 1
 
 
 def _raw(action: str) -> bytes:
     data: dict[str, object] = (
-        {"webhookActionType": "ping"}
-        if action == "ping"
-        else {"job": {"id": "provider-overlay"}}
+        {"webhookActionType": "ping"} if action == "ping" else {"job": {"id": "provider-overlay"}}
     )
     return json.dumps(
         {"webhookActionId": ACTION_ID, "action": action, "data": data},

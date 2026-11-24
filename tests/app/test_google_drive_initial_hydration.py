@@ -113,14 +113,17 @@ def test_initial_hydration_lease_recovers_only_after_expiry(connection_factory) 
         lease_ttl=timedelta(minutes=1),
     )
     assert first is not None
-    assert work.claim(
-        authority=authority,
-        root_receipt=root,
-        permission_policy=policy,
-        worker_id="next",
-        now=NOW + timedelta(seconds=30),
-        lease_ttl=timedelta(minutes=1),
-    ) is None
+    assert (
+        work.claim(
+            authority=authority,
+            root_receipt=root,
+            permission_policy=policy,
+            worker_id="next",
+            now=NOW + timedelta(seconds=30),
+            lease_ttl=timedelta(minutes=1),
+        )
+        is None
+    )
     recovered = work.claim(
         authority=authority,
         root_receipt=root,

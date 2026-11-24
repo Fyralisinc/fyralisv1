@@ -24,7 +24,9 @@ class GoalAssessmentContext(Contract):
     success_criteria: tuple[GoalSuccessCriterion, ...] = Field(
         default=(), max_length=8, exclude_if=lambda values: not values
     )
-    sources: Annotated[tuple[GoalAssessmentSource, ...], Field(min_length=1, max_length=GOAL_ASSESSMENT_SOURCES)]
+    sources: Annotated[
+        tuple[GoalAssessmentSource, ...], Field(min_length=1, max_length=GOAL_ASSESSMENT_SOURCES)
+    ]
 
     @model_validator(mode="after")
     def original_intent(self) -> "GoalAssessmentContext":

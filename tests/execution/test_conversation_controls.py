@@ -208,9 +208,12 @@ def test_human_wait_reply_corrects_reference_then_completes_native_work(work_dat
     assert work.read(P, work_id).status == "waiting"
     correct = "Reply to work " + work_id + ": the reviewer is Arjun."
     args = values(correct, control("reply", work_id, correct), command="correct-reference")
-    args = (args[0].model_copy(update={
-        "message_reply_target": product.reply_target(P, work_id=work_id)
-    }), args[1])
+    args = (
+        args[0].model_copy(
+            update={"message_reply_target": product.reply_target(P, work_id=work_id)}
+        ),
+        args[1],
+    )
     resumed = product.apply(*args)["work"]
     assert resumed["status"] == "queued" and resumed["wait"] is None
     assert product.apply(*args)["work"] == resumed

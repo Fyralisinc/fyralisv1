@@ -296,13 +296,16 @@ def test_causal_goal_inquiry_approval_two_interventions_and_reassessment(
         grant = host.authority.grant(p, optional)
         assert grant is not None and grant.valid_until > instant
         expired_components = tuple(
-            component.method for component in host.execution.authoring_components(
+            component.method
+            for component in host.execution.authoring_components(
                 p, tools=host.dispatcher.discover(p)
-            ) if any(optional in step.tools for step in component.steps)
+            )
+            if any(optional in step.tools for step in component.steps)
         )
         assert expired_components
         host.authority.put_grant(
-            p, grant.model_copy(update={"valid_until": instant - timedelta(seconds=1)}),
+            p,
+            grant.model_copy(update={"valid_until": instant - timedelta(seconds=1)}),
             expected=grant,
         )
         assert not host.dispatcher.discover(p, refs=frozenset({optional}))
@@ -365,7 +368,9 @@ def test_causal_goal_inquiry_approval_two_interventions_and_reassessment(
     detail = read_assignment(service, p, state.pursuit_id)
     assert detail.assignment.status == "achieved"
     assert detail.baseline and detail.baseline.finding == "18 of 100 fixed onboarding cases fail."
-    assert detail.observation and detail.observation.finding == "0 of 100 fixed onboarding cases fail."
+    assert (
+        detail.observation and detail.observation.finding == "0 of 100 fixed onboarding cases fail."
+    )
     assert detail.observation.evidence_ids
     assert len(detail.jobs) == 3 and all(job.status == "completed" for job in detail.jobs)
     assert read_assignment(service, p, state.pursuit_id) == detail
@@ -611,9 +616,11 @@ def test_oneoff_verifier_scope_corrects_before_adoption_and_verifies_same_work(
         monkeypatch.setattr(
             host.preparation,
             "host_authority",
-            lambda p, c: replace(a, resource_ids=a.resource_ids | {case_resource})
-            if (a := authority(p, c)) is not None
-            else None,
+            lambda p, c: (
+                replace(a, resource_ids=a.resource_ids | {case_resource})
+                if (a := authority(p, c)) is not None
+                else None
+            ),
         )
         resolver = host.preparation.builder.resolve_reference
         assert isinstance(resolver, NativeSlotResolver)
@@ -627,7 +634,11 @@ def test_oneoff_verifier_scope_corrects_before_adoption_and_verifies_same_work(
                 workspace.model_copy(
                     update={
                         "reference": workspace.reference.model_copy(
-                            update={"key": "case", "native_kind": "issue", "native_id": case_resource}
+                            update={
+                                "key": "case",
+                                "native_kind": "issue",
+                                "native_id": case_resource,
+                            }
                         ),
                         "aliases": ("Current incident",),
                     }
@@ -655,9 +666,11 @@ def test_oneoff_verifier_scope_corrects_before_adoption_and_verifies_same_work(
             ref.reference_kind == "issue" and ref.native_id == case_resource
             for ref in request.resource_references
         )
-        assert {description.resource_ids for description in request.tools if description.tool in {APPLY, CHECK}} == {
-            (case_resource,)
-        }
+        assert {
+            description.resource_ids
+            for description in request.tools
+            if description.tool in {APPLY, CHECK}
+        } == {(case_resource,)}
         result = propose(request)
         original = result.draft.preparation
         if len(contacts) > 1:
@@ -715,20 +728,24 @@ def test_oneoff_verifier_scope_corrects_before_adoption_and_verifies_same_work(
     assert rejected.expectation_id is None and effects.read_text() == "{}"
     assert rejected.allowance.model_calls == issued.allowance.model_calls + 1
     assert rejected.allowance.tool_calls == issued.allowance.tool_calls
-    assert service.pursuits.receipt(
-        p, initial.pursuit_id, "draft:" + issued.next_run_id, "draft"
-    ) is None
+    assert (
+        service.pursuits.receipt(p, initial.pursuit_id, "draft:" + issued.next_run_id, "draft")
+        is None
+    )
     assignment = read_assignment(service, p, initial.pursuit_id)
     assert assignment.active_work_id is assignment.decision_id is None and assignment.jobs == ()
 
     verified = advance_until(service, p, initial.pursuit_id, "observe")
-    assert verified.status == "active" and verified.next_run_id == issued.next_run_id, verified.message
+    assert verified.status == "active" and verified.next_run_id == issued.next_run_id, (
+        verified.message
+    )
     assert len(contacts) == 2 and verified.allowance.unsettled == ()
     frame = host.work.read(p, verified.work_id)
     assert frame.status == "completed" and frame.request.resource_ids == {case_resource}
     assert frame.request.checks[0].resource_ids == {case_resource}
     assert [(result.tool, result.status) for result in frame.results] == [
-        (APPLY, "completed"), (CHECK, "completed")
+        (APPLY, "completed"),
+        (CHECK, "completed"),
     ]
     assert len(json.loads(effects.read_text())) == 1
     assignment = read_assignment(service, p, initial.pursuit_id)
@@ -766,30 +783,46 @@ def test_stale_intervention_replans_without_repeating_effects(goal_company, tmp_
     assert host.work.read(p, complete.work_id).status == "completed"
 
 
-def test_authorized_source_head_revision_automatically_replans_same_assignment(goal_company, tmp_path):
+def test_authorized_source_head_revision_automatically_replans_same_assignment(
+    goal_company, tmp_path
+):
     from fyralis.evidence import RevisionCapability
     from tests.retrieval.conftest import commit_evidence
 
     runtime, host, p, _, service, state, _, effects = install_world(goal_company, tmp_path)
     lane = dict(
-        source="versioned-crm", item="enterprise-conversion",
+        source="versioned-crm",
+        item="enterprise-conversion",
         capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
     )
     first = commit_evidence(
-        runtime.evidence, p.tenant_id, **lane, order=1,
+        runtime.evidence,
+        p.tenant_id,
+        **lane,
+        order=1,
         content="Synthetic CRM original: conversion=18%; qualified population=100.",
     )
     service.supply_pursuit_sources(
-        p, state.pursuit_id, command_id="versioned-baseline", evidence_ids=(first.evidence_id,),
+        p,
+        state.pursuit_id,
+        command_id="versioned-baseline",
+        evidence_ids=(first.evidence_id,),
     )
     queued = advance_until(service, p, state.pursuit_id, "execute")
     second = commit_evidence(
-        runtime.evidence, p.tenant_id, **lane, order=2, revision="r2",
+        runtime.evidence,
+        p.tenant_id,
+        **lane,
+        order=2,
+        revision="r2",
         content="Synthetic CRM original: conversion=19%; qualified population=100.",
     )
-    assert runtime.evidence.head(
-        p.tenant_id, first.candidate.source_instance_id, first.candidate.source_item_key
-    ).evidence_id == second.evidence_id
+    assert (
+        runtime.evidence.head(
+            p.tenant_id, first.candidate.source_instance_id, first.candidate.source_item_key
+        ).evidence_id
+        == second.evidence_id
+    )
     next_phase = service.advance_pursuit(p, state.pursuit_id)
     assert (next_phase.status, next_phase.phase) == ("active", "reassess"), next_phase.message
     assert next_phase.allowance == queued.allowance
@@ -1221,7 +1254,9 @@ def test_atomic_handoff_lost_launch_response_reuses_same_work(goal_company, tmp_
 
 
 def test_serialization_abort_replays_complete_handoff_on_original_assignment(
-    goal_company, tmp_path, monkeypatch,
+    goal_company,
+    tmp_path,
+    monkeypatch,
 ):
     from fyralis.product.work_assignments import read_assignment
 
@@ -1248,7 +1283,9 @@ def test_serialization_abort_replays_complete_handoff_on_original_assignment(
     assert effects.read_text() == "{}"
     with host.connect() as conn:
         assert conn.execute("SELECT count(*) FROM tool_execution.work").fetchone() == (0,)
-        assert conn.execute("SELECT count(*) FROM semantic_runs.goal_expectations").fetchone() == (0,)
+        assert conn.execute("SELECT count(*) FROM semantic_runs.goal_expectations").fetchone() == (
+            0,
+        )
 
     completed = advance_until(service, p, initial.pursuit_id, "observe")
     assert completed.phase == "observe" and completed.status == "active"
@@ -1256,7 +1293,9 @@ def test_serialization_abort_replays_complete_handoff_on_original_assignment(
     assert detail.assignment.assignment_id == initial.pursuit_id
     assert len(detail.jobs) == 1 and detail.jobs[0].status == "completed"
     with host.connect() as conn:
-        assert conn.execute("SELECT count(*) FROM semantic_runs.goal_expectations").fetchone() == (1,)
+        assert conn.execute("SELECT count(*) FROM semantic_runs.goal_expectations").fetchone() == (
+            1,
+        )
 
 
 def test_fresh_capacity_restart_after_adoption_before_work_issuance(
@@ -1475,19 +1514,26 @@ def test_goal_step_keeps_exact_native_approval_guard(goal_company, tmp_path):
     profiles = []
     for i, policy in enumerate(policies):
         secret = SecretStr("approval-team-test-credential-0000000000-" + str(i))
-        profiles.append((secret, ProductGoalBrowserHttpApp(
-            runtime,
-            bearer_secret=secret,
-            policy=policy,
-            origin=origin,
-            secure_cookie=False,
-            require_session_context=True,
-        )))
+        profiles.append(
+            (
+                secret,
+                ProductGoalBrowserHttpApp(
+                    runtime,
+                    bearer_secret=secret,
+                    policy=policy,
+                    origin=origin,
+                    secure_cookie=False,
+                    require_session_context=True,
+                ),
+            )
+        )
     app = preview_host(ProductOperatorRouter(tuple(profiles)), tmp_path, work_writes=True)
     sessions = []
     for secret, _ in profiles:
         code, headers, body = invoke(
-            app, method="POST", path="/api/session",
+            app,
+            method="POST",
+            path="/api/session",
             headers=(
                 (b"origin", origin.encode()),
                 (b"authorization", ("Bearer " + secret.get_secret_value()).encode()),
@@ -1495,13 +1541,15 @@ def test_goal_step_keeps_exact_native_approval_guard(goal_company, tmp_path):
         )
         session = json.loads(body)
         assert code == 201 and session["operations"]["decision_commit"], body
-        sessions.append((
-            (b"cookie", headers["set-cookie"].split(";", 1)[0].encode()),
-            (b"origin", origin.encode()),
-            (b"x-fyralis-csrf", session["csrf_token"].encode()),
-            (b"x-fyralis-session-context", session["session_context"].encode()),
-            (b"content-type", b"application/json"),
-        ))
+        sessions.append(
+            (
+                (b"cookie", headers["set-cookie"].split(";", 1)[0].encode()),
+                (b"origin", origin.encode()),
+                (b"x-fyralis-csrf", session["csrf_token"].encode()),
+                (b"x-fyralis-session-context", session["session_context"].encode()),
+                (b"content-type", b"application/json"),
+            )
+        )
     path = f"/api/decisions/{decision.decision_id}/commit"
     request = {
         "command_id": "approve",

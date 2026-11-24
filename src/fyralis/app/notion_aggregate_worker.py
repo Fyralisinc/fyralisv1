@@ -400,8 +400,10 @@ class NotionAggregateWorker:
             elif kind == "data_source_row":
                 assert row_trigger is not None and callable(row_projector)
                 receipts = row_projector(
-                    installation=installation, assertion=assertion,
-                    data_source_id=resource_id, row_id=row_trigger[1],
+                    installation=installation,
+                    assertion=assertion,
+                    data_source_id=resource_id,
+                    row_id=row_trigger[1],
                     closing_capture_id=message.capture_id,
                 )
                 if receipts is None:
@@ -464,8 +466,14 @@ def _row_aggregate_trigger(message: RawCaptureMessageV3) -> tuple[str, str] | No
     if message.resource_kind != "notion_data_source_page_metadata":
         return None
     parts = message.resource_id.split("/")
-    if (len(parts) != 5 or parts[0] != "data_source" or parts[2] != "page"
-            or parts[4] != "metadata" or not parts[1] or not parts[3]):
+    if (
+        len(parts) != 5
+        or parts[0] != "data_source"
+        or parts[2] != "page"
+        or parts[4] != "metadata"
+        or not parts[1]
+        or not parts[3]
+    ):
         raise ValueError("Notion row aggregate resource identity is malformed")
     return parts[1], parts[3]
 

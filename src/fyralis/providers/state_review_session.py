@@ -30,7 +30,8 @@ from fyralis.semantic_loop import (
 
 
 def validate_known_state(
-    payload: dict[str, Any], request: BeliefReconciliationRequest,
+    payload: dict[str, Any],
+    request: BeliefReconciliationRequest,
 ) -> dict[str, Any]:
     """Decode/compile the whole proposal before ACK; pending identity stays provisional."""
     from fyralis.foundation import HandleKind, RunHandle
@@ -46,8 +47,11 @@ def validate_known_state(
     selected = {owner.object.token for owner in request.objects}
     catalog = {owner.object.token for owner in request.object_catalog}
     identity = normalized.get("identity_batch")
-    declarations = (IdentityWireBatchDecisions(sources=()) if identity is None
-                    else IdentityWireBatchDecisions.model_validate_json(json.dumps(identity)))
+    declarations = (
+        IdentityWireBatchDecisions(sources=())
+        if identity is None
+        else IdentityWireBatchDecisions.model_validate_json(json.dumps(identity))
+    )
     local: set[str] = set()
     pending: dict[str, str] = {}
     local_objects: list[ReconciliationObjectContext] = []
@@ -60,7 +64,8 @@ def validate_known_state(
             if not decision.local_id or not decision.name or decision.kind is None:
                 raise JointResponsePathError(
                     "A declared creation needs its local ID, name and kind",
-                    path, "identity_proposal",
+                    path,
+                    "identity_proposal",
                 )
             try:
                 reference = f"{source.source}/{creation_local_id(source.source, decision.local_id)}"
@@ -69,7 +74,8 @@ def validate_known_state(
             if reference in local:
                 raise JointResponsePathError(
                     "A source-local creation ID may be declared only once",
-                    path, "identity_proposal",
+                    path,
+                    "identity_proposal",
                 )
             local.add(reference)
             token = "h_pending_" + reference.encode().hex()
@@ -77,13 +83,22 @@ def validate_known_state(
                 token += "_"
             pending[reference] = token
             handle = RunHandle(kind=HandleKind.OBJECT, token=token)
-            local_catalog.append(ReconciliationIssuedObject(
-                object=handle, kind=decision.kind.value, canonical_name=decision.name,
-            ))
-            local_objects.append(ReconciliationObjectContext(
-                object=handle, kind=decision.kind.value, canonical_name=decision.name,
-                write_scope="direct", beliefs=(),
-            ))
+            local_catalog.append(
+                ReconciliationIssuedObject(
+                    object=handle,
+                    kind=decision.kind.value,
+                    canonical_name=decision.name,
+                )
+            )
+            local_objects.append(
+                ReconciliationObjectContext(
+                    object=handle,
+                    kind=decision.kind.value,
+                    canonical_name=decision.name,
+                    write_scope="direct",
+                    beliefs=(),
+                )
+            )
     for index, row in enumerate(normalized["response"].get("objects", [])):
         owner = row["object"]
         if owner in local:
@@ -94,7 +109,8 @@ def validate_known_state(
                     "A joint creation can only establish initial State. Keep an existing "
                     "entry under its issued owner; select the existing owner explicitly "
                     "instead of moving it to a new Object.",
-                    f"/response/objects/{index}", "object_row",
+                    f"/response/objects/{index}",
+                    "object_row",
                 )
         elif owner not in selected:
             message = (
@@ -102,10 +118,13 @@ def validate_known_state(
                 "lookup_objects with its exact name and relevant source, read the returned "
                 "State, then revalidate the retained supported row. Lookup does not bind "
                 "identity or grant publication authority."
-                if owner in catalog else "State owner is not an issued Object or joint creation"
+                if owner in catalog
+                else "State owner is not an issued Object or joint creation"
             )
             raise JointResponsePathError(
-                message, f"/response/objects/{index}/object", "object_owner",
+                message,
+                f"/response/objects/{index}/object",
+                "object_owner",
             )
     # '/' is not legal RunHandle syntax. Encode only declared Object references
     # in this detached response; prose and identity metadata never enter this walk.
@@ -117,7 +136,9 @@ def validate_known_state(
             if value in private_tokens:
                 raise JointResponsePathError(
                     "Validation-only handles are not issued choices; use the declared "
-                    "source-qualified creation reference", "/response", "state_review",
+                    "source-qualified creation reference",
+                    "/response",
+                    "state_review",
                 )
             return pending.get(value, value)
         return value
@@ -129,13 +150,15 @@ def validate_known_state(
                 belief["contextual_objects"] = [
                     object_reference(ref) for ref in belief["contextual_objects"]
                 ]
+
     def goal_object_reference(value: Any, path: str) -> Any:
         if isinstance(value, str) and value not in catalog and value not in local:
             raise JointResponsePathError(
                 f"Goal Object reference {value!r} is not an issued Object or declared "
                 "source-qualified creation reference. Select an issued Object handle "
                 "or the exact SOURCE/local_id declared in identity_batch.",
-                path, "goal_row",
+                path,
+                "goal_row",
             )
         return object_reference(value)
 
@@ -154,24 +177,32 @@ def validate_known_state(
             row["focus_objects"] = [object_reference(ref) for ref in row["focus_objects"]]
     # These DTOs allocate no canonical ID, binding or authority and never enter
     # the retained request, model choices, checkpoint or writer.
-    context = request.model_copy(update={
-        "identity_pending": False, "objects": (*request.objects, *local_objects),
-        "object_catalog": (*request.object_catalog, *local_catalog),
-    })
+    context = request.model_copy(
+        update={
+            "identity_pending": False,
+            "objects": (*request.objects, *local_objects),
+            "object_catalog": (*request.object_catalog, *local_catalog),
+        }
+    )
     state = None
     try:
         state = parse_belief_reconciliation_response(
-            context, json.dumps({"response": response}).encode(),
+            context,
+            json.dumps({"response": response}).encode(),
         )
         compiled = compile_reconciliation(context, state)
     except JointResponsePathError:
         raise
     except (ValueError, TypeError, KeyError) as error:
         if state is not None and str(error) == "Investigation decision is not allowed":
-            index = next(i for i, item in enumerate(state.investigation_decisions)
-                         if item.tool not in context.allowed_tools)
+            index = next(
+                i
+                for i, item in enumerate(state.investigation_decisions)
+                if item.tool not in context.allowed_tools
+            )
             raise JointResponsePathError(
-                str(error), f"/response/investigation_decisions/{index}",
+                str(error),
+                f"/response/investigation_decisions/{index}",
                 "investigation_decision_row",
             ) from error
         raise JointResponsePathError(str(error), "/response/objects", "state_review") from error
@@ -214,9 +245,17 @@ def draft_edit_schema(submission: dict[str, Any] | None = None) -> dict[str, Any
         updates: list[dict[str, Any]] = []
         additions: list[dict[str, Any]] = []
         collections = {
-            "objects", "beliefs", "goal_updates", "open_investigations",
-            "investigation_decisions", "source_reviews", "sources", "candidates",
-            "proposals", "mentions", "remove",
+            "objects",
+            "beliefs",
+            "goal_updates",
+            "open_investigations",
+            "investigation_decisions",
+            "source_reviews",
+            "sources",
+            "candidates",
+            "proposals",
+            "mentions",
+            "remove",
         }
 
         def retain_unique(values: list[dict[str, Any]], value: dict[str, Any]) -> None:
@@ -230,14 +269,19 @@ def draft_edit_schema(submission: dict[str, Any] | None = None) -> dict[str, Any
             elif isinstance(node, dict):
                 properties = node.get("properties", {})
                 editable = {
-                    name: value for name, value in properties.items()
+                    name: value
+                    for name, value in properties.items()
                     if name not in collections | {"response", "identity_batch", "decisions"}
                 }
                 if editable:
-                    retain_unique(updates, {
-                        "type": "object", "additionalProperties": False,
-                        "properties": editable,
-                    })
+                    retain_unique(
+                        updates,
+                        {
+                            "type": "object",
+                            "additionalProperties": False,
+                            "properties": editable,
+                        },
+                    )
                 for name, value in properties.items():
                     if name in collections and "items" in value:
                         retain_unique(additions, value["items"])
@@ -250,23 +294,33 @@ def draft_edit_schema(submission: dict[str, Any] | None = None) -> dict[str, Any
         fields = {"anyOf": updates} if updates else {"not": {}}
         row = {"anyOf": additions} if additions else {"not": {}}
     return {
-        "type": "object", "additionalProperties": False,
+        "type": "object",
+        "additionalProperties": False,
         "properties": {
             "support_checks": copy.deepcopy(ASSESSMENTS_SCHEMA),
             "candidate": {"type": "string", "enum": ["last_settled"]},
-            "updates": {"type": "array", "items": {
-                "type": "object", "additionalProperties": False,
-                "properties": {"target": target,
-                               "fields": fields,
-                               "remove_fields": {"type": "array", "items": {"type": "string"}}},
-                "required": ["target", "fields"],
-            }},
-            "additions": {"type": "array", "items": {
-                "type": "object", "additionalProperties": False,
-                "properties": {"target": target,
-                               "value": row},
-                "required": ["target", "value"],
-            }},
+            "updates": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "properties": {
+                        "target": target,
+                        "fields": fields,
+                        "remove_fields": {"type": "array", "items": {"type": "string"}},
+                    },
+                    "required": ["target", "fields"],
+                },
+            },
+            "additions": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "properties": {"target": target, "value": row},
+                    "required": ["target", "value"],
+                },
+            },
             "removals": {"type": "array", "items": target},
         },
     }
@@ -302,7 +356,10 @@ def restore_truncated_belief_refs(
                 row["belief"] = matches[0]
     return result
 
-GUIDANCE = SUPPORT_GUIDANCE + """
+
+GUIDANCE = (
+    SUPPORT_GUIDANCE
+    + """
 MECHANICAL STATE VALIDATION
 Compare source meaning with issued existing State and Goals before proposing changes.
 The host validates structure, issued handles, source access and writable scope. Mechanical validity
@@ -327,9 +384,12 @@ not create Object links: selected owner and cited issued Evidence define the wri
 After settled:true finish with {"result":{"done":true}}. Do not regenerate operations in final
 output. Canonical admission, current-context validation, budgets and commit-time checks apply.
 """
+)
 
 
-NATIVE_GUIDANCE = SUPPORT_GUIDANCE + """
+NATIVE_GUIDANCE = (
+    SUPPORT_GUIDANCE
+    + """
 NATIVE JOINT SUBMISSION
 Read source meaning and relevant issued State/Goals. Return a complete initial result:
 {"result":{"response":<State and Goal decisions>,"identity_batch":<identity decisions or null>}}.
@@ -349,6 +409,7 @@ After settled:true return {"result":{"done":true}}. Correct actual rejection wit
 conversation using source evidence. Prior tool and source context remains available. Mechanical
 validity does not establish semantic quality; canonical admission and commit-time checks apply.
 """
+)
 
 
 @dataclass(frozen=True)
@@ -374,8 +435,9 @@ def compatible_submission_schema(
     def retain_defaults(node: Any) -> None:
         if isinstance(node, dict):
             if "contextual_objects" in node.get("properties", {}):
-                node["required"] = [name for name in node.get("required", [])
-                                    if name != "contextual_objects"]
+                node["required"] = [
+                    name for name in node.get("required", []) if name != "contextual_objects"
+                ]
             for value in node.values():
                 retain_defaults(value)
         elif isinstance(node, list):
@@ -384,8 +446,7 @@ def compatible_submission_schema(
 
     retain_defaults(direct_reader)
     retain_defaults(retained)
-    return {"$defs": copy.deepcopy(historical.get("$defs", {})),
-            "anyOf": [direct_reader, retained]}
+    return {"$defs": copy.deepcopy(historical.get("$defs", {})), "anyOf": [direct_reader, retained]}
 
 
 def submission_schema_error(schema: dict[str, Any], value: dict[str, Any]) -> str | None:
@@ -417,7 +478,8 @@ def terminal_schema(base: dict[str, Any], *, require_review: bool = False) -> di
                 "anyOf": [
                     *([] if require_review else [result]),
                     {
-                        "type": "object", "additionalProperties": False,
+                        "type": "object",
+                        "additionalProperties": False,
                         "required": ["done"],
                         "properties": {"done": {"type": "boolean", "const": True}},
                     },
@@ -442,7 +504,8 @@ class StateReviewSession:
         independent_validator: Callable[
             [dict[str, Any], BeliefReconciliationRequest],
             tuple[str, ...] | StateValidationFeedback,
-        ] | None = None,
+        ]
+        | None = None,
         checkpoint: Callable[[dict[str, Any]], None] | None = None,
         restored: dict[str, Any] | None = None,
         normalize: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
@@ -469,19 +532,28 @@ class StateReviewSession:
         )
         # Only a same-session assessment may reuse an exact, already validated candidate.
         # Recovery and every ordinary amendment still perform current validation.
-        self._support_validated: tuple[dict[str, Any], BeliefReconciliationRequest,
-                                       dict[str, Any] | None, dict[str, Any]] | None = None
+        self._support_validated: (
+            tuple[
+                dict[str, Any], BeliefReconciliationRequest, dict[str, Any] | None, dict[str, Any]
+            ]
+            | None
+        ) = None
         self._source_review = copy.deepcopy(
             restored.get("source_review") if restored is not None else None
         )
         self._pending = (
             {key: copy.deepcopy(restored[key]) for key in ("payload", "feedback")}
-            if restored is not None else None
+            if restored is not None
+            else None
         )
         self._settled = copy.deepcopy(
-            ({key: restored[key] for key in ("payload", "feedback")}
-             if restored.get("feedback", {}).get("settled") else restored.get("last_settled"))
-            if restored is not None else None
+            (
+                {key: restored[key] for key in ("payload", "feedback")}
+                if restored.get("feedback", {}).get("settled")
+                else restored.get("last_settled")
+            )
+            if restored is not None
+            else None
         )
         self._restored_pending = restored is not None
         self._last_issued_edit: tuple[str, str] | None = None
@@ -491,7 +563,9 @@ class StateReviewSession:
         self._last_settled_read: str | None = None
         self._issued_scope: str | None = None
         self.tools = {
-            "stage": self.stage_issued, "amend": self.amend_issued, "read": self.read_issued,
+            "stage": self.stage_issued,
+            "amend": self.amend_issued,
+            "read": self.read_issued,
             "refresh": lambda _: self.refresh_current() or {},
         }
 
@@ -505,13 +579,16 @@ class StateReviewSession:
         if self._issued_scope is None:
             if self._issued_request is None:
                 self._issued_request = self._request()
-            self._issued_scope = json.dumps([
-                h.token for h in self._issued_request.trigger_evidence_handles
-            ])
+            self._issued_scope = json.dumps(
+                [h.token for h in self._issued_request.trigger_evidence_handles]
+            )
         return self._issued_scope
 
     def _issued_result(
-        self, result: dict[str, Any], *, payload: dict[str, Any] | None = None,
+        self,
+        result: dict[str, Any],
+        *,
+        payload: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         result = {key: value for key, value in result.items() if key != "amendment"}
         payload = self._draft_payload() if payload is None else payload
@@ -522,7 +599,8 @@ class StateReviewSession:
             owners = {row.object.token: row.canonical_name for row in request.objects}
             questions = {
                 belief.belief.token: belief.topic
-                for row in request.objects for belief in row.beliefs
+                for row in request.objects
+                for belief in row.beliefs
             }
             for choice in catalog:
                 if choice.get("owner") in owners:
@@ -552,7 +630,9 @@ class StateReviewSession:
         if self._require_source_support and payload is not None:
             assert self._issued_request is not None
             targets, originals = support_requirements(
-                payload, self._issued_request, self._edit_scope(),
+                payload,
+                self._issued_request,
+                self._edit_scope(),
             )
             pending = [item for item in targets.values() if not self._support_satisfied(item)]
             if pending:
@@ -566,11 +646,22 @@ class StateReviewSession:
         def current_feedback(value: Any) -> Any:
             if isinstance(value, dict):
                 return {
-                    key: result["instructions"] if key == "instructions" else
-                    copy.deepcopy(item) if key in {
-                        "payload", "submission", "candidate", "proposal", "previous_proposal",
-                        "current", "row_context", "response", "identity_batch",
-                    } else current_feedback(item)
+                    key: result["instructions"]
+                    if key == "instructions"
+                    else copy.deepcopy(item)
+                    if key
+                    in {
+                        "payload",
+                        "submission",
+                        "candidate",
+                        "proposal",
+                        "previous_proposal",
+                        "current",
+                        "row_context",
+                        "response",
+                        "identity_batch",
+                    }
+                    else current_feedback(item)
                     for key, item in value.items()
                 }
             if isinstance(value, list):
@@ -587,15 +678,24 @@ class StateReviewSession:
         existing = self._draft_payload()
         if existing is not None and payload != existing:
             self._last_issued_edit = None
-            return self._issued_result(self._remember(existing, {
-                "settled": False,
-                "admission_errors": ("A draft already exists; select its entries to change it",),
-            }))
+            return self._issued_result(
+                self._remember(
+                    existing,
+                    {
+                        "settled": False,
+                        "admission_errors": (
+                            "A draft already exists; select its entries to change it",
+                        ),
+                    },
+                )
+            )
         self._last_issued_edit = None
         return self._issued_result(self.stage(payload))
 
     def refresh_current(
-        self, request: BeliefReconciliationRequest | None = None, *,
+        self,
+        request: BeliefReconciliationRequest | None = None,
+        *,
         retry_context_rejection: bool = False,
     ) -> dict[str, Any] | None:
         """Refresh changed draft obligations without repeating an unchanged validation.
@@ -620,9 +720,12 @@ class StateReviewSession:
         elif previous is not None:
             old = {row.handle: row for row in previous.evidence}
             new = {row.handle: row for row in request.evidence}
-            if (self._pending is None and old.keys() < new.keys()
-                    and all(new[key] == value for key, value in old.items())
-                    and request.model_copy(update={"evidence": previous.evidence}) == previous):
+            if (
+                self._pending is None
+                and old.keys() < new.keys()
+                and all(new[key] == value for key, value in old.items())
+                and request.model_copy(update={"evidence": previous.evidence}) == previous
+            ):
                 # An additional original changes no issued State/Goal/required
                 # decision or existing Evidence record. Keep the accepted proposal
                 # identity; final normalization and publication remain current.
@@ -634,9 +737,7 @@ class StateReviewSession:
         self._context_rejection = None if result.get("settled") else request
         return result
 
-    def retain_issued(
-        self, payload: dict[str, Any], feedback: dict[str, Any]
-    ) -> dict[str, Any]:
+    def retain_issued(self, payload: dict[str, Any], feedback: dict[str, Any]) -> dict[str, Any]:
         """Host-only retention when identity blocks validation of an initial proposal."""
         self._last_issued_edit = None
         self._context_rejection = None
@@ -659,7 +760,8 @@ class StateReviewSession:
         request = self._request()
         prepared = self._normalize(payload) if self._normalize is not None else payload
         self._source_review["approved"] = source_review_approval(
-            self._to_reviewed(prepared, request), request,
+            self._to_reviewed(prepared, request),
+            request,
         )
         # Approval does not grant source, identity or publication authority.
         return self._issued_result(self._submit(copy.deepcopy(payload)))
@@ -670,10 +772,12 @@ class StateReviewSession:
         if self._pending is None and self._settled is not None:
             if query:
                 raise ValueError("Read the current settled draft with query:{}")
-            return self._issued_result({
-                "submission": copy.deepcopy(self._settled["payload"]),
-                "feedback": copy.deepcopy(self._settled["feedback"]),
-            })
+            return self._issued_result(
+                {
+                    "submission": copy.deepcopy(self._settled["payload"]),
+                    "feedback": copy.deepcopy(self._settled["feedback"]),
+                }
+            )
         result = self.read(query)
         if result.get("candidate") == "last_settled":
             payload = result["submission"]
@@ -701,16 +805,28 @@ class StateReviewSession:
         selected = edits.get("candidate")
         if selected is not None:
             retained = None if self._settled is None else self._settled["payload"]
-            fingerprint = None if retained is None else hashlib.sha256(
-                json.dumps(retained, sort_keys=True).encode()
-            ).hexdigest()
-            if (selected != "last_settled" or fingerprint is None
-                    or fingerprint != self._last_settled_read):
-                return self._issued_result(self._remember(original, {
-                    "settled": False,
-                    "admission_errors": ("Read the current last settled candidate through "
-                                         "read_state_draft before selecting it",),
-                }))
+            fingerprint = (
+                None
+                if retained is None
+                else hashlib.sha256(json.dumps(retained, sort_keys=True).encode()).hexdigest()
+            )
+            if (
+                selected != "last_settled"
+                or fingerprint is None
+                or fingerprint != self._last_settled_read
+            ):
+                return self._issued_result(
+                    self._remember(
+                        original,
+                        {
+                            "settled": False,
+                            "admission_errors": (
+                                "Read the current last settled candidate through "
+                                "read_state_draft before selecting it",
+                            ),
+                        },
+                    )
+                )
             assert retained is not None
             payload = copy.deepcopy(retained)
             edits = {key: value for key, value in edits.items() if key != "candidate"}
@@ -722,24 +838,29 @@ class StateReviewSession:
                     "add supported State rows through their issued collections instead"
                 )
         except (ValueError, KeyError, TypeError) as error:
-            return self._issued_result(self._remember(original, {
-                "settled": False, "admission_errors": (str(error),),
-                "error": {"code": "draft_selection_invalid", "message": str(error)},
-            }))
+            return self._issued_result(
+                self._remember(
+                    original,
+                    {
+                        "settled": False,
+                        "admission_errors": (str(error),),
+                        "error": {"code": "draft_selection_invalid", "message": str(error)},
+                    },
+                )
+            )
         result = self._issued_result(self._submit(changed))
         if result.get("settled"):
             self._last_issued_edit = (
-                signature, hashlib.sha256(json.dumps(changed, sort_keys=True).encode()).hexdigest()
+                signature,
+                hashlib.sha256(json.dumps(changed, sort_keys=True).encode()).hexdigest(),
             )
         return result
 
     def _support_satisfied(self, item: dict[str, Any]) -> bool:
         saved = self._support_assessments.get(item["target"], {})
         return bool(
-            saved.get("binding") == item["binding"]
-            and saved.get("assessment") == "supported"
+            saved.get("binding") == item["binding"] and saved.get("assessment") == "supported"
         )
-
 
     def _assess_support(self, payload: dict[str, Any], edits: dict[str, Any]) -> dict[str, Any]:
         """Bind the author's assessment to exact issued claims and their original sources."""
@@ -821,8 +942,12 @@ class StateReviewSession:
             raise ValueError(
                 "select the complete last settled candidate without evidence filtering"
             )
-        if (selected is None and not self._restored_pending and candidate == "pending"
-                and self._source_review is None):
+        if (
+            selected is None
+            and not self._restored_pending
+            and candidate == "pending"
+            and self._source_review is None
+        ):
             pending_payload = self._pending["payload"]
             return {
                 "repair_digest": self._repair_digest(),
@@ -868,21 +993,30 @@ class StateReviewSession:
             "requires_validation": True,
             "candidate": candidate,
             "last_settled_available": self._settled is not None,
-            **({"instructions": "This is historical unpublished work, not current approval. "
-                                  "Use the returned amendment to explicitly select and "
-                                  "revalidate it under current authority.",
-                "amendment": {
-                    "repair_digest": self._repair_digest(),
-                    "replacements": [
-                        *({"path": [key], "remove": True}
-                          for key in self._pending["payload"]
-                          if key not in payload
-                          and key in {"response", "source_reviews", "identity_batch"}),
-                        *({"path": [key], "value": copy.deepcopy(value)}
-                          for key, value in payload.items()),
-                    ],
-                }}
-               if candidate == "last_settled" else {}),
+            **(
+                {
+                    "instructions": "This is historical unpublished work, not current approval. "
+                    "Use the returned amendment to explicitly select and "
+                    "revalidate it under current authority.",
+                    "amendment": {
+                        "repair_digest": self._repair_digest(),
+                        "replacements": [
+                            *(
+                                {"path": [key], "remove": True}
+                                for key in self._pending["payload"]
+                                if key not in payload
+                                and key in {"response", "source_reviews", "identity_batch"}
+                            ),
+                            *(
+                                {"path": [key], "value": copy.deepcopy(value)}
+                                for key, value in payload.items()
+                            ),
+                        ],
+                    },
+                }
+                if candidate == "last_settled"
+                else {}
+            ),
         }
 
     def _repair_digest(self) -> str:
@@ -897,7 +1031,8 @@ class StateReviewSession:
         if self._checkpoint is not None:
             checkpoint = (
                 {**saved, "last_settled": copy.deepcopy(self._settled)}
-                if not result.get("settled") and self._settled is not None else saved
+                if not result.get("settled") and self._settled is not None
+                else saved
             )
             if self._source_review is not None:
                 checkpoint["source_review"] = copy.deepcopy(self._source_review)
@@ -908,10 +1043,15 @@ class StateReviewSession:
         if self._pending is not None:
             result = {**result, "repair_digest": self._repair_digest()}
         key = "repair_digest" if self._pending is not None else "digest"
-        return {**result, "amendment": {
-            key: result["repair_digest"] if self._pending is not None else result["draft_digest"],
-            "replacements": [],
-        }}
+        return {
+            **result,
+            "amendment": {
+                key: result["repair_digest"]
+                if self._pending is not None
+                else result["draft_digest"],
+                "replacements": [],
+            },
+        }
 
     def restart_after_terminal_identity_rejection(self) -> None:
         """Host-only new attempt; discard the unpublished draft."""
@@ -924,14 +1064,17 @@ class StateReviewSession:
         self._last_settled_read = None
 
     def rebase_after_identity_acceptance(
-        self, resolve: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+        self,
+        resolve: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
     ) -> dict[str, Any] | None:
         """Revalidate an unpublished proposal after identity changes the issued context."""
         if self._pending is None and not self._core.has_draft:
             return None
         payload = copy.deepcopy(
-            self._pending["payload"] if self._pending is not None
-            else self._settled["payload"] if self._settled is not None
+            self._pending["payload"]
+            if self._pending is not None
+            else self._settled["payload"]
+            if self._settled is not None
             else self._core.proposal()
         )
         if resolve is not None:
@@ -964,15 +1107,20 @@ class StateReviewSession:
                     checked = question_review.normalize(prepared, checked_request)
                 # Ordinary checkpoints may contain the host's explicit null no-op.
                 if self._ordinary and checked.get("identity_batch", False) is None:
-                    checked = {key: value for key, value in checked.items()
-                               if key != "identity_batch"}
+                    checked = {
+                        key: value for key, value in checked.items() if key != "identity_batch"
+                    }
                 error = submission_schema_error(self._schema, checked)
                 if error is not None:
                     raise ValueError(error)
             cached = self._support_validated if assessment_only else None
             current = self._request() if cached is not None else None
-            if (cached is not None and cached[0] == payload and cached[1] == current
-                    and cached[2] == self._source_review):
+            if (
+                cached is not None
+                and cached[0] == payload
+                and cached[1] == current
+                and cached[2] == self._source_review
+            ):
                 self._issued_request = current
                 result = copy.deepcopy(cached[3])
             else:
@@ -980,26 +1128,35 @@ class StateReviewSession:
                 result = self._stage(prepared, request=checked_request)
                 if result.get("settled") and self._require_source_support:
                     assert self._validated_request is not None
-                    self._support_validated = (copy.deepcopy(payload), self._validated_request,
-                                               copy.deepcopy(self._source_review),
-                                               copy.deepcopy(result))
+                    self._support_validated = (
+                        copy.deepcopy(payload),
+                        self._validated_request,
+                        copy.deepcopy(self._source_review),
+                        copy.deepcopy(result),
+                    )
             if result.get("settled") and self._require_source_support:
                 assert self._issued_request is not None
                 targets, _ = support_requirements(
-                    payload, self._issued_request, self._edit_scope(),
+                    payload,
+                    self._issued_request,
+                    self._edit_scope(),
                 )
                 if any(not self._support_satisfied(item) for item in targets.values()):
-                    result = self._rejection((
-                        "Assess the current question and claim against original sources before "
-                        "publication. Qualify or remove unsupported connections, "
-                        "preserving useful meaning.",
-                    ), payload)
+                    result = self._rejection(
+                        (
+                            "Assess the current question and claim against original sources before "
+                            "publication. Qualify or remove unsupported connections, "
+                            "preserving useful meaning.",
+                        ),
+                        payload,
+                    )
                     result["source_support_required"] = True
         except (ValueError, KeyError, TypeError) as error:
             if "response" not in payload and "source_reviews" not in payload:
                 raise  # No proposal envelope exists to amend locally.
             result = self._rejection(
-                (str(error),), payload,
+                (str(error),),
+                payload,
                 issue=error if isinstance(error, JointResponsePathError) else None,
             )
         if (
@@ -1018,12 +1175,16 @@ class StateReviewSession:
         return self._remember(payload, result)
 
     def _stage(
-        self, payload: dict[str, Any], request: BeliefReconciliationRequest | None = None,
+        self,
+        payload: dict[str, Any],
+        request: BeliefReconciliationRequest | None = None,
     ) -> dict[str, Any]:
         request = self._request() if request is None else request
         self._issued_request = request
         if self._source_review is not None and source_review_feedback(
-            self._source_review, payload, request,
+            self._source_review,
+            payload,
+            request,
         ):
             self._source_review.pop("approved", None)
         for attempt in range(2):
@@ -1048,25 +1209,36 @@ class StateReviewSession:
                 validate_known_state(reviewed, request)
             except (ValueError, TypeError, KeyError) as error:
                 result = self._rejection(
-                    (str(error),), reviewed,
+                    (str(error),),
+                    reviewed,
                     issue=error if isinstance(error, JointResponsePathError) else None,
                 )
                 if str(error).startswith("reconciled belief decision has an invalid envelope"):
                     result["invalid_envelope"] = True
-                elif (self._independent_validator is not None
-                      and isinstance(error, JointResponsePathError)
-                      and error.required_state_reviews):
+                elif (
+                    self._independent_validator is not None
+                    and isinstance(error, JointResponsePathError)
+                    and error.required_state_reviews
+                ):
                     # A missing review must not hide independent locator choices.
                     # Other malformed rows retain the existing cheap fail-fast path.
                     additional = self._validation_errors(
-                        reviewed, request, validator=self._independent_validator,
+                        reviewed,
+                        request,
+                        validator=self._independent_validator,
                     )
-                    if (additional.details
-                            and additional.details != result.get("canonical_feedback")):
+                    if additional.details and additional.details != result.get(
+                        "canonical_feedback"
+                    ):
                         result["additional_feedback"] = [additional.details]
-                        result["admission_errors"] = tuple(dict.fromkeys((
-                            *result["admission_errors"], *additional.errors,
-                        )))
+                        result["admission_errors"] = tuple(
+                            dict.fromkeys(
+                                (
+                                    *result["admission_errors"],
+                                    *additional.errors,
+                                )
+                            )
+                        )
                 if investigation_errors:
                     result["investigation_errors"] = investigation_errors
                     result["instructions"] += (
@@ -1118,8 +1290,10 @@ class StateReviewSession:
         if feedback := source_review_feedback(self._source_review, reviewed, request):
             assert self._source_review is not None
             self._source_review.pop("approved", None)
-            return {**self._rejection((feedback["error"],), reviewed),
-                    "canonical_feedback": feedback}
+            return {
+                **self._rejection((feedback["error"],), reviewed),
+                "canonical_feedback": feedback,
+            }
         packet = self._core.stage(reviewed, request)
         self._response_fields = frozenset(reviewed["response"])
         self._validated_request = request
@@ -1142,14 +1316,21 @@ class StateReviewSession:
                     raise ValueError("amendment path must be the returned absolute field path")
                 # Feedback already supplies this exact path. The host converts
                 # field/index coordinates; the model chooses only the changed value.
-                edit["path"] = [int(part) if part.isascii() and part.isdecimal() else part
-                                for part in path[1:].split("/")]
+                edit["path"] = [
+                    int(part) if part.isascii() and part.isdecimal() else part
+                    for part in path[1:].split("/")
+                ]
         if not {"digest", "repair_digest"} & set(value):
             # This session owns exactly one current candidate. Explicit tokens
             # retain their stale-token checks; omitted bookkeeping selects it.
-            value = {**value, **({"repair_digest": self._repair_digest()}
-                                if self._pending is not None
-                                else {"digest": self._core.draft_digest})}
+            value = {
+                **value,
+                **(
+                    {"repair_digest": self._repair_digest()}
+                    if self._pending is not None
+                    else {"digest": self._core.draft_digest}
+                ),
+            }
         # A rejected first stage has no draft_digest. Native models have repeatedly
         # copied the returned repair_digest into digest; accept that exact digest
         # only while the rejected proposal is still pending and no draft exists.
@@ -1167,9 +1348,9 @@ class StateReviewSession:
                 or value["repair_digest"] != self._repair_digest()
             ):
                 raise ValueError("stale or unknown repair digest")
-            return self._submit(apply_replacements(
-                self._pending["payload"], value.get("replacements")
-            ))
+            return self._submit(
+                apply_replacements(self._pending["payload"], value.get("replacements"))
+            )
         if self._pending is not None:
             if not self._core.has_draft:
                 raise ValueError("no State draft is staged; use the pending repair_digest")
@@ -1182,9 +1363,14 @@ class StateReviewSession:
         return self._submit(apply_replacements(original, value.get("replacements")))
 
     def _validation_errors(
-        self, payload: dict[str, Any], request: BeliefReconciliationRequest, *,
-        validator: Callable[[dict[str, Any], BeliefReconciliationRequest],
-                            tuple[str, ...] | StateValidationFeedback] | None = None,
+        self,
+        payload: dict[str, Any],
+        request: BeliefReconciliationRequest,
+        *,
+        validator: Callable[
+            [dict[str, Any], BeliefReconciliationRequest], tuple[str, ...] | StateValidationFeedback
+        ]
+        | None = None,
     ) -> StateValidationFeedback:
         validator = validator or self._validator
         if validator is None:
@@ -1206,7 +1392,10 @@ class StateReviewSession:
             )
 
     def _rejection(
-        self, errors: tuple[str, ...], payload: dict[str, Any], *,
+        self,
+        errors: tuple[str, ...],
+        payload: dict[str, Any],
+        *,
         issue: JointResponsePathError | None = None,
     ) -> dict[str, Any]:
         recovery = (
@@ -1230,7 +1419,9 @@ class StateReviewSession:
         }
         if issue is not None:
             result["canonical_feedback"] = {
-                "code": "joint_response_invalid", "path": "response", "error": str(issue),
+                "code": "joint_response_invalid",
+                "path": "response",
+                "error": str(issue),
                 "targets": [{"path": issue.path, "kind": issue.kind}],
             }
             if issue.required_state_reviews:
@@ -1249,8 +1440,13 @@ class StateReviewSession:
             reviewed_candidate = self._to_reviewed(prepared, request)
             if feedback := source_review_feedback(self._source_review, reviewed_candidate, request):
                 self._source_review.pop("approved", None)
-                self._remember(candidate, {**self._rejection((feedback["error"],), candidate),
-                                           "canonical_feedback": feedback})
+                self._remember(
+                    candidate,
+                    {
+                        **self._rejection((feedback["error"],), candidate),
+                        "canonical_feedback": feedback,
+                    },
+                )
                 raise ValueError(
                     "A known source review is pending; correct and review the candidate"
                 )
@@ -1258,21 +1454,23 @@ class StateReviewSession:
             errors = self._pending["feedback"].get("admission_errors", ())
             reason = "; ".join(str(error) for error in errors)
             raise ValueError(
-                "A rejected State proposal is pending" + (": " + reason if reason else "")
+                "A rejected State proposal is pending"
+                + (": " + reason if reason else "")
                 + "; select current edit_targets to correct it "
                 "before finalizing. Use read_state_draft after interruption"
             )
         if set(payload) != {"result"} or not isinstance(payload["result"], dict):
             raise ValueError("State finalization requires the result envelope")
         payload = payload["result"]
-        if (self._require_source_support and not self._core.has_draft
-                and set(payload) != {"done"}):
+        if self._require_source_support and not self._core.has_draft and set(payload) != {"done"}:
             # Preserve the existing direct-terminal correction path, but treat its data as
             # an unpublished draft. It cannot bypass the current source-assessment gate.
             staged = self.stage_issued(payload)
             if not staged.get("settled"):
-                raise ValueError("A source-support or admission correction is pending; "
-                                 "read_state_draft and amend the retained candidate")
+                raise ValueError(
+                    "A source-support or admission correction is pending; "
+                    "read_state_draft and amend the retained candidate"
+                )
             payload = {"reviewed_draft": self._core.draft_digest}
         if set(payload) == {"done"} and payload["done"] is True:
             payload = {"reviewed_draft": self._core.draft_digest}
@@ -1397,10 +1595,14 @@ class StateReviewSession:
                 "amend that field within the issued allowance."
             )
         remaining = request.remaining_new_investigations
-        if remaining is not None and sum(
-            isinstance(item, dict) and not item.get("reuse_investigation_id")
-            for item in openings
-        ) > remaining:
+        if (
+            remaining is not None
+            and sum(
+                isinstance(item, dict) and not item.get("reuse_investigation_id")
+                for item in openings
+            )
+            > remaining
+        ):
             raise ValueError(
                 f"Only {remaining} NEW inquiries fit the issued tenant capacity. "
                 "Reuse a supported issued inquiry or retain the unanswered need in State/Goals; "

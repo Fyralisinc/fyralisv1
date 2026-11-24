@@ -17,8 +17,6 @@ def stage_contact_minimum(stage: str, *, goals: bool = False, correction: bool =
     return atomic_contact_minimum(stage, goals=goals, correction=correction)
 
 
-
-
 def validated_http_usage(value: object) -> dict[str, int] | None:
     """Complete measured HTTP accounting, never defaults for missing required usage."""
     if not isinstance(value, dict):
@@ -180,7 +178,12 @@ class ConversationBudget:
             return "conversation_unknown_input_usage"
         if usage.physical_calls >= self._calls:
             return "conversation_call_allowance_exhausted"
-        measured = usage.prompt_bytes + usage.response_schema_bytes + usage.mcp_response_bytes + usage.media_input_bytes
+        measured = (
+            usage.prompt_bytes
+            + usage.response_schema_bytes
+            + usage.mcp_response_bytes
+            + usage.media_input_bytes
+        )
         if measured + added > self._bytes:
             return "conversation_input_bytes_exhausted"
         if (usage.input_tokens is not None and usage.input_tokens >= self._tokens) or (
@@ -248,7 +251,14 @@ class ConversationBudget:
                     "No contact dispatched; preserve charges and obtain an explicit handoff."
                 )
 
-    def begin_call(self, prompt: str, schema: bytes, *, input_token_reservation: int = 0, media_input_bytes: int = 0) -> int:
+    def begin_call(
+        self,
+        prompt: str,
+        schema: bytes,
+        *,
+        input_token_reservation: int = 0,
+        media_input_bytes: int = 0,
+    ) -> int:
         if type(input_token_reservation) is not int or input_token_reservation < 0:
             raise ValueError("input token reservation must be a nonnegative integer")
         if type(media_input_bytes) is not int or media_input_bytes < 0:
@@ -279,8 +289,10 @@ class ConversationBudget:
                 call.reservation for call in self._pending.values() if not call.input_reported
             )
             if (
-                type(ordinal) is not int or not 1 <= ordinal <= usage.physical_calls
-                or ordinal in self._pending or open_slots < 1
+                type(ordinal) is not int
+                or not 1 <= ordinal <= usage.physical_calls
+                or ordinal in self._pending
+                or open_slots < 1
                 or type(input_token_reservation) is not int
                 or not 0 <= input_token_reservation <= unclaimed
                 or (open_slots == 1 and input_token_reservation != unclaimed)
@@ -369,9 +381,12 @@ class ConversationBudget:
                     else:
                         self._unattributed_context_bytes += count
             tool_id = event.get("tool_call_id")
-            if (ordinal in self._contexts and isinstance(tool_id, str)
-                    and event.get("cli_event") == "item.completed"
-                    and event.get("item_type") == "mcp_tool_call"):
+            if (
+                ordinal in self._contexts
+                and isinstance(tool_id, str)
+                and event.get("cli_event") == "item.completed"
+                and event.get("item_type") == "mcp_tool_call"
+            ):
                 assert ordinal is not None
                 key = (ordinal, tool_id)
                 if key not in self._completed_tool_ids:

@@ -24,9 +24,7 @@ class AdapterRejectionReasonV1(StrEnum):
     PRIMARY_CHANNEL_NOT_ALLOWLISTED = "primary_channel_not_allowlisted"
     PRIMARY_CHANNEL_ACCESS_NOT_ACCEPTED = "primary_channel_access_not_accepted"
     PRIMARY_NOTION_RESOURCE_NOT_ALLOWLISTED = "primary_notion_resource_not_allowlisted"
-    PRIMARY_NOTION_RESOURCE_ACCESS_NOT_ACCEPTED = (
-        "primary_notion_resource_access_not_accepted"
-    )
+    PRIMARY_NOTION_RESOURCE_ACCESS_NOT_ACCEPTED = "primary_notion_resource_access_not_accepted"
     PRIMARY_OBJECT_CLAIM_MISMATCH = "primary_object_claim_mismatch"
     ACCESS_ASSERTION_MISMATCH = "access_assertion_mismatch"
     RESERVED_ATTRIBUTE_NAMESPACE_COLLISION = "reserved_attribute_namespace_collision"

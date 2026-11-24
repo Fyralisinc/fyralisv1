@@ -272,7 +272,9 @@ class CapabilityExecutionService:
                 )
             }
             if any(item.tool not in available for item in binding.step_tools):
-                raise PermissionError("Execution binding requires current access to its exact tools")
+                raise PermissionError(
+                    "Execution binding requires current access to its exact tools"
+                )
         for evidence_id in binding.demonstrations:
             self.read_demonstration(principal, evidence_id)
         if binding.demonstration_bases:
@@ -461,9 +463,12 @@ class CapabilityExecutionService:
                 "AND head.capability_version=b.capability_version) AND NOT b.retired "
                 "GROUP BY b.capability_id,b.capability_version "
                 "ORDER BY b.capability_id,b.capability_version",
-                (str(principal.tenant_id),str(principal.principal_id),
-                 self.capabilities._scope(reader)[1],
-                 [str(o) for o in (goal.owner_object_id,*goal.grounded_object_ids)]),
+                (
+                    str(principal.tenant_id),
+                    str(principal.principal_id),
+                    self.capabilities._scope(reader)[1],
+                    [str(o) for o in (goal.owner_object_id, *goal.grounded_object_ids)],
+                ),
             ).fetchall()
         result = []
         for identity, version, binding_version in rows:

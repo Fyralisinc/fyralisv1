@@ -221,15 +221,18 @@ def test_google_current_loader_fault_is_source_local_and_successor_recovers(
             source: install(source, template.installation_generation)
             for source, template in templates.items()
         }
-        assert poll.load_current_gmail_configuration_v1(
-            workspace.gmail, store=store, tenant_id=tenant
-        ) is not None
-        assert poll.load_current_calendar_configuration_v1(
-            workspace, store=store, tenant_id=tenant
-        ) is not None
-        assert poll.load_current_drive_approval_v1(
-            workspace, store=store, tenant_id=tenant
-        ) is not None
+        assert (
+            poll.load_current_gmail_configuration_v1(workspace.gmail, store=store, tenant_id=tenant)
+            is not None
+        )
+        assert (
+            poll.load_current_calendar_configuration_v1(workspace, store=store, tenant_id=tenant)
+            is not None
+        )
+        assert (
+            poll.load_current_drive_approval_v1(workspace, store=store, tenant_id=tenant)
+            is not None
+        )
         assert len(current()) == 3
         for binding in current():
             binding.runner.validate_current()
@@ -299,9 +302,12 @@ def test_google_current_loader_fault_is_source_local_and_successor_recovers(
         final_path.chmod(0o644)
         held_supervisor = real_supervisor(held)
         assert held_supervisor.process_once() == 3
-        assert store.load(
-            connector_installation_id=connector, installation_generation=floor + 2
-        ).snapshot.state is SourceConnectionStateV1.ACTION_REQUIRED
+        assert (
+            store.load(
+                connector_installation_id=connector, installation_generation=floor + 2
+            ).snapshot.state
+            is SourceConnectionStateV1.ACTION_REQUIRED
+        )
         assert not requests and not broker.messages
 
 

@@ -51,8 +51,15 @@ def _seed_connected_observed_states(
         )
         for index, name in enumerate(
             (
-                ("Atlas", "Beacon", "Comet", "Delta", "Echo", "Foxtrot")
-                + tuple(f"Project {n}" for n in range(7, owner_count + 1))
+                (
+                    "Atlas",
+                    "Beacon",
+                    "Comet",
+                    "Delta",
+                    "Echo",
+                    "Foxtrot",
+                    *tuple(f"Project {n}" for n in range(7, owner_count + 1)),
+                )
             )[:owner_count],
             start=1,
         )

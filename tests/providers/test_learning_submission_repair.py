@@ -30,7 +30,10 @@ def test_real_failed_inputs_get_bounded_format_correction(connection_factory, in
     # advertised wire, which makes these nullable/default fields explicit.
     final["result"].setdefault("search_questions", [])
     for field in (
-        "capability", "novelty_reason", "reuse_investigation_id", "target_entry_version_id"
+        "capability",
+        "novelty_reason",
+        "reuse_investigation_id",
+        "target_entry_version_id",
     ):
         final["result"]["proposal"].setdefault(field, None)
     final["result"]["proposal"].setdefault("retire", False)

@@ -159,8 +159,19 @@ class QuestionIndex:
         self._lock = Lock()
         self._catalog: dict[
             str,
-            tuple[Any, tuple[tuple[str, str, tuple[float, ...], tuple[float, ...] | None,
-                                   frozenset[tuple[int, int]]], ...]],
+            tuple[
+                Any,
+                tuple[
+                    tuple[
+                        str,
+                        str,
+                        tuple[float, ...],
+                        tuple[float, ...] | None,
+                        frozenset[tuple[int, int]],
+                    ],
+                    ...,
+                ],
+            ],
         ] = {}
 
     def _cached(
@@ -203,10 +214,16 @@ class QuestionIndex:
     ) -> dict[str, int]:
         records = states.lookup_answers(tenant, principal, snapshot, "", all_current=True)
         questions = {r.entry.dimension for r in records if r.entry.dimension}
-        texts = tuple(sorted(questions | {
-            _answer_text(r.entry.dimension, r.entry.statement)
-            for r in records if r.entry.dimension
-        }))
+        texts = tuple(
+            sorted(
+                questions
+                | {
+                    _answer_text(r.entry.dimension, r.entry.statement)
+                    for r in records
+                    if r.entry.dimension
+                }
+            )
+        )
         vectors = self._cached(tenant, texts, prepare=True)
         self._catalog.pop(str(tenant), None)
         return {"authorized_questions": len(questions), "prepared_vectors": len(vectors)}
@@ -239,17 +256,23 @@ class QuestionIndex:
                         """,
                     (str(tenant),),
                 ).fetchall()
-                vectors = self._cached(tenant, tuple(
-                    text for _, q, statement in rows
-                    for text in (q, _answer_text(q, statement))
-                ), prepare=False)
+                vectors = self._cached(
+                    tenant,
+                    tuple(
+                        text for _, q, statement in rows for text in (q, _answer_text(q, statement))
+                    ),
+                    prepare=False,
+                )
                 corpus = tuple(
                     (
                         entry,
                         q,
                         _unit(vectors[_key(q)]),
-                        (_unit(vectors[_key(_answer_text(q, statement))])
-                         if _key(_answer_text(q, statement)) in vectors else None),
+                        (
+                            _unit(vectors[_key(_answer_text(q, statement))])
+                            if _key(_answer_text(q, statement)) in vectors
+                            else None
+                        ),
                         explicit_month_days(q + " " + statement),
                     )
                     for entry, q, statement in rows
@@ -259,7 +282,11 @@ class QuestionIndex:
             corpus = self._catalog[str(tenant)][1]
 
     def nominate(
-        self, tenant: TenantId, question: str, *, answer_context: bool = False,
+        self,
+        tenant: TenantId,
+        question: str,
+        *,
+        answer_context: bool = False,
         limit: int = 8,
     ) -> tuple[tuple[str, str, float], ...]:
         self.warm(tenant)
@@ -271,11 +298,15 @@ class QuestionIndex:
         vector = _unit(query[_key(question)])
         dates = explicit_month_days(question)
         scores = [
-            (entry, q, max(
-                math.sumprod(vector, v),
-                math.sumprod(vector, answer)
-                if answer_context and answer is not None else -1,
-            ), dates)
+            (
+                entry,
+                q,
+                max(
+                    math.sumprod(vector, v),
+                    math.sumprod(vector, answer) if answer_context and answer is not None else -1,
+                ),
+                dates,
+            )
             for entry, q, v, answer, dates in corpus
         ]
         # Full-answer similarity is discovery only. Direct equivalence uses

@@ -36,7 +36,9 @@ it("qualifies the saved situation quietly and keeps setup out of the working pat
   const { user } = setup(true);
   const position = screen.getByRole("region", { name: "Where things stand" });
   expect(position.querySelector(".brief-position-qualification")).toBeNull();
-  const heading = within(position).getByRole("button", {name: "Where things stand"});
+  const heading = within(position).getByRole("button", {
+    name: "Where things stand",
+  });
   expect(heading).toHaveAccessibleDescription(/Last assessed Oct 13/);
   expect(within(position).getByText(/Last assessed/)).not.toBeVisible();
   await user.hover(heading);

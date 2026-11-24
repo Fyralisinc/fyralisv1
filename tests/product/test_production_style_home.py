@@ -21,8 +21,10 @@ def _saved_hashes(connect):
     result = {}
     with connect() as connection:
         for table in (
-            "semantic_runs.person_goal_views", "semantic_runs.goal_versions",
-            "semantic_runs.goal_gap_changes", "evidence.items",
+            "semantic_runs.person_goal_views",
+            "semantic_runs.goal_versions",
+            "semantic_runs.goal_gap_changes",
+            "evidence.items",
         ):
             rows = connection.execute("SELECT row_to_json(t) FROM " + table + " t").fetchall()
             encoded = sorted(json.dumps(row[0], sort_keys=True, default=str) for row in rows)
@@ -41,7 +43,10 @@ def test_native_personal_home_source_priority_replay_readonly_and_access_recover
         "Preparer should ask the security owner for the current report before approving launch."
     )
     source = commit_evidence(
-        ledger, tenant, source="authored-operating-review", item="1",
+        ledger,
+        tenant,
+        source="authored-operating-review",
+        item="1",
         content="Synthetic Rook company scenario.\n" + "\n".join((role, position, action)),
     )
     owner_record = registry.get(tenant, op().owner_object_id, principal)
@@ -53,7 +58,9 @@ def test_native_personal_home_source_priority_replay_readonly_and_access_recover
         return allowed[0] and viewer == principal and goal.tenant_id == tenant
 
     runtime = compose_runtime(
-        connection_factory, NoSemanticCalls(), clock=FrozenClock(instant),
+        connection_factory,
+        NoSemanticCalls(),
+        clock=FrozenClock(instant),
         goal_gap_reader_authorizer=reader,
     )
     basis = _start_run(
@@ -61,7 +68,9 @@ def test_native_personal_home_source_priority_replay_readonly_and_access_recover
     )
     owner = op().owner_object_id
     operation = dict(
-        operation="add", expected_version=0, owner_object_id=owner,
+        operation="add",
+        expected_version=0,
+        owner_object_id=owner,
         grounded_object_ids=(owner,),
         operation_evidence_ids=(original_sources[0].evidence_id,),
         supporting_evidence_ids=(original_sources[0].evidence_id,),
@@ -69,19 +78,27 @@ def test_native_personal_home_source_priority_replay_readonly_and_access_recover
         access_scope_digest=basis.snapshot.access_scope_digest,
     )
     runtime.goals.apply(
-        tenant, RunId("home-demo-goals"), principal,
+        tenant,
+        RunId("home-demo-goals"),
+        principal,
         (
             GoalOperation(
-                **operation, goal_id="demo-launch-ready", ordinal=1,
+                **operation,
+                goal_id="demo-launch-ready",
+                ordinal=1,
                 desired_state="Launch has current passing security evidence and explicit review.",
                 contextual_object_ids=(actor.object_id,),
             ),
             GoalOperation(
-                **(operation | {
-                    "operation_evidence_ids": (original_sources[0].evidence_id,),
-                    "supporting_evidence_ids": (original_sources[0].evidence_id,),
-                }),
-                goal_id="other-company-outcome", ordinal=2,
+                **(
+                    operation
+                    | {
+                        "operation_evidence_ids": (original_sources[0].evidence_id,),
+                        "supporting_evidence_ids": (original_sources[0].evidence_id,),
+                    }
+                ),
+                goal_id="other-company-outcome",
+                ordinal=2,
                 desired_state="The company launch remains an independently browsable outcome.",
             ),
         ),
@@ -91,18 +108,25 @@ def test_native_personal_home_source_priority_replay_readonly_and_access_recover
         "goal_ids": {"operating_review": "demo-launch-ready"},
         "source_ids": {"operating_review": str(source.evidence_id)},
         "owner_ids": [str(owner)],
-        "home_cards": [{
-            "key": "operating_review", "title": "Review launch readiness",
-            "desired_state": "Launch has current passing security evidence and explicit review.",
-            "source_query": "Preparer operating review security report",
-            "relationship": "You lead the operating review and readiness decision.",
-            "priority": "now", "priority_reason": "Security evidence must precede approval.",
-            "status": "blocked", "position": position,
-            "next_move": "Ask the security owner for the current passing report.",
-            "next_reason": "Review the evidence before deciding whether launch is ready.",
-            "relationship_quote": role, "priority_quote": action,
-            "status_quote": position, "next_quote": action,
-        }],
+        "home_cards": [
+            {
+                "key": "operating_review",
+                "title": "Review launch readiness",
+                "desired_state": "Launch has current passing security evidence and explicit review.",
+                "source_query": "Preparer operating review security report",
+                "relationship": "You lead the operating review and readiness decision.",
+                "priority": "now",
+                "priority_reason": "Security evidence must precede approval.",
+                "status": "blocked",
+                "position": position,
+                "next_move": "Ask the security owner for the current passing report.",
+                "next_reason": "Review the evidence before deciding whether launch is ready.",
+                "relationship_quote": role,
+                "priority_quote": action,
+                "status_quote": position,
+                "next_quote": action,
+            }
+        ],
     }
     seed = SimpleNamespace(actor=actor)
     first = install_production_style_home(runtime, principal, seed, context, tmp_path / "first")
@@ -112,7 +136,11 @@ def test_native_personal_home_source_priority_replay_readonly_and_access_recover
     assert view["freshness"] == "current" and view["unresolved_goal_count"] == 1
     card = view["cards"][0]
     assert (card["goal_id"], card["person_id"], card["rank"], card["priority"], card["status"]) == (
-        "demo-launch-ready", str(actor.object_id), 1, "now", "blocked",
+        "demo-launch-ready",
+        str(actor.object_id),
+        1,
+        "now",
+        "blocked",
     )
     assert card["next_support"][0]["evidence_id"] == source.evidence_id
     assert card["next_support"][0]["quote"] == action
@@ -122,14 +150,27 @@ def test_native_personal_home_source_priority_replay_readonly_and_access_recover
     original_receipt = tmp_path / "first" / "personal-home.json"
     original_bytes = original_receipt.read_bytes()
     readback = install_production_style_home(
-        runtime, principal, seed, context, tmp_path / "first", read_only=True,
+        runtime,
+        principal,
+        seed,
+        context,
+        tmp_path / "first",
+        read_only=True,
     )
     assert readback["view"] == view and not runtime.person_goals.configured
     assert original_receipt.read_bytes() == original_bytes
     missing_directory = tmp_path / "readback"
-    assert install_production_style_home(
-        runtime, principal, seed, context, missing_directory, read_only=True,
-    )["view"] == view
+    assert (
+        install_production_style_home(
+            runtime,
+            principal,
+            seed,
+            context,
+            missing_directory,
+            read_only=True,
+        )["view"]
+        == view
+    )
     assert not missing_directory.exists()
     assert _saved_hashes(connection_factory) == saved
     allowed[0] = False

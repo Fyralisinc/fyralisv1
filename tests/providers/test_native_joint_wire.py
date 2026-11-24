@@ -46,8 +46,10 @@ def test_native_identity_requires_a_specific_passage_occurrence() -> None:
         "anyOf": [{"type": "integer", "minimum": 1}, {"type": "null"}]
     }
     assert "choice" not in saved["required"]
-    assert all("finish" not in branch.get("properties", {})
-               for branch in compact["properties"]["identity_batch"]["anyOf"])
+    assert all(
+        "finish" not in branch.get("properties", {})
+        for branch in compact["properties"]["identity_batch"]["anyOf"]
+    )
 
 
 def test_new_state_compact_wire_expands_to_full_canonical_shape() -> None:
@@ -138,16 +140,18 @@ def test_native_wire_deduplicates_set_like_object_and_evidence_references() -> N
             "objects": [],
             "open_investigations": [],
             "investigation_decisions": [],
-            "goal_updates": [{
-                "operation": "add",
-                "owner": owner,
-                "desired_state": "Launch Atlas.",
-                "standing": "inferred",
-                "grounded_objects": [owner, owner],
-                "contextual_objects": [owner, owner],
-                "basis_evidence": ["h_e2", "h_e2"],
-                "reason": "The source describes the launch.",
-            }],
+            "goal_updates": [
+                {
+                    "operation": "add",
+                    "owner": owner,
+                    "desired_state": "Launch Atlas.",
+                    "standing": "inferred",
+                    "grounded_objects": [owner, owner],
+                    "contextual_objects": [owner, owner],
+                    "basis_evidence": ["h_e2", "h_e2"],
+                    "reason": "The source describes the launch.",
+                }
+            ],
         },
     }
     goal = expand(proposal)["response"]["goal_updates"][0]

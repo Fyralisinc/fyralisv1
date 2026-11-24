@@ -156,7 +156,11 @@ def test_oversized_antecedent_does_not_break_a_small_trigger(evidence_ledger, re
 
 @pytest.mark.parametrize("mode", [BootstrapMode.ANSWER, BootstrapMode.RECONCILIATION])
 def test_thread_bootstrap_does_not_change_other_mode_preparation(
-    evidence_ledger, retrieval, tenant, monkeypatch, mode,
+    evidence_ledger,
+    retrieval,
+    tenant,
+    monkeypatch,
+    mode,
 ):
     import fyralis.retrieval.postgres as postgres
 
@@ -169,10 +173,16 @@ def test_thread_bootstrap_does_not_change_other_mode_preparation(
     monkeypatch.setattr(postgres, "_load_thread_context", forbidden)
     fields = (
         {"question": "What changed?"}
-        if mode == BootstrapMode.ANSWER else
-        {"trigger_evidence_id": trigger.evidence_id, "previous_evidence_id": root.evidence_id}
+        if mode == BootstrapMode.ANSWER
+        else {"trigger_evidence_id": trigger.evidence_id, "previous_evidence_id": root.evidence_id}
     )
-    context = retrieval.bootstrap(tenant, principal(tenant), BootstrapRequest(
-        mode=mode, scope_id=RunId("other-mode"), **fields,
-    ))
+    context = retrieval.bootstrap(
+        tenant,
+        principal(tenant),
+        BootstrapRequest(
+            mode=mode,
+            scope_id=RunId("other-mode"),
+            **fields,
+        ),
+    )
     assert not any(RetrievalReason.SOURCE_CONTEXT in why.reasons for why in context.why_retrieved)

@@ -1,6 +1,7 @@
 import type { AskResponse } from "../model";
 
-type Reply = Pick<AskResponse, "segments" | "answer" | "coverage_statement"> & Partial<Pick<AskResponse, "message_receipt">>;
+type Reply = Pick<AskResponse, "segments" | "answer" | "coverage_statement"> &
+  Partial<Pick<AskResponse, "message_receipt">>;
 export type ConversationTurn = { question: string; answer?: Reply };
 
 export function answerText(answer: Reply): string {
@@ -50,7 +51,11 @@ export function conversationContext(
   // Preserve both user messages before sharing the remaining space between reply prose.
   recent.forEach((turn, index) => {
     const workflow = turn.answer?.message_receipt?.workflow;
-    const text = answerText(turn.answer!) + (workflow ? `\nSaved workflow reference (server must resolve): ${workflow.authoring_id}` : "");
+    const text =
+      answerText(turn.answer!) +
+      (workflow
+        ? `\nSaved workflow reference (server must resolve): ${workflow.authoring_id}`
+        : "");
     const allocation = Math.floor(remaining / (recent.length - index));
     const reply = excerpt(text, allocation);
     parts.push(`Question: ${questions[index]}\nAnswer: ${reply}`);

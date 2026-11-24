@@ -22,22 +22,36 @@ from tests.support.semantic_loop_learning_maintenance_review import fixture
 
 
 @pytest.mark.parametrize("path", ["shared", "goal_only"])
-@pytest.mark.parametrize("terminal", [b"not json", b'{"status":"wrong"}',
-                                     b'{"status":"completed","extra":true}',
-                                     b'{"status":"completed"}'])
+@pytest.mark.parametrize(
+    "terminal",
+    [
+        b"not json",
+        b'{"status":"wrong"}',
+        b'{"status":"completed","extra":true}',
+        b'{"status":"completed"}',
+    ],
+)
 def test_native_terminal_bytes_are_checked_after_acknowledgement(path, terminal):
     acknowledged = []
     original = _question()
-    context = original.initial.model_copy(update={
-        "target_entry_version_id": None, "working_explanation": "The bounded account is saved.",
-    })
+    context = original.initial.model_copy(
+        update={
+            "target_entry_version_id": None,
+            "working_explanation": "The bounded account is saved.",
+        }
+    )
 
     def submit(value):
         acknowledged.append(value)
         return {"status": "accepted", "outcome": {"disposition": "no_candidate"}}
 
-    question = replace(original, initial=context, current=lambda: context, submit=submit,
-                       outcome=lambda: object() if acknowledged else None)
+    question = replace(
+        original,
+        initial=context,
+        current=lambda: context,
+        submit=submit,
+        outcome=lambda: object() if acknowledged else None,
+    )
     turn, answer = _case()
     goal = NativeSession(turn)
 
@@ -48,21 +62,34 @@ def test_native_terminal_bytes_are_checked_after_acknowledgement(path, terminal)
         async def actor():
             async with client(command, environment) as sdk:
                 if path == "shared":
-                    chosen = await sdk.call_tool("select_learning_questions", {
-                        "result": {"seeds": []},
-                    })
-                    assert not chosen.is_error
-                    accepted = await sdk.call_tool("submit_learning_result", {
-                        "seed_id": "seed", "result": {
-                            "decision": "no_candidate", "reason": "Keep the qualified account.",
+                    chosen = await sdk.call_tool(
+                        "select_learning_questions",
+                        {
+                            "result": {"seeds": []},
                         },
-                    })
+                    )
+                    assert not chosen.is_error
+                    accepted = await sdk.call_tool(
+                        "submit_learning_result",
+                        {
+                            "seed_id": "seed",
+                            "result": {
+                                "decision": "no_candidate",
+                                "reason": "Keep the qualified account.",
+                            },
+                        },
+                    )
                     assert accepted.structured_content["status"] == "accepted"
                 else:
                     await sdk.call_tool("read_goal_reasoning", {})
-                    missing = (await sdk.call_tool("submit_goal_reasoning", {
-                        "result": answer,
-                    })).structured_content
+                    missing = (
+                        await sdk.call_tool(
+                            "submit_goal_reasoning",
+                            {
+                                "result": answer,
+                            },
+                        )
+                    ).structured_content
                     assert missing["status"] == "rejected"
                     for source in ("e1", "e_human", "e_condition"):
                         page = await sdk.call_tool("read_goal_source", {"source": source})
@@ -76,15 +103,23 @@ def test_native_terminal_bytes_are_checked_after_acknowledgement(path, terminal)
         return subprocess.CompletedProcess(command, 0, "", "")
 
     provider = CodexCliProvider(CodexCliConfig(), runner=forbidden, tool_runner=driver)
+
     def invoke():
         if path == "shared":
-            request = LearningDiscoveryRequest(learning_run_id="intent-terminal", frontier_entries=(
-                LearningFrontierEntry(
-                    learning_sequence=1, entry_id="entry", entry_version_id="entry-0",
-                    object_id="project", object_name="Project", dimension="status",
-                    statement="The observation is qualified.",
+            request = LearningDiscoveryRequest(
+                learning_run_id="intent-terminal",
+                frontier_entries=(
+                    LearningFrontierEntry(
+                        learning_sequence=1,
+                        entry_id="entry",
+                        entry_version_id="entry-0",
+                        object_id="project",
+                        object_name="Project",
+                        dimension="status",
+                        statement="The observation is qualified.",
+                    ),
                 ),
-            ))
+            )
             provider.run_learning_pass_with_tools(request, lambda _: ("seed",), lambda _: question)
         else:
             provider.run_goal_reasoning_with_tools(goal)
@@ -103,9 +138,16 @@ def test_inquiry_lookup_host_defect_aborts_before_model_feedback(tmp_path):
         raise SemanticHostDefect("The trusted inquiry lookup failed")
 
     _assert_abort_before_feedback(
-        tmp_path, "lookup_investigations", {"query": {
-            "seed_id": "seed", "question": "What is missing?", "resolution_need": "Confirmation",
-        }}, lookup_investigations=broken,
+        tmp_path,
+        "lookup_investigations",
+        {
+            "query": {
+                "seed_id": "seed",
+                "question": "What is missing?",
+                "resolution_need": "Confirmation",
+            }
+        },
+        lookup_investigations=broken,
         learning_pass_tools={"select_learning_questions": lambda _: {"seed_ids": []}},
     )
 
@@ -117,25 +159,47 @@ def test_standalone_targeted_mistake_receives_actionable_correction_then_accepts
     def driver(command, prompt, workspace, timeout, environment, abort):
         async def actor():
             async with client(command, environment) as sdk:
-                wrong = (await sdk.call_tool("submit_learning_result", {"result": {
-                    "decision": "no_candidate", "reason": "A targeted belief needs a disposition.",
-                    "search_questions": [], "assessment": None, "proposal": None,
-                }})).structured_content
+                wrong = (
+                    await sdk.call_tool(
+                        "submit_learning_result",
+                        {
+                            "result": {
+                                "decision": "no_candidate",
+                                "reason": "A targeted belief needs a disposition.",
+                                "search_questions": [],
+                                "assessment": None,
+                                "proposal": None,
+                            }
+                        },
+                    )
+                ).structured_content
                 assert wrong["status"] == "rejected"
                 assert wrong["code"] == "submission_format_invalid"
                 assert wrong["issues"][0]["path"] == "/result/decision"
                 assert "explicit disposition" in wrong["issues"][0]["message"]
                 assert wrong["remaining_corrections"] == 2
                 assert not accepted
-                fixed = (await sdk.call_tool("submit_learning_result", {
-                    "result": correct.model_dump(mode="json", exclude={
-                        "capability_review", "request_assessment", "human_question",
-                        "read_coverage",
-                        "grounding_trajectory_ids", "falsification_trajectory_ids",
-                        "counterexample_trajectory_ids",
-                    }),
-                })).structured_content
+                fixed = (
+                    await sdk.call_tool(
+                        "submit_learning_result",
+                        {
+                            "result": correct.model_dump(
+                                mode="json",
+                                exclude={
+                                    "capability_review",
+                                    "request_assessment",
+                                    "human_question",
+                                    "read_coverage",
+                                    "grounding_trajectory_ids",
+                                    "falsification_trajectory_ids",
+                                    "counterexample_trajectory_ids",
+                                },
+                            ),
+                        },
+                    )
+                ).structured_content
                 assert fixed["status"] == "accepted", fixed
+
         asyncio.run(actor())
         abort()
         Path(command[command.index("--output-last-message") + 1]).write_bytes(
@@ -149,7 +213,10 @@ def test_standalone_targeted_mistake_receives_actionable_correction_then_accepts
 
     provider = CodexCliProvider(CodexCliConfig(), tool_runner=driver)
     output = provider.test_learning_hypothesis_with_tools(
-        request, lambda *_: {}, submit, lambda: request,
+        request,
+        lambda *_: {},
+        submit,
+        lambda: request,
     )
     assert output == correct and accepted == [correct]
 
@@ -171,14 +238,21 @@ def test_inquiry_lookup_model_mistake_can_correct_in_same_native_contact():
             wrong = await sdk.call_tool("lookup_investigations", {"query": {"seed_id": "seed"}})
             assert wrong.structured_content["status"] == "rejected"
             assert "question" in wrong.structured_content["reason"]
-            corrected = await sdk.call_tool("lookup_investigations", {"query": {
-                "seed_id": "seed", "question": "Who confirms capacity?",
-                "resolution_need": "Current allocation confirmation",
-            }})
+            corrected = await sdk.call_tool(
+                "lookup_investigations",
+                {
+                    "query": {
+                        "seed_id": "seed",
+                        "question": "Who confirms capacity?",
+                        "resolution_need": "Current allocation confirmation",
+                    }
+                },
+            )
             assert corrected.structured_content["items"] == [{"investigation_id": "known-inquiry"}]
 
     with CodexSearchMcpServer(
-        None, lookup_investigations=lookup,
+        None,
+        lookup_investigations=lookup,
         learning_pass_tools={"select_learning_questions": lambda _: {}},
     ) as server:
         command, environment = connection(server)
@@ -201,9 +275,16 @@ def test_staged_wire_fixture_omits_absent_optional_coverage_but_keeps_required_n
     assert "read_coverage" not in absent
     assert absent["assessment"] is None and absent["proposal"] is None
     Draft202012Validator(schema).validate(absent)
-    bounded = _wire(output.model_copy(update={"read_coverage": LearningReadCoverage(
-        mode="bounded", limits=("Only the selected complete record was inspected.",),
-    )}))
+    bounded = _wire(
+        output.model_copy(
+            update={
+                "read_coverage": LearningReadCoverage(
+                    mode="bounded",
+                    limits=("Only the selected complete record was inspected.",),
+                )
+            }
+        )
+    )
     assert bounded["read_coverage"]["mode"] == "bounded"
     Draft202012Validator(schema).validate(bounded)
     assert not Draft202012Validator(schema).is_valid({**absent, "read_coverage": None})

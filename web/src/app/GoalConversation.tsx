@@ -8,7 +8,12 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { ApiError, api, currentSessionVersion, pendingAskRequest } from "../api/client";
+import {
+  ApiError,
+  api,
+  currentSessionVersion,
+  pendingAskRequest,
+} from "../api/client";
 import type { AskResponse, GapRead, GoalSummary } from "../model";
 import { ConversationReceipt } from "./ConversationReceipt";
 import { CitedAnswer } from "./CitedAnswer";
@@ -113,7 +118,8 @@ export function GoalConversation({
   const ask = useAsk(scope);
   const conversationActive = open || Boolean(dock?.open);
   const answerBusy = ask.isPending || turns.some((turn) => turn.pending);
-  const historyBusy = conversationActive && ["unread", "loading"].includes(historyState);
+  const historyBusy =
+    conversationActive && ["unread", "loading"].includes(historyState);
   const busy = answerBusy || historyBusy;
   const available = Boolean(
     draft.trim() || quote || turns.length || pendingAskRequest(scope),
@@ -143,9 +149,10 @@ export function GoalConversation({
     ) !== assessmentText(explanationFallback)
       ? explanationFallback
       : undefined;
-  const previous = historyVisible && ["ready", "failed"].includes(historyState)
-    ? turns.filter((turn) => turn.answer).slice(-2)
-    : [];
+  const previous =
+    historyVisible && ["ready", "failed"].includes(historyState)
+      ? turns.filter((turn) => turn.answer).slice(-2)
+      : [];
   const context: ReadingContext = {
     text: conversationContext(
       previous,
@@ -355,17 +362,32 @@ export function GoalConversation({
       });
     });
   }, [selection?.id]);
-  const historyStatus = <>
-            {historyBusy && <p role="status">Reading saved conversation…</p>}
-            {historyState === "failed" && (
-              <div role="alert">
-                <p>Earlier replies couldn’t be loaded. Your new question is still available.</p>
-                <button type="button" onClick={() => void readHistory(true)}>Retry saved conversation</button>
-              </div>
-            )}
-            {historyUnavailable && <p className="brief-scope-note">Some earlier replies are not currently available.</p>}
-            {historyUnavailable && historyState !== "failed" && <button type="button" onClick={() => void readHistory(true)}>Retry saved conversation</button>}
-  </>;
+  const historyStatus = (
+    <>
+      {historyBusy && <p role="status">Reading saved conversation…</p>}
+      {historyState === "failed" && (
+        <div role="alert">
+          <p>
+            Earlier replies couldn’t be loaded. Your new question is still
+            available.
+          </p>
+          <button type="button" onClick={() => void readHistory(true)}>
+            Retry saved conversation
+          </button>
+        </div>
+      )}
+      {historyUnavailable && (
+        <p className="brief-scope-note">
+          Some earlier replies are not currently available.
+        </p>
+      )}
+      {historyUnavailable && historyState !== "failed" && (
+        <button type="button" onClick={() => void readHistory(true)}>
+          Retry saved conversation
+        </button>
+      )}
+    </>
+  );
   return (
     <div className="goal-reading">
       {(hasExplanation || assessmentTools) && (
@@ -410,7 +432,13 @@ export function GoalConversation({
       )}
       <section
         id={id}
-        hidden={!open || (!turns.length && !historyBusy && !historyUnavailable && historyState !== "failed")}
+        hidden={
+          !open ||
+          (!turns.length &&
+            !historyBusy &&
+            !historyUnavailable &&
+            historyState !== "failed")
+        }
         className="goal-conversation"
         aria-label="Conversation about this goal"
       >
@@ -434,7 +462,9 @@ export function GoalConversation({
                 <p className="goal-conversation-question">{turn.question}</p>
                 {turn.pending ? (
                   <AnswerProgress startedAt={turn.startedAt} />
-                ) : turn.answer && historyVisible && ["ready", "failed"].includes(historyState) ? (
+                ) : turn.answer &&
+                  historyVisible &&
+                  ["ready", "failed"].includes(historyState) ? (
                   <>
                     {turn.answer.answer_as_of && (
                       <small className="brief-scope-note">
@@ -499,9 +529,16 @@ export function GoalConversation({
                 )}
               </article>
             ))}
-            {(historyIds.length > 0 || historyCursor) && historyState === "ready" && (
-              <button type="button" disabled={historyBusy} onClick={() => void readHistory()}>Load earlier replies</button>
-            )}
+            {(historyIds.length > 0 || historyCursor) &&
+              historyState === "ready" && (
+                <button
+                  type="button"
+                  disabled={historyBusy}
+                  onClick={() => void readHistory()}
+                >
+                  Load earlier replies
+                </button>
+              )}
           </>
         )}
       </section>

@@ -34,9 +34,9 @@ def test_current_cli_goal_ask_source_correction_reassessment_and_recovery(
         completed = actor.transport(*args, **kwargs)
         if "QUESTION_RECORDS_JSON\n" in prompt:
             command = args[0]
-            product_replies.append(json.loads(Path(
-                command[command.index("--output-last-message") + 1]
-            ).read_text()))
+            product_replies.append(
+                json.loads(Path(command[command.index("--output-last-message") + 1]).read_text())
+            )
         return completed
 
     # Prove Search before assessment, then reuse saved assessment originals in
@@ -52,9 +52,13 @@ def test_current_cli_goal_ask_source_correction_reassessment_and_recovery(
         origin = "http://127.0.0.1:5269"
         browser = scene.browser(origin)
         status, headers, raw = journey.invoke(
-            browser, method="POST", path="/session",
-            headers=((b"origin", origin.encode()),
-                     (b"authorization", ("Bearer " + journey.SECRET).encode())),
+            browser,
+            method="POST",
+            path="/session",
+            headers=(
+                (b"origin", origin.encode()),
+                (b"authorization", ("Bearer " + journey.SECRET).encode()),
+            ),
         )
         assert status == 201
         safe = (
@@ -63,11 +67,19 @@ def test_current_cli_goal_ask_source_correction_reassessment_and_recovery(
             (b"x-fyralis-csrf", json.loads(raw)["csrf_token"].encode()),
             (b"content-type", b"application/json"),
         )
-        initial = asyncio.run(journey.ask(browser, safe, {
-            "request_id": "before-first-assessment",
-            "question": journey.QUESTION, "message_text": journey.QUESTION,
-            "goal_id": scene.goal.goal_id, "goal_version_id": scene.goal.version_id,
-        }))
+        initial = asyncio.run(
+            journey.ask(
+                browser,
+                safe,
+                {
+                    "request_id": "before-first-assessment",
+                    "question": journey.QUESTION,
+                    "message_text": journey.QUESTION,
+                    "goal_id": scene.goal.goal_id,
+                    "goal_version_id": scene.goal.version_id,
+                },
+            )
+        )
         assert "Mara must confirm scope" in initial["segments"][0]["text"]
         assert initial["segments"][0]["citations"]
         assert scene.model.calls == len(scene.model.packets) == 2
@@ -97,7 +109,13 @@ def test_current_cli_goal_ask_source_correction_reassessment_and_recovery(
         assert all(phase["result"]["settled"] for phase in source.phases)
         assert len(model.packets) == 7 and all(row["kind"] == "product" for row in model.packets)
         assert [reply["calls"][0]["tool"] for reply in product_replies] == [
-            "search_memory", "answer", "answer", "answer", "answer", "answer", "answer",
+            "search_memory",
+            "answer",
+            "answer",
+            "answer",
+            "answer",
+            "answer",
+            "answer",
         ]
         assert product_replies[0]["calls"][0]["questions"] == ["Atlas scope confirmation"]
         first_product = model.packets[0]["packet"]
@@ -111,10 +129,13 @@ def test_current_cli_goal_ask_source_correction_reassessment_and_recovery(
         )
         saved_product = model.packets[2]["packet"]
         assert {record["kind"] for record in saved_product["goal_saved_context"]["records"]} == {
-            "assessment", "next",
+            "assessment",
+            "next",
         }
-        assert any("Mara must confirm scope" in row["content"]
-                   for row in saved_product["record_catalog"]["evidence"])
+        assert any(
+            "Mara must confirm scope" in row["content"]
+            for row in saved_product["record_catalog"]["evidence"]
+        )
         assert len(source.packets) == 2 and all(row["kind"] == "source" for row in source.packets)
         scene = scenes[0]
         assert len(scene.recovery) == 2

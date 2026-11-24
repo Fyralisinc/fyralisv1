@@ -23,7 +23,9 @@ from tests.app.test_rebased_participation_sources import (
 
 def _budget(reason):
     budget = ConversationBudget(
-        calls=1 if reason == "calls" else 3, input_bytes=1000, input_tokens=100,
+        calls=1 if reason == "calls" else 3,
+        input_bytes=1000,
+        input_tokens=100,
     )
     ordinal = budget.begin_call("prior contact", b"{}")
     if reason == "resumed_inflight":
@@ -35,10 +37,13 @@ def _budget(reason):
         return budget
     if reason == "bytes":
         budget.observe({"event": "mcp_response_body", "ordinal": ordinal, "bytes": 1001})
-    budget.observe({
-        "event": "provider_completed", "ordinal": ordinal,
-        "usage": {"input_tokens": 100 if reason == "tokens" else 0},
-    })
+    budget.observe(
+        {
+            "event": "provider_completed",
+            "ordinal": ordinal,
+            "usage": {"input_tokens": 100 if reason == "tokens" else 0},
+        }
+    )
     return budget
 
 
@@ -59,18 +64,23 @@ def _atomic_loop(budget, *, candidate=False, review=None):
         propose_atomic_joint_batch=lambda *a, **k: pytest.fail("Unaffordable author dispatched"),
         review_atomic_joint_proposal=review,
     )
-    runner.app = SimpleNamespace(semantic_loop=SimpleNamespace(
-        initial_investigation_catalog=lambda request: {"complete": True, "items": []},
-    ))
+    runner.app = SimpleNamespace(
+        semantic_loop=SimpleNamespace(
+            initial_investigation_catalog=lambda request: {"complete": True, "items": []},
+        )
+    )
     runner._admit_atomic_native = lambda *a, **k: {"published": True}
     session = SimpleNamespace(
         tenant=TenantId("tenant-a"),
         _context_preparation=("stamp", SimpleNamespace(request=object())),
-        inquiry_lookup_ids=set(), save_recovery=lambda: None, turn=turn,
+        inquiry_lookup_ids=set(),
+        save_recovery=lambda: None,
+        turn=turn,
         fence=lambda: None,
         state_draft={
             "atomic_joint_status": "candidate" if candidate else "rejected",
-            "attempt": 1, "proposal": {"identity_batch": None, "response": {}},
+            "attempt": 1,
+            "proposal": {"identity_batch": None, "response": {}},
             "feedback": {"code": "joint_response_invalid", "targets": [{"kind": "goal_row"}]},
         },
     )
@@ -79,7 +89,13 @@ def _atomic_loop(budget, *, candidate=False, review=None):
 
 def _run_loop(runner, session):
     return runner._run_atomic_native(
-        session, [], None, (), "owner", lambda callback: callback, lambda: None,
+        session,
+        [],
+        None,
+        (),
+        "owner",
+        lambda callback: callback,
+        lambda: None,
     )
 
 
@@ -115,9 +131,13 @@ def test_local_correction_uses_its_actual_one_contact_minimum():
 
     def review(*args, **kwargs):
         ordinal = budget.begin_call("permitted correcting author", b"{}")
-        budget.observe({
-            "event": "provider_completed", "ordinal": ordinal, "usage": {"input_tokens": 0},
-        })
+        budget.observe(
+            {
+                "event": "provider_completed",
+                "ordinal": ordinal,
+                "usage": {"input_tokens": 0},
+            }
+        )
         raise ContactAdmitted
 
     runner, session, stages, turns = _atomic_loop(budget, review=review)
@@ -135,12 +155,15 @@ def test_unknown_dispatch_receipt_survives_reload_and_blocks_preparation(tmp_pat
         raise failure("interrupted admitted contact")
 
     calls = AskCalls(tmp_path / "ledger", calls=2, runner=transport)
-    provider = CodexCliProvider(CodexCliConfig(), runner=calls.invoke,
-                                stage_preflight=calls.stage_preflight)
+    provider = CodexCliProvider(
+        CodexCliConfig(), runner=calls.invoke, stage_preflight=calls.stage_preflight
+    )
     with pytest.raises(failure, match="interrupted admitted contact"):
         provider._run_structured_stage(
-            prompt="source-grounded author", schema={"type": "object"},
-            stage_slug="atomic-joint-batch", response_label="author",
+            prompt="source-grounded author",
+            schema={"type": "object"},
+            stage_slug="atomic-joint-batch",
+            response_label="author",
         )
     calls.close()
     saved = json.loads((tmp_path / "ledger/usage.json").read_text())
@@ -149,8 +172,9 @@ def test_unknown_dispatch_receipt_survives_reload_and_blocks_preparation(tmp_pat
     assert (tmp_path / "ledger/call-0001-failure.json").is_file()
     restored = AskCalls(tmp_path / "ledger", calls=2, runner=transport, resume=True)
     try:
-        denied = CodexCliProvider(CodexCliConfig(), runner=restored.invoke,
-                                  stage_preflight=restored.stage_preflight)
+        denied = CodexCliProvider(
+            CodexCliConfig(), runner=restored.invoke, stage_preflight=restored.stage_preflight
+        )
         with pytest.raises(ConversationAllowanceExceeded) as error:
             denied.preflight_stage("atomic-joint-batch")
         assert error.value.error_code == "conversation_unknown_input_usage"
@@ -162,10 +186,13 @@ def test_unknown_dispatch_receipt_survives_reload_and_blocks_preparation(tmp_pat
 
 @pytest.mark.parametrize("malformed_first", [False, True])
 def test_rebased_contacts_and_settled_recovery_share_the_original_finite_budget(
-    monkeypatch, malformed_first,
+    monkeypatch,
+    malformed_first,
 ):
     budget = ConversationBudget(
-        calls=4 + int(malformed_first), input_bytes=10000, input_tokens=100,
+        calls=4 + int(malformed_first),
+        input_bytes=10000,
+        input_tokens=100,
     )
     run = SharedIdentityBatchRunner._run_rebased
     stages = []
@@ -185,10 +212,13 @@ def test_rebased_contacts_and_settled_recovery_share_the_original_finite_budget(
                 ordinal = budget.begin_call("scripted rebased author", b"{}")
                 try:
                     result = author(*args, **kwargs)
-                    budget.observe({
-                        "event": "provider_completed", "ordinal": ordinal,
-                        "usage": {"input_tokens": 0},
-                    })
+                    budget.observe(
+                        {
+                            "event": "provider_completed",
+                            "ordinal": ordinal,
+                            "usage": {"input_tokens": 0},
+                        }
+                    )
                     return result
                 finally:
                     budget.finish_call(ordinal)

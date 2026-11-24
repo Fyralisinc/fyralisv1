@@ -28,12 +28,33 @@ it("renders a comparison as a readable table while retaining its source and exac
 });
 
 it("retains the original numbering across separately cited answer segments", () => {
-  render(<CitedAnswer segments={[
-    {text:"1. Start here: liquidity",factual:true,citations:[{evidence_id:"one",document_title:"Liquidity plan"}]},
-    {text:"2. Upgrade readiness",factual:true,citations:[{evidence_id:"two",document_title:"Upgrade design"}]},
-    {text:"3. Review ownership\n5. A deliberately numbered later item",factual:false,citations:[]},
-  ]} onOpenEvidence={vi.fn()} />);
-  expect(screen.getAllByRole("list").map(list=>list.getAttribute("start"))).toEqual(["1","2","3"]);
-  expect(screen.getAllByRole("listitem").map(item=>item.getAttribute("value"))).toEqual(["1","2","3","5"]);
-  expect(screen.getByRole("button",{name:/Upgrade design/})).toBeVisible();
+  render(
+    <CitedAnswer
+      segments={[
+        {
+          text: "1. Start here: liquidity",
+          factual: true,
+          citations: [{ evidence_id: "one", document_title: "Liquidity plan" }],
+        },
+        {
+          text: "2. Upgrade readiness",
+          factual: true,
+          citations: [{ evidence_id: "two", document_title: "Upgrade design" }],
+        },
+        {
+          text: "3. Review ownership\n5. A deliberately numbered later item",
+          factual: false,
+          citations: [],
+        },
+      ]}
+      onOpenEvidence={vi.fn()}
+    />,
+  );
+  expect(
+    screen.getAllByRole("list").map((list) => list.getAttribute("start")),
+  ).toEqual(["1", "2", "3"]);
+  expect(
+    screen.getAllByRole("listitem").map((item) => item.getAttribute("value")),
+  ).toEqual(["1", "2", "3", "5"]);
+  expect(screen.getByRole("button", { name: /Upgrade design/ })).toBeVisible();
 });

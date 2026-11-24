@@ -61,9 +61,7 @@ class GovernedNativeAcquisitionRunnerV1:
         if not self.initial_sync_probes:
             raise ValueError("native acquisition runner requires an initial-sync proof")
 
-    def process_once(
-        self, *, on_initial_backfill_complete: Callable[[], None]
-    ) -> None:
+    def process_once(self, *, on_initial_backfill_complete: Callable[[], None]) -> None:
         observed_at = self.now()
         if observed_at.tzinfo is None or observed_at.utcoffset() is None:
             raise ValueError("native acquisition runner clock must be timezone-aware")

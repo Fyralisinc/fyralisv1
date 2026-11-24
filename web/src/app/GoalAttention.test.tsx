@@ -183,9 +183,7 @@ describe("attention uses saved facts and leads to action", () => {
     )
       .getByText("Legal approval", { exact: true })
       .closest("summary")!;
-    await user.click(
-      screen.getByRole("button", { name: "1 blocked" }),
-    );
+    await user.click(screen.getByRole("button", { name: "1 blocked" }));
     const checks = screen.getByRole("region", { name: "Path to completion" });
     await waitFor(() => expect(review).toHaveFocus());
     expect(review.closest("details")).toHaveAttribute("open");
@@ -198,6 +196,8 @@ describe("attention uses saved facts and leads to action", () => {
         name: "Draft follow-up for Legal approval",
       }),
     ).toBeVisible();
-    expect(screen.getByText("No input requested from you in this assessment.")).toBeVisible();
+    expect(
+      screen.getByText("No input requested from you in this assessment."),
+    ).toBeVisible();
   });
 });

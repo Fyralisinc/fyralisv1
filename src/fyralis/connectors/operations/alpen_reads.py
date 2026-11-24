@@ -3,7 +3,7 @@
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Annotated, Protocol
+from typing import Annotated, Protocol, cast
 from urllib.parse import quote
 
 from pydantic import Field, JsonValue, SecretStr
@@ -254,7 +254,11 @@ class CloudWatch(Protocol):
 def alarm_reader(client: CloudWatch) -> Callable[[InstalledResource], Mapping[str, object]]:
     def read(resource: InstalledResource) -> Mapping[str, object]:
         payload = client.describe_alarms(AlarmNames=[resource.native_id])
-        alarms = [*payload.get("MetricAlarms", ()), *payload.get("CompositeAlarms", ())]
+        metric = payload.get("MetricAlarms", ())
+        composite = payload.get("CompositeAlarms", ())
+        if not isinstance(metric, (list, tuple)) or not isinstance(composite, (list, tuple)):
+            raise ToolRejected("record_missing", "The named CloudWatch alarm was unavailable.")
+        alarms = [*metric, *composite]
         if len(alarms) != 1:
             raise ToolRejected("record_missing", "The named CloudWatch alarm was unavailable.")
         alarm = alarms[0]
@@ -356,7 +360,8 @@ def alpen_read_binding(
             "Use distinct resources in this tenant and the required provider qualifiers"
         )
 
-    def resolve(_, args: ScopedRead) -> tuple[ToolResource, ...]:
+    def resolve(context: ToolContext, raw: Contract) -> tuple[ToolResource, ...]:
+        args = ScopedRead.model_validate(raw)
         resource = selected.get(args.resource_id)
         if resource is None:
             raise ToolRejected("resource_denied", "Use an installed resource from this account.")
@@ -369,16 +374,18 @@ def alpen_read_binding(
             ),
         )
 
-    def invoke(context: ToolContext, args: ScopedRead) -> Observation:
+    def invoke(context: ToolContext, raw: Contract) -> Observation:
+        args = ScopedRead.model_validate(raw)
         resource = selected[args.resource_id]
         context.check_dispatch()
-        data = reader(resource)
+        data: object = reader(resource)
         for key in operation.unwrap:
             data = data.get(key) if isinstance(data, Mapping) else None
         if not isinstance(data, Mapping):
             raise ToolRejected("record_missing", "The provider returned no readable record.")
         expected = resource.native_id
         if operation.selection:
+            assert resource.selection is not None
             expected = resource.selection
         if operation.provider == "meet":
             expected = f"{resource.parent}/entries/{resource.native_id}"
@@ -393,13 +400,17 @@ def alpen_read_binding(
                     "record_mismatch",
                     "The provider response did not identify the exact requested record.",
                 )
-        record = {field: data[field] for field in operation.fields if field in data}
-        if operation.provider == "gmail" and isinstance(record.get("payload"), dict):
-            headers = record["payload"].get("headers", [])
+        record = {
+            field: cast(JsonValue, data[field]) for field in operation.fields if field in data
+        }
+        payload = record.get("payload")
+        if operation.provider == "gmail" and isinstance(payload, dict):
+            headers = payload.get("headers", [])
+            projected_headers = headers if isinstance(headers, list) else []
             record["payload"] = {
                 "headers": [
                     header
-                    for header in headers
+                    for header in projected_headers
                     if isinstance(header, dict)
                     and str(header.get("name")).lower() in {"from", "subject", "date"}
                 ]

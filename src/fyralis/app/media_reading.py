@@ -71,7 +71,7 @@ def prepare_media_files(
     if occurrence.inspection.kind != "pdf":
         kind = "localAudio" if occurrence.inspection.kind == "audio" else "localImage"
         return ((kind, original),)
-    import pypdfium2 as pdfium  # type: ignore[import-untyped]
+    import pypdfium2 as pdfium  # type: ignore[import-not-found]
 
     document = pdfium.PdfDocument(content)
     files = []

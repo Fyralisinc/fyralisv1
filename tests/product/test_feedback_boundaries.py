@@ -374,10 +374,14 @@ def test_owner_choice_corrects_native_authority_and_records_actual_choice(
             subject_object_id=person.object_id,
             target_goal_ids=(goal.goal_id,),
             basis_evidence_ids=goal.supporting_evidence_ids,
-            **({
-                "valid_from": datetime.now(UTC) - timedelta(hours=1),
-                "valid_to": datetime.now(UTC) + timedelta(hours=2),
-            } if bounded_authority else {}),
+            **(
+                {
+                    "valid_from": datetime.now(UTC) - timedelta(hours=1),
+                    "valid_to": datetime.now(UTC) + timedelta(hours=2),
+                }
+                if bounded_authority
+                else {}
+            ),
         ),
         expected_version=0,
     )

@@ -344,9 +344,16 @@ def test_later_correction_preserves_pre_correction_identity_at_evidence_cutoff(w
         assert visible_identity_family_members(
             cursor, w.tenant, w.viewer, (w.target.object_id,), version, cutoff
         ) == (w.target.object_id,)
-        assert set(visible_identity_family_members(
-            cursor, w.tenant, w.viewer, (w.target.object_id,), version, mapping.evidence_sequence
-        )) == {w.source.object_id, w.target.object_id}
+        assert set(
+            visible_identity_family_members(
+                cursor,
+                w.tenant,
+                w.viewer,
+                (w.target.object_id,),
+                version,
+                mapping.evidence_sequence,
+            )
+        ) == {w.source.object_id, w.target.object_id}
 
 
 def test_identity_family_does_not_union_private_access_and_restores(world):
