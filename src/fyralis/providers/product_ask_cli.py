@@ -315,6 +315,13 @@ class ProductAskCliProvider(CodexCliProvider):
         return prepared.prompt, prepared.request
 
     def _build_question(self, request: SemanticTurnRequest) -> _PreparedQuestion:
+        originals_only = requires_originals(
+            request.question_user_message or request.context.trigger.question or ""
+        )
+        if originals_only and request.allow_goal_gap:
+            # Original-only delivery excludes derived capability programs.
+            # Use that same set for the response schema and its decoder.
+            request = request.model_copy(update={"capability_context": ()})
         payload: dict[str, Any] = _provider_payload(request)
         payload.pop("instructions", None)
         payload.pop("signal_type_catalog", None)
@@ -323,9 +330,6 @@ class ProductAskCliProvider(CodexCliProvider):
         trigger = payload["context"]["trigger"]
         if isinstance(trigger.get("question"), str):
             trigger["question"] = trigger["question"].removesuffix(GOAL_READING_GUIDANCE)
-        originals_only = requires_originals(
-            request.question_user_message or request.context.trigger.question or ""
-        )
         query_terms = tuple(filter(None, _question_state_tsquery(
             request.question_user_message or _raw_question(request.context.trigger.question or "")
         ).split(" | "))) if originals_only else ()

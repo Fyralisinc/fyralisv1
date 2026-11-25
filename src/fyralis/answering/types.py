@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
@@ -95,6 +95,9 @@ class QuestionRequest(Contract):
     )
     goal_next_context: GoalNextContext | None = Field(default=None, exclude_if=lambda v: v is None)
     user_message: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    message_assignment: Literal["work", "pursue_goal", "assess_goal"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     display_message: str | None = Field(default=None,max_length=4000,exclude_if=lambda v:v is None)
     thread_id: str | None = Field(default=None, min_length=1, max_length=160, exclude_if=lambda v: v is None)
     parent_request_id: str | None = Field(default=None, min_length=1, max_length=200, exclude_if=lambda v: v is None)
@@ -171,6 +174,11 @@ class QuestionRequest(Contract):
         if (self.goal_saved_context is not None and self.goal_saved_context.records
                 and not self.goal_feedback_inputs):
             raise ValueError("Saved Goal records require their complete input dependencies")
+        if self.message_assignment is not None and (
+            not self.user_message or self.message_work_id is not None
+            or (self.message_assignment != "work" and self.goal_id is None)
+        ):
+            raise ValueError("Assignment admission requires the current user command and its scope")
         if self.user_message is not None and (
             not self.config.product_question or self.config.goal_gap
             or self.goal_next_context is not None or self.goal_outcome_context is not None

@@ -1765,6 +1765,7 @@ function ProductApp() {
                 goalId: askGoalId,
                 goalVersionId: composerGoal?.version_id,
                 context: composedContext,
+                options: assigning ? { message_intent: "start_work" } : undefined,
               },
               {
                 onSuccess: (answer) => {
@@ -1958,7 +1959,7 @@ function ProductApp() {
             </p>
             <button
               type="submit"
-              aria-label="Send to Fyralis"
+              aria-label={assigning ? "Start work" : "Send to Fyralis"}
               className="primary"
               disabled={
                 !canAsk ||
@@ -1967,7 +1968,7 @@ function ProductApp() {
                 ask.isPending
               }
             >
-              <span>Send</span>
+              <span>{assigning ? "Start work" : "Send"}</span>
               <svg
                 width="16"
                 height="16"

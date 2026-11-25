@@ -15,6 +15,24 @@ if TYPE_CHECKING:
     from fyralis.answering.service import QuestionAnsweringService
 
 
+def assignment_acknowledgement(
+    service: "QuestionAnsweringService", request: QuestionRequest
+) -> GroundedAnswer | None:
+    """The operation receipt, rather than generated prose, will report admission."""
+    if request.message_assignment is None:
+        return None
+    text = "Your assignment request is below."
+    return GroundedAnswer(
+        tenant_id=request.tenant_id, question_run_id=request.question_run_id,
+        question=request.question, snapshot=service.freeze_product_request(request),
+        segments=(ReleasedAnswerSegment(text=text, factual=False),),
+        coverage_statement="Current status comes from the saved assignment.",
+        rendered_text=text, answer_origin="assignment", resolved_object_names=(),
+        semantic_calls=0, searches=0, goal_id=request.goal_id,
+        goal_version_id=request.message_goal_version_id,
+    )
+
+
 def clarify_subject(
     service: "QuestionAnsweringService", request: QuestionRequest
 ) -> GroundedAnswer | None:

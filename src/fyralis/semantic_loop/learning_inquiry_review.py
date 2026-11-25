@@ -21,7 +21,7 @@ def complete_learning_inquiry_review(
     context: LearningHypothesisRequest, output: LearningHypothesisOutput
 ) -> LearningHypothesisOutput:
     """Bind this seed's delivery; final admission intersects with current authorized candidates."""
-    if output.decision != "investigation" or output.proposal is None:
+    if not output.retains_inquiry or output.proposal is None:
         return output
     delivered = tuple(
         identifier
@@ -60,7 +60,7 @@ def apply_publication_review_decision(
     from .scientific_learning import LearningHypothesisOutput
 
     original = LearningHypothesisOutput.model_validate_json(repair.rejected_response_json)
-    if original.proposal is None or original.decision != "investigation":
+    if original.proposal is None or not original.retains_inquiry:
         raise ValueError("Publication review requires acknowledged inquiry research")
     result = original.model_copy(
         update={

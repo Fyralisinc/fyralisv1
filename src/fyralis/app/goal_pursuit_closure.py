@@ -179,6 +179,27 @@ def review_criteria(
     return statuses, witnesses, observations
 
 
+def _current_closure_observations(
+    connection: Connection[Any], principal: PrincipalContext, observations: tuple[Evidence, ...]
+) -> tuple[Evidence, ...]:
+    """Resolve the cited items under the existing publication fence."""
+    cited = {item.evidence_id for item in observations}
+    heads = {
+        head
+        for (head,) in connection.execute(
+            "SELECT DISTINCT h.current_head_evidence_id FROM evidence.items e "
+            "JOIN evidence.source_items h USING (tenant_id,source_instance_id,source_item_key) "
+            "WHERE e.tenant_id=%s AND e.evidence_id=ANY(%s)",
+            (str(principal.tenant_id), sorted(cited)),
+        )
+    }
+    if not heads or not heads <= cited:
+        raise GoalAchievementEvidenceMissing(
+            "A cited observation changed. Reassess against the current originals before closure."
+        )
+    return tuple(item for item in observations if item.evidence_id in heads)
+
+
 def close_pursuit_goal(
     service: "GoalPursuitCoordinator", p: PrincipalContext, state: GoalPursuit, token: str, key: str
 ) -> GoalPursuit:
@@ -233,11 +254,6 @@ def close_pursuit_goal(
         raise GoalAchievementEvidenceMissing(
             "Add an independent result that shows whether the goal was met, then reassess."
         )
-    proof = witnesses.values() if required else observations
-    basis = tuple(dict.fromkeys(item.evidence_id for item in proof))
-    if not any(criterion.measurement is not None for criterion in required.values()):
-        _require_no_measured_contradiction(goal.desired_state, (*observations, *witnesses.values()))
-
     run_id = RunId("pursuit-close:" + state.pursuit_id.removeprefix("goal-pursuit:"))
     original = observations[0] if observations else next(iter(witnesses.values()))
     context = service.runtime.retrieval.context_for_evidence(
@@ -254,19 +270,29 @@ def close_pursuit_goal(
         from fyralis.app.goal_next_acceptance import lock_input_publishers
 
         released = assessment.released.receipt
-        lock_input_publishers(
-            connection, p, released.object_ids, tuple(dict.fromkeys((*released.evidence_ids, *basis))),
-        )
+        proof_candidates = (*observations, *witnesses.values())
+        lock_input_publishers(connection, p, released.object_ids, tuple(dict.fromkeys((
+            *released.evidence_ids, *(item.evidence_id for item in proof_candidates),
+        ))))
         service.runtime.goal_gaps.reauthorize_assessment(
             p, assessment, current=True, connection=connection
         )
+        current_observations = (
+            observations if required else _current_closure_observations(connection, p, observations)
+        )
+        proof = witnesses.values() if required else current_observations
+        basis = tuple(dict.fromkeys(item.evidence_id for item in proof))
+        if not any(criterion.measurement is not None for criterion in required.values()):
+            _require_no_measured_contradiction(
+                goal.desired_state, (*current_observations, *witnesses.values())
+            )
         for criterion in required.values():
             if criterion.measurement is not None and not service.criterion_has_witness(
                 goal, criterion, (witnesses[criterion.key],),
             ):
                 raise GoalAchievementEvidenceMissing("The current measured Goal proof changed")
         current_native = tuple(dict.fromkeys(
-            item.evidence_id for item in (*observations, *witnesses.values())
+            item.evidence_id for item in (*current_observations, *witnesses.values())
             if is_work_verification(item)
         ))
         if current_native:

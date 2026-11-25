@@ -66603,19 +66603,26 @@
             "default": null
           },
           "expected": {
-            "discriminator": {
-              "mapping": {
-                "literal": "#/$defs/LiteralValue",
-                "slot": "#/$defs/SlotValue"
-              },
-              "propertyName": "kind"
-            },
-            "oneOf": [
+            "anyOf": [
               {
-                "$ref": "#/$defs/LiteralValue"
+                "discriminator": {
+                  "mapping": {
+                    "literal": "#/$defs/LiteralValue",
+                    "slot": "#/$defs/SlotValue"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/LiteralValue"
+                  },
+                  {
+                    "$ref": "#/$defs/SlotValue"
+                  }
+                ]
               },
               {
-                "$ref": "#/$defs/SlotValue"
+                "type": "null"
               }
             ],
             "title": "Expected"
@@ -138024,9 +138031,16 @@
         "type": "string"
       },
       "equals_json": {
-        "maxLength": 4000,
-        "title": "Equals Json",
-        "type": "string"
+        "anyOf": [
+          {
+            "maxLength": 4000,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Equals Json"
       },
       "exact_write": {
         "anyOf": [
@@ -138389,9 +138403,16 @@
             "type": "string"
           },
           "equals_json": {
-            "maxLength": 4000,
-            "title": "Equals Json",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equals Json"
           },
           "exact_write": {
             "anyOf": [
@@ -141337,9 +141358,16 @@
             "type": "string"
           },
           "equals_json": {
-            "maxLength": 4000,
-            "title": "Equals Json",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equals Json"
           },
           "exact_write": {
             "anyOf": [
@@ -144716,9 +144744,16 @@
             "type": "string"
           },
           "equals_json": {
-            "maxLength": 4000,
-            "title": "Equals Json",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equals Json"
           },
           "exact_write": {
             "anyOf": [
@@ -147456,9 +147491,16 @@
             "type": "string"
           },
           "equals_json": {
-            "maxLength": 4000,
-            "title": "Equals Json",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equals Json"
           },
           "exact_write": {
             "anyOf": [
@@ -150772,9 +150814,16 @@
             "type": "string"
           },
           "equals_json": {
-            "maxLength": 4000,
-            "title": "Equals Json",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equals Json"
           },
           "exact_write": {
             "anyOf": [
@@ -152535,9 +152584,16 @@
             "type": "string"
           },
           "equals_json": {
-            "maxLength": 4000,
-            "title": "Equals Json",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equals Json"
           },
           "exact_write": {
             "anyOf": [
@@ -159122,19 +159178,26 @@
         "default": null
       },
       "expected": {
-        "discriminator": {
-          "mapping": {
-            "literal": "#/$defs/LiteralValue",
-            "slot": "#/$defs/SlotValue"
-          },
-          "propertyName": "kind"
-        },
-        "oneOf": [
+        "anyOf": [
           {
-            "$ref": "#/$defs/LiteralValue"
+            "discriminator": {
+              "mapping": {
+                "literal": "#/$defs/LiteralValue",
+                "slot": "#/$defs/SlotValue"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/LiteralValue"
+              },
+              {
+                "$ref": "#/$defs/SlotValue"
+              }
+            ]
           },
           {
-            "$ref": "#/$defs/SlotValue"
+            "type": "null"
           }
         ],
         "title": "Expected"
@@ -160781,19 +160844,26 @@
             "default": null
           },
           "expected": {
-            "discriminator": {
-              "mapping": {
-                "literal": "#/$defs/LiteralValue",
-                "slot": "#/$defs/SlotValue"
-              },
-              "propertyName": "kind"
-            },
-            "oneOf": [
+            "anyOf": [
               {
-                "$ref": "#/$defs/LiteralValue"
+                "discriminator": {
+                  "mapping": {
+                    "literal": "#/$defs/LiteralValue",
+                    "slot": "#/$defs/SlotValue"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/LiteralValue"
+                  },
+                  {
+                    "$ref": "#/$defs/SlotValue"
+                  }
+                ]
               },
               {
-                "$ref": "#/$defs/SlotValue"
+                "type": "null"
               }
             ],
             "title": "Expected"
@@ -162393,19 +162463,26 @@
             "default": null
           },
           "expected": {
-            "discriminator": {
-              "mapping": {
-                "literal": "#/$defs/LiteralValue",
-                "slot": "#/$defs/SlotValue"
-              },
-              "propertyName": "kind"
-            },
-            "oneOf": [
+            "anyOf": [
               {
-                "$ref": "#/$defs/LiteralValue"
+                "discriminator": {
+                  "mapping": {
+                    "literal": "#/$defs/LiteralValue",
+                    "slot": "#/$defs/SlotValue"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/LiteralValue"
+                  },
+                  {
+                    "$ref": "#/$defs/SlotValue"
+                  }
+                ]
               },
               {
-                "$ref": "#/$defs/SlotValue"
+                "type": "null"
               }
             ],
             "title": "Expected"
@@ -163177,19 +163254,26 @@
             "default": null
           },
           "expected": {
-            "discriminator": {
-              "mapping": {
-                "literal": "#/$defs/LiteralValue",
-                "slot": "#/$defs/SlotValue"
-              },
-              "propertyName": "kind"
-            },
-            "oneOf": [
+            "anyOf": [
               {
-                "$ref": "#/$defs/LiteralValue"
+                "discriminator": {
+                  "mapping": {
+                    "literal": "#/$defs/LiteralValue",
+                    "slot": "#/$defs/SlotValue"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/LiteralValue"
+                  },
+                  {
+                    "$ref": "#/$defs/SlotValue"
+                  }
+                ]
               },
               {
-                "$ref": "#/$defs/SlotValue"
+                "type": "null"
               }
             ],
             "title": "Expected"

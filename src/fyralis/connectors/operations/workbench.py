@@ -322,7 +322,13 @@ def artifact_bindings(
     def current(ctx: ToolContext, value: Contract, output: Contract) -> bool:
         if isinstance(output, ArtifactIndex):
             args = cast(ArtifactList, value)
-            return store.index(ctx.principal, args.resource_id, args.offset, args.limit) == output
+            return store.index(
+                ctx.principal,
+                args.resource_id,
+                args.offset,
+                args.limit,
+                later_created_artifacts=ctx.later_created_artifacts,
+            ) == output
         if isinstance(output, FileListing):
             return listing(ctx, value) == output
         refs = sources(value)

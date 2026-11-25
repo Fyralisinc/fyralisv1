@@ -24,7 +24,7 @@ from fyralis.execution import (
     WorkKind,
 )
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext
-from fyralis.semantic_loop import HumanReplyTarget
+from fyralis.semantic_loop import HumanReplyTarget, MessageInterpretation
 
 
 class ProductConversation:
@@ -106,6 +106,15 @@ class ProductConversation:
 
     def apply(self, request: QuestionRequest, answer: GroundedAnswer) -> dict[str, Any]:
         interpretation = answer.message_interpretation
+        explicit = request.message_assignment
+        if explicit is not None:
+            assert request.user_message is not None
+            interpretation = MessageInterpretation(
+                work_outcome=request.user_message[:2000],
+                work_passage=request.user_message,
+                work_kind="execute",
+                complete_goal=explicit != "work",
+            )
         if interpretation is None:
             return {}
         result: dict[str, Any] = {}
@@ -257,7 +266,7 @@ class ProductConversation:
                 or interpretation.work_passage not in request.user_message
             ):
                 raise ValueError("Work proposals require a verbatim current instruction")
-            if not _work_requested(
+            if explicit is None and not _work_requested(
                 request.user_message,
                 interpretation.work_passage,
                 complete_goal=interpretation.complete_goal,
@@ -289,6 +298,7 @@ class ProductConversation:
                             prepared = prepare_goal(
                                 request.principal, str(request.question_run_id), request.user_message,
                                 request.goal_id, request.message_goal_version_id,
+                                **({"assessment_only": True} if explicit == "assess_goal" else {}),
                             )
                             if isinstance(prepared, PreparationFeedback):
                                 selected = prepared
@@ -487,6 +497,16 @@ class ProductConversation:
                 receipt = {
                     **receipt,
                     "work": self.work.read(principal, saved["request"]["command_id"]).model_dump(
+                        mode="json"
+                    ),
+                }
+        if receipt.get("goal_pursuit") and self.work is not None:
+            service = self.work.goal_pursuit_service
+            if service is not None:
+                saved = receipt["goal_pursuit"]
+                receipt = {
+                    **receipt,
+                    "goal_pursuit": service.read_pursuit(principal, saved["pursuit_id"]).model_dump(
                         mode="json"
                     ),
                 }

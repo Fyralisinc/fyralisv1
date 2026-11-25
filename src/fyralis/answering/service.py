@@ -241,9 +241,13 @@ class QuestionAnsweringService:
         Discovery rank alone never permits answer reuse. No provider attempt or semantic
         journal row is invented for a lookup that performs zero inference.
         """
-        from fyralis.answering.stored_answers import clarify_subject, stored_answer
+        from fyralis.answering.stored_answers import (
+            assignment_acknowledgement, clarify_subject, stored_answer,
+        )
 
-        answer = stored_answer(self, request, state_entry_version_id=state_entry_version_id)
+        answer = assignment_acknowledgement(self, request) or stored_answer(
+            self, request, state_entry_version_id=state_entry_version_id,
+        )
         if answer is not None:
             return answer
         request = self.prepare_product_context(request)

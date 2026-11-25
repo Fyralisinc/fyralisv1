@@ -1102,6 +1102,13 @@ def _repair_guidance(code: str, *, has_additions: bool = True) -> str:
 
 
 def _repair_diagnostic_guidance(code: str) -> str:
+    if code == "goal_gap_capability_or_step_not_issued":
+        return (
+            "Preserve the assessment and its original evidence. Replace the invalid capability "
+            "use with an issued GC selector and choose only step keys listed for the selected "
+            "capability in the response schema. If no listed step applies to that condition, "
+            "return capability_uses=[] there. An assessment does not require a procedure link."
+        )
     if "message_work_unavailable" in code:
         return "Omit Work interpretation: this operation has no installed Work authority. " \
             "Preserve the answer and report meaning without enabling or inventing Work."

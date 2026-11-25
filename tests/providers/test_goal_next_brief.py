@@ -217,3 +217,76 @@ def test_one_structured_invocation_reserves_one_physical_gateway_contact():
                 finish.set()
             first = pending.result(timeout=5)
     assert reserved == [(first, "model")]
+
+
+def test_execution_next_completes_a_mixed_lookup_at_the_native_boundary():
+    from pathlib import Path
+    from subprocess import CompletedProcess
+
+    from fyralis.semantic_loop.goal_next import GoalNextVerification
+    from tests.support.answer_basis import authored_answer
+
+    turn = request()
+    source = turn.context.visible_evidence[0]
+    lookup, verifier = (
+        GoalNextTool(
+            tool_id=tool_id, version=1, effect="read", description=description,
+            input_schema={"type": "object"},
+            output_schema={"type": "object", "properties": {"done": {"type": "boolean"}}},
+        )
+        for tool_id, description in (
+            ("simulator.policy", "Read the current scoped policy."),
+            ("simulator.verify", "Verify the independent result."),
+        )
+    )
+    verification = GoalNextVerification(
+        profile_id="independent-result", tool_id=verifier.tool_id, version=1,
+        pointer="/done", expected=True, semantics="Check an independent result.",
+        requires_resources=False, required_profiles=(),
+    )
+    offer = turn.goal_next_context.model_copy(update={"operations": GoalNextOperations(
+        tools=(lookup, verifier), resource_ids=(), oneoff_available=True,
+        handoffs=("factual",), verification_profiles=(verification,),
+    )})
+    turn = turn.model_copy(update={"goal_next_context": offer, "max_input_characters": 28_000})
+
+    class Port(SavedPort):
+        accepted = None
+
+        def accept(self, response):
+            self.accepted, self.completed, self.turn = response.calls[0], True, None
+
+    port = Port([turn])
+    packets = []
+
+    def structured(command, prompt, workspace, timeout):
+        schema_raw = Path(command[command.index("--output-schema") + 1]).read_text()
+        assert len(prompt) + len(schema_raw) <= turn.max_input_characters
+        packet = json.JSONDecoder().raw_decode(prompt.split("CURRENT EXECUTION NEXT\n", 1)[1])[0]
+        packets.append(packet)
+        operations = {item["tool_id"]: item for item in packet["current_goal_next"]["operations"]["tools"]}
+        assert operations[verifier.tool_id]["output_schema"] == verifier.output_schema
+        if len(packets) == 1:
+            assert packet["originals"][0]["complete"]
+            assert "output_fields" in operations[lookup.tool_id]
+            response = {"calls": [{
+                "tool": "read_goal_inputs", "sources": [source.handle.token],
+                "operations": [{"tool_id": item.tool_id, "version": 1} for item in (lookup, verifier)],
+            }]}
+        else:
+            assert len(packets) == 2 and "The single lookup is used." in prompt
+            assert operations[lookup.tool_id]["output_schema"] == lookup.output_schema
+            assert packet["originals"][0]["content"] == source.content
+            response = authored_answer({"calls": [{
+                "tool": "answer",
+                "segments": [{"text": "The certificate is still unissued.",
+                              "factual": True, "basis": [source.handle.token]}],
+                "coverage_statement": "The original shows the remaining condition.",
+                "goal_next": {"status": "no_next", "recommendation": None},
+            }]}, json.loads(schema_raw))
+        Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(response))
+        return CompletedProcess(command, 0, "", "")
+
+    provider = CodexCliProvider(CodexCliConfig(executable="/providers-disabled/codex"), runner=structured)
+    provider.run_goal_reasoning_with_tools(port)
+    assert len(packets) == 2 and port.accepted.goal_next.status == "no_next"

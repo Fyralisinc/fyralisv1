@@ -4957,14 +4957,20 @@ treat an existing Object as new.
                     if not (requested_sources or requested_tools) or len(requested_sources) > 4 or len(requested_tools) > 4:
                         raise ValueError("Select up to four issued originals and operation versions.")
                     packet = json.JSONDecoder().raw_decode(brief.split("\nCURRENT EXECUTION NEXT\n", 1)[1])[0]
-                    unread = {row["handle"] for row in packet["originals"] if not row["complete"]}
-                    compact = {
-                        (row["tool_id"], row["version"])
+                    originals = {row["handle"]: row for row in packet["originals"]}
+                    operations = {
+                        (row["tool_id"], row["version"]): row
                         for row in packet["current_goal_next"]["operations"]["tools"]
-                        if "output_fields" in row
                     }
-                    if not requested_sources <= unread or not requested_tools <= compact:
-                        raise CodexCliProtocolError("Goal Next requested inputs it already received or was not issued")
+                    if not requested_sources <= originals.keys() or not requested_tools <= operations.keys():
+                        raise ValueError("Request only an original or operation version offered in the brief.")
+                    if (
+                        all(originals[handle]["complete"] for handle in requested_sources)
+                        and all("output_fields" not in operations[ref] for ref in requested_tools)
+                    ):
+                        raise ValueError("Those inputs are already complete. Return a decision from the brief.")
+                    # Each invocation is stateless. Preserve the requested complete inputs
+                    # in the next brief alongside the ones being expanded.
                     sources, tools, read_requested = requested_sources, requested_tools, True
                     continue
                 if call.get("tool") == "search_memory" and read_requested:

@@ -125,6 +125,8 @@ def validate_preparation(
             or not any(check.tool in step.tools for step in steps)
         ):
             raise ValueError("Preparation completion requires an available read verifier")
+        if check.expected is None:
+            raise ValueError("Authored Work requires a trusted verifier predicate")
         compatible_value(
             PreparationSchemaValidation.schema_at(
                 json.loads(tool.output_schema_json), check.pointer

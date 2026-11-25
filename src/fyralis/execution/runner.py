@@ -96,7 +96,10 @@ def _check_witness(
         return False
     try:
         data = json.loads(result.data_json)
-        if canonical_json(pointer(data, check.pointer)) != canonical_json(json.loads(check.equals_json)):
+        observed = pointer(data, check.pointer)
+        if check.equals_json is not None and (
+            canonical_json(observed) != canonical_json(json.loads(check.equals_json))
+        ):
             return False
         if check.exact_write is None:
             return True

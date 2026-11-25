@@ -41,7 +41,7 @@ class CompletionCheck(Contract):
     resource_ids: frozenset[str] = frozenset()
     depends_on_resource_ids: frozenset[str] = frozenset()
     pointer: Annotated[str, Field(pattern=r"^(/[^/]*)*$", max_length=500)]
-    equals_json: Annotated[str, Field(max_length=4000)]
+    equals_json: Annotated[str, Field(max_length=4000)] | None
     exact_write: ExactWriteReadback | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @field_serializer("resource_ids", "depends_on_resource_ids", when_used="json")
@@ -50,7 +50,10 @@ class CompletionCheck(Contract):
 
     @model_validator(mode="after")
     def valid_expected(self) -> "CompletionCheck":
-        canonical_json(json.loads(self.equals_json))
+        if self.equals_json is not None:
+            canonical_json(json.loads(self.equals_json))
+        elif self.exact_write is not None:
+            raise ValueError("A native read observation never verifies a write")
         return self
 
 
@@ -180,6 +183,24 @@ class WorkRequest(Contract):
             raise ValueError("Pin both capability identity and version")
         draft_steps = tuple(step for step in self.step_bindings if isinstance(step, DraftBoundStep))
         pursuit_steps = tuple(step for step in self.step_bindings if isinstance(step, PursuitBoundStep))
+        observation_checks = tuple(check for check in self.checks if check.equals_json is None)
+        if observation_checks and (
+            self.goal_step is None
+            or self.maintenance is not None
+            or self.decision_requirements
+            or len(observation_checks) != len(self.checks)
+            or not pursuit_steps
+            or {check.tool for check in observation_checks} != set(self.tools)
+            or any(
+                not any(
+                    result.tool == check.tool and result.pointer == check.pointer
+                    and result.producer_step is not None
+                    for result in self.goal_step.required_results
+                )
+                for check in observation_checks
+            )
+        ):
+            raise ValueError("Presence checks require an exact Goal read with required native results")
         if pursuit_steps and (
             self.goal_step is None or len(pursuit_steps) != len(self.step_bindings)
             or self.capability_id is not None or self.execution_binding_version is not None

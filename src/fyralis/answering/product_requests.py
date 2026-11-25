@@ -401,7 +401,9 @@ class PostgresProductRequests:
                     return None
             started = time.perf_counter()
             try:
-                from fyralis.answering.stored_answers import clarify_subject, stored_answer
+                from fyralis.answering.stored_answers import (
+                    assignment_acknowledgement, clarify_subject, stored_answer,
+                )
 
                 prepare_ms = synthesis_ms = 0.0
                 if row["answer"] is not None:
@@ -436,7 +438,7 @@ class PostgresProductRequests:
                                 return None
                         prepare_ms = (time.perf_counter() - started) * 1000
                     lookup_started = time.perf_counter()
-                    answer = stored_answer(
+                    answer = assignment_acknowledgement(service, request) or stored_answer(
                         service, request, state_entry_version_id=row["state_entry_version_id"]
                     )
                     lookup_ms = (time.perf_counter() - lookup_started) * 1000
@@ -638,6 +640,8 @@ class PostgresProductRequests:
         from fyralis.answering.stored_answers import clarify_subject, stored_answer
 
         request = QuestionRequest.model_validate_json(json.dumps(row["question_request"]))
+        if answer.answer_origin == "assignment" and request.message_assignment is not None:
+            return answer  # No generated claims; the operational receipt reopens separately.
         if answer.answer_origin == "clarification":
             current = clarify_subject(service, request.model_copy(update={"snapshot": None}))
             if current is None:

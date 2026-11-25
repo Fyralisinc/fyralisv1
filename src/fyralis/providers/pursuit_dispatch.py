@@ -24,6 +24,7 @@ class PursuitDispatch:
     provider_free: bool
     # A real adapter must prove source-bound admission and complete physical egress interception.
     require_live_gate: Callable[[], None] | None = None
+    allow_model_tools: bool = True
 
 
 _scope: ContextVar[PursuitDispatch | None] = ContextVar("goal_pursuit_dispatch", default=None)
@@ -81,7 +82,7 @@ def one_provider_contact() -> Iterator[None]:
                 reserved = True
         return scope.reserve(request_id, kind)
 
-    with pursuit_dispatch(replace(scope, reserve=reserve)):
+    with pursuit_dispatch(replace(scope, reserve=reserve, allow_model_tools=False)):
         yield
 
 

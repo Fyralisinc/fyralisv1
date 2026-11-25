@@ -22,7 +22,8 @@ _OPERATIONS_GUIDANCE = """When operations is supplied it describes host-admitted
 not original business evidence or permission to bypass action approval. oneoff_available means
 an installed verifier supports some workflow in this scope. Before choosing a one-off Action,
 match its intended result to an offered verification_profiles predicate and its required companion
-checks. Saved methods use their issued binding. A list/read may establish what exists. Use the
+checks. A fully specified scoped read may use its own returned result to complete that step.
+Saved methods use their issued binding. A list/read may establish what exists. Use the
 independent exact check to establish that a specific approved change was saved. Use the
 target's tool resource_ids when supplied; a verifier of the right type on a different resource
 does not cover the action. If a check or input is missing, choose a scoped step that can obtain it,
@@ -33,6 +34,8 @@ verification. Use listed schemas rather than tool names or descriptions to infer
 If the result must come from a specific lookup, set query to the fixed input JSON Pointers
 and values that distinguish that occurrence such as the requested subject, date or period.
 Use resolved values from the request or admitted evidence. Use null when there are no fixed terms.
+For a direct read, include every known lookup argument as a named input field. The host supplies
+the reserved work_id when the tool needs one. A policy or status read needs no separate verifier.
 For one-off Action and factual Question include at least one such field. A saved method can use
 an empty list. A completeness flag does not establish fields the result does not contain. A field
 may be optional or conditional, and its existence is not evidence that a value exists.
@@ -58,8 +61,8 @@ Respect correction_feedback. Prefer a factual Question when missing facts determ
 managed_goal requires an independently admitted existing Goal; this finite pursuit cannot create
 and execute a new child recursively. Do not turn an information need into an unmanaged child Goal.
 In an executing offer, choose only operations.handoffs. Null Action execution requires
-oneoff_available; otherwise select an issued saved binding. Factual Questions require the offered
-read-only oneoff route. Owner choices require a non-null exact issued Decision request. A Goal must
+oneoff_available; otherwise select an issued saved binding or a factual Question. Factual Questions
+use an offered read with its exact lookup inputs. Owner choices require a non-null exact issued Decision request. A Goal must
 name an active related Goal in operations.managed_goal_ids. Missing/null managed IDs grant no route.
 Existing-work State references are context, not native resume handles: keep both existing_work
 fields null in execution mode. If no supported commitment is possible, use no_next or
@@ -433,7 +436,9 @@ def schema(
     questions = [question]
     if operations is not None:
         questions = []
-        if "factual" in operations.handoffs and operations.oneoff_available:
+        if "factual" in operations.handoffs and (
+            operations.oneoff_available or (has_output_schemas and not frozen)
+        ):
             questions.append(
                 obj(
                     {

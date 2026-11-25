@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any, cast
+from typing import Any, Literal, cast
 
 from fyralis.answering import GroundedAnswer, QuestionAnsweringService, QuestionRequest
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext, RunId
@@ -41,6 +41,7 @@ class ProductQuestionCoordinator:
         parent_request_id: str | None = None,
         message_reply_target: HumanReplyTarget | None = None,
         message_work_available: bool = False,
+        message_assignment: Literal["work", "pursue_goal", "assess_goal"] | None = None,
         message_workflow_controls: tuple[WorkflowControlBinding, ...] = (),
         message_context: str | None = None,
         message_work_id: str | None = None,
@@ -62,6 +63,7 @@ class ProductQuestionCoordinator:
             context_owner_object_id=context_owner_object_id,
             message_reply_target=message_reply_target,
             message_work_available=message_work_available,
+            message_assignment=message_assignment,
             message_workflow_controls=message_workflow_controls,
             state_candidate_version_ids=(
                 (state_entry_version_id,) if state_entry_version_id else state_candidate_version_ids

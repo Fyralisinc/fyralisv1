@@ -111,7 +111,7 @@ def goal_gap_people(turn: SemanticTurnRequest) -> dict[RunHandle, str]:
 def validate_goal_gap(answer: AnswerOutcome, turn: SemanticTurnRequest) -> AnswerOutcome:
     details = answer.goal_gap
     if details is None:
-        if turn.goal_assessment_context is not None:
+        if turn.goal_assessment_context is not None and answer.goal_gap_rejection is None:
             return answer.model_copy(update={"goal_gap_rejection": reject_goal_gap(
                 {}, "goal_achievement_required"
             )})

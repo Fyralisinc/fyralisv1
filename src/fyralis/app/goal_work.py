@@ -724,7 +724,10 @@ class GoalWorkService(GoalPursuitCoordinator):
                                     "text": raw.decode("utf-8"),
                                 }
                             )
-            checks = tuple(c for c in frame.request.checks if c.tool == result.tool)
+            checks = tuple(
+                c for c in frame.request.checks
+                if c.tool == result.tool and c.equals_json is not None
+            )
             verified = result.command_id in frame.completion_commands and (
                 result.command_id in frame.verified_checks.values()
                 if any(check.exact_write is not None for check in checks)

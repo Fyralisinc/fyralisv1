@@ -690,6 +690,7 @@ class ProductGoalService:
             # An explicit State choice is an existing exact-record read, not a
             # request to synthesize over the saved Goal assessment.
             and not request.state_candidate_version_ids
+            and request.message_assignment is None
         )
 
     def select_question_goal(self, request: QuestionRequest) -> QuestionRequest:

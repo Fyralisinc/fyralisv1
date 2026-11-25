@@ -94,13 +94,26 @@ class WorkArtifactService:
         return ref
 
     def index(
-        self, principal: PrincipalContext, resource_id: str, offset: int = 0, limit: int = 100
+        self,
+        principal: PrincipalContext,
+        resource_id: str,
+        offset: int = 0,
+        limit: int = 100,
+        *,
+        later_created_artifacts: tuple[ArtifactRef, ...] = (),
     ) -> ArtifactIndex:
         if offset < 0 or not 1 <= limit <= 100:
             raise ValueError("Use a nonnegative index cursor and at most100 heads")
-        folder = self._managed(principal, resource_id) / "heads"
+        root = self._managed(principal, resource_id)
+        folder = root / "heads"
         self._safe_managed(folder)
-        paths = sorted(folder.glob("*.json"))
+        omitted: set[str] = set()
+        for ref in later_created_artifacts:
+            if ref.resource_id == resource_id and ref.logical_revision == 1:
+                head = self._head(root, ref.artifact_id)
+                if head is not None and self._base(head) == self._base(ref):
+                    omitted.add(_key(ref.artifact_id) + ".json")
+        paths = sorted(path for path in folder.glob("*.json") if path.name not in omitted)
         selected = paths[offset : offset + limit]
         refs = []
         for path in selected:

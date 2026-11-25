@@ -233,6 +233,32 @@ def test_authoring_approval_routes_are_optional_but_cannot_name_undisclosed_tool
         WorkflowAuthoringRequest(**fields, approval_bindings={"unknown.write": "approval-1"})
 
 
+def test_current_execution_wire_offers_factual_read_without_a_verifier():
+    from fyralis.semantic_loop.goal_next import GoalNextOperations, GoalNextTool
+
+    turn = request()
+    operations = GoalNextOperations(
+        tools=(GoalNextTool(
+            tool_id="ticket.read", version=1, description="Read a stored ticket.",
+            effect="read", resource_ids=("issue-100",),
+            input_schema={"type": "object", "properties": {"issue": {"type": "string"}}},
+            output_schema={"type": "object", "properties": {"title": {"type": "string"}}},
+        ),),
+        resource_ids=("issue-100",),
+        oneoff_available=False,
+        handoffs=("factual",),
+    )
+    turn = turn.model_copy(update={
+        "goal_next_context": turn.goal_next_context.model_copy(update={"operations": operations}),
+        "prompt_version": "pilot:goal-next-v21",
+    })
+    schema = _call_schema(turn, SemanticToolName.ANSWER)
+    branches = schema["properties"]["goal_next"]["properties"]["recommendation"]["anyOf"]
+    (question,) = [branch["properties"] for branch in branches if "properties" in branch]
+    assert question["purpose"] == {"type": "string", "const": "factual"}
+    assert question["required_tool_outputs"]["minItems"] == 1
+
+
 @pytest.mark.parametrize("adapter", ["cli", "api"])
 def test_next_discloses_oneoff_composition_and_progress_after_reconciliation(adapter):
     import httpx2

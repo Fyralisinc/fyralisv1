@@ -839,7 +839,7 @@ export interface WorkFrame {
       description: string;
       tool: WorkToolReference;
       pointer: string;
-      equals_json: string;
+      equals_json: string | null;
       resource_ids?: string[];
       depends_on_resource_ids?: string[];
       exact_write?: { write_tool: WorkToolReference } | null;

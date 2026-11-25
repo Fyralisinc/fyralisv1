@@ -138,6 +138,7 @@ class ModelGateway:
         *,
         upstream: tuple[str, str] | None = None,
         native_terminal: threading.Event | None = None,
+        allow_model_tools: bool = True,
     ) -> None:
         self.allowance = allowance
         self.native_terminal = native_terminal
@@ -216,6 +217,11 @@ class ModelGateway:
                 if request.get("model") != owner.allowance.model:
                     self.send_error(403, "Model differs from frozen configuration")
                     return
+                if not allow_model_tools:
+                    # The CLI can add built-in tools even to a stateless structured stage.
+                    request["tools"] = []
+                    request["tool_choice"] = "none"
+                    raw = json.dumps(request, separators=(",", ":")).encode()
                 progress = None
                 if request.get("stream") is True:
                     text = request.get("text")
@@ -421,7 +427,10 @@ class QualifiedPursuitTransport:
                 terminal = native_stage_terminal.get()
                 if terminal is not None:
                     terminal.metered = True
-                gateway = ModelGateway(allowance, upstream=self.upstream, native_terminal=terminal)
+                gateway = ModelGateway(
+                    allowance, upstream=self.upstream, native_terminal=terminal,
+                    allow_model_tools=scope.allow_model_tools,
+                )
 
                 def check_contact() -> None:
                     if abort is not None:

@@ -209,7 +209,10 @@ class GoalPursuitStore:
                 ),
             )
             saved = self._load(connection, p, state.pursuit_id, lock=True)[0]
-            if saved.instruction != state.instruction:
+            if (
+                saved.instruction != state.instruction
+                or saved.assessment_only != state.assessment_only
+            ):
                 raise WorkConflict("An assignment with different instructions already exists for this Goal")
             return saved
 

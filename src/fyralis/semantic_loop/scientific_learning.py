@@ -528,6 +528,7 @@ class LearningHypothesisOutput(Contract):
     falsification_trajectory_ids: Annotated[tuple[NonEmpty, ...], Field()] = ()
     counterexample_trajectory_ids: Annotated[tuple[NonEmpty, ...], Field()] = ()
     proposal: LearningProposal | None = None
+    keep_inquiry_open: bool = Field(default=False, exclude_if=lambda value: not value)
     basis_entry_version_ids: Annotated[tuple[NonEmpty, ...], Field(max_length=64)] = Field(
         default=(), exclude_if=lambda value: not value
     )
@@ -598,7 +599,18 @@ class LearningHypothesisOutput(Contract):
                 raise ValueError("learned_belief proposal is incomplete")
             if self.proposal.retire and self.proposal.target_entry_version_id is None:
                 raise ValueError("Learning retirement requires an issued target")
+        if self.keep_inquiry_open and (
+            self.decision != "learned_belief"
+            or self.proposal is None
+            or self.proposal.resolution_test is None
+            or self.proposal.retire
+        ):
+            raise ValueError("Keeping an inquiry open requires a learned finding and next_needed")
         return self
+
+    @property
+    def retains_inquiry(self) -> bool:
+        return self.decision == "investigation" or self.keep_inquiry_open
 
 
 def learning_explanation_current(context: LearningHypothesisRequest) -> bool:
@@ -971,6 +983,12 @@ def validate_learning_assessment_references(
         )
     if output.decision in {"investigation", "learned_belief"} and output.assessment is None:
         raise ValueError("Current Learning response requires a claim assessment")
+    if (
+        output.keep_inquiry_open
+        and request.investigation is not None
+        and request.investigation.status != "open"
+    ):
+        raise ValueError("A learned comparison cannot reopen an already settled inquiry")
     if output.assessment is None:
         return
     if output.decision == "reviewed_without_change":
@@ -2669,7 +2687,7 @@ class PostgresScientificLearningLoop:
                     )
                 validate_capability_need_result(context, output)
                 validate_learning_assessment_references(context, output)
-                if output.decision == "investigation" and context.investigation is None:
+                if output.retains_inquiry and context.investigation is None:
                     opening = self._new_inquiry_effect(request, context, output)
                     try:
                         self._investigations.validate_opening(
@@ -3772,7 +3790,8 @@ class PostgresScientificLearningLoop:
                 "AND attempt.attempt_number=conversation.attempt_number "
                 "WHERE seed.tenant_id=%s AND seed.learning_scope=%s "
                 "AND seed.access_scope_digest=%s AND attempt.status='completed' "
-                "AND attempt.response_json->>'decision'='investigation' "
+                "AND (attempt.response_json->>'decision'='investigation' "
+                "OR attempt.response_json->>'keep_inquiry_open'='true') "
                 "AND ((%s::text[] IS NULL AND seed.status='testing') OR seed.seed_id=ANY(%s)) "
                 "ORDER BY seed.created_at,seed.seed_id",
                 (
@@ -3814,7 +3833,11 @@ class PostgresScientificLearningLoop:
                 (
                     LearningPendingQuestion(
                         seed_id=seed_id,
-                        question=answer.proposal.text,
+                        question=(
+                            context.hypothesis
+                            if answer.decision == "learned_belief"
+                            else answer.proposal.text
+                        ),
                         resolution_need=answer.proposal.resolution_test,
                     ),
                     context,
@@ -5319,7 +5342,8 @@ class PostgresScientificLearningLoop:
                 acknowledged_inquiry = False
                 if seed["status"] == "testing":
                     last = cursor.execute(
-                        "SELECT status,response_json->>'decision' AS decision,"
+                        "SELECT status,(response_json->>'decision'='investigation' "
+                        "OR response_json->>'keep_inquiry_open'='true') AS retains_inquiry,"
                         "publication_review->>'status' AS publication_review_status "
                         "FROM semantic_runs.attempts "
                         "WHERE tenant_id=%s AND semantic_run_id=%s "
@@ -5332,9 +5356,7 @@ class PostgresScientificLearningLoop:
                         )
                         continue
                     acknowledged_inquiry = bool(
-                        last
-                        and last["status"] == "completed"
-                        and last["decision"] == "investigation"
+                        last and last["status"] == "completed" and last["retains_inquiry"]
                     )
                 if inflight or (seed["status"] == "testing" and not acknowledged_inquiry):
                     blockers.append(
@@ -5363,7 +5385,8 @@ class PostgresScientificLearningLoop:
                     WHERE acknowledged.tenant_id=seed.tenant_id
                       AND acknowledged.semantic_run_id=seed.seed_id
                       AND acknowledged.status='completed'
-                      AND acknowledged.response_json->>'decision'='investigation'
+                      AND (acknowledged.response_json->>'decision'='investigation'
+                           OR acknowledged.response_json->>'keep_inquiry_open'='true')
                       AND acknowledged.attempt_number=(
                           SELECT max(latest.attempt_number) FROM semantic_runs.attempts latest
                           WHERE latest.tenant_id=seed.tenant_id
@@ -6602,7 +6625,7 @@ class PostgresScientificLearningLoop:
         context: LearningHypothesisRequest,
         output: LearningHypothesisOutput,
     ) -> LearningInquiryReviewRepair | None:
-        if output.decision != "investigation" or context.investigation is not None:
+        if not output.retains_inquiry or context.investigation is not None:
             return None
         opening = self._new_inquiry_effect(request, context, output)
         try:
@@ -6646,7 +6669,8 @@ class PostgresScientificLearningLoop:
             cursor.execute(
                 "SELECT attempt_number,response_json,response_digest,publication_review "
                 "FROM semantic_runs.attempts WHERE tenant_id=%s AND semantic_run_id=%s "
-                "AND status='completed' AND response_json->>'decision'='investigation' "
+                "AND status='completed' AND (response_json->>'decision'='investigation' "
+                "OR response_json->>'keep_inquiry_open'='true') "
                 "ORDER BY attempt_number DESC LIMIT 1",
                 (str(request.tenant_id), seed_id),
             )
@@ -7254,7 +7278,7 @@ class PostgresScientificLearningLoop:
         """
         self._validate_seed_context(request, seed_id)
         self._authorize_resumed_learning_context(request, model_request)
-        if output.decision == "investigation" and model_request.investigation is None:
+        if output.retains_inquiry and model_request.investigation is None:
             publication_attempt = self._publication_attempt(request, seed_id)
             review = publication_attempt["publication_review"]
             if review is not None:
@@ -8065,75 +8089,14 @@ class PostgresScientificLearningLoop:
                 completed_at=self._clock.now(),
             )
         if output.decision == "investigation":
-            if (
-                model_request.investigation is not None
-                and model_request.investigation.status == "resolved"
-            ):
-                return self._nonwriting_outcome(
-                    request,
-                    seed_id,
-                    provider_calls,
-                    search_count,
-                    "resolved_inquiry_requires_a_distinct_new_question",
-                    disposition="admission_rejected",
-                )
-            assert output.proposal is not None and output.proposal.resolution_test is not None
-            if model_request.investigation is not None:
-                self._decide_inquiry(
-                    request,
-                    seed_id,
-                    model_request.investigation,
-                    supporting_entries,
-                    output.reason,
-                    next_needed=output.proposal.resolution_test,
-                    source_context=model_request,
-                )
-                return ScientificLearningSeedOutcome(
-                    tenant_id=request.tenant_id,
-                    seed_id=seed_id,
-                    disposition="investigation",
-                    provider_calls=provider_calls,
-                    search_count=search_count,
-                    investigation_ids=(model_request.investigation.investigation_id,),
-                    reason=output.reason,
-                    completed_at=self._clock.now(),
-                )
-            effect = self._new_inquiry_effect(request, model_request, output)
-            try:
-                receipt = self._investigations.apply_effects(
-                    request.tenant_id,
-                    RunId(seed_id),
-                    (effect,),
-                    (),
-                    principal=request.principal,
-                    snapshot=request.snapshot,
-                    max_open=self._config.max_open_investigations_per_tenant,
-                    inactivity_window=self._config.investigation_inactivity_window,
-                )
-            except (InvestigationCapacityExceeded, InvestigationReviewRequired) as error:
-                blocked = isinstance(error, InvestigationReviewRequired)
-                if blocked:
-                    self._retain_publication_review(request, seed_id, model_request)
-                return ScientificLearningSeedOutcome(
-                    tenant_id=request.tenant_id,
-                    seed_id=seed_id,
-                    disposition="publication_pending",
-                    publication_block="inquiry_review" if blocked else "capacity",
-                    provider_calls=provider_calls,
-                    search_count=search_count,
-                    reason=output.reason,
-                    completed_at=self._clock.now(),
-                )
-            ids = (*receipt.opened_investigation_ids, *receipt.deduplicated_investigation_ids)
-            return ScientificLearningSeedOutcome(
-                tenant_id=request.tenant_id,
-                seed_id=seed_id,
-                disposition="investigation",
+            return self._apply_inquiry(
+                request,
+                seed_id,
+                model_request,
+                output,
+                supporting_entries,
                 provider_calls=provider_calls,
                 search_count=search_count,
-                investigation_ids=tuple(ids),
-                reason=output.reason,
-                completed_at=self._clock.now(),
             )
         assert output.proposal is not None and output.proposal.dimension is not None
         if (
@@ -8331,6 +8294,88 @@ class PostgresScientificLearningLoop:
             request, seed_id, model_request, output, transition, provider_calls, search_count
         )
 
+    def _apply_inquiry(
+        self,
+        request: ScientificLearningSeedRequest,
+        seed_id: str,
+        model_request: LearningHypothesisRequest,
+        output: LearningHypothesisOutput,
+        supporting_entries: tuple[str, ...],
+        *,
+        provider_calls: int,
+        search_count: int,
+    ) -> ScientificLearningSeedOutcome:
+        if (
+            model_request.investigation is not None
+            and model_request.investigation.status == "resolved"
+        ):
+            return self._nonwriting_outcome(
+                request,
+                seed_id,
+                provider_calls,
+                search_count,
+                "resolved_inquiry_requires_a_distinct_new_question",
+                disposition="admission_rejected",
+            )
+        assert output.proposal is not None and output.proposal.resolution_test is not None
+        if model_request.investigation is not None:
+            self._decide_inquiry(
+                request,
+                seed_id,
+                model_request.investigation,
+                supporting_entries,
+                output.reason,
+                next_needed=output.proposal.resolution_test,
+                source_context=model_request,
+            )
+            return ScientificLearningSeedOutcome(
+                tenant_id=request.tenant_id,
+                seed_id=seed_id,
+                disposition="investigation",
+                provider_calls=provider_calls,
+                search_count=search_count,
+                investigation_ids=(model_request.investigation.investigation_id,),
+                reason=output.reason,
+                completed_at=self._clock.now(),
+            )
+        effect = self._new_inquiry_effect(request, model_request, output)
+        try:
+            receipt = self._investigations.apply_effects(
+                request.tenant_id,
+                RunId(seed_id),
+                (effect,),
+                (),
+                principal=request.principal,
+                snapshot=request.snapshot,
+                max_open=self._config.max_open_investigations_per_tenant,
+                inactivity_window=self._config.investigation_inactivity_window,
+            )
+        except (InvestigationCapacityExceeded, InvestigationReviewRequired) as error:
+            blocked = isinstance(error, InvestigationReviewRequired)
+            if blocked:
+                self._retain_publication_review(request, seed_id, model_request)
+            return ScientificLearningSeedOutcome(
+                tenant_id=request.tenant_id,
+                seed_id=seed_id,
+                disposition="publication_pending",
+                publication_block="inquiry_review" if blocked else "capacity",
+                provider_calls=provider_calls,
+                search_count=search_count,
+                reason=output.reason,
+                completed_at=self._clock.now(),
+            )
+        ids = (*receipt.opened_investigation_ids, *receipt.deduplicated_investigation_ids)
+        return ScientificLearningSeedOutcome(
+            tenant_id=request.tenant_id,
+            seed_id=seed_id,
+            disposition="investigation",
+            provider_calls=provider_calls,
+            search_count=search_count,
+            investigation_ids=tuple(ids),
+            reason=output.reason,
+            completed_at=self._clock.now(),
+        )
+
     def _finish_transition(
         self,
         request: ScientificLearningSeedRequest,
@@ -8357,7 +8402,28 @@ class PostgresScientificLearningLoop:
                 str(error),
                 disposition="admission_rejected",
             )
-        if model_request.investigation is not None:
+        inquiry_ids: tuple[str, ...] = ()
+        if output.retains_inquiry:
+            # Both effects use their existing idempotent journals. The saved State
+            # can be read while the question waits for inquiry publication capacity.
+            inquiry = self._apply_inquiry(
+                request,
+                seed_id,
+                model_request,
+                output,
+                transition.admission_receipt.basis_entry_version_ids,
+                provider_calls=provider_calls,
+                search_count=search_count,
+            )
+            if inquiry.disposition == "publication_pending":
+                return inquiry.model_copy(
+                    update={
+                        "admission_receipt": transition.admission_receipt,
+                        "state_write": state_write,
+                    }
+                )
+            inquiry_ids = inquiry.investigation_ids
+        elif model_request.investigation is not None:
             self._decide_inquiry(
                 request,
                 seed_id,
@@ -8371,6 +8437,7 @@ class PostgresScientificLearningLoop:
             tenant_id=request.tenant_id,
             seed_id=seed_id,
             disposition="learned_belief",
+            investigation_ids=inquiry_ids,
             provider_calls=provider_calls,
             search_count=search_count,
             admission_receipt=transition.admission_receipt,
@@ -8670,7 +8737,9 @@ class PostgresScientificLearningLoop:
                     if (
                         row[0] != "completed"
                         or _digest(row[1]) != row[2]
-                        or row[1].get("decision") != "investigation"
+                        or not LearningHypothesisOutput.model_validate_json(
+                            json.dumps(row[1])
+                        ).retains_inquiry
                     ):
                         raise SemanticJournalError(
                             "Pending Learning publication has no durable research acknowledgement"

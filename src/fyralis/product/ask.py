@@ -127,6 +127,9 @@ class ProductAskRequest(Contract):
     message_text: str | None = Field(
         default=None, min_length=1, max_length=4000, exclude_if=lambda v: v is None
     )
+    message_intent: Literal["start_work"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     message_context: str | None = Field(
         default=None, max_length=2200, exclude_if=lambda v: v is None
     )
@@ -150,6 +153,11 @@ class ProductAskRequest(Contract):
 
     @model_validator(mode="after")
     def coherent(self) -> "ProductAskRequest":
+        if self.message_intent is not None and (
+            self.mode != "auto" or not self.message_text or self.work_id or self.work
+            or self.understanding_context or self.saved_record or self.state_entry_version_id
+        ):
+            raise ValueError("Start Work requires a current instruction without a selected job")
         if self.parent_request_id is not None and self.thread_id is None:
             raise ValueError('A parent request requires its conversation')
         if self.thread_id is not None and self.message_text is None:
@@ -181,8 +189,30 @@ class ProductAskRequest(Contract):
             raise ValueError("Navigation and action modes require a Goal")
         return self
 
+    def assignment(self) -> Literal["work", "pursue_goal", "assess_goal"] | None:
+        if self.mode != "auto" or self.work_id is not None or not self.message_text:
+            return None
+        if self.message_intent == "start_work":
+            return "work"
+        if self.goal_id is None:
+            return None
+        instruction = self.message_text.strip()
+        directive = re.match(
+            r"^(?:please\s+)?(complete|finish|achieve|pursue|assess|verify|watch)"
+            r"\s+this\s+goal(?=$|[\s.,!:])",
+            instruction, re.I,
+        )
+        if directive is None or "?" in re.split(r"[.!\n]", instruction, maxsplit=1)[0]:
+            return None
+        if directive[1].lower() in {"assess", "verify", "watch"} or re.search(
+            r"\b(?:assessment[ -]only|do not create (?:any )?work|without creating work)\b",
+            instruction, re.I,
+        ):
+            return "assess_goal"
+        return "pursue_goal"
+
     def resolved(self) -> "ProductAskRequest":
-        if self.mode != "auto":
+        if self.mode != "auto" or self.assignment() is not None:
             return self
         query = re.sub(r"[^a-z0-9]+", " ", (self.message_text or self.question).casefold()).strip()
         if self.saved_record is not None:
@@ -768,6 +798,7 @@ class ProductAskHttpApp:
                 message_work_id=ask.work_id,
                 message_reply_target=reply_target,
                 message_work_available=self._work is not None,
+                message_assignment=issued.assignment(),
                 message_workflow_controls=workflow_controls,
                 message_goal_version_id=ask.goal_version_id,
                 actor_context=actor_context or None,

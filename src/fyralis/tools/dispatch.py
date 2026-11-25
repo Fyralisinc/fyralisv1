@@ -10,6 +10,7 @@ from typing import Protocol
 from pydantic import ValidationError
 
 from fyralis.foundation import AccessLabel, Clock, Contract, PrincipalContext, SystemClock, can_read
+from fyralis.tools.artifacts import ArtifactIndex, ArtifactOutput, ArtifactRef
 from fyralis.tools.contracts import (
     Effect,
     ToolConnection,
@@ -84,6 +85,7 @@ class ToolContext:
     acknowledgment_json: str | None = None
     intent_digest: str | None = None
     effect_token: str | None = None
+    later_created_artifacts: tuple[ArtifactRef, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -449,6 +451,7 @@ class ToolDispatcher:
         resource_ids: frozenset[str] | None = None,
         context_labels: tuple[AccessLabel, ...] | None = None,
         require_source_freshness: bool = False,
+        later_work_results: tuple[ToolResult, ...] = (),
     ) -> bool:
         """Check saved authority and, when required, an authoritative source revision."""
         current = self.current_labels(principal, request, result=result, resource_ids=resource_ids)
@@ -469,8 +472,29 @@ class ToolDispatcher:
         )
         assert result.data_json is not None
         output = binding.output_type.model_validate_json(result.data_json)
+        created: list[ArtifactRef] = []
+        if isinstance(output, ArtifactIndex) and not require_source_freshness:
+            for later in later_work_results:
+                writer = self._bindings.get(later.tool)
+                if (
+                    later.data_json is None
+                    or writer is None
+                    or later.tool in self._withdrawn
+                    or writer.effect != "write"
+                    or not issubclass(writer.output_type, ArtifactOutput)
+                ):
+                    continue
+                artifact_output = writer.output_type.model_validate_json(later.data_json)
+                assert isinstance(artifact_output, ArtifactOutput)
+                created.extend(
+                    ref for ref in artifact_output.artifacts if ref.logical_revision == 1
+                )
         return binding.output_is_current(
-            ToolContext(principal, request.command_id, connection), arguments, output
+            ToolContext(
+                principal, request.command_id, connection, later_created_artifacts=tuple(created)
+            ),
+            arguments,
+            output,
         )
 
     def invoke(

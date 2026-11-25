@@ -531,7 +531,7 @@ class ParameterizedWorkPreparer:
                         check.expected.value
                         if isinstance(check.expected, LiteralValue)
                         else self._select(check.expected, values)
-                    ),
+                    ) if check.expected is not None else None,
                     resource_ids=self._resources(check.resources, values),
                     depends_on_resource_ids=self._resources(check.dependencies, values),
                     exact_write=check.exact_write,

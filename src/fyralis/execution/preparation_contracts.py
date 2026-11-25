@@ -359,7 +359,9 @@ class CompletionCheckTemplate(Contract):
     description: Text
     tool: ToolRef
     pointer: Pointer
-    expected: ExpectedValue
+    # A host-bound Goal read can require a result without predicting the answer.
+    # LiteralValue(value=None) still checks equality to JSON null.
+    expected: ExpectedValue | None
     resources: tuple[ResourceSelector, ...] = Field(default=(), max_length=64)
     dependencies: tuple[ResourceSelector, ...] = Field(default=(), max_length=64)
     exact_write: ExactWriteReadback | None = Field(default=None, exclude_if=lambda v: v is None)

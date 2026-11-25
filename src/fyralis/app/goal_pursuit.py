@@ -1,11 +1,12 @@
 """GoalWorkService's finite coordinator; all execution stays in the existing Work service."""
 
 import json
+import re
 from collections.abc import Callable
 from contextlib import AbstractContextManager, suppress
 from datetime import datetime, timedelta
 import logging
-from typing import TYPE_CHECKING, Any, Literal, NoReturn, TypeGuard
+from typing import TYPE_CHECKING, Any, Literal, NoReturn, TypeGuard, cast
 
 from psycopg import Connection
 from pydantic import JsonValue, TypeAdapter
@@ -72,8 +73,14 @@ from fyralis.execution.preparation_contracts import (
     AskPreparationContext,
     CompletionCheckTemplate,
     GoalPreparationContext,
+    LiteralValue,
     PreparationCommand,
     PreparationFeedback,
+    PreparationSlot,
+    PreparationTemplate,
+    PursuitBoundStep,
+    ResourceSelector,
+    SlotArgument,
 )
 from fyralis.execution.workflow_authoring import (
     TrustedVerificationProfile,
@@ -211,6 +218,8 @@ class GoalPursuitCoordinator:
         instruction: str,
         goal_id: str,
         expected_version: str | None,
+        *,
+        assessment_only: bool = False,
     ) -> GoalPursuit | PreparationFeedback:
         goal = self.runtime.goal_gaps.read_goal(p, goal_id)
         if expected_version is not None and expected_version != goal.version_id:
@@ -222,7 +231,7 @@ class GoalPursuitCoordinator:
         previous = self.pursuits.find(p, goal_id, goal.version_id)
         if previous is not None:
             self.authorize_pursuit(p, previous)
-            if previous.instruction != instruction:
+            if previous.instruction != instruction or previous.assessment_only != assessment_only:
                 if previous.command_id == command_id:
                     raise ValueError("Pursuit command reused with changed instructions")
                 return PreparationFeedback(
@@ -262,16 +271,17 @@ class GoalPursuitCoordinator:
             instruction=instruction,
             command_id=command_id,
             next_revision=0,
+            assessment_only=assessment_only,
             grant=GoalPursuitGrant(
                 policy_id=authority.policy_id,
                 policy_version=authority.policy_version,
                 resources=authority.resource_ids,
-                tools=authority.tools,
+                tools=() if assessment_only else authority.tools,
                 approval_bindings=self.host.goal_completion_approvals,
             ),
             allowance=PursuitAllowance(
                 model_limit=authority.max_model_calls,
-                tool_limit=authority.max_tool_calls,
+                tool_limit=0 if assessment_only else authority.max_tool_calls,
                 deadline=authority.deadline,
             ),
         )
@@ -804,7 +814,17 @@ class GoalPursuitCoordinator:
             e: GoalAssessmentSource(evidence_id=e, role="goal_intent")
             for e in (*goal.operation_evidence_ids, *goal.supporting_evidence_ids)
         }
-        ids = (*state.required_source_ids, *self._observation_context_ids(p, state))
+        proof_heads = []
+        proof_sources = dict.fromkeys(
+            (criterion.proof_source, criterion.proof_item_key)
+            for criterion in goal.success_criteria
+            if criterion.proof_source is not None and criterion.proof_item_key is not None
+        )
+        for source, item in proof_sources:
+            head = self.runtime.evidence.head(p.tenant_id, source, item)
+            if head is not None:
+                proof_heads.append(head.evidence_id)
+        ids = (*state.required_source_ids, *proof_heads, *self._observation_context_ids(p, state))
         originals, lookups = current_assessment_inputs(self, p, state, ids)
         for original in originals:
             e = original.evidence_id
@@ -1002,8 +1022,7 @@ class GoalPursuitCoordinator:
         oneoff = bool(profiles)
         readable = tuple(tool for tool in available if tool.effect == "read")
         factual = (
-            self.proposer is not None
-            and self._verification_profiles(readable)
+            bool(readable)
             and self.runtime.goal_next._inquiry_authorizer is not None
             and self.runtime.goal_next._inquiry_authorizer(p, goal)
         )
@@ -1593,6 +1612,117 @@ class GoalPursuitCoordinator:
             ))
         return tuple(result)
 
+    def _exact_read_recipe(
+        self, p: PrincipalContext, state: GoalPursuit,
+        action: GoalNextAction | GoalNextQuestion, proposal_digest: str,
+        tools: tuple[ToolDescription, ...],
+    ) -> PreparationRecipe | None:
+        """Compile an issued lookup when it already fixes the complete read."""
+        if not action.required_tool_outputs:
+            return None
+        if isinstance(action, GoalNextAction) and (
+            action.execution is not None
+            or not re.match(r"^read[ -]only\b", action.constraints.strip(), re.IGNORECASE)
+        ):
+            return None
+        assert state.next_run_id is not None
+        offered = {tool.tool: tool for tool in tools if tool.effect == "read"}
+        reads: dict[ToolRef, tuple[str, dict[str, JsonValue]]] = {}
+        for requested in action.required_tool_outputs:
+            ref = ToolRef(tool_id=requested.tool_id, version=requested.version)
+            if ref not in offered or len(requested.pointer) > 500:
+                return None
+            query = {term.pointer: json.loads(term.value_json) for term in requested.query or ()}
+            first = reads.setdefault(ref, (requested.pointer, query))
+            if canonical_json(first[1]) != canonical_json(query):
+                return None  # Separate invocations of one tool need independently bound producers.
+        if len(reads) > 12:
+            return None
+
+        references = self.host.workflow_resource_references(p, tuple(offered[ref] for ref in reads))
+        slots: dict[tuple[str, str], PreparationSlot] = {}
+        locked: dict[str, JsonValue] = {}
+        checks = []
+        steps = []
+        arguments: list[SlotArgument] = []
+        work_id = "goal-step:" + pursuit_digest([state.pursuit_id, state.next_run_id])
+        for index, (ref, (pointer, query)) in enumerate(reads.items(), 1):
+            tool = offered[ref]
+            schema = json.loads(tool.input_schema_json)
+            paths = {
+                "/" + name.replace("~", "~0").replace("/", "~1"): name
+                for name in schema.get("properties", {})
+            }
+            if not query.keys() <= paths.keys():
+                return None  # Nested fields can be authored as explicit whole argument values.
+            requested_args = {paths[path]: value for path, value in query.items()}
+            if "work_id" in schema.get("properties", {}):
+                if requested_args.get("work_id", work_id) != work_id:
+                    return None
+                requested_args["work_id"] = work_id
+            invocation = ToolInvocation(
+                command_id=work_id, tool=ref, arguments_json=canonical_json(requested_args),
+            )
+            try:
+                fixed = self.host.dispatcher.validate_arguments(p, invocation).model_dump(mode="json")
+                targets = self.host.dispatcher.verification_targets(
+                    p, invocation, resource_ids=state.grant.resources,
+                )
+            except ToolRejected:
+                return None
+            if fixed.keys() != schema.get("properties", {}).keys() or not targets:
+                return None
+            scoped = []
+            for resource in sorted(targets):
+                matches = tuple(
+                    option for option in references
+                    if option.connection_id == tool.connection_id and option.native_id == resource
+                )
+                if len(matches) != 1:
+                    return None
+                option = matches[0]
+                identity = (option.connection_id, option.native_id)
+                slot = slots.get(identity)
+                if slot is None:
+                    slot = PreparationSlot(
+                        key=f"read-scope-{len(slots) + 1}", type="reference",
+                        reference_kind=option.reference_kind,
+                    )
+                    slots[identity] = slot
+                    locked[slot.key] = {
+                        "native_id": option.native_id, "connection_id": option.connection_id,
+                        "reference_kind": option.reference_kind,
+                    }
+                scoped.append(ResourceSelector(slot=slot.key))
+            step = PursuitBoundStep(
+                local_step_key=f"read-{index}", key=f"read-{index}",
+                proposal_receipt_id=self._draft_key(state), draft_digest=proposal_digest,
+                tools=(ref,),
+            )
+            steps.append(step)
+            checks.append(CompletionCheckTemplate(
+                key=step.key, description="Read the exact requested original or current result.",
+                tool=ref, pointer=pointer, expected=None, resources=tuple(scoped),
+            ))
+            arguments.extend(
+                SlotArgument(target_step=step.key, target_tool=ref, argument_pointer=path,
+                             source=LiteralValue(value=fixed[name]))
+                for path, name in paths.items()
+            )
+        if len(slots) > 64 or len(arguments) > 100:
+            return None
+
+        return PreparationRecipe(
+            PreparationTemplate(
+                slots=tuple(slots.values()),
+                resources=tuple(ResourceSelector(slot=key) for key in locked),
+                checks=tuple(checks),
+                slot_arguments=tuple(arguments),
+            ),
+            step_bindings=tuple(steps),
+            locked_values=locked,
+        )
+
     def pursuit_recipe(
         self, p: PrincipalContext, command: PreparationCommand, *, current: bool = True
     ) -> PreparationRecipe | PreparationFeedback | None:
@@ -1609,7 +1739,6 @@ class GoalPursuitCoordinator:
         payload = self.pursuits.receipt(p, state.pursuit_id, "draft:" + basis.next_run_id, "draft")
         if payload is None:
             raise PermissionError("One-off preparation has no native proposal receipt")
-        draft = WorkflowDraft.model_validate_json(canonical_json(payload["draft"]))
         action: GoalNextRecommendation = TypeAdapter(GoalNextRecommendation).validate_json(
             next(
                 item.content_json
@@ -1618,6 +1747,25 @@ class GoalPursuitCoordinator:
             )
         )
         tools = self._intervention_tools(p, state, action)
+        read_recipe = payload.get("exact_read")
+        if read_recipe is not None:
+            exact_action = cast(GoalNextAction | GoalNextQuestion, action)
+            template = PreparationTemplate.model_validate_json(canonical_json(read_recipe["template"]))
+            steps = TypeAdapter(tuple[PursuitBoundStep, ...]).validate_json(
+                canonical_json(read_recipe["steps"])
+            )
+            locked = TypeAdapter(dict[str, JsonValue]).validate_json(canonical_json(read_recipe["scope"]))
+            recipe = PreparationRecipe(
+                template, step_bindings=steps, locked_values=locked, inputs=origin.inputs,
+            )
+            if not {ref for step in steps for ref in step.tools} <= {
+                tool.tool for tool in tools if tool.effect == "read"
+            } or self._bind_required_results(exact_action, recipe, tools) != basis.required_results:
+                return PreparationFeedback(
+                    status="unavailable", message="The original scoped Goal read is unavailable.",
+                )
+            return recipe
+        draft = WorkflowDraft.model_validate_json(canonical_json(payload["draft"]))
         components = self.host.execution.authoring_components(
             p,
             tools=tools,
@@ -1722,6 +1870,12 @@ class GoalPursuitCoordinator:
         self, p: PrincipalContext, request: WorkRequest, tools: dict[ToolRef, ToolDescription],
     ) -> PreparationFeedback | None:
         step = request.goal_step
+        if any(check.equals_json is None for check in request.checks) and any(
+            tool.effect != "read" for tool in tools.values()
+        ):
+            return PreparationFeedback(
+                status="denied", message="This exact Goal observation is limited to reads.",
+            )
         if step is None or not step.criterion_keys:
             return None
         goal = self.runtime.goal_gaps.read_goal(p, step.goal_id)
@@ -1739,6 +1893,8 @@ class GoalPursuitCoordinator:
         self, p: PrincipalContext, frame: WorkFrame, invocation: ToolInvocation,
     ) -> None:
         step = frame.request.goal_step
+        if any(check.equals_json is None for check in frame.request.checks):
+            raise ToolRejected("goal_read_only", "This exact Goal observation cannot write.")
         if step is None:
             return
         goal = self.runtime.goal_gaps.read_goal(p, step.goal_id)
@@ -1789,10 +1945,6 @@ class GoalPursuitCoordinator:
         saved = self.pursuits.receipt(p, state.pursuit_id, draft_key, "draft")
         if saved is not None:
             return TypeAdapter(dict[str, JsonValue]).validate_json(canonical_json(saved["values"]))
-        if self.proposer is None:
-            raise WorkConflict(
-                "One-off execution needs an installed proposer and trusted verifiers"
-            )
         goal = self.authorize_pursuit(p, state)
         assert state.next_run_id is not None
         try:
@@ -1801,9 +1953,30 @@ class GoalPursuitCoordinator:
         except WorkConflict as error:
             raise PursuitCorrection("next", str(error), automatic=False) from error
         tools = self._intervention_tools(p, state, action)
+        read_recipe = self._exact_read_recipe(p, state, action, proposal_digest, tools)
+        if read_recipe is not None:
+            payload = {
+                "exact_read": {
+                    "template": read_recipe.template.model_dump(mode="json"),
+                    "steps": [step.model_dump(mode="json") for step in read_recipe.step_bindings],
+                    "scope": read_recipe.locked_values,
+                },
+                "values": {},
+                "required_results": [
+                    item.model_dump(mode="json")
+                    for item in self._bind_required_results(action, read_recipe, tools)
+                ],
+            }
+            self.pursuits.change(p, state.pursuit_id, token, draft_key, "draft", {}, payload=payload)
+            return {}
+        if self.proposer is None:
+            raise PursuitCorrection("next", "Select an exact scoped read with its arguments and outputs.")
         profiles = self._verification_profiles(tools)
         if not profiles:
-            raise WorkConflict("The intervention has no trusted verifier in the current scope")
+            raise PursuitCorrection(
+                "next", "Choose a fully scoped read with its exact arguments and required outputs. "
+                "A change still requires a trusted verifier in scope.",
+            )
         components = self.host.execution.authoring_components(p, tools=tools)
         current_draft = None
         compiler_feedback: tuple[str, ...] = (

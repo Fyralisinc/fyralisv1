@@ -388,6 +388,43 @@ class WorkService:
                     self._list_cursors.popitem(last=False)
         return {"items": result, "next_cursor": next_cursor}
 
+    def _work_result_is_current(
+        self,
+        principal: PrincipalContext,
+        frame: WorkFrame,
+        invocation: ToolInvocation,
+        position: int,
+        *,
+        context_labels: tuple[AccessLabel, ...] | None = None,
+    ) -> bool:
+        result = frame.results[position]
+        later: tuple[ToolResult, ...] = ()
+        if result.tool.tool_id == "artifact.index" and frame.request.maintenance is None:
+            step = frame.invocation_steps.get(result.command_id)
+            basis = frame.request.goal_step or frame.request.goal_completion
+            # Index navigation may predate this Work's own new outputs. A declared proof,
+            # handoff, or approval still refers to the exact catalog that was read.
+            if (
+                not any(check.tool == result.tool for check in frame.request.checks)
+                and not any(
+                    rule.source_tool == result.tool and rule.source_step == step
+                    for rule in frame.request.handoffs
+                )
+                and not any(
+                    step in rule.basis_steps for rule in frame.request.decision_requirements
+                )
+                and not (basis and basis.approval_bindings)
+            ):
+                later = frame.results[position + 1:]
+        return self.runner.dispatcher.result_is_current(
+            principal,
+            invocation,
+            result,
+            resource_ids=frame.request.resource_ids,
+            context_labels=context_labels,
+            later_work_results=later,
+        )
+
     def _context_is_current(self, principal: PrincipalContext, frame: WorkFrame) -> bool:
         """One guard for model reservation, non-effect decisions and effect dispatch."""
         if not all(
@@ -399,14 +436,14 @@ class WorkService:
         try:
             return all(
                 result.command_id in invocations
-                and self.runner.dispatcher.result_is_current(
+                and self._work_result_is_current(
                     principal,
+                    frame,
                     invocations[result.command_id],
-                    result,
-                    resource_ids=frame.request.resource_ids,
+                    position,
                     context_labels=frame.effective_labels(),
                 )
-                for result in frame.results
+                for position, result in enumerate(frame.results)
                 if result.status == "completed"
                 and result.command_id not in frame.invalidated_commands
             )
@@ -1109,16 +1146,14 @@ class WorkService:
             return frame
         stale: set[str] = set(frame.invalidated_commands)
         invocations = {item.command_id: item for item in frame.invocations}
-        for result in frame.results:
+        for position, result in enumerate(frame.results):
             if result.status != "completed" or result.command_id in stale:
                 continue
             invocation = invocations.get(result.command_id)
             if invocation is None:
                 raise PermissionError("Saved result has no authorized native invocation")
             # Denied disclosure is never downgraded into a refreshable stale result.
-            if not self.runner.dispatcher.result_is_current(
-                principal, invocation, result, resource_ids=frame.request.resource_ids
-            ):
+            if not self._work_result_is_current(principal, frame, invocation, position):
                 stale.add(result.command_id)
         if stale == set(frame.invalidated_commands):
             return frame

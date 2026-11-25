@@ -692,6 +692,7 @@ export const api = {
       thread_id?: string;
       parent_request_id?: string;
       message_text?: string;
+      message_intent?: "start_work";
       message_context?: string;
       goal_version_id?: string;
       state_entry_version_id?: string;
