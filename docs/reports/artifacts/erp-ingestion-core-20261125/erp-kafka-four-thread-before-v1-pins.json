@@ -1,0 +1,5 @@
+{
+  "src/fyralis/connectors/runtime/kafka.py": "3117e5657a75d2ed5a81c4a869660e991dca7aa6a776e04629327d51d559afb6",
+  "tests/connectors/test_kafka_runtime.py": "c9f0eabb30acfdeb7a6bb489179d4c1d77c20de492e7ef629bee4ec168c6e295",
+  "deploy/local/erp-core/run.py": "713700e08493797fa04e67c5388a00ee84567c90697f5627d0becd6cdde80339"
+}

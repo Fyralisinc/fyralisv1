@@ -1,0 +1,94 @@
+{
+  "all_states": [
+    {
+      "elapsed_seconds": 0.3079216530022677,
+      "idempotent_state": "WaitTransport",
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "elapsed_seconds": 0.3080109229995287,
+      "idempotent_state": "WaitPID",
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "elapsed_seconds": 0.4037340729992138,
+      "idempotent_state": "RequestPID",
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "elapsed_seconds": 0.9046951509990322,
+      "idempotent_state": "Assigned",
+      "producer_id_assigned": true,
+      "transaction_state": "Init"
+    }
+  ],
+  "client_version": "2.14.2",
+  "diagnostic_only": true,
+  "first_publication_seconds": 1.5001918909983942,
+  "librdkafka_version": "2.14.2",
+  "messages_before_measured_publication": 0,
+  "metadata_ready_seconds": 0.290760533996945,
+  "native_poll_wait_seconds": 0.6126536790034152,
+  "observational_statistics_interval_ms": 100,
+  "partition_route_observations": [
+    {
+      "error": false,
+      "in_sync_replicas": 1,
+      "leader": 1,
+      "partition": 0,
+      "replicas": 1
+    },
+    {
+      "error": false,
+      "in_sync_replicas": 1,
+      "leader": 1,
+      "partition": 1,
+      "replicas": 1
+    },
+    {
+      "error": false,
+      "in_sync_replicas": 1,
+      "leader": 1,
+      "partition": 2,
+      "replicas": 1
+    }
+  ],
+  "prepublication_states": [
+    {
+      "elapsed_seconds": 0.3079216530022677,
+      "idempotent_state": "WaitTransport",
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "elapsed_seconds": 0.3080109229995287,
+      "idempotent_state": "WaitPID",
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "elapsed_seconds": 0.4037340729992138,
+      "idempotent_state": "RequestPID",
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "elapsed_seconds": 0.9046951509990322,
+      "idempotent_state": "Assigned",
+      "producer_id_assigned": true,
+      "transaction_state": "Init"
+    }
+  ],
+  "receipt": {
+    "message_digest": "e77e1856b31abcfa48884bc110b83ffb20266f26d14186b87c3f549b48a644c3",
+    "message_key": "aef55ff1c7cf885a2587dd1293bbe588d6ead93caea9f646e11fc01cda03f970",
+    "offset": 0,
+    "partition": 0,
+    "stream_name": "fyralis.v1.raw.erp_synthetic"
+  },
+  "schema_version": "erp-native-pid-observation-v1",
+  "topic_specific_route_seconds": 0.01573186300083762
+}

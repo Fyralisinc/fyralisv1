@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.377" timestamp="2026-11-25T18:20:16.167041+05:45" hostname="Anton"><testcase classname="tests.connectors.test_erp_edge" name="test_actual_entrypoint_quota_counts_fresh_live_work_and_bounds_backfill[False]" time="0.009"><failure message="assert 4 == 8">tests/connectors/test_erp_edge.py:827: in test_actual_entrypoint_quota_counts_fresh_live_work_and_bounds_backfill
+    assert fresh_live == 8
+E   assert 4 == 8</failure></testcase><testcase classname="tests.connectors.test_erp_edge" name="test_actual_entrypoint_quota_counts_fresh_live_work_and_bounds_backfill[True]" time="0.003"><failure message="assert 2 == 8">tests/connectors/test_erp_edge.py:827: in test_actual_entrypoint_quota_counts_fresh_live_work_and_bounds_backfill
+    assert fresh_live == 8
+E   assert 2 == 8</failure></testcase></testsuite></testsuites>

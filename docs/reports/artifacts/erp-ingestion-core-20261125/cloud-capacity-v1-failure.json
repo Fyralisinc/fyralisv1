@@ -1,0 +1,11 @@
+{
+  "schema_version": "erp-capacity-failure-v1",
+  "stage": "cloud-capture",
+  "result": "failed",
+  "observed_live_scheduling_seconds": 9.280157,
+  "required_maximum_seconds": 2,
+  "completed_raw_pages": 64,
+  "conditions": [],
+  "canonical_not_executed": true,
+  "next_gate": "unchanged complete workload with retained trace before optimization"
+}

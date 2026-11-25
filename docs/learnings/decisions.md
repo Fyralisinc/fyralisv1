@@ -1,5 +1,32 @@
 # Decision record
 
+## DEC-20261125-ERP-DURABLE-BOUNDS — Reserve provider attempts at the existing native owner
+
+Status: accepted implementation review; final provider-free qualification remains open.
+
+The ERP provider-attempt cap must survive restart for the same cursor. Reserve one of three slots
+atomically in the existing acquisition resource before credential/provider I/O. A single forward
+idempotent column is smaller and more honest than reinterpreting fence, eligibility or operator-event
+fields. Reserve outside retained SHARE guards, freshly validate before I/O, and count unused slots
+conservatively. Reset only with successful cursor CAS or an explicit correction for the fabricated
+synthetic installation; completed duplicates cannot clear a later cursor's budget. Exhaustion is
+durable action-required, never a new allowance or resumed human-paused run.
+
+Keep canonical Evidence and authority connections separate. The proved fresh resource-scope query
+requires only one additional read grant for the existing authority role, with exact policy witnesses.
+No unrelated release-inventory exception, second work registry, canonical writer or provider schema
+is authorized. [Lifecycle and executable gates](../reports/erp-ingestion-core-20261125.md).
+
+### 2026-11-25 — Fresh SQL reads and handoff share the existing authority fence
+
+Python route reevaluation cannot stand in for fresh direct Evidence read/outbox checks: it can park
+authorization heads before a test reaches the bypass. Extend the existing invoker-rights SQL guard
+with a narrow synthetic branch in forward migration058, and prove native withdrawal denial before
+any reevaluation. Preserve every existing source branch and historical migration. Grant only the
+resource-scope metadata SELECT required by the existing native-read principals; no definer-rights
+bypass or second authority owner. This closes a named new-source wiring finding, not unrelated
+release-inventory debt or production qualification.
+
 ## DEC-20261125-ERP-INGESTION-CORE — Prove one provider-free backbone before provider integrations
 
 Status: accepted as an implementation direction; runtime work and qualification remain unstarted.
@@ -18796,3 +18823,79 @@ budget. Require that complete window before contact; preserve known/unknown acco
 stops. Register the new core regression files and cheap critical cases in the standard native
 qualifier. Reuse the unchanged88-check/native-case proof only after exact source comparison;
 prove the one-line transport change and selector-only delta with the25 focused checks.
+
+## 2026-11-25 — ERP live fairness retains fresh native authority while reusing bound page context
+
+The complete approved cloud workload produced64raw captures and512durable snapshots but missed
+the2s live admission bound (7.763946s). Native timing separated FIFO eligibility wait from fresh
+reads/guards. Reuse process_one's same-page corpus/resource/cursor binding in a private completion
+helper; retain the public direct/edge completion path and every native preparation/custody/CAS
+fence. A bounded live-biased admission share must still advance backfill and pass the unchanged
+complete workload. This is a measured fairness repair, not permission to cache current authority
+or optimize unrelated canonical work. Failed and complete baseline receipts remain historical proof.
+
+## 2026-11-25 — Native topic provisioning waits for usable leaders without probe writes
+
+Metadata advertised the expected leader/ISR while the first native Produce retried broker6 for
+approximately2s. A read-only ListOffsets probe rejected that same state and predicted first-write
+success after actual leader readiness. Extend the current provisioner under its existing timeout,
+using the same Topic Describe authority; preserve publication, consumer commit and catalog owners.
+No warmup record, actor-cap increase, transaction change or cosmetic operational-clock shift is
+accepted. All cold wait stays in total operation timing; exact capacity targets remain mandatory.
+
+## 2026-11-25 — ERP ordered transport separates immutable identity from partition affinity
+
+Actual native delivery placed invoice cancelv3 before its earlier snapshotv1 because the capture
+and normalized wire hashes selected different partitions. Preserve strict per-item authority
+versions; fix ordered transport at both existing native publication stages. Stable ERP raw
+resource/lane affinity is separate from immutable message keys. Bind each native normalization
+delivery's broker to its raw partition for all outcomes, avoiding payload/schema changes and
+mutable context. Preserve unrelated callers through existing-owner optional composition only.
+Fresh multi-partition and complete matched-profile evidence is required; no consumer sorting,
+stale suppression, one-partition substitute or weakened digest claim is accepted.
+
+
+## 2026-11-25 — Preserve one encrypted completion connection across the approved outage
+
+Actual native commit/release returned within0.471s after restoration, while the edge waited another
+2.11–2.72s for a10s request timeout and1s retry before receiving the same durable ACK. Keep one
+/complete connection alive for the approved30s outage plus an engineering10s response grace
+(40s total, below assignmentTTL60 and runner120). Native publication retains its actual30s deadline;
+40s does not cover every outage-plus-native worst case. Other routes/provider/native retry limits stay
+unchanged. Rebuild the selected edge artifact and prove work counts, actual outage recovery and
+the same full2s profile; do not move eligibility clocks or combine a queue optimization before
+measuring the largest evidenced transport cost. This changes synthetic completion transport, not
+paid/provider allowances, production policy or the human-approved workload bounds.
+
+
+## 2026-11-25 — Count fresh edge work and bound its live/backfill share
+
+After the measured transport repair, the same complete operation still failed2s at2.139536s;
+forced backfill occupied.770539s ahead of an overdue live resource. The local edge launcher now
+needs an engineering8fresh-live:1backfill share, excluding already captured startup uploads from
+fresh-read quota while counting uncaptured reservations. Reuse its one startup spool scan and
+queue lock. Cloud4:1, approved numeric profile, provider budgets and all native guards remain
+unchanged. This is a bounded local scheduling choice, not a new human allowance or general ERP
+policy. Actual launcher RED/green plus the same full64/512 and final named target are required.
+
+
+## 2026-11-25 — Preserve the exact2s gate and revise the measured edge share
+
+The8fresh-live share still failed the identical full operation at2.000760587s; rounding or retrying
+unchanged measurements for a lucky pass would not correct the missing margin. Its actual forced
+backfill queue interval remains material. Select12fresh-live per backfill opportunity with the
+same upload-only exclusion and finite backfill-progress requirement. Approved bounds, corpus,
+provider budgets, timestamps, guards and cloud4:1 remain unchanged. Rebuild and prove the actual
+full operation before any qualification claim. Earlier4/8 failures remain evidence; this is an
+engineering scheduling selection, not a new human allowance or sustained-operation guarantee.
+
+
+## 2026-11-25 — Coalesce one fenced native metadata position, preserving I/O authority
+
+A second complete quantum12 run failed2.060947s, so keep the share fixed and remove evidenced
+owner-level duplicate metadata reads instead of seeking a lucky measurement. Gateway issuance
+uses existing assert_lease; public completion receives resource/cursor together from one additive
+native-ledger method with identical current-installation SHARE and lease/fence checks. Existing
+cloud/default-provider reads and every later actual I/O/write fence remain unchanged. Prove native
+2connection/4SELECT→1/2 counts, equal positions and authority/correction before the same full gate.
+No permission snapshot cache, schema, role, provider budget or timestamp redefinition is added.

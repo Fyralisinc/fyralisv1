@@ -1,0 +1,18 @@
+{
+  "databases": "owned-empty fixtures enforce exact OID/no clients, DROP and catalog absence before each completed backend retirement; no full source copy created",
+  "free_bytes": 9929728000,
+  "non_targeted_images_and_build_cache": "preserved; no ownership classification or modification",
+  "owned_containers_absent": true,
+  "owned_networks_absent": true,
+  "preserved_current_use": "qualified edge artifact for reproducible local gate",
+  "retired_images": [
+    "sha256:f84e5a9f0d1c32de0b19cc558a5912c35caef0b66b4ad26b4166b3d23861bc8e",
+    "sha256:1944024d87a19fb0befec5aedf9d3ccec99258849cbab829a15b99298cc16d01",
+    "sha256:709fbdef2485a247d8e84d2f5d91b4d6a600e3bb0b5db857453e76d7782d75c0",
+    "sha256:461cbd3c2c4caee056667eddb44ace7c2eda4a5fd9d0d6e518d3b1a7c27108a4",
+    "sha256:9e879fa45b6953769307cd5b08f57ace956fe799c8a988383c5f2db5cebbd168",
+    "sha256:fb71db06472fea420e724d0bba30be235c65e8e12094edc132a69930766df28b"
+  ],
+  "schema_version": "erp-owned-resource-closeout-v1",
+  "selected_image_retained": "sha256:158a3e26601aeadda7430652d279ad69588c2d5089fe66f938d0136fa0df824e"
+}

@@ -1,6 +1,10 @@
 fyralis.v1.raw.ashby
 fyralis.v1.raw.aws
 fyralis.v1.raw.discord
+fyralis.v1.raw.erp_synthetic
+fyralis.v1.normalized.erp_synthetic
+fyralis.v1.control.erp_synthetic
+fyralis.v1.dlq.erp_synthetic
 fyralis.v1.normalized.discord
 fyralis.v1.control.discord
 fyralis.v1.dlq.discord

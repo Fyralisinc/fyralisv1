@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="31.731" timestamp="2026-11-25T18:48:24.663805+05:45" hostname="Anton"><testcase classname="tests.e2e.test_erp_synthetic_equivalence" name="test_cloud_semantic_profile" time="31.663" /></testsuite></testsuites>

@@ -1,0 +1,140 @@
+{
+  "claim": "open",
+  "criteria": {
+    "ERP-C01": {
+      "additional_gate": null,
+      "executed_witnesses": [],
+      "stage": "focused",
+      "status": "open"
+    },
+    "ERP-C02": {
+      "additional_gate": null,
+      "executed_witnesses": [],
+      "stage": "focused",
+      "status": "open"
+    },
+    "ERP-C03": {
+      "additional_gate": null,
+      "executed_witnesses": [],
+      "stage": "focused",
+      "status": "open"
+    },
+    "ERP-C04": {
+      "additional_gate": null,
+      "executed_witnesses": [],
+      "stage": "focused",
+      "status": "open"
+    },
+    "ERP-C05": {
+      "additional_gate": null,
+      "executed_witnesses": [],
+      "stage": "focused",
+      "status": "open"
+    },
+    "ERP-C06": {
+      "additional_gate": null,
+      "executed_witnesses": [],
+      "identity_incident_witnesses": [],
+      "original_intermittent_metadata_mismatch_root_cause": "unisolated; containment/correction proven, no reduced-incidence claim",
+      "stage": "focused",
+      "status": "open"
+    },
+    "ERP-C07": {
+      "additional_gate": null,
+      "executed_witnesses": [],
+      "stage": "focused",
+      "status": "open"
+    },
+    "ERP-C08": {
+      "additional_gate": "matched full native profile/operability comparison",
+      "executed_witnesses": [],
+      "stage": "semantic-cloud",
+      "status": "open"
+    },
+    "ERP-C09": {
+      "additional_gate": null,
+      "executed_witnesses": [],
+      "stage": "focused",
+      "status": "open"
+    },
+    "ERP-C10": {
+      "additional_gate": null,
+      "executed_witnesses": [],
+      "stage": "offset-recovery",
+      "status": "open"
+    },
+    "ERP-C11": {
+      "additional_gate": "matched full native profile/operability comparison",
+      "executed_witnesses": [],
+      "stage": "semantic-cloud",
+      "status": "open"
+    },
+    "ERP-C12": {
+      "additional_gate": "matched full native profile/operability comparison",
+      "executed_witnesses": [],
+      "stage": "semantic-edge",
+      "status": "open"
+    },
+    "ERP-C13": {
+      "additional_gate": "matched full native profile/operability comparison",
+      "executed_witnesses": [],
+      "stage": "capacity-edge",
+      "status": "open"
+    },
+    "ERP-C14": {
+      "additional_gate": "matched full native profile/operability comparison",
+      "executed_witnesses": [],
+      "native_usable_leader_witnesses": [],
+      "stage": "capacity-cloud",
+      "status": "open"
+    },
+    "ERP-C15": {
+      "additional_gate": null,
+      "executed_witnesses": [],
+      "stage": "focused",
+      "status": "open"
+    },
+    "ERP-C16": {
+      "additional_gate": null,
+      "executed_witnesses": [],
+      "stage": "focused",
+      "status": "open"
+    },
+    "ERP-C17": {
+      "additional_gate": null,
+      "executed_witnesses": [],
+      "stage": "focused",
+      "status": "open"
+    },
+    "ERP-C18": {
+      "additional_gate": "matched full native profile/operability comparison",
+      "executed_witnesses": [],
+      "stage": "focused",
+      "status": "open"
+    },
+    "ERP-C19": {
+      "additional_gate": "matched full native profile/operability comparison",
+      "executed_witnesses": [],
+      "stage": "capacity-edge",
+      "status": "open"
+    },
+    "ERP-C20": {
+      "executed_witnesses": [
+        "route-inventory.json",
+        "static/contracts.log",
+        "static/consolidation.log"
+      ],
+      "scope": "current qualification poll/backfill/native canonical route; production environment registrations unchanged and deployment remains open",
+      "status": "open"
+    }
+  },
+  "deployment_qualified": false,
+  "failure": "static gate failed: ruff",
+  "finished_at": "2026-11-25T10:40:49.956555+00:00",
+  "live_provider_qualified": false,
+  "models_called": 0,
+  "production_qualified": false,
+  "schema_version": "erp-core-qualification-v1",
+  "stages": [],
+  "started_at": "2026-11-25T10:40:48.371175+00:00"
+}

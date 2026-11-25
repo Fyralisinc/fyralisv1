@@ -25,7 +25,7 @@ DATABASE_ROLE_NAMES = (
     "code-index",
     "source-runtime",
 )
-_EXPECTED_POLICY_DIGEST = "d9a7a9f457ac8fa9b0c9af4769e5f214cee1bfdeb3a8699d299ce0195821c51e"
+_EXPECTED_POLICY_DIGEST = "cd0eb991aab32c67a052326fe20192aecd0fc6d03125d2701ef976264cae5866"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -467,6 +467,7 @@ def _specified_principal_policy() -> dict[str, object]:
         for table in native_reads:
             if table.split(".")[0] not in principal["tables"]:
                 principal["table_overrides"].setdefault(table, ["SELECT"])
+        principal["table_overrides"].setdefault("connector_runtime.ingestion_resources", ["SELECT"])
     identity = cast(dict[str, Any], policies["identity-repair-redrive"])["table_overrides"]
     policies["assimilation"] = deepcopy(policies["assimilation"])
     for name in ("document-projection", "assimilation"):
@@ -486,6 +487,7 @@ def _specified_principal_policy() -> dict[str, object]:
     ):
         assimilation[table] = ["SELECT"]
     identity["evidence.source_descriptors"] = ["SELECT", "INSERT"]
+    identity["connector_runtime.ingestion_resources"] = ["SELECT"]
     identity["connector_runtime.github_installation_authorities"] = ["SELECT"]
     identity["connector_runtime.jira_installation_authorities"] = ["SELECT"]
     identity["connector_runtime.slack_installation_authorities"] = ["SELECT"]

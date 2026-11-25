@@ -94873,7 +94873,8 @@
               "ashby.job.id",
               "aws.resource.arn",
               "figma.file.key",
-              "miro.board.id"
+              "miro.board.id",
+              "erp_synthetic.resource.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -94912,7 +94913,8 @@
               "resource_is_aws_tagged_resource",
               "document_is_figma_file",
               "board_is_miro_board",
-              "item_belongs_to_miro_board"
+              "item_belongs_to_miro_board",
+              "record_belongs_to_synthetic_erp_resource"
             ],
             "title": "Relationship",
             "type": "string"
@@ -95402,7 +95404,8 @@
               "ashby.job.id",
               "aws.resource.arn",
               "figma.file.key",
-              "miro.board.id"
+              "miro.board.id",
+              "erp_synthetic.resource.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -95441,7 +95444,8 @@
               "resource_is_aws_tagged_resource",
               "document_is_figma_file",
               "board_is_miro_board",
-              "item_belongs_to_miro_board"
+              "item_belongs_to_miro_board",
+              "record_belongs_to_synthetic_erp_resource"
             ],
             "title": "Relationship",
             "type": "string"
@@ -99071,7 +99075,8 @@
               "ashby.job.id",
               "aws.resource.arn",
               "figma.file.key",
-              "miro.board.id"
+              "miro.board.id",
+              "erp_synthetic.resource.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -99110,7 +99115,8 @@
               "resource_is_aws_tagged_resource",
               "document_is_figma_file",
               "board_is_miro_board",
-              "item_belongs_to_miro_board"
+              "item_belongs_to_miro_board",
+              "record_belongs_to_synthetic_erp_resource"
             ],
             "title": "Relationship",
             "type": "string"
@@ -99685,7 +99691,8 @@
               "ashby.job.id",
               "aws.resource.arn",
               "figma.file.key",
-              "miro.board.id"
+              "miro.board.id",
+              "erp_synthetic.resource.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -99724,7 +99731,8 @@
               "resource_is_aws_tagged_resource",
               "document_is_figma_file",
               "board_is_miro_board",
-              "item_belongs_to_miro_board"
+              "item_belongs_to_miro_board",
+              "record_belongs_to_synthetic_erp_resource"
             ],
             "title": "Relationship",
             "type": "string"
@@ -103733,7 +103741,8 @@
               "ashby.job.id",
               "aws.resource.arn",
               "figma.file.key",
-              "miro.board.id"
+              "miro.board.id",
+              "erp_synthetic.resource.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -103772,7 +103781,8 @@
               "resource_is_aws_tagged_resource",
               "document_is_figma_file",
               "board_is_miro_board",
-              "item_belongs_to_miro_board"
+              "item_belongs_to_miro_board",
+              "record_belongs_to_synthetic_erp_resource"
             ],
             "title": "Relationship",
             "type": "string"
@@ -104263,7 +104273,8 @@
               "ashby.job.id",
               "aws.resource.arn",
               "figma.file.key",
-              "miro.board.id"
+              "miro.board.id",
+              "erp_synthetic.resource.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -104302,7 +104313,8 @@
               "resource_is_aws_tagged_resource",
               "document_is_figma_file",
               "board_is_miro_board",
-              "item_belongs_to_miro_board"
+              "item_belongs_to_miro_board",
+              "record_belongs_to_synthetic_erp_resource"
             ],
             "title": "Relationship",
             "type": "string"
@@ -105451,7 +105463,8 @@
               "ashby.job.id",
               "aws.resource.arn",
               "figma.file.key",
-              "miro.board.id"
+              "miro.board.id",
+              "erp_synthetic.resource.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -105490,7 +105503,8 @@
               "resource_is_aws_tagged_resource",
               "document_is_figma_file",
               "board_is_miro_board",
-              "item_belongs_to_miro_board"
+              "item_belongs_to_miro_board",
+              "record_belongs_to_synthetic_erp_resource"
             ],
             "title": "Relationship",
             "type": "string"
@@ -120336,7 +120350,8 @@
               "ashby.job.id",
               "aws.resource.arn",
               "figma.file.key",
-              "miro.board.id"
+              "miro.board.id",
+              "erp_synthetic.resource.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -120375,7 +120390,8 @@
               "resource_is_aws_tagged_resource",
               "document_is_figma_file",
               "board_is_miro_board",
-              "item_belongs_to_miro_board"
+              "item_belongs_to_miro_board",
+              "record_belongs_to_synthetic_erp_resource"
             ],
             "title": "Relationship",
             "type": "string"
@@ -120836,7 +120852,8 @@
               "ashby.job.id",
               "aws.resource.arn",
               "figma.file.key",
-              "miro.board.id"
+              "miro.board.id",
+              "erp_synthetic.resource.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -120875,7 +120892,8 @@
               "resource_is_aws_tagged_resource",
               "document_is_figma_file",
               "board_is_miro_board",
-              "item_belongs_to_miro_board"
+              "item_belongs_to_miro_board",
+              "record_belongs_to_synthetic_erp_resource"
             ],
             "title": "Relationship",
             "type": "string"
@@ -129086,7 +129104,8 @@
               "ashby.job.id",
               "aws.resource.arn",
               "figma.file.key",
-              "miro.board.id"
+              "miro.board.id",
+              "erp_synthetic.resource.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -129125,7 +129144,8 @@
               "resource_is_aws_tagged_resource",
               "document_is_figma_file",
               "board_is_miro_board",
-              "item_belongs_to_miro_board"
+              "item_belongs_to_miro_board",
+              "record_belongs_to_synthetic_erp_resource"
             ],
             "title": "Relationship",
             "type": "string"
@@ -129935,7 +129955,8 @@
               "ashby.job.id",
               "aws.resource.arn",
               "figma.file.key",
-              "miro.board.id"
+              "miro.board.id",
+              "erp_synthetic.resource.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -129974,7 +129995,8 @@
               "resource_is_aws_tagged_resource",
               "document_is_figma_file",
               "board_is_miro_board",
-              "item_belongs_to_miro_board"
+              "item_belongs_to_miro_board",
+              "record_belongs_to_synthetic_erp_resource"
             ],
             "title": "Relationship",
             "type": "string"
@@ -164473,7 +164495,8 @@
               "ashby.job.id",
               "aws.resource.arn",
               "figma.file.key",
-              "miro.board.id"
+              "miro.board.id",
+              "erp_synthetic.resource.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -164512,7 +164535,8 @@
               "resource_is_aws_tagged_resource",
               "document_is_figma_file",
               "board_is_miro_board",
-              "item_belongs_to_miro_board"
+              "item_belongs_to_miro_board",
+              "record_belongs_to_synthetic_erp_resource"
             ],
             "title": "Relationship",
             "type": "string"
@@ -165234,7 +165258,8 @@
               "ashby.job.id",
               "aws.resource.arn",
               "figma.file.key",
-              "miro.board.id"
+              "miro.board.id",
+              "erp_synthetic.resource.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -165273,7 +165298,8 @@
               "resource_is_aws_tagged_resource",
               "document_is_figma_file",
               "board_is_miro_board",
-              "item_belongs_to_miro_board"
+              "item_belongs_to_miro_board",
+              "record_belongs_to_synthetic_erp_resource"
             ],
             "title": "Relationship",
             "type": "string"
@@ -165414,7 +165440,8 @@
               "ashby.job.id",
               "aws.resource.arn",
               "figma.file.key",
-              "miro.board.id"
+              "miro.board.id",
+              "erp_synthetic.resource.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -165453,7 +165480,8 @@
               "resource_is_aws_tagged_resource",
               "document_is_figma_file",
               "board_is_miro_board",
-              "item_belongs_to_miro_board"
+              "item_belongs_to_miro_board",
+              "record_belongs_to_synthetic_erp_resource"
             ],
             "title": "Relationship",
             "type": "string"
@@ -165850,7 +165878,8 @@
               "ashby.job.id",
               "aws.resource.arn",
               "figma.file.key",
-              "miro.board.id"
+              "miro.board.id",
+              "erp_synthetic.resource.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -165889,7 +165918,8 @@
               "resource_is_aws_tagged_resource",
               "document_is_figma_file",
               "board_is_miro_board",
-              "item_belongs_to_miro_board"
+              "item_belongs_to_miro_board",
+              "record_belongs_to_synthetic_erp_resource"
             ],
             "title": "Relationship",
             "type": "string"
@@ -166013,7 +166043,8 @@
               "ashby.job.id",
               "aws.resource.arn",
               "figma.file.key",
-              "miro.board.id"
+              "miro.board.id",
+              "erp_synthetic.resource.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -166052,7 +166083,8 @@
               "resource_is_aws_tagged_resource",
               "document_is_figma_file",
               "board_is_miro_board",
-              "item_belongs_to_miro_board"
+              "item_belongs_to_miro_board",
+              "record_belongs_to_synthetic_erp_resource"
             ],
             "title": "Relationship",
             "type": "string"
@@ -166936,7 +166968,8 @@
               "ashby.job.id",
               "aws.resource.arn",
               "figma.file.key",
-              "miro.board.id"
+              "miro.board.id",
+              "erp_synthetic.resource.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -166975,7 +167008,8 @@
               "resource_is_aws_tagged_resource",
               "document_is_figma_file",
               "board_is_miro_board",
-              "item_belongs_to_miro_board"
+              "item_belongs_to_miro_board",
+              "record_belongs_to_synthetic_erp_resource"
             ],
             "title": "Relationship",
             "type": "string"
@@ -167435,7 +167469,8 @@
           "ashby.job.id",
           "aws.resource.arn",
           "figma.file.key",
-          "miro.board.id"
+          "miro.board.id",
+          "erp_synthetic.resource.identity.v1"
         ],
         "title": "Reference Namespace",
         "type": "string"
@@ -167474,7 +167509,8 @@
           "resource_is_aws_tagged_resource",
           "document_is_figma_file",
           "board_is_miro_board",
-          "item_belongs_to_miro_board"
+          "item_belongs_to_miro_board",
+          "record_belongs_to_synthetic_erp_resource"
         ],
         "title": "Relationship",
         "type": "string"

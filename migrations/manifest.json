@@ -112,7 +112,9 @@
         "connector_runtime/053_whatsapp_product_question_constraints.sql",
         "connector_runtime/054_whatsapp_media_jobs.sql",
         "connector_runtime/055_whatsapp_media_ask.sql",
-        "connector_runtime/056_whatsapp_operator_repair.sql"
+        "connector_runtime/056_whatsapp_operator_repair.sql",
+        "connector_runtime/057_erp_provider_attempt_budget.sql",
+        "connector_runtime/058_erp_synthetic_current_authority.sql"
       ]
     },
     {

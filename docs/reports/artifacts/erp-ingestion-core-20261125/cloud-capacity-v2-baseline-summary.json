@@ -1,0 +1,318 @@
+{
+  "attributed_operation_intervals": {
+    "capture_seconds": 17.814721093000117,
+    "normalization_canonical_replay_health_reconcile_seconds": 158.93925774599848,
+    "setup_and_final_receipt_remainder_seconds": 1.4679722610017052
+  },
+  "canonical_material_digest": "c2b1646a2c51a6a42fbe11a5032696291c52527fe4e7557d9bf368148203f34d",
+  "capture_seconds": 17.814721093000117,
+  "controls": 0,
+  "dlqs": 0,
+  "durable_outcomes": {
+    "EVIDENCE_STORED_PENDING_GROUNDING": 512
+  },
+  "final_positions": [
+    {
+      "committed": 24,
+      "high": 24,
+      "partition": 0,
+      "topic": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "committed": 19,
+      "high": 19,
+      "partition": 1,
+      "topic": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "committed": 21,
+      "high": 21,
+      "partition": 2,
+      "topic": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "committed": 193,
+      "high": 193,
+      "partition": 0,
+      "topic": "fyralis.v1.normalized.erp_synthetic"
+    },
+    {
+      "committed": 164,
+      "high": 164,
+      "partition": 1,
+      "topic": "fyralis.v1.normalized.erp_synthetic"
+    },
+    {
+      "committed": 155,
+      "high": 155,
+      "partition": 2,
+      "topic": "fyralis.v1.normalized.erp_synthetic"
+    },
+    {
+      "committed": -1001,
+      "high": 0,
+      "partition": 0,
+      "topic": "fyralis.v1.control.erp_synthetic"
+    },
+    {
+      "committed": -1001,
+      "high": 0,
+      "partition": 1,
+      "topic": "fyralis.v1.control.erp_synthetic"
+    },
+    {
+      "committed": -1001,
+      "high": 0,
+      "partition": 2,
+      "topic": "fyralis.v1.control.erp_synthetic"
+    }
+  ],
+  "manifest_sha256": "b47bf04d5fa377f2c3408803b9f0e2a7a944299fbd4f4d29a1256e52400769f1",
+  "maximum_active_pages": 4,
+  "maximum_active_per_installation": 2,
+  "maximum_live_scheduling_seconds": 7.763946,
+  "mode": "cloud",
+  "models_called": 0,
+  "normalization_and_canonical_seconds": 158.93925774599848,
+  "normalized_outputs": 512,
+  "observed_normalized_pending_outputs": 8,
+  "observed_raw_lag_before_drain": 64,
+  "operation_boundary": "native setup/resource admission through all durable canonical receipts plus exact raw replay; owned infrastructure provisioning is separate",
+  "operation_seconds": 178.2219511000003,
+  "operational_counters": [
+    {
+      "count": 8,
+      "event": "captured",
+      "lane": "backfill",
+      "resource_kind": "inventory_movements"
+    },
+    {
+      "count": 8,
+      "event": "captured",
+      "lane": "live",
+      "resource_kind": "inventory_movements"
+    },
+    {
+      "count": 8,
+      "event": "captured",
+      "lane": "backfill",
+      "resource_kind": "invoices"
+    },
+    {
+      "count": 8,
+      "event": "captured",
+      "lane": "live",
+      "resource_kind": "invoices"
+    },
+    {
+      "count": 8,
+      "event": "captured",
+      "lane": "backfill",
+      "resource_kind": "parties"
+    },
+    {
+      "count": 8,
+      "event": "captured",
+      "lane": "live",
+      "resource_kind": "parties"
+    },
+    {
+      "count": 8,
+      "event": "captured",
+      "lane": "backfill",
+      "resource_kind": "products"
+    },
+    {
+      "count": 8,
+      "event": "captured",
+      "lane": "live",
+      "resource_kind": "products"
+    }
+  ],
+  "process_peak_rss_kib": 240548,
+  "profile": "capacity",
+  "provider_health": {
+    "active": 0,
+    "barrier_open": true,
+    "initial_concurrency_barrier": 4,
+    "max_active_global": 4,
+    "max_active_per_company": {
+      "synthetic_company_a": 2,
+      "synthetic_company_b": 2
+    },
+    "provider_reads": 64
+  },
+  "provider_transport": "native-HTTPS-verified",
+  "raw_input_digest": "040a20ea8bc3a9c8470147823b5a911fb7c09d308914db146f0b5ee0b5700539",
+  "raw_objects": 64,
+  "raw_pages": 64,
+  "reconciliation_drift": {
+    "raw_objects": 0,
+    "raw_pages": 0,
+    "snapshot_revisions": 0
+  },
+  "reconciliation_observations": [
+    {
+      "changed_captures": 0,
+      "condition": "healthy",
+      "missing_captures": 0,
+      "snapshot_revision_delta": 0,
+      "unexpected_captures": 0
+    },
+    {
+      "changed_captures": 0,
+      "condition": "healthy",
+      "missing_captures": 0,
+      "snapshot_revision_delta": 0,
+      "unexpected_captures": 0
+    }
+  ],
+  "record_throughput_per_second": 2.8728222830422685,
+  "resource_health": [
+    {
+      "cursor_progress_age_seconds": 159.278331,
+      "eligibility_delay_seconds": 0.0,
+      "eligible_work_age_seconds": null,
+      "lane": "backfill",
+      "provider_attempts_for_cursor": 0,
+      "rate_delay_seconds": 0.0,
+      "resource_kind": "inventory_movements"
+    },
+    {
+      "cursor_progress_age_seconds": 159.656901,
+      "eligibility_delay_seconds": 0.0,
+      "eligible_work_age_seconds": null,
+      "lane": "live",
+      "provider_attempts_for_cursor": 0,
+      "rate_delay_seconds": 0.0,
+      "resource_kind": "inventory_movements"
+    },
+    {
+      "cursor_progress_age_seconds": 163.396741,
+      "eligibility_delay_seconds": 0.0,
+      "eligible_work_age_seconds": null,
+      "lane": "backfill",
+      "provider_attempts_for_cursor": 0,
+      "rate_delay_seconds": 0.0,
+      "resource_kind": "invoices"
+    },
+    {
+      "cursor_progress_age_seconds": 164.479565,
+      "eligibility_delay_seconds": 0.0,
+      "eligible_work_age_seconds": null,
+      "lane": "live",
+      "provider_attempts_for_cursor": 0,
+      "rate_delay_seconds": 0.0,
+      "resource_kind": "invoices"
+    },
+    {
+      "cursor_progress_age_seconds": 165.484233,
+      "eligibility_delay_seconds": 0.0,
+      "eligible_work_age_seconds": null,
+      "lane": "backfill",
+      "provider_attempts_for_cursor": 0,
+      "rate_delay_seconds": 0.0,
+      "resource_kind": "parties"
+    },
+    {
+      "cursor_progress_age_seconds": 161.57978,
+      "eligibility_delay_seconds": 0.0,
+      "eligible_work_age_seconds": null,
+      "lane": "live",
+      "provider_attempts_for_cursor": 0,
+      "rate_delay_seconds": 0.0,
+      "resource_kind": "parties"
+    },
+    {
+      "cursor_progress_age_seconds": 160.474904,
+      "eligibility_delay_seconds": 0.0,
+      "eligible_work_age_seconds": null,
+      "lane": "backfill",
+      "provider_attempts_for_cursor": 0,
+      "rate_delay_seconds": 0.0,
+      "resource_kind": "products"
+    },
+    {
+      "cursor_progress_age_seconds": 160.866452,
+      "eligibility_delay_seconds": 0.0,
+      "eligible_work_age_seconds": null,
+      "lane": "live",
+      "provider_attempts_for_cursor": 0,
+      "rate_delay_seconds": 0.0,
+      "resource_kind": "products"
+    },
+    {
+      "cursor_progress_age_seconds": 158.896398,
+      "eligibility_delay_seconds": 0.0,
+      "eligible_work_age_seconds": null,
+      "lane": "backfill",
+      "provider_attempts_for_cursor": 0,
+      "rate_delay_seconds": 0.0,
+      "resource_kind": "inventory_movements"
+    },
+    {
+      "cursor_progress_age_seconds": 161.925068,
+      "eligibility_delay_seconds": 0.0,
+      "eligible_work_age_seconds": null,
+      "lane": "live",
+      "provider_attempts_for_cursor": 0,
+      "rate_delay_seconds": 0.0,
+      "resource_kind": "inventory_movements"
+    },
+    {
+      "cursor_progress_age_seconds": 159.434819,
+      "eligibility_delay_seconds": 0.0,
+      "eligible_work_age_seconds": null,
+      "lane": "backfill",
+      "provider_attempts_for_cursor": 0,
+      "rate_delay_seconds": 0.0,
+      "resource_kind": "invoices"
+    },
+    {
+      "cursor_progress_age_seconds": 160.797318,
+      "eligibility_delay_seconds": 0.0,
+      "eligible_work_age_seconds": null,
+      "lane": "live",
+      "provider_attempts_for_cursor": 0,
+      "rate_delay_seconds": 0.0,
+      "resource_kind": "invoices"
+    },
+    {
+      "cursor_progress_age_seconds": 159.495119,
+      "eligibility_delay_seconds": 0.0,
+      "eligible_work_age_seconds": null,
+      "lane": "backfill",
+      "provider_attempts_for_cursor": 0,
+      "rate_delay_seconds": 0.0,
+      "resource_kind": "parties"
+    },
+    {
+      "cursor_progress_age_seconds": 161.926983,
+      "eligibility_delay_seconds": 0.0,
+      "eligible_work_age_seconds": null,
+      "lane": "live",
+      "provider_attempts_for_cursor": 0,
+      "rate_delay_seconds": 0.0,
+      "resource_kind": "parties"
+    },
+    {
+      "cursor_progress_age_seconds": 160.749332,
+      "eligibility_delay_seconds": 0.0,
+      "eligible_work_age_seconds": null,
+      "lane": "backfill",
+      "provider_attempts_for_cursor": 0,
+      "rate_delay_seconds": 0.0,
+      "resource_kind": "products"
+    },
+    {
+      "cursor_progress_age_seconds": 164.74097,
+      "eligibility_delay_seconds": 0.0,
+      "eligible_work_age_seconds": null,
+      "lane": "live",
+      "provider_attempts_for_cursor": 0,
+      "rate_delay_seconds": 0.0,
+      "resource_kind": "products"
+    }
+  ],
+  "snapshot_revisions": 512
+}

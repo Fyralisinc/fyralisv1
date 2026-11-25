@@ -1,5 +1,55 @@
 # Implementation journey
 
+## 2026-11-25 — Provider-free ERP core qualified on the final native candidate
+
+Current position: `make qualify-erp-core` candidate-v6 passed all20 mandatory ERP-C01–20 rows,
+8serial stages and211 executed cases with zero failures/errors/skips. Bounded synthetic cloud and
+outbound edge reuse native acquisition, raw V3 custody, normalization, sole canonical writers and
+fresh authority/read/claim/ACK fences. Actual edge image158a3e26…df824e runs Python3.11.16 without
+central clients/credentials; central native execution uses Python3.12.13. Actual runtime metadata
+verifies the requested GPT-6.1 master/high and both specialists/medium without substitutions.
+
+Requirement→affected paths→proof: final complete cloud and actual edge profiles each produced
+64raw objects/captures and512durable revisions with identical raw and canonical-material digests.
+Credential-inclusive operational live maxima were1.915004s cloud and1.694838566s edge, below the
+unchanged2s bound. Actual edge outage30.027610501s, same-artifact process kill/restart,
+10.715243760s spool drain and aggregate4items/19226bytes passed. Global4/installation2 and exactly
+64provider reads were observed. Exact28-page cloud/edge raw coordinates, full normalized/control/
+DLQ wires with lineage and canonical material also matched. Full operation walls139.759241566s
+cloud/178.815817890s edge are measured, without a declared whole-operation optimization target.
+
+Preserved failures include live5.088696/2.139536/2.000761s and named-v5 edge2.060947s. Native evidence
+isolated usable-leader readiness, transport ACK delay, finite fresh-read scheduling and duplicate
+native resource/cursor reads. Minimal owner fixes retain existing budgets/fences and independent
+negative/correction gates. Three-partition stale snapshot ordering was repaired at both transport
+stages while preserving strict authority rejection. Original callback-identity and startup-v8
+manifest-drift causes remain unisolated; tested correction does not prove lower failure incidence.
+Production environment onboarding/role registrations are unchanged. This is provider-free core
+qualification, not deployment, live-provider, production, sustained SLO or optimization qualification.
+
+All completed owned containers/networks and synthetic catalogs were retired through checked
+fixtures; six superseded owned edge images were removed after no-consumer checks. Qualified image,
+failed receipts, migrations and unclassified Docker images/cache remain; no full database copy
+was made. Final free space9.248GiB and independent source verification are recorded in artifacts.
+Records and the branch commit accompany this closeout.
+
+Lifecycle accounting: added strict fabricated corpus/contracts, ERP acquisition/normalization/
+authority capability, encrypted edge artifact/spool/gateway and bounded mixed/operability proofs.
+Modified existing closed topic catalog, native I/O fence, canonical authority and ACK checks,
+necessary existing-role read grants and qualification composition. Forward-only057/058 add the
+native synthetic retry counter and current ERP SQL authority branch; historical migrations remain
+unchanged. Replaced duplicate same-page reconstruction and bounded FIFO dispatch only; retained
+public direct completion, every native custody/CAS/offset owner, existing providers and all failed
+receipts. Original intermittent callback metadata rejection remains unisolated; actual controlled
+rejection→immutable-object correction with one provider read→two raw publications converging to
+one canonical revision passed, without a reduced-failure-incidence claim.
+
+The [unified tracker](../reports/erp-ingestion-core-20261125.md) and
+[proof map](../reports/erp-ingestion-core-proof-map-20261125.md) retain exact sources, gates,
+limitations and remaining work. Provider-specific integration remains explicitly deferred behind
+a separately approved provider plan. ERP-C01–20 now pass; the prepared handoff draft still requires
+human review and provider selection before any real integration.
+
 ## 2026-11-25 — Provider-free ERP ingestion core architecture defined
 
 Current position: the ERP ingestion work now has a provider-neutral architecture and phased

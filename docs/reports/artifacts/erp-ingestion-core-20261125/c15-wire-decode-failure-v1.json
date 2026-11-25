@@ -1,0 +1,15 @@
+{
+  "cause": "wire-shaped condition dict used model_validate instead of model_validate_json",
+  "correction": "decode explicit wire JSON with model_validate_json",
+  "credentials_in_receipt": false,
+  "date": "2026-11-25",
+  "failure": "strict Python validation rejected ISO datetime string from wire JSON",
+  "further_guardrails": [
+    "native admission and failure updates serialize installation then resource locks",
+    "stale cursor/count failure cannot pause advanced cursor",
+    "explicit resume event obeys existing no-resource event constraint"
+  ],
+  "raw_test_log_retained": false,
+  "schema_version": "erp-c15-setup-correction-v1",
+  "stage": "cloud_failure_condition_decode"
+}

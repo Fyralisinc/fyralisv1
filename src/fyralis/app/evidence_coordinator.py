@@ -44,6 +44,7 @@ from fyralis.ingestion import (
     deserialize_normalized_envelope,
     normalized_wire_digest,
 )
+from fyralis.ingestion.erp_synthetic import TrustedErpSyntheticAuthorityV1
 
 ConnectionFactory = Callable[[], Connection[Any]]
 type TrustedAuthorityV1 = (
@@ -53,6 +54,7 @@ type TrustedAuthorityV1 = (
     | TrustedSlackAuthorityV1
     | TrustedBoundedSourceAuthorityV1
     | TrustedNativeChatAuthorityV1
+    | TrustedErpSyntheticAuthorityV1
 )
 
 
@@ -473,6 +475,11 @@ def _validate_control(payload: bytes, *, source: str) -> str:
             raise ValueError("invalid redrive control") from error
         if audit.raw_stream_name != ingestion_topic_v1("raw", source):
             raise ValueError("redrive control source does not match its topic")
+        return schema
+    if source == "erp_synthetic":
+        from fyralis.connectors.erp_synthetic.normalization import ErpNormalizationControlV1
+
+        ErpNormalizationControlV1.model_validate(value, strict=True)
         return schema
     if source in {"fireflies", "gmail", "google_calendar", "google_drive"}:
         from fyralis.connectors import (

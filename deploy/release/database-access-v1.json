@@ -1823,6 +1823,9 @@
         ],
         "semantic_runs.goal_gap_changes": [
           "INSERT"
+        ],
+        "connector_runtime.ingestion_resources": [
+          "SELECT"
         ]
       },
       "sequences": {
@@ -2058,6 +2061,9 @@
         ],
         "semantic_runs.goal_gap_changes": [
           "INSERT"
+        ],
+        "connector_runtime.ingestion_resources": [
+          "SELECT"
         ]
       },
       "sequences": {
@@ -2297,6 +2303,9 @@
         ],
         "semantic_runs.goal_gap_changes": [
           "INSERT"
+        ],
+        "connector_runtime.ingestion_resources": [
+          "SELECT"
         ]
       },
       "sequences": {
@@ -2421,6 +2430,9 @@
         ],
         "retrieval.proposition_embeddings": [
           "SELECT"
+        ],
+        "connector_runtime.ingestion_resources": [
+          "SELECT"
         ]
       },
       "sequences": {
@@ -2524,6 +2536,9 @@
           "SELECT"
         ],
         "retrieval.proposition_embeddings": [
+          "SELECT"
+        ],
+        "connector_runtime.ingestion_resources": [
           "SELECT"
         ]
       },

@@ -1,0 +1,14 @@
+{
+  "application_receipts": [
+    "semantic-cloud/infrastructure.json"
+  ],
+  "executed_cases": [],
+  "infrastructure": "semantic-cloud/infrastructure.json",
+  "junit": "semantic-cloud/tests.xml",
+  "seconds": 50.87418942399745,
+  "selected_nodes": [
+    "tests/e2e/test_erp_synthetic_equivalence.py::test_cloud_semantic_profile"
+  ],
+  "stage": "semantic-cloud",
+  "status": "failed"
+}

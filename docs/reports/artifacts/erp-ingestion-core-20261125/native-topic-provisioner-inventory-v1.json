@@ -1,0 +1,319 @@
+{
+  "bounded_policy": {
+    "configured_partition_count": "range(configuration.topic_partitions), not a hard-coded3",
+    "cumulative_phases": [
+      "inventory",
+      "creation",
+      "verification",
+      "usable-offset checks/retries"
+    ],
+    "deadline_owner": "KafkaRuntimeConfig.admin_timeout_seconds",
+    "default_deadline_seconds": 30,
+    "other_errors": "fail closed without broad retriable classification",
+    "retry_codes": [
+      6,
+      75
+    ],
+    "retry_delay_max_seconds": 0.05,
+    "retry_scope": "only pending partitions with an actually observed allowed broker error"
+  },
+  "caller_counts": {
+    "categories": {
+      "operational_qualification_script": 1,
+      "private_central_qualification_composition": 1,
+      "test": 32
+    },
+    "direct_production_src_callers": 0,
+    "expressions": 34,
+    "unique_files": 19
+  },
+  "callers": [
+    {
+      "category": "operational_qualification_script",
+      "configuration_expression": "kafka",
+      "enclosing_symbol": "main",
+      "line": 231,
+      "path": "scripts/qualify_local_github_recovery_load.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "configuration",
+      "enclosing_symbol": "test_real_kafka_offset_follows_durable_evidence_custody",
+      "line": 588,
+      "path": "tests/app/test_evidence_coordinator_worker.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "config",
+      "enclosing_symbol": "_real_github_transports",
+      "line": 445,
+      "path": "tests/app/test_github_v3_ingestion_capability.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "kafka",
+      "enclosing_symbol": "test_disposable_s3_kafka_worker_confirms_output_before_contiguous_commit",
+      "line": 195,
+      "path": "tests/app/test_raw_normalizer_runtime.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "configuration",
+      "enclosing_symbol": "test_raw_question_and_exact_final_reply_cross_confirmed_kafka_boundaries",
+      "line": 67,
+      "path": "tests/app/test_whatsapp_question_kafka.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "kafka_configuration",
+      "enclosing_symbol": "test_disposable_postgres_s3_kafka_cursor_last_composition",
+      "line": 769,
+      "path": "tests/connectors/test_acquisition_runtime_postgres.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "config",
+      "enclosing_symbol": "test_real_v3_exact_custody",
+      "line": 272,
+      "path": "tests/connectors/test_erp_acquisition_postgres.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "configuration",
+      "enclosing_symbol": "test_native_group_readiness_retains_first_delivery_until_original_worker_commit",
+      "line": 78,
+      "path": "tests/connectors/test_erp_capacity_observations.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "config",
+      "enclosing_symbol": "test_native_delivery_identity_rejection_then_object_recovery_and_canonical_convergence",
+      "line": 89,
+      "path": "tests/connectors/test_erp_delivery_identity_recovery.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "config",
+      "enclosing_symbol": "test_mtls_edge_native_encrypted_custody",
+      "line": 238,
+      "path": "tests/connectors/test_erp_edge.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "config",
+      "enclosing_symbol": "test_remote_failure_feedback_explicit_correction_native_completion",
+      "line": 471,
+      "path": "tests/connectors/test_erp_edge.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "config",
+      "enclosing_symbol": "test_each_typed_condition_corrects_through_native_custody",
+      "line": 414,
+      "path": "tests/connectors/test_erp_scheduling_postgres.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "_config()",
+      "enclosing_symbol": "test_provisioner_creates_exact_manifest_and_rejects_fyralis_topic_drift",
+      "line": 709,
+      "path": "tests/connectors/test_kafka_runtime.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "_config()",
+      "enclosing_symbol": "test_provisioner_creates_exact_manifest_and_rejects_fyralis_topic_drift",
+      "line": 714,
+      "path": "tests/connectors/test_kafka_runtime.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "_config()",
+      "enclosing_symbol": "test_provisioner_creates_exact_manifest_and_rejects_fyralis_topic_drift",
+      "line": 718,
+      "path": "tests/connectors/test_kafka_runtime.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "_config()",
+      "enclosing_symbol": "test_provisioner_creates_exact_manifest_and_rejects_fyralis_topic_drift",
+      "line": 722,
+      "path": "tests/connectors/test_kafka_runtime.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "_config(admin_timeout_seconds=1)",
+      "enclosing_symbol": "test_provisioner_waits_for_actual_usable_offsets_despite_ready_metadata",
+      "line": 783,
+      "path": "tests/connectors/test_kafka_runtime.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "_config(admin_timeout_seconds=0.1)",
+      "enclosing_symbol": "test_provisioner_permanent_leader_unavailable_stops_at_one_existing_deadline",
+      "line": 799,
+      "path": "tests/connectors/test_kafka_runtime.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "_config()",
+      "enclosing_symbol": "test_provisioner_authorization_and_unknown_offset_errors_do_not_retry",
+      "line": 809,
+      "path": "tests/connectors/test_kafka_runtime.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "_config()",
+      "enclosing_symbol": "test_provisioner_rejects_missing_partition_or_invalid_offset",
+      "line": 819,
+      "path": "tests/connectors/test_kafka_runtime.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "_config(admin_timeout_seconds=1)",
+      "enclosing_symbol": "test_provisioner_inventory_and_creation_consume_same_admin_deadline",
+      "line": 845,
+      "path": "tests/connectors/test_kafka_runtime.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "_config()",
+      "enclosing_symbol": "test_provisioner_rechecks_only_partition_with_observed_leader_error",
+      "line": 870,
+      "path": "tests/connectors/test_kafka_runtime.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "configuration",
+      "enclosing_symbol": "test_disposable_kafka_partition_affinity_keeps_unique_records_ordered_together",
+      "line": 883,
+      "path": "tests/connectors/test_kafka_runtime.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "configuration",
+      "enclosing_symbol": "test_disposable_kafka_confirmed_publish_manual_consume_and_commit",
+      "line": 915,
+      "path": "tests/connectors/test_kafka_runtime.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "configuration",
+      "enclosing_symbol": "test_native_tls_shared_publisher_four_threads_exact_delivery_metadata",
+      "line": 1000,
+      "path": "tests/connectors/test_kafka_runtime.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "configuration",
+      "enclosing_symbol": "test_native_tls_provisioner_all_partitions_usable_before_first_single_produce",
+      "line": 1165,
+      "path": "tests/connectors/test_kafka_runtime.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "kafka",
+      "enclosing_symbol": "test_v2_resource_custody_crosses_disposable_s3_and_kafka",
+      "line": 233,
+      "path": "tests/connectors/test_resource_raw_custody.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "config",
+      "enclosing_symbol": "test_cloud_complete_corpus_and_both_native_offset_restarts",
+      "line": 61,
+      "path": "tests/e2e/test_erp_synthetic_backbone.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "config",
+      "enclosing_symbol": "test_cloud_approved_capacity_profile",
+      "line": 63,
+      "path": "tests/e2e/test_erp_synthetic_capacity.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "config",
+      "enclosing_symbol": "test_cloud_semantic_profile",
+      "line": 223,
+      "path": "tests/e2e/test_erp_synthetic_equivalence.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "config",
+      "enclosing_symbol": "test_edge_semantic_profile",
+      "line": 331,
+      "path": "tests/e2e/test_erp_synthetic_equivalence.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "configuration",
+      "enclosing_symbol": "test_real_ingestion_backbone_load_restart_duplicate_and_replay",
+      "line": 120,
+      "path": "tests/e2e/test_ingestion_backbone.py"
+    },
+    {
+      "category": "test",
+      "configuration_expression": "configuration",
+      "enclosing_symbol": "test_concurrent_all_source_transport_restart_and_exact_durable_counts",
+      "line": 212,
+      "path": "tests/e2e/test_mixed_source_backbone.py"
+    },
+    {
+      "category": "private_central_qualification_composition",
+      "configuration_expression": "kafka",
+      "enclosing_symbol": "main",
+      "line": 45,
+      "path": "tests/support/erp_private_gateway_process.py"
+    }
+  ],
+  "date": "2026-11-25",
+  "lifecycle": {
+    "added": "read-only ListOffsets latest-offset usability verification for every expected partition",
+    "deleted": [],
+    "modified": "existing provisioner inventory/create/verify shares one cumulative existing admin deadline with usability checks",
+    "preserved": [
+      "exact75-topic tuple return/catalog and source-stage validation",
+      "existing default3 partitions,225 offsets; caller-configured partition count remains supported",
+      "existing topic creation/partition/replication/drift controls",
+      "old provisioning and publisher semantics outside this owner",
+      "Topic Describe permission already required by metadata; no ACL/grant change",
+      "no produce warmup, consumer group join, committed offset or payload mutation",
+      "no protocol version/configuration change; only read-only ListOffsets requests added",
+      "historical failed receipts and source pins"
+    ],
+    "retired": [],
+    "schemas_tables_services": "none",
+    "temporary_compatibility_bridge": "none"
+  },
+  "official_sources": {
+    "error_codes": {
+      "6": "NOT_LEADER_OR_FOLLOWER",
+      "75": "UNKNOWN_LEADER_EPOCH"
+    },
+    "kafka4_acl": "https://kafka.apache.org/40/security/authorization-and-acls/#operations-and-resources-on-protocols",
+    "kafka4_protocol": "https://kafka.apache.org/40/design/protocol/",
+    "permissions": "METADATA(3) and LIST_OFFSETS(2): Describe on Topic"
+  },
+  "operational_one_partition_compatibility": {
+    "call_line": 231,
+    "configuration_line": 227,
+    "expected_usable_offsets": 75,
+    "path": "scripts/qualify_local_github_recovery_load.py",
+    "status": "preserved statically; this operational workload was not rerun",
+    "topic_partitions": 1
+  },
+  "owner": {
+    "path": "src/fyralis/connectors/runtime/kafka.py",
+    "sha256": "d528c13746b7902be93e304776a3fbe99644b91c67b7619a83a3c58df6ff9611",
+    "symbol": "provision_ingestion_topics_v1"
+  },
+  "runtime_selection": {
+    "agent_path": "/root/orchestrator_master/canonical_proof",
+    "effort": "medium",
+    "model": "gpt-6.1-sol",
+    "verification": "latest own safe rollout turn_context; no model call"
+  },
+  "schema_version": "native-topic-provisioner-inventory-v1",
+  "scope": "static actual AST call inventory, no native workload or production promotion"
+}

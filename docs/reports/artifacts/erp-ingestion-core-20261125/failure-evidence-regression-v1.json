@@ -1,0 +1,21 @@
+{
+  "boundary": "actual owned TLS PostgreSQL migrations/authority/EvidenceCoordinator; explicit in-memory raw/normalization brokers and queue consumer, not broker-ordering qualification",
+  "failed_delivery_metadata": "failure-evidence-regression-observed-v1.json",
+  "infrastructure": "failure-evidence-regression-infrastructure-v1.json",
+  "models_called": 0,
+  "node": "tests/connectors/test_erp_capacity_failure_evidence.py::test_native_stale_delivery_failure_receipt_survives_cleanup_and_never_masks_fault",
+  "observed": {
+    "cancel_authority_version": 3,
+    "committed_delivery_count_before_and_after_stale_replays": 1,
+    "existing_failure_file_unchanged_after_collision": true,
+    "failure_file_persisted_after_exact_oid_checked_database_retirement": true,
+    "filesystem_write_failure_did_not_mask_original_error": true,
+    "late_snapshot_revision": 1,
+    "original_native_exception_preserved": true,
+    "rolled_back_item_access_head_absent": true
+  },
+  "remaining": "new transport-affinity receipt assertions await next actual three-partition semantic/capacity profile runs; original callback-identity incident cause remains unisolated",
+  "schema_version": "erp-failure-evidence-regression-v1",
+  "selected_pins": "failure-evidence-regression-pins-v1.json",
+  "status": "passed"
+}

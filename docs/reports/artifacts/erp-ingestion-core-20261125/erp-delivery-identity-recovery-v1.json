@@ -1,0 +1,45 @@
+{
+  "capture_id": "26a85e42eca344592dedb9c94c4e1e9f",
+  "encryption": "aws:kms",
+  "object_key": "raw/v3/361533e9678b49aff0c4656da15478f72d9d0fbe82c007da063f8898bec8cd77",
+  "object_length": 445,
+  "object_sha256": "85aa4de5949b367d11b4b59c0fbe040084cea23e60b7a799cddd50201cfd4c20",
+  "object_version_unchanged": true,
+  "prepared_without_custody_ack": true,
+  "provider_reads": 1,
+  "raw_publications": [
+    {
+      "message_digest": "652a9f74d1cba7708fb93c5cad4866d6367f301b43c52e1ff36ef72220235e8f",
+      "message_key": "361533e9678b49aff0c4656da15478f72d9d0fbe82c007da063f8898bec8cd77",
+      "offset": 0,
+      "partition": 0,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "652a9f74d1cba7708fb93c5cad4866d6367f301b43c52e1ff36ef72220235e8f",
+      "message_key": "361533e9678b49aff0c4656da15478f72d9d0fbe82c007da063f8898bec8cd77",
+      "offset": 1,
+      "partition": 0,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "8db62cb519de837a00f24c2bcf0e2528aabcc386ce79ce9096464fd6fa127df8",
+      "message_key": "8db62cb519de837a00f24c2bcf0e2528aabcc386ce79ce9096464fd6fa127df8",
+      "offset": 0,
+      "partition": 0,
+      "stream_name": "fyralis.v1.normalized.erp_synthetic"
+    },
+    {
+      "message_digest": "5228ddc9c846f4390adb188dabc82627ef83173fcfc774249911dae58cd48d8c",
+      "message_key": "5228ddc9c846f4390adb188dabc82627ef83173fcfc774249911dae58cd48d8c",
+      "offset": 0,
+      "partition": 2,
+      "stream_name": "fyralis.v1.normalized.erp_synthetic"
+    }
+  ],
+  "recovered_cursor_version": 1,
+  "rejected_cursor_version": 0,
+  "rejection": "Kafka delivery metadata does not match the request (topic_matches=True, key_matches=False, key_is_bytes=True, partition_is_int=True, partition_negative=False, offset_is_int=True, offset_negative=False)",
+  "schema_version": "erp-delivery-identity-recovery-v1",
+  "status": "open"
+}

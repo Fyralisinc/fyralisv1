@@ -1,0 +1,36 @@
+{
+  "agent_selection": [
+    {
+      "agent_path": "/root/orchestrator_master",
+      "all_turn_contexts_match": true,
+      "effort": "high",
+      "model": "gpt-6.1-sol",
+      "session_id": "01a211a0-37c9-7f71-9244-3e60e0cc5866"
+    },
+    {
+      "agent_path": "/root/orchestrator_master/acquisition_core",
+      "all_turn_contexts_match": true,
+      "effort": "medium",
+      "model": "gpt-6.1-sol",
+      "session_id": "01a211a1-24eb-7f31-a8a4-dba2897024d6"
+    },
+    {
+      "agent_path": "/root/orchestrator_master/canonical_proof",
+      "all_turn_contexts_match": true,
+      "effort": "medium",
+      "model": "gpt-6.1-sol",
+      "session_id": "01a211a1-5281-7321-a922-4b3b42fe7d89"
+    }
+  ],
+  "candidate_pins_sha256": "dc11179f8652da063ce146521d7858bf1dd4344710811d3140d60a4c28696094",
+  "cases_passed": 211,
+  "central_runtime": "3.12.13",
+  "claim": "provider-free bounded core qualification only; no deployment/live-provider/production/whole-operation optimization claim",
+  "criteria_passed": 20,
+  "edge_image": "sha256:158a3e26601aeadda7430652d279ad69588c2d5089fe66f938d0136fa0df824e",
+  "mandatory_skips": 0,
+  "qualification_receipt_sha256": "a79966739923aa59a154e45aee5ec7ace5dca7667648d8dad7b485ada51cfd41",
+  "schema_version": "erp-final-source-verification-v1",
+  "source_runtime_corpus_manifest_model_artifact_pins_match": true,
+  "stages_passed": 8
+}

@@ -1,0 +1,13 @@
+{
+  "complete_profile_failed_seconds": 2.000760587,
+  "complete_profile_receipt": "/tmp/erp-edge-capacity-fairness-v6.json",
+  "executed_junit": "/tmp/erp-edge-quantum12-component-red-v1.xml",
+  "executed_log": "/tmp/erp-edge-quantum12-component-red-v1.log",
+  "launcher_sha256": "b48a8c421611693a9c240b34d72b12fc7943172947eb78c1ecb54f6473bc5f39",
+  "observed_fresh_live_before_first_backfill": 8,
+  "required": 12,
+  "schema_version": "erp-edge-quantum12-component-red-v1",
+  "selected_baseline_image": "sha256:f84e5a9f0d1c32de0b19cc558a5912c35caef0b66b4ad26b4166b3d23861bc8e",
+  "status": "failed",
+  "test_sha256": "5b1f0de65e974c70c44bb1c6075f63a08b2cf6d5d8ca10a3a3c5efcd3d1596f9"
+}

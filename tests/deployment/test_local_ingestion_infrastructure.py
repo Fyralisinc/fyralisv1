@@ -22,6 +22,7 @@ SOURCES = (
     "ashby",
     "aws",
     "discord",
+    "erp_synthetic",
     "figma",
     "fireflies",
     "github",

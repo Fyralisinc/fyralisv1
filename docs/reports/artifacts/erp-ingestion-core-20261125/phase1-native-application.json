@@ -1,0 +1,61 @@
+{
+  "capture_receipts": 1,
+  "command": {
+    "capture_id": "26a85e42eca344592dedb9c94c4e1e9f",
+    "captured_at": "2026-11-25T01:00:00Z",
+    "connector_installation_id": "fabricated-installation-a",
+    "ingress_kind": "erp_synthetic_poll",
+    "installation_generation": 1,
+    "resource_id": "parties",
+    "resource_kind": "parties",
+    "source_instance_id": "erp_synthetic:synthetic_company_a",
+    "stream_name": "fyralis.v1.raw.erp_synthetic",
+    "tenant_id": "synthetic_company_a"
+  },
+  "cursor": {
+    "connector_installation_id": "fabricated-installation-a",
+    "cursor_value": "opaque:synthetic_company_a:parties:001",
+    "cursor_version": 1,
+    "cycle_complete": false,
+    "installation_generation": 1,
+    "lane": "live",
+    "next_eligible_at": "2026-11-25T01:00:00Z",
+    "resource_id": "parties",
+    "source_instance_id": "erp_synthetic:synthetic_company_a",
+    "tenant_id": "synthetic_company_a"
+  },
+  "kafka_transport": "SSL-mutual-certificate",
+  "object_encryption": "aws:kms",
+  "object_key_id_matches": true,
+  "object_transport": "HTTPS-verified",
+  "provider_reads": 1,
+  "raw_objects": 1,
+  "receipt": {
+    "broker_receipt": {
+      "message_digest": "633ef402216ec3954ac169c3f81355d87b6a82f392d7921d3779b21f8d5f6af6",
+      "message_key": "ac3fa5ce42324f4d5c85cc96770a6f077c12ea0eb5cb60d8301d695c5b1bae3c",
+      "offset": 0,
+      "partition": 0,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    "capture_id": "26a85e42eca344592dedb9c94c4e1e9f",
+    "captured_at": "2026-11-25T01:00:00Z",
+    "connector_installation_id": "fabricated-installation-a",
+    "ingress_kind": "erp_synthetic_poll",
+    "installation_generation": 1,
+    "object_receipt": {
+      "content_digest": "85aa4de5949b367d11b4b59c0fbe040084cea23e60b7a799cddd50201cfd4c20",
+      "content_length": 445,
+      "object_key": "raw/v3/ac3fa5ce42324f4d5c85cc96770a6f077c12ea0eb5cb60d8301d695c5b1bae3c"
+    },
+    "page_digest": "85aa4de5949b367d11b4b59c0fbe040084cea23e60b7a799cddd50201cfd4c20",
+    "raw_message_digest": "633ef402216ec3954ac169c3f81355d87b6a82f392d7921d3779b21f8d5f6af6",
+    "resource_id": "parties",
+    "resource_kind": "parties",
+    "schema_version": "raw-custody-receipt-v3",
+    "source_instance_id": "erp_synthetic:synthetic_company_a",
+    "stream_name": "fyralis.v1.raw.erp_synthetic",
+    "tenant_id": "synthetic_company_a"
+  },
+  "schema_version": "erp-phase1-native-application-v1"
+}

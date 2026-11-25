@@ -217,7 +217,16 @@ def test_kafka_configuration_is_strict_and_security_is_fail_closed() -> None:
 
 def test_topic_catalog_is_exact_source_isolated_and_rejects_unknown_values() -> None:
     topics = all_ingestion_topics_v1()
-    assert len(topics) == len(set(topics)) == 71
+    assert len(topics) == len(set(topics)) == 75
+    assert {
+        ingestion_topic_v1(stage, "erp_synthetic")
+        for stage in ("raw", "normalized", "control", "dlq")
+    } == {
+        "fyralis.v1.raw.erp_synthetic",
+        "fyralis.v1.normalized.erp_synthetic",
+        "fyralis.v1.control.erp_synthetic",
+        "fyralis.v1.dlq.erp_synthetic",
+    }
     assert RAW_TOPIC in topics
     assert ingestion_topic_v1("raw", "aws") == "fyralis.v1.raw.aws"
     assert ingestion_topic_v1("raw", "discord") == "fyralis.v1.raw.discord"
@@ -309,6 +318,38 @@ def test_raw_publish_can_pin_distinct_capture_keys_to_one_trusted_partition() ->
             partition_key="not-a-digest",
             message=MESSAGE,
         )
+
+
+@pytest.mark.parametrize(
+    "field,value,diagnostic",
+    [
+        ("_topic", "private-topic-sentinel", "topic_matches=False"),
+        ("_key", b"private-key-sentinel", "key_matches=False"),
+        ("_key", None, "key_is_bytes=False"),
+        ("_partition", None, "partition_is_int=False"),
+        ("_partition", -1, "partition_negative=True"),
+        ("_offset", None, "offset_is_int=False"),
+        ("_offset", -1, "offset_negative=True"),
+    ],
+)
+def test_delivery_metadata_rejection_diagnostics_are_content_free(field, value, diagnostic):
+    client = FakeProducer()
+    original = client.poll
+
+    def poll(timeout):
+        if client.pending:
+            setattr(client.pending[0][1], field, value)
+        return original(timeout)
+
+    client.poll = poll
+    publisher = KafkaConfirmedPublisher(_config(), producer=client)
+    with pytest.raises(KafkaAdapterError, match="metadata does not match the request") as failure:
+        publisher.publish_confirmed(stream_name=RAW_TOPIC, message_key=KEY, message=MESSAGE)
+    assert diagnostic in str(failure.value)
+    assert "sentinel" not in str(failure.value)
+    assert KEY not in str(failure.value) and MESSAGE.decode() not in str(failure.value)
+    assert publisher.metrics().confirmed_deliveries == 0
+    assert publisher.metrics().failed_deliveries == 1
 
 
 def test_kafka_readiness_checks_are_bounded_and_require_owned_topics() -> None:
@@ -453,6 +494,7 @@ def test_normalization_broker_preserves_output_kind_and_confirmed_metadata() -> 
     )
 
     receipt = broker.publish_confirmed(output)
+    assert "partition" not in client.requests[0]
 
     assert receipt.kind == output.kind
     assert receipt.stream_name == NORMALIZED_TOPIC
@@ -627,6 +669,7 @@ class FakeAdmin:
         self.partition_count = partition_count
         self.replica_count = replica_count
         self.created: list[str] = []
+        self.offset_requests: list[dict[Any, Any]] = []
 
     def list_topics(self, **_values: object) -> object:
         partition_metadata = type(
@@ -649,6 +692,18 @@ class FakeAdmin:
         future = type("Future", (), {"result": lambda self, _timeout: None})
         return {topic.topic: future() for topic in topics}
 
+    def list_offsets(self, partitions, **_values):
+        from concurrent.futures import Future
+        from types import SimpleNamespace
+
+        self.offset_requests.append(dict(partitions))
+        futures = {}
+        for partition in partitions:
+            future = Future()
+            future.set_result(SimpleNamespace(offset=0))
+            futures[partition] = future
+        return futures
+
 
 def test_provisioner_creates_exact_manifest_and_rejects_fyralis_topic_drift() -> None:
     admin = FakeAdmin(set())
@@ -666,6 +721,155 @@ def test_provisioner_creates_exact_manifest_and_rejects_fyralis_topic_drift() ->
     wrong_replicas = FakeAdmin(set(all_ingestion_topics_v1()), replica_count=2)
     with pytest.raises(KafkaTopicDrift, match="replication"):
         provision_ingestion_topics_v1(_config(), admin=wrong_replicas)
+
+
+class OffsetReadinessAdmin(FakeAdmin):
+    def __init__(self, *, failures=0, error_code=None, mismatch=False, offset=0):
+        super().__init__(set(all_ingestion_topics_v1()))
+        self.failures = failures
+        self.error_code = error_code
+        self.mismatch = mismatch
+        self.offset = offset
+        self.timeouts = []
+
+    def list_offsets(self, partitions, *, request_timeout):
+        from concurrent.futures import Future
+        from types import SimpleNamespace
+
+        from confluent_kafka import KafkaError, KafkaException
+
+        self.offset_requests.append(dict(partitions))
+        self.timeouts.append(request_timeout)
+        futures = {}
+        for partition in partitions:
+            future = Future()
+            if len(self.offset_requests) <= self.failures:
+                future.set_exception(
+                    KafkaException(
+                        KafkaError(
+                            self.error_code or KafkaError.NOT_LEADER_FOR_PARTITION,
+                            "private-broker-sentinel",
+                        )
+                    )
+                )
+            else:
+                future.set_result(SimpleNamespace(offset=self.offset))
+            futures[partition] = future
+        if self.mismatch:
+            futures.pop(next(iter(futures)))
+        return futures
+
+
+def offset_readiness_clock(monkeypatch):
+    from types import SimpleNamespace
+
+    from fyralis.connectors.runtime import kafka
+
+    current = [0.0]
+    sleeps = []
+
+    def sleep(seconds):
+        sleeps.append(seconds)
+        current[0] += seconds
+
+    monkeypatch.setattr(kafka, "time", SimpleNamespace(monotonic=lambda: current[0], sleep=sleep))
+    return current, sleeps
+
+
+@pytest.mark.parametrize("code", [6, 75])
+def test_provisioner_waits_for_actual_usable_offsets_despite_ready_metadata(monkeypatch, code):
+    current, sleeps = offset_readiness_clock(monkeypatch)
+    admin = OffsetReadinessAdmin(failures=2, error_code=code)
+    assert (
+        provision_ingestion_topics_v1(_config(admin_timeout_seconds=1), admin=admin)
+        == all_ingestion_topics_v1()
+    )
+    assert len(admin.offset_requests) == 3
+    assert len(admin.offset_requests[0]) == 225
+    assert all(set(request) == set(admin.offset_requests[0]) for request in admin.offset_requests)
+    assert admin.timeouts == [1, 0.95, 0.9]
+    assert sleeps == [0.05, 0.05] and current[0] == 0.1
+    assert admin.created == []
+
+
+@pytest.mark.parametrize("code", [6, 75])
+def test_provisioner_permanent_leader_unavailable_stops_at_one_existing_deadline(monkeypatch, code):
+    current, sleeps = offset_readiness_clock(monkeypatch)
+    admin = OffsetReadinessAdmin(failures=100, error_code=code)
+    with pytest.raises(KafkaAdapterError, match="readiness deadline"):
+        provision_ingestion_topics_v1(_config(admin_timeout_seconds=0.1), admin=admin)
+    assert len(admin.offset_requests) == 2 and admin.timeouts == [0.1, 0.05]
+    assert sleeps == [0.05, 0.05] and current[0] == 0.1
+
+
+@pytest.mark.parametrize("code", [29, 30, -172])
+def test_provisioner_authorization_and_unknown_offset_errors_do_not_retry(monkeypatch, code):
+    _, sleeps = offset_readiness_clock(monkeypatch)
+    admin = OffsetReadinessAdmin(failures=100, error_code=code)
+    with pytest.raises(KafkaAdapterError, match="usable-offset verification failed") as failure:
+        provision_ingestion_topics_v1(_config(), admin=admin)
+    assert len(admin.offset_requests) == 1 and sleeps == []
+    assert "sentinel" not in str(failure.value) and failure.value.__suppress_context__
+
+
+@pytest.mark.parametrize("mismatch,offset", [(True, 0), (False, -1), (False, None)])
+def test_provisioner_rejects_missing_partition_or_invalid_offset(monkeypatch, mismatch, offset):
+    _, sleeps = offset_readiness_clock(monkeypatch)
+    admin = OffsetReadinessAdmin(mismatch=mismatch, offset=offset)
+    with pytest.raises(KafkaAdapterError, match="usable-offset"):
+        provision_ingestion_topics_v1(_config(), admin=admin)
+    assert len(admin.offset_requests) == 1 and sleeps == []
+
+
+def test_provisioner_inventory_and_creation_consume_same_admin_deadline(monkeypatch):
+    current, _ = offset_readiness_clock(monkeypatch)
+    admin = OffsetReadinessAdmin()
+    admin.existing = set()
+    inventory = admin.list_topics
+    create = admin.create_topics
+    seen = []
+    creation_timeouts = []
+
+    def list_topics(*, timeout):
+        seen.append(timeout)
+        current[0] += 0.2
+        return inventory(timeout=timeout)
+
+    admin.list_topics = list_topics
+
+    def create_topics(topics, **kwargs):
+        creation_timeouts.append(kwargs)
+        current[0] += 0.2
+        return create(topics, **kwargs)
+
+    admin.create_topics = create_topics
+    provision_ingestion_topics_v1(_config(admin_timeout_seconds=1), admin=admin)
+    assert seen == pytest.approx([1, 0.6])
+    assert creation_timeouts == [{"operation_timeout": 0.8, "request_timeout": 0.8}]
+    assert admin.timeouts == pytest.approx([0.4])
+
+
+@pytest.mark.parametrize("code", [6, 75])
+def test_provisioner_rechecks_only_partition_with_observed_leader_error(monkeypatch, code):
+    from concurrent.futures import Future
+
+    from confluent_kafka import KafkaError, KafkaException
+
+    offset_readiness_clock(monkeypatch)
+    admin = OffsetReadinessAdmin()
+    offsets = admin.list_offsets
+
+    def list_offsets(partitions, **kwargs):
+        futures = offsets(partitions, **kwargs)
+        if len(admin.offset_requests) == 1:
+            failed = Future()
+            failed.set_exception(KafkaException(KafkaError(code)))
+            futures[next(iter(futures))] = failed
+        return futures
+
+    admin.list_offsets = list_offsets
+    provision_ingestion_topics_v1(_config(), admin=admin)
+    assert [len(request) for request in admin.offset_requests] == [225, 1]
 
 
 @pytest.mark.skipif(
@@ -768,3 +972,287 @@ def test_disposable_kafka_broker_outage_fails_within_the_publish_deadline() -> N
         assert MESSAGE.decode() not in str(failed.value)
     finally:
         publisher.close()
+
+
+@pytest.mark.skipif(
+    not os.environ.get("FYRALIS_ERP_KAFKA_BOOTSTRAP_SERVERS"),
+    reason="requires owned ERP TLS Kafka runner",
+)
+@pytest.mark.parametrize("pin_partition", [False, True])
+def test_native_tls_shared_publisher_four_threads_exact_delivery_metadata(
+    tmp_path, pin_partition
+) -> None:
+    """One shared producer, four simultaneous callers; no provider or canonical work."""
+    import json
+    from concurrent.futures import ThreadPoolExecutor
+    from pathlib import Path
+    from threading import Barrier
+
+    from confluent_kafka import Consumer, TopicPartition
+
+    configuration = KafkaRuntimeConfig(
+        bootstrap_servers=os.environ["FYRALIS_ERP_KAFKA_BOOTSTRAP_SERVERS"],
+        client_id="erp-publisher-concurrency-proof",
+        security_protocol="SSL",
+        ssl_ca_location=os.environ["FYRALIS_ERP_KAFKA_SSL_CA_LOCATION"],
+        ssl_certificate_location=os.environ["FYRALIS_ERP_KAFKA_SSL_CERTIFICATE_LOCATION"],
+        ssl_key_location=os.environ["FYRALIS_ERP_KAFKA_SSL_KEY_LOCATION"],
+    )
+    provision_ingestion_topics_v1(configuration)
+    topic = "fyralis.v1.raw.erp_synthetic"
+    publisher = KafkaConfirmedPublisher(configuration)
+    barrier = Barrier(4)
+    results = []
+    failures = []
+
+    def publish(index):
+        payload = ("fabricated-concurrency-record-" + str(index)).encode("ascii")
+        key = hashlib.sha256(payload).hexdigest()
+        barrier.wait(timeout=5)
+        receipt = publisher.publish_confirmed(
+            stream_name=topic,
+            message_key=key,
+            message=payload,
+            partition_key="c" * 64 if pin_partition else None,
+        )
+        return receipt, payload
+
+    try:
+        publisher.check_ready(topics=(topic,))
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            for batch in range(8):
+                futures = [pool.submit(publish, batch * 4 + index) for index in range(4)]
+                for future in futures:
+                    try:
+                        results.append(future.result(timeout=35))
+                    except KafkaAdapterError as error:
+                        failures.append(str(error))
+                if failures:
+                    break
+        consumer = Consumer(
+            {
+                "bootstrap.servers": configuration.bootstrap_servers,
+                "group.id": "erp-publisher-concurrency-readback",
+                "security.protocol": "SSL",
+                "ssl.ca.location": configuration.ssl_ca_location,
+                "ssl.certificate.location": configuration.ssl_certificate_location,
+                "ssl.key.location": configuration.ssl_key_location,
+                "enable.auto.commit": False,
+            }
+        )
+        try:
+            for receipt, payload in results:
+                consumer.assign([TopicPartition(topic, receipt.partition, receipt.offset)])
+                message = consumer.poll(5)
+                assert message is not None and message.error() is None
+                assert message.key() == receipt.message_key.encode("ascii")
+                assert message.value() == payload
+                assert message.offset() == receipt.offset
+        finally:
+            consumer.close()
+        assert not failures, failures
+        assert len(results) == 32
+        assert len({(r.partition, r.offset) for r, _ in results}) == 32
+    finally:
+        publisher.close()
+        proof = {
+            "schema_version": "kafka-four-thread-delivery-proof-v1",
+            "threads": 4,
+            "pin_partition": pin_partition,
+            "confirmed": len(results),
+            "failures": failures,
+            "metrics": publisher.metrics().model_dump(mode="json"),
+            "receipts": [r.model_dump(mode="json") for r, _ in results],
+        }
+        path = Path(
+            os.environ.get("FYRALIS_ERP_KAFKA_PROOF_RECEIPT", str(tmp_path / "kafka-proof.json"))
+        )
+        path.write_text(json.dumps(proof, sort_keys=True, indent=2) + "\n")
+
+
+@pytest.mark.skipif(
+    not os.environ.get("FYRALIS_ERP_KAFKA_BOOTSTRAP_SERVERS"),
+    reason="requires fresh owned ERP TLS Kafka runner",
+)
+def test_native_tls_provisioner_all_partitions_usable_before_first_single_produce(
+    tmp_path, monkeypatch
+):
+    import json
+    import time
+    from pathlib import Path
+
+    import confluent_kafka
+    from confluent_kafka import Consumer, KafkaException, TopicPartition
+    from confluent_kafka.admin import AdminClient
+
+    from fyralis.connectors.runtime.kafka import _common_client_config
+
+    configuration = KafkaRuntimeConfig(
+        bootstrap_servers=os.environ["FYRALIS_ERP_KAFKA_BOOTSTRAP_SERVERS"],
+        client_id="erp-native-usable-leader-proof",
+        security_protocol="SSL",
+        ssl_ca_location=os.environ["FYRALIS_ERP_KAFKA_SSL_CA_LOCATION"],
+        ssl_certificate_location=os.environ["FYRALIS_ERP_KAFKA_SSL_CERTIFICATE_LOCATION"],
+        ssl_key_location=os.environ["FYRALIS_ERP_KAFKA_SSL_KEY_LOCATION"],
+    )
+    client_config = _common_client_config(configuration, sasl_password=None)
+    actual_admin = AdminClient(client_config)
+    usable = {}
+    errors = []
+    calls = []
+    stats_samples = []
+    native_requests = {"Produce": 0, "InitProducerId": 0}
+    producer_errors = []
+    enqueue_calls = []
+    delivery_latencies = []
+    actual_producer = confluent_kafka.Producer
+
+    def statistics(raw_statistics):
+        snapshot = json.loads(raw_statistics)
+        brokers = snapshot.get("brokers", {}).values()
+        counts = {
+            name: sum(broker.get("req", {}).get(name, 0) for broker in brokers)
+            for name in native_requests
+        }
+        for name, count in counts.items():
+            native_requests[name] = max(native_requests[name], count)
+        stats_samples.append(True)
+
+    def observed_producer(values):
+        on_error = values["error_cb"]
+
+        def error_callback(error):
+            producer_errors.append(error.code())
+            on_error(error)
+
+        return actual_producer(
+            {
+                **values,
+                "statistics.interval.ms": 100,
+                "stats_cb": statistics,
+                "error_cb": error_callback,
+            }
+        )
+
+    monkeypatch.setattr(confluent_kafka, "Producer", observed_producer)
+
+    class ObservedFuture:
+        def __init__(self, partition, future):
+            self.partition, self.future = partition, future
+
+        def result(self, timeout):
+            try:
+                result = self.future.result(timeout)
+            except KafkaException as error:
+                errors.append(error.args[0].code())
+                raise
+            usable[(self.partition.topic, self.partition.partition)] = result.offset
+            return result
+
+    class ObservedAdmin:
+        def __getattr__(self, name):
+            return getattr(actual_admin, name)
+
+        def list_offsets(self, partitions, **kwargs):
+            calls.append(len(partitions))
+            return {
+                partition: ObservedFuture(partition, future)
+                for partition, future in actual_admin.list_offsets(partitions, **kwargs).items()
+            }
+
+    proof = {"schema_version": "kafka-usable-leader-first-publication-v1", "status": "open"}
+    started = time.monotonic()
+    try:
+        topics = provision_ingestion_topics_v1(configuration, admin=ObservedAdmin())
+        provisioned = time.monotonic()
+        assert topics == all_ingestion_topics_v1() and len(topics) == 75
+        assert len(usable) == 225 and set(usable.values()) == {0}
+        proof.update(
+            provision_seconds=provisioned - started,
+            usable_partitions=len(usable),
+            offset_requests=calls,
+            observed_error_codes=errors,
+            no_prior_records=all(offset == 0 for offset in usable.values()),
+        )
+        publisher = KafkaConfirmedPublisher(configuration)
+        original = publisher._producer
+
+        class ObservedProducer:
+            def __getattr__(self, name):
+                return getattr(original, name)
+
+            def produce(self, **kwargs):
+                enqueue_calls.append(True)
+                delivered = kwargs["on_delivery"]
+
+                def callback(error, message):
+                    delivery_latencies.append(message.latency())
+                    delivered(error, message)
+
+                return original.produce(**{**kwargs, "on_delivery": callback})
+
+        publisher._producer = ObservedProducer()
+        try:
+            payload = b"fabricated-native-first-publication"
+            key = hashlib.sha256(payload).hexdigest()
+            published_started = time.monotonic()
+            receipt = publisher.publish_confirmed(
+                stream_name="fyralis.v1.raw.erp_synthetic",
+                message_key=key,
+                message=payload,
+            )
+            publication_seconds = time.monotonic() - published_started
+            assert len(enqueue_calls) == 1 and receipt.offset == 0
+            samples_at_confirmation = len(stats_samples)
+            while len(stats_samples) <= samples_at_confirmation:
+                remaining = started + configuration.admin_timeout_seconds - time.monotonic()
+                assert remaining > 0, "native publication statistics deadline elapsed"
+                original.poll(min(0.1, remaining))
+            assert native_requests["Produce"] == 1
+            consumer = Consumer(
+                {
+                    **client_config,
+                    "group.id": "erp-first-publication-readback-no-group-join",
+                    "enable.auto.commit": False,
+                }
+            )
+            try:
+                consumer.assign(
+                    [TopicPartition(receipt.stream_name, receipt.partition, receipt.offset)]
+                )
+                message = consumer.poll(5)
+                assert message is not None and message.error() is None
+                assert message.key() == key.encode("ascii") and message.value() == payload
+                assert message.offset() == receipt.offset
+            finally:
+                consumer.close()
+            proof.update(
+                status="passed",
+                producer_enqueue_calls=len(enqueue_calls),
+                publication_seconds=publication_seconds,
+                broker_receipt=receipt.model_dump(mode="json"),
+                actual_readback=True,
+                models=False,
+                provider_reads=0,
+            )
+        finally:
+            publisher.close()
+    finally:
+        proof.update(
+            elapsed_seconds=time.monotonic() - started,
+            observed_usable_partitions=len(usable),
+            offset_requests=calls,
+            observed_error_codes=errors,
+            producer_enqueue_calls=len(enqueue_calls),
+            native_broker_request_maxima=native_requests,
+            native_request_measurement="maximum sum of broker.req counters per statistics snapshot",
+            statistics_samples=len(stats_samples),
+            producer_error_callback_codes=producer_errors,
+            delivery_latency_seconds=delivery_latencies,
+        )
+        path = Path(
+            os.environ.get(
+                "FYRALIS_ERP_KAFKA_LEADER_PROOF_RECEIPT", str(tmp_path / "leader-proof.json")
+            )
+        )
+        path.write_text(json.dumps(proof, sort_keys=True, indent=2) + "\n")

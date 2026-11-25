@@ -1241,6 +1241,20 @@ class EvidenceLedger:
                       AND event_id = %s
                       AND status = 'processing'
                       AND claimed_by = %s
+                      AND (
+                          EXISTS (
+                              SELECT 1 FROM evidence.items item
+                              JOIN evidence.source_descriptors descriptor
+                                ON descriptor.tenant_id=item.tenant_id
+                               AND descriptor.source_instance_id=item.source_instance_id
+                               AND descriptor.descriptor_version=item.source_descriptor_version
+                              WHERE item.tenant_id=route_outbox.tenant_id
+                                AND item.evidence_id=route_outbox.evidence_id
+                                AND (descriptor.source_type<>'erp_synthetic'
+                                     OR evidence.current_native_source_authority_valid(
+                                         route_outbox.tenant_id,route_outbox.evidence_id))
+                          )
+                      )
                     """,
                 (self._clock.now(), str(tenant_id), event_id, worker_id),
             )
@@ -1271,6 +1285,20 @@ class EvidenceLedger:
                       AND event_id = ANY(%s::text[])
                       AND status = 'processing'
                       AND claimed_by = %s
+                      AND (
+                          EXISTS (
+                              SELECT 1 FROM evidence.items item
+                              JOIN evidence.source_descriptors descriptor
+                                ON descriptor.tenant_id=item.tenant_id
+                               AND descriptor.source_instance_id=item.source_instance_id
+                               AND descriptor.descriptor_version=item.source_descriptor_version
+                              WHERE item.tenant_id=route_outbox.tenant_id
+                                AND item.evidence_id=route_outbox.evidence_id
+                                AND (descriptor.source_type<>'erp_synthetic'
+                                     OR evidence.current_native_source_authority_valid(
+                                         route_outbox.tenant_id,route_outbox.evidence_id))
+                          )
+                      )
                     """,
                 (self._clock.now(), str(tenant_id), list(event_ids), worker_id),
             )

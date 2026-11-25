@@ -17053,3 +17053,56 @@ between durable intent and issuance, then run the real consumer across polling, 
 and recovery. A missing-object fallback plus eventual completion does not prove correct
 publication consumption. Goal handoff now has native HTTP and browser regression proof of
 that distinction. [Proof](../reports/work-detail-publication-20261117.md).
+
+## 2026-11-25 — Prove the usable native boundary, not only its metadata or projection
+
+Kafka topic metadata reported the expected leader/ISR while native Produce still retried broker6
+for approximately2s. Read-only ListOffsets rejected that same unusable state and predicted the
+first actual publication after readiness, without warmup data. Keep provisioning/readiness time
+in the complete operation and retain both disproved PID/topic-metadata hypotheses and request/
+ACK timing. An asynchronous health snapshot likewise needs bounded observed catch-up, overcount
+rejection and timeout gates; expected counts must never replace observed values. Exact native
+first-delivery retention before lag measurement prevents losing or prematurely committing data.
+
+Current-authority tests must attempt ordinary reads/claims/ACK before Python reevaluation; a test
+that refreshes a projection first can hide a durable SQL bypass. Preserve the RED witness, fresh
+SQL guard and unaffected-positive/recovery paths. A callback identity rejection also needs actual
+immutable-object recovery and duplicate canonical convergence, not just a raised exception.
+Executed boundaries and remaining qualification limits are recorded in
+[the ERP tracker](../reports/erp-ingestion-core-20261125.md).
+
+
+## 2026-11-25 — Immutable message identity does not establish ordered transport
+
+The complete three-partition ERP semantic workload delivered an invoice retraction at version3
+before its snapshot at version1. The existing per-item authority guard correctly rejected the
+stale snapshot; weakening that guard or sorting test consumers would hide the transport defect.
+Use a stable tenant/source/installation/generation/resource/lane affinity separately from unique
+capture keys, then retain the actual raw partition for every normalized/control/DLQ outcome at
+the existing worker/broker boundary. Preserve unrelated default callers and exact wire identities.
+
+A success-only observer lost the first failed item's coordinates and current head. Retain bounded
+content-free failure metadata before owned-fixture cleanup, rethrow the original native exception,
+and test both successful evidence persistence and evidence-write failure/collision. The repaired
+actual28-page cloud node and the strict late-snapshot negative are separate proofs; full matched
+cloud/edge and capacity qualification still require their complete named gates.
+
+
+## 2026-11-25 — Separate durable native completion from client acknowledgement delay
+
+A paused gateway recovered native cursor commit and lease release within0.471s, while the client
+received ACK2.11–2.72s later after its10s timeout and1s retry. Finally-retained central method-return
+and edge-event coordinates distinguished that avoidable transport cost from mandatory custody.
+Keep one bounded completion connection across the approved outage, measure duplicate-request
+counts, and retain provider/read budgets and exact matching-ACK rules. A source timestamp captured
+before custody is not a transaction-commit clock; moving eligibility to ACK would hide the cost.
+
+After transport correction, measure the identical complete operation before another change. The
+retained5.088696→2.139536→2.000761s failures isolated queue interference; the exact2s gate stayed
+fixed. Upload-only recovery must not consume fresh-read scheduling quota. Test the actual launcher
+with completed and uncaptured reservations, keep finite backfill progress, then prove the rebuilt
+artifact/full workload. The standalone1.907239s success was followed by a named2.060947s failure;
+only final candidate-v6 qualified with both complete profiles and exact comparison (cloud1.915004s,
+edge1.694838566s). Native duplicate metadata reads were then coalesced at their existing fenced
+owner, with exact DTO equality, work-count and correction controls. No measurement pair establishes
+a whole-operation optimization or production SLO.

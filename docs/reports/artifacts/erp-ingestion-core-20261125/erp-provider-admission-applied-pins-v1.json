@@ -1,0 +1,4 @@
+{
+  "src/fyralis/connectors/erp_synthetic/edge.py": "505676abbf2ae5044c39f892949fbe3fa05949907cece546f8789fe92d8799a3",
+  "tests/connectors/test_erp_edge.py": "18a03c4a1d63fc559eafeaa8dc2c871851d70241e0bc00cbcc76f5a05d4b2062"
+}

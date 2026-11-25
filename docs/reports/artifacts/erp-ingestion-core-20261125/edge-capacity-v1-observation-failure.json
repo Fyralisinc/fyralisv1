@@ -1,0 +1,3364 @@
+{
+  "agents": [
+    {
+      "agent": "synthetic_company_b",
+      "events": [
+        {
+          "event": "job_started",
+          "monotonic": 14325.267253119,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14325.270242379,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14325.407037419,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 884,
+            "items": 1,
+            "oldest_item_age_seconds": 0.0003407001495361328
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14325.509856031,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 1780,
+            "items": 2,
+            "oldest_item_age_seconds": 0.10311055183410645
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14325.530810527,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 1780,
+            "items": 2,
+            "oldest_item_age_seconds": 0.12423896789550781
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14325.64609591,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 1780,
+            "items": 2,
+            "oldest_item_age_seconds": 0.2399578094482422
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14325.664239569,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 5275,
+            "items": 2,
+            "oldest_item_age_seconds": 0.2574923038482666
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14325.67564759,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 8742,
+            "items": 2,
+            "oldest_item_age_seconds": 0.011872291564941406
+          }
+        },
+        {
+          "event": "transport_deferred",
+          "monotonic": 14335.68947535,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 8742,
+            "items": 2,
+            "oldest_item_age_seconds": 10.025852680206299
+          }
+        },
+        {
+          "event": "transport_deferred",
+          "monotonic": 14335.725598046,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 8742,
+            "items": 2,
+            "oldest_item_age_seconds": 10.061942100524902
+          }
+        },
+        {
+          "event": "transport_deferred",
+          "monotonic": 14346.704272831,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 8742,
+            "items": 2,
+            "oldest_item_age_seconds": 21.040622234344482
+          }
+        },
+        {
+          "event": "transport_deferred",
+          "monotonic": 14346.744312474,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 8742,
+            "items": 2,
+            "oldest_item_age_seconds": 21.080666542053223
+          }
+        },
+        {
+          "event": "transport_deferred",
+          "monotonic": 14357.716153829,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 8742,
+            "items": 2,
+            "oldest_item_age_seconds": 32.052459955215454
+          }
+        },
+        {
+          "event": "transport_deferred",
+          "monotonic": 14357.757125828,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 8742,
+            "items": 2,
+            "oldest_item_age_seconds": 32.09342432022095
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14358.788633501,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 4351,
+            "items": 1,
+            "oldest_item_age_seconds": 33.113439321517944
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14358.789090865,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 4351,
+            "items": 1,
+            "oldest_item_age_seconds": 33.11388158798218
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14358.837067835,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14358.837491618,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14358.893601883,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.00013399124145507812
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14358.983469725,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 1786,
+            "items": 2,
+            "oldest_item_age_seconds": 0.09021973609924316
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14358.994741402,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 1786,
+            "items": 2,
+            "oldest_item_age_seconds": 0.10139274597167969
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14359.00716299,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 5101,
+            "items": 2,
+            "oldest_item_age_seconds": 0.023907899856567383
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14359.083542855,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 5101,
+            "items": 2,
+            "oldest_item_age_seconds": 0.1004025936126709
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14359.096276783,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 8444,
+            "items": 2,
+            "oldest_item_age_seconds": 0.08952927589416504
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14359.34317338,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 4242,
+            "items": 1,
+            "oldest_item_age_seconds": 0.24733781814575195
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14359.343617365,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 4242,
+            "items": 1,
+            "oldest_item_age_seconds": 0.2477588653564453
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14359.430903077,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14359.431285531,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14359.458673368,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.0002224445343017578
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14359.552282692,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 1786,
+            "items": 2,
+            "oldest_item_age_seconds": 0.09384870529174805
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14359.578316267,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 1786,
+            "items": 2,
+            "oldest_item_age_seconds": 0.11988663673400879
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14359.588618633,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 5645,
+            "items": 2,
+            "oldest_item_age_seconds": 0.03654193878173828
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14359.665291942,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 5645,
+            "items": 2,
+            "oldest_item_age_seconds": 0.11329960823059082
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14359.674070483,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 9540,
+            "items": 2,
+            "oldest_item_age_seconds": 0.08580374717712402
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14359.940718324,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 4794,
+            "items": 1,
+            "oldest_item_age_seconds": 0.266984224319458
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14359.941086836,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 4794,
+            "items": 1,
+            "oldest_item_age_seconds": 0.26732611656188965
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14360.00641429,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14360.006669557,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14360.036509408,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 920,
+            "items": 1,
+            "oldest_item_age_seconds": 0.00020456314086914062
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14360.128086423,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 1852,
+            "items": 2,
+            "oldest_item_age_seconds": 0.09184384346008301
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14360.175448252,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 1852,
+            "items": 2,
+            "oldest_item_age_seconds": 0.13925766944885254
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14360.186376563,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 5703,
+            "items": 2,
+            "oldest_item_age_seconds": 0.05849766731262207
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14360.316341622,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 5703,
+            "items": 2,
+            "oldest_item_age_seconds": 0.18861889839172363
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14360.328954376,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 9590,
+            "items": 2,
+            "oldest_item_age_seconds": 0.14285683631896973
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14360.806970007,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 4819,
+            "items": 1,
+            "oldest_item_age_seconds": 0.4786562919616699
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14360.807402323,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 4819,
+            "items": 1,
+            "oldest_item_age_seconds": 0.4790382385253906
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14361.011404212,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14361.011797123,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14361.020449911,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 896,
+            "items": 1,
+            "oldest_item_age_seconds": 0.0002071857452392578
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14361.21270229,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 896,
+            "items": 1,
+            "oldest_item_age_seconds": 0.19251728057861328
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14361.227469668,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 4391,
+            "items": 1,
+            "oldest_item_age_seconds": 0.000331878662109375
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14361.28214065,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 5275,
+            "items": 2,
+            "oldest_item_age_seconds": 0.055062055587768555
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14361.576700084,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 5275,
+            "items": 2,
+            "oldest_item_age_seconds": 0.3496394157409668
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14361.592146813,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 8742,
+            "items": 2,
+            "oldest_item_age_seconds": 0.3650054931640625
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14361.989672064,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 4351,
+            "items": 1,
+            "oldest_item_age_seconds": 0.39796996116638184
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14361.990207589,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 4351,
+            "items": 1,
+            "oldest_item_age_seconds": 0.3984830379486084
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14362.290621371,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 5238,
+            "items": 2,
+            "oldest_item_age_seconds": 0.6989178657531738
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14362.383317719,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.09298586845397949
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14362.384342351,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.09404587745666504
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14362.551992683,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.26171350479125977
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14362.563335821,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 4202,
+            "items": 1,
+            "oldest_item_age_seconds": 0.00023865699768066406
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14362.633253369,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 5101,
+            "items": 2,
+            "oldest_item_age_seconds": 0.07030797004699707
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14362.911715094,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 5101,
+            "items": 2,
+            "oldest_item_age_seconds": 0.3487246036529541
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14362.925974382,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 8444,
+            "items": 2,
+            "oldest_item_age_seconds": 0.36296582221984863
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14363.280056034,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 4242,
+            "items": 1,
+            "oldest_item_age_seconds": 0.3545796871185303
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14363.280958493,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 4242,
+            "items": 1,
+            "oldest_item_age_seconds": 0.35552453994750977
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14363.489309148,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 5129,
+            "items": 2,
+            "oldest_item_age_seconds": 0.563849687576294
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14363.710386651,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.2212989330291748
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14363.710746157,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.22162532806396484
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14363.717261842,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.22824573516845703
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14363.729333871,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 4754,
+            "items": 1,
+            "oldest_item_age_seconds": 0.0004436969757080078
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14363.987736459,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 5653,
+            "items": 2,
+            "oldest_item_age_seconds": 0.25887560844421387
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14364.209515363,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 5653,
+            "items": 2,
+            "oldest_item_age_seconds": 0.4807403087615967
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14364.22445966,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 9548,
+            "items": 2,
+            "oldest_item_age_seconds": 0.49557042121887207
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14364.502382269,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 4794,
+            "items": 1,
+            "oldest_item_age_seconds": 0.2783932685852051
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14364.50285335,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 4794,
+            "items": 1,
+            "oldest_item_age_seconds": 0.27884435653686523
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14364.712093842,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 5714,
+            "items": 2,
+            "oldest_item_age_seconds": 0.4880943298339844
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14364.91695452,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 5714,
+            "items": 2,
+            "oldest_item_age_seconds": 0.693079948425293
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14364.928165044,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 9573,
+            "items": 2,
+            "oldest_item_age_seconds": 0.7040925025939941
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14364.984110996,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 4779,
+            "items": 1,
+            "oldest_item_age_seconds": 0.05625176429748535
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14364.984532945,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 4779,
+            "items": 1,
+            "oldest_item_age_seconds": 0.05665326118469238
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14365.197939471,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 5711,
+            "items": 2,
+            "oldest_item_age_seconds": 0.2700827121734619
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14365.405597416,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 5711,
+            "items": 2,
+            "oldest_item_age_seconds": 0.4777693748474121
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14365.415537535,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 9598,
+            "items": 2,
+            "oldest_item_age_seconds": 0.4876375198364258
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14365.51203673,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 4819,
+            "items": 1,
+            "oldest_item_age_seconds": 0.09687614440917969
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14365.512425369,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 4819,
+            "items": 1,
+            "oldest_item_age_seconds": 0.09724974632263184
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14365.780349014,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 5715,
+            "items": 2,
+            "oldest_item_age_seconds": 0.3651876449584961
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14365.906613766,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 5715,
+            "items": 2,
+            "oldest_item_age_seconds": 0.4915015697479248
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14365.916839792,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 9210,
+            "items": 2,
+            "oldest_item_age_seconds": 0.5016438961029053
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14366.002269535,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 4391,
+            "items": 1,
+            "oldest_item_age_seconds": 0.08576703071594238
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14366.002639736,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 4391,
+            "items": 1,
+            "oldest_item_age_seconds": 0.08613395690917969
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14366.190448612,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 5275,
+            "items": 2,
+            "oldest_item_age_seconds": 0.2739393711090088
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14366.388853378,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 5275,
+            "items": 2,
+            "oldest_item_age_seconds": 0.47247767448425293
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14366.398694279,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 8742,
+            "items": 2,
+            "oldest_item_age_seconds": 0.48216891288757324
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14366.492337613,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 4351,
+            "items": 1,
+            "oldest_item_age_seconds": 0.09398627281188965
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14366.492695094,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 4351,
+            "items": 1,
+            "oldest_item_age_seconds": 0.09432363510131836
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14366.786780301,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 5238,
+            "items": 2,
+            "oldest_item_age_seconds": 0.38849425315856934
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14367.003907862,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.21741509437561035
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14367.004389068,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.217850923538208
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14367.009756259,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.2232682704925537
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14367.023223551,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 4202,
+            "items": 1,
+            "oldest_item_age_seconds": 0.0004134178161621094
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14367.303439726,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 5101,
+            "items": 2,
+            "oldest_item_age_seconds": 0.28067517280578613
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14367.58286251,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 5101,
+            "items": 2,
+            "oldest_item_age_seconds": 0.5601565837860107
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14367.596325324,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 8444,
+            "items": 2,
+            "oldest_item_age_seconds": 0.5735399723052979
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14367.786704994,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 4242,
+            "items": 1,
+            "oldest_item_age_seconds": 0.19083404541015625
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14367.787142604,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 4242,
+            "items": 1,
+            "oldest_item_age_seconds": 0.1912522315979004
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14368.014707655,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 5129,
+            "items": 2,
+            "oldest_item_age_seconds": 0.4188520908355713
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14368.285313969,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 5129,
+            "items": 2,
+            "oldest_item_age_seconds": 0.6895263195037842
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14368.299906467,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 9000,
+            "items": 2,
+            "oldest_item_age_seconds": 0.7040588855743408
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14368.384224993,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 4758,
+            "items": 1,
+            "oldest_item_age_seconds": 0.08478069305419922
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14368.384739833,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 4758,
+            "items": 1,
+            "oldest_item_age_seconds": 0.08538436889648438
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14368.621821685,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 5657,
+            "items": 2,
+            "oldest_item_age_seconds": 0.3223884105682373
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14368.824887433,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 5657,
+            "items": 2,
+            "oldest_item_age_seconds": 0.5255913734436035
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14368.832727344,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 9552,
+            "items": 2,
+            "oldest_item_age_seconds": 0.5332231521606445
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14369.061070359,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 4794,
+            "items": 1,
+            "oldest_item_age_seconds": 0.22868800163269043
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14369.061615452,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 4794,
+            "items": 1,
+            "oldest_item_age_seconds": 0.2291722297668457
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14369.32407381,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 5714,
+            "items": 2,
+            "oldest_item_age_seconds": 0.4916532039642334
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14369.58450498,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 920,
+            "items": 1,
+            "oldest_item_age_seconds": 0.2606773376464844
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14369.584935817,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 920,
+            "items": 1,
+            "oldest_item_age_seconds": 0.2611095905303955
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14369.597369513,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 920,
+            "items": 1,
+            "oldest_item_age_seconds": 0.2735719680786133
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14369.607784868,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 4783,
+            "items": 1,
+            "oldest_item_age_seconds": 0.0003027915954589844
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14369.785677287,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 5715,
+            "items": 2,
+            "oldest_item_age_seconds": 0.17826032638549805
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14370.001083207,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 5715,
+            "items": 2,
+            "oldest_item_age_seconds": 0.39363574981689453
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14370.008316679,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 9602,
+            "items": 2,
+            "oldest_item_age_seconds": 0.4008500576019287
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14370.231490282,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 4819,
+            "items": 1,
+            "oldest_item_age_seconds": 0.22355985641479492
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14370.231763706,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 4819,
+            "items": 1,
+            "oldest_item_age_seconds": 0.22382473945617676
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14370.489166247,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 5715,
+            "items": 2,
+            "oldest_item_age_seconds": 0.4813098907470703
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14370.6871648,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 896,
+            "items": 1,
+            "oldest_item_age_seconds": 0.19828462600708008
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14370.689300156,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 896,
+            "items": 1,
+            "oldest_item_age_seconds": 0.20048737525939941
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14370.710830924,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 896,
+            "items": 1,
+            "oldest_item_age_seconds": 0.22197604179382324
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14370.720445449,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 4386,
+            "items": 1,
+            "oldest_item_age_seconds": 0.00023126602172851562
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14370.918163569,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 5270,
+            "items": 2,
+            "oldest_item_age_seconds": 0.19801712036132812
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14371.124068325,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 5270,
+            "items": 2,
+            "oldest_item_age_seconds": 0.4039912223815918
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14371.134982686,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 8736,
+            "items": 2,
+            "oldest_item_age_seconds": 0.41480207443237305
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14371.500651359,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 4350,
+            "items": 1,
+            "oldest_item_age_seconds": 0.3660438060760498
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14371.501131232,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 4350,
+            "items": 1,
+            "oldest_item_age_seconds": 0.3664989471435547
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14371.814443256,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 5237,
+            "items": 2,
+            "oldest_item_age_seconds": 0.6798181533813477
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14371.895786507,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.08156442642211914
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14371.896210148,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.08197140693664551
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14372.09311409,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.2789738178253174
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14372.107201049,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 4201,
+            "items": 1,
+            "oldest_item_age_seconds": 0.00033020973205566406
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14372.206820419,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 5100,
+            "items": 2,
+            "oldest_item_age_seconds": 0.10003304481506348
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14372.492768792,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 5100,
+            "items": 2,
+            "oldest_item_age_seconds": 0.386028528213501
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14372.507401335,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 8438,
+            "items": 2,
+            "oldest_item_age_seconds": 0.4005722999572754
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14372.906174507,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 4237,
+            "items": 1,
+            "oldest_item_age_seconds": 0.39931392669677734
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14372.906838869,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 4237,
+            "items": 1,
+            "oldest_item_age_seconds": 0.39998626708984375
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14373.186259128,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 5124,
+            "items": 2,
+            "oldest_item_age_seconds": 0.6794183254241943
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14373.21220856,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.026270627975463867
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14373.212724718,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.026682138442993164
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14373.406158833,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.22018980979919434
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14373.417750926,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 4753,
+            "items": 1,
+            "oldest_item_age_seconds": 0.0006301403045654297
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14373.420442698,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 5652,
+            "items": 2,
+            "oldest_item_age_seconds": 0.0032515525817871094
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14373.622370422,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 5652,
+            "items": 2,
+            "oldest_item_age_seconds": 0.2050459384918213
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14373.631083108,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 9546,
+            "items": 2,
+            "oldest_item_age_seconds": 0.21366333961486816
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14374.305381925,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 4793,
+            "items": 1,
+            "oldest_item_age_seconds": 0.6747517585754395
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14374.305847997,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 4793,
+            "items": 1,
+            "oldest_item_age_seconds": 0.6751987934112549
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14374.386343777,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14374.386692243,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14374.527962695,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 920,
+            "items": 1,
+            "oldest_item_age_seconds": 0.0002830028533935547
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14374.776905585,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 1852,
+            "items": 2,
+            "oldest_item_age_seconds": 0.24932384490966797
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14374.805382804,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 1852,
+            "items": 2,
+            "oldest_item_age_seconds": 0.2778911590576172
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14374.818871046,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 5710,
+            "items": 2,
+            "oldest_item_age_seconds": 0.04220414161682129
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14375.013414644,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 5710,
+            "items": 2,
+            "oldest_item_age_seconds": 0.23687744140625
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14375.023983963,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 9596,
+            "items": 2,
+            "oldest_item_age_seconds": 0.2055661678314209
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14375.508402204,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 4818,
+            "items": 1,
+            "oldest_item_age_seconds": 0.4848816394805908
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14375.832313718,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "agent": "synthetic_company_a",
+      "events": [
+        {
+          "event": "job_started",
+          "monotonic": 14324.922131376,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14324.922973516,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14325.059472094,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 884,
+            "items": 1,
+            "oldest_item_age_seconds": 0.0002856254577636719
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14325.185271526,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 1780,
+            "items": 2,
+            "oldest_item_age_seconds": 0.12612652778625488
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14325.210740999,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 1780,
+            "items": 2,
+            "oldest_item_age_seconds": 0.1515953540802002
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14325.324344653,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 1780,
+            "items": 2,
+            "oldest_item_age_seconds": 0.26524972915649414
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14325.665436317,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 8742,
+            "items": 2,
+            "oldest_item_age_seconds": 0.0027654170989990234
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14325.669502935,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 8742,
+            "items": 2,
+            "oldest_item_age_seconds": 0.005394458770751953
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14327.046466621,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 8742,
+            "items": 2,
+            "oldest_item_age_seconds": 1.3827507495880127
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14327.047362442,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 8742,
+            "items": 2,
+            "oldest_item_age_seconds": 1.387024164199829
+          }
+        },
+        {
+          "event": "transport_deferred",
+          "monotonic": 14337.071361562,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 8742,
+            "items": 2,
+            "oldest_item_age_seconds": 11.407377243041992
+          }
+        },
+        {
+          "event": "transport_deferred",
+          "monotonic": 14337.071924043,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 8742,
+            "items": 2,
+            "oldest_item_age_seconds": 11.407903909683228
+          }
+        },
+        {
+          "event": "transport_deferred",
+          "monotonic": 14348.088217461,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 8742,
+            "items": 2,
+            "oldest_item_age_seconds": 22.424084186553955
+          }
+        },
+        {
+          "event": "transport_deferred",
+          "monotonic": 14348.089064038,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 8742,
+            "items": 2,
+            "oldest_item_age_seconds": 22.424912452697754
+          }
+        },
+        {
+          "event": "transport_deferred",
+          "monotonic": 14359.100197476,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 8742,
+            "items": 2,
+            "oldest_item_age_seconds": 33.436094760894775
+          }
+        },
+        {
+          "event": "transport_deferred",
+          "monotonic": 14359.10112599,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 8742,
+            "items": 2,
+            "oldest_item_age_seconds": 33.43697667121887
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14360.210850497,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 4391,
+            "items": 1,
+            "oldest_item_age_seconds": 34.54665184020996
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14360.21126216,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 4391,
+            "items": 1,
+            "oldest_item_age_seconds": 34.547059535980225
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14360.216798586,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14360.217333048,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14360.409547664,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.00022983551025390625
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14360.609177498,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.19991493225097656
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14360.622371579,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 5101,
+            "items": 2,
+            "oldest_item_age_seconds": 0.0010297298431396484
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14360.624288388,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 5101,
+            "items": 2,
+            "oldest_item_age_seconds": 0.002124309539794922
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14360.881211056,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 5101,
+            "items": 2,
+            "oldest_item_age_seconds": 0.25911855697631836
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14360.893309111,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 8444,
+            "items": 2,
+            "oldest_item_age_seconds": 0.27044105529785156
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14361.32294663,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 4242,
+            "items": 1,
+            "oldest_item_age_seconds": 0.4299440383911133
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14361.323501772,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 4242,
+            "items": 1,
+            "oldest_item_age_seconds": 0.43052124977111816
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14361.518662095,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 5129,
+            "items": 2,
+            "oldest_item_age_seconds": 0.6256229877471924
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14361.604292152,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.08583402633666992
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14361.604694172,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.08620452880859375
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14361.779293962,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.26085972785949707
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14361.792335852,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 4746,
+            "items": 1,
+            "oldest_item_age_seconds": 0.00136566162109375
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14361.814525823,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 5645,
+            "items": 2,
+            "oldest_item_age_seconds": 0.02357649803161621
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14362.036643379,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 5645,
+            "items": 2,
+            "oldest_item_age_seconds": 0.24572443962097168
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14362.049305132,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 9540,
+            "items": 2,
+            "oldest_item_age_seconds": 0.2583153247833252
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14362.545509708,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 4794,
+            "items": 1,
+            "oldest_item_age_seconds": 0.4975771903991699
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14362.545942397,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 4794,
+            "items": 1,
+            "oldest_item_age_seconds": 0.4979889392852783
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14362.819921824,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14362.820559485,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14362.91508842,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 920,
+            "items": 1,
+            "oldest_item_age_seconds": 0.000339508056640625
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14363.112478237,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 1852,
+            "items": 2,
+            "oldest_item_age_seconds": 0.19774866104125977
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14363.186945974,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 1852,
+            "items": 2,
+            "oldest_item_age_seconds": 0.27231502532958984
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14363.199614841,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 5703,
+            "items": 2,
+            "oldest_item_age_seconds": 0.08733606338500977
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14363.403925709,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 5703,
+            "items": 2,
+            "oldest_item_age_seconds": 0.291778564453125
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14363.420834802,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 9590,
+            "items": 2,
+            "oldest_item_age_seconds": 0.22156143188476562
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14364.010925072,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 4819,
+            "items": 1,
+            "oldest_item_age_seconds": 0.5905599594116211
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14364.011397857,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 4819,
+            "items": 1,
+            "oldest_item_age_seconds": 0.5931720733642578
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14364.198955582,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14364.199398147,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14364.237164447,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 884,
+            "items": 1,
+            "oldest_item_age_seconds": 0.0002357959747314453
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14364.479810759,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 1780,
+            "items": 2,
+            "oldest_item_age_seconds": 0.2428450584411621
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14364.497226052,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 1780,
+            "items": 2,
+            "oldest_item_age_seconds": 0.2603785991668701
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14364.50624772,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 5247,
+            "items": 2,
+            "oldest_item_age_seconds": 0.026618242263793945
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14364.702593997,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 5247,
+            "items": 2,
+            "oldest_item_age_seconds": 0.2230513095855713
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14364.714480517,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 8742,
+            "items": 2,
+            "oldest_item_age_seconds": 0.20866060256958008
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14365.185048505,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 4391,
+            "items": 1,
+            "oldest_item_age_seconds": 0.4709937572479248
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14365.185319469,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 4391,
+            "items": 1,
+            "oldest_item_age_seconds": 0.47136878967285156
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14365.379702342,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14365.380113124,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14365.403273636,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.0001995563507080078
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14365.582637288,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 1786,
+            "items": 2,
+            "oldest_item_age_seconds": 0.17953944206237793
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14365.594544638,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 1786,
+            "items": 2,
+            "oldest_item_age_seconds": 0.19151782989501953
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14365.6041485,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 5101,
+            "items": 2,
+            "oldest_item_age_seconds": 0.02165961265563965
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14365.780812988,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 5101,
+            "items": 2,
+            "oldest_item_age_seconds": 0.19838809967041016
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14365.7903016,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 8444,
+            "items": 2,
+            "oldest_item_age_seconds": 0.18648743629455566
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14366.205987095,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 4242,
+            "items": 1,
+            "oldest_item_age_seconds": 0.41617321968078613
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14366.206319523,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 4242,
+            "items": 1,
+            "oldest_item_age_seconds": 0.4164772033691406
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14366.317872917,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14366.318176919,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14366.40434054,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.00019311904907226562
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14366.600016478,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 1786,
+            "items": 2,
+            "oldest_item_age_seconds": 0.19588446617126465
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14366.601409497,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 1786,
+            "items": 2,
+            "oldest_item_age_seconds": 0.19737005233764648
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14366.611731884,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 5653,
+            "items": 2,
+            "oldest_item_age_seconds": 0.011901378631591797
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14366.801813531,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 5653,
+            "items": 2,
+            "oldest_item_age_seconds": 0.20204401016235352
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14366.813603846,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 9548,
+            "items": 2,
+            "oldest_item_age_seconds": 0.20219874382019043
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14367.390532539,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 4794,
+            "items": 1,
+            "oldest_item_age_seconds": 0.5773611068725586
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14367.390982981,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 4794,
+            "items": 1,
+            "oldest_item_age_seconds": 0.5778207778930664
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14367.591178089,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14367.591550447,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14367.617549819,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 920,
+            "items": 1,
+            "oldest_item_age_seconds": 0.00023889541625976562
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14367.811324008,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 1852,
+            "items": 2,
+            "oldest_item_age_seconds": 0.19413518905639648
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14367.879209792,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 1852,
+            "items": 2,
+            "oldest_item_age_seconds": 0.26195812225341797
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14367.892658414,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 5711,
+            "items": 2,
+            "oldest_item_age_seconds": 0.08151888847351074
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14368.09183418,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 5711,
+            "items": 2,
+            "oldest_item_age_seconds": 0.28080177307128906
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14368.108386265,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 9598,
+            "items": 2,
+            "oldest_item_age_seconds": 0.21613860130310059
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14368.603693909,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 4819,
+            "items": 1,
+            "oldest_item_age_seconds": 0.49681758880615234
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14368.604183095,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 4819,
+            "items": 1,
+            "oldest_item_age_seconds": 0.49729061126708984
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14368.826569606,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14368.826909803,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14368.883351871,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 884,
+            "items": 1,
+            "oldest_item_age_seconds": 0.0002658367156982422
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14369.110496849,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 1780,
+            "items": 2,
+            "oldest_item_age_seconds": 0.22739291191101074
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14369.128983754,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 1780,
+            "items": 2,
+            "oldest_item_age_seconds": 0.24598145484924316
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14369.142637386,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 5247,
+            "items": 2,
+            "oldest_item_age_seconds": 0.03233695030212402
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14369.385425718,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 5247,
+            "items": 2,
+            "oldest_item_age_seconds": 0.2752237319946289
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14369.397415756,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 8742,
+            "items": 2,
+            "oldest_item_age_seconds": 0.255138635635376
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14369.81626502,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 4391,
+            "items": 1,
+            "oldest_item_age_seconds": 0.41921257972717285
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14369.816688608,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 4391,
+            "items": 1,
+            "oldest_item_age_seconds": 0.41962671279907227
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14370.019397611,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14370.019784593,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14370.026401759,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.00017762184143066406
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14370.222799992,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.19664239883422852
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14370.228645377,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 1786,
+            "items": 2,
+            "oldest_item_age_seconds": 0.20242977142333984
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14370.233183593,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 5101,
+            "items": 2,
+            "oldest_item_age_seconds": 0.004706859588623047
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14370.483280381,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 5101,
+            "items": 2,
+            "oldest_item_age_seconds": 0.25565123558044434
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14370.494780712,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 8444,
+            "items": 2,
+            "oldest_item_age_seconds": 0.26192569732666016
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14370.99023766,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 4242,
+            "items": 1,
+            "oldest_item_age_seconds": 0.49591994285583496
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14370.990781402,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 4242,
+            "items": 1,
+            "oldest_item_age_seconds": 0.4964427947998047
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14371.285335005,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 5129,
+            "items": 2,
+            "oldest_item_age_seconds": 0.7909674644470215
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14371.297272255,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.01217961311340332
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14371.29779402,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.012665033340454102
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14371.51405176,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.22982573509216309
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14371.529306392,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 4758,
+            "items": 1,
+            "oldest_item_age_seconds": 0.0003573894500732422
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14371.579627127,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 5657,
+            "items": 2,
+            "oldest_item_age_seconds": 0.050759315490722656
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14371.807920082,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 5657,
+            "items": 2,
+            "oldest_item_age_seconds": 0.2795875072479248
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14371.827496614,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 9552,
+            "items": 2,
+            "oldest_item_age_seconds": 0.29860830307006836
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14372.312784479,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 4794,
+            "items": 1,
+            "oldest_item_age_seconds": 0.48573946952819824
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14372.314136078,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 4794,
+            "items": 1,
+            "oldest_item_age_seconds": 0.48725390434265137
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14372.593834202,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 5714,
+            "items": 2,
+            "oldest_item_age_seconds": 0.7667934894561768
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14372.6153462,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 920,
+            "items": 1,
+            "oldest_item_age_seconds": 0.021756649017333984
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14372.617038194,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 920,
+            "items": 1,
+            "oldest_item_age_seconds": 0.023519515991210938
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14372.810024061,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 920,
+            "items": 1,
+            "oldest_item_age_seconds": 0.2164764404296875
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14372.81938709,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 4783,
+            "items": 1,
+            "oldest_item_age_seconds": 0.0003616809844970703
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14372.892051252,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 5715,
+            "items": 2,
+            "oldest_item_age_seconds": 0.07308435440063477
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14373.18193371,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 5715,
+            "items": 2,
+            "oldest_item_age_seconds": 0.36299729347229004
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14373.196375617,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 9602,
+            "items": 2,
+            "oldest_item_age_seconds": 0.37738847732543945
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14373.512774671,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 4819,
+            "items": 1,
+            "oldest_item_age_seconds": 0.317152738571167
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14373.513205573,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 4819,
+            "items": 1,
+            "oldest_item_age_seconds": 0.3175623416900635
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14373.715136833,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 5703,
+            "items": 2,
+            "oldest_item_age_seconds": 0.5194556713104248
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14373.956564126,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 5703,
+            "items": 2,
+            "oldest_item_age_seconds": 0.7610135078430176
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14373.970667884,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 9169,
+            "items": 2,
+            "oldest_item_age_seconds": 0.7750160694122314
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14373.988808903,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 4350,
+            "items": 1,
+            "oldest_item_age_seconds": 0.018624067306518555
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14373.989280846,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 4350,
+            "items": 1,
+            "oldest_item_age_seconds": 0.01909661293029785
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14374.232879111,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 5246,
+            "items": 2,
+            "oldest_item_age_seconds": 0.26270055770874023
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14374.489569482,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 5246,
+            "items": 2,
+            "oldest_item_age_seconds": 0.5194563865661621
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14374.508551655,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 8736,
+            "items": 2,
+            "oldest_item_age_seconds": 0.5383529663085938
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14374.688860019,
+          "resource_id": "parties:live",
+          "spool": {
+            "bytes": 4386,
+            "items": 1,
+            "oldest_item_age_seconds": 0.18111824989318848
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14374.689391865,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 4386,
+            "items": 1,
+            "oldest_item_age_seconds": 0.18162059783935547
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14374.988608296,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 5273,
+            "items": 2,
+            "oldest_item_age_seconds": 0.48085641860961914
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14375.202111359,
+          "resource_id": "parties:backfill",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.21376967430114746
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14375.202589497,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.21422052383422852
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14375.27971649,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 887,
+            "items": 1,
+            "oldest_item_age_seconds": 0.29140281677246094
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14375.294292431,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 4201,
+            "items": 1,
+            "oldest_item_age_seconds": 0.0003955364227294922
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14375.520084785,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 5100,
+            "items": 2,
+            "oldest_item_age_seconds": 0.22624778747558594
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14375.761095116,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 5100,
+            "items": 2,
+            "oldest_item_age_seconds": 0.467287540435791
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14375.776597802,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 8438,
+            "items": 2,
+            "oldest_item_age_seconds": 0.4826810359954834
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14375.99150866,
+          "resource_id": "products:live",
+          "spool": {
+            "bytes": 4237,
+            "items": 1,
+            "oldest_item_age_seconds": 0.21527910232543945
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14375.992178262,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 4237,
+            "items": 1,
+            "oldest_item_age_seconds": 0.21598172187805176
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14376.143064766,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 5124,
+            "items": 2,
+            "oldest_item_age_seconds": 0.36679744720458984
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14376.302907704,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 5124,
+            "items": 2,
+            "oldest_item_age_seconds": 0.5267963409423828
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14376.317177964,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 8990,
+            "items": 2,
+            "oldest_item_age_seconds": 0.5409154891967773
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14376.322147678,
+          "resource_id": "products:backfill",
+          "spool": {
+            "bytes": 4753,
+            "items": 1,
+            "oldest_item_age_seconds": 0.0059239864349365234
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14376.323086725,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 4753,
+            "items": 1,
+            "oldest_item_age_seconds": 0.006923198699951172
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14376.486750051,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 5652,
+            "items": 2,
+            "oldest_item_age_seconds": 0.17052316665649414
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14376.684290879,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 5652,
+            "items": 2,
+            "oldest_item_age_seconds": 0.36812353134155273
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14376.699351475,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 9546,
+            "items": 2,
+            "oldest_item_age_seconds": 0.38308262825012207
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14376.803403472,
+          "resource_id": "invoices:live",
+          "spool": {
+            "bytes": 4793,
+            "items": 1,
+            "oldest_item_age_seconds": 0.10467815399169922
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14376.804137925,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 4793,
+            "items": 1,
+            "oldest_item_age_seconds": 0.10531830787658691
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14376.926289598,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 5713,
+            "items": 2,
+            "oldest_item_age_seconds": 0.22744488716125488
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14377.048318893,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 5713,
+            "items": 2,
+            "oldest_item_age_seconds": 0.3495328426361084
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14377.062582852,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 9571,
+            "items": 2,
+            "oldest_item_age_seconds": 0.36370420455932617
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14377.113786543,
+          "resource_id": "invoices:backfill",
+          "spool": {
+            "bytes": 4778,
+            "items": 1,
+            "oldest_item_age_seconds": 0.051660776138305664
+          }
+        },
+        {
+          "event": "job_started",
+          "monotonic": 14377.114373401,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 4778,
+            "items": 1,
+            "oldest_item_age_seconds": 0.0522153377532959
+          }
+        },
+        {
+          "event": "reserved",
+          "monotonic": 14377.277018106,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 5710,
+            "items": 2,
+            "oldest_item_age_seconds": 0.21485471725463867
+          }
+        },
+        {
+          "event": "authorized",
+          "monotonic": 14377.40964281,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 5710,
+            "items": 2,
+            "oldest_item_age_seconds": 0.3476238250732422
+          }
+        },
+        {
+          "event": "spooled",
+          "monotonic": 14377.420640366,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 9596,
+            "items": 2,
+            "oldest_item_age_seconds": 0.35839366912841797
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14377.497870675,
+          "resource_id": "inventory_movements:live",
+          "spool": {
+            "bytes": 4818,
+            "items": 1,
+            "oldest_item_age_seconds": 0.07754755020141602
+          }
+        },
+        {
+          "event": "acknowledged",
+          "monotonic": 14377.780435395,
+          "resource_id": "inventory_movements:backfill",
+          "spool": {
+            "bytes": 0,
+            "items": 0,
+            "oldest_item_age_seconds": 0.0
+          }
+        }
+      ]
+    }
+  ],
+  "asserted_outage_range_seconds": [
+    30,
+    35
+  ],
+  "canonical_not_executed": true,
+  "error": "Kafka NOT_COORDINATOR16",
+  "raw_acknowledgements": 64,
+  "same_image_kill_restart_executed": true,
+  "schema_version": "erp-capacity-failure-v1",
+  "stage": "initial-native-committed-offset-observation-before-canonical"
+}

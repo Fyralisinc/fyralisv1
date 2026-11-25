@@ -1,0 +1,123 @@
+{
+  "current_item_access_head": null,
+  "current_item_lifecycle_head": [
+    3,
+    "retracted",
+    "f27b794a666150fd9fe9c911a26e2697aa6ec54cc69111db99a117265e3519d1"
+  ],
+  "exception_type": "ValueError",
+  "item_identity_sha256": "ff048c1332a7bacb82efb3d1a28d7f946fcc059472f8922194f878a1e830121d",
+  "normalized_digest": "19fc4f15eb54fd07782f321d33fd3382a0ecde63503ca08369e666c3cb733777",
+  "normalized_offset": 3,
+  "normalized_partition": 1,
+  "normalized_topic": "fyralis.v1.normalized.erp_synthetic",
+  "profile": "semantic",
+  "proposed_version": 1,
+  "raw_capture_id": "5e28d58fcb2bfa6972055dd196e62ec4",
+  "raw_delivery_order": [
+    {
+      "capture_id": "2f1645dc0bee5c70f132d3426c45f79a",
+      "offset": 0,
+      "partition": 2
+    },
+    {
+      "capture_id": "e422ce73d80f0b3f28a317b6777a9593",
+      "offset": 1,
+      "partition": 2
+    },
+    {
+      "capture_id": "e50c421c6c555d3505684501974f5dea",
+      "offset": 2,
+      "partition": 2
+    },
+    {
+      "capture_id": "9e5d53c4e481bfa09cb765bc69e6ba9c",
+      "offset": 3,
+      "partition": 2
+    },
+    {
+      "capture_id": "e958975962ca8f34aa64c58ab337310e",
+      "offset": 4,
+      "partition": 2
+    },
+    {
+      "capture_id": "15d72703fc5de692a9d6c34ac41e5776",
+      "offset": 5,
+      "partition": 2
+    },
+    {
+      "capture_id": "45917bf6966dd323c15598e86dbb2734",
+      "offset": 6,
+      "partition": 2
+    },
+    {
+      "capture_id": "2f91e453484279b776222d9e65bc0e14",
+      "offset": 7,
+      "partition": 2
+    },
+    {
+      "capture_id": "53a587a1462a51c8e92611ee533321d3",
+      "offset": 8,
+      "partition": 2
+    },
+    {
+      "capture_id": "39b27225df4741ab29814935c072186c",
+      "offset": 9,
+      "partition": 2
+    },
+    {
+      "capture_id": "9719c1bc711e6f881053d0825d1d5413",
+      "offset": 10,
+      "partition": 2
+    },
+    {
+      "capture_id": "4ae5663cdb120704d2b05120357aafbb",
+      "offset": 11,
+      "partition": 2
+    },
+    {
+      "capture_id": "ab86cfffc083c4bd55dca1d4c7c6f576",
+      "offset": 0,
+      "partition": 1
+    },
+    {
+      "capture_id": "6e0f41212182ce322b9ed529d66aaa1c",
+      "offset": 1,
+      "partition": 1
+    },
+    {
+      "capture_id": "7887df61b999b4cd71c04a277cad7fea",
+      "offset": 2,
+      "partition": 1
+    },
+    {
+      "capture_id": "3a6929e4532f98f0f9f4852a63900196",
+      "offset": 3,
+      "partition": 1
+    },
+    {
+      "capture_id": "4fe8b5239d347f75a74d98c1b5e1f208",
+      "offset": 4,
+      "partition": 1
+    },
+    {
+      "capture_id": "5e28d58fcb2bfa6972055dd196e62ec4",
+      "offset": 5,
+      "partition": 1
+    }
+  ],
+  "raw_lineage": {
+    "delivery_id": "5e28d58fcb2bfa6972055dd196e62ec4",
+    "ingress_kind": "erp_synthetic_poll",
+    "offset": 5,
+    "partition": 1,
+    "raw_content_digest": "b617c834aeec3d4fc509cd9efa8c60e36c3c09ad7bd3e4d6e702ce398c255367",
+    "raw_content_digest_algorithm": "sha256",
+    "raw_object_key": "raw/v3/6d87d4973eeee452171537fdd4e318d1005c9d4d580c6f9842cf9f5bbe164297",
+    "raw_topic": "fyralis.v1.raw.erp_synthetic"
+  },
+  "raw_offset": 5,
+  "raw_partition": 1,
+  "record_kind": "evidence_snapshot",
+  "schema_version": "erp-native-profile-failure-v1"
+}

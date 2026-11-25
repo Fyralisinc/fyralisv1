@@ -270,6 +270,31 @@ Exact paths are fixed in Phase 0; this is the high-level change budget.
 
 ## 8. Stop conditions
 
+### 2026-11-25 implementation review amendment
+
+Actual provider-free implementation exposed two necessary native-boundary changes beyond the
+initial no-migration expectation. Existing fresh resource-scope reads require only `SELECT` on
+`connector_runtime.ingestion_resources` for the existing `identity-repair-redrive` role. The existing
+canonical and authority roles remain separate; unrelated release-inventory debt is not admitted.
+
+Durable C15 attempt bounds cannot use process-local counters: restart would reset the same capture's
+budget, while existing raw attempts require response bytes and therefore start too late. Add one
+forward-only idempotent native-resource column `provider_attempts_for_cursor` bounded 0–3, fenced
+reservation before provider I/O, reset in the successful cursor CAS, and an explicit synthetic
+operator-correction reset. Reserve outside held SHARE guards, then validate fresh authority before
+I/O; unused reservations count conservatively. No table/schema/registry or second acquisition owner
+is added. New concurrent/fresh-process/exhaustion/correction gates must pass with the final native
+cloud/edge qualification. Preserve all earlier migrations and receipts. Exact lifecycle and affected
+call sites are in `docs/reports/erp-ingestion-core-20261125.md`.
+
+An independent implementation audit also found Python-only synthetic release checks left the
+existing SQL current-authority guard bypassing the new source. Add forward migration058 with a
+synthetic branch in that same invoker-rights guard, retaining every existing provider branch. Fresh
+direct Evidence reads and outbox claim/ACK must reject native authority/resource withdrawal before
+reevaluation, with unaffected-positive proof. Existing current-authority reader roles receive only
+the required resource-scope metadata SELECT; no security-definer, writer, table or service is added.
+Exact consumers/lifecycle and the named finding's gates are recorded in the implementation tracker.
+
 Stop and amend the design before coding if the work proposes:
 
 - a second raw store, canonical writer or ERP-specific PostgreSQL landing schema;
@@ -283,3 +308,36 @@ Stop and amend the design before coding if the work proposes:
 
 Any justified deviation must identify the violated assumption, affected producers/consumers,
 replacement lifecycle and new executable gate before it lands.
+
+### 2026-11-25 observed usable-leader provisioning amendment
+
+The fixed mixed workload exposed broker6 NOT_LEADER_FOR_PARTITION retries after successful topic
+metadata/leader/ISR checks. Actual read-only ListOffsets predicted usable leadership and removed
+those first-publication retries without publishing warmup data. Extend the existing native topic
+provisioner to await usable offsets for its declared partitions within the existing admin timeout;
+preserve catalog/partition/replica/security/return contracts and reject unauthorized errors. No
+new broker, role, grant, schema, service or source budget is authorized. Retain cold setup time in
+the complete-operation result and require controlled and actual-native readiness witnesses before
+repeating the unchanged full capacity gate. This is a Phase4 observed dependency correction.
+
+### 2026-11-25 observed ordered-transport composition amendment
+
+Native three-partition semantic execution exposed snapshotv1 after same-item cancelv3. Existing
+authority rejection is correct. Pass stable ERP resource/lane affinity at the existing raw
+custody publisher, and use a per-delivery broker binding at the existing RawNormalizerWorker
+boundary so normalized authority variants, empty controls, DLQ and explicit redrive preserve
+the validated raw partition. Keep message identities/payload schemas and unrelated providers
+unchanged. This authorizes only the smallest optional native transport-composition seam needed
+for that existing ordered-traffic requirement, not a new registry/worker/model or stale bypass.
+Require actual multi-partition and both complete matched profiles under unchanged numeric bounds.
+
+
+### 2026-11-25 observed fenced-position read amendment
+
+The unchanged complete edge workload still exceeded2s after transport/share corrections. Its
+issuance/completion path rereads the same leased resource/cursor through two native connections.
+Reuse existing assert_lease where only the cursor is needed; add one existing-ledger combined
+resource/cursor read where both are required, preserving current-installation SHARE, lease expiry,
+proof/fence and later fresh provider/custody/write guards. Require actual SQL/connection counts,
+equal state and fresh denial/correction plus the same complete profile. No cache, new state owner,
+DTO field, schema, migration, role, secret, provider allowance or target change is authorized.

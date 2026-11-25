@@ -86,6 +86,7 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
             "ingestion.primary_lifecycle_heads": ["SELECT"],
             "ingestion.scope_authorization_heads": ["SELECT"],
             "connector_runtime.ingestion_installations": ["SELECT"],
+            "connector_runtime.ingestion_resources": ["SELECT"],
             "connector_runtime.notion_installation_authorities": ["SELECT"],
             "connector_runtime.notion_single_operator_authorizations": ["SELECT"],
             "connector_runtime.raw_capture_attempts": ["SELECT"],
@@ -144,6 +145,7 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         "connector_runtime.google_calendar_lifecycle_revisions": ["SELECT"],
         "connector_runtime.google_drive_document_state": ["SELECT"],
         "connector_runtime.ingestion_installations": ["SELECT"],
+        "connector_runtime.ingestion_resources": ["SELECT"],
         "connector_runtime.notion_installation_authorities": ["SELECT"],
         "connector_runtime.notion_single_operator_authorizations": ["SELECT"],
         "connector_runtime.source_connection_snapshots": ["SELECT"],
@@ -191,6 +193,7 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         "connector_runtime.jira_installation_authorities": ["SELECT"],
         "connector_runtime.slack_installation_authorities": ["SELECT"],
         "connector_runtime.ingestion_installations": ["SELECT"],
+        "connector_runtime.ingestion_resources": ["SELECT"],
         "connector_runtime.source_connection_snapshots": ["SELECT"],
         "evidence.source_descriptors": ["SELECT", "INSERT"],
         "ingestion.normalized_delivery_receipts": ["SELECT"],
@@ -302,6 +305,7 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
     assert policy["principals"]["assimilation"]["tables"]["evidence"] == ["SELECT"]
     assert policy["principals"]["assimilation"]["table_overrides"] == {
         "connector_runtime.ingestion_installations": ["SELECT"],
+        "connector_runtime.ingestion_resources": ["SELECT"],
         "connector_runtime.source_connection_snapshots": ["SELECT"],
         "ingestion.grounding_readiness_work": ["SELECT"],
         "ingestion.installation_authorization_heads": ["SELECT"],

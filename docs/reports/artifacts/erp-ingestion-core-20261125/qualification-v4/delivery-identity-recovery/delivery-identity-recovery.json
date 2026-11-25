@@ -1,0 +1,103 @@
+{
+  "canonical_snapshot_items": 1,
+  "canonical_snapshot_revisions": 1,
+  "capture_id": "26a85e42eca344592dedb9c94c4e1e9f",
+  "durable_receipts": [
+    {
+      "append_disposition": "inserted_initial",
+      "candidate_digest": "61115aa67f3fbdc3241dc29fc43539bbca755a6c0e46d03031e06de2a7c90166",
+      "command_id": "evappend_v1_111b4b23ae2714318825ee78b758666121e61f26bfce35ae2214852be7bb51ff",
+      "committed_at": "2026-11-25T01:00:00Z",
+      "evidence_id": "ev_19a0b746f54278a56193348d63ce898f",
+      "grounding_work_id": "ground_bbd48fc4a5b5b4564a412233da30c8a6",
+      "normalized_wire_digest": "256183e50a730108ae64a1a3b7ab19e4c0ad9f8bf225f95d7141ad89d7f0ae49",
+      "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+      "readiness_state": "PENDING_GROUNDING",
+      "route_event_id": "route_363f3b6913551fc86a69a3736986e76d",
+      "route_readiness_policy": "source_ingestion_v1",
+      "semantic_route": "assimilate",
+      "tenant_id": "synthetic_company_a"
+    },
+    {
+      "append_disposition": "inserted_initial",
+      "candidate_digest": "61115aa67f3fbdc3241dc29fc43539bbca755a6c0e46d03031e06de2a7c90166",
+      "command_id": "evappend_v1_111b4b23ae2714318825ee78b758666121e61f26bfce35ae2214852be7bb51ff",
+      "committed_at": "2026-11-25T01:00:00Z",
+      "evidence_id": "ev_19a0b746f54278a56193348d63ce898f",
+      "grounding_work_id": "ground_bbd48fc4a5b5b4564a412233da30c8a6",
+      "normalized_wire_digest": "593f0724f204dd31279cc18715daed988e8b53f32088594cb68e3d2e55b5e210",
+      "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+      "readiness_state": "PENDING_GROUNDING",
+      "route_event_id": "route_363f3b6913551fc86a69a3736986e76d",
+      "route_readiness_policy": "source_ingestion_v1",
+      "semantic_route": "assimilate",
+      "tenant_id": "synthetic_company_a"
+    }
+  ],
+  "encryption": "aws:kms",
+  "normalized_receipts": [
+    {
+      "outcome": "normalized",
+      "publish_receipts": [
+        {
+          "kind": "normalized_envelope",
+          "message_digest": "256183e50a730108ae64a1a3b7ab19e4c0ad9f8bf225f95d7141ad89d7f0ae49",
+          "message_key": "256183e50a730108ae64a1a3b7ab19e4c0ad9f8bf225f95d7141ad89d7f0ae49",
+          "offset": 0,
+          "partition": 2,
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "raw_message_digest": "652a9f74d1cba7708fb93c5cad4866d6367f301b43c52e1ff36ef72220235e8f",
+      "raw_offset": 0,
+      "raw_partition": 2,
+      "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+      "schema_version": "normalization-delivery-receipt-v1"
+    },
+    {
+      "outcome": "normalized",
+      "publish_receipts": [
+        {
+          "kind": "normalized_envelope",
+          "message_digest": "593f0724f204dd31279cc18715daed988e8b53f32088594cb68e3d2e55b5e210",
+          "message_key": "593f0724f204dd31279cc18715daed988e8b53f32088594cb68e3d2e55b5e210",
+          "offset": 1,
+          "partition": 2,
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "raw_message_digest": "652a9f74d1cba7708fb93c5cad4866d6367f301b43c52e1ff36ef72220235e8f",
+      "raw_offset": 1,
+      "raw_partition": 2,
+      "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+      "schema_version": "normalization-delivery-receipt-v1"
+    }
+  ],
+  "object_key": "raw/v3/361533e9678b49aff0c4656da15478f72d9d0fbe82c007da063f8898bec8cd77",
+  "object_length": 445,
+  "object_sha256": "85aa4de5949b367d11b4b59c0fbe040084cea23e60b7a799cddd50201cfd4c20",
+  "object_version_unchanged": true,
+  "prepared_without_custody_ack": true,
+  "provider_reads": 1,
+  "raw_publications": [
+    {
+      "message_digest": "652a9f74d1cba7708fb93c5cad4866d6367f301b43c52e1ff36ef72220235e8f",
+      "message_key": "361533e9678b49aff0c4656da15478f72d9d0fbe82c007da063f8898bec8cd77",
+      "offset": 0,
+      "partition": 2,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "652a9f74d1cba7708fb93c5cad4866d6367f301b43c52e1ff36ef72220235e8f",
+      "message_key": "361533e9678b49aff0c4656da15478f72d9d0fbe82c007da063f8898bec8cd77",
+      "offset": 1,
+      "partition": 2,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    }
+  ],
+  "recovered_cursor_version": 1,
+  "rejected_cursor_version": 0,
+  "rejection": "Kafka delivery metadata does not match the request (topic_matches=True, key_matches=False, key_is_bytes=True, partition_is_int=True, partition_negative=False, offset_is_int=True, offset_negative=False)",
+  "schema_version": "erp-delivery-identity-recovery-v1",
+  "status": "passed"
+}

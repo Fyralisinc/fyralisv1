@@ -1,0 +1,14 @@
+{
+  "canonical_material_digest": "9b56b522a5483a1afb40c9dfa43a57fc0d51ac06a3ee7ddfc6681113b4d6c762",
+  "claim": "exact matched semantic profiles only; final capacity stages pending",
+  "full_lineage_wire_digest": "9c14deec064b4590dbb73842fcbb1d856ab32f6280e5bb0926babd00c91b9a21",
+  "models_called": 0,
+  "pages": 28,
+  "profile_receipt_sha256": {
+    "semantic-cloud": "7223514120e7d9ecca07fa5e711b109b36bb78758513a527c1c508589c832fc5",
+    "semantic-edge": "042371830b75711be365a91148ad1bccf6b69527515b0fefa990bc9e29412b10"
+  },
+  "raw_coordinate_digest": "bbf3d97fbbe4517ca0b20684145bb0256b77d9ffd912af1af46002737f3d13b2",
+  "schema_version": "erp-semantic-comparison-receipt-v1",
+  "status": "passed"
+}

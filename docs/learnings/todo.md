@@ -2,6 +2,12 @@
 
 ## 2026-11-25 — Defer provider-specific ERP integrations until the core gate passes
 
+Status update2026-11-25: core prerequisite completed by final qualification-v6: all20 mandatory
+criteria, both64-page/512-record profiles, exact28-page comparison and lifecycle review passed.
+The prepared `docs/plans/erp-provider-integration-handoff-20261125.md` remains a draft for human
+review; provider selection and a separately approved provider-specific implementation remain
+deferred. Core passage does not authorize live provider calls or deployment.
+
 Provider-specific ERP authentication, discovery, endpoint clients, payload normalization and live
 qualification are deliberately outside the ERP ingestion core plan. Owner: ERP ingestion workstream.
 Gate: all mandatory `ERP-C01` through `ERP-C20` criteria in

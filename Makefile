@@ -20,6 +20,14 @@ architecture: active-paths-check
 contracts:
 	PYTHONPATH=src:. uv run python scripts/check_contract_snapshot.py
 
+# Smallest cloud prerequisite. This does not qualify the complete ERP core.
+.PHONY: test-erp-core-phase1
+test-erp-core-phase1:
+	PYTHONPATH=src:. .venv/bin/python deploy/local/erp-core/run.py -- \
+	  .venv/bin/python -m pytest -q --tb=short --show-capture=no \
+	  tests/connectors/test_erp_synthetic.py \
+	  tests/connectors/test_erp_acquisition_postgres.py
+
 test: test-current
 
 .PHONY: active-paths-check test-learning-delivery-active
@@ -1397,3 +1405,12 @@ test-qualified-findings: consolidation-check
 	  tests/answering/test_product_state_first.py \
 	  tests/architecture/test_contract_snapshot.py \
 	  tests/product/test_configured_ask.py
+
+# Complete serial provider-free ERP gate. Requires a NEW output directory; no paid/model calls.
+.PHONY: qualify-erp-core
+ERP_CORE_OUTPUT ?=
+ERP_CORE_RUNTIME_EVIDENCE ?= docs/reports/artifacts/erp-ingestion-core-20261125/agent-runtime-selection.json
+qualify-erp-core:
+	@test -n "$(ERP_CORE_OUTPUT)" || { echo 'Set ERP_CORE_OUTPUT to a new qualification directory'; exit 2; }
+	PYTHONPATH=src:. .venv/bin/python scripts/qualify_erp_core.py \
+	  --output-dir "$(ERP_CORE_OUTPUT)" --runtime-evidence "$(ERP_CORE_RUNTIME_EVIDENCE)"

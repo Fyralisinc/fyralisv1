@@ -164,6 +164,7 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
         "document_is_figma_file",
         "board_is_miro_board",
         "item_belongs_to_miro_board",
+        "record_belongs_to_synthetic_erp_resource",
     ]
     object_kind: Literal["project", "repository", "document", "meeting", "other"]
     reference_namespace: Literal[
@@ -188,11 +189,19 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
         "aws.resource.arn",
         "figma.file.key",
         "miro.board.id",
+        "erp_synthetic.resource.identity.v1",
     ]
     reference_value: NonBlank
 
     @model_validator(mode="after")
     def source_contract_is_correlated(self) -> "SourceGroundedPrimaryObjectClaimV1":
+        if self.reference_namespace == "erp_synthetic.resource.identity.v1":
+            if (
+                self.object_kind != "other"
+                or self.relationship != "record_belongs_to_synthetic_erp_resource"
+            ):
+                raise ValueError("synthetic ERP primary Object claim fields do not match")
+            return self
         if self.reference_namespace == "jira.project.id":
             if self.object_kind != "project" or self.relationship != "issue_belongs_to_project":
                 raise ValueError("Jira primary Object claim fields do not match")
