@@ -29,7 +29,18 @@ VERIFICATION_RECOVERY = (
     "tests/product/test_goal_work_recovery_journey.py::"
     "test_goal_ask_recovers_and_verifies_on_original_assignment[product-resume]"
 )
+ALP_644_VERSION = "goal-loop-alp644-v1"
+ALP_644_CONTRACT_NODES = (
+    "tests/execution/test_workflow_authoring.py::test_alp_644_scoped_reference_compiles_to_the_installed_issue_predicate",
+    "tests/execution/test_runner.py::test_goal_result_uses_exact_producer_account_and_latest_issued_attempt",
+)
+ALP_644_NODES = (
+    *ALP_644_CONTRACT_NODES,
+    "tests/product/test_goal_work_boundary_recovery.py::test_later_work_does_not_drop_an_uncited_native_check",
+    "tests/product/test_goal_work_recovery_journey.py::test_goal_ask_recovers_and_verifies_on_original_assignment[native-alp-644]",
+)
 NODES = (
+    *ALP_644_CONTRACT_NODES,
     "tests/execution/test_work_contract_audit.py",
     "tests/providers/test_usage_delivery.py",
     "tests/providers/test_pursuit_contact_window.py",
@@ -45,11 +56,25 @@ NODES = (
     "tests/product/test_goal_next_execution_matrix.py",
     "tests/product/test_goal_work_feasibility.py",
     "tests/product/test_goal_work_assumption_closure.py",
+    "tests/product/test_goal_work_boundary_recovery.py",
+    "tests/product/test_goal_work_handoff_continuity.py",
+    "tests/product/test_goal_work_required_outputs.py",
+    "tests/product/test_goal_work_proof_constraints.py",
+    "tests/product/test_goal_work_native_verifier_scheduling.py",
+    "tests/product/test_goal_work_currentness_preflight.py",
+    "tests/product/test_work_assignment_effect_status.py",
+    "tests/tools/test_company_reads.py",
+    "tests/tools/test_actions.py",
+    "tests/tools/test_operational_http.py",
     "tests/product/test_goal_work_http_accounting.py",
     "tests/product/test_goal_work_runner_protocol.py",
     "tests/execution/test_conversation_controls.py",
     "tests/execution/test_required_decisions.py",
-    "tests/execution/test_events.py::test_exact_origin_identity_matching",
+    "tests/execution/test_events.py",
+    "tests/execution/test_runner.py::test_exact_readback_rejects_wrong_identity_account_and_superseded_attempt",
+    "tests/product/test_work_reply_host.py",
+    "tests/product/test_alpen_tool_stress.py",
+    "tests/product/test_hard_work_cases.py::test_separate_approvals_share_one_verified_delivery",
     "tests/product/test_work_context_ask.py",
     "tests/providers/test_message_wire.py",
     "tests/execution/test_workflow_authoring_native.py::test_compiled_required_decision_guards_native_packet_then_checked_completion",
@@ -57,7 +82,7 @@ NODES = (
     "tests/product/test_company_preview.py::test_preview_allowance_reserves_failed_calls_and_cannot_restart",
     "tests/product/test_company_preview.py::test_restart_refuses_an_unsettled_dispatch_without_resetting_usage",
     JOURNEY,
-    VERIFICATION_RECOVERY,
+    "tests/product/test_goal_work_recovery_journey.py",
     "tests/execution/test_goal_work_trial_driver.py",
     "tests/execution/test_goal_pursuit_capacity.py",
     "tests/execution/test_work_context_capacity.py",
@@ -103,7 +128,25 @@ NODES = (
 # Producer -> immediate consumer and recovery before the expensive regression matrix.
 # Exact collection is still mandatory; passing this screen is not a dispatch proof.
 FAST_NODE_IDS = (
+    *ALP_644_NODES,
     EXECUTION_MATRIX,
+    VERIFICATION_RECOVERY,
+    "tests/product/test_goal_work_recovery_journey.py::"
+    "test_goal_ask_recovers_and_verifies_on_original_assignment[product-resume-lost-ack]",
+    "tests/product/test_goal_work_recovery_journey.py::"
+    "test_goal_ask_recovers_and_verifies_on_original_assignment[native-read-only-recovery]",
+    "tests/product/test_goal_work_proof_constraints.py::"
+    "test_current_timed_native_read_requires_authority_and_source_revision",
+    "tests/product/test_goal_work_proof_constraints.py::"
+    "test_timed_approved_effect_uses_confirmed_write_time_when_readback_arrives_later",
+    "tests/product/test_goal_work_native_verifier_scheduling.py::"
+    "test_compiled_exact_readback_continues_after_worker_restart_without_model_contact",
+    "tests/product/test_goal_work_currentness_preflight.py::"
+    "test_native_goal_requires_authoritative_exact_current_verifier",
+    "tests/tools/test_company_reads.py::test_real_paginated_company_reads_and_completeness_correction",
+    "tests/tools/test_actions.py::test_revoked_effect_owner_releases_prepared_follower_with_no_effect_proof",
+    "tests/tools/test_operational_http.py::"
+    "test_named_jira_lost_response_and_revoked_readback_preserve_one_write",
     "tests/execution/test_work_contract_audit.py::test_bad_alias_corrects_to_issued_identity_and_executes_the_original_request",
     "tests/providers/test_usage_delivery.py::test_terminal_receipt_settles_usage_but_delivery_failure_stops_host_and_gateway",
     "tests/providers/test_pursuit_contact_window.py::test_short_remaining_window_denies_before_any_native_or_host_reservation",
@@ -141,10 +184,16 @@ FAST_NODE_IDS = (
 )
 
 
-def run_checks(root: Path) -> tuple[int, tuple[str, ...]]:
+def run_checks(root: Path, *, alp_644: bool = False) -> tuple[int, tuple[str, ...]]:
     """Run the fixed gate in four independent processes with isolated test fixtures."""
+    requested = ALP_644_NODES if alp_644 else NODES
+    critical_nodes = ALP_644_NODES if alp_644 else FAST_NODE_IDS
     collected = subprocess.run(
-        [sys.executable, "-m", "pytest", "--collect-only", "-q", "-o", "addopts=", *NODES],
+        [
+            sys.executable, "-m", "pytest", "--collect-only", "-q",
+            "-o", "addopts=", "--import-mode=importlib", "--strict-markers", "--strict-config",
+            *requested,
+        ],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -161,12 +210,15 @@ def run_checks(root: Path) -> tuple[int, tuple[str, ...]]:
     def matches(node: str, target: str) -> bool:
         return node == target or node.startswith(target + "[")
 
-    if any(not any(matches(node, target) for node in nodes) for target in FAST_NODE_IDS):
+    if any(not any(matches(node, target) for node in nodes) for target in critical_nodes):
         (root / "pytest.log").write_text("Critical lifecycle target missing from collection\n")
         return 1, nodes
-    screen = tuple(node for target in FAST_NODE_IDS for node in nodes if matches(node, target))
+    screen = tuple(node for target in critical_nodes for node in nodes if matches(node, target))
     remaining = tuple(node for node in nodes if node not in screen)
     shards = tuple(remaining[offset::4] for offset in range(4) if remaining[offset::4])
+
+    env = dict(os.environ)
+    env.pop("FYRALIS_SHARED_EFFECT_LIVE", None)
 
     def run(shard: tuple[str, tuple[str, ...]]) -> int:
         index, selected = shard
@@ -259,7 +311,7 @@ def source_manifest() -> dict[str, str]:
     }
 
 
-def require_goal_loop_proof(path: Path, *, qualification=None) -> dict:
+def require_goal_loop_proof(path: Path, *, qualification=None, alp_644: bool = False) -> dict:
     from scripts.company_release import manifest_digest
     try:
         proof = json.loads(path.read_bytes())
@@ -273,9 +325,9 @@ def require_goal_loop_proof(path: Path, *, qualification=None) -> dict:
                 and manifest_digest(proof["manifest"]) == qualification.goal_files_sha256
             )
         valid = (
-            proof["version"] == PROOF_VERSION
+            proof["version"] == (ALP_644_VERSION if alp_644 else PROOF_VERSION)
             and matches
-            and proof["nodes"] == list(NODES)
+            and proof["nodes"] == list(ALP_644_NODES if alp_644 else NODES)
             and proof["runtime"] == runtime_versions()
             and proof["passed"] is True
             and proof["physical_model_contacts"] == proof["company_account_contacts"] == 0
@@ -300,6 +352,7 @@ def database_inventory() -> list[list]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--receipts", type=Path, required=True)
+    parser.add_argument("--alp-644", action="store_true", help="run the focused ALP-644 release cases")
     args = parser.parse_args()
     root = args.receipts.resolve()
     root.mkdir(parents=True, exist_ok=False)
@@ -307,7 +360,7 @@ def main() -> int:
     require_defined_runtime_names(ROOT)
     databases = database_inventory()
     started = datetime.now(UTC).isoformat()
-    exit_code, collected_nodes = run_checks(root)
+    exit_code, collected_nodes = run_checks(root, alp_644=True) if args.alp_644 else run_checks(root)
     after = database_inventory()
     junit = root / "junit.xml"
     suites = ElementTree.parse(junit).getroot() if junit.exists() else None
@@ -323,13 +376,13 @@ def main() -> int:
         and databases == after
     )
     proof = {
-        "version": PROOF_VERSION,
+        "version": ALP_644_VERSION if args.alp_644 else PROOF_VERSION,
         "checkout": str(ROOT.resolve()),
         "started": started,
         "finished": datetime.now(UTC).isoformat(),
         "runtime": runtime_versions(),
         "manifest": before,
-        "nodes": list(NODES),
+        "nodes": list(ALP_644_NODES if args.alp_644 else NODES),
         "passed": passed,
         "pytest_exit": exit_code,
         "collected_nodes": list(collected_nodes),
@@ -348,8 +401,9 @@ def main() -> int:
     path = root / "proof.json"
     path.write_text(json.dumps(proof, indent=2) + "\n")
     if passed:
-        require_goal_loop_proof(path)
-    print(f"Goal loop core: {'PASS' if passed else 'FAIL'}; {path}")
+        require_goal_loop_proof(path, alp_644=args.alp_644)
+    display = "ALP-644 release gate" if args.alp_644 else "Goal loop core"
+    print(f"{display}: {'PASS' if passed else 'FAIL'}; {path}")
     return 0 if passed else 1
 
 

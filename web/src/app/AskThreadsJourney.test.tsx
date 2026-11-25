@@ -27,6 +27,58 @@ beforeEach(() => {
   });
 });
 afterEach(() => vi.unstubAllGlobals());
+it("lets a reopened failed question return to the composer without resending it", async () => {
+  const preview = createPreviewApi();
+  preview.delay(0);
+  const thread = "failed-reply-thread";
+  const requestId = "product-ask:failed-reply";
+  const question = "Which proposal has an independent check?";
+  const submissions: Record<string, unknown>[] = [];
+  window.history.replaceState({}, "", `/?thread=${thread}`);
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const path = String(input);
+    if (path === `/api/ask/threads/${thread}`) {
+      return Response.json({
+        thread_id: thread,
+        goal_id: null,
+        title: question,
+        updated_at: "2026-11-21T18:00:00Z",
+        draft: "",
+        draft_revision: 0,
+        latest_request_id: requestId,
+        latest_request_status: "failed",
+        messages: [{ conversation_id: requestId, status: "failed", query: question, mode: "quick_answer" }],
+      });
+    }
+    if (path === "/api/ask" && init?.method === "POST") {
+      const body = JSON.parse(String(init.body));
+      submissions.push(body);
+      return Response.json({ conversation_id: `product-ask:${body.request_id}`, status: "completed",
+        query: body.question, mode: "quick_answer", answer: "The independent check is saved." });
+    }
+    return preview.fetch(input, init);
+  }));
+  vi.stubGlobal("EventSource", class extends EventTarget { close() {} });
+  const user = userEvent.setup();
+  render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><App /></QueryClientProvider>);
+  const chat = await findAskSurface();
+  const input = await within(chat).findByRole("textbox", { name: "Ask Fyralis" });
+  const useQuestion = await within(chat).findByRole("button", { name: "Use question again" });
+  fireEvent.change(input, { target: { value: "Keep my next question" } });
+  expect(within(chat).queryByRole("button", { name: "Use question again" })).toBeNull();
+  expect(input).toHaveValue("Keep my next question");
+  fireEvent.change(input, { target: { value: "" } });
+  await user.click(await within(chat).findByRole("button", { name: "Use question again" }));
+  expect(useQuestion).not.toBeInTheDocument();
+  expect(input).toHaveValue(question);
+  expect(input).toHaveFocus();
+  expect(submissions).toHaveLength(0);
+  await user.click(within(chat).getByRole("button", { name: "Send to Fyralis" }));
+  expect(await within(chat).findByText("The independent check is saved.")).toBeVisible();
+  expect(submissions).toHaveLength(1);
+  expect(submissions[0]).toMatchObject({ question, thread_id: thread, parent_request_id: requestId });
+});
+
 it("does not claim an offline question was saved and explicitly recovers exact writing", async () => {
   const preview = createPreviewApi();
   preview.delay(0);

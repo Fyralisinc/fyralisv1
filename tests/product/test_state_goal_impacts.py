@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import pytest
 from pydantic import SecretStr
 
+from fyralis.answering import GroundedAnswer
 from fyralis.app import GoalGapDenied, GoalHostPolicy
 from fyralis.app.goal_gaps import GoalGapConditionRead
 from fyralis.foundation import TenantId
@@ -41,7 +42,7 @@ from tests.retrieval.conftest import principal
         "denied-goal",
     ],
 )
-def test_exact_assessed_basis_is_required(case):
+def test_exact_assessed_basis_is_required(case, monkeypatch):
     viewer = principal(TenantId("impact-contract"))
     check = GoalGapConditionRead(
         condition_id="check-1",
@@ -82,16 +83,31 @@ def test_exact_assessed_basis_is_required(case):
     if case == "no-condition":
         gap.conditions = ()
 
+    citations = tuple(
+        SimpleNamespace(handle=f"handle-{evidence_id}", evidence_id=evidence_id)
+        for evidence_id in check.evidence_ids
+    )
+    saved = SimpleNamespace(
+        segments=(SimpleNamespace(citations=citations),),
+        goal_gap=SimpleNamespace(conditions=tuple(
+            SimpleNamespace(basis_evidence=tuple(f"handle-{eid}" for eid in condition.evidence_ids))
+            for condition in gap.conditions
+        )),
+    )
+    monkeypatch.setattr(GroundedAnswer, "model_validate_json", lambda _record: saved)
+    authorized_reads = []
+
     @contextmanager
     def connect():
         yield SimpleNamespace(
             execute=lambda *_: SimpleNamespace(
-                fetchall=lambda: [("goal-1", "assessment-1", input_ids)]
+                fetchall=lambda: [("goal-1", "assessment-1", input_ids, {})]
             )
         )
 
     def get(*_, **kwargs):
         assert kwargs["include_connections"] is False
+        authorized_reads.append(case)
         if case == "denied":
             raise GoalGapDenied("No access")
         return SimpleNamespace(goal=goal, current_gap=gap)
@@ -109,6 +125,8 @@ def test_exact_assessed_basis_is_required(case):
         targets=(SimpleNamespace(current=SimpleNamespace(active_entries=(entry,))),)
     )
     result = service._state_goal_impacts(viewer, index, state)
+    expected_reads = [] if case in {"unread-entry", "partial-source", "no-condition"} else [case]
+    assert authorized_reads == expected_reads
     if case == "current":
         (impact,) = result["state-v2"]
         assert impact.goal_id == "goal-1" and impact.assessment_id == "assessment-1"
@@ -118,7 +136,9 @@ def test_exact_assessed_basis_is_required(case):
         assert result == {}
 
 
-def test_native_assessment_links_explain_sources_and_respect_refresh_and_revocation(maintained):
+def test_native_assessment_links_explain_sources_and_respect_refresh_and_revocation(
+    maintained, monkeypatch,
+):
     runtime, model, viewer, goal = maintained
     original = model.deliberate
 
@@ -191,7 +211,11 @@ def test_native_assessment_links_explain_sources_and_respect_refresh_and_revocat
     assert invoke(app, path=f"/evidence/{source_id}")[0] == 200
 
     runtime.goal_gaps.request_refresh(viewer, goal.goal_id, "impact-pending")
-    assert not any(item["goal_impacts"] for item in read())
+    with monkeypatch.context() as pending:
+        pending.setattr(runtime.goal_gaps, "get", lambda *a, **k: pytest.fail(
+            "An assessment awaiting refresh can never supply a current impact"
+        ))
+        assert not any(item["goal_impacts"] for item in read())
     refreshed = runtime.goal_gaps.refresh(viewer, goal.goal_id, "impact-corrected")
     assert refreshed.assessment_id != assessed.assessment_id
     assert any(item["goal_impacts"] for item in read())

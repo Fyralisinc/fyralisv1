@@ -61,6 +61,83 @@ def scenario(connection_factory, instant):
     return tenant, viewer, sources, context, store, run, op, retrieval, registry, ledger
 
 
+def test_current_goal_head_cost_is_independent_of_history(
+    scenario, connection_factory, record_property
+):
+    from fyralis.app import compose_runtime
+    from fyralis.providers import ScriptedProvider
+    from tests.semantic_loop.test_inquiry_lookup_visibility_work import _CountConnection
+
+    tenant, viewer, sources, context, store, run, op, *_ = scenario
+    initial = store.apply(
+        tenant, RunId("first"), viewer, (op(),), expected_publication_sequence=0
+    ).versions[0]
+    queries = []
+    runtime = compose_runtime(
+        lambda: _CountConnection(connection_factory(), queries),
+        ScriptedProvider(()),
+        goal_gap_reader_authorizer=lambda principal, goal: principal == viewer,
+    )
+
+    def read_head(expected):
+        queries.clear()
+        assert runtime.goal_gaps.read_goal(viewer, expected.goal_id) == expected
+        return list(queries)
+
+    read_head(initial)
+    head = initial
+    versions = [head]
+    for version in range(2, 10):
+        run_id = RunId(f"revision-{version}")
+        run(str(run_id), 1)
+        revision = op(
+            operation="revise",
+            expected_version=head.version,
+            desired_state=f"Target {version}",
+            operation_evidence_ids=(sources[1].evidence_id,),
+            supporting_evidence_ids=(sources[0].evidence_id, sources[1].evidence_id),
+            inherit_prior_support=True,
+        )
+        head = store.apply(
+            tenant,
+            run_id,
+            viewer,
+            (revision,),
+            expected_publication_sequence=head.publication_sequence,
+        ).versions[0]
+        versions.append(head)
+        if version == 2:
+            short_history = read_head(head)
+    long_history = read_head(head)
+    assert head.supporting_evidence_ids == (sources[0].evidence_id, sources[1].evidence_id)
+    assert store.load(
+        tenant,
+        viewer,
+        context.snapshot,
+        goal_ids=(initial.goal_id,),
+        publication_sequence=initial.publication_sequence,
+    ).goals == (initial,)
+    assert store.history(
+        tenant,
+        viewer,
+        context.snapshot,
+        goal_id=initial.goal_id,
+        publication_sequence=head.publication_sequence,
+        limit=20,
+    ) == tuple(reversed(versions))
+    record_property("two_version_query_count", len(short_history))
+    record_property("nine_version_query_count", len(long_history))
+    goal_queries = [query for query in long_history if "semantic_runs.goal_versions" in query]
+    record_property("head_goal_query_count", len(goal_queries))
+    assert len(short_history) == len(long_history)
+    assert len(goal_queries) == 1 and "current_version" in goal_queries[0]
+    assert all(
+        "publication_sequence" not in query and "LATERAL" not in query for query in goal_queries
+    )
+    with runtime.database_scope.publication(repeatable_read=True):
+        assert runtime.goal_gaps.read_goal(viewer, head.goal_id) == head
+
+
 def test_goal_lifecycle_preserves_support_history_and_exact_replay(scenario):
     tenant, viewer, sources, context, store, run, op, *_ = scenario
     first = store.apply(tenant, RunId("first"), viewer, (op(),), expected_publication_sequence=0)
@@ -548,6 +625,17 @@ def test_document_entitlement_revocation_hides_frozen_goal_and_blocks_new_revisi
             expected_publication_sequence=0,
         )
 
+    documents.append_document_entitlement(
+        tenant,
+        SourceInstanceId("knowledge-docs"),
+        "annual-plan",
+        _entitlement(str(viewer.principal_id), observed_at=datetime(2026, 8, 14, tzinfo=UTC)),
+        "restore",
+    )
+    assert store.load(
+        tenant, viewer, context.snapshot, goal_ids=(mutation.goal_id,)
+    ).goals == published.versions
+
 
 def test_mid_publication_database_failure_rolls_back_and_retry_preserves_sequence(
     scenario, connection_factory
@@ -793,3 +881,29 @@ def test_visibility_batches_resolvers_without_borrowing_another_goals_support(
     assert not withdrawn.complete and len(calls) == 1
     assert withdrawn.goals == tuple(v for v in visible.goals if v.goal_id != "scoped-0")
     assert all(sources[0].evidence_id not in v.supporting_evidence_ids for v in withdrawn.goals)
+
+
+def test_goal_support_authorizes_current_and_same_snapshot_in_one_read(scenario, connection_factory):
+    from tests.semantic_loop.test_inquiry_lookup_visibility_work import _CountConnection
+
+    tenant, viewer, sources, context, store, _, op, *_ = scenario
+    operations = tuple(
+        op(
+            goal_id=f"visible-{index}",
+            ordinal=index + 1,
+            operation_evidence_ids=(source.evidence_id,),
+            supporting_evidence_ids=(source.evidence_id,),
+        )
+        for index, source in enumerate(sources)
+    )
+    store.apply(tenant, RunId("first"), viewer, operations, expected_publication_sequence=0)
+    reads = []
+    counted_store = PostgresGoalStore(lambda: _CountConnection(connection_factory(), reads))
+    visible = counted_store.load(
+        tenant, viewer, context.snapshot, owner_object_ids=(operations[0].owner_object_id,)
+    )
+    assert {goal.goal_id for goal in visible.goals} == {"visible-0", "visible-1", "visible-2"}
+    assert sum(
+        "FROM evidence.items AS item" in query and "item.access_compartments <@" in query
+        for query in reads
+    ) == 1

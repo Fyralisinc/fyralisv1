@@ -87,11 +87,17 @@ class CausalWorld:
     def config(self):
         return json.loads(self.path.read_text())
 
+    healthy_queue = "blue"
+
     def measure(self):
-        cfg = self.config()
+        return self._measure_config(self.config())
+
+    def _measure_config(self, cfg):
         # Fixed acceptance population: 18 enterprise and 82 standard onboarding requests.
         # Each enterprise request succeeds only through the actual configured approved queue.
-        results = [cfg["enterprise_queue"] == "blue" if n < 18 else True for n in range(100)]
+        results = [
+            cfg["enterprise_queue"] == self.healthy_queue if n < 18 else True for n in range(100)
+        ]
         return sum(not value for value in results), len(results)
 
     def _published_original(self, source, item):
@@ -110,7 +116,7 @@ class CausalWorld:
         policy = self.runtime.evidence.get(self.principal.tenant_id, self.policy_id, self.principal)
         if policy is None:
             raise PermissionError("Original onboarding policy is inaccessible")
-        failed, total = self.measure()
+        failed, total = self._measure_config(cfg)
         return Reading(
             done=done,
             enterprise_queue=cfg["enterprise_queue"],
@@ -124,8 +130,9 @@ class CausalWorld:
         )
 
     def publish(self, clock):
-        failed, total = self.measure()
-        state_hash = hashlib.sha256(self.path.read_bytes()).hexdigest()
+        contents = self.path.read_bytes()
+        failed, total = self._measure_config(json.loads(contents))
+        state_hash = hashlib.sha256(contents).hexdigest()
         original = self._published_original("synthetic-onboarding-measurements", state_hash)
         if original is not None:
             return original

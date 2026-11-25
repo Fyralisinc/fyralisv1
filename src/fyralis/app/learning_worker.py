@@ -5,15 +5,24 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from typing import Any
 
 from psycopg import Connection
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
+from fyralis.app.learning_receipts import compact_learning_result, read_learning_result
 from fyralis.evidence import EvidenceLedger
-from fyralis.foundation import Clock, EvidenceId, ObjectId, PrincipalContext, RunId, SystemClock
+from fyralis.foundation import (
+    Clock,
+    EvidenceId,
+    ObjectId,
+    PostgresSessionLocks,
+    PrincipalContext,
+    RunId,
+    SystemClock,
+)
 from fyralis.retrieval import PostgresRetrieval, RetrievalNotFound, RetrievalSnapshot
 from fyralis.semantic_loop import (
     IdentityReviewTask,
@@ -52,8 +61,10 @@ class BackgroundLearningWorker:
         min_transitions: int | None = None,
         max_transitions: int | None = None,
         execution_profile: dict[str, Any] | None = None,
+        session_locks: PostgresSessionLocks | None = None,
     ) -> None:
         self._connect, self._loop, self._retrieval = connect, loop, retrieval
+        self._session_locks = session_locks or PostgresSessionLocks(connect)
         self._on_pass_completed = on_pass_completed
         self._clock = clock or SystemClock()
         self._identity_review = identity_review
@@ -169,17 +180,8 @@ class BackgroundLearningWorker:
         lock_key = (
             f"background-learning:{principal.tenant_id}:{state_access_scope_digest(principal)}"
         )
-        with self._connect() as lock:
-            lock.autocommit = True
-            row = lock.execute(
-                "SELECT pg_try_advisory_lock(hashtextextended(%s,0))", (lock_key,)
-            ).fetchone()
-            acquired = row is not None and bool(row[0])
-            try:
-                yield acquired
-            finally:
-                if acquired:
-                    lock.execute("SELECT pg_advisory_unlock(hashtextextended(%s,0))", (lock_key,))
+        with self._session_locks.try_lock(lock_key) as acquired:
+            yield acquired
 
     def _scoped_job(
         self,
@@ -216,7 +218,9 @@ class BackgroundLearningWorker:
         job = self._scoped_job(principal, job_id, include_history=include_history)
         result = self._inspect_job(principal, job)
         if include_history:
-            result["previous_failures"] = job["recovery_history"]
+            result["previous_failures"] = [
+                read_learning_result(receipt) for receipt in job["recovery_history"]
+            ]
         return result
 
     def _inspect_job(self, principal: PrincipalContext, job: dict[str, Any]) -> dict[str, Any]:
@@ -238,7 +242,7 @@ class BackgroundLearningWorker:
             "status": job["status"],
             "resumable": not blockers,
             "blockers": blockers,
-            "result": job["result"],
+            "result": read_learning_result(job["result"]),
         }
 
     def resume_failed(
@@ -355,8 +359,6 @@ class BackgroundLearningWorker:
         return self._execute(
             principal,
             self._scoped_job(principal, job_id, include_history=False),
-            resume_budget_paused=inspection["status"] == "budget_paused",
-            resume_publication_review=inspection["status"] == "publication_pending",
             max_passes=max_passes,
             goal_reasoning=goal_reasoning,
         )
@@ -374,7 +376,7 @@ class BackgroundLearningWorker:
             cursor.execute(
                 f"""SELECT {_JOB_FIELDS} FROM semantic_runs.background_learning_jobs
                    WHERE tenant_id=%s AND access_scope_digest=%s AND principal_digest=%s
-                   ORDER BY through_batch_count DESC LIMIT 1""",
+                   ORDER BY (status='running') DESC, through_batch_count DESC LIMIT 1""",
                 (str(principal.tenant_id), scope, digest),
             )
             previous = cursor.fetchone()
@@ -398,34 +400,17 @@ class BackgroundLearningWorker:
                 # The global cursor can advance before questions finish. Only the job's
                 # acknowledged result establishes that this worker consumed the backlog.
                 if self._has_pending_state(
-                    principal, processed, previous["observed_through_sequence"]
+                    principal, processed, previous["observed_through_sequence"],
+                    connection=connection,
                 ):
                     # Do not erase the historical completion while recovering its backlog.
                     return dict(previous)
             cursor.execute(
-                """SELECT 'batch:' || batch_id AS batch_id FROM workflow_assimilation.batches
-                   WHERE tenant_id=%s AND principal_digest=%s AND status='complete'
-                   UNION ALL
-                   SELECT 'single:' || job.event_id AS batch_id
-                   FROM workflow_assimilation.jobs job
-                   WHERE job.tenant_id=%s AND job.principal_digest=%s AND job.status='complete'
-                     AND NOT EXISTS (
-                         SELECT 1 FROM workflow_assimilation.batch_members member
-                         WHERE member.tenant_id=job.tenant_id AND member.event_id=job.event_id
-                     )
-                   EXCEPT
-                   SELECT unnest(batch_ids) FROM semantic_runs.background_learning_jobs
-                   WHERE tenant_id=%s AND access_scope_digest=%s AND principal_digest=%s
-                   ORDER BY batch_id""",
-                (
-                    str(principal.tenant_id),
-                    digest,
-                    str(principal.tenant_id),
-                    digest,
-                    str(principal.tenant_id),
-                    scope,
-                    digest,
-                ),
+                """SELECT receipt_id AS batch_id
+                   FROM workflow_assimilation.learning_pending_receipts
+                   WHERE tenant_id=%s AND principal_digest=%s
+                   ORDER BY receipt_id""",
+                (str(principal.tenant_id), digest),
             )
             batch_ids = [row["batch_id"] for row in cursor.fetchall()]
             prior_count = 0 if previous is None else int(previous["through_batch_count"])
@@ -478,6 +463,16 @@ class BackgroundLearningWorker:
         if latest_formation_at is not None and latest_formation_at > snapshot.frozen_at:
             snapshot = snapshot.model_copy(update={"frozen_at": latest_formation_at})
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            # Intake can complete or group events while the snapshot is freezing.
+            # Consume exactly its members, atomically with the durable claim.
+            consumed = cursor.execute(
+                """DELETE FROM workflow_assimilation.learning_pending_receipts
+                   WHERE tenant_id=%s AND principal_digest=%s AND receipt_id=ANY(%s)""",
+                (str(principal.tenant_id), digest, batch_ids),
+            ).rowcount
+            if consumed != len(batch_ids):
+                connection.rollback()
+                return None
             cursor.execute(
                 """INSERT INTO semantic_runs.background_learning_jobs
                    (tenant_id,access_scope_digest,principal_digest,job_id,batch_ids,
@@ -508,8 +503,6 @@ class BackgroundLearningWorker:
         principal: PrincipalContext,
         job: dict[str, Any],
         *,
-        resume_budget_paused: bool = False,
-        resume_publication_review: bool = False,
         max_passes: int | None = None,
         goal_reasoning: Any = None,
     ) -> dict[str, Any]:
@@ -532,7 +525,8 @@ class BackgroundLearningWorker:
             continuing = job["status"] == "running" and previous.get("next_learning_run_id")
             pass_id = previous["next_learning_run_id"] if continuing else job["job_id"]
             result["passes"] = list(previous.get("passes", [])) if continuing else []
-            if continuing and "recovery_prefix_length" in previous:
+            recovering = continuing and "recovery_prefix_length" in previous
+            if recovering:
                 result["passes"] = result["passes"][: previous["recovery_prefix_length"]]
             recovery_pass_ids = list(previous.get("recovery_pass_ids", [])) if continuing else []
             # Preserve the exact retained suffix even if an earlier publication
@@ -544,7 +538,7 @@ class BackgroundLearningWorker:
                 ]
             cycle_passes = 0
             if job["status"] == "completed":
-                result["previous_completion"] = job["result"]
+                result["previous_completion"] = read_learning_result(job["result"])
             while True:
                 cycle_passes += 1
                 pending_before = self._pending_work_count(
@@ -559,16 +553,17 @@ class BackgroundLearningWorker:
                     frontier_bounds["max_meaningful_transitions"] = self.max_transitions
                 try:
                     with self._connect() as connection:
-                        completed = connection.execute(
+                        pass_state = connection.execute(
                             "SELECT status FROM semantic_runs.learning_passes "
                             "WHERE tenant_id=%s AND learning_run_id=%s",
                             (str(principal.tenant_id), pass_id),
                         ).fetchone()
-                    if completed is None or completed[0] not in {
-                        "completed",
-                        "publication_pending",
-                    }:
+                    status = pass_state[0] if pass_state else None
+                    if status not in {"completed", "publication_pending"}:
                         self._loop.preflight_pass()
+                    # The original recovery command is implicit in the durable running row.
+                    # Resume its selected pass after restart, even before the new contact.
+                    resume = recovering and cycle_passes == 1
                     self._run_learning_pass(
                         ScientificLearningFrontierRequest(
                             tenant_id=principal.tenant_id,
@@ -596,9 +591,11 @@ class BackgroundLearningWorker:
                             if goal_reasoning is not None and not goal_reasoning.completed
                             else {}
                         ),
-                        **({"resume_budget_paused": True} if resume_budget_paused else {}),
+                        **({"resume_budget_paused": True} if resume and status == "budget_paused"
+                           else {}),
                         **(
-                            {"resume_publication_review": True} if resume_publication_review else {}
+                            {"resume_publication_review": True}
+                            if resume and status == "publication_pending" else {}
                         ),
                     )
                 finally:
@@ -674,7 +671,7 @@ class BackgroundLearningWorker:
                    WHERE tenant_id=%s AND job_id=%s AND status IN ('running','completed')""",
                 (
                     result["status"],
-                    Jsonb(result),
+                    Jsonb(compact_learning_result(result)),
                     None if result["status"] == "running" else self._clock.now(),
                     str(principal.tenant_id),
                     job["job_id"],
@@ -791,19 +788,37 @@ class BackgroundLearningWorker:
         return int(row[0])
 
     def _has_pending_state(
-        self, principal: PrincipalContext, processed: int, frozen_through: int
+        self,
+        principal: PrincipalContext,
+        processed: int,
+        frozen_through: int,
+        *,
+        connection: Connection[Any] | None = None,
     ) -> bool:
-        with self._connect() as connection:
-            row = connection.execute(
-                "SELECT EXISTS (SELECT 1 FROM semantic_runs.object_local_state_entry_versions "
-                "WHERE tenant_id=%s AND access_scope_digest=%s AND formation_mode='observed' "
-                "AND dimension IS NOT NULL AND learning_sequence>%s AND learning_sequence<=%s)",
+        tenant, scope = str(principal.tenant_id), state_access_scope_digest(principal)
+        with (self._connect() if connection is None else nullcontext(connection)) as conn:
+            row = conn.execute(
+                """SELECT EXISTS (
+                       SELECT 1 FROM semantic_runs.object_local_state_entry_versions
+                       WHERE tenant_id=%s AND access_scope_digest=%s AND formation_mode='observed'
+                         AND dimension IS NOT NULL
+                         AND learning_sequence>%s AND learning_sequence<=%s
+                   ) OR EXISTS (
+                       SELECT 1 FROM semantic_runs.learning_pending_work
+                       WHERE tenant_id=%s AND access_scope_digest=%s AND learning_scope=%s
+                         AND first_sequence<=%s AND claimed_by_run IS NULL
+                         AND cardinality(source_entry_version_ids)>0
+                   )""",
                 (
-                    str(principal.tenant_id),
-                    state_access_scope_digest(principal),
+                    tenant,
+                    scope,
                     processed,
+                    frozen_through,
+                    tenant,
+                    scope,
+                    LEARNING_SCOPE,
                     frozen_through,
                 ),
             ).fetchone()
         assert row is not None
-        return bool(row[0]) or self._pending_work_count(principal, frozen_through) > 0
+        return bool(row[0])

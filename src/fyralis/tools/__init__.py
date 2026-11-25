@@ -39,6 +39,7 @@ from fyralis.tools.contracts import (
     ToolRef,
     ToolResource,
     ToolResult,
+    WriteConnectionPin,
 )
 from fyralis.tools.dispatch import (
     EffectExecutor,
@@ -128,6 +129,7 @@ __all__ = [
     "ToolRejected",
     "ToolResource",
     "ToolResult",
+    "WriteConnectionPin",
     "WasmCandidate",
     "WasmFixture",
     "canonical_json",

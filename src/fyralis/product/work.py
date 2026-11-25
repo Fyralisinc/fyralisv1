@@ -19,6 +19,7 @@ from fyralis.execution.decisions import DecisionReply
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.product.ask import ProductAskHttpApp
 from fyralis.product.work_assignments import list_assignments, read_assignment
+from fyralis.product.work_replies import latest_reply, read_detail
 from fyralis.tools import ToolInvocation, ToolRejected
 
 
@@ -80,6 +81,10 @@ class ProductWorkHttpApp:
         try:
             path = str(scope.get("path", ""))
             method = scope.get("method")
+            if method == "GET" and path == "/work/replies/latest":
+                result = await asyncio.to_thread(latest_reply, self.service, principal)
+                await reply(send, 200, result.model_dump(mode="json"))
+                return
             if method == "GET" and path == "/work/assignments":
                 query = parse_qs(bytes(scope.get("query_string", b"")).decode())
                 page = await asyncio.to_thread(
@@ -227,7 +232,8 @@ class ProductWorkHttpApp:
                 suffix = path.removeprefix("/work/")
                 work_id = unquote(suffix.removesuffix("/control"))
                 if method == "GET" and not suffix.endswith("/control"):
-                    frame = await asyncio.to_thread(self.service.read, principal, work_id)
+                    result = await asyncio.to_thread(read_detail, self.service, principal, work_id)
+                    await reply(send, 200, result.model_dump(mode="json"))
                 elif method == "POST" and suffix.endswith("/control"):
                     body = await ProductAskHttpApp._body(receive)
                     if body is None:
@@ -242,7 +248,6 @@ class ProductWorkHttpApp:
                 else:
                     await reply(send, 405, {"error": "method_not_allowed"})
                     return
-                await reply(send, 200, {"work": frame.model_dump(mode="json")})
             else:
                 await reply(send, 405, {"error": "method_not_allowed"})
         except PermissionError:

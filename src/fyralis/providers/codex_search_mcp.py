@@ -52,7 +52,6 @@ from fyralis.providers.learning_material import (
     MaterialRead,
     MaterialSourceRead,
     PublicationReviewView,
-    fit_material_page,
     material_page_units,
     material_remaining_fields,
 )
@@ -61,6 +60,7 @@ from fyralis.providers.learning_wire import (
     learning_hypothesis_schema,
     learning_publication_review_schema,
 )
+from fyralis.providers.material_pages import fit_material_page
 from fyralis.providers.state_review_session import draft_edit_schema
 from fyralis.semantic_loop import (
     GOAL_REVIEW_TOOL_LIMIT,
@@ -1436,6 +1436,7 @@ class CodexSearchMcpServer:
                 )
             ),
             limit,
+            owner="Learning",
         )
         # Commit only the two choices actually sent, not trial positions considered by fitting.
         self._read_continuations.issue("material", resource, offset)
@@ -1520,7 +1521,12 @@ class CodexSearchMcpServer:
             return response
         # Native producers own delivery scope. Model arguments and selection
         # ordering cannot establish it. Initial discovery supplies its host scope.
-        seed = packet.get("seed_id") or seed_id
+        prepared_question = packet.get("prepared_question")
+        seed = (
+            prepared_question.get("seed_id")
+            if isinstance(prepared_question, dict)
+            else packet.get("seed_id") or seed_id
+        )
         authorize = self._material_tools.get("_material_authorize")
         if not seed or authorize is None:
             self._abort_host_defect(
@@ -2430,24 +2436,33 @@ class CodexSearchMcpServer:
                     }
                 )
                 if name not in {"read_goal_source", "read_goal_sources"} and (
-                    "context_page" not in result
+                    "context_page" not in result and "operation" not in arguments
                 ):
                     self._read_continuations._goal_context_scope = None
                 return self._read_continuations.goal_sources(cast(dict[str, Any], result))
 
         @self._mcp.tool(structured_output=True)
         def read_goal_reasoning(
-            view: Literal["changes", "restore"] = "changes",
+            view: Literal["changes", "restore", "full"] = "changes",
             continuation: str | None = None,
+            operation: str | None = None,
+            version: int | None = None,
         ) -> dict[str, Any]:
             """Read changes to the retained Goal view; unchanged fields are not repeated.
 
-            Use view="restore" only if earlier context/catalogs were lost. It resends the
-            complete view in bounded pages. Follow a returned continuation on this same tool;
+            Use view="restore" only if earlier context/catalogs were lost. If the initial
+            prompt supplies an execution Next brief, use view="full" only when a missing whole
+            section blocks the decision. The complete view uses bounded pages.
+            Follow a returned continuation on this same tool;
             it preserves the original view. Only the first restore page clears earlier data.
             Ordinary reads, Search and submissions deliver changes;
             checking status, time or newly acquired facts does not require a full restore.
+            Pass an issued operation ID and version for its exact input and output schemas.
             """
+            if operation is not None or version is not None:
+                if operation is None or version is None or continuation is not None or view != "changes":
+                    raise ToolError("Choose one issued operation and version without a continuation")
+                return invoke("read_goal_reasoning", {"operation": operation, "version": version})
             if continuation is not None:
                 resource = self._read_continuations._goal_context_scope
                 if resource is None:
@@ -2600,7 +2615,9 @@ class CodexSearchMcpServer:
                     source_error: LearningSourceReadError | None = None
                     try:
                         result = learning_pass_tools[name](payload)
-                        if name == "select_learning_questions":
+                        if name in {"select_learning_questions", "submit_learning_result"} and (
+                            isinstance(result.get("prepared_question"), dict)
+                        ):
                             result = self._read_continuations.material(result)
                             owner = (result.get("prepared_question") or {}).get("seed_id")
                         else:

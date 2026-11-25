@@ -295,15 +295,18 @@ def execution_choices(request: "SemanticTurnRequest") -> dict[str, GoalNextExecu
     return result
 
 
-def model_context(request: "SemanticTurnRequest") -> dict[str, Any]:
+def model_context(request: "SemanticTurnRequest", *, include_tools: bool = True) -> dict[str, Any]:
     """Expose selection cards; durable GoalNextContext keeps its original canonical shape."""
     context = request.goal_next_context
     if context is None:
         raise ValueError("Goal Next context is required")
     if frozen_goal_next_v19(request):
         return context.model_dump(mode="json")
-    result = context.model_dump(mode="json", exclude={"execution_bindings"})
-    if (request.prompt_version or "").endswith(":goal-next-v21") and context.operations is not None:
+    exclude: dict[str, Any] = {"execution_bindings": True}
+    if not include_tools:
+        exclude["operations"] = {"tools"}
+    result = context.model_dump(mode="json", exclude=exclude)
+    if include_tools and (request.prompt_version or "").endswith(":goal-next-v21") and context.operations is not None:
         _share_tool_schemas(result["operations"])
     choices = execution_choices(request)
     if choices:

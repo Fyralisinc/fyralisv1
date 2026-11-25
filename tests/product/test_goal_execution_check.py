@@ -170,6 +170,62 @@ def test_measured_goal_closes_with_an_advisory_unknown(goal_company, tmp_path):
     assert closed.operation_evidence_ids == (measurement.evidence_id,)
 
 
+@pytest.mark.parametrize("matches", [True, False])
+def test_goal_closure_uses_admitted_exact_readback_without_a_model_citation(
+    goal_company, tmp_path, matches
+):
+    from fyralis.semantic_loop import GoalSuccessCriterion
+    from fyralis.semantic_loop.goal_gap import GoalGapCondition
+
+    criterion = GoalSuccessCriterion(
+        key="crm-readback", statement="The exact update was independently read back.",
+        proof_source="synthetic-readback", proof_item_key="operation-42",
+        proof_fields={"/matches": True, "/revision": "42"},
+    )
+    runtime, _, p, goal, service, initial, model, _ = install_world(
+        goal_company, tmp_path, success_criteria=(criterion,),
+    )
+    measurement = commit_evidence(
+        runtime.evidence, p.tenant_id, source="synthetic-crm", item="current-cohort",
+        content="Synthetic CRM original: conversion=26%; qualified population=100.",
+    )
+    readback = commit_evidence(
+        runtime.evidence, p.tenant_id, source=criterion.proof_source, item=criterion.proof_item_key,
+        content=json.dumps({"matches": matches, "revision": "42"}),
+    )
+
+    def assess(_turn, source, gap):
+        assert source.content == measurement.candidate.content
+        return gap.model_copy(update={"conditions": (GoalGapCondition(
+            label="Exact readback", summary="The conversion target was met.",
+            status="satisfied", basis_evidence=(source.handle,),
+            completion_key=criterion.key, completion_statement=criterion.statement,
+        ),)})
+
+    model.achievement_for = assess
+    service.supply_pursuit_sources(
+        p, initial.pursuit_id, command_id="admit-exact-check",
+        evidence_ids=(measurement.evidence_id, readback.evidence_id),
+    )
+    ready = advance_until(service, p, initial.pursuit_id, "close")
+    assert ready.status == "active" and ready.phase == "close", ready.message
+    calls = len(model.requests)
+    result = service.advance_pursuit(p, initial.pursuit_id)
+    assert len(model.requests) == calls
+    reopened = read_assignment(service, p, initial.pursuit_id)
+    canonical = runtime.goal_gaps.read_goal(p, goal.goal_id)
+    assert reopened.assignment.assignment_id == initial.pursuit_id
+    if matches:
+        assert result.status == reopened.assignment.status == "achieved", result.message
+        assert canonical.close_reason == "achieved"
+        assert canonical.operation_evidence_ids == (readback.evidence_id,)
+        assert measurement.evidence_id in reopened.observation.evidence_ids
+        assert readback.evidence_id in reopened.observation.evidence_ids
+    else:
+        assert canonical.status == "active" and reopened.assignment.status != "achieved"
+        assert "eligible independent evidence" in result.message
+
+
 def test_live_basis_stop_names_the_required_read_in_next_on_the_same_assignment(
     goal_company, tmp_path, monkeypatch
 ):

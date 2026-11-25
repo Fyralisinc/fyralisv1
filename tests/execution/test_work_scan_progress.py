@@ -1,14 +1,140 @@
 """Bounded native scan progress with blocked candidates and unchanged authority."""
 
+from contextlib import suppress
+from datetime import timedelta
+from types import SimpleNamespace
+
+import psycopg
 import pytest
 
-from fyralis.execution import WorkDecision, WorkInput
+from fyralis.app.company_work_installation import CompanyWorkInstallation
+from fyralis.execution import MaintainedCondition, WorkDecision, WorkInput, WorkWait
+from fyralis.execution.runner import operation_id
 from fyralis.foundation import AccessLabel
 from tests.execution.test_runner import frame
 from tests.execution.test_work import service
 from tests.execution.test_work import work_database as work_database
 from tests.tools.test_actions import action_database as action_database
-from tests.tools.test_dispatch import P, request
+from tests.tools.test_dispatch import NOW, P, request
+
+
+def _scan_host(connect, observe):
+    work, adapter, _ = service(connect, [])
+    model_calls = []
+
+    def decide(context):
+        saved = context.frame
+        model_calls.append(saved.request.command_id)
+        if saved.request.maintenance is not None:
+            return WorkDecision(
+                kind="wait",
+                wait=WorkWait(
+                    key="review", reason="human_decision", question="Approve this report?",
+                    expires_at=NOW + timedelta(minutes=30),
+                ),
+            )
+        if saved.results:
+            return WorkDecision(kind="complete", evidence_commands=("read",))
+        return WorkDecision(
+            kind="invoke", invocation=request('{"resource_id":"F-1","count":2}', command="read")
+        )
+
+    work.runner.model = SimpleNamespace(next=decide)
+    host = SimpleNamespace(
+        connect=connect, work=work, reply_intake=None, deferred_intake=None,
+        goal_completion=None, observe=observe,
+    )
+    worker = CompanyWorkInstallation.worker(host, principal=lambda *_: P)
+    return work, worker, adapter, model_calls
+
+
+def _poll_during_lock(worker, limit):
+    # Match the finite host's retry of a poll that surfaces a database lock timeout.
+    with suppress(psycopg.errors.LockNotAvailable):
+        worker.run_once(limit=limit)
+
+
+def test_cold_dispatch_rechecks_own_condition_when_condition_page_points_elsewhere(
+    postgres_database_url,
+):
+    def connect():
+        return psycopg.connect(postgres_database_url, options="-c lock_timeout=100ms")
+
+    parked, blocked, healthy = "older-parked", "blocked-maintenance", "independent-work"
+    observed = []
+
+    def observe(principal, work_id):
+        observed.append(work_id)
+        if work_id == blocked:
+            with connect() as conn:
+                conn.execute("SELECT pg_advisory_xact_lock(764931)")
+
+    def maintained(work_id):
+        mandate = MaintainedCondition(
+            subject_ids=("report",), fresh_for_seconds=300,
+            ends_at=NOW + timedelta(hours=1), max_repairs=2,
+        )
+        checks = tuple(
+            c.model_copy(update={"depends_on_resource_ids": frozenset({"report"})})
+            for c in frame().request.checks
+        )
+        return frame(command_id=work_id, maintenance=mandate, checks=checks).request
+
+    setup_work, _, _, _ = _scan_host(connect, observe)
+    setup_work.submit(P, maintained(parked))
+    waiting = setup_work.tick(P, parked)
+    assert waiting.status == "waiting"
+    initial = setup_work.submit(P, maintained(blocked))
+    setup_work.submit(P, frame(command_id=healthy).request)
+
+    with psycopg.connect(postgres_database_url) as blocker:
+        blocker.execute("SELECT pg_advisory_xact_lock(764931)")
+        # Cold cursors start at the oldest update. The older human wait is observable
+        # but not dispatchable. The first dispatch candidate is the blocked assignment.
+        cold, worker, adapter, model_calls = _scan_host(connect, observe)
+        _poll_during_lock(worker, 1)
+        after_first_poll = cold.store.read(P, blocked)
+        assert after_first_poll.status == initial.status, (observed, model_calls)
+        assert after_first_poll == initial
+        for _ in range(8):
+            _poll_during_lock(worker, 1)
+        assert parked in observed and blocked in observed
+        assert cold.store.read(P, healthy).status == "completed"
+        assert cold.store.read(P, blocked) == initial
+        assert cold.store.read(P, parked) == waiting
+        assert blocked not in model_calls
+        assert adapter["calls"] == [operation_id(healthy, "read")]
+
+    for _ in range(5):
+        worker.run_once(limit=1)
+    recovered = cold.store.read(P, blocked)
+    assert recovered.status == "waiting" and recovered.wait.reason == "human_decision"
+    assert model_calls.count(blocked) == 1
+    assert cold.store.read(P, parked) == waiting
+    assert adapter["calls"] == [operation_id(healthy, "read")]
+
+
+def test_fault_in_first_dispatch_keeps_same_page_tail_eligible(postgres_database_url):
+    def connect():
+        return psycopg.connect(postgres_database_url, options="-c lock_timeout=100ms")
+
+    work, worker, adapter, _ = _scan_host(connect, lambda *_: None)
+    blocked, healthy = "locked-first", "healthy-page-tail"
+    initial = work.submit(P, frame(command_id=blocked).request)
+    work.submit(P, frame(command_id=healthy).request)
+    with psycopg.connect(postgres_database_url) as blocker:
+        assert blocker.execute(
+            "SELECT work_id FROM tool_execution.work WHERE work_id=%s FOR UPDATE", (blocked,)
+        ).fetchone() == (blocked,)
+        for _ in range(8):
+            _poll_during_lock(worker, 2)
+        assert work.store.read(P, healthy).status == "completed"
+        assert work.store.read(P, blocked) == initial
+        assert adapter["calls"] == [operation_id(healthy, "read")]
+    for _ in range(5):
+        worker.run_once(limit=2)
+    assert work.store.read(P, blocked).status == "completed"
+    assert adapter["calls"] == [operation_id(healthy, "read"), operation_id(blocked, "read")]
 
 
 def test_hidden_prefix_has_continuation_to_later_readable_work(work_database):

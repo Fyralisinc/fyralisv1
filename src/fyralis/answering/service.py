@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Callable, Generator
+from collections.abc import Callable, Generator, Iterable
 from contextlib import contextmanager, nullcontext
+from contextvars import ContextVar
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 
 from pydantic import ValidationError
@@ -122,6 +124,15 @@ def _product_source_references(request: QuestionRequest) -> tuple[str, ...]:
     return source_references(state_retrieval_question(request.question))
 
 
+@dataclass(frozen=True)
+class CurrentInputAccess:
+    principal: PrincipalContext
+    evidence_ids: frozenset[EvidenceId]
+    visible_evidence: frozenset[EvidenceId]
+    object_ids: frozenset[ObjectId]
+    visible_objects: frozenset[ObjectId]
+
+
 class QuestionAnsweringService:
     """Shared reasoning and protected receipts for Goal workflows and Ask fallback.
 
@@ -153,6 +164,9 @@ class QuestionAnsweringService:
         self._semantic_runner = semantic_runner
         self._coverage_reader = coverage_reader
         self._evidence_reader = evidence_reader
+        self._current_input_access: ContextVar[CurrentInputAccess | None] = ContextVar(
+            "current_question_input_access", default=None,
+        )
         self._document_catalog = document_catalog
         self._goal_store = goal_store
         self._object_reader = object_reader
@@ -297,6 +311,8 @@ class QuestionAnsweringService:
         with_receipt: bool = True,
     ) -> Generator[SemanticRunRequest, SemanticRunOutcome, GroundedAnswer | ReleasedQuestionAnswer]:
         """The ordinary question preparation/release around an externally driven native turn."""
+        if request.goal_saved_selection is not None:
+            raise QuestionNotAnswered("Saved Goal context needs native preparation")
         with self.authorization_boundary():
             self.reauthorize_feedback(request)
             coverage = self._coverage(request)
@@ -1058,6 +1074,54 @@ class QuestionAnsweringService:
             raise QuestionNotAnswered("Object identity is no longer authorized")
         return {item.handle.token: item.object_id for item in exposed.objects}
 
+    def prepare_current_input_access(
+        self, principal: PrincipalContext, evidence_ids: tuple[EvidenceId, ...],
+        object_ids: tuple[ObjectId, ...],
+    ) -> CurrentInputAccess:
+        """Use the normal native readers for the exact current scope of one page."""
+        return CurrentInputAccess(
+            principal,
+            frozenset(evidence_ids),
+            self._evidence_reader.visible_ids(principal.tenant_id, evidence_ids, principal),
+            frozenset(object_ids) if self._object_reader is not None else frozenset(),
+            self._object_reader.visible_ids(principal.tenant_id, object_ids, principal)
+            if self._object_reader is not None else frozenset(),
+        )
+
+    @contextmanager
+    def use_current_input_access(
+        self, access: CurrentInputAccess | None
+    ) -> Generator[None, None, None]:
+        token = self._current_input_access.set(access)
+        try:
+            yield
+        finally:
+            self._current_input_access.reset(token)
+
+    def _missing_visible_evidence(
+        self, request: QuestionRequest, evidence_ids: Iterable[EvidenceId], checked: set[str]
+    ) -> set[EvidenceId]:
+        scope = hashlib.sha256(request.principal.model_dump_json().encode()).hexdigest()
+        pending = {
+            eid for eid in evidence_ids if f"question-evidence:{scope}:{eid}" not in checked
+        }
+        if not pending:
+            return set()
+        access = self._current_input_access.get()
+        visible: set[EvidenceId] = set()
+        unchecked = pending
+        if access is not None and access.principal == request.principal:
+            visible.update(access.visible_evidence & pending)
+            unchecked = pending - access.evidence_ids
+        if unchecked:
+            visible.update(self._evidence_reader.visible_ids(
+                request.tenant_id, tuple(sorted(unchecked)), request.principal,
+            ))
+        missing = pending - visible
+        if not missing:
+            checked.update(f"question-evidence:{scope}:{eid}" for eid in pending)
+        return missing
+
     def reauthorize_feedback(self, request: QuestionRequest) -> None:
         """Preserve every original dependency of supplied historical judgments."""
         # Capability and Learning dependencies share one fresh read-only check.
@@ -1095,26 +1159,11 @@ class QuestionAnsweringService:
                 *request.context_evidence_ids,
                 *(eid for d in request.goal_feedback_inputs for eid in d.evidence_ids),
             }
-            pending_evidence = tuple(
-                sorted(
-                    (
-                        eid
-                        for eid in evidence_ids
-                        if f"question-evidence:{scope}:{eid}" not in checked
-                    ),
-                    key=str,
-                )
-            )
-            if pending_evidence:
-                visible_evidence = self._evidence_reader.visible_ids(
-                    request.tenant_id, pending_evidence, request.principal
-                )
-                missing = set(pending_evidence) - visible_evidence
-                if missing.intersection(request.context_evidence_ids):
-                    raise QuestionNotAnswered("Goal connection input Evidence is inaccessible")
-                if missing:
-                    raise QuestionNotAnswered("Feedback original Evidence is inaccessible")
-                checked.update(f"question-evidence:{scope}:{eid}" for eid in pending_evidence)
+            missing = self._missing_visible_evidence(request, evidence_ids, checked)
+            if missing.intersection(request.context_evidence_ids):
+                raise QuestionNotAnswered("Goal connection input Evidence is inaccessible")
+            if missing:
+                raise QuestionNotAnswered("Feedback original Evidence is inaccessible")
             context_objects = {
                 *request.context_object_ids,
                 *(() if request.actor_object_id is None else (request.actor_object_id,)),
@@ -1171,7 +1220,7 @@ class QuestionAnsweringService:
         committed_inquiry_effects: tuple[InvestigationDecisionEffect, ...] = (),
     ) -> None:
         """Authorize a complete saved answer input closure; never invoke the provider."""
-        with self.authorization_boundary():
+        with self.authorization_boundary() as authorized:
             receipt, answer = released.receipt, released.answer
             request = receipt.request
             self.reauthorize_feedback(request)
@@ -1219,10 +1268,18 @@ class QuestionAnsweringService:
             if receipt.object_ids:
                 if self._object_reader is None:
                     raise QuestionNotAnswered("Question Object authorization is unavailable")
-                visible_objects = self._object_reader.visible_ids(
-                    request.tenant_id, receipt.object_ids, principal
-                )
-                if visible_objects != frozenset(receipt.object_ids):
+                required = frozenset(receipt.object_ids)
+                access = self._current_input_access.get()
+                objects = set(required)
+                visible_objects: set[ObjectId] = set()
+                if access is not None and access.principal == principal:
+                    visible_objects.update(access.visible_objects & required)
+                    objects.difference_update(access.object_ids)
+                if objects:
+                    visible_objects.update(self._object_reader.visible_ids(
+                        request.tenant_id, tuple(sorted(objects)), principal,
+                    ))
+                if visible_objects != required:
                     raise QuestionNotAnswered("Question input Object is inaccessible")
             hydrator = getattr(self._bootstrapper, "hydrate_evidence", None)
             if not require_current_coverage:
@@ -1241,10 +1298,8 @@ class QuestionAnsweringService:
                         raise QuestionNotAnswered(
                             "Question source descriptor changed or became inaccessible"
                         )
-            visible = self._evidence_reader.visible_ids(
-                request.tenant_id, receipt.evidence_ids, principal
-            )
-            if visible != frozenset(receipt.evidence_ids):
+            checked = authorized if isinstance(authorized, set) else set()
+            if self._missing_visible_evidence(request, receipt.evidence_ids, checked):
                 raise QuestionNotAnswered("Question input Evidence is inaccessible")
             if receipt.goal_history:
                 if self._goal_store is None or request.goal_publication_sequence is None:

@@ -30,7 +30,7 @@ from tests.support.answer_basis import authored_answer
 
 
 def test_shared_interventions_reach_each_person_without_goal_tags_and_recover(
-    scenario, connection_factory, tmp_path
+    scenario, connection_factory, tmp_path, monkeypatch
 ):
     tenant, viewer, _, _, store, _, op, retrieval, registry, ledger = scenario
     people = [
@@ -275,7 +275,18 @@ def test_shared_interventions_reach_each_person_without_goal_tags_and_recover(
     )
     bind_objects(registry, update, (owner, *people), viewer)
     drain(runtime.goal_gap_worker._router, viewer)
-    assert personal(people[0]) == []  # stale assessment cannot demand attention
+
+    historical_reads = []
+    reauthorize_saved = runtime.answering.reauthorize_saved
+
+    def track_history(*args, **kwargs):
+        historical_reads.append(args[1].receipt.request.goal_id)
+        return reauthorize_saved(*args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(runtime.answering, "reauthorize_saved", track_history)
+        assert personal(people[0]) == []
+        assert historical_reads == []
     model.resolved = True
     result = runtime.goal_gap_worker.run_once(viewer, goal_ids=(goal.goal_id,))
     assert result.processed == 1 and result.failed == 0, result

@@ -1,18 +1,21 @@
 """Exercise invalid handoffs and recovery on the same native Work assignment."""
 
 import asyncio
+import json
 from contextlib import contextmanager
 from dataclasses import replace
 from datetime import timedelta
+from types import SimpleNamespace
 
 import pytest
 
 from fyralis.answering import goal_gap_store
 from fyralis.app import goal_gaps
 from fyralis.app.decisions import DecisionCommitRequest
+from fyralis.app.goal_pursuit import GoalPursuitCoordinator
 from fyralis.execution.goal_pursuit import GoalPursuitRestartAuthorization, PursuitAllowance
 from fyralis.execution.store import WorkConflict
-from fyralis.foundation import EvidenceId, RunId
+from fyralis.foundation import EvidenceId, PursuitDispatchDenied, RunId
 from fyralis.objects import ObjectKind
 from fyralis.product.conversation import ProductConversation
 from fyralis.product.work import ProductWorkHttpApp
@@ -21,10 +24,42 @@ from fyralis.providers.codex_cli import _strict_output_schema
 from fyralis.providers.pursuit_dispatch import PursuitGatewayAllowance, current_dispatch
 from fyralis.semantic_loop import AnswerCall, AnswerSegment, AuthorityBinding, GoalNextAnswer
 from fyralis.semantic_loop.types import MessageInterpretation, SemanticToolName
+from fyralis.tools import ToolRef
 from tests.execution.test_conversation_controls import Feedback, values
 from tests.execution.test_goal_completion import goal_company as goal_company
 from tests.retrieval.conftest import commit_evidence, register_object
 from tests.support.goal_work_loop import APPLY, advance_until, install_world
+
+
+def test_later_work_does_not_drop_an_uncited_native_check():
+    tool = {"tool_id": "jira.comments.read", "version": 1}
+    records = {}
+    for key, work, role in (
+        ("first-check", "first", "native_verification"),
+        ("old-lookup", "first", "execution_record"),
+        ("second-check", "second", "native_verification"),
+    ):
+        records[key] = SimpleNamespace(candidate=SimpleNamespace(
+            source_instance_id=f"goal-work-results:{work}",
+            author_locator="fyralis:native-work-result:v1",
+            content=json.dumps({
+                "work_id": work, "goal_step": {"assessment_id": "starting-" + work},
+                "record_role": role, "result": {"tool": tool},
+            }),
+        ))
+    empty_citations = SimpleNamespace(released=SimpleNamespace(
+        answer=SimpleNamespace(segments=()),
+    ))
+    service = SimpleNamespace(
+        runtime=SimpleNamespace(
+            evidence=SimpleNamespace(get=lambda tenant, key, principal: records[key]),
+            goal_gaps=SimpleNamespace(_store=SimpleNamespace(get_assessment=lambda *args: empty_citations)),
+        ),
+        host=SimpleNamespace(bindings=(SimpleNamespace(ref=ToolRef.model_validate(tool), effect="read"),)),
+    )
+    assert GoalPursuitCoordinator._observation_context_ids(
+        service, SimpleNamespace(tenant_id="tenant"), SimpleNamespace(observation_ids=tuple(records)),
+    ) == ("first-check", "second-check")
 
 
 def read_assignment(service, p, original_id):
@@ -83,7 +118,7 @@ def restart_for_assessment(host, service, p, old, *, model_limit=3, seconds=720)
     )
 
 
-def completed_approved_intervention(goal_company, tmp_path):
+def completed_approved_intervention(goal_company, tmp_path, *, reuse_plan=False, monkeypatch=None):
     runtime, host, p, _, _, seed, _ = goal_company
     reviewer = register_object(
         runtime.objects,
@@ -117,6 +152,48 @@ def completed_approved_intervention(goal_company, tmp_path):
         tmp_path,
         before_start=before_start,
     )
+    if reuse_plan:
+        ready = advance_until(service, p, state.pursuit_id, "execute")
+        assert ready.phase == "execute", ready.message
+        service.advance_pursuit(p, state.pursuit_id)
+        saved = host.work.read_saved(p, ready.work_id)
+        assert saved.plan_history and not saved.invocations
+        original_reserve = host.work.runner.reserve_model
+
+        def no_contact(*_):
+            raise PursuitDispatchDenied("Contact window ended", reason="deadline")
+
+        monkeypatch.setattr(host.work.runner, "reserve_model", no_contact)
+        stopped = service.advance_pursuit(p, state.pursuit_id)
+        assert stopped.status == "needs_attention" and stopped.failure.kind == "capacity"
+        monkeypatch.setattr(host.work.runner, "reserve_model", original_reserve)
+        calls = len(model.requests), len(model.decisions)
+        permit = GoalPursuitRestartAuthorization.model_validate({
+            "authorization_id": "resume-saved-plan",
+            "predecessor_id": stopped.pursuit_id,
+            "goal_id": stopped.goal_id,
+            "goal_version": stopped.goal_version,
+            "principal": p,
+            "allowance": PursuitAllowance(
+                model_limit=10, tool_limit=6, deadline=host.clock.now() + timedelta(minutes=10),
+            ),
+            "reuse_saved_plan": True,
+        })
+        host.pursuit_restart_authorizer = lambda who, previous, key: (
+            permit if (who, previous.pursuit_id, key) == (p, stopped.pursuit_id, permit.authorization_id)
+            else None
+        )
+        restart = dict(command_id="resume-approved-scope", expected_version=stopped.version,
+                       authorization_id=permit.authorization_id)
+        resumed = service.restart_pursuit(p, stopped.pursuit_id, **restart)
+        assert service.restart_pursuit(p, stopped.pursuit_id, **restart) == resumed
+        launched = service.advance_pursuit(p, resumed.pursuit_id)
+        assert launched.phase == "execute" and launched.status == "active", launched.message
+        assert (len(model.requests), len(model.decisions)) == calls
+        assert host.work.read_saved(p, launched.work_id).plan_history == saved.plan_history
+        assert service.read_pursuit(p, state.pursuit_id).allowance == stopped.allowance
+        assert read_assignment(service, p, state.pursuit_id).assignment.pursuit_id == resumed.pursuit_id
+        state = resumed
     awaiting = advance_until(service, p, state.pursuit_id, "observe")
     assert awaiting.status == "waiting", (awaiting.status, awaiting.message)
     frame = host.work.store.read(p, awaiting.work_id)
@@ -136,6 +213,27 @@ def completed_approved_intervention(goal_company, tmp_path):
     current = advance_until(service, p, state.pursuit_id, "observe")
     assert current.status == "active", (current.status, current.message)
     return runtime, host, p, goal, service, current, model, effects, decision
+
+
+def test_saved_plan_recovery_keeps_original_assignment_and_obtains_exact_approval(
+    goal_company, tmp_path, monkeypatch,
+):
+    runtime, host, p, goal, service, state, _, effects, _ = completed_approved_intervention(
+        goal_company, tmp_path, reuse_plan=True, monkeypatch=monkeypatch,
+    )
+    measurement = commit_evidence(
+        runtime.evidence, p.tenant_id, source="synthetic-crm", item="post-recovery-measurement",
+        content="Synthetic CRM original: conversion=26%; qualified population=100.",
+    )
+    service.supply_pursuit_sources(
+        p, state.pursuit_id, command_id="measurement", evidence_ids=(measurement.evidence_id,),
+    )
+    ready = advance_until(service, p, state.pursuit_id, "close")
+    assert ready.phase == "close", ready.message
+    assert service.advance_pursuit(p, state.pursuit_id).status == "achieved"
+    assert runtime.goal_gaps.read_goal(p, goal.goal_id).close_reason == "achieved"
+    assert len(json.loads(effects.read_text())) == 1
+    assert read_assignment(service, p, state.predecessor_id).assignment.status == "achieved"
 
 
 def test_approval_cannot_close_goal_and_original_assignment_recovers_on_observation(
@@ -269,12 +367,7 @@ def test_approval_cannot_close_goal_and_original_assignment_recovers_on_observat
         command_id="add-independent-outcome",
         evidence_ids=(measured.evidence_id,),
     )
-    service.replan_pursuit(
-        p,
-        state.pursuit_id,
-        command_id="reassess-outcome",
-        expected_version=available.version,
-    )
+    assert (available.status, available.phase) == ("active", "reassess")
     ready = advance_until(service, p, state.pursuit_id, "close")
     assert ready.status == "active", ready.message
     closed = service.advance_pursuit(p, state.pursuit_id)
@@ -397,7 +490,8 @@ def test_pause_winning_race_preserves_wait_then_source_closes_original_link(
         expected_version=paused.version,
         kind="resume",
     )
-    assert resumed.status == "waiting" and resumed.wait_reason == waiting.wait_reason
+    assert resumed.status == waiting.status and resumed.wait_reason == waiting.wait_reason
+    assert resumed.allowance == waiting.allowance
     service.supply_pursuit_sources(
         p,
         waiting.pursuit_id,

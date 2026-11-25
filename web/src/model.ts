@@ -43,6 +43,7 @@ export type ProductOperation =
   | "runtime_settings"
   | "work"
   | "work_navigation"
+  | "work_read"
   | "decisions_navigation"
   | "capability_requests"
   | "company_write"
@@ -793,6 +794,8 @@ export interface AskResponse {
 }
 
 type WorkToolReference = { tool_id: string; version: number };
+
+export type SavedWorkReply = { message: string; committed_version: number };
 
 export interface WorkFrame {
   request: {

@@ -1,6 +1,6 @@
 """Pure bounded maintenance: exact cases, dependency cursors, freshness and targeted repair."""
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Literal
 
 from pydantic import Field, model_validator
@@ -119,7 +119,7 @@ def assess_outcome(
         if (
             item is None
             or not item.complete
-            or (now - item.observed_at).total_seconds() > mandate.fresh_for_seconds
+            or now >= item.observed_at + timedelta(seconds=mandate.fresh_for_seconds)
         ):
             missing = True
             reasons.append(f"Acquire current complete observations for {finding}")

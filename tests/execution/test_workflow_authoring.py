@@ -14,6 +14,7 @@ from fyralis.execution.preparation_contracts import (
     PreparationTemplate,
     ResourceSelector,
     SlotArgument,
+    SlotValue,
 )
 from fyralis.execution.workflow_authoring import (
     TrustedVerificationProfile,
@@ -187,6 +188,35 @@ def compile_candidate(value):
 def reuse_candidate(value):
     feedback = validate_workflow_reuse(value)
     return WorkflowCompilation(None, feedback) if feedback else compile_candidate(value)
+
+
+def test_alp_644_scoped_reference_compiles_to_the_installed_issue_predicate():
+    candidate = draft()
+    check = candidate.preparation.checks[0].model_copy(update={
+        "pointer": "/native_id", "expected": SlotValue(slot="report", field="native_id"),
+    })
+    candidate = draft(preparation=candidate.preparation.model_copy(update={"checks": (check,)}))
+    offered = TOOLS[-1].model_copy(update={
+        "resource_ids": ("100",),
+        "output_schema_json": '{"type":"object","properties":{"native_id":{"type":"string"}}}',
+    })
+    profile = PROFILE.model_copy(update={"pointer": "/native_id", "expected": LiteralValue(value="100")})
+
+    def compile_scoped(tool, receipt="alp-644-draft"):
+        return compile_workflow(candidate, tools=(TOOLS[0], tool), profiles=(profile,),
+                                draft_evidence_id="alp-644-evidence", proposal_receipt_id=receipt)
+
+    compiled = compile_scoped(offered)
+    assert compiled.ok, compiled.feedback
+    effective, = compiled.compiled.recipe.template.checks
+    assert effective.expected == profile.expected and effective.resources == check.resources
+    assert candidate.preparation.checks == (check,)
+    for invalid in (
+        compile_scoped(offered, receipt=None),
+        compile_scoped(offered.model_copy(update={"resource_ids": ("101",)})),
+        compile_scoped(offered.model_copy(update={"resource_ids": ("100", "101")})),
+    ):
+        assert not invalid.ok and any(row.code == "weakened_verifier" for row in invalid.feedback)
 
 
 def test_five_parts_compile_to_existing_recipe_without_canonical_capability():

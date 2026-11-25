@@ -5,8 +5,9 @@ import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
+from threading import Lock
 from typing import Any
 from uuid import uuid4
 
@@ -57,6 +58,31 @@ def allowance_view() -> PursuitAllowanceView | None:
         deadline=allowance.deadline,
         current_request_reserved=bool(allowance.unsettled),
     )
+
+
+@contextmanager
+def one_provider_contact() -> Iterator[None]:
+    """Allow one physical request from an isolated structured model invocation."""
+    scope = _scope.get()
+    if scope is None or scope.provider_free:
+        yield
+        return
+    reserved = False
+    lock = Lock()
+
+    def reserve(request_id: str, kind: str) -> Any:
+        nonlocal reserved
+        if kind == "model":
+            with lock:
+                if reserved:
+                    raise PursuitDispatchDenied(
+                        "Structured Goal decision attempted another physical request", reason="model_limit",
+                    )
+                reserved = True
+        return scope.reserve(request_id, kind)
+
+    with pursuit_dispatch(replace(scope, reserve=reserve)):
+        yield
 
 
 @contextmanager

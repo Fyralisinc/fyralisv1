@@ -11,7 +11,7 @@ import base64
 import hashlib
 import json
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import AbstractContextManager, contextmanager, nullcontext
 from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from datetime import datetime
@@ -1448,6 +1448,9 @@ class NativeLearningQuestion:
     checkpoint_budget: Callable[[dict[str, Any]], dict[str, object]] | None = None
     read_history: Callable[..., dict[str, object]] | None = None
     read_source: Callable[..., dict[str, object]] | None = None
+    read_selected_sources: Callable[
+        [dict[str, frozenset[EvidenceId]], tuple[SourceReadPage, ...], int], tuple[SourceReadPage, ...]
+    ] | None = None
     authorize_material: Callable[..., tuple[LearningTrajectory, ...] | None] | None = None
     bind_material: Callable[[tuple[str, ...]], None] | None = None
     authorize_context: Callable[[], None] | None = None
@@ -1485,6 +1488,7 @@ class PostgresScientificLearningLoop:
         *,
         clock: Clock | None = None,
         goal_reader: LearningGoalReader | None = None,
+        borrow_frontier_connection: Callable[[Connection[Any]], AbstractContextManager[None]] | None = None,
         retrieval: PostgresRetrieval | None = None,
         config: SemanticExecutionConfig | None = None,
     ) -> None:
@@ -1495,6 +1499,7 @@ class PostgresScientificLearningLoop:
         self._state_writer = state_writer
         self._investigations = investigations
         self._goal_reader = goal_reader
+        self._borrow_frontier_connection = borrow_frontier_connection or (lambda _: nullcontext())
         self._config = config or SemanticExecutionConfig()
         self._clock = clock or SystemClock()
         self._input_batch: ContextVar[_LearningInputBatch | None] = ContextVar(
@@ -2539,6 +2544,50 @@ class PostgresScientificLearningLoop:
                 )
             return page.model_dump(mode="json")
 
+        def read_selected_sources(
+            sources: dict[str, frozenset[EvidenceId]],
+            reusable: tuple[SourceReadPage, ...],
+            remaining: int,
+        ) -> tuple[SourceReadPage, ...]:
+            """Acquire complete triggered originals together and commit one context update."""
+            if not sources:
+                return ()
+            ensure_active()
+            if acknowledged is not None or outcome is not None:
+                raise SemanticRunConflict("Learning reads closed after submission")
+            if not context.source_search_enabled:
+                return ()
+            acquired: list[SourceReadPage] = []
+            additions: list[SourceReadPage] = []
+            known = (*context.source_read_pages, *reusable)
+            present = {(page.source_scope_id or page.source_locator, page.offset)
+                       for page in context.source_read_pages}
+            for locator, expected in tuple(sources.items())[:3]:
+                try:
+                    page = self._retrieval.read_source_page(
+                        request.tenant_id, request.principal, request.snapshot, locator,
+                        offset=0, _issued_pages=known,
+                    )
+                except (RetrievalNotFound, RetrievalSourceReferenceError):
+                    # Optional preparation does not create a new incomplete read obligation.
+                    continue
+                if page.next_offset is not None or not set(page.evidence_ids) <= expected:
+                    continue
+                size = len(page.model_dump_json())
+                if size > remaining:
+                    continue
+                remaining -= size
+                key = (page.source_scope_id or page.source_locator, page.offset)
+                if key not in present:
+                    additions.append(page)
+                    present.add(key)
+                acquired.append(page)
+            if additions:
+                save_read_context(context.model_copy(
+                    update={"source_read_pages": (*context.source_read_pages, *additions)},
+                ))
+            return tuple(acquired)
+
         def explain(explanation: str) -> dict[str, object]:
             ensure_active()
             if acknowledged is not None or outcome is not None:
@@ -3009,6 +3058,7 @@ class PostgresScientificLearningLoop:
             explain,
             read_history=read_history,
             read_source=read_source,
+            read_selected_sources=read_selected_sources,
             authorize_material=authorize_material,
             bind_material=bind_material,
             authorize_context=authorize_context,
@@ -4255,6 +4305,7 @@ class PostgresScientificLearningLoop:
         with (
             self._connect() as connection,
             connection.transaction(),
+            self._borrow_frontier_connection(connection),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
             cursor.execute(

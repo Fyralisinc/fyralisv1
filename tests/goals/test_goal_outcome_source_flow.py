@@ -11,6 +11,7 @@ from fyralis.answering.goal_outcome_types import (
 from fyralis.app import SharedIdentityBatchRunner, compose_runtime
 from fyralis.app.goal_declarations import GoalDeclarationGrant
 from fyralis.app.goal_feedback_maintenance import GoalFeedbackMaintenance
+from fyralis.retrieval import PostgresRetrieval
 from fyralis.objects import ObjectKind
 from fyralis.providers import IdentityBatchDecisions, IdentityBatchLookup
 from fyralis.semantic_loop import (
@@ -177,6 +178,15 @@ def test_source_to_outcome_feedback_and_recovery(
     app.goal_outcomes._observation_authorizer = lambda p, o: GoalDeclarationGrant(
         actor_object_id=actor.object_id
     )
+    bootstrap_retrieval = PostgresRetrieval.bootstrap
+
+    def bootstrap(self, tenant_id, principal, request, **kwargs):
+        assert not request.scope_id.startswith("goal-outcome-observation:")
+        if request.scope_id.startswith("goal-outcome:"):
+            assert request.snapshot is not None, "Evaluation preparation only needs a snapshot"
+        return bootstrap_retrieval(self, tenant_id, principal, request, **kwargs)
+
+    monkeypatch.setattr(PostgresRetrieval, "bootstrap", bootstrap)
     report = app.goal_outcomes.observe(
         viewer,
         goal.goal_id,

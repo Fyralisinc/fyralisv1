@@ -1291,9 +1291,11 @@ class PostgresObjectLocalStateStore:
         *,
         clock: Clock | None = None,
         embedding_transport: EmbeddingTransport | None = None,
+        read_connect: ConnectionFactory | None = None,
         in_write_transaction: Callable[[], bool] | None = None,
     ) -> None:
         self._connect = connect
+        self._read_connect = read_connect or connect
         self._clock = clock or SystemClock()
         self._embedding_transport = embedding_transport
         self._in_write_transaction = in_write_transaction or (lambda: False)
@@ -1340,7 +1342,7 @@ class PostgresObjectLocalStateStore:
         selected_ids = entry_version_ids or (
             () if entry_version_id is None else (entry_version_id,)
         )
-        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+        with self._read_connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             self._prepare_read(cursor)
             scoped_ids: tuple[ObjectId, ...] = ()
             if object_ids:
@@ -1440,7 +1442,7 @@ class PostgresObjectLocalStateStore:
         if _access_scope_digest(principal) != snapshot.access_scope_digest:
             raise ObjectLocalStateConflict("Object-local state access scope changed")
         with (
-            self._connect() as connection,
+            self._read_connect() as connection,
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
@@ -1661,7 +1663,7 @@ class PostgresObjectLocalStateStore:
         if _access_scope_digest(principal) != snapshot.access_scope_digest:
             raise ObjectLocalStateConflict("Object-local state access scope changed")
         with (
-            self._connect() as connection,
+            self._read_connect() as connection,
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
@@ -1729,7 +1731,7 @@ class PostgresObjectLocalStateStore:
         if not handles and not governing_object_ids:
             return ()
         with (
-            self._connect() as connection,
+            self._read_connect() as connection,
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
@@ -1789,7 +1791,7 @@ class PostgresObjectLocalStateStore:
         if _access_scope_digest(principal) != snapshot.access_scope_digest:
             raise ObjectLocalStateConflict("Object-local state access scope changed")
         with (
-            self._connect() as connection,
+            self._read_connect() as connection,
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
@@ -1940,7 +1942,7 @@ class PostgresObjectLocalStateStore:
             or previous.snapshot != snapshot
         ):
             previous = None
-        with (self._connect() as connection, connection.transaction(),
+        with (self._read_connect() as connection, connection.transaction(),
               connection.cursor(row_factory=dict_row) as cursor):
             self._prepare_read(cursor)
             if previous is None:
@@ -2086,7 +2088,7 @@ class PostgresObjectLocalStateStore:
             raise ObjectLocalStateConflict("Object-local state access scope changed")
         if not set(entry_version_ids) <= previous.selectable_versions:
             raise ObjectLocalStateConflict("selected State version is outside its mutation head")
-        with (self._connect() as connection, connection.transaction(),
+        with (self._read_connect() as connection, connection.transaction(),
               connection.cursor(row_factory=dict_row) as cursor):
             self._prepare_read(cursor)
             return self._materialize_assimilation_heads(
@@ -2235,7 +2237,7 @@ class PostgresObjectLocalStateStore:
         full = dict(previous.full_entries)
         missing = tuple(sorted(set(entry_version_ids) - full.keys()))
         if missing:
-            with (self._connect() as connection, connection.transaction(),
+            with (self._read_connect() as connection, connection.transaction(),
                   connection.cursor(row_factory=dict_row) as cursor):
                 self._prepare_read(cursor)
                 actual = _visible_entry_records_at_snapshot(
@@ -2405,7 +2407,7 @@ class PostgresObjectLocalStateStore:
 
         normalized = tuple(state_retrieval_question(q) for q in questions)
         with (
-            self._connect() as connection,
+            self._read_connect() as connection,
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
@@ -3182,7 +3184,7 @@ class PostgresObjectLocalStateStore:
             "created_at DESC,state_version DESC" if before is not None else "state_version DESC"
         )
         with (
-            self._connect() as connection,
+            self._read_connect() as connection,
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
@@ -4344,34 +4346,107 @@ def _visible_evidence_ids(
     evidence_ids: tuple[EvidenceId, ...],
     snapshot: RetrievalSnapshot | None = None,
 ) -> set[str]:
-    parameters: tuple[Any, ...] = (
-        str(tenant_id),
-        list(evidence_ids),
-        sorted(principal.compartments),
-        str(principal.principal_id),
-        sorted(principal.compartments),
-    )
-    visibility = (
-        "evidence.current_document_evidence_visible(item.tenant_id,item.evidence_id,%s,%s::text[])"
-    )
+    tenant = str(tenant_id)
+    ids = list(evidence_ids)
+    groups = sorted(principal.compartments)
+    viewer = str(principal.principal_id)
+    parameters: tuple[Any, ...]
     if snapshot is not None:
         visibility = (
             "evidence.document_evidence_visible_at("
             "item.tenant_id,item.evidence_id,%s,%s::text[],%s,%s) "
             "AND item.evidence_sequence<=%s"
         )
-        parameters += (
-            snapshot.document_catalog_version,
-            snapshot.document_entitlement_version,
-            snapshot.evidence_cutoff_sequence,
+        parameters = (
+            viewer, groups, snapshot.document_catalog_version,
+            snapshot.document_entitlement_version, snapshot.evidence_cutoff_sequence,
         )
+    elif len(ids) > 1:
+        cursor.execute(
+            """
+            WITH readable AS MATERIALIZED (
+                SELECT evidence_id FROM evidence.current_document_evidence_visible_ids(
+                    %s,%s,%s,%s::text[]
+                ) visible(evidence_id)
+            )
+            SELECT item.evidence_id FROM readable
+            JOIN LATERAL (
+                SELECT item.evidence_id FROM evidence.items item
+                WHERE item.tenant_id=%s AND item.evidence_id=readable.evidence_id
+                  AND item.access_compartments <@ %s::text[]
+                LIMIT 1
+            ) item ON true
+            """,
+            (tenant, ids, viewer, groups, tenant, groups),
+        )
+        return {row["evidence_id"] for row in cursor.fetchall()}
+    else:
+        visibility = (
+            "evidence.current_document_evidence_visible(item.tenant_id,item.evidence_id,%s,%s::text[])"
+        )
+        parameters = (viewer, groups)
     cursor.execute(
         "SELECT item.evidence_id FROM evidence.items AS item "
         "WHERE item.tenant_id=%s AND item.evidence_id=ANY(%s) "
         "AND item.access_compartments <@ %s::text[] AND " + visibility,
-        parameters,
+        (tenant, ids, groups, *parameters),
     )
     return {row["evidence_id"] for row in cursor.fetchall()}
+
+
+def _visible_evidence_ids_now_and_at(
+    cursor: Any,
+    tenant_id: TenantId,
+    principal: PrincipalContext,
+    evidence_ids: tuple[EvidenceId, ...],
+    snapshot: RetrievalSnapshot,
+) -> set[str]:
+    if len(evidence_ids) > 1:
+        tenant = str(tenant_id)
+        groups = sorted(principal.compartments)
+        viewer = str(principal.principal_id)
+        # Intersect both authority epochs in the same MVCC statement. Current
+        # originals are also visible at an identical document epoch.
+        cursor.execute(
+            """
+            WITH epoch AS MATERIALIZED (
+                SELECT COALESCE((
+                    SELECT last_catalog_version FROM evidence.document_catalog_versions
+                    WHERE tenant_id=%s
+                ),0)=%s AND COALESCE((
+                    SELECT last_entitlement_version FROM evidence.document_entitlement_versions
+                    WHERE tenant_id=%s
+                ),0)=%s AS same_document_epoch
+            ), readable AS MATERIALIZED (
+                SELECT evidence_id FROM evidence.current_document_evidence_visible_ids(
+                    %s,%s,%s,%s::text[]
+                ) visible(evidence_id)
+            )
+            SELECT item.evidence_id FROM readable
+            JOIN LATERAL (
+                SELECT evidence_id FROM evidence.items
+                WHERE tenant_id=%s AND evidence_id=readable.evidence_id
+                  AND access_compartments <@ %s::text[] AND evidence_sequence<=%s
+                LIMIT 1
+            ) item ON true
+            CROSS JOIN epoch
+            WHERE epoch.same_document_epoch OR evidence.document_evidence_visible_at(
+                %s,item.evidence_id,%s,%s::text[],%s,%s
+            )
+            """,
+            (
+                tenant, snapshot.document_catalog_version,
+                tenant, snapshot.document_entitlement_version,
+                tenant, list(evidence_ids), viewer, groups,
+                tenant, groups, snapshot.evidence_cutoff_sequence,
+                tenant, viewer, groups, snapshot.document_catalog_version,
+                snapshot.document_entitlement_version,
+            ),
+        )
+        return {row["evidence_id"] for row in cursor.fetchall()}
+    return _visible_evidence_ids(cursor, tenant_id, principal, evidence_ids) & (
+        _visible_evidence_ids(cursor, tenant_id, principal, evidence_ids, snapshot)
+    )
 
 
 def _evidence_visible_at_snapshot(

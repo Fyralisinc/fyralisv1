@@ -162,6 +162,12 @@ export function workTitle(work: WorkFrame) {
   return shortWorkTitle(work.request.outcome);
 }
 
+export function replyOwner(status: WorkFrame["status"]) {
+  if (status === "queued") return "Fyralis has the next step.";
+  if (status === "running") return "Fyralis is working on this.";
+  return null;
+}
+
 export function workCase(work: WorkFrame) {
   const sources = workArtifacts(work).sources;
   const command = work.request.command_id;

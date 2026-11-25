@@ -409,6 +409,7 @@ class ProductAskCliProvider(CodexCliProvider):
                     "remaining_search_rounds", "search_limits", "protocol_issues",
                     "repair_scope", "repair_instructions", "question_state_selection_truncated",
                     "goal_saved_context", "goal_saved_context_policy",
+                    "verified_work_lookups",
                 )
                 if key in payload
             }

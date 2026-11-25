@@ -272,7 +272,8 @@
         "workflow_assimilation/005_identity_recovery.sql",
         "workflow_assimilation/006_gap_processing_changes.sql",
         "workflow_assimilation/007_recovery_accounting.sql",
-        "workflow_assimilation/008_recovery_vacuum.sql"
+        "workflow_assimilation/008_recovery_vacuum.sql",
+        "workflow_assimilation/009_learning_pending_receipts.sql"
       ]
     },
     {
@@ -300,7 +301,10 @@
         "tool_execution/012_goal_pursuits.sql",
         "tool_execution/013_goal_pursuit_admissions.sql",
         "tool_execution/014_effect_identity.sql",
-        "tool_execution/015_provider_inbox_scan.sql"
+        "tool_execution/015_provider_inbox_scan.sql",
+        "tool_execution/016_work_history_indexes.sql",
+        "tool_execution/017_requester_reply_order.sql",
+        "tool_execution/018_work_poll_readiness.sql"
       ]
     },
     {
@@ -328,7 +332,10 @@
         "security/020_tool_execution_rls.sql",
         "security/021_github_code_acquisition_rls.sql",
         "security/022_notion_recovery_coverage_rls.sql",
-        "security/023_pilot_consolidation_rls.sql"
+        "security/023_pilot_consolidation_rls.sql",
+        "security/024_evidence_visibility_gate_plans.sql",
+        "security/025_current_evidence_visibility_sets.sql",
+        "security/026_batch_read_authority.sql"
       ]
     }
   ]

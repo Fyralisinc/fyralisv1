@@ -44,6 +44,7 @@ interface GoalHomeProps {
   onSearch?: (query: string, pinned: boolean) => void;
   appliedSearch?: string;
   assessmentsLoading?: boolean;
+  unloadedAssessmentGoalIds?: ReadonlySet<string>;
   onLoadMore?: () => void;
   loadingMore?: boolean;
   onCreateGoal?: () => void;
@@ -103,6 +104,7 @@ export function GoalHome({
   onSearch,
   appliedSearch,
   assessmentsLoading = false,
+  unloadedAssessmentGoalIds,
   onLoadMore,
   loadingMore = false,
   onCreateGoal,
@@ -551,6 +553,8 @@ export function GoalHome({
                 const insight = insights.find(
                   (item) => item.related_goal_ids[0] === goal.goal_id,
                 );
+                const assessmentPending =
+                  assessmentsLoading || unloadedAssessmentGoalIds?.has(goal.goal_id);
                 const summary =
                   (gap?.assessment_id &&
                   gap?.goal_version_id === goal.version_id
@@ -558,7 +562,7 @@ export function GoalHome({
                     : null) ??
                   (gap?.freshness === "unavailable"
                     ? "A current assessment is unavailable. Open this goal to review its records or assess the latest evidence."
-                    : assessmentsLoading
+                    : assessmentPending
                       ? "Reading saved progress… You can open this goal now."
                       : "No progress assessment saved yet.");
                 const sourceId =
@@ -577,13 +581,13 @@ export function GoalHome({
                         <span
                           id={`catalog-status-${encodeURIComponent(goal.goal_id)}`}
                           className={
-                            assessmentsLoading
+                            assessmentPending
                               ? "sr-only"
                               : `goal-card-condition condition-${preview ? condition : savedGoalCondition(goal, gap, decisionAcknowledgements) === "Blocked" ? "blocked" : "unknown"}`
                           }
                         >
                           <i aria-hidden="true" />
-                          {assessmentsLoading
+                          {assessmentPending
                             ? "Reading progress…"
                             : beforeDecision
                               ? "Decision recorded"

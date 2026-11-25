@@ -415,6 +415,7 @@ def knowledge_bindings(
             resolve,
             source,
             output_is_current=current,
+            authoritative_output_currentness=True,
             output_labels=labels,
         ),
     )

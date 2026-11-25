@@ -419,6 +419,10 @@ def test_slack_voice_acquisition_learning_original_withdrawal_restore_and_restar
     assert result["items"][0]["status"] == "published"
     current = app.media.status(principal, result["items"][0]["submission_id"])
     assert current.evidence_ids != saved.evidence_ids
+    all_originals = (*saved.evidence_ids, *current.evidence_ids)
+    assert app.evidence.visible_ids(
+        principal.tenant_id, all_originals, principal
+    ) == frozenset(current.evidence_ids)
     assert app.media.original(principal, current.uploads[0].upload_id)[1] == data
     assert app.evidence.get(principal.tenant_id, original, principal) is None
     assert len(calls) == 2
@@ -448,5 +452,6 @@ def test_slack_voice_acquisition_learning_original_withdrawal_restore_and_restar
             )
         )
     assert app.evidence.get(principal.tenant_id, current.evidence_ids[0], principal) is None
+    assert not app.evidence.visible_ids(principal.tenant_id, all_originals, principal)
     with pytest.raises(PermissionError):
         app.media.original(principal, current.uploads[0].upload_id)

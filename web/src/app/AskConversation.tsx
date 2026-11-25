@@ -1179,6 +1179,22 @@ function ConversationThread({
                   ? "Reply stopped."
                   : "This reply could not be completed."}{" "}
                 Your question is saved.
+                {message.status === "failed" &&
+                  message === messages.at(-1) &&
+                  canAsk && !failed && !pending && !draft && !draftContext && (
+                    <>
+                      {" "}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDraft(message.query);
+                          input.current?.focus({ preventScroll: true });
+                        }}
+                      >
+                        Use question again
+                      </button>
+                    </>
+                  )}
               </p>
             ) : (
               <>

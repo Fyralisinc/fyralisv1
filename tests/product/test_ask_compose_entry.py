@@ -4,7 +4,7 @@ import pytest
 from tests.product.test_pilot_journey_boundaries import scene as scene
 from tests.product.test_unified_ask import ask,request
 
-def test_draft_metadata_preserves_writing_and_native_parent_then_continues_normally(scene):
+def test_draft_metadata_preserves_writing_and_native_parent_then_continues_normally(scene, monkeypatch):
     scene.runtime.goal_graphs._reader_authorizer=lambda p,g:p==scene.viewer
     async def query(scope,receive,send):
         path,_,qs=scope['path'].partition('?')
@@ -17,13 +17,28 @@ def test_draft_metadata_preserves_writing_and_native_parent_then_continues_norma
             if parent:body['parent_request_id']=parent
             parent=(await ask(scene.app,scene.headers,body))['conversation_id']
         store=scene.runtime.answering.product_requests
-        store.save_thread_draft(scene.viewer,'compose',goal.goal_id,'Keep this exact thought — 東京',0,
-            context={'label':'Goal context','text':'Exact selected passage'})
-        original=scene.app._app._ask._request_response
-        async def forbidden(*args,**kwargs):raise AssertionError('Draft hydration must not read saved answer bodies')
-        scene.app._app._ask._request_response=forbidden
-        code,draft=await request(query,scene.headers,'/ask/threads/compose?draft=1')
-        scene.app._app._ask._request_response=original
+        def forbid_goal_projection(*args, **kwargs):
+            raise AssertionError('Private Ask must not assemble a Goal assessment or graph')
+
+        async def forbid_reply_read(*args, **kwargs):
+            raise AssertionError('Draft hydration must not read saved answer bodies')
+
+        with monkeypatch.context() as patch:
+            patch.setattr(scene.runtime.goal_gaps, 'get', forbid_goal_projection)
+            patch.setattr(scene.runtime.goal_graphs, 'read', forbid_goal_projection)
+            patch.setattr(scene.app._app._ask, '_request_response', forbid_reply_read)
+            code, saved = await request(scene.app, scene.headers, '/ask/threads/draft', 'POST', {
+                'thread_id': 'compose', 'goal_id': goal.goal_id,
+                'draft': 'Keep this exact thought — 東京', 'revision': 0,
+                'context': {'label': 'Goal context', 'text': 'Exact selected passage'},
+            })
+            assert code == 200, saved
+            code,draft=await request(query,scene.headers,'/ask/threads/compose?draft=1')
+            assert code == 200, draft
+            code, listing = await request(query, scene.headers, '/ask/threads?goal_id=' + goal.goal_id)
+            assert code == 200 and listing['threads'][0]['thread_id'] == 'compose'
+            patch.setattr(scene.runtime.goal_graphs, '_reader_authorizer', lambda *_: False)
+            assert (await request(query, scene.headers, '/ask/threads/compose?draft=1'))[0] == 403
         assert code==200,draft
         assert draft['messages']==[] and draft['draft']=='Keep this exact thought — 東京'
         assert draft['draft_context']['text']=='Exact selected passage'

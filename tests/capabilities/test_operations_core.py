@@ -353,3 +353,13 @@ def test_blank_acceptance_note_must_be_corrected():
     with pytest.raises(ValidationError, match="meaningful human note"):
         AcceptanceInput(**payload, note="  ")
     assert AcceptanceInput(**payload, note="Checked the actual delivery ticket").note
+
+
+def test_delivery_at_promised_instant_can_be_accepted():
+    record = act(committed(), "start")
+    promised = record.commitment.promised_by
+    delivery = report().model_copy(update={"observed_at": promised})
+    record = act(record, "report", report=delivery, at=promised)
+    accepted = act(record, "accept", acceptance=acceptance(record), at=promised)
+    assert accepted.status == "fulfilled"
+    assert accepted.acceptance.report_evidence_id == record.report.evidence_id

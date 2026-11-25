@@ -176,11 +176,21 @@ def guidance(request: "SemanticTurnRequest") -> str:
             execution = execution.replace("GOAL_GAP_CONTRACT execution check", "GOAL_GAP_CONTRACT goal-gap-v16 execution check", 1)
         context = request.goal_assessment_context
         assert context is not None
+        if any(source.verified_lookup is not None for source in context.sources):
+            execution += (
+                "\nverified_work_lookups gives the executed lookup arguments for each linked original. "
+                "Use those arguments with that original's result to judge what was checked. "
+                "A planned query can omit values learned during Work.\n"
+            )
         if context.success_criteria:
             return execution + (
                 "\nReport exactly one condition per admitted success_criteria key as completion_key. "
                 "Use the indicated original source and item when required. A timed condition uses "
                 "when the event occurred at the source, including later-arriving evidence of that event. "
+                "For an exact native write, use its recorded completion as the proven upper bound. "
+                "The independent readback may arrive after that cutoff. A timed native read uses "
+                "when the observation was recorded. Explicit current-state proof requires an "
+                "authoritative current source revision. "
                 "Keep any criterion without its eligible proof unresolved. A weaker result such as "
                 "Sent cannot satisfy delivery.\n"
             )

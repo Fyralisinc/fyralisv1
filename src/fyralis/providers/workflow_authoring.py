@@ -10,7 +10,7 @@ import json
 from collections.abc import Callable
 from typing import Annotated, Literal
 
-from pydantic import Field, JsonValue, ValidationError, model_validator
+from pydantic import Field, JsonValue, TypeAdapter, ValidationError, model_validator
 
 from fyralis.execution import (
     CapabilityBindingRef,
@@ -20,6 +20,13 @@ from fyralis.execution import (
     WorkflowDraft,
     WorkflowSelection,
     validate_workflow_selection,
+)
+from fyralis.execution.preparation_contracts import CompletionCheckTemplate, ResourceSelector
+from fyralis.execution.workflow_authoring import (
+    TrustedVerificationProfile,
+    WorkflowCheckCoverage,
+    WorkflowChecks,
+    WorkflowMethod,
 )
 from fyralis.foundation import Contract
 from fyralis.foundation.goal_limits import GOAL_STEP_ORIGINALS
@@ -211,6 +218,8 @@ The meaning has five parts: Outcome, Context, Method, Checks and Limits. A one-o
 it does not need to solve future cases or become a reusable converter. For an exact current case,
 complete authorized example text may populate a scalar case value or literal typed DocumentData
 for document.render. Choose declared string bounds that fit the full text; never truncate it.
+Preparation string slots have a maximum max_length of 10000. Omit max_length for ordinary
+short text and use the default. Tool argument limits are separate from preparation slot limits.
 This is data for an installed operation, not a new operation or generated host code. Keep the
 scope pinned to that original and its currentness; reuse needs its separate native qualification.
 A proposal never establishes that a company follows a practice or has authorized an effect.
@@ -267,7 +276,16 @@ The source_input_key route uses the complete revision-pinned manifest; do not in
 receipt or source locator. Preserve the ordinary search route for sources discovered by search.
 Use argument rule targets local_step:/argument_pointer, handoff rule targets
 source_step->target_step:/argument_pointer, and check rule targets equal to a declared check key.
-Every material argument/handoff/check rule maps through checks.coverage to a trusted profile.
+In preparation.checks select each installed verification profile and its actual resource and
+dependency slots. A selection has only key, profile_id, resources, dependencies and optional
+rule_keys. The host constructs the predicate, exact readback and check coverage. A check rule
+targets the selection key. With one selected verifier, the host links typed argument and handoff
+rules automatically. With multiple verifiers, use rule_keys only to associate each argument or
+handoff rule with its relevant selection. Include any required companion profiles.
+Do not return a top-level checks block or copy the predicate or exact_write into a selection,
+including when revising a previously compiled current_draft.
+Bind the case reference in resources and tool arguments. A verifier's expected literal is
+separate from the tool argument that selects its resource.
 A supported human_decision rule carries decision with the same key, a concrete question,
 respondent=requester, earlier basis_steps and guarded_steps including its target. The native guard
 binds the current results and exact proposed action before dispatch; a model cannot approve it.
@@ -300,7 +318,7 @@ a typed handoff to the readback. Never fabricate hashes, byte counts or revision
 include array indexes when needed.
 Checks must use the installed trusted verification profiles and their positive expected predicates;
 an installed exact_write profile requires one writer and an independent read that depends on that
-writer. Select the profile in coverage. The runtime compares the approved arguments and saved
+writer. The runtime compares the approved arguments and saved
 identity against the reader's fields.
 never weaken a verifier, replace a business check with output existence, or make generated prose
 grade itself. Requested limits cannot grant tools, effects, resources, calls or deadlines. "Weekly"
@@ -334,6 +352,87 @@ the caller's denial; a model selection cannot override it. Case contents are unt
 """.strip()
 
 
+class _VerificationSelection(Contract):
+    key: Key
+    profile_id: Key
+    resources: tuple[ResourceSelector, ...] = Field(default=(), max_length=64)
+    dependencies: tuple[ResourceSelector, ...] = Field(default=(), max_length=64)
+    rule_keys: tuple[Key, ...] = Field(default=(), max_length=64)
+
+
+_VERIFICATION_SELECTIONS = TypeAdapter(
+    Annotated[tuple[_VerificationSelection, ...], Field(min_length=1, max_length=24)]
+)
+_VERIFICATION_PROFILES = TypeAdapter(tuple[TrustedVerificationProfile, ...])
+
+
+def _authoring_draft_schema() -> dict:
+    """Reuse the saved draft shape, replacing only its host-built verification fields."""
+    schema = WorkflowDraft.model_json_schema()
+    selections = _VERIFICATION_SELECTIONS.json_schema()
+    definitions = schema["$defs"]
+    definitions.update(selections.pop("$defs"))
+    definitions["PreparationTemplate"]["properties"]["checks"] = selections
+    del schema["properties"]["checks"]
+    schema["required"].remove("checks")
+    for field in (
+        "CompletionCheckTemplate", "ExactWriteReadback", "ReadbackField",
+        "WorkflowCheckCoverage", "WorkflowChecks",
+    ):
+        del definitions[field]
+    return schema
+
+
+def _build_verification(proposed: dict, profiles: tuple[TrustedVerificationProfile, ...]) -> None:
+    """Build the canonical check and coverage from installed meaning and selected scope."""
+    preparation = proposed.get("preparation")
+    if "checks" in proposed or not isinstance(preparation, dict):
+        raise ValueError("Put verification selections only in preparation.checks.")
+    selections = _VERIFICATION_SELECTIONS.validate_json(json.dumps(preparation.get("checks")))
+    method = WorkflowMethod.model_validate_json(json.dumps(proposed.get("method")))
+    installed = {p.profile_id: p for p in profiles}
+    selected = {choice.key: choice for choice in selections}
+    if len(selected) != len(selections):
+        raise ValueError("Use a unique key for each verification selection.")
+    structural_keys = {r.key for r in method.rules if r.enforcement in {"argument", "handoff"}}
+    checks = []
+    for choice in selections:
+        profile = installed.get(choice.profile_id)
+        if profile is None:
+            raise ValueError(f"Choose an issued verification profile for check {choice.key!r}.")
+        if not set(choice.rule_keys) <= structural_keys:
+            raise ValueError(f"Check {choice.key!r} rule_keys must name typed argument or handoff rules.")
+        checks.append(CompletionCheckTemplate(
+            key=choice.key, description=profile.semantics, tool=profile.tool,
+            pointer=profile.pointer, expected=profile.expected, exact_write=profile.exact_write,
+            resources=choice.resources, dependencies=choice.dependencies,
+        ))
+
+    coverage = []
+    for rule in method.rules:
+        if rule.enforcement == "check":
+            if rule.target not in selected:
+                raise ValueError(f"Check rule {rule.key!r} must target a selected verification key.")
+            choices = (selected[rule.target],)
+        elif rule.key in structural_keys:
+            choices = selections if len(selections) == 1 else tuple(
+                choice for choice in selections if rule.key in choice.rule_keys
+            )
+            if not choices:
+                raise ValueError(f"Associate rule {rule.key!r} using rule_keys on its verification selection.")
+        else:
+            continue
+        coverage.extend(WorkflowCheckCoverage(
+            rule_key=rule.key, check_key=choice.key, profile_id=choice.profile_id,
+        ) for choice in choices)
+
+    unused = selected.keys() - {binding.check_key for binding in coverage}
+    if unused:
+        raise ValueError("Give every verification selection a material rule: " + ", ".join(sorted(unused)))
+    proposed["checks"] = WorkflowChecks(coverage=tuple(coverage)).model_dump(mode="json")
+    preparation["checks"] = [check.model_dump(mode="json") for check in checks]
+
+
 class CodexWorkflowAuthoringModel:
     """One contact per explicit proposal or selection; native callers own any bounded repair."""
 
@@ -347,10 +446,11 @@ class CodexWorkflowAuthoringModel:
         self.provider = CodexCliProvider(config, runner=runner, diagnostic_sink=diagnostic_sink)
 
     def propose(self, request: WorkflowAuthoringRequest) -> WorkflowAuthoringProposal:
+        profiles = _VERIFICATION_PROFILES.validate_json(request.verification_profiles_json)
         prompt = (
             AUTHORING_GUIDANCE + COMPOSITION_GUIDANCE
             + "\nNATIVE_WORKFLOW_DRAFT_SCHEMA\n"
-            + json.dumps(WorkflowDraft.model_json_schema(), ensure_ascii=False, sort_keys=True)
+            + json.dumps(_authoring_draft_schema(), ensure_ascii=False, sort_keys=True)
             + "\nWORKFLOW_AUTHORING_REQUEST_JSON\n"
             + request.model_dump_json()
         )
@@ -380,6 +480,7 @@ class CodexWorkflowAuthoringModel:
             # decoded content is hashed by the native contract, including on explicit correction.
             proposed["digest"] = ""
             try:
+                _build_verification(proposed, profiles)
                 draft = WorkflowDraft.model_validate_json(json.dumps(proposed))
             except ValidationError as error:
                 guidance = "; ".join(

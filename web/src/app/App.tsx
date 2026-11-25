@@ -434,6 +434,8 @@ function ProductApp() {
   const canDelegation = useOperation("delegation_transition");
   const canCreate = useOperation("goal_create");
   const canRevise = useOperation("goal_revise");
+  const canBrowseWork = useOperation("work_read");
+  const canRunWork = useOperation("work");
   const [goalEditor, setGoalEditor] = useState<"new" | "edit">();
   const [catalogSearch, setCatalogSearch] = useState(
     new URLSearchParams(window.location.search).get("search") ?? "",
@@ -444,9 +446,9 @@ function ProductApp() {
   const [companyContextRequested, setCompanyContextRequested] = useState(false);
   const company = useCompany(
     fixture() ||
-      companyContextRequested ||
+      (companyContextRequested && ui.inspectorOpen) ||
       ui.utility === "notifications" ||
-      (ui.section !== "home" && !(ui.section === "goals" && ui.selectedGoalId)),
+      (ui.section === "goals" && !ui.selectedGoalId),
     ui.section === "goals" ? catalogSearch : "",
     ui.section === "goals" && catalogPinned,
     ui.section === "goals",
@@ -2058,7 +2060,7 @@ function ProductApp() {
           >
             <ProductIcon name="goals" />Company goals
           </button>
-          {session.data?.operations?.work ? (
+          {canRunWork || canBrowseWork ? (
             <button
               aria-current={
                 ui.section === "work" && !ui.utility && !showingAnswer
@@ -2999,12 +3001,19 @@ function ProductApp() {
         </section>
       )}
       {(ui.section === "work" || workVisited) &&
-        session.data?.operations?.work && (
+        (canRunWork || canBrowseWork) && (
           <div
             className={`home-surface ${ui.section !== "work" || ui.inspectorOpen || showingAnswer || ui.utility === "notifications" ? "workspace-hidden" : ""}`}
           >
             <WorkHub
-              key={session.data.actor_object_id ?? "signedout"}
+              key={session.data?.actor_object_id ?? "signedout"}
+              readOnly={!canRunWork}
+              active={
+                ui.section === "work" &&
+                !ui.inspectorOpen &&
+                !showingAnswer &&
+                ui.utility !== "notifications"
+              }
               selectedWorkId={ui.selectedWorkId}
               resumeWritingRequest={privateWorkResume}
               onSelectWork={(id) => {
@@ -3062,7 +3071,7 @@ function ProductApp() {
       {!showingAnswer &&
         !ui.inspectorOpen &&
         !ui.utility &&
-        ((ui.section === "work" && !session.data?.operations?.work) ||
+        ((ui.section === "work" && !canRunWork && !canBrowseWork) ||
           (ui.section === "requests" &&
             !session.data?.operations?.capability_requests)) && (
           <main className="goal-home" aria-label="Feature unavailable">
@@ -3180,6 +3189,7 @@ function ProductApp() {
         >
           <GoalHome
             assessmentsLoading={company.assessmentsLoading}
+            unloadedAssessmentGoalIds={company.unloadedAssessmentGoalIds}
             appliedSearch={catalogSearch}
             reviewSuspended={readingInAsk}
             company={company.data}

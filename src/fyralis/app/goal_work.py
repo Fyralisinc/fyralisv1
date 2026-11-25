@@ -656,6 +656,7 @@ class GoalWorkService(GoalPursuitCoordinator):
                 resolve,
                 invoke,
                 output_is_current=current if ref == VERIFY else identity_current,
+                authoritative_output_currentness=ref == VERIFY,
                 output_labels=self._output_labels,
             )
             for ref, description, invoke in (
@@ -787,7 +788,8 @@ class GoalWorkService(GoalPursuitCoordinator):
             ).fetchone()
         if row is None:
             return None
-        intent, approved = json.loads(row[0]), WorkFrame.model_validate_json(row[1])
+        intent = json.loads(row[0])
+        approved = self.host.work.store.read_approval_basis(row[1])
         decision = self.runtime.decision_service.get(p, intent["decision_id"])
         if (
             decision.version != intent["version"]
@@ -922,9 +924,11 @@ class GoalWorkService(GoalPursuitCoordinator):
     ) -> bool:
         invocations = {i.command_id: i for i in frame.invocations}
         results = {r.command_id: r for r in frame.results}
-        for item in self.runtime.evidence.get_many(
-            p.tenant_id, tuple(EvidenceId(i) for i in set(ids)), p
-        ):
+        wanted = tuple(EvidenceId(i) for i in set(ids))
+        originals = self.runtime.evidence.get_many(p.tenant_id, wanted, p)
+        if len(originals) != len(wanted):
+            return False
+        for item in originals:
             if item.candidate.source_instance_id != observation_source(frame.request.command_id):
                 continue
             value = json.loads(item.candidate.content)
@@ -966,6 +970,8 @@ class GoalWorkService(GoalPursuitCoordinator):
         return True
 
     def install(self) -> None:
+        from fyralis.app.goal_verification_recovery import compiled_verification
+
         self.install_pursuits()
         self.runtime.goal_gaps.completion_context_reader = lambda p, g, v: goal_completion_context(
             self.host.connect, p, g, v, read_work=self.host.work.read
@@ -977,6 +983,7 @@ class GoalWorkService(GoalPursuitCoordinator):
             p, c, current=False
         )
         self.host.work.prepare_goal = self.start_pursuit
+        self.host.work.compiled_verification = lambda p, f: compiled_verification(self, p, f)
         prior_complete = self.host.work.store.before_complete
 
         def complete(

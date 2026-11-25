@@ -721,13 +721,13 @@ class GoalNextService:
             return self.read(principal, goal_id, run_id).model_copy(update={"replayed": True})
         if visible.freshness != "current":
             raise GoalNextConflict("Next is historical; resolve again before accepting")
-        self.reauthorize(principal, frozen, current=True)
+        goal = self.reauthorize(principal, frozen, current=True)
+        assert goal is not None
         self._answering.reauthorize(principal, result.released)
         proposal = result.released.answer.goal_next
         if proposal is None or proposal.recommendation is None:
             raise GoalNextConflict("Next has no proposal to accept")
         item = proposal.recommendation
-        goal = self._gaps.get(principal, goal_id).goal
         if (
             isinstance(item, GoalNextQuestion)
             and item.purpose == "factual"
@@ -965,6 +965,8 @@ class GoalNextService:
                         ),
                     )
         except (SerializationFailure, UniqueViolation) as error:
+            if _connection is not None and isinstance(error, SerializationFailure):
+                raise  # The owner can replay the complete aborted transaction.
             raise GoalNextConflict("Concurrent acceptance or reused acceptance command") from error
         if _connection is not None:
             return visible.model_copy(update={"acceptance": accepted})
@@ -1133,8 +1135,12 @@ class GoalNextService:
                 if capability_context and self._answering.capability_reader is not None
                 else ()
             )
-            assessment_context = assessment.released.receipt.request.goal_assessment_context
-            required = () if assessment_context is None else assessment_context.required_evidence_ids
+            assessment_request = assessment.released.receipt.request
+            assessment_context = assessment_request.goal_assessment_context
+            required = tuple(dict.fromkeys((
+                *assessment_request.required_evidence_ids,
+                *(assessment_context.required_evidence_ids if assessment_context is not None else ()),
+            )))
             packet_config = (
                 _original_packet_config(self._config, search_rounds=1)
                 if required else self._config
@@ -1253,7 +1259,7 @@ class GoalNextService:
             self._answering.reauthorize_feedback(frozen.question)
             if current:
                 self.check_feedback(principal, frozen)
-                view = self._gaps.get(principal, frozen.gap.goal_id, include_connections=False)
+                view = self._gaps.read_saved_answer(principal, frozen.gap.goal_id)
                 if view.goal.standing != "declared":
                     raise GoalNextDenied(
                         "Proposed Goal requires explicit adoption before Next execution"

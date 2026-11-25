@@ -28,7 +28,7 @@ from fyralis.answering.goal_gap_types import (
     GoalGapLeaseLost,
 )
 from fyralis.answering.types import ReleasedQuestionAnswer
-from fyralis.foundation import Clock, PrincipalContext, SystemClock
+from fyralis.foundation import Clock, EvidenceId, ObjectId, PrincipalContext, SystemClock
 from fyralis.semantic_loop import GoalVersion
 
 
@@ -131,6 +131,11 @@ class PostgresGoalGapStore:
         return row
 
     @staticmethod
+    def view_id(principal: PrincipalContext, goal_version_id: str) -> str:
+        root_id = _identity("ggr_", str(principal.tenant_id), goal_version_id, "goal_gap")
+        return _identity("ggv_", root_id, gap_principal_digest(principal))
+
+    @staticmethod
     def _view_model(row: Any) -> GapView:
         return GapView(**{key: row[key] for key in GapView.model_fields})
 
@@ -139,7 +144,7 @@ class PostgresGoalGapStore:
             raise GoalGapConflict("Goal gap requires an active Goal in this tenant")
         self._registration_lock(cur, principal)
         root_id = _identity("ggr_", str(goal.tenant_id), goal.version_id, "goal_gap")
-        view_id = _identity("ggv_", root_id, gap_principal_digest(principal))
+        view_id = self.view_id(principal, goal.version_id)
         now = self._clock.now()
         cur.execute(
             """INSERT INTO semantic_runs.goal_gap_views
@@ -418,6 +423,42 @@ class PostgresGoalGapStore:
             )
             row = cur.fetchone()
             return self._view_model(row) if row is not None else None
+
+    def assessment_inputs_for_page(
+        self, principal: PrincipalContext, goal_ids: tuple[str, ...],
+        publication_sequence: int | None,
+    ) -> tuple[tuple[EvidenceId, ...], tuple[ObjectId, ...]]:
+        """Find stored input IDs for a permission read without decoding saved answers."""
+        with self._tx() as cur:
+            cur.execute(
+                """
+                SELECT assessment.record #> '{released,receipt,inputs,evidence_ids}' AS evidence,
+                       assessment.record #> '{released,receipt,inputs,object_ids}' AS objects
+                FROM unnest(%s::text[]) AS requested(goal_id)
+                JOIN LATERAL (
+                    SELECT version_id FROM semantic_runs.goal_versions
+                    WHERE tenant_id=%s AND goal_id=requested.goal_id
+                      AND (%s::bigint IS NULL OR publication_sequence<=%s)
+                    ORDER BY version DESC LIMIT 1
+                ) head ON true
+                JOIN semantic_runs.goal_gap_views gap
+                  ON gap.tenant_id=%s AND gap.goal_version_id=head.version_id
+                 AND gap.principal_digest=%s
+                JOIN semantic_runs.goal_gap_assessments assessment
+                  ON assessment.tenant_id=gap.tenant_id
+                 AND assessment.assessment_id=gap.latest_assessment_id
+                """,
+                (
+                    list(goal_ids), str(principal.tenant_id), publication_sequence,
+                    publication_sequence, str(principal.tenant_id),
+                    gap_principal_digest(principal),
+                ),
+            )
+            rows = cur.fetchall()
+        return (
+            tuple(sorted({EvidenceId(e) for row in rows for e in row["evidence"] or ()})),
+            tuple(sorted({ObjectId(o) for row in rows for o in row["objects"] or ()})),
+        )
 
     def latest_refresh(self, principal: PrincipalContext, view_id: str) -> GapRefresh | None:
         with self._tx() as cur:

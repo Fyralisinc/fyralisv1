@@ -132,13 +132,17 @@ export function useAssignments(enabled: boolean, goal?: string) {
   });
 }
 
-export function useAssignment(id: string | undefined, trackProgress = false) {
+export function useAssignment(
+  id: string | undefined,
+  trackProgress = false,
+  enabled = true,
+) {
   const session = useSession();
   const query = useQuery({
     queryKey: ["assignment", session.data?.actor_object_id, id],
     queryFn: () => workApi.assignment(id!),
-    enabled: Boolean(id) && session.isSuccess,
-    refetchInterval: trackProgress ? 3000 : false,
+    enabled: enabled && Boolean(id) && session.isSuccess,
+    refetchInterval: enabled && trackProgress ? 3000 : false,
     retry: false,
   });
   return session.isError
@@ -1471,8 +1475,10 @@ export function WorkAssignment({
   id,
   onOpenGoal,
   onOpenEvidence,
+  active: visible = true,
 }: {
   id: string;
+  active?: boolean;
   onOpenGoal: (id: string) => void;
   onOpenEvidence: (id: string) => void;
 }) {
@@ -1491,7 +1497,7 @@ export function WorkAssignment({
       element.focus();
     }
   }, []);
-  const query = useAssignment(id, true);
+  const query = useAssignment(id, true, visible);
   const detail = query.data;
   const isAdvancing =
     detail?.assignment.status === "active" ||
@@ -1500,7 +1506,7 @@ export function WorkAssignment({
     (job) => job.request.command_id === detail.active_work_id,
   );
   const active = isAdvancing ? savedWork : undefined;
-  const approvalJobs = !query.isError && detail ? detail.jobs.filter((job) =>
+  const approvalJobs = visible && !query.isError && detail ? detail.jobs.filter((job) =>
     job.request.goal_step?.pursuit_id === detail.assignment.pursuit_id || job === active,
   ) : [];
   const approvals = useRecordedApprovals(approvalJobs);
@@ -1509,7 +1515,7 @@ export function WorkAssignment({
     detail?.assignment.status === "achieved"
       ? detail.completion_approval
       : undefined;
-  const decision = useDecision(approvalId ?? completionApproval?.decision_id);
+  const decision = useDecision(visible ? approvalId ?? completionApproval?.decision_id : undefined);
   const recordedApproval =
     completionApproval &&
     !decision.isError &&
@@ -1686,6 +1692,7 @@ export function WorkAssignment({
       key={assignment.pursuit_id}
       assignment={assignment}
       canResumeVerification={detail.can_resume_verification}
+      correctionQuestion={detail.correction_question}
       refresh={refresh}
     />
   );
@@ -1712,6 +1719,12 @@ export function WorkAssignment({
             </div>
           </dl>
         </div>
+      )}
+      {detail.saved_change_awaiting_check && (
+        <p>
+          <strong>The approved change was saved.</strong>{" "}
+          <span>Tool details require current access.</span>
+        </p>
       )}
       {startingPoint && (
         <div className="assignment-starting-point">
@@ -1745,7 +1758,7 @@ export function WorkAssignment({
           </PlanItem>
         </ul>
       )}
-      {operations.length === 0 && !prepared && (
+      {operations.length === 0 && !prepared && !detail.saved_change_awaiting_check && (
         <p>No tool results are available for this run yet.</p>
       )}
       {history_limited && <p>Some earlier work is outside the available history.</p>}
@@ -1877,7 +1890,7 @@ export function WorkAssignment({
                   you’re ready.
                 </p>
               )}
-            {assignment.status === "needs_attention" && (
+            {assignment.status === "needs_attention" && !detail.correction_question && (
               detail.can_resume_verification ? (
                 <p>The approved change is saved. Fyralis paused before checking the result.</p>
               ) : <>
@@ -1945,6 +1958,8 @@ export function WorkAssignment({
                 Fyralis is reviewing the latest direction before it saves the
                 remaining steps.
               </p>
+            ) : !progress.plan && detail.saved_change_awaiting_check ? (
+              <p>Read the saved change independently and compare it with what was approved.</p>
             ) : !progress.plan && detail.blocker ? (
               <p>{observation?.finding ?? detail.blocker.resolution}</p>
             ) : !progress.plan ? (
@@ -2048,15 +2063,20 @@ export function WorkAssignment({
 function AssignmentControls({
   assignment,
   canResumeVerification,
+  correctionQuestion,
   refresh,
 }: {
   assignment: Assignment;
   canResumeVerification?: boolean;
+  correctionQuestion?: string;
   refresh: () => void;
 }) {
   const [pending, setPending] = useGoalDraft<
     Parameters<typeof workApi.controlAssignment>[1] | undefined
   >(`assignment-control:${assignment.pursuit_id}`, undefined);
+  const [clarification, setClarification] = useGoalDraft(
+    `assignment-clarification:${assignment.pursuit_id}:${assignment.version}`, "",
+  );
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const control = async (
@@ -2067,6 +2087,7 @@ function AssignmentControls({
       command_id: crypto.randomUUID(),
       expected_version: assignment.version,
       kind,
+      ...(kind === "correct" ? { clarification: clarification.trim() } : {}),
     };
     setPending(command);
     setBusy(true);
@@ -2074,6 +2095,7 @@ function AssignmentControls({
     try {
       await workApi.controlAssignment(assignment, command);
       setPending(undefined);
+      if (command.kind === "correct") setClarification("");
     } catch (error) {
       if (
         error instanceof ApiError &&
@@ -2099,6 +2121,25 @@ function AssignmentControls({
         >
           Check previous change
         </button>
+      ) : correctionQuestion ? (
+        <form onSubmit={(event) => {
+          event.preventDefault();
+          if (clarification.trim()) void control("correct");
+        }}>
+          <label>
+            {correctionQuestion}
+            <textarea
+              value={clarification}
+              onChange={(event) => setClarification(event.target.value)}
+              maxLength={2000}
+              required
+              rows={3}
+            />
+          </label>
+          <button disabled={busy || !clarification.trim()} type="submit">
+            Send clarification
+          </button>
+        </form>
       ) : assignment.status === "active" || assignment.status === "waiting" ||
         (assignment.status === "needs_attention" && assignment.wait_reason === "no_supported_next") ? (
         <button

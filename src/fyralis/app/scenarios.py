@@ -8,7 +8,7 @@ from pydantic import Field
 
 from fyralis.app.goal_gaps import GoalGapRead
 from fyralis.foundation import Clock, Contract, ObjectId, PrincipalContext, RunId, SystemClock
-from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval, RetrievalSnapshot
+from fyralis.retrieval import PostgresRetrieval, RetrievalSnapshot
 from fyralis.semantic_loop import (
     GoalVersion,
     PostgresGoalStore,
@@ -268,15 +268,9 @@ class ScenarioService:
         )
 
     def _snapshot(self, principal: PrincipalContext) -> RetrievalSnapshot:
-        return self._retrieval.bootstrap(
-            principal.tenant_id,
-            principal,
-            BootstrapRequest(
-                mode=BootstrapMode.ANSWER,
-                scope_id=RunId("scenario:" + uuid4().hex),
-                question="Read or update a hypothetical Route scenario.",
-            ),
-        ).snapshot
+        return self._retrieval.freeze_snapshot(
+            principal.tenant_id, principal, RunId("scenario:" + uuid4().hex)
+        )
 
     @staticmethod
     def _goal_ids(scenario: Scenario) -> tuple[str, ...]:

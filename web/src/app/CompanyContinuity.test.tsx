@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { act, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { ApiError, api } from "../api/client";
 import { fixtureCompany } from "../data/fixture";
+import { GoalHome } from "./GoalHome";
 import { useCompany, useSetGoalPinned } from "./useProductData";
 function setup() {
   window.history.replaceState({}, "", "/");
@@ -17,6 +18,54 @@ function setup() {
 }
 describe("bounded catalog continuity", () => {
   afterEach(() => vi.restoreAllMocks());
+  it("shows a finished no-match search without loading assessment cards", async () => {
+    const { wrapper } = setup();
+    window.history.replaceState({}, "", "/?search=missing");
+    const directory = vi.spyOn(api, "companyDirectory").mockResolvedValueOnce({
+      ...fixtureCompany.goal_index, goals: [], next_cursor: null,
+    }).mockResolvedValue(fixtureCompany.goal_index);
+    const cards = vi.spyOn(api, "company").mockImplementation(
+      ({ q } = {}) => q === "missing" ? new Promise(() => {}) : Promise.resolve(fixtureCompany),
+    );
+    function Catalog({ query }: { query: string }) {
+      const company = useCompany(true, query, false, true);
+      return <GoalHome
+        company={company.data} loading={company.isFetching} failed={company.isError}
+        assessmentsLoading={company.assessmentsLoading} appliedSearch={query}
+        onSearch={vi.fn()} waiting={[]} preview={false} onRetry={vi.fn()}
+        onOpenGoal={vi.fn()} onOpenEvidence={vi.fn()} onOpenDecision={vi.fn()} onAsk={vi.fn()}
+      />;
+    }
+    const view = render(<Catalog query="missing" />, { wrapper });
+    expect(await screen.findByRole("heading", { name: "No goals match “missing”" })).toBeVisible();
+    expect(cards).not.toHaveBeenCalled();
+    window.history.replaceState({}, "", "/?search=atlas");
+    view.rerender(<Catalog key="atlas" query="atlas" />);
+    expect(await screen.findByRole("button", { name: /Open (goal: )?Atlas is live/ })).toBeVisible();
+    expect(directory).toHaveBeenCalledTimes(2);
+    expect(cards).toHaveBeenCalledOnce();
+  });
+  it("keeps directory goals visible after a shorter assessment page arrives", async () => {
+    const { client, wrapper } = setup();
+    const goals = fixtureCompany.goal_index.goals;
+    const first = {
+      ...fixtureCompany,
+      goal_index: { goals: goals.slice(0, 1), next_cursor: "next" },
+    };
+    vi.spyOn(api, "companyDirectory").mockResolvedValue(fixtureCompany.goal_index);
+    vi.spyOn(api, "company").mockResolvedValue(first);
+    const { result, unmount } = renderHook(() => useCompany(true, "", false, true), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data?.goal_index.goals).toEqual(goals);
+    expect(result.current.unloadedAssessmentGoalIds).toEqual(
+      new Set(goals.slice(1).map((goal) => goal.goal_id)),
+    );
+    expect(result.current.hasNextPage).toBe(true);
+    unmount();
+    client.clear();
+  });
   it("loads the next page only when requested and retains visible goals", async () => {
     const { client, wrapper } = setup();
     const goals = fixtureCompany.goal_index.goals;

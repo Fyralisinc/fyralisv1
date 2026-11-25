@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { useInfiniteQuery, useQueries } from "@tanstack/react-query";
+import { useInfiniteQuery, useQueries, useQuery } from "@tanstack/react-query";
 import { workApi } from "../api/work";
 import { operationApi } from "../api/capabilityRequests";
 import { ForwardIcon } from "./GoalVisuals";
 import { useAssignments } from "./WorkAssignment";
+import { replyOwner, shortWorkTitle } from "./workPresentation";
 
 export type DeliveryAttentionTarget = { providerId: string; requestId: string };
 export function HomeWorkAttention({
@@ -24,6 +25,20 @@ export function HomeWorkAttention({
   onCountChange?: (count: number) => void;
 }) {
   const [visible, setVisible] = useState(3);
+  const showReply = active && workAvailable && !!actor;
+  const latest = useQuery({
+    queryKey: ["work-attention", actor, "last-reply"],
+    queryFn: workApi.latestReply,
+    enabled: showReply,
+    refetchOnMount: "always",
+    refetchInterval: showReply ? 15000 : false,
+    gcTime: 0,
+    retry: false,
+  });
+  const handoff = showReply && latest.isSuccess && latest.isFetchedAfterMount
+    ? latest.data.handoff
+    : null;
+  const owner = handoff && replyOwner(handoff.status);
   const assignments = useAssignments(active && workAvailable && !!actor);
   const interrupted = assignments.isError || !workAvailable || !actor
     ? []
@@ -85,7 +100,6 @@ export function HomeWorkAttention({
       const needsAcceptance =
         request.status === "awaiting_acceptance" &&
         request.report?.completed &&
-        request.requester_object_id === actor &&
         read.data.roles.includes("accept");
       return needsAnswer || needsAcceptance
         ? [
@@ -117,6 +131,22 @@ export function HomeWorkAttention({
       className="home-operational-attention"
       aria-label="Work needing your input"
     >
+      {handoff && owner && handoff.last_reply.committed_version <= handoff.current_version && (
+        <article className="home-action-card home-attention-goal" aria-label="Saved Work reply">
+          <button
+            className="home-goal-entry"
+            data-home-goal-entry
+            onClick={() => onOpenWork(handoff.pursuit_id ?? handoff.work_id)}
+          >
+            <span className="home-goal-entry-copy">
+              <strong>{shortWorkTitle(handoff.outcome)}</strong>
+              <span className="home-attention-reason">{owner}</span>
+              <small>Reply saved</small>
+            </span>
+            <span className="home-goal-open">Open work <ForwardIcon /></span>
+          </button>
+        </article>
+      )}
       {(count > 0 || pending || failed || !actor || limited) && (
         <h2>Work needing your input</h2>
       )}

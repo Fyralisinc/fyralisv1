@@ -28,9 +28,16 @@ def main() -> None:
         action="store_true",
         help="Bind reviewed Work and Goal qualification sources to this frontend build",
     )
+    parser.add_argument("--alp-644-proof", type=Path, help="require the current ALP-644 release gate")
     args = parser.parse_args()
     source = Path(__file__).resolve().parents[1]
     target = args.output.resolve()
+    if args.alp_644_proof:
+        if not args.work:
+            parser.error("--alp-644-proof requires --work")
+        from scripts.qualify_goal_work_loop import require_goal_loop_proof
+
+        require_goal_loop_proof(args.alp_644_proof, alp_644=True)
     before = source_digest(source)
     if args.work:
         from scripts.qualification_dependencies import require_defined_runtime_names
@@ -83,6 +90,8 @@ def main() -> None:
         work_qualification=qualification,
     )
     verify_release(manifest, static_root=target / "web/dist", runtime_root=target)
+    if args.alp_644_proof:
+        require_goal_loop_proof(args.alp_644_proof, qualification=qualification, alp_644=True)
     print(f"Prepared release: {manifest}")
 
 

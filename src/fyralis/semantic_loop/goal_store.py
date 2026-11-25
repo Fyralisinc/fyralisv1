@@ -26,6 +26,7 @@ from fyralis.semantic_loop.object_states import (
     _access_scope_digest,
     _registered_evidence_authors_by_evidence,
     _visible_evidence_ids,
+    _visible_evidence_ids_now_and_at,
 )
 
 
@@ -42,9 +43,40 @@ class PostgresGoalStore:
         connect: Callable[[], AbstractContextManager[Connection[Any]]],
         *,
         clock: Clock | None = None,
+        read_connect: Callable[[], AbstractContextManager[Connection[Any]]] | None = None,
+        manages_snapshot: Callable[[], bool] | None = None,
     ) -> None:
         self._connect = connect
         self._clock = clock or SystemClock()
+        self._read_connect = read_connect or connect
+        self._manages_snapshot = manages_snapshot or (lambda: False)
+
+    def read_current(
+        self, tenant_id: TenantId, principal: PrincipalContext, goal_id: str
+    ) -> GoalVersion | None:
+        """Read the current head and its visible support in the same snapshot."""
+        if tenant_id != principal.tenant_id:
+            raise GoalStoreConflict("Goal reader scope changed")
+        with (
+            self._read_connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            if not self._manages_snapshot():
+                cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+            cursor.execute(
+                """SELECT version.record FROM semantic_runs.goal_entries AS entry
+                JOIN semantic_runs.goal_versions AS version ON version.tenant_id=entry.tenant_id
+                  AND version.goal_id=entry.goal_id AND version.version=entry.current_version
+                WHERE entry.tenant_id=%s AND entry.goal_id=%s""",
+                (str(tenant_id), goal_id),
+            )
+            row = cursor.fetchone()
+            if row is None:
+                return None
+            head = GoalVersion.model_validate_json(json.dumps(row["record"]))
+            visible = _visible_versions(cursor, tenant_id, principal, (head,))
+            return visible[0] if visible else None
 
     def load(
         self,
@@ -762,9 +794,11 @@ def _visible_versions(
     if not versions:
         return ()
     evidence_ids = tuple({item for v in versions for item in v.supporting_evidence_ids})
-    visible = _visible_evidence_ids(cursor, tenant_id, principal, evidence_ids)
-    if snapshot is not None:
-        visible &= _visible_evidence_ids(cursor, tenant_id, principal, evidence_ids, snapshot)
+    visible = (
+        _visible_evidence_ids(cursor, tenant_id, principal, evidence_ids)
+        if snapshot is None
+        else _visible_evidence_ids_now_and_at(cursor, tenant_id, principal, evidence_ids, snapshot)
+    )
     object_ids = {item for v in versions for item in v.grounded_object_ids}
     cutoff = None if snapshot is None else snapshot.object_cutoff_version
     contextual_ids = {item for v in versions for item in v.contextual_object_ids}

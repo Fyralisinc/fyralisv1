@@ -405,8 +405,14 @@ class WorkReplyIntake:
                 )
             return
         origin = self._origin(frame, posts[0].command_id)
+        connection = next(
+            r.connection_id for r in posts[0].resources if r.resource_id == origin.resource_id
+        )
         available = self.host.dispatcher.discover(p, refs=frozenset({READ}))
-        if not any(origin.resource_id in tool.resource_ids for tool in available):
+        if not any(
+            tool.connection_id == connection and origin.resource_id in tool.resource_ids
+            for tool in available
+        ):
             return
         if not work._context_is_current(p, frame):
             raise PermissionError(
@@ -414,9 +420,6 @@ class WorkReplyIntake:
             )
         invocation = next(i for i in frame.invocations if i.command_id == posts[0].command_id)
         args = json.loads(invocation.arguments_json)
-        connection = next(
-            r.connection_id for r in posts[0].resources if r.resource_id == origin.resource_id
-        )
         expectation = ExternalExpectation(
             expectation_id="reply:"
             + hashlib.sha256((work_id + frame.wait.key).encode()).hexdigest(),
@@ -432,8 +435,6 @@ class WorkReplyIntake:
         self.events.register(p, work_id, expectation, expected_version=frame.version)
         if work.store.read(p, work_id).version != frame.version:
             return  # Registration may have consumed a previously received reply.
-        if frame.tool_calls >= frame.request.max_tool_calls:
-            return
         with work.store.connect() as conn:
             prior = conn.execute(
                 "SELECT intent_json FROM tool_execution.work_commands "
@@ -443,25 +444,47 @@ class WorkReplyIntake:
                 "ORDER BY (intent_json::jsonb->>'at')::timestamptz DESC LIMIT 1",
                 (*work.store.key(p, work_id), frame.wait.key),
             ).fetchone()
+        thread = SlackDmThread(
+            resource_id=origin.resource_id,
+            conversation_id=origin.conversation_id,
+            thread_ts=expectation.thread_id,
+        )
         cursor = None
         if prior:
             intent = json.loads(prior[0])
-            if now < datetime.fromisoformat(intent["at"]) + self.interval:
-                return
+            observed_at = datetime.fromisoformat(intent["at"])
+            prior_read = next(
+                (i for i in frame.invocations if i.command_id == intent["invocation"]), None
+            )
             previous = next(
                 (r for r in frame.results if r.command_id == intent["invocation"]), None
             )
-            if previous and previous.status == "completed":
-                cursor = SlackDmRecord.model_validate_json(previous.data_json or "null").next_cursor
+            if (
+                prior_read is not None
+                and prior_read.tool == READ
+                and previous is not None
+                and previous.status == "completed"
+                and previous.command_id not in frame.invalidated_commands
+                and SlackDmThread.model_validate_json(prior_read.arguments_json).model_copy(
+                    update={"cursor": None}
+                ) == thread
+                and any(
+                    resource.connection_id == connection and resource.resource_id == origin.resource_id
+                    for resource in previous.resources
+                )
+            ):
+                # Publish the page already paid for before deciding whether another read is due.
+                cursor = self._publish_poll_page(p, work_id, expectation, previous, observed_at)
+                if work.store.read(p, work_id).version != frame.version:
+                    return
+            if now < observed_at + self.interval:
+                return
+        if frame.tool_calls >= frame.request.max_tool_calls:
+            return
         poll = ToolInvocation(
             command_id=operation_id(work_id, "external-poll:" + str(frame.tool_calls)),
             tool=READ,
-            arguments_json=SlackDmThread(
-                resource_id=origin.resource_id,
-                conversation_id=origin.conversation_id,
-                thread_ts=expectation.thread_id,
-                cursor=cursor,
-            ).model_dump_json(),
+            arguments_json=thread.model_copy(update={"cursor": cursor}).model_dump_json(),
         )
 
         def reserve(latest: WorkFrame) -> WorkFrame:
@@ -521,8 +544,18 @@ class WorkReplyIntake:
             work.store._write(
                 conn, p, row, settle_result(row["frame"], result), "external_poll_result"
             )
-        if result.status != "completed":
-            return
+        if result.status == "completed":
+            self._publish_poll_page(p, work_id, expectation, result, now)
+
+    def _publish_poll_page(
+        self,
+        p: PrincipalContext,
+        work_id: str,
+        expectation: ExternalExpectation,
+        result: ToolResult,
+        observed_at: datetime,
+    ) -> str | None:
+        connection = expectation.connection_id
         record = SlackDmRecord.model_validate_json(result.data_json or "null")
         for raw in json.loads(record.content_json).get("messages", []):
             message = _message(raw, record.conversation_id)
@@ -536,7 +569,7 @@ class WorkReplyIntake:
             ):
                 continue
             occurred = _time(message["ts"])
-            if occurred > now or occurred <= _time(origin.native_id):
+            if occurred > observed_at or occurred <= _time(expectation.native_request_id):
                 continue
             assert self.host.evidence is not None
             source_id = SourceInstanceId(
@@ -570,7 +603,7 @@ class WorkReplyIntake:
                                 "connection_id": connection,
                                 "message": message,
                                 "source_work": work_id,
-                                "source_command": poll.command_id,
+                                "source_command": result.command_id,
                             }
                         ),
                         source_locator="slack-thread:" + key,
@@ -604,3 +637,4 @@ class WorkReplyIntake:
                     inputs=(item,),
                 ),
             )
+        return record.next_cursor

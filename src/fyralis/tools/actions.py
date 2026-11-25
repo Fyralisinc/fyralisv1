@@ -135,10 +135,33 @@ class PostgresActionExecutor:
     def _read_shared_effect(
         self, context: ToolContext, binding: ToolBinding, arguments: Contract, row: dict[str, Any]
     ) -> Reconciliation:
-        with self._connect() as conn:
+        context.check_dispatch()
+        with self._connect() as conn, conn.transaction():
+            conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (row["effect_key"],))
             owner = self._effect_owner(conn, context, row["effect_key"])
-        if owner is None:
-            return UnknownReadback()
+            if owner is None:
+                retired = conn.execute(
+                    "SELECT updated_at FROM tool_execution.actions WHERE tenant_id=%s AND effect_key=%s "
+                    "AND owns_effect AND status IN ('failed','cancelled_before_dispatch') "
+                    "ORDER BY updated_at DESC LIMIT 1",
+                    (str(context.principal.tenant_id), row["effect_key"]),
+                ).fetchone()
+                if retired is None:
+                    return UnknownReadback()
+                # This prepared follower never held dispatch authority for the effect. A new
+                # owner cannot be admitted while the effect lock fences its terminal receipt.
+                evidence = NoEffectEvidence(
+                    intent_digest=hashlib.sha256(row["intent_json"].encode()).hexdigest(),
+                    source_reference=f"fyralis:action:{context.command_id}:{row['version']}",
+                    terminal_status="shared_owner_ended_before_effect",
+                    completion_impossible=True,
+                    observed_at=retired[0],
+                )
+                if not self._transition(
+                    context, row, "failed", code="effect_not_performed", reconciliation=evidence,
+                ):
+                    raise ActionUncertain("Shared effect settlement raced with another action update")
+                return NotPerformedReadback(evidence)
         if json.loads(owner["intent_json"])["arguments"] != arguments.model_dump(mode="json"):
             self._transition(context, row, "failed", code="shared_effect_intent_conflict")
             raise ActionConflict("This publication already has a different exact payload")
@@ -273,6 +296,11 @@ class PostgresActionExecutor:
                 raise ActionUncertain("Readback of the shared effect is unavailable") from None
             if isinstance(shared, ConfirmedReadback):
                 return shared.output
+            if isinstance(shared, NotPerformedReadback):
+                raise ToolRejected(
+                    "effect_not_performed",
+                    "The earlier publisher stopped before the write. Use an explicit linked correction.",
+                )
             raise ActionUncertain("A shared effect is awaiting verification")
         if row["status"] != "prepared" or not self._transition(
             context, row, "submitted", dispatch_authority=authority

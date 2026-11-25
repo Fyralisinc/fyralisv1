@@ -10,8 +10,11 @@ from tests.product.test_pilot_journey_boundaries import scene as scene
 from tests.product.test_unified_ask import request as http_request
 
 
-def test_private_follow_up_cas_cold_read_owner_revocation_and_explicit_discard(scene, tmp_path):
+def test_private_follow_up_cas_cold_read_owner_revocation_and_explicit_discard(scene, tmp_path, monkeypatch):
     scene.runtime.goal_graphs._reader_authorizer=lambda p,g:p==scene.viewer
+    def forbid_goal_detail(*args, **kwargs):
+        raise AssertionError('Private writing must not load an assessment')
+    monkeypatch.setattr(scene.runtime.goal_gaps, 'get', forbid_goal_detail)
     scene.app._app._ask._allow_execution=False
     host=preview_host(scene.app,tmp_path)
     goal=scene.goals['Atlas']
@@ -34,12 +37,12 @@ def test_private_follow_up_cas_cold_read_owner_revocation_and_explicit_discard(s
     assert cold.private_goal_writing(foreign)==[]
     code,_,raw=invoke(host,method='GET',path='/api/ask/follow-up-drafts',headers=scene.headers)
     assert code==200 and json.loads(raw)['drafts'][0]['value']['recipient']=='Mara — corrected'
-    reader=scene.app._app._ask._goal_reader
-    scene.app._app._ask._goal_reader=lambda *a:(_ for _ in ()).throw(PermissionError('withdrawn'))
+    reader=scene.runtime.goal_gaps._reader_authorizer
+    scene.runtime.goal_gaps._reader_authorizer=lambda *_:False
     assert write(fixed|{'revision':2})[0]==403
     code,_,raw=invoke(host,method='GET',path='/api/ask/follow-up-drafts',headers=scene.headers)
     assert code==200 and json.loads(raw)['drafts']==[]
-    scene.app._app._ask._goal_reader=reader
+    scene.runtime.goal_gaps._reader_authorizer=reader
     assert write(fixed|{'revision':2,'value':None,'recovery':None})[0]==200
     assert cold.private_goal_writing(scene.viewer)[0]['value'] is None
     assert write(fixed|{'revision':2})[0]==409

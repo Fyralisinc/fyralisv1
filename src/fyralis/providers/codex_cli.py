@@ -47,12 +47,15 @@ from fyralis.providers.codex_transport import (
     CodexCliProtocolError,
     CodexCliTimeout,
     CodexCliUnavailable,
+    NativeStageComplete,
+    NativeStageTerminal,
     ProcessRunner,
     ToolProcessRunner,
     _command,
     _failure_category,
     _output_diagnostics,
     _run_process,
+    native_stage_terminal,
 )
 from fyralis.providers.evidence_navigation import EvidenceNavigation
 from fyralis.providers.identity_batch import (
@@ -93,6 +96,7 @@ from fyralis.providers.learning_wire import (
     learning_hypothesis_schema as _learning_hypothesis_schema,
 )
 from fyralis.providers.wire_references import IssuedReferenceError, resolve_handles
+from fyralis.retrieval.types import SourceReadPage, make_run_handle
 from fyralis.semantic_loop import (
     GoalNextAdmissionError,
     GOAL_REVIEW_PROMPT,
@@ -2551,6 +2555,7 @@ treat an existing Object as new.
         response_label: str,
         runner: ProcessRunner | None = None,
         timeout_seconds: float | None = None,
+        without_tools: bool = False,
     ) -> bytes:
         self.preflight_stage(stage_slug)
         deadline = self.config.timeout_seconds if timeout_seconds is None else timeout_seconds
@@ -2564,6 +2569,7 @@ treat an existing Object as new.
                 workspace,
                 schema_path,
                 response_path,
+                without_tools=without_tools,
             )
             try:
                 completed = (runner or self._runner)(
@@ -3677,6 +3683,90 @@ treat an existing Object as new.
                 else item.source_created_at.isoformat(),
             }
 
+        brief_turn = None
+
+        def execution_brief(
+            *, direct: bool = False, reserve: int = 0,
+            exact_sources: frozenset[str] = frozenset(),
+            exact_tools: frozenset[tuple[str, int]] = frozenset(),
+        ) -> str:
+            nonlocal brief_turn
+            turn = session.turn.current_turn()
+            context = turn.goal_next_context
+            if context is None or context.operations is None:
+                return ""
+            offer = goal_next_wire.model_context(turn, include_tools=False)
+            verification = {
+                (profile.tool_id, profile.version)
+                for profile in context.operations.verification_profiles or ()
+            }
+            evidence = originals(turn)
+            tools = {(tool.tool_id, tool.version): tool for tool in context.operations.tools}
+            if not exact_sources <= evidence.keys() or not exact_tools <= tools.keys():
+                raise ValueError("Select exact issued originals and operation versions.")
+            short = {token for token, item in evidence.items() if len(item.content) <= 1_200}
+            preferred = verification | {
+                key for key in tools if key[0] in context.operations.approval_bindings
+            }
+            objects = [
+                {"handle": item.handle.token, "name": item.canonical_name, "kind": item.kind}
+                for item in _object_reference_records(turn).values()
+            ]
+            limit = turn.max_input_characters or self.config.native_context_characters
+            variants = (
+                (set(evidence), preferred | exact_tools),
+                (short | exact_sources, preferred | exact_tools),
+                (short | exact_sources, exact_tools),
+            ) if direct else ((short, set()),)
+            for inline, schemas in variants:
+                operations = {**offer["operations"], "tools": [
+                    tool.model_dump(mode="json") if key in schemas else {
+                        "tool_id": tool.tool_id, "version": tool.version, "effect": tool.effect,
+                        "resources": tool.resource_ids, "description": tool.description[:240],
+                        "output_fields": list((tool.output_schema or {}).get("properties", ())),
+                    }
+                    for key, tool in tools.items()
+                ]}
+                if direct and (turn.prompt_version or "").endswith(":goal-next-v21"):
+                    goal_next_wire._share_tool_schemas(operations)
+                briefing = {
+                    "current_goal_next": {**offer, "operations": operations},
+                    "originals": [
+                        {
+                            "handle": token,
+                            **({"content": item.content, "complete": True} if token in inline
+                               else {"preview": item.content[:320], "complete": False}),
+                            "source_created_at": item.source_created_at.isoformat() if item.source_created_at else None,
+                            "must_read": bool((item.signal_type or "").startswith("human_goal_")),
+                        }
+                        for token, item in evidence.items()
+                    ],
+                    "objects": objects,
+                }
+                if not direct:
+                    briefing["response_schema"] = _goal_response_schema(turn)
+                text = "\nCURRENT EXECUTION NEXT\n" + native_packet_json(briefing)
+                if direct:
+                    text = goal_next_wire.guidance(turn) + text
+                if len(text) + reserve > (limit if direct else limit // 2):
+                    continue
+                for token, item in evidence.items():
+                    canonical = session.authorize_original(item)
+                    if not isinstance(canonical, str) or not canonical:
+                        raise SemanticHostDefect("Original authorization omitted canonical identity")
+                    key = (str(turn.context.snapshot.scope_id), token)
+                    if token in inline:
+                        source_reads[key] = (
+                            EvidenceId(canonical), hashlib.sha256(item.content.encode()).hexdigest(),
+                            len(item.content),
+                        )
+                    elif direct:
+                        source_reads.pop(key, None)
+                remember_objects(turn, {"record_catalog_delta": {"objects": {"upsert": objects}}})
+                brief_turn = session.turn
+                return text
+            return ""
+
         def current(
             _payload: dict[str, Any],
             *,
@@ -4745,6 +4835,22 @@ treat an existing Object as new.
             return submit({"result": correction_result(payload, turn)})
 
         def read(payload: dict[str, Any]) -> dict[str, Any]:
+            if payload.get("operation") is not None:
+                if session.turn is None:
+                    raise ValueError("No pending Goal choice")
+                turn = session.turn.current_turn()
+                context = turn.goal_next_context
+                tools = () if context is None or context.operations is None else context.operations.tools
+                matches = [tool for tool in tools if tool.tool_id == payload["operation"]
+                           and tool.version == payload.get("version")]
+                if len(matches) != 1:
+                    raise ValueError("Choose an issued operation and its exact version")
+                result = {"operation": matches[0].model_dump(mode="json")}
+                if len(native_packet_json(result)) > min(
+                    10_000, turn.max_input_characters or self.config.native_context_characters,
+                ):
+                    raise ValueError("Read the full Goal view for this operation's large schema")
+                return result
             if "page_scope" in payload:
                 if (
                     pending_context is None
@@ -4754,9 +4860,21 @@ treat an existing Object as new.
                     raise ValueError("Goal context page is stale; restart read_goal_reasoning")
                 return deliver_page(session.turn.current_turn(), payload["page_offset"])
             view = payload.get("view", "changes")
-            if view not in {"changes", "restore"}:
-                raise ValueError('Goal view must be "changes" or "restore"')
-            return current(payload, restore=view == "restore")
+            if view not in {"changes", "restore", "full"}:
+                raise ValueError('Choose changes, restore or full for the Goal view')
+            if (
+                brief_turn is not None and session.turn is brief_turn and view != "full"
+            ):
+                return {
+                    "status": "pending",
+                    "instruction": (
+                        "The execution Next brief is already in this turn's input. "
+                        "Use its response schema and original references. Read an exact operation "
+                        "or original if needed. Use view=full when a missing whole section blocks "
+                        "the decision, then follow its continuation."
+                    ),
+                }
+            return current(payload, restore=view in {"restore", "full"})
 
         return {
             "read_goal_reasoning": read,
@@ -4766,7 +4884,116 @@ treat an existing Object as new.
             "submit_goal_reasoning": submit,
             "correct_goal_reasoning": correct,
             "_goal_submission_work": submission_work,
+            "_execution_brief": execution_brief,
         }
+
+    _execution_next_instruction = (
+        "Choose one execution Next decision using the issued originals and operations. "
+        "Respect the exact requester sequence and limits. The host owns approval and publication. "
+        "Use assignment_history for writes recorded by this assignment. Use current original "
+        "evidence for the actual external state. When the requester asks to make one change and "
+        "current evidence establishes it has not been applied, propose the approval-gated Action. "
+        "After the only permitted write, choose no_next if a current independent audit misses the "
+        "Goal and the requester asked to wait. Cite factual claims from complete issued originals. "
+        "For a previewed original or compact operation schema needed for the decision, use "
+        "read_goal_inputs once with its exact handle or tool version from the brief. "
+        "If a further provider operation is needed to establish a missing fact, choose a scoped "
+        "factual Question using an eligible read. If no offered route can establish it, return "
+        "insufficient_context and explain the exact blocker in the answer.\n"
+    )
+
+    def _run_execution_next(self, session: Any, callbacks: dict[str, Any]) -> None:
+        from fyralis.providers.pursuit_dispatch import one_provider_contact
+
+        feedback = ""
+        sources: frozenset[str] = frozenset()
+        tools: frozenset[tuple[str, int]] = frozenset()
+        read_requested = corrected = False
+        while not session.completed:
+            turn = session.turn.current_turn()
+            schema = _strict_output_schema(turn)
+            variants = schema["properties"]["calls"]["items"]
+            choices = variants.get("anyOf", [variants])
+            if not read_requested:
+                choices = [*choices, _object_schema({
+                    "tool": {"type": "string", "const": "read_goal_inputs"},
+                    "sources": {"type": "array", "items": {"type": "string"}, "maxItems": 4},
+                    "operations": {"type": "array", "items": _object_schema({
+                        "tool_id": {"type": "string"}, "version": {"type": "integer"},
+                    }), "maxItems": 4},
+                })]
+            else:
+                choices = [choice for choice in choices
+                           if choice.get("properties", {}).get("tool", {}).get("const") != "search_memory"]
+            schema["properties"]["calls"]["items"] = (
+                choices[0] if len(choices) == 1 else {"anyOf": choices}
+            )
+            instruction = self._execution_next_instruction
+            if read_requested:
+                instruction += "The single lookup is used. Return a decision or specific blocker.\n"
+            instruction += feedback
+            brief = callbacks["_execution_brief"](
+                direct=True, reserve=len(json.dumps(schema)) + len(instruction),
+                exact_sources=sources, exact_tools=tools,
+            )
+            if not brief:
+                raise SemanticModelPreflightError("question_input_budget_exceeded")
+            with one_provider_contact():
+                raw = self._run_structured_stage(
+                    prompt=instruction + brief, schema=schema, stage_slug="execution-goal-next",
+                    response_label="Goal Next decision", without_tools=True,
+                )
+            feedback = ""
+            try:
+                result = json.loads(raw)
+                call, = result["calls"]
+                if not isinstance(call, dict):
+                    raise ValueError("Return one native decision or lookup.")
+                if call.get("tool") == "read_goal_inputs":
+                    if read_requested:
+                        raise ValueError("Use the supplied exact inputs or return the specific blocker.")
+                    requested_sources = frozenset(call["sources"])
+                    requested_tools = frozenset((op["tool_id"], op["version"]) for op in call["operations"])
+                    if not (requested_sources or requested_tools) or len(requested_sources) > 4 or len(requested_tools) > 4:
+                        raise ValueError("Select up to four issued originals and operation versions.")
+                    packet = json.JSONDecoder().raw_decode(brief.split("\nCURRENT EXECUTION NEXT\n", 1)[1])[0]
+                    unread = {row["handle"] for row in packet["originals"] if not row["complete"]}
+                    compact = {
+                        (row["tool_id"], row["version"])
+                        for row in packet["current_goal_next"]["operations"]["tools"]
+                        if "output_fields" in row
+                    }
+                    if not requested_sources <= unread or not requested_tools <= compact:
+                        raise CodexCliProtocolError("Goal Next requested inputs it already received or was not issued")
+                    sources, tools, read_requested = requested_sources, requested_tools, True
+                    continue
+                if call.get("tool") == "search_memory" and read_requested:
+                    raise CodexCliProtocolError("Goal Next already used its native lookup")
+                response = callbacks["submit_goal_reasoning"]({"result": result})
+                if session.completed:
+                    return
+                if response.get("status") == "rejected":
+                    reason = str(response["reason"])
+                    missing = frozenset(row["handle"] for row in response.get("original_sources", ()))
+                    if missing and not read_requested and len(missing) <= 4:
+                        sources, read_requested = missing, True
+                    raise ValueError(reason)
+                if call.get("tool") == "search_memory" and not read_requested:
+                    read_requested = True
+                    revised = session.turn.current_turn()
+                    before = {item.content for item in turn.context.visible_evidence}
+                    before.update(item.content for r in turn.search_results for item in r.results.visible_evidence)
+                    if not any(item.content not in before for r in revised.search_results
+                               for item in r.results.visible_evidence):
+                        raise ValueError("The lookup returned no new original. Use the existing evidence "
+                                         "or explain the specific blocker.")
+                    continue
+                raise CodexCliProtocolError("Goal Next did not publish a decision")
+            except (KeyError, TypeError, ValueError) as error:
+                if corrected:
+                    raise CodexCliProtocolError("Goal Next correction did not publish a decision") from error
+                corrected = True
+                feedback = "\nCorrect the native response using these inputs: " + str(error)[:1500] + "\n"
 
     def run_goal_reasoning_with_tools(self, session: Any) -> None:
         """Goal-only use of the same external native conversation when research is not due."""
@@ -4786,12 +5013,16 @@ treat an existing Object as new.
             }
 
         session.dispatched = True
+        callbacks = self._goal_reasoning_tools(session, time_budget=session_time_budget)
+        if session.turn is not None:
+            context = session.turn.current_turn().goal_next_context
+            if context is not None and context.operations is not None:
+                self._run_execution_next(session, callbacks)
+                return
         with CodexSearchMcpServer(
             execute_search=None,
             tool_call_limit=self.config.native_tool_calls,
-            goal_reasoning_tools=self._goal_reasoning_tools(
-                session, time_budget=session_time_budget
-            ),
+            goal_reasoning_tools=callbacks,
             event_sink=self._mcp_event_sink,
             tool_result_sink=self._mcp_tool_result_sink,
             event_context=self._mcp_event_context,
@@ -4824,7 +5055,8 @@ treat an existing Object as new.
                 )
 
             raw = self._run_structured_stage(
-                prompt="UNIFIED LEARNING GOAL REASONING. Use read_goal_reasoning and qualified "
+                prompt=(
+                "UNIFIED LEARNING GOAL REASONING. Use read_goal_reasoning and qualified "
                 "State with declared versions/full support. Use read_goal_source for missing "
                 "detail, conflicts, pending review, capability inference and source audits; "
                 "always read mandatory human feedback. Prefer read_goal_sources for up to "
@@ -4838,7 +5070,7 @@ treat an existing Object as new.
                 "one invalid reference while retaining the draft. Correct native feedback within "
                 "its existing allowance. Do not accept "
                 "Goals, Actions or decisions. Finish with an empty object only after all native "
-                "work is completed. The host derives completion from saved native results.",
+                "work is completed. The host derives completion from saved native results."),
                 schema=_object_schema({}),
                 stage_slug="learning-goal-reasoning",
                 response_label="Learning Goal reasoning",
@@ -4860,7 +5092,7 @@ treat an existing Object as new.
         goal_reasoning: Any = None,
         authorize_discovery: Callable[[], None] | None = None,
     ) -> None:
-        """Discover queued questions; standalone contacts settle one pending question at a time."""
+        """Discover and settle queued questions through native callbacks."""
         session_timeout = (
             self.config.learning_goal_timeout_seconds
             if goal_reasoning is not None
@@ -4878,6 +5110,13 @@ treat an existing Object as new.
             2 * research_seconds if goal_reasoning is not None else session_timeout * 0.9
         )
         phase_checkpoint: dict[str, object] | None = None
+        terminal = NativeStageTerminal() if goal_reasoning is None else None
+        source_pages: dict[str, SourceReadPage] = {}
+        source_packets: dict[str, dict[str, Any]] = {}
+        delivered_sources: set[str] = set()
+
+        def metered() -> bool:
+            return terminal is not None and terminal.metered
 
         def session_time_budget() -> dict[str, float]:
             elapsed = max(0.0, monotonic() - session_started)
@@ -4935,6 +5174,10 @@ treat an existing Object as new.
                     decoded = handles.decode({"entry_version_id": identifier})["entry_version_id"]
                     if material_delivery.known_statement(decoded) == statement:
                         read_entry_version_ids.add(decoded)
+                for page in value.get("selected_source_pages", ()):
+                    locator = page["source_locator"]
+                    if source_packets.get(locator) == page:
+                        delivered_sources.add(locator)
                 for child in value.values():
                     mark_delivered(child)
             elif isinstance(value, (list, tuple)):
@@ -4973,6 +5216,7 @@ treat an existing Object as new.
                         "search_state_history",
                         "read_learning_material",
                         "read_learning_history",
+                        "submit_learning_result",
                     }:
                         mark_delivered(response)
                 delivery_rollback, delivery_reads, delivery_contracts = None, None, None
@@ -5069,12 +5313,12 @@ treat an existing Object as new.
             restore = view_mode == "restore"
             if selected is None or seed_id not in selected:
                 raise ValueError("Prepare only a selected question")
-            if goal_reasoning is None and prepared and seed_id not in prepared:
-                raise ValueError(
-                    "Finish the current question before preparing another; "
-                    "remaining selected questions are saved for the next contact"
-                )
-            if seed_id not in prepared:
+            first_preparation = seed_id not in prepared
+            if goal_reasoning is None and prepared and first_preparation and (
+                not metered() or any(state.native.outcome() is None for state in prepared.values())
+            ):
+                raise ValueError("Finish the current question before preparing another")
+            if first_preparation:
                 if preview_question is not None and preview_question[0] == seed_id:
                     question = preview_question[1]
                     preview_question = None
@@ -5145,11 +5389,42 @@ treat an existing Object as new.
                 for identifier in question.trigger_entry_version_ids
                 if identifier not in read_entry_version_ids and identifier in available
             )
+            selected_sources = ()
+            if metered() and (first_preparation or restore) and question.read_selected_sources:
+                references: dict[str, set[EvidenceId]] = {}
+                for identifier in question.trigger_entry_version_ids:
+                    entry = available.get(identifier)
+                    if entry is not None:
+                        for source in entry.source_metadata:
+                            if source.get("source_locator") and source.get("evidence_id"):
+                                references.setdefault(source["source_locator"], set()).add(
+                                    EvidenceId(source["evidence_id"])
+                                )
+                selected_sources = question.read_selected_sources(
+                    {locator: frozenset(ids) for locator, ids in references.items()},
+                    tuple(source_pages.values()),
+                    min(18_000, self.config.native_context_characters // 5),
+                )
             view = material_delivery.context(
                 question.current(), selected_entry_version_ids=selected_ids, restore=restore
             )
             read_entry_version_ids.update(entry.entry_version_id for entry in view.selected_entries)
+            pages = []
+            reused = []
+            for page in selected_sources:
+                locator = page.source_locator
+                if not restore and locator in delivered_sources and source_pages.get(locator) == page:
+                    reused.append(locator)
+                else:
+                    pages.append(page)
+                    delivered_sources.discard(locator)
+                source_pages[locator] = page
+            view = view.model_copy(update={
+                "selected_source_pages": tuple(pages), "reused_source_locators": tuple(reused),
+            })
             issued = handles.issue(view.model_dump(mode="json"))
+            for page in issued.get("selected_source_pages", ()):
+                source_packets[page["source_locator"]] = page
             contracts = {}
             contracts["submission_schema"] = submission_contract({"seed_id": seed_id})
             contracts["capability_publication_schema"] = publication_contract({"seed_id": seed_id})
@@ -5541,7 +5816,7 @@ treat an existing Object as new.
                 )
             from fyralis.providers.learning_material import LearningPhaseControl
 
-            return LearningPhaseControl.model_validate(
+            control = LearningPhaseControl.model_validate(
                 {
                     **phase_checkpoint,
                     "session_time_budget": session_time_budget(),
@@ -5556,6 +5831,9 @@ treat an existing Object as new.
                     "the saved work; this does not reset any allowance.",
                 }
             ).model_dump(mode="json")
+            if terminal is not None:
+                terminal.set()
+            return control
 
         from fyralis.semantic_loop import (
             learning_discovery_instructions,
@@ -5659,6 +5937,9 @@ treat an existing Object as new.
             "for this question; reuse earlier sources only within this question. Read relevant "
             "new entries without preparing "
             "again. Reuse read records; repeated prepare returns the current compact index. "
+            "selected_source_pages are complete native original reads. Reuse originals identified "
+            "by reused_source_locators. If submission returns prepared_question, continue it "
+            "in this conversation. Only finish when the host says the contact is finished. "
             "selected_entries contains complete already-selected observations; use their bodies "
             "directly, or rehydrate through read_learning_material when needed. "
             "Stay in this conversation: use search_state_history(seed_id, questions, rationale) "
@@ -5919,16 +6200,16 @@ treat an existing Object as new.
             )
         else:
             prompt += (
-                "\nSTANDALONE QUESTION CONTACT: discover the full bounded set of useful "
-                "questions, then work on only the first unfinished question in this contact. "
-                "After its ordinary result is accepted, finish with an empty object. The host "
-                "journals all other selected questions for the next authorized contact. "
+                "\nSTANDALONE LEARNING: discover the full bounded set of useful questions. "
+                "Start the prepared question and follow the host's next instruction after "
+                "each result. A prepared_question means continue in the same session, even "
+                "when the preceding result says accepted. Reuse the issued source locators. "
                 f"Native work has {learning_seconds:g} seconds of the unchanged "
                 f"{session_timeout:g}-second hard contact deadline. The remaining "
                 f"{session_timeout - learning_seconds:g} seconds are for the terminal response "
                 "and provider usage. A callback already in flight may finish atomically. "
-                "When the host checkpoints or accepts this question, return the empty object "
-                "immediately; no further research or acknowledgement reasoning is needed. "
+                "Return an empty object only when the host says to finish, checkpoints the "
+                "remaining questions, or acknowledges an empty selection. "
                 "A checkpoint does not complete unfinished questions "
                 "or grant another call. Do not repeat accepted work.\n"
             )
@@ -5969,6 +6250,7 @@ treat an existing Object as new.
                     return checkpoint_learning_phase(name, payload)
                 if (
                     goal_reasoning is None
+                    and not metered()
                     and not learning_settled()
                     and any(state.native.outcome() is not None for state in prepared.values())
                     and not (
@@ -6017,21 +6299,35 @@ treat an existing Object as new.
                     and prepared[payload["seed_id"]].native.outcome() is not None
                 ):
                     if not learning_settled():
-                        # The accepted native outcome owns this boundary. Save the
-                        # remainder before replying; do not wait for another tool or
-                        # model terminal message to establish continuation custody.
-                        checkpoint_learning_phase(
-                            name, {"seed_id": payload["seed_id"]}, question_yield=True
+                        outcome = prepared[payload["seed_id"]].native.outcome()
+                        next_seed = next(
+                            seed for seed in selected or ()
+                            if seed not in prepared or prepared[seed].native.outcome() is None
                         )
-                        # Preserve the exact durable receipt on authorized duplicate
-                        # acknowledgement; the outer session clock remains fresh.
-                        result["learning_checkpoint"] = phase_checkpoint
-                    result["instruction"] = (
-                        "This standalone Learning contact is finished; its native result is "
-                        "retained, including any pending publication. Return an empty object "
-                        "{} now. Do not repeat acknowledged work or call another tool. "
-                        "The host retains all remaining questions; this grants no new call."
-                    )
+                        if (
+                            metered() and phase_checkpoint is None
+                            and not acknowledged_submission
+                            and getattr(outcome, "disposition", None) != "publication_pending"
+                            and monotonic() - session_started < learning_seconds
+                        ):
+                            result["prepared_question"] = prepare({"seed_id": next_seed})
+                            result["instruction"] = (
+                                "The prior question is accepted. Continue with prepared_question "
+                                "and its exact contracts. Use selected_source_pages and the originals "
+                                "already delivered at reused_source_locators. Do not re-prepare or "
+                                "reread that material. Search only for a missing fact."
+                            )
+                        elif not metered() or phase_checkpoint is not None or not acknowledged_submission:
+                            checkpoint_learning_phase(
+                                name, {"seed_id": payload["seed_id"]}, question_yield=True
+                            )
+                            result["learning_checkpoint"] = phase_checkpoint
+                    if phase_checkpoint is not None or learning_settled():
+                        result["instruction"] = (
+                            "The host retained the native result and any pending publication. "
+                            "Finish now. Do not repeat acknowledged work or call another tool."
+                            " If a terminal response is requested, return an empty object {}."
+                        )
                 if (
                     goal_reasoning is not None
                     and monotonic() - session_started >= learning_seconds
@@ -6041,6 +6337,13 @@ treat an existing Object as new.
                     # Its exact acknowledged effects remain alongside the checkpoint.
                     result["learning_checkpoint"] = checkpoint_learning_phase(name, payload)
                 result["session_time_budget"] = session_time_budget()
+                if (
+                    terminal is not None
+                    and not callback_failed
+                    and name in {"select_learning_questions", "submit_learning_result"}
+                    and learning_settled()
+                ):
+                    terminal.set()
                 return result
 
             return invoke
@@ -6217,14 +6520,18 @@ treat an existing Object as new.
                 remaining = max(0.0, session_timeout - (monotonic() - session_started))
                 if remaining <= 0:
                     raise CodexCliTimeout("Learning setup exhausted the session deadline")
-                return self._tool_runner(
-                    (*command[:-1], *extra, command[-1]),
-                    text,
-                    workspace,
-                    min(timeout, remaining),
-                    environment,
-                    check_learning_contact,
-                )
+                token = native_stage_terminal.set(terminal)
+                try:
+                    return self._tool_runner(
+                        (*command[:-1], *extra, command[-1]),
+                        text,
+                        workspace,
+                        min(timeout, remaining),
+                        environment,
+                        check_learning_contact,
+                    )
+                finally:
+                    native_stage_terminal.reset(token)
 
             try:
                 raw = self._run_structured_stage(
@@ -6233,10 +6540,15 @@ treat an existing Object as new.
                     stage_slug="learning-pass",
                     response_label="Learning pass",
                     runner=run,
-                    # Share the existing aggregate deadline across the three native tasks.
+                    # Direct MCP preserves the complete output of standalone Learning tools.
+                    # The shared Goal conversation retains its existing tool transport.
+                    without_tools=goal_reasoning is None,
                     timeout_seconds=session_timeout,
                 )
                 _validate_native_completion(raw, "Learning pass")
+            except NativeStageComplete:
+                if terminal is None or not terminal.is_set() or callback_failed:
+                    raise
             except LearningBudgetPaused:
                 if phase_checkpoint is None or goal_reasoning is not None:
                     raise
@@ -7782,6 +8094,25 @@ def _provider_payload(request: SemanticTurnRequest) -> dict[str, object]:
         "record_catalog": record_catalog,
         "allowed_tools": allowed_tools,
     }
+    if goal_gap_wire.is_execution_check(request):
+        assessment = request.goal_assessment_context
+        assert assessment is not None
+        visible = {item["handle"] for item in record_catalog["evidence"]}
+        lookups = []
+        for source in assessment.sources:
+            if source.verified_lookup is None:
+                continue
+            handle = make_run_handle(
+                request.context.tenant_id, request.context.snapshot, HandleKind.EVIDENCE, source.evidence_id
+            ).token
+            if handle in visible:
+                lookups.append({
+                    "evidence": handle,
+                    "tool": source.verified_lookup.tool.model_dump(mode="json"),
+                    "arguments": json.loads(source.verified_lookup.arguments_json),
+                })
+        if lookups:
+            result["verified_work_lookups"] = lookups
     if request.remaining_new_investigations is not None:
         result["remaining_new_investigations"] = request.remaining_new_investigations
         result["inquiry_capacity_policy"] = (

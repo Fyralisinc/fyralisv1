@@ -23,6 +23,7 @@ from fyralis.tools import (
     ToolInvocation,
     ToolRef,
     ToolResult,
+    WriteConnectionPin,
     canonical_json,
 )
 
@@ -440,6 +441,10 @@ class WorkFrame(Contract):
     tool_calls: int = 0
     phase: Literal["idle", "model_reserved", "tool_reserved"] = "idle"
     pending: ToolInvocation | None = None
+    write_connection_pins: dict[Key, WriteConnectionPin] = Field(
+        default_factory=dict, exclude_if=lambda value: not value
+    )
+    write_connection_hold: Key | None = Field(default=None, exclude_if=lambda value: value is None)
     pending_reads: tuple[ToolInvocation, ...] = Field(
         default=(), max_length=4, exclude_if=lambda value: not value
     )
@@ -455,6 +460,9 @@ class WorkFrame(Contract):
     completion_commands: tuple[Key, ...] = ()
     verified_checks: dict[Key, Key] = Field(
         default_factory=dict, exclude_if=lambda value: not value
+    )
+    accepted_nulls: dict[Key, tuple[str, ...]] = Field(
+        default_factory=dict, max_length=32, exclude_if=lambda value: not value,
     )
     invalidated_commands: tuple[Key, ...] = ()
     stale_action_id: Key | None = Field(default=None, exclude_if=lambda value: value is None)

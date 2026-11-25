@@ -103,12 +103,15 @@ class ProductQuestionCoordinator:
         *,
         body_digest: str,
         state_entry_version_id: str | None = None,
+        select_goal: Callable[[QuestionRequest], QuestionRequest] | None = None,
     ) -> dict[str, Any]:
         store = self.store
         if store is None:
             raise RuntimeError("Durable Product Ask requests are unavailable")
         snapshot = self.answering.freeze_product_request(request)
         frozen = request.model_copy(update={"snapshot": snapshot})
+        if select_goal is not None:
+            frozen = select_goal(frozen)
         return cast(dict[str, Any], store.submit(frozen, body_digest, state_entry_version_id))
 
     def read(self, principal: PrincipalContext, request_id: str) -> dict[str, Any]:
@@ -124,6 +127,7 @@ class ProductQuestionCoordinator:
         *,
         lookup_only: bool = False,
         finalize: Callable[[QuestionRequest, GroundedAnswer], dict[str, Any]] | None = None,
+        prepare_goal: Callable[[QuestionRequest], QuestionRequest] | None = None,
     ) -> GroundedAnswer | None:
         store = self.store
         if store is None:
@@ -136,6 +140,7 @@ class ProductQuestionCoordinator:
                 request_id,
                 lookup_only=lookup_only,
                 **({"finalize": finalize} if finalize is not None else {}),
+                **({"prepare_goal": prepare_goal} if prepare_goal is not None else {}),
             ),
         )
 

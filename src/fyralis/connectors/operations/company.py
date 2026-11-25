@@ -18,6 +18,7 @@ from fyralis.connectors.http import (
     SourceTemporarilyUnavailable,
 )
 from fyralis.connectors.operations.read_feedback import with_source_read_feedback
+from fyralis.foundation.schema_fields import NULL_IS_VALUE
 from fyralis.foundation import AccessLabel, Contract
 from fyralis.tools import (
     ToolBinding,
@@ -122,11 +123,18 @@ class ProviderRecord(Contract):
     native_id: str
     content_json: str
     complete: bool
-    next_cursor: str | None = None
+    next_cursor: str | None = Field(
+        default=None, description="Cursor for the next page. An explicit null means there is no next page.",
+        json_schema_extra={NULL_IS_VALUE: True},
+    )
 
 
 class JiraCommentsReadRecord(ProviderRecord):
     verified: Literal[True] | None = Field(default=None, exclude_if=lambda value: value is None)
+    text: str | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+        description="Exact text observed by an independent comment lookup.",
+    )
 
 
 class JiraCommentWriteRecord(ProviderRecord):
@@ -208,7 +216,11 @@ def jira_bindings(
                 raise
             # The normal effect token and exact body can identify a saved comment
             # even when its acknowledgment was lost. This path only reads Jira.
-            recovered = reconcile_comment(context, value)
+            try:
+                recovered = reconcile_comment(context, value)
+            except ToolRejected:
+                # A denied read cannot establish that the earlier POST had no effect.
+                raise error from None
             if recovered is None:
                 raise
             context.acknowledge(canonical_json({"native_id": recovered.native_id}))
@@ -320,6 +332,7 @@ def jira_bindings(
                 content_json=canonical_json({"comments": [observed], "issue": subject}),
                 complete=True,
                 verified=True,
+                text=args.expected_text,
             )
         payload = client.get(
             issue_path + ("/changelog" if history else "/comment"),

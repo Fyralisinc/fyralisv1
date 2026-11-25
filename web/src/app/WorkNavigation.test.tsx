@@ -319,3 +319,15 @@ it("discards a delayed first-plan response after logout without revealing the ol
     ),
   ).toBe(false);
 });
+
+it("opens Work without hydrating company Goals, then loads the catalog when requested", async () => {
+  const { fetch, user } = setup();
+  expect(await screen.findByRole("region", { name: "Installed company work" })).toBeVisible();
+  const catalogReads = () => fetch.mock.calls.filter(([input]) =>
+    /^\/api\/(company\/cards|goals\?)/.test(String(input)),
+  );
+  expect(catalogReads()).toHaveLength(0);
+  await user.click(screen.getByRole("button", { name: "Company goals" }));
+  expect(await screen.findByRole("main", { name: "Your company goals" })).toBeVisible();
+  await waitFor(() => expect(catalogReads().length).toBeGreaterThan(0));
+});

@@ -324,6 +324,8 @@ export function createPreviewApi(founderHandoff = false) {
       return json(200, { actor_object_id: founder, provider_object_id: "rook", workspace_ids: [] });
     if (founderHandoff && path === "/api/work")
       return json(200, { items: [], next_cursor: null });
+    if (path === "/api/work/replies/latest" && method === "GET")
+      return json(200, { handoff: null });
     if (founderHandoff && path === "/api/work/assignments") {
       const goal = url.searchParams.get("goal_id");
       const item = retentionWork?.assignment;

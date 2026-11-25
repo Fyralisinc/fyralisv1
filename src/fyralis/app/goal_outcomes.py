@@ -46,7 +46,7 @@ from fyralis.foundation import (
     RunId,
     SystemClock,
 )
-from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
+from fyralis.retrieval import PostgresRetrieval
 from fyralis.semantic_loop import SemanticExecutionConfig, goal_digest
 
 
@@ -254,6 +254,8 @@ class GoalOutcomeService:
         goal_id: str,
         expectation_id: str,
         command: GoalOutcomeEvaluateRequest,
+        *,
+        business_assessment_id: str | None = None,
     ) -> GoalOutcomeRun:
         if self.pursuit_guard is not None:
             self.pursuit_guard(principal, goal_id)
@@ -305,19 +307,15 @@ class GoalOutcomeService:
                 + ". Search original outcome observations and separate "
                 "execution, immediate effect and parent benefit."
             )
-            boot = self._retrieval.bootstrap(
-                principal.tenant_id,
-                principal,
-                BootstrapRequest(
-                    mode=BootstrapMode.ANSWER, scope_id=RunId(run_id), question=question
-                ),
+            snapshot = self._retrieval.freeze_snapshot(
+                principal.tenant_id, principal, RunId(run_id)
             )
             request = QuestionRequest(
                 tenant_id=principal.tenant_id,
                 principal=principal,
                 question_run_id=RunId(run_id),
                 question=question,
-                snapshot=boot.snapshot,
+                snapshot=snapshot,
                 goal_id=goal_id,
                 goal_outcome_context=context,
                 goal_feedback_inputs=inputs,
@@ -325,7 +323,7 @@ class GoalOutcomeService:
                 context_evidence_ids=tuple(dict.fromkeys((
                     *command.source_evidence_ids,
                     *load_feedback_sources(
-                        self._connect, principal, goal_id, boot.snapshot,
+                        self._connect, principal, goal_id, snapshot,
                         expectation_id=expectation_id,
                     ),
                     *prior_sources,
@@ -366,7 +364,10 @@ class GoalOutcomeService:
         ):
             try:
                 released = self._answering.ask_with_receipt(frozen.question)
-                self._finish(principal, expectation_row, baseline, frozen, released)
+                self._finish(
+                    principal, expectation_row, baseline, frozen, released,
+                    business_assessment_id=business_assessment_id,
+                )
             except Exception as error:
                 with self._connect() as conn:
                     conn.execute(
@@ -395,6 +396,8 @@ class GoalOutcomeService:
         baseline: ReleasedGoalNext,
         frozen: FrozenGoalOutcome,
         released: ReleasedQuestionAnswer,
+        *,
+        business_assessment_id: str | None = None,
     ) -> None:
         details = released.answer.goal_outcome
         if details is None:
@@ -408,7 +411,17 @@ class GoalOutcomeService:
                 ),
             }
         )
-        goal = self._gaps.get(principal, expectation_row["goal_id"]).goal
+        business = self._gaps.get(principal, expectation_row["goal_id"], include_connections=False)
+        goal = business.goal
+        covered_by = None
+        if (
+            business_assessment_id is not None and business.current_gap.freshness == "current"
+            and business.current_gap.assessment_id == business_assessment_id
+        ):
+            assessment = self._gaps._store.get_assessment(principal, business_assessment_id)
+            cited = {c.evidence_id for segment in released.answer.segments for c in segment.citations}
+            if assessment is not None and cited <= set(assessment.released.receipt.evidence_ids):
+                covered_by = business_assessment_id
         try:
             with self._connect() as conn, conn.transaction():
                 conn.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
@@ -434,6 +447,12 @@ class GoalOutcomeService:
                     )
                 except ValueError:
                     promote = False
+                preserve_gap = promote and covered_by is not None and conn.execute(
+                    "SELECT 1 FROM semantic_runs.goal_gap_views WHERE tenant_id=%s AND "
+                    "principal_digest=%s AND goal_id=%s AND latest_assessment_id=%s AND "
+                    "requested_generation=completed_generation FOR UPDATE",
+                    (str(principal.tenant_id), gap_principal_digest(principal), goal.goal_id, covered_by),
+                ).fetchone() is not None
                 updated = conn.execute(
                     "UPDATE semantic_runs.goal_outcome_assessments SET "
                     "status='completed',released=%s,promoted=%s,followup=%s,failure_code=NULL "
@@ -442,7 +461,7 @@ class GoalOutcomeService:
                     (
                         Jsonb(released.model_dump(mode="json")),
                         promote,
-                        "pending" if promote else "none",
+                        "not_applicable" if preserve_gap else "pending" if promote else "none",
                         str(principal.tenant_id),
                         str(frozen.question.question_run_id),
                     ),
@@ -465,13 +484,15 @@ class GoalOutcomeService:
                         "WHERE tenant_id=%s AND principal_digest=%s AND (goal_id=%s OR goal_id IN "
                         "(SELECT parent_goal_id FROM "
                         "semantic_runs.goal_child_origins WHERE tenant_id=%s AND "
-                        "child_goal_id=%s))",
+                        "child_goal_id=%s)) AND (%s::text IS NULL OR latest_assessment_id IS DISTINCT FROM %s)",
                         (
                             str(principal.tenant_id),
                             gap_principal_digest(principal),
                             expectation_row["goal_id"],
                             str(principal.tenant_id),
                             expectation_row["goal_id"],
+                            covered_by if preserve_gap else None,
+                            covered_by,
                         ),
                     )
         except (SerializationFailure, UniqueViolation) as error:
@@ -559,7 +580,7 @@ class GoalOutcomeService:
         if row is None or row["followup"] != "pending":
             return
         try:
-            current = self._gaps.get(principal, goal_id)
+            current = self._gaps.get(principal, goal_id, include_connections=False)
             disposition = "not_applicable" if current.goal.status != "active" else "completed"
             if disposition == "completed":
                 self._gaps.request_refresh(principal, goal_id, "outcome:" + assessment_id)

@@ -256,12 +256,14 @@ class ProductAskHttpApp:
         *,
         authenticate: Callable[[Mapping[str, str]], PrincipalContext | None],
         goal_reader: Callable[[PrincipalContext, str], Any] | None = None,
+        authorize_goal: Callable[[PrincipalContext, str], None] | None = None,
         actor_object_id: ObjectId | None = None,
         object_reader: ObjectReader | None = None,
         personal_reader: Callable[[PrincipalContext], dict[str, Any]] | None = None,
         changes_reader: Callable[[PrincipalContext, str | None], dict[str, Any]] | None = None,
         record_reader: Callable[[PrincipalContext, str | None, str], dict[str, Any]] | None = None,
         question_context_reader: Callable[[QuestionRequest], QuestionRequest] | None = None,
+        question_goal_selector: Callable[[QuestionRequest], QuestionRequest] | None = None,
         conversation: Any = None,
         work: WorkService | None = None,
         question_config: SemanticExecutionConfig | None = None,
@@ -274,6 +276,7 @@ class ProductAskHttpApp:
             authenticate,
             goal_reader,
         )
+        self._authorize_goal = authorize_goal if authorize_goal is not None else goal_reader
         self._actor = actor_object_id
         if actor_object_id is not None and object_reader is None:
             raise ValueError("A configured Ask actor requires an authorized Object reader")
@@ -282,6 +285,7 @@ class ProductAskHttpApp:
         self._changes_reader = changes_reader
         self._record_reader = record_reader
         self._question_context_reader = question_context_reader
+        self._question_goal_selector = question_goal_selector
         self._conversation = conversation
         self._work = work
         self._questions = ProductQuestionCoordinator(answering, config=question_config)
@@ -730,7 +734,11 @@ class ProductAskHttpApp:
                 )
             workflow_authoring = getattr(self._conversation, "workflow_authoring", None)
             workflow_controls = ()
-            if workflow_authoring is not None and (message_context or ask.message_text):
+            if (
+                not read_only
+                and workflow_authoring is not None
+                and (message_context or ask.message_text)
+            ):
                 workflow_controls = await asyncio.to_thread(
                     workflow_authoring.authorized_controls,
                     principal,
@@ -760,7 +768,7 @@ class ProductAskHttpApp:
                 message_work_id=ask.work_id,
                 message_reply_target=reply_target,
                 message_work_available=self._work is not None,
-                message_workflow_controls=() if read_only else workflow_controls,
+                message_workflow_controls=workflow_controls,
                 message_goal_version_id=ask.goal_version_id,
                 actor_context=actor_context or None,
                 actor_object_id=self._actor if actor_context else None,
@@ -781,12 +789,11 @@ class ProductAskHttpApp:
                         raise QuestionNotAnswered(
                             "Request ID already belongs to a different question"
                         )
-                    question_request = QuestionRequest.model_validate_json(
-                        json.dumps(existing["question_request"])
-                    )
+            goal_selector = self._question_goal_selector if store is not None else None
             if (
                 existing is None
                 and ask.goal_id is not None
+                and goal_selector is None
                 and self._question_context_reader is not None
             ):
                 question_request = await asyncio.to_thread(
@@ -838,10 +845,13 @@ class ProductAskHttpApp:
                         ),
                     })
             if store is not None:
-                row = await asyncio.to_thread(
-                    self._questions.submit, question_request, body_digest=digest,
-                    state_entry_version_id=ask.state_entry_version_id,
-                )
+                row = existing
+                if row is None:
+                    row = await asyncio.to_thread(
+                        self._questions.submit, question_request, body_digest=digest,
+                        state_entry_version_id=ask.state_entry_version_id,
+                        select_goal=goal_selector if ask.goal_id is not None else None,
+                    )
                 if row["status"] in {"pending", "running"}:
                     task = self._start_request(
                         principal,
@@ -852,10 +862,13 @@ class ProductAskHttpApp:
                             "context_owner_object_id"
                         ),
                     )
-                    await asyncio.wait({task}, timeout=0.35)
-                    row = await asyncio.to_thread(self._questions.read, principal, conversation_id)
-                    if task.done() and not task.cancelled():
-                        task.result()
+                    if row["question_request"].get("goal_saved_selection") is None:
+                        await asyncio.wait({task}, timeout=0.35)
+                        row = await asyncio.to_thread(
+                            self._questions.read, principal, conversation_id
+                        )
+                        if task.done() and not task.cancelled():
+                            task.result()
                 await self._request_response(send, principal, row)
                 return
             answer = await asyncio.to_thread(
@@ -921,9 +934,9 @@ class ProductAskHttpApp:
 
     async def _authorize_thread_goal(self, principal: PrincipalContext, goal_id: str | None) -> None:
         if goal_id is not None:
-            if self._goal_reader is None:
+            if self._authorize_goal is None:
                 raise PermissionError('Goal reading is unavailable')
-            await asyncio.to_thread(self._goal_reader,principal,goal_id)
+            await asyncio.to_thread(self._authorize_goal, principal, goal_id)
 
     def _control_result(self, principal: PrincipalContext, ask: ProductAskRequest, request_id: str) -> dict[str,Any]:
         result={'conversation_id':request_id,'mode':ask.mode,'query':ask.message_text or ask.question,'goal_id':ask.goal_id}
@@ -1077,6 +1090,7 @@ class ProductAskHttpApp:
                         self._questions.run,
                         principal,
                         request_id,
+                        prepare_goal=self._question_context_reader,
                         **(
                             {"finalize": self._conversation.apply}
                             if self._conversation is not None

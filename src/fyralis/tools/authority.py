@@ -48,6 +48,21 @@ class PostgresToolAuthority:
             ).fetchone()
         return ToolGrant.model_validate_json(row[0]) if row else None
 
+    def disconnected_since(
+        self, principal: PrincipalContext, connection_id: str, generation: int
+    ) -> bool:
+        with self.connect() as conn:
+            row = conn.execute(
+                "SELECT EXISTS (SELECT 1 FROM tool_execution.authority_events "
+                "WHERE tenant_id=%s AND kind='connection' "
+                "AND payload_json::jsonb->>'connection_id'=%s "
+                "AND (payload_json::jsonb->>'generation')::bigint>%s "
+                "AND payload_json::jsonb->>'active'='false')",
+                (str(principal.tenant_id), connection_id, generation),
+            ).fetchone()
+        assert row is not None
+        return bool(row[0])
+
     def put_connection(self, issuer: PrincipalContext, connection: ToolConnection) -> None:
         if not self.can_manage(issuer, connection.tenant_id):
             raise PermissionError("Connection installation requires host management authority")

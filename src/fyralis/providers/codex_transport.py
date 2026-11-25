@@ -7,11 +7,13 @@ import time
 from collections import deque
 from collections.abc import Callable
 from contextlib import suppress
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from math import isfinite
 from pathlib import Path
 from tempfile import TemporaryFile
+from threading import Event
 from uuid import UUID, uuid4
 
 from jsonschema import Draft202012Validator
@@ -20,6 +22,20 @@ _REASONING_EFFORTS = frozenset({"low", "medium", "high", "xhigh"})
 
 
 _DIAGNOSTIC_HEARTBEAT_SECONDS = 15
+
+class NativeStageTerminal(Event):
+    """Completion signal shared with a transport that independently meters its requests."""
+
+    metered = False
+
+
+native_stage_terminal: ContextVar[NativeStageTerminal | None] = ContextVar(
+    "native_stage_terminal", default=None
+)
+
+
+class NativeStageComplete(RuntimeError):
+    """A durable native terminal closed an independently metered contact."""
 
 
 def _default_codex_executable() -> str:
@@ -140,6 +156,8 @@ def _command(
     workspace: Path,
     schema_path: Path,
     response_path: Path,
+    *,
+    without_tools: bool = False,
 ) -> tuple[str, ...]:
     return (
         config.executable,
@@ -153,9 +171,9 @@ def _command(
         "read-only",
         "--color",
         "never",
-        "--enable",
+        "--disable" if without_tools else "--enable",
         "code_mode",
-        "--enable",
+        "--disable" if without_tools else "--enable",
         "code_mode_only",
         "--disable",
         "shell_tool",

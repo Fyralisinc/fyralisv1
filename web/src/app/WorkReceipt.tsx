@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { api, ApiError } from "../api/client";
-import type { WorkFrame } from "../model";
+import type { SavedWorkReply, WorkFrame } from "../model";
 import { useGoalDraft } from "./GoalDrafts";
 import {
   artifactName,
@@ -17,6 +17,7 @@ import {
   verificationResults,
   resultArtifacts,
   resultData,
+  replyOwner,
 } from "./workPresentation";
 
 type WorkControlCommand = Parameters<typeof api.controlWork>[1];
@@ -49,6 +50,10 @@ export function WorkReceipt({
   decisionAction?: ReactNode;
 }) {
   const [work, setWork] = useState(initial);
+  const [savedReply, setSavedReply] = useState<{
+    workId: string;
+    reply: SavedWorkReply;
+  } | null>(null);
   const [draft, setDraft] = useGoalDraft<WorkWriting>(
     `work-reply:${initial.request.command_id}`,
     { text: "", waitKey: initial.wait?.key, question: initial.wait?.question },
@@ -97,7 +102,15 @@ export function WorkReceipt({
       try {
         const result = await api.readWork(initial.request.command_id);
         if (!active) return;
+        if (result.work.request.command_id !== initial.request.command_id)
+          throw new Error("Unexpected work identity");
         const accepted = acceptFrame(result.work);
+        if (accepted === result.work && result.last_reply !== undefined) {
+          const reply = result.last_reply;
+          setSavedReply(reply && reply.committed_version <= accepted.version
+            ? { workId: accepted.request.command_id, reply }
+            : null);
+        }
         setReadState("current");
         if (explicitReadRetry.current) {
           explicitReadRetry.current = false;
@@ -169,6 +182,25 @@ export function WorkReceipt({
         );
       } else {
         const accepted = acceptFrame(result.work);
+        const acknowledgement = result.acknowledgement;
+        if (
+          command.kind === "reply" && !command.decision &&
+          acknowledgement?.status === "committed" &&
+          acknowledgement.operation === "reply" &&
+          acknowledgement.command_id === command.command_id &&
+          acknowledgement.work_id === work.request.command_id &&
+          accepted.request.command_id === work.request.command_id &&
+          acknowledgement.committed_version === command.expected_version + 1 &&
+          acknowledgement.committed_version <= accepted.version
+        ) {
+          setSavedReply((previous) => previous?.workId === acknowledgement.work_id &&
+            previous.reply.committed_version > acknowledgement.committed_version
+            ? previous
+            : {
+                workId: acknowledgement.work_id,
+                reply: { message: command.message, committed_version: acknowledgement.committed_version },
+              });
+        }
         if (accepted === result.work) onWork?.(accepted);
       }
       onControl?.();
@@ -205,6 +237,9 @@ export function WorkReceipt({
     }
   };
   const terminal = ["completed", "failed", "cancelled"].includes(work.status);
+  const reply = readState === "current" && savedReply?.workId === work.request.command_id
+    && savedReply.reply.committed_version <= work.version ? savedReply.reply : null;
+  const owner = reply && !work.wait ? replyOwner(work.status) : null;
   const canReply =
     work.status === "waiting" &&
     work.wait?.reason === "human_decision" &&
@@ -438,6 +473,18 @@ export function WorkReceipt({
             {work.status.replaceAll("_", " ")}
           </p>
         </>
+      )}
+      {reply && owner && (
+        <section aria-label="Reply receipt">
+          <p role="status"><strong>Reply saved</strong> · {owner}</p>
+          <blockquote>{reply.message}</blockquote>
+        </section>
+      )}
+      {reply && !owner && (
+        <details className="work-reference">
+          <summary>Your last reply</summary>
+          <blockquote>{reply.message}</blockquote>
+        </details>
       )}
       {showPlan && assignmentStep && !terminal && !work.wait && activeStep && (
         <p>{activeStep.action}</p>

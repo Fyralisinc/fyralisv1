@@ -375,13 +375,42 @@ def test_later_time_pause_resumes_exact_pass_without_revisiting_completed_prefix
     )
     assert paused["processed_through_sequence"] == first["processed_through_sequence"]
     target = paused["passes"][-1]["learning_run_id"]
-    resumed = worker.resume_failed(request.principal, paused["job_id"], max_passes=1)
+
+    from scripts.compact_database_history import compact_history
+
+    with connection_factory() as connection:
+        connection.execute(
+            "UPDATE semantic_runs.background_learning_jobs SET result=%s WHERE job_id=%s",
+            (Jsonb(paused), paused["job_id"]),
+        )
+        assert compact_history(connection, str(tenant))["learning_jobs"] == 1
+        assert compact_history(connection, str(tenant))["learning_jobs"] == 0
+    reopened = worker_class(True)(connection_factory, loop, PostgresRetrieval(connection_factory))
+    reopened.transition_limit = 64
+    assert reopened.inspect_job(request.principal, paused["job_id"])["result"] == paused
+    resumed = reopened.resume_failed(request.principal, paused["job_id"], max_passes=1)
     assert resumed["passes"][0] == first["passes"][0]
     assert len(resumed["passes"]) == 2 and resumed["status"] in {"running", "completed"}
     assert resumed["passes"][-1]["learning_run_id"] == target
     assert resumed["passes"][-1]["learning_pass"].get("status", "completed") == "completed"
     assert worker.visited.count(first["passes"][0]["learning_run_id"]) == 1
-    assert worker.visited.count(target) == 2 and model.sessions == 2
+    assert (worker.visited + reopened.visited).count(target) == 2 and model.sessions == 2
     assert resumed["processed_through_sequence"] > first["processed_through_sequence"]
-    history = worker.inspect_job(request.principal, paused["job_id"])["previous_failures"]
+    history = reopened.inspect_job(request.principal, paused["job_id"])["previous_failures"]
     assert history[-1] == paused
+    with connection_factory() as connection:
+        connection.execute(
+            "UPDATE semantic_runs.background_learning_jobs SET recovery_history=%s WHERE job_id=%s",
+            (Jsonb([paused]), paused["job_id"]),
+        )
+        assert compact_history(connection, str(tenant))["learning_jobs"] == 1
+        assert compact_history(connection, str(tenant))["learning_jobs"] == 0
+        result, archive = connection.execute(
+            "SELECT result,recovery_history FROM semantic_runs.background_learning_jobs "
+            "WHERE tenant_id=%s AND job_id=%s",
+            (str(tenant), paused["job_id"]),
+        ).fetchone()
+    assert result["passes"] == resumed["passes"]
+    assert archive[-1]["passes"] == paused["passes"]
+    assert all(value["result_format"] == "pass_receipts" for value in (result, archive[-1]))
+    assert reopened.inspect_job(request.principal, paused["job_id"])["result"] == resumed

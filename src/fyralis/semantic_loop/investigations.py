@@ -39,6 +39,7 @@ from fyralis.semantic_loop.object_states import (
     _current_evidence_visible,
     _evidence_visible_at_snapshot,
     _visible_evidence_ids,
+    _visible_evidence_ids_now_and_at,
 )
 from fyralis.semantic_loop.types import (
     InquiryReadReceipt,
@@ -740,28 +741,30 @@ class PostgresInvestigationStore:
                 object_ids,
                 None if snapshot is None else snapshot.object_cutoff_version,
             )
-            rows = _visible_inquiry_rows(
-                cursor,
-                tenant_id,
-                principal,
-                _question_inquiry_rows(
-                    cursor, tenant_id, principal, evidence_cutoff_sequence, investigation_ids
-                ),
-                snapshot,
+            rows = _question_inquiry_rows(
+                cursor, tenant_id, principal, evidence_cutoff_sequence, investigation_ids
             )
-        terms = _terms(question)
-        focus = set(map(str, object_ids))
-        ranked = []
-        for row in rows:
-            overlap = len(focus & set(row["focus_object_ids"]))
-            text_overlap = len(terms & _terms(row["question"] + " " + row["resolution_need"]))
-            if overlap or text_overlap >= 2:
-                ranked.append((overlap, text_overlap, row))
-        ranked.sort(key=lambda item: (-item[0], -item[1], str(item[2]["investigation_id"])))
+            terms = _terms(question)
+            focus = set(map(str, object_ids))
+            ranked = []
+            for row in rows:
+                overlap = len(focus & set(row["focus_object_ids"]))
+                text_overlap = len(terms & _terms(row["question"] + " " + row["resolution_need"]))
+                if overlap or text_overlap >= 2:
+                    ranked.append((-overlap, -text_overlap, str(row["investigation_id"]), row))
+            ranked.sort(key=lambda item: item[:3])
+
+            # Visibility only removes candidates. Start with the best matches and advance
+            # past inaccessible rows until the original visible ranking is filled.
+            selected = []
+            for offset in range(0, len(ranked), max_results):
+                batch = [entry[3] for entry in ranked[offset:offset + max_results]]
+                selected.extend(_visible_inquiry_rows(cursor, tenant_id, principal, batch, snapshot))
+                if len(selected) >= max_results:
+                    break
+        selected = selected[:max_results]
         return InvestigationActivation(
-            question_read_receipts=tuple(
-                _inquiry_read_receipt(row) for _, _, row in ranked[:max_results]
-            ),
+            question_read_receipts=tuple(_inquiry_read_receipt(row) for row in selected),
             question_uncertainties=tuple(
                 QuestionUncertainty(
                     investigation_id=row["investigation_id"] if include_ids else None,
@@ -771,7 +774,7 @@ class PostgresInvestigationStore:
                     working_state=row["working_state"],
                     next_needed=row["next_needed"],
                 )
-                for _, _, row in ranked[:max_results]
+                for row in selected
             ),
         )
 
@@ -1907,11 +1910,11 @@ def _visible_inquiry_rows(
         return []
     support = [_support_ids(row) for row in rows]
     evidence_ids = tuple(sorted({identifier for ids in support for identifier in ids}))
-    visible_evidence = _visible_evidence_ids(cursor, tenant_id, principal, evidence_ids)
-    if snapshot is not None:
-        visible_evidence &= _visible_evidence_ids(
-            cursor, tenant_id, principal, evidence_ids, snapshot
-        )
+    visible_evidence = (
+        _visible_evidence_ids(cursor, tenant_id, principal, evidence_ids)
+        if snapshot is None
+        else _visible_evidence_ids_now_and_at(cursor, tenant_id, principal, evidence_ids, snapshot)
+    )
     objects = [
         set(row.get("input_object_ids", ()))
         | (set(row["focus_object_ids"]) if include_focus else set())

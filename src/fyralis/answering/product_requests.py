@@ -22,7 +22,7 @@ from fyralis.answering.types import (
     QuestionRequest,
     ReleasedQuestionAnswer,
 )
-from fyralis.foundation import ObjectId, PrincipalContext
+from fyralis.foundation import ObjectId, PostgresSessionLocks, PrincipalContext
 from fyralis.retrieval import RetrievalError
 from fyralis.semantic_loop.question_intent import without_conversation_history
 
@@ -37,8 +37,11 @@ class ProductRequestConflict(QuestionNotAnswered):
 
 
 class PostgresProductRequests:
-    def __init__(self, connect: ConnectionFactory) -> None:
+    def __init__(
+        self, connect: ConnectionFactory, *, session_locks: PostgresSessionLocks | None = None,
+    ) -> None:
         self._connect = connect
+        self._session_locks = session_locks or PostgresSessionLocks(connect)
 
     def private_goal_writing(self, principal: PrincipalContext) -> list[dict[str, Any]]:
         with self._connect() as c:
@@ -368,150 +371,171 @@ class PostgresProductRequests:
         self, service: "QuestionAnsweringService", principal: PrincipalContext, request_id: str,
         *, lookup_only: bool = False,
         finalize: Callable[[QuestionRequest, GroundedAnswer], dict[str, Any]] | None = None,
+        prepare_goal: Callable[[QuestionRequest], QuestionRequest] | None = None,
     ) -> GroundedAnswer | None:
         row = self.read(principal, request_id)
         if row["status"] not in {"pending", "running"}:
             return None
         # Session lock is released on host loss. The native journal separately fences
         # model attempts and preserves inflight/indeterminate work across recovery.
-        with self._connect() as lock:
-            key = json.dumps([str(principal.tenant_id), request_id])
-            if not cast(tuple[bool], lock.execute(
-                "SELECT pg_try_advisory_lock(hashtextextended(%s,0))", (key,)
-            ).fetchone())[0]:
+        key = json.dumps([str(principal.tenant_id), request_id])
+        with self._session_locks.try_lock(key) as acquired:
+            if not acquired:
                 return None
-            lock.commit()
-            try:
-                row = self.read(principal, request_id)
-                if row["status"] not in {"pending", "running"}:
+            row = self.read(principal, request_id)
+            if row["status"] not in {"pending", "running"}:
+                return None
+            request = QuestionRequest.model_validate_json(json.dumps(row["question_request"]))
+            if lookup_only and request.goal_saved_selection is not None:
+                return None
+            with self._connect() as c:
+                claimed = c.execute(
+                    """
+                    UPDATE semantic_runs.product_ask_requests SET
+                    status='running',updated_at=clock_timestamp() WHERE tenant_id=%s AND
+                    request_id=%s AND status IN ('pending','running')
+                    """,
+                    (str(principal.tenant_id), request_id),
+                )
+                if claimed.rowcount != 1:
                     return None
+            started = time.perf_counter()
+            try:
+                from fyralis.answering.stored_answers import clarify_subject, stored_answer
+
+                prepare_ms = synthesis_ms = 0.0
+                if row["answer"] is not None:
+                    answer = self._saved_answer(service, principal, row)
+                    receipt = (
+                        QuestionReleaseReceipt.model_validate_json(
+                            json.dumps(row["release_receipt"])
+                        )
+                        if row["release_receipt"] is not None else None
+                    )
+                    lookup_ms = 0.0
+                else:
+                    if request.goal_saved_selection is not None:
+                        if prepare_goal is None:
+                            raise RuntimeError("Saved Goal context preparation is unavailable")
+                        with service.authorization_boundary():
+                            request = prepare_goal(request)
+                            if request.goal_saved_selection is not None:
+                                raise RuntimeError("Saved Goal context was not prepared")
+                            service.reauthorize_feedback(request)
+                        with self._connect() as c:
+                            prepared = c.execute(
+                                "UPDATE semantic_runs.product_ask_requests "
+                                "SET question_request=%s::jsonb "
+                                "WHERE tenant_id=%s AND request_id=%s AND status='running'",
+                                (
+                                    request.model_dump_json(), str(principal.tenant_id),
+                                    request_id,
+                                ),
+                            )
+                            if prepared.rowcount != 1:
+                                return None
+                        prepare_ms = (time.perf_counter() - started) * 1000
+                    lookup_started = time.perf_counter()
+                    answer = stored_answer(
+                        service, request, state_entry_version_id=row["state_entry_version_id"]
+                    )
+                    lookup_ms = (time.perf_counter() - lookup_started) * 1000
+                    if answer is None and lookup_only:
+                        # Release the session lock/connection before waiting for generation.
+                        # The ordinary worker owns preparation, inference and recovery.
+                        return None
+                    receipt = None
+                    if answer is None:
+                        preparing = time.perf_counter()
+                        if self.read(principal, request_id)["status"] == "cancelled":
+                            return None
+                        request = service.prepare_product_context(request)
+                        with self._connect() as c:
+                            c.execute(
+                                "UPDATE semantic_runs.product_ask_requests "
+                                "SET question_request=%s::jsonb "
+                                "WHERE tenant_id=%s AND request_id=%s AND status='running'",
+                                (
+                                    request.model_dump_json(),
+                                    str(principal.tenant_id),
+                                    request_id,
+                                ),
+                            )
+                        answer = clarify_subject(service, request)
+                        prepare_ms += (time.perf_counter() - preparing) * 1000
+                        if answer is None:
+                            synthesizing = time.perf_counter()
+                            release = service.ask_with_receipt(request)
+                            answer, receipt = release.answer, release.receipt
+                            synthesis_ms = (time.perf_counter() - synthesizing) * 1000
+                # This commit is the recovery boundary before native side effects.
+                with self._connect() as c:
+                    staged = c.execute(
+                        "UPDATE semantic_runs.product_ask_requests SET answer=%s::jsonb,"
+                        "release_receipt=%s::jsonb WHERE tenant_id=%s AND request_id=%s "
+                        "AND status='running'",
+                        (
+                            answer.model_dump_json(),
+                            None if receipt is None else receipt.model_dump_json(),
+                            str(principal.tenant_id), request_id,
+                        ),
+                    )
+                    if staged.rowcount != 1:
+                        return None
+                persisting = time.perf_counter()
+                with self._connect() as c:
+                    # Fence cancellation while finalizing native operations. A crash after
+                    # a report append replays its stable command before completing this row.
+                    status = c.execute(
+                        "SELECT status FROM semantic_runs.product_ask_requests "
+                        "WHERE tenant_id=%s AND request_id=%s FOR UPDATE",
+                        (str(principal.tenant_id), request_id),
+                    ).fetchone()
+                    if status is None or status[0] != "running":
+                        return None
+                    message_receipt = (
+                        finalize(request, answer)
+                        if finalize is not None and request.user_message else None
+                    )
+                    saved = c.execute(
+                        """
+                        UPDATE semantic_runs.product_ask_requests SET
+                        status='completed',message_receipt=%s::jsonb,elapsed_ms=%s,updated_at=clock_timestamp()
+                        WHERE tenant_id=%s AND request_id=%s AND status='running'
+                        """,
+                        (
+                            None if message_receipt is None else json.dumps(message_receipt),
+                            (time.perf_counter() - started) * 1000,
+                            str(principal.tenant_id),
+                            request_id,
+                        ),
+                    )
+                    if saved.rowcount == 1:
+                        logging.getLogger(__name__).info(
+                            "ask_timing request=%s lookup_ms=%.3f prepare_ms=%.3f "
+                            "synthesis_ms=%.3f persist_ms=%.3f",
+                            request_id, lookup_ms, prepare_ms, synthesis_ms,
+                            (time.perf_counter() - persisting) * 1000,
+                        )
+                        return answer
+            except Exception as error:
+                logging.getLogger(__name__).exception("Ask request failed: %s", request_id)
+                # Raw diagnostics stay server-side; never expose company content or credentials.
+                code = (
+                    error.error_code
+                    if isinstance(error, QuestionNotAnswered) and error.error_code
+                    else type(error).__name__
+                )
                 with self._connect() as c:
                     c.execute(
                         """
                         UPDATE semantic_runs.product_ask_requests SET
-                        status='running',updated_at=clock_timestamp() WHERE tenant_id=%s AND
-                        request_id=%s AND status IN ('pending','running')
+                        status='failed',error_code=%s,updated_at=clock_timestamp()
+                        WHERE tenant_id=%s
+                        AND request_id=%s AND status='running'
                         """,
-                        (str(principal.tenant_id), request_id),
+                        (code, str(principal.tenant_id), request_id),
                     )
-                request = QuestionRequest.model_validate_json(json.dumps(row["question_request"]))
-                started = time.perf_counter()
-                try:
-                    from fyralis.answering.stored_answers import clarify_subject, stored_answer
-
-                    if row["answer"] is not None:
-                        answer = self._saved_answer(service, principal, row)
-                        receipt = (
-                            QuestionReleaseReceipt.model_validate_json(
-                                json.dumps(row["release_receipt"])
-                            )
-                            if row["release_receipt"] is not None else None
-                        )
-                        lookup_ms = prepare_ms = synthesis_ms = 0.0
-                    else:
-                        answer = stored_answer(
-                            service, request, state_entry_version_id=row["state_entry_version_id"]
-                        )
-                        lookup_ms = (time.perf_counter() - started) * 1000
-                        if answer is None and lookup_only:
-                            # Release the session lock/connection before waiting for generation.
-                            # The ordinary worker owns preparation, inference and recovery.
-                            return None
-                        receipt = None
-                        prepare_ms = synthesis_ms = 0.0
-                        if answer is None:
-                            preparing = time.perf_counter()
-                            if self.read(principal, request_id)["status"] == "cancelled":
-                                return None
-                            request = service.prepare_product_context(request)
-                            with self._connect() as c:
-                                c.execute(
-                                    "UPDATE semantic_runs.product_ask_requests "
-                                    "SET question_request=%s::jsonb "
-                                    "WHERE tenant_id=%s AND request_id=%s AND status='running'",
-                                    (
-                                        request.model_dump_json(),
-                                        str(principal.tenant_id),
-                                        request_id,
-                                    ),
-                                )
-                            answer = clarify_subject(service, request)
-                            prepare_ms = (time.perf_counter() - preparing) * 1000
-                            if answer is None:
-                                synthesizing = time.perf_counter()
-                                release = service.ask_with_receipt(request)
-                                answer, receipt = release.answer, release.receipt
-                                synthesis_ms = (time.perf_counter() - synthesizing) * 1000
-                    # This commit is the recovery boundary before native side effects.
-                    with self._connect() as c:
-                        staged = c.execute(
-                            "UPDATE semantic_runs.product_ask_requests SET answer=%s::jsonb,"
-                            "release_receipt=%s::jsonb WHERE tenant_id=%s AND request_id=%s "
-                            "AND status='running'",
-                            (
-                                answer.model_dump_json(),
-                                None if receipt is None else receipt.model_dump_json(),
-                                str(principal.tenant_id), request_id,
-                            ),
-                        )
-                        if staged.rowcount != 1:
-                            return None
-                    persisting = time.perf_counter()
-                    with self._connect() as c:
-                        # Fence cancellation while finalizing native operations. A crash after
-                        # a report append replays its stable command before completing this row.
-                        status = c.execute(
-                            "SELECT status FROM semantic_runs.product_ask_requests "
-                            "WHERE tenant_id=%s AND request_id=%s FOR UPDATE",
-                            (str(principal.tenant_id), request_id),
-                        ).fetchone()
-                        if status is None or status[0] != "running":
-                            return None
-                        message_receipt = (
-                            finalize(request, answer)
-                            if finalize is not None and request.user_message else None
-                        )
-                        saved = c.execute(
-                            """
-                            UPDATE semantic_runs.product_ask_requests SET
-                            status='completed',message_receipt=%s::jsonb,elapsed_ms=%s,updated_at=clock_timestamp()
-                            WHERE tenant_id=%s AND request_id=%s AND status='running'
-                            """,
-                            (
-                                None if message_receipt is None else json.dumps(message_receipt),
-                                (time.perf_counter() - started) * 1000,
-                                str(principal.tenant_id),
-                                request_id,
-                            ),
-                        )
-                        if saved.rowcount == 1:
-                            logging.getLogger(__name__).info(
-                                "ask_timing request=%s lookup_ms=%.3f prepare_ms=%.3f "
-                                "synthesis_ms=%.3f persist_ms=%.3f",
-                                request_id, lookup_ms, prepare_ms, synthesis_ms,
-                                (time.perf_counter() - persisting) * 1000,
-                            )
-                            return answer
-                except Exception as error:
-                    logging.getLogger(__name__).exception("Ask request failed: %s", request_id)
-                    # Raw diagnostics stay server-side; never expose company content or credentials.
-                    code = (
-                        error.error_code
-                        if isinstance(error, QuestionNotAnswered) and error.error_code
-                        else type(error).__name__
-                    )
-                    with self._connect() as c:
-                        c.execute(
-                            """
-                            UPDATE semantic_runs.product_ask_requests SET
-                            status='failed',error_code=%s,updated_at=clock_timestamp()
-                            WHERE tenant_id=%s
-                            AND request_id=%s AND status='running'
-                            """,
-                            (code, str(principal.tenant_id), request_id),
-                        )
-            finally:
-                lock.execute("SELECT pg_advisory_unlock(hashtextextended(%s,0))", (key,))
         return None
 
     def retry_message(

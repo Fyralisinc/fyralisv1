@@ -324,36 +324,42 @@ def test_context_fields_page_without_losing_an_earlier_replacement():
     assert view.context == {key: value["replace"] for key, value in packet["context_delta"].items()}
 
 
-@pytest.mark.parametrize(
-    "sizes,first_count", [([16_000] * 5 + [40_000, 1_000], 6), ([140_000, 1_000], 1)]
-)
-def test_page_finishes_the_crossing_record_and_stops(sizes, first_count):
-    rows = [{"handle": f"r{i}", "preview": "x" * size} for i, size in enumerate(sizes)]
+def test_page_defers_the_crossing_record_and_keeps_it_whole():
+    rows = [
+        {"handle": f"r{i}", "preview": "x" * size}
+        for i, size in enumerate([16_000] * 5 + [40_000, 1_000])
+    ]
     packet = {"status": "pending", "record_catalog_delta": {"evidence": {"upsert": rows}}}
     first = context_page(
-        packet,
-        offset=0,
-        scope="s" * 64,
-        view="restore",
-        limit=100_000,
+        packet, offset=0, scope="s" * 64, view="restore", limit=100_000,
         measure=lambda value: len(json.dumps(value)),
     )
-    assert first["record_catalog_delta"]["evidence"]["upsert"] == rows[:first_count]
-    assert len(json.dumps(first)) > 100_000
+    assert first["record_catalog_delta"]["evidence"]["upsert"] == rows[:5]
     assert respects_page_target(first, 100_000)
-    bad = copy.deepcopy(first)
-    bad["record_catalog_delta"]["evidence"]["upsert"].append(rows[first_count])
-    assert not respects_page_target(bad, 100_000)
     second = context_page(
-        packet,
-        offset=first["context_page"]["next_offset"],
-        scope="s" * 64,
-        view="restore",
-        limit=100_000,
+        packet, offset=first["context_page"]["next_offset"], scope="s" * 64,
+        view="restore", limit=100_000, measure=lambda value: len(json.dumps(value)),
+    )
+    assert second["record_catalog_delta"]["evidence"]["upsert"] == rows[5:]
+    assert second["context_page"]["complete"]
+    assert respects_page_target(second, 100_000)
+
+
+def test_indivisible_record_has_an_explicit_budget_failure():
+    from fyralis.semantic_loop import SemanticHostDefect
+
+    packet = {"status": "pending", "original_sources": [{"preview": "x" * 140_000}]}
+    first = context_page(
+        packet, offset=0, scope="s" * 64, view="restore", limit=100_000,
         measure=lambda value: len(json.dumps(value)),
     )
-    assert second["record_catalog_delta"]["evidence"]["upsert"] == rows[first_count:]
-    assert second["context_page"]["complete"]
+    assert first["context_page"]["next_offset"] == 1 and respects_page_target(first, 100_000)
+    assert "original_sources" not in first
+    with pytest.raises(SemanticHostDefect, match="One complete Goal context field/record"):
+        context_page(
+            packet, offset=1, scope="s" * 64, view="restore", limit=100_000,
+            measure=lambda value: len(json.dumps(value)),
+        )
 
 
 def test_page_stops_at_an_exact_target_without_adding_another_record():
@@ -383,7 +389,7 @@ def test_page_stops_at_an_exact_target_without_adding_another_record():
     assert page == expected
 
 
-def test_sdk_preserves_one_oversized_catalog_record_then_continues_and_retries():
+def test_sdk_preserves_a_whole_catalog_record_when_it_moves_to_the_next_page():
     from fyralis.providers.codex_cli import _provider_payload
 
     _, turns = saved()
@@ -394,7 +400,7 @@ def test_sdk_preserves_one_oversized_catalog_record_then_continues_and_retries()
         for row in turn.context.resolved_objects
         if row.handle.token in eligible and row.kind != "person"
     )
-    name = "Full record: " + "🧱" * 120_000
+    name = "Full record: " + "🧱" * 78_000
 
     def change(context):
         return context.model_copy(
@@ -427,7 +433,7 @@ def test_sdk_preserves_one_oversized_catalog_record_then_continues_and_retries()
                 await sdk.call_tool("read_goal_reasoning", {"view": "restore"})
             ).structured_content
             await drain(sdk, first, view, pages=pages)
-            assert any(len(json.dumps(p, ensure_ascii=False)) > 100_000 for p in pages)
+            assert len(pages) >= 2 and all(respects_page_target(p, 100_000) for p in pages)
             assert view.catalog["objects"][token]["canonical_name"] == name
             assert len(view.catalog["objects"]) == 55 and len(view.catalog["evidence"]) == 37
             assert (
@@ -541,7 +547,7 @@ def test_paged_native_correction_publication_and_cold_replay(
     )
     assert result["page_count"] >= 2
     assert result["pages_respect_target"]
-    assert result["max_page_size"] >= 32_000
+    assert result["max_page_size"] <= 32_000
     assert result["cold"]["passed"] and result["cold"]["providers"] == 0
     assert result["cold"]["sql"].get("write_attempts", 0) == 0
     assert result["trace"][0] == ("gap", "corrected-issued-reference")

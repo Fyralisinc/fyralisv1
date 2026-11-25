@@ -178,8 +178,10 @@ class ConnectedAuthor(BASE_AUTHOR):
         return answer
 
 
+@pytest.mark.parametrize("check_withdrawal", [False, True], ids=["positive", "withdrawal"])
 def test_source_learning_goal_ask_share_one_native_company_and_recover(
     connection_factory, tenant, instant, tmp_path, monkeypatch, postgres_database_url,
+    check_withdrawal,
 ):
     # The existing transport actor is extended; no seeded State or Learning outcome shortcut.
     monkeypatch.setattr(journey, "WireAuthor", ConnectedAuthor)
@@ -272,7 +274,7 @@ def test_source_learning_goal_ask_share_one_native_company_and_recover(
         with connection_factory() as connection:
             next_id = connection.execute(
                 "SELECT run_id FROM semantic_runs.goal_next_runs WHERE tenant_id=%s "
-                "AND goal_id=%s AND frozen->'gap'->>'assessment_id'=%s",
+                "AND goal_id=%s AND frozen->'command'->>'expected_gap_assessment_id'=%s",
                 (tenant, env.goal.goal_id, gap.assessment_id),
             ).fetchone()[0]
         nxt = env.runtime.goal_next.read(env.viewer, env.goal.goal_id, next_id)
@@ -282,8 +284,13 @@ def test_source_learning_goal_ask_share_one_native_company_and_recover(
             "goal_id": env.goal.goal_id, "goal_version_id": env.goal.version_id,
         })
         assert any(LEARNED_QUESTION in r["text"] for r in answer["segments"])
+        source_id = report["message_receipt"]["report"]["evidence_id"]
         assert answer["segments"][0]["citations"]
+        citations = answer["segments"][0]["citations"]
+        assert source_id in {item["evidence_id"] for item in citations}
         assert report_text in answer["segments"][0]["text"]
+        code, original = await request(app, safe, "/evidence/" + source_id)
+        assert code == 200 and report_text in original["content"]
         return learned, answer
 
     try:
@@ -320,28 +327,30 @@ def test_source_learning_goal_ask_share_one_native_company_and_recover(
     assert automation.run_once()["learning"]["status"] == "not_due"
     status, replay = asyncio.run(request(app, safe, "/ask/" + answer["conversation_id"]))
     assert status == 200 and replay["segments"] == answer["segments"]
-    source = answer["segments"][0]["citations"][0]["evidence_id"]
-    with connection_factory() as connection:
-        access = connection.execute(
-            "SELECT access_compartments FROM evidence.items WHERE tenant_id=%s AND evidence_id=%s",
-            (tenant, source),
-        ).fetchone()[0]
-        connection.execute("UPDATE evidence.items SET access_compartments=ARRAY['withdrawn'] "
-                           "WHERE tenant_id=%s AND evidence_id=%s", (tenant, source))
-    status, hidden = asyncio.run(request(app, safe, "/ask/" + answer["conversation_id"]))
-    assert status == 422 and hidden == {"error": "answer_unavailable"}
-    status, older = asyncio.run(request(app, safe, "/ask/" + first_answer["conversation_id"]))
-    assert status == 200 and older["segments"] == first_answer["segments"]
-    assert env.runtime.investigations.read_current(
-        env.viewer, learned["seed_outcomes"][0]["investigation_ids"],
-    )[0].status == "unavailable"
-    with pytest.raises((PermissionError, SemanticRunConflict)):
-        env.runtime.scientific_learning_loop.authorize_completed_input(env.viewer, reference)
-    with connection_factory() as connection:
-        connection.execute("UPDATE evidence.items SET access_compartments=%s "
-                           "WHERE tenant_id=%s AND evidence_id=%s", (access, tenant, source))
-    status, restored = asyncio.run(request(app, safe, "/ask/" + answer["conversation_id"]))
-    assert status == 200 and restored["segments"] == answer["segments"]
+    if check_withdrawal:
+        source = answer["segments"][0]["citations"][0]["evidence_id"]
+        with connection_factory() as connection:
+            access = connection.execute(
+                "SELECT access_compartments FROM evidence.items "
+                "WHERE tenant_id=%s AND evidence_id=%s",
+                (tenant, source),
+            ).fetchone()[0]
+            connection.execute("UPDATE evidence.items SET access_compartments=ARRAY['withdrawn'] "
+                               "WHERE tenant_id=%s AND evidence_id=%s", (tenant, source))
+        status, hidden = asyncio.run(request(app, safe, "/ask/" + answer["conversation_id"]))
+        assert status == 422 and hidden == {"error": "answer_unavailable"}
+        status, older = asyncio.run(request(app, safe, "/ask/" + first_answer["conversation_id"]))
+        assert status == 200 and older["segments"] == first_answer["segments"]
+        assert env.runtime.investigations.read_current(
+            env.viewer, learned["seed_outcomes"][0]["investigation_ids"],
+        )[0].status == "unavailable"
+        with pytest.raises((PermissionError, SemanticRunConflict)):
+            env.runtime.scientific_learning_loop.authorize_completed_input(env.viewer, reference)
+        with connection_factory() as connection:
+            connection.execute("UPDATE evidence.items SET access_compartments=%s "
+                               "WHERE tenant_id=%s AND evidence_id=%s", (access, tenant, source))
+        status, restored = asyncio.run(request(app, safe, "/ask/" + answer["conversation_id"]))
+        assert status == 200 and restored["segments"] == answer["segments"]
     env.runtime.scientific_learning_loop.authorize_completed_input(env.viewer, reference)
     assert calls == (env.model.calls, env.identity.calls)
     cold = tmp_path / "connected-cold.json"

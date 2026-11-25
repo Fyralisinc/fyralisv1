@@ -1,15 +1,25 @@
 import json
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from threading import Event
+from time import monotonic, sleep
 
 import pytest
 
 from fyralis.app.learning_worker import BackgroundLearningWorker
-from fyralis.evidence import EvidenceLedger
-from fyralis.foundation import FrozenClock, PrincipalId
+from fyralis.evidence import EvidenceLedger, EvidenceRouteEvent, OutboxStatus, SemanticRoute
+from fyralis.foundation import EvidenceId, FrozenClock, PrincipalId
 from fyralis.objects import ObjectKind, ObjectRegistry, RegisterObjectRequest
 from fyralis.retrieval import PostgresRetrieval
+from fyralis.semantic_loop import (
+    NoChange,
+    RunMode,
+    SemanticDisposition,
+    SemanticExecutionConfig,
+    SemanticRunOutcome,
+)
 from fyralis.semantic_loop.object_states import _access_scope_digest
+from fyralis.workflows import PostgresAssimilationBatches, PostgresAssimilationJobs
 from fyralis.workflows.batch_store import _digest
 from tests.support.app_background_learning import _batches
 from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
@@ -355,3 +365,209 @@ def test_explicit_recovery_preserves_failure_and_refuses_inflight(
     other = principal.model_copy(update={"principal_id": PrincipalId("other-operator")})
     with pytest.raises(ValueError, match="not available"):
         worker.inspect_job(other, job_id)
+
+
+def _learning_source_event(tenant, event_id, evidence, instant):
+    evidence_id = EvidenceId(evidence)
+    return EvidenceRouteEvent(
+        event_id=event_id,
+        tenant_id=tenant,
+        evidence_id=evidence_id,
+        new_head_evidence_id=evidence_id,
+        semantic_route=SemanticRoute.ASSIMILATE,
+        status=OutboxStatus.PENDING,
+        attempts=0,
+        created_at=instant,
+    )
+
+
+def _unchanged_assimilation(tenant, run_id):
+    return SemanticRunOutcome(
+        tenant_id=tenant,
+        semantic_run_id=run_id,
+        mode=RunMode.ASSIMILATE,
+        disposition=SemanticDisposition.COMPLETED_NO_CHANGE,
+        semantic_calls=1,
+        searches=0,
+        repairs=0,
+        no_change=NoChange(reason="Evidence confirms existing State"),
+    )
+
+
+def test_grouping_during_learning_claim_preserves_exact_members_on_restart(
+    connection_factory, stage, instant, monkeypatch
+):
+    worker, loop, principal, model = stage
+    tenant = principal.tenant_id
+    config = SemanticExecutionConfig()
+    jobs = PostgresAssimilationJobs(connection_factory)
+    batches = PostgresAssimilationBatches(connection_factory)
+    _batches(connection_factory, principal, 1, 4)
+    with connection_factory() as connection:
+        originals = connection.execute(
+            "SELECT evidence_id FROM evidence.items WHERE tenant_id=%s ORDER BY evidence_sequence",
+            (str(tenant),),
+        ).fetchall()
+
+    def complete_singleton(event_id, evidence):
+        event = _learning_source_event(tenant, event_id, evidence, instant)
+        job = jobs.begin_or_load(event, principal, config, 1)
+        jobs.record_outcome(
+            tenant, event_id, _unchanged_assimilation(tenant, job.current_attempt.semantic_run_id)
+        )
+        return event
+
+    singleton = complete_singleton("library-revision", originals[0][0])
+    freeze = worker._retrieval.freeze_snapshot
+
+    def freeze_then_group(*args, **kwargs):
+        snapshot = freeze(*args, **kwargs)
+        group = batches.begin_or_load(
+            (singleton,), principal, config, 1, policy_id="regroup-test", target_size=1
+        )
+        batches.record_outcome(
+            tenant,
+            group.batch_id,
+            _unchanged_assimilation(tenant, group.current_attempt.semantic_run_id),
+        )
+        return snapshot
+
+    with monkeypatch.context() as cut:
+        cut.setattr(worker._retrieval, "freeze_snapshot", freeze_then_group)
+        assert worker.run_once(principal) == {"status": "not_due"}
+    assert not model.discovery_requests
+
+    group = batches.begin_or_load(
+        (singleton,), principal, config, 1, policy_id="regroup-test", target_size=1
+    )
+    expected = sorted([f"batch:{group.batch_id}", *(f"batch:batch-{n}" for n in range(1, 5))])
+    claimed = worker._claim(principal, _access_scope_digest(principal), _digest(principal))
+    assert claimed is not None
+    assert claimed["batch_ids"] == expected
+    complete_singleton("late-delivery", originals[1][0])
+
+    restarted = BackgroundLearningWorker(
+        connection_factory, loop, PostgresRetrieval(connection_factory)
+    )
+    recovered = restarted.run_once(principal)
+    assert recovered["status"] == "completed"
+    assert recovered["job_id"] == claimed["job_id"]
+    assert recovered["snapshot"] == claimed["snapshot"]
+    assert recovered["through_batch_count"] == len(expected)
+    assert len(model.discovery_requests) == 1
+    assert restarted.run_once(principal) == {"status": "not_due"}
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT batch_ids FROM semantic_runs.background_learning_jobs WHERE tenant_id=%s",
+            (str(tenant),),
+        ).fetchall() == [(expected,)]
+        assert connection.execute(
+            "SELECT receipt_id FROM workflow_assimilation.learning_pending_receipts "
+            "WHERE tenant_id=%s",
+            (str(tenant),),
+        ).fetchall() == [("single:late-delivery",)]
+
+
+@pytest.mark.parametrize("first_producer", ["singleton", "batch"])
+def test_concurrent_grouping_and_singleton_completion_leave_one_receipt(
+    connection_factory, stage, instant, first_producer
+):
+    _, _, principal, _ = stage
+    tenant = principal.tenant_id
+    with connection_factory() as connection:
+        original = connection.execute(
+            "SELECT evidence_id FROM evidence.items WHERE tenant_id=%s LIMIT 1", (str(tenant),)
+        ).fetchone()[0]
+    event = _learning_source_event(tenant, "concurrent-source", original, instant)
+    config = SemanticExecutionConfig()
+    job = PostgresAssimilationJobs(connection_factory).begin_or_load(event, principal, config, 1)
+    outcome = _unchanged_assimilation(tenant, job.current_attempt.semantic_run_id)
+
+    def complete_singleton(connect):
+        return PostgresAssimilationJobs(connect).record_outcome(tenant, event.event_id, outcome)
+
+    def group_event(connect):
+        return PostgresAssimilationBatches(connect).begin_or_load(
+            (event,), principal, config, 1, policy_id="concurrent-group", target_size=1
+        )
+
+    first, second = complete_singleton, group_event
+    if first_producer == "batch":
+        first, second = second, first
+    with (
+        connection_factory() as first_connection,
+        connection_factory() as second_connection,
+        connection_factory() as observer,
+        ThreadPoolExecutor(max_workers=1) as executor,
+    ):
+        with first_connection.transaction():
+            first_result = first(lambda: nullcontext(first_connection))
+            blocked = executor.submit(second, lambda: nullcontext(second_connection))
+            deadline = monotonic() + 5
+            while observer.execute(
+                "SELECT pg_blocking_pids(%s)", (second_connection.info.backend_pid,)
+            ).fetchone()[0] != [first_connection.info.backend_pid]:
+                assert monotonic() < deadline, "the second producer must wait for the same event"
+                sleep(0.005)
+        second_result = blocked.result(timeout=5)
+
+    group = second_result if first_producer == "singleton" else first_result
+    PostgresAssimilationBatches(connection_factory).record_outcome(
+        tenant,
+        group.batch_id,
+        _unchanged_assimilation(tenant, group.current_attempt.semantic_run_id),
+    )
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT receipt_id FROM workflow_assimilation.learning_pending_receipts "
+            "WHERE tenant_id=%s",
+            (str(tenant),),
+        ).fetchall() == [(f"batch:{group.batch_id}",)]
+
+
+def test_reopened_learning_claim_resumes_after_restart_with_newer_completion(
+    connection_factory, stage, monkeypatch
+):
+    from fyralis.providers import CodexCliTimeout
+
+    worker, loop, principal, model = stage
+    original_pass = worker._run_learning_pass
+
+    def lose_worker_receipt(*args, **kwargs):
+        original_pass(*args, **kwargs)
+        raise CodexCliTimeout("lost the older Learning worker receipt")
+
+    _batches(connection_factory, principal, 1, 5)
+    with monkeypatch.context() as cut:
+        cut.setattr(worker, "_run_learning_pass", lose_worker_receipt)
+        older = worker.run_once(principal)
+    assert older["status"] == "failed"
+    assert worker.inspect_job(principal, older["job_id"])["resumable"]
+
+    _batches(connection_factory, principal, 6, 10)
+    newer = worker.run_once(principal)
+    assert newer["status"] == "completed"
+    assert newer["job_id"] != older["job_id"]
+    assert newer["through_batch_count"] == 10
+
+    def crash_after_reopen(*args, **kwargs):
+        raise RuntimeError("worker stopped after reopening the original job")
+
+    with monkeypatch.context() as cut:
+        cut.setattr(worker, "_execute", crash_after_reopen)
+        with pytest.raises(RuntimeError, match="stopped after reopening"):
+            worker.resume_failed(principal, older["job_id"])
+    assert worker.inspect_job(principal, older["job_id"])["status"] == "running"
+
+    calls = len(model.hypothesis_requests)
+    restarted = BackgroundLearningWorker(
+        connection_factory, loop, PostgresRetrieval(connection_factory)
+    )
+    recovered = restarted.run_once(principal)
+    assert recovered["status"] == "completed"
+    assert recovered["job_id"] == older["job_id"]
+    assert recovered["snapshot"] == older["snapshot"]
+    assert recovered["through_batch_count"] == 5
+    assert len(model.hypothesis_requests) == calls
+    assert restarted.inspect_job(principal, newer["job_id"])["result"] == newer
+    assert restarted.run_once(principal) == {"status": "not_due"}

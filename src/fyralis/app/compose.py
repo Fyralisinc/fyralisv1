@@ -37,7 +37,7 @@ from fyralis.app.scenarios import ScenarioAuthorizer, ScenarioService
 from fyralis.connectors import PostgresDocumentCheckpoints
 from fyralis.evidence import EvidenceLedger
 from fyralis.execution import WorkService
-from fyralis.foundation import Clock, ObjectId, PrincipalContext
+from fyralis.foundation import Clock, ObjectId, PostgresSessionLocks, PrincipalContext
 from fyralis.memory import MemoryLedger
 from fyralis.objects import IdentityModel, IdentityReviewReader, IdentityService, ObjectRegistry
 from fyralis.retrieval import CandidateSearchBackend, EmbeddingTransport, PostgresRetrieval
@@ -163,6 +163,7 @@ def compose_runtime(
     *,
     clock: Clock | None = None,
     candidate_backend: CandidateSearchBackend | None = None,
+    session_locks: PostgresSessionLocks | None = None,
     state_embedding_transport: EmbeddingTransport | None = None,
     question_embedding_transport: EmbeddingTransport | None = None,
     identity_model: IdentityModel | None = None,
@@ -335,16 +336,17 @@ def compose_runtime(
         raise ValueError(
             "leases must cover all provider calls plus semantic/workflow processing margins"
         )
+    session_locks = session_locks or PostgresSessionLocks(connect)
     database_scope = RuntimeDatabaseScope(connect, clock)
     connect = database_scope.connect
     evidence = EvidenceLedger(connect, clock=clock)
     objects = ObjectRegistry(connect, evidence, clock=clock)
     memory = MemoryLedger(connect, clock=clock)
     retrieval = PostgresRetrieval(
-        connect,
+        database_scope.snapshot_connect,
         candidate_backend=candidate_backend,
         clock=clock,
-        in_write_transaction=lambda: database_scope.in_publication,
+        in_write_transaction=lambda: database_scope.manages_snapshot,
     )
     journal = PostgresRunJournal(
         connect,
@@ -356,7 +358,8 @@ def compose_runtime(
         connect,
         clock=clock,
         embedding_transport=state_embedding_transport,
-        in_write_transaction=lambda: database_scope.in_publication,
+        read_connect=database_scope.snapshot_connect,
+        in_write_transaction=lambda: database_scope.manages_snapshot,
     )
     learning = PostgresLearningStateWriter(connect, object_states, clock=clock)
     selected_model = (
@@ -364,13 +367,16 @@ def compose_runtime(
         if belief_reconciliation_model is None
         else ReconciliationSemanticModel(belief_reconciliation_model, model)
     )
-    goals = PostgresGoalStore(connect, clock=clock)
+    goals = PostgresGoalStore(
+        connect, clock=clock, read_connect=database_scope.snapshot_connect,
+        manages_snapshot=lambda: database_scope.manages_snapshot,
+    )
     graph = PostgresGoalGraphStore(connect)
     authority_bindings = PostgresAuthorityBindingStore(connect)
     decisions = PostgresDecisionStore(connect)
     delegations = PostgresDelegationStore(connect)
     scenarios = PostgresScenarioStore(connect)
-    product_requests = PostgresProductRequests(connect)
+    product_requests = PostgresProductRequests(connect, session_locks=session_locks)
     semantic_loop = SemanticLoop(
         selected_model,
         retrieval,
@@ -467,6 +473,7 @@ def compose_runtime(
         clock=clock,
         retrieval=retrieval,
         config=learning_config,
+        borrow_frontier_connection=database_scope.borrow_publication,
         goal_reader=GoalLearningReader(
             connect,
             retrieval,
@@ -492,6 +499,7 @@ def compose_runtime(
     answering.capability_reader = scientific_learning_reader.capabilities
     goal_reviews = GoalReviewService(
         connect,
+        session_locks=session_locks,
         model=goal_review_model,
         authorizer=goal_review_authorizer,
         consolidation_authorizer=goal_consolidation_authorizer,
@@ -499,6 +507,7 @@ def compose_runtime(
     )
     person_goals = PersonGoalService(
         connect,
+        session_locks=session_locks,
         owner_object_ids=person_goal_owner_object_ids,
         reader_authorizer=goal_gap_reader_authorizer,
         model=person_goal_model,
@@ -519,9 +528,18 @@ def compose_runtime(
             "investigation_inactivity_window": config.investigation_inactivity_window,
         }
     )
-    unified_goals = scientific_learning_model is not None and callable(
+    unified_goals = callable(
         getattr(scientific_learning_model, "run_goal_reasoning_with_tools", None)
     )
+    paged_next_model = scientific_learning_model if unified_goals else None
+    if (
+        not unified_goals
+        and company_work_installation is not None
+        and company_work_installation.goal_completion_scope is not None
+        and callable(getattr(model, "run_goal_reasoning_with_tools", None))
+    ):
+        # The pursuit already owns the assessment-to-Next transition.
+        paged_next_model = model
     goal_gaps = GoalGapService(
         connect,
         reasoner=(
@@ -563,7 +581,7 @@ def compose_runtime(
                 GoalReasoningCoordinator, goal_reasoning
             ).resolve(principal, goal_id, command)
         )
-        if unified_goals
+        if paged_next_model is not None
         else None,
         answering=answering,
         retrieval=retrieval,
@@ -579,9 +597,9 @@ def compose_runtime(
     )
     goal_reasoning = (
         GoalReasoningCoordinator(
-            scientific_learning_model, answering, semantic_loop, goal_gaps, goal_next
+            paged_next_model, answering, semantic_loop, goal_gaps, goal_next
         )
-        if unified_goals
+        if paged_next_model is not None
         else None
     )
     goal_outcomes = GoalOutcomeService(
@@ -649,7 +667,7 @@ def compose_runtime(
         capabilities=scientific_learning_reader.capabilities,
         connect=connect,
         database_scope=database_scope,
-        goal_reasoning=goal_reasoning,
+        goal_reasoning=goal_reasoning if unified_goals else None,
         goal_outcomes=goal_outcomes,
         goal_next=goal_next,
         goal_gaps=goal_gaps,
@@ -730,6 +748,7 @@ def compose_runtime(
                 connect,
                 scientific_learning_loop,
                 retrieval,
+                session_locks=session_locks,
                 clock=clock,
                 on_pass_completed=capability_inquiries.capture_pass,
                 goal_review=goal_reviews.run_once if goal_reviews.configured else None,
@@ -818,6 +837,7 @@ def compose_runtime(
                 )
             media_worker = MediaContributionWorker(
                 media,
+                session_locks=session_locks,
                 native_proof=human_processing_gate.proof,
                 installed_proof=human_processing_gate.installed,
                 owner_object_ids=human_processing_owner_object_ids,
@@ -834,6 +854,7 @@ def compose_runtime(
             human_inquiry_worker=HumanInquiryWorker(
                 capability_inquiries,
                 runner,
+                session_locks=session_locks,
                 authorized=True,
                 dispatch_gate=human_processing_gate,
                 owner_object_ids=human_processing_owner_object_ids,

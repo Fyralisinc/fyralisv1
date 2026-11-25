@@ -48,6 +48,13 @@ class GoalFeedbackInput(Contract):
     object_ids: tuple[ObjectId, ...]
 
 
+class SavedGoalSelection(Contract):
+    """Exact saved records selected for a committed Product Ask, awaiting authorization."""
+
+    assessment_id: NonEmpty | None = None
+    next_run_id: NonEmpty | None = None
+
+
 class QuestionRequest(Contract):
     """Use the returned snapshot and Goal publication pin for exact historical replay.
 
@@ -79,6 +86,9 @@ class QuestionRequest(Contract):
     )
     goal_feedback_context: GoalFeedbackContext | None = Field(
         default=None, exclude_if=lambda v: v is None
+    )
+    goal_saved_selection: SavedGoalSelection | None = Field(
+        default=None, exclude_if=lambda value: value is None
     )
     goal_saved_context: SavedGoalContext | None = Field(
         default=None, exclude_if=lambda v: v is None
@@ -137,6 +147,15 @@ class QuestionRequest(Contract):
             raise ValueError("Goal evidence priority requires unique authorized context IDs")
         if self.display_message is not None and (self.user_message is not None or not self.config.product_question):
             raise ValueError('Read-only display text is separate from interpreted instructions')
+        selection = self.goal_saved_selection
+        if selection is not None and (
+            not self.config.product_question or self.config.goal_gap or self.goal_id is None
+            or self.snapshot is None or self.goal_publication_sequence is None
+            or self.goal_saved_context is not None or self.state_candidate_version_ids
+            or self.goal_next_context is not None or self.goal_outcome_context is not None
+            or (selection.next_run_id is not None and selection.assessment_id is None)
+        ):
+            raise ValueError("Pending saved context requires a pinned Product Goal Question")
         if self.goal_saved_context is not None and (
             not self.config.product_question
             or self.config.goal_gap

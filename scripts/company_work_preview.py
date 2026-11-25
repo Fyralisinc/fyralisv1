@@ -236,13 +236,14 @@ class ReviewedCompanyWork:
         pursuit_gate: Callable[[], None] | None = None,
         pursuit_provider_free: bool = False,
         pursuit_restart_authorizer: Callable[..., Any] | None = None,
+        saved_reads_only: bool = False,
     ) -> None:
         if policy.actor_object_id is None:
             raise ValueError("Company work requires an attributed existing operator")
         self.config, self.policy = config, policy
         self.runtime: RuntimeApplication | None = None
         self.clock = clock or SystemClock()
-        if config.deadline <= self.clock.now():
+        if not saved_reads_only and config.deadline <= self.clock.now():
             raise ValueError("Reviewed work deadline has already ended")
         workspaces = {}
         repositories = {}
@@ -289,7 +290,7 @@ class ReviewedCompanyWork:
                     config.max_tool_calls,
                     config.deadline,
                 )
-                if p == policy.principal
+                if not saved_reads_only and p == policy.principal
                 else None
             ),
             references=NativeSlotResolver(
@@ -297,7 +298,8 @@ class ReviewedCompanyWork:
             ),
             reference_authorized=self.reference_authorized,
             authorize_binding=lambda p, b: (
-                p == policy.principal
+                not saved_reads_only
+                and p == policy.principal
                 and (b.capability.capability_id, b.capability.version, b.version)
                 in allowed_bindings
             ),
@@ -327,6 +329,7 @@ class ReviewedCompanyWork:
             pursuit_provider_free=pursuit_provider_free,
             pursuit_restart_authorizer=pursuit_restart_authorizer,
             verification_recovery_seconds=config.verification_recovery_seconds,
+            saved_reads_only=saved_reads_only,
             clock=self.clock,
             workflow_authoring_policy=config.workflow_authoring,
             workflow_authoring_model=workflow_authoring_model,
@@ -338,7 +341,7 @@ class ReviewedCompanyWork:
                 "provider_object_id": str(policy.capability_provider_object_id)
                 if policy.capability_provider_object_id
                 else None,
-                "workflow_authoring_available": config.workflow_authoring is not None,
+                "workflow_authoring_available": not saved_reads_only and config.workflow_authoring is not None,
                 "workspace_ids": [
                     r for r in workspaces if self.installation._can_read_workspace(p, r)
                 ],

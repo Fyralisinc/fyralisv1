@@ -35,6 +35,7 @@ SOURCE_FILES = (
     "scripts/company_release.py",
     "scripts/prepare_company_release.py",
     "scripts/company_work_preview.py",
+    "scripts/compact_database_history.py",
     "scripts/migrate.py",
     "scripts/check_package.py",
 )

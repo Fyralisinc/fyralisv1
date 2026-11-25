@@ -156,6 +156,7 @@ def integer_qualification_bindings(
             output_is_current=lambda ctx, args, out: store.is_current(
                 ctx.principal, cast(IntegerQualificationInput, args).source
             ),
+            authoritative_output_currentness=True,
         ),
     )
 

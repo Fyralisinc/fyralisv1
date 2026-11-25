@@ -5,7 +5,6 @@ import base64
 import hashlib
 import json
 from collections.abc import Awaitable, Callable, Mapping
-from concurrent.futures import ThreadPoolExecutor
 from contextlib import suppress
 from typing import Any, Literal, Protocol
 from urllib.parse import parse_qs
@@ -23,6 +22,7 @@ from fyralis.answering import (
     QuestionRequest,
     gap_principal_digest,
 )
+from fyralis.answering.types import SavedGoalSelection
 from fyralis.app import (
     AuthorityBindingHttpApp,
     DecisionHttpApp,
@@ -307,6 +307,13 @@ GoalReadAuthorizer = Callable[[PrincipalContext, GoalVersion], bool]
 
 
 class _GoalGaps(Protocol):
+    def read_goal(self, principal: PrincipalContext, goal_id: str) -> GoalVersion: ...
+
+    def select_goal(
+        self, principal: PrincipalContext, goal_id: str, *,
+        snapshot: RetrievalSnapshot | None = None,
+    ) -> tuple[GoalVersion, int]: ...
+
     def get(
         self,
         principal: PrincipalContext,
@@ -315,7 +322,13 @@ class _GoalGaps(Protocol):
         snapshot: RetrievalSnapshot | None = None,
         publication_sequence: int | None = None,
         include_connections: bool = True,
+        require_current: bool = False,
     ) -> Any: ...
+
+    def read_page(
+        self, principal: PrincipalContext, goal_ids: tuple[str, ...], *,
+        snapshot: RetrievalSnapshot | None = None, publication_sequence: int | None = None,
+    ) -> dict[str, GoalWithGap]: ...
 
 
 class _GoalNext(Protocol):
@@ -666,14 +679,9 @@ class ProductGoalService:
             ),
         )
 
-    def enrich_question(self, request: QuestionRequest) -> QuestionRequest:
-        """Freeze read-only saved judgments and all their inputs before ordinary Ask.
-
-        Current native readers authorize the full records; immutable receipt reads below
-        only flatten that same custody. Original citations seed bounded source delivery,
-        while uncited inputs remain mandatory authorization/replay dependencies.
-        """
-        if not (
+    @staticmethod
+    def _uses_saved_goal_context(request: QuestionRequest) -> bool:
+        return (
             request.config.product_question
             and request.config.prompt_version.startswith(
                 ("product-ask-v34-", "product-ask-v35-", "product-ask-v36-", "product-ask-v37-")
@@ -682,15 +690,46 @@ class ProductGoalService:
             # An explicit State choice is an existing exact-record read, not a
             # request to synthesize over the saved Goal assessment.
             and not request.state_candidate_version_ids
-        ):
+        )
+
+    def select_question_goal(self, request: QuestionRequest) -> QuestionRequest:
+        """Pin the authorized Goal and saved record IDs without loading their evidence."""
+        if not self._uses_saved_goal_context(request) or request.goal_id is None:
+            return request
+        goal, publication = self._gaps.select_goal(
+            request.principal, request.goal_id, snapshot=request.snapshot
+        )
+        if not self._authorizer(request.principal, goal):
+            raise GoalGapDenied("Goal is inaccessible")
+        if request.message_goal_version_id not in (None, goal.version_id):
+            # Ordinary Ask can still answer about a past selection. The native report
+            # command retains the submitted version for its explicit correction flow.
+            return request
+        view = PostgresGoalGapStore(self._connect).get_view(request.principal, goal.version_id)
+        assessment_id = view.latest_assessment_id if view is not None else None
+        next_run_id = self._latest_next_id(
+            request.principal, goal.goal_id, goal.version_id, assessment_id, released_only=True
+        )
+        return QuestionRequest.model_validate_json(request.model_copy(update={
+            "goal_publication_sequence": publication,
+            "goal_saved_selection": SavedGoalSelection(
+                assessment_id=assessment_id, next_run_id=next_run_id,
+            ),
+        }).model_dump_json())
+
+    def enrich_question(self, request: QuestionRequest) -> QuestionRequest:
+        """Authorize selected saved judgments and their complete input closure for Ask."""
+        if not self._uses_saved_goal_context(request) or request.goal_id is None:
             return request
         if request.goal_saved_context is not None:
             if request.goal_saved_context.goal_id != request.goal_id:
                 raise GoalGapDenied("Saved context belongs to another selected Goal")
             return request
-        current = self._gaps.get(
+        selection = request.goal_saved_selection
+        current = self._gaps.read_saved_answer(
             request.principal, request.goal_id, snapshot=request.snapshot,
-            publication_sequence=request.goal_publication_sequence, include_connections=False,
+            publication_sequence=request.goal_publication_sequence,
+            **({"selection": selection} if selection is not None else {}),
         )
         if not self._authorizer(request.principal, current.goal):
             raise GoalGapDenied("Goal is inaccessible")
@@ -719,7 +758,11 @@ class ProductGoalService:
             ))
             dependencies.extend(release_inputs(assessment.released))
             originals.extend(c.evidence_id for s in gap.answer.segments for c in s.citations)
-            latest = self._latest_next(request.principal, request.goal_id, gap)
+            latest = (
+                self._latest_next(request.principal, request.goal_id, gap)
+                if selection is None
+                else self._read_next(request.principal, request.goal_id, selection.next_run_id)
+            )
             if (latest is not None and latest.answer is not None
                     and latest.freshness != "unavailable"):
                 store = PostgresGoalNextStore(self._connect)
@@ -739,6 +782,7 @@ class ProductGoalService:
         supplied = {record.kind for record in records}
         kinds: tuple[Literal["assessment", "next"], ...] = ("assessment", "next")
         return QuestionRequest.model_validate_json(request.model_copy(update={
+            "goal_saved_selection": None,
             "goal_saved_context": SavedGoalContext(
                 goal_id=current.goal.goal_id, goal_version_id=current.goal.version_id,
                 records=tuple(records),
@@ -862,6 +906,13 @@ class ProductGoalService:
                 ),
             ],
         }
+
+    def authorize_private_ask_goal(self, principal: PrincipalContext, goal_id: str) -> None:
+        """Authorize private conversation metadata without assembling Goal detail."""
+        goal = self._gaps.read_goal(principal, goal_id)
+        if not self._authorizer(principal, goal):
+            raise GoalGapDenied("Product Goal is absent or inaccessible")
+        self._graph.authorize_read(principal, goal)
 
     def focus(
         self, principal: PrincipalContext, goal_id: str, *, include_state: bool = True
@@ -1036,13 +1087,16 @@ class ProductGoalService:
         publication: int | None = None
         gap_reads: dict[str, GoalGapRead] = {}
 
-        def allowed(goal: GoalVersion) -> bool:
+        def allowed(goal: GoalVersion, *, require_current: bool = False) -> bool:
             if not (
                 goal.owner_object_id in owner_object_ids
                 and goal.status == "active"
                 and self._authorizer(principal, goal)
             ):
                 return False
+            existing = gap_reads.get(goal.goal_id)
+            if existing is not None and existing.goal_version_id == goal.version_id:
+                return True
             try:
                 gap_reads[goal.goal_id] = self._gaps.get(
                     principal,
@@ -1050,6 +1104,7 @@ class ProductGoalService:
                     snapshot=snapshot,
                     publication_sequence=publication,
                     include_connections=False,
+                    require_current=require_current,
                 ).current_gap
             except GoalGapDenied:
                 return False
@@ -1079,8 +1134,9 @@ class ProductGoalService:
             if cursor is None:
                 break
 
-        # Shared assessments can establish a useful intervention without rewriting canonical
-        # participation. Candidate selection is not authorization; each current Gap is re-read.
+        # Shared assessments can establish an intervention beyond recorded participation.
+        # Only this exact assessment's own replies can justify a stale card. Discovery
+        # still requires the native Gap reader before returning any content.
         with self._connect() as connection:
             assessed = connection.execute(
                 """WITH saved AS (
@@ -1093,7 +1149,10 @@ class ProductGoalService:
                          AND reply.author_locator=%s
                          AND reply.attributes @> jsonb_build_array(
                            jsonb_build_array('goal_id',v.goal_id),
+                           jsonb_build_array('goal_version_id',v.goal_version_id),
+                           jsonb_build_array('assessment_id',v.latest_assessment_id),
                            jsonb_build_array('authenticated_principal_id',%s::text))
+                         AND reply.access_compartments <@ %s::text[]
                      ) AS contributed
                    FROM semantic_runs.goal_gap_views v
                    JOIN semantic_runs.goal_gap_assessments a
@@ -1116,6 +1175,7 @@ class ProductGoalService:
                 (
                     "person-object:" + str(person),
                     str(principal.principal_id),
+                    sorted(principal.compartments),
                     str(principal.tenant_id),
                     gap_principal_digest(principal),
                     str(person),
@@ -1141,7 +1201,7 @@ class ProductGoalService:
                 goal_ids=(goal_id,),
                 publication_sequence=publication,
             )
-            if not selected.goals or not allowed(selected.goals[0]):
+            if not selected.goals or not allowed(selected.goals[0], require_current=not contributed):
                 continue
             goal = selected.goals[0]
             gap = gap_reads[goal_id]
@@ -1173,49 +1233,55 @@ class ProductGoalService:
 
         direct = tuple(goals)
         relations = {}
+        graphs: dict[str, GoalGraphSnapshot | None] = {}
         for direction in ("dependency", "outcome"):
             frontier, visited = list(direct), set()
             while frontier:
-                goal_id = frontier.pop(0)
-                if goal_id in visited:
-                    continue
-                visited.add(goal_id)
-                try:
-                    graph = self._graph.read(principal, goal_id)
-                except PermissionError:
-                    # Direct links do not require permission to read declared planning structure.
-                    continue
-                for relation in graph.relations:
-                    if relation.status != "active":
+                unread = tuple(dict.fromkeys(goal_id for goal_id in frontier if goal_id not in graphs))
+                if unread:
+                    # A hidden planning anchor must not hide the Goal itself.
+                    loaded = self._graph.read_by_goal(principal, unread)
+                    graphs.update((goal_id, loaded.get(goal_id)) for goal_id in unread)
+                following = []
+                for goal_id in frontier:
+                    if goal_id in visited:
                         continue
-                    origin, destination = (
-                        (relation.parent_goal_id, relation.child_goal_id)
-                        if direction == "dependency"
-                        else (relation.child_goal_id, relation.parent_goal_id)
-                    )
-                    if origin != goal_id:
+                    visited.add(goal_id)
+                    graph = graphs[goal_id]
+                    if graph is None:
                         continue
-                    if destination not in goals:
-                        selected = self._goals.load(
-                            principal.tenant_id,
-                            principal,
-                            snapshot,
-                            goal_ids=(destination,),
-                            publication_sequence=publication,
-                        )
-                        if not selected.goals or not allowed(selected.goals[0]):
+                    for relation in graph.relations:
+                        if relation.status != "active":
                             continue
-                        goals[destination] = selected.goals[0]
-                    relations[relation.relation_id] = relation
-                    reason = ProductGoalRelevance(
-                        kind="dependency" if direction == "dependency" else "outcome",
-                        related_goal_id=origin,
-                        relation_type=relation.relation_type,
-                        rationale=relation.rationale,
-                    )
-                    if reason not in reasons.setdefault(destination, []):
-                        reasons[destination].append(reason)
-                    frontier.append(destination)
+                        origin, destination = (
+                            (relation.parent_goal_id, relation.child_goal_id)
+                            if direction == "dependency"
+                            else (relation.child_goal_id, relation.parent_goal_id)
+                        )
+                        if origin != goal_id:
+                            continue
+                        if destination not in goals:
+                            selected = self._goals.load(
+                                principal.tenant_id,
+                                principal,
+                                snapshot,
+                                goal_ids=(destination,),
+                                publication_sequence=publication,
+                            )
+                            if not selected.goals or not allowed(selected.goals[0]):
+                                continue
+                            goals[destination] = selected.goals[0]
+                        relations[relation.relation_id] = relation
+                        reason = ProductGoalRelevance(
+                            kind="dependency" if direction == "dependency" else "outcome",
+                            related_goal_id=origin,
+                            relation_type=relation.relation_type,
+                            rationale=relation.rationale,
+                        )
+                        if reason not in reasons.setdefault(destination, []):
+                            reasons[destination].append(reason)
+                        following.append(destination)
+                frontier = following
         methods = self._creation_methods(principal, tuple(goals))
         dates = self._source_observed_dates(principal, tuple(goals.values()))
         decision_candidates = self._decision_candidates(principal, tuple(goals))
@@ -1329,12 +1395,22 @@ class ProductGoalService:
         *,
         completed_only: bool = False,
     ) -> GoalNextRun | None:
-        if gap.assessment_id is None:
+        run_id = self._latest_next_id(
+            principal, goal_id, gap.goal_version_id, gap.assessment_id,
+            completed_only=completed_only,
+        )
+        return self._read_next(principal, goal_id, run_id)
+
+    def _latest_next_id(
+        self, principal: PrincipalContext, goal_id: str, goal_version_id: str,
+        assessment_id: str | None, *, completed_only: bool = False, released_only: bool = False,
+    ) -> str | None:
+        if assessment_id is None:
             return None
         with self._connect() as connection:
             row = connection.execute(
-                "SELECT run_id FROM semantic_runs.goal_next_runs WHERE tenant_id=%s "
-                "AND principal_id=%s AND goal_id=%s "
+                "SELECT run_id, released IS NOT NULL FROM semantic_runs.goal_next_runs "
+                "WHERE tenant_id=%s AND principal_id=%s AND goal_id=%s "
                 + ("AND status='completed' " if completed_only else "")
                 + "AND frozen->'command'->>'expected_goal_version_id'=%s "
                 "AND frozen->'command'->>'expected_gap_assessment_id'=%s "
@@ -1343,14 +1419,19 @@ class ProductGoalService:
                     str(principal.tenant_id),
                     str(principal.principal_id),
                     goal_id,
-                    gap.goal_version_id,
-                    gap.assessment_id,
+                    goal_version_id,
+                    assessment_id,
                 ),
             ).fetchone()
-        if row is None:
+        return row[0] if row is not None and (row[1] or not released_only) else None
+
+    def _read_next(
+        self, principal: PrincipalContext, goal_id: str, run_id: str | None,
+    ) -> GoalNextRun | None:
+        if run_id is None:
             return None
         try:
-            return self._goal_next.read(principal, goal_id, row[0])
+            return self._goal_next.read(principal, goal_id, run_id)
         except GoalNextDenied:
             return None
 
@@ -1806,10 +1887,13 @@ class ProductGoalService:
             cursor=cursor,
             limit=limit,
         )
+        gaps = self._gaps.read_page(
+            principal, tuple(goal.goal_id for goal in index.goals if goal.status == "active")
+        )
         return ProductGoalReviewQueue(
             snapshot=index.snapshot,
             publication_sequence=index.publication_sequence,
-            items=self._review_items(principal, index),
+            items=self._review_items(principal, index, gap_views=gaps),
             next_cursor=index.next_cursor,
         )
 
@@ -1830,19 +1914,45 @@ class ProductGoalService:
         with self._connect() as connection:
             candidates = connection.execute(
                 """SELECT v.goal_id,a.assessment_id,
-                          a.record->'released'->'receipt'->'inputs'->'state_entry_ids'
+                          a.record->'released'->'receipt'->'inputs'->'state_entry_ids',
+                          a.record->'released'->'answer'
                    FROM semantic_runs.goal_gap_views v
                    JOIN semantic_runs.goal_gap_assessments a
                      ON a.tenant_id=v.tenant_id AND a.assessment_id=v.latest_assessment_id
                    WHERE v.tenant_id=%s AND v.principal_digest=%s
                      AND v.goal_id=ANY(%s) AND a.created_at<=%s
+                     AND v.completed_generation=v.requested_generation
+                     AND a.record->>'outcome'='published'
                      AND a.record->'released'->'receipt'->'inputs'->'state_entry_ids' ?| %s::text[]
                    ORDER BY v.goal_id""",
                 (str(principal.tenant_id), gap_principal_digest(principal), list(goals),
                  index.snapshot.frozen_at, list(entries)),
             ).fetchall()
         impacts: dict[str, list[ProductGoalImpact]] = {}
-        for goal_id, assessment_id, input_ids in candidates:
+        for goal_id, assessment_id, input_ids, raw_answer in candidates:
+            answer = GroundedAnswer.model_validate_json(json.dumps(raw_answer))
+            if answer.goal_gap is None:
+                continue
+            # Only the immutable condition basis can establish impact. Input exposure
+            # alone is common and must not trigger a full assessment read for the page.
+            cited = {
+                citation.handle: str(citation.evidence_id)
+                for segment in answer.segments for citation in segment.citations
+            }
+            condition_sources = tuple(
+                {cited[handle] for handle in condition.basis_evidence}
+                for condition in answer.goal_gap.conditions
+            )
+            matching = {
+                version_id: set(entries[version_id].full_support_evidence_ids)
+                for version_id in set(input_ids) & entries.keys()
+            }
+            matching = {
+                version_id: support for version_id, support in matching.items()
+                if support and any(support <= basis for basis in condition_sources)
+            }
+            if not matching:
+                continue
             try:
                 current = self._gaps.get(
                     principal, goal_id, snapshot=index.snapshot,
@@ -1857,8 +1967,8 @@ class ProductGoalService:
                     or gap.goal_version_id != current.goal.version_id
                     or gap.freshness != "current" or gap.assessment_id != assessment_id):
                 continue
-            for version_id in sorted(set(input_ids) & entries.keys()):
-                support = set(entries[version_id].full_support_evidence_ids)
+            for version_id in sorted(matching):
+                support = matching[version_id]
                 conditions = tuple(
                     condition for condition in gap.conditions
                     if support and support <= set(condition.evidence_ids)
@@ -2088,29 +2198,14 @@ class ProductGoalService:
             standing=standing,
             pinned=pinned,
         )
-        active_goals = tuple(summary for summary in index.goals if summary.status == "active")
-
-        def read_gap(summary: ProductGoalSummary) -> GoalWithGap:
-            return self._gaps.get(
-                principal,
-                summary.goal_id,
-                snapshot=index.snapshot,
-                publication_sequence=index.publication_sequence,
-                include_connections=False,
-            )
-
-        # These are independent read-only boundaries with their own connections and fresh
-        # authorization. Keep the page order and bound fan-out below the host's pool size.
-        with ThreadPoolExecutor(max_workers=4, thread_name_prefix="goal-card-read") as reads:
-            gap_views = dict(
-                zip(
-                    (summary.goal_id for summary in active_goals),
-                    reads.map(read_gap, active_goals),
-                    strict=True,
-                )
-            )
+        gap_views = self._gaps.read_page(
+            principal, tuple(goal.goal_id for goal in index.goals if goal.status == "active"),
+            snapshot=index.snapshot, publication_sequence=index.publication_sequence,
+        )
         review_items = self._review_items(principal, index, gap_views=gap_views)
-        read_ids = self._read_notification_ids(principal)
+        read_ids = self._read_notification_ids(
+            principal, tuple("goal:" + goal.version_id for goal in index.goals),
+        )
         changes = tuple(
             ProductMaterialChange(
                 change_id="goal:" + goal.version_id,
@@ -2298,14 +2393,18 @@ class ProductGoalService:
                 (str(principal.tenant_id), str(principal.principal_id), notification_id),
             )
 
-    def _read_notification_ids(self, principal: PrincipalContext) -> set[str]:
+    def _read_notification_ids(
+        self, principal: PrincipalContext, notification_ids: tuple[str, ...]
+    ) -> set[str]:
+        if not notification_ids:
+            return set()
         with self._connect() as connection:
             return {
                 row[0]
                 for row in connection.execute(
                     "SELECT notification_id FROM semantic_runs.product_notification_reads "
-                    "WHERE tenant_id=%s AND principal_id=%s",
-                    (str(principal.tenant_id), str(principal.principal_id)),
+                    "WHERE tenant_id=%s AND principal_id=%s AND notification_id=ANY(%s)",
+                    (str(principal.tenant_id), str(principal.principal_id), list(notification_ids)),
                 )
             }
 
@@ -2314,34 +2413,27 @@ class ProductGoalService:
         principal: PrincipalContext,
         index: ProductGoalIndex,
         *,
-        gap_views: dict[str, GoalWithGap] | None = None,
+        gap_views: dict[str, GoalWithGap],
     ) -> tuple[ProductGoalReviewItem, ...]:
         items: list[ProductGoalReviewItem] = []
         for summary in index.goals:
             if summary.status != "active":
                 continue
-            current = (
-                gap_views[summary.goal_id]
-                if gap_views is not None
-                else self._gaps.get(principal, summary.goal_id, include_connections=False)
-            )
+            current = gap_views[summary.goal_id]
             if current.goal.status == "active" and current.current_gap.freshness in {
                 "unassessed",
                 "stale",
                 "unavailable",
             }:
-                items.append(
-                    ProductGoalReviewItem(
-                        goal=self._summary(
-                            current.goal,
-                            summary.creation_method,
-                            self._source_observed_dates(principal, (current.goal,)).get(
-                                current.goal.version_id
-                            ),
+                if current.goal.version_id != summary.version_id:
+                    summary = self._summary(
+                        current.goal,
+                        summary.creation_method,
+                        self._source_observed_dates(principal, (current.goal,)).get(
+                            current.goal.version_id
                         ),
-                        gap=current.current_gap,
                     )
-                )
+                items.append(ProductGoalReviewItem(goal=summary, gap=current.current_gap))
         return tuple(items)
 
     def _creation_methods(
@@ -2941,11 +3033,13 @@ class ProductGoalApiHttpApp:
             ),
             record_reader=goal_service.ask_saved,
             question_context_reader=goal_service.enrich_question,
+            question_goal_selector=goal_service.select_question_goal,
             object_reader=runtime.objects,
             authenticate=self._legacy.authenticate,
             goal_reader=lambda principal, goal_id: goal_service.focus(
                 principal, goal_id, include_state=False
             ),
+            authorize_goal=goal_service.authorize_private_ask_goal,
             actor_object_id=policy.actor_object_id,
             personal_reader=lambda principal: goal_service.ask_attention(
                 principal,

@@ -10,10 +10,10 @@ import {
   type Assignment,
   type Improvement,
   type NativeToolResult,
+  type SavedWorkContext,
   type TeachingCapture,
   type ToolChoice,
   type ToolInvocation,
-  type WorkContext,
 } from "../api/work";
 import type { EvidenceSource, WorkFrame } from "../model";
 import { WorkReceipt } from "./WorkReceipt";
@@ -199,6 +199,8 @@ export function WorkHub({
   onOpenGoal,
   onOpenEvidence,
   resumeWritingRequest,
+  readOnly = false,
+  active = true,
 }: {
   onAsk?: (work?: WorkFrame) => void;
   selectedWorkId?: string;
@@ -206,9 +208,13 @@ export function WorkHub({
   onOpenGoal?: (id: string) => void;
   onOpenEvidence?: (id: string) => void;
   resumeWritingRequest?: number;
+  readOnly?: boolean;
+  active?: boolean;
 }) {
   const queryClient = useQueryClient();
-  const assignments = useAssignments(Boolean(onOpenGoal && onOpenEvidence));
+  const assignments = useAssignments(
+    Boolean(active && !readOnly && onOpenGoal && onOpenEvidence),
+  );
   // The provider is above the authentication gate and is reset for a different identity.
   // Only private app-lifetime writing and exact retry references live here; no browser storage.
   const [writing, setWriting] = useGoalDraft<WorkHubWriting>(
@@ -279,7 +285,7 @@ export function WorkHub({
           : value),
       ],
     }));
-  const [context, setContext] = useState<WorkContext>();
+  const [context, setContext] = useState<SavedWorkContext>();
   const [items, setItems] = useState<WorkFrame[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
@@ -293,7 +299,7 @@ export function WorkHub({
   const firstCompleted = !selected
     ? assignmentItems.find((item) => item.status === "achieved")
     : undefined;
-  const completedResult = useAssignment(firstCompleted?.assignment_id);
+  const completedResult = useAssignment(firstCompleted?.assignment_id, false, active);
   const verifiedSummary =
     !completedResult.isError &&
     completedResult.data?.assignment.assignment_id ===
@@ -551,7 +557,9 @@ export function WorkHub({
     const token = ++sequence.current;
     refreshing.current = true;
     try {
-      const current = await workApi.context();
+      const current = await (
+        readOnly ? workApi.savedContext() : workApi.context()
+      );
       let page =
         filter === "paused"
           ? { items: [], next_cursor: null }
@@ -623,19 +631,26 @@ export function WorkHub({
   };
   useEffect(() => {
     alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  useEffect(() => {
     pagesLoaded.current = 1;
+  }, [filter]);
+  useEffect(() => {
+    if (!active) return;
     setPageState("loading");
     void refresh();
     const timer = setInterval(() => void refresh(), 5000);
     return () => {
-      alive.current = false;
       ++sequence.current;
       refreshing.current = false;
       clearInterval(timer);
     };
-    // Changing filters starts a new authorized page; mutations never poll/retry automatically.
+    // Returning starts a fresh authorized read and retains the user's loaded pages.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filter]);
+  }, [active, filter]);
   useEffect(() => {
     const id = selectedWorkId ?? "";
     if (id !== activeSelected.current) {
@@ -963,7 +978,7 @@ export function WorkHub({
     </div>
   );
 
-  if (assignmentSelected && onOpenGoal && onOpenEvidence) {
+  if (!readOnly && assignmentSelected && onOpenGoal && onOpenEvidence) {
     return (
       <main className="work-hub work-assignment-page" ref={writingRef}>
         <div className="work-assignment-sheet">
@@ -974,6 +989,7 @@ export function WorkHub({
             <WorkAssignment
               key={selected}
               id={selected}
+              active={active}
               onOpenGoal={onOpenGoal}
               onOpenEvidence={onOpenEvidence}
             />
@@ -992,7 +1008,7 @@ export function WorkHub({
         <div>
           <h1 ref={listHeadingRef} tabIndex={-1}>Work</h1>
         </div>
-        {onAsk && (
+        {onAsk && (!readOnly || selectedWork) && (
           <button className="work-primary" onClick={() => onAsk(selectedWork)}>
             {selectedWork ? "Ask about this work" : "Start an assignment"}
           </button>
@@ -1017,7 +1033,7 @@ export function WorkHub({
               disabled={busy}
               onClick={() => {
                 void refresh();
-                if (onOpenGoal && onOpenEvidence) void assignments.refetch();
+                if (!readOnly && onOpenGoal && onOpenEvidence) void assignments.refetch();
               }}
             >
               Refresh work
@@ -1150,7 +1166,7 @@ export function WorkHub({
             {!visibleWork.length &&
               !assignmentItems.length &&
               !moreWork &&
-              (!onOpenGoal || assignments.isSuccess) &&
+              (readOnly || !onOpenGoal || assignments.isSuccess) &&
               pageState === "ready" && (
                 <div className="work-empty">
                   <span className="work-empty-mark" aria-hidden="true">
@@ -1159,14 +1175,18 @@ export function WorkHub({
                   <h3>
                     {filter
                       ? "No work with this status"
-                      : "Start with an outcome"}
+                      : readOnly
+                        ? "No saved work yet"
+                        : "Start with an outcome"}
                   </h3>
                   <p>
                     {filter
                       ? "Choose another status to see more of your work."
-                      : "Ask Fyralis to prepare a handoff, reconcile a report, or gather release evidence. Your work will appear here."}
+                      : readOnly
+                        ? "Saved work you can access will appear here."
+                        : "Ask Fyralis to prepare a handoff, reconcile a report, or gather release evidence. Your work will appear here."}
                   </p>
-                  {onAsk && !filter && (
+                  {!readOnly && onAsk && !filter && (
                     <button onClick={() => onAsk()}>
                       Ask Fyralis to start work{" "}
                       <span aria-hidden="true">↗</span>
@@ -1191,8 +1211,9 @@ export function WorkHub({
               <WorkReceipt
                 key={selectedWork.request.command_id}
                 initial={selectedWork}
+                readOnly={readOnly}
                 decisionAction={
-                  selectedWork.wait?.native_decision_id &&
+                  !readOnly && selectedWork.wait?.native_decision_id &&
                   onOpenGoal && (
                     <AssignmentDecision
                       id={selectedWork.wait.native_decision_id}
@@ -1206,7 +1227,7 @@ export function WorkHub({
                     });
                 }}
                 inputControls={
-                  context ? (
+                  !readOnly && context ? (
                     <details className="work-reply-files">
                       <summary>Add a file if needed</summary>
                       {renderUpload(true)}
@@ -1218,7 +1239,7 @@ export function WorkHub({
           )}
         </section>
 
-        {context && workspace && (
+        {!readOnly && context && workspace && (
           <section className="work-files" aria-label="Work files">
             <div className="work-section-heading">
               <h2>
@@ -1344,8 +1365,8 @@ export function WorkHub({
         )}
       </div>
 
-      <div className="work-learning">
-        {context && (
+      {!readOnly && <div className="work-learning">
+        {context?.provider_object_id && (
           <details
             className="work-teaching"
             ref={teachingRef}
@@ -1416,6 +1437,8 @@ export function WorkHub({
                 <form
                   onSubmit={(event) => {
                     event.preventDefault();
+                    const provider = context.provider_object_id;
+                    if (provider === null) return;
                     if (
                       !teachingArtifacts.length ||
                       teachingArtifacts.length !== includedFiles.size ||
@@ -1432,7 +1455,7 @@ export function WorkHub({
                     void saveCapture(
                       pendingCapture ?? {
                         command_id: crypto.randomUUID(),
-                        provider_object_id: context.provider_object_id,
+                        provider_object_id: provider,
                         demonstrator_object_id: context.actor_object_id,
                         scope,
                         narration,
@@ -1772,7 +1795,7 @@ export function WorkHub({
             )}
           </details>
         </details>
-      </div>
+      </div>}
     </main>
   );
 }

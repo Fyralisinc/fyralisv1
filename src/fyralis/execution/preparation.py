@@ -99,23 +99,17 @@ class NativeSlotResolver:
             if can_read(candidate.reference.access, principal)
             and slot.reference_kind in {candidate.reference.key, candidate.reference.native_kind}
         )
-        native_id = (
-            value["native_id"]
-            if isinstance(value, dict)
-            and set(value) == {"native_id"}
-            and isinstance(value["native_id"], str)
-            else None
-        )
-        if native_id is None and value is not None and not isinstance(value, str):
-            return PreparationFeedback(
-                status="needs_clarification",
-                message=f"Choose a named current {slot.key}.",
-                slot=slot.key,
+        if isinstance(value, dict) and set(value) in (
+            {"native_id"}, {"native_id", "connection_id", "reference_kind"},
+        ) and all(isinstance(part, str) for part in value.values()):
+            selected = tuple(
+                option for option in options
+                if option.reference.native_id == value["native_id"]
+                and option.reference.connection_id == value.get("connection_id", option.reference.connection_id)
+                and option.reference.native_kind == value.get("reference_kind", option.reference.native_kind)
             )
-        selected = (
-            tuple(option for option in options if option.reference.native_id == native_id)
-            if native_id is not None
-            else CompanyReferenceResolver._select(
+        elif value is None or isinstance(value, str):
+            selected = CompanyReferenceResolver._select(
                 _normalized(value if isinstance(value, str) else command.instruction),
                 options,
                 frozenset(
@@ -126,7 +120,12 @@ class NativeSlotResolver:
                 ),
                 allow_defaults=value is None,
             )
-        )
+        else:
+            return PreparationFeedback(
+                status="needs_clarification",
+                message=f"Choose a named current {slot.key}.",
+                slot=slot.key,
+            )
         if len(selected) != 1 or not self.current(principal, selected[0].reference):
             return PreparationFeedback(
                 status="needs_clarification",
@@ -178,6 +177,9 @@ class ParameterizedWorkPreparer:
         self.resolve_reference = resolve_reference
         self.reference_authorized, self.reference_current = reference_authorized, reference_current
         self.tools = tools
+        self.validate_goal_request: Callable[
+            [PrincipalContext, WorkRequest, dict[ToolRef, ToolDescription]], PreparationFeedback | None
+        ] | None = None
         self.historical_recipe = historical_recipe or recipe
         self.historical_authority = historical_authority or authority
         self.new_work_limits = new_work_limits
@@ -363,11 +365,11 @@ class ParameterizedWorkPreparer:
         command: PreparationCommand,
         recipe: PreparationRecipe,
         tools: tuple[ToolDescription, ...],
-    ) -> tuple[VerifierResourceMismatch, ...]:
+    ) -> tuple[dict[str, frozenset[str]] | None, tuple[VerifierResourceMismatch, ...]]:
         """Check a proposal's known bindings without issuing or authorizing Work."""
         resolved = self._values(principal, command, recipe.template, recipe.locked_values)
         if isinstance(resolved, PreparationFeedback):
-            return ()  # The normal preparation path owns unresolved or inaccessible inputs.
+            return None, ()  # The normal preparation path owns unresolved inputs.
         values, _ = resolved
         try:
             checks = tuple(
@@ -375,8 +377,11 @@ class ParameterizedWorkPreparer:
                 for check in recipe.template.checks
             )
         except ValueError:
-            return ()  # Keep ordinary missing-selector feedback on the issuance path.
-        return self._verifier_resource_mismatches(checks, {tool.tool: tool for tool in tools})
+            return None, ()  # Keep missing-selector feedback on the issuance path.
+        return (
+            {key: resources for key, _, resources in checks},
+            self._verifier_resource_mismatches(checks, {tool.tool: tool for tool in tools}),
+        )
 
     @staticmethod
     def _verifier_resource_mismatches(
@@ -618,6 +623,12 @@ class ParameterizedWorkPreparer:
             ),
             **pins,
         )
+        if request.goal_step is not None and self.validate_goal_request is not None:
+            feedback = self.validate_goal_request(
+                principal, request, {tool: available[tool] for tool in tools}
+            )
+            if feedback is not None:
+                return feedback
         inputs = (*recipe.inputs, *(self.reference_input(ref) for ref in refs))
         return self.admission.issue_command(
             principal,

@@ -11,7 +11,14 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from fyralis.app.person_goal_material import PersonGoalMaterial
-from fyralis.foundation import Clock, EvidenceId, ObjectId, PrincipalContext, SystemClock
+from fyralis.foundation import (
+    Clock,
+    EvidenceId,
+    ObjectId,
+    PostgresSessionLocks,
+    PrincipalContext,
+    SystemClock,
+)
 from fyralis.semantic_loop import (
     PERSON_GOALS_VERSION,
     GoalVersion,
@@ -38,8 +45,10 @@ class PersonGoalService:
         authorizer: Callable[[PrincipalContext, ObjectId], bool] | None = None,
         person_object_id: ObjectId | None = None,
         clock: Clock | None = None,
+        session_locks: PostgresSessionLocks | None = None,
     ) -> None:
         self._connect, self._owners = connect, owner_object_ids
+        self._session_locks = session_locks or PostgresSessionLocks(connect)
         self._reader, self._model = reader_authorizer, model
         self._authorize = authorizer
         self._person = person_object_id
@@ -111,18 +120,11 @@ class PersonGoalService:
             raise PermissionError(
                 "Personal Goal preparation requires an explicit readable owner scope"
             )
-        with self._connect() as lock:
-            lock.autocommit = True
-            key = f"person-goals:{principal.tenant_id}:{self._scope(principal)}:{person}"
-            acquired = lock.execute(
-                "SELECT pg_try_advisory_lock(hashtextextended(%s,0))", (key,)
-            ).fetchone()
-            if not acquired or not acquired[0]:
+        key = f"person-goals:{principal.tenant_id}:{self._scope(principal)}:{person}"
+        with self._session_locks.try_lock(key) as acquired:
+            if not acquired:
                 return {"status": "busy"}
-            try:
-                return self._prepare_locked(principal, person, command_id)
-            finally:
-                lock.execute("SELECT pg_advisory_unlock(hashtextextended(%s,0))", (key,))
+            return self._prepare_locked(principal, person, command_id)
 
     def _prepare_locked(
         self, principal: PrincipalContext, person: ObjectId, command_id: str
@@ -287,7 +289,8 @@ class PersonGoalService:
                 "publication_xid": xid[0],
             }
             c.execute(
-                "UPDATE semantic_runs.person_goal_views SET status='completed',record=%s,"
+                "UPDATE semantic_runs.person_goal_views SET status='completed',result=NULL,"
+                "record=%s,"
                 "completed_at=%s WHERE tenant_id=%s AND view_id=%s",
                 (Jsonb(record), self._clock.now(), str(principal.tenant_id), row["view_id"]),
             )

@@ -128,7 +128,7 @@ def test_current_cli_goal_ask_source_correction_reassessment_and_recovery(
         with connection_factory() as connection:
             rows = connection.execute(
                 "SELECT run_id FROM semantic_runs.goal_next_runs WHERE tenant_id=%s "
-                "AND goal_id=%s AND frozen->'gap'->>'assessment_id'=%s",
+                "AND goal_id=%s AND frozen->'command'->>'expected_gap_assessment_id'=%s",
                 (tenant, scene.goal.goal_id, gap.assessment_id),
             ).fetchall()
         assert len(rows) == 1

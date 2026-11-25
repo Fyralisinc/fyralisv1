@@ -13,7 +13,8 @@ from tests.tools.test_dispatch import NOW, P, setup
 
 
 def test_real_paginated_company_reads_and_completeness_correction():
-    state = {"bad": False, "issue_id": "100", "pages": 0, "after_identity": None}
+    state = {"bad": False, "issue_id": "100", "pages": 0, "after_identity": None,
+             "comment_text": "Approved handover"}
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -26,7 +27,7 @@ def test_real_paginated_company_reads_and_completeness_correction():
                 payload = {
                     "id": "800",
                     "body": {"type": "doc", "version": 1, "content": [
-                        {"type": "paragraph", "content": [{"type": "text", "text": "Approved handover"}]},
+                        {"type": "paragraph", "content": [{"type": "text", "text": state["comment_text"]}]},
                     ]},
                 }
             elif parsed.path.endswith("/comment") or parsed.path.endswith("/changelog"):
@@ -130,8 +131,22 @@ def test_real_paginated_company_reads_and_completeness_correction():
             "jira.comments.read", resource_id="100", comment_id="800", expected_text="Approved handover",
         )
         assert checked["verified"] is True and checked["native_id"] == "800"
+        assert checked["text"] == "Approved handover"
         assert json.loads(checked["content_json"])["issue"] == {"id": "100", "key": "STR-4366"}
-        assert "verified" not in call("jira.comments.read", resource_id="100")
+        lookup = ToolInvocation(
+            command_id="verify-before-edit", tool=ref,
+            arguments_json='{"resource_id":"100","comment_id":"800","expected_text":"Approved handover"}',
+        )
+        saved = dispatcher.invoke(P, lookup)
+        assert saved.status == "completed"
+        state["comment_text"] = "Edited after verification"
+        assert dispatcher.result_is_current(P, lookup, saved)
+        assert not dispatcher.result_is_current(P, lookup, saved, require_source_freshness=True)
+        repeated = dispatcher.invoke(P, lookup.model_copy(update={"command_id": "verify-after-edit"}))
+        assert repeated.status == "rejected" and repeated.feedback.code == "comment_mismatch"
+        state["comment_text"] = "Approved handover"
+        page = call("jira.comments.read", resource_id="100")
+        assert "verified" not in page and "text" not in page
         for arguments in (
             {"resource_id": "100", "comment_id": "800", "expected_text": "Changed handover"},
             {"resource_id": "100", "comment_id": "800"},

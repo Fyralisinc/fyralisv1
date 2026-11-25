@@ -7,7 +7,6 @@ import re
 from collections import Counter
 from collections.abc import Callable, Mapping
 from dataclasses import replace
-from datetime import UTC, datetime
 from functools import partial
 from typing import Any, Protocol
 from uuid import uuid4
@@ -1086,7 +1085,7 @@ class SharedIdentityBatchRunner:
             if historical_semantics:
                 raise SemanticModelPreflightError("author_only_contract_requires_reassessment")
         owner = f"shared:{uuid4()}"
-        until = datetime.now(UTC) + self.app.workflow_lease_duration
+        until = self.app.database_scope.lease_deadline(self.app.workflow_lease_duration)
         if not self.app.assimilation_batches.claim_tenant(tenant, owner, until):
             raise ValueError("tenant assimilation is already owned")
 

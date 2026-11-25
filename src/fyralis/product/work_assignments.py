@@ -6,9 +6,11 @@ from typing import TYPE_CHECKING, Literal
 from pydantic import Field
 
 from fyralis.answering.errors import QuestionAnsweringError
+from fyralis.answering.goal_gap_types import GapAssessment
 from fyralis.execution import WorkConflict, WorkFrame, WorkNotFound
 from fyralis.execution.goal_pursuit import GoalPursuit
 from fyralis.foundation import Contract, EvidenceId, PrincipalContext
+from fyralis.semantic_loop import GoalVersion
 from fyralis.tools import ToolRejected
 
 if TYPE_CHECKING:
@@ -83,6 +85,8 @@ class AssignmentDetail(Contract):
     blocker: AssignmentBlocker | None = Field(default=None, exclude_if=lambda value: value is None)
     criteria: tuple[AssignmentCriterion, ...] = Field(default=(), exclude_if=lambda items: not items)
     can_resume_verification: bool = Field(default=False, exclude_if=lambda value: not value)
+    correction_question: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    saved_change_awaiting_check: bool = Field(default=False, exclude_if=lambda value: not value)
 
 
 def _current_work_id(state: GoalPursuit) -> str | None:
@@ -98,10 +102,36 @@ def _read_work(
         return None
 
 
+def _saved_change_awaiting_check(
+    service: "GoalPursuitCoordinator", p: PrincipalContext, state: GoalPursuit, work_id: str,
+) -> bool:
+    """Retain only the confirmed milestone when the detailed Work read is unavailable."""
+    try:
+        frame = service.host.work.read_source_custody(p, work_id)
+        if state.step is None or frame.request.goal_step != state.step:
+            return False
+        pending = {
+            (check.exact_write.write_tool, check.resource_ids)
+            for check in frame.request.checks
+            if check.exact_write is not None and check.key not in frame.verified_checks
+        }
+        return any(
+            result.status == "completed" and result.command_id not in frame.invalidated_commands
+            and (result.tool, frozenset(
+                resource.resource_id for resource in result.resources
+                if resource.role in {"target", "destination"}
+            )) in pending
+            and service._approval_receipt(p, frame, result) is not None
+            for result in frame.results
+        )
+    except (PermissionError, WorkNotFound, ToolRejected):
+        return False
+
+
 def _summary(
     service: "GoalPursuitCoordinator", p: PrincipalContext, runs: tuple[GoalPursuit, ...],
     *, active: WorkFrame | None,
-) -> tuple[AssignmentSummary, str | None]:
+) -> tuple[AssignmentSummary, str | None, GoalVersion]:
     state = runs[-1]
     goal = service.runtime.goal_gaps.read_goal(p, state.goal_id)
     same_target = goal.version_id in (state.goal_version, state.closure_version)
@@ -142,6 +172,12 @@ def _summary(
                 pass
             else:
                 action = "resume_verification"
+        elif state.status == "needs_attention" and state.phase == "verify":
+            try:
+                if service.verification_replay_available(p, state):
+                    action = "resume_verification"
+            except (PermissionError, WorkConflict, WorkNotFound, ToolRejected):
+                pass
     return AssignmentSummary(
         assignment_id=runs[0].pursuit_id,
         pursuit_id=state.pursuit_id,
@@ -155,7 +191,7 @@ def _summary(
         wait_reason=state.wait_reason,
         current_goal=same_target,
         next_action=action,
-    ), decision_id
+    ), decision_id, goal
 
 
 def list_assignments(
@@ -187,7 +223,7 @@ def list_assignments(
                 and state.phase == "execute" and state.work_id
                 else None
             )
-            summary, _ = _summary(service, p, runs, active=active)
+            summary, _, _ = _summary(service, p, runs, active=active)
             items.append(summary)
         except PermissionError:
             continue
@@ -199,11 +235,14 @@ def _observation(
     p: PrincipalContext,
     state: GoalPursuit,
     identifier: str | None,
+    goal: GoalVersion,
+    *, assessment: GapAssessment | None = None,
 ) -> AssignmentObservation | None:
     if identifier is None:
         return None
     gaps = service.runtime.goal_gaps
-    assessment = gaps._store.get_assessment(p, identifier)
+    if assessment is None:
+        assessment = gaps._store.get_assessment(p, identifier)
     if assessment is None or assessment.goal_version_id != state.goal_version:
         return None
     try:
@@ -229,9 +268,16 @@ def _observation(
     evidence_ids = tuple(sources[handle] for handle in basis)
     verification_ids = ()
     if state.status == "achieved" and identifier == state.assessment_id:
+        committed_ids = goal.operation_evidence_ids if goal.version_id == state.closure_version else ()
         originals = service.runtime.evidence.get_many(
-            p.tenant_id, tuple(EvidenceId(evidence_id) for evidence_id in evidence_ids), p,
+            p.tenant_id,
+            tuple(dict.fromkeys((*map(EvidenceId, evidence_ids), *committed_ids))),
+            p,
         )
+        evidence_ids = tuple(dict.fromkeys((*evidence_ids, *(
+            str(original.evidence_id) for original in originals
+            if original.evidence_id in committed_ids
+        ))))
         verification_ids = tuple(
             str(original.evidence_id) for original in originals
             if str(original.candidate.source_instance_id).startswith("goal-work-results:")
@@ -282,59 +328,40 @@ def read_assignment(
 ) -> AssignmentDetail:
     if service is None:
         raise WorkNotFound("Assignments unavailable")
+    with service.runtime.answering.authorization_boundary():
+        return _read_assignment(service, p, identifier)
+
+
+def _read_assignment(
+    service: "GoalPursuitCoordinator", p: PrincipalContext, identifier: str,
+) -> AssignmentDetail:
     runs = service.pursuits.read_lineage(p, identifier)
     state = runs[-1]
     current = _current_work_id(state)
     active = _read_work(service, p, current) if current is not None else None
-    assignment, decision_id = _summary(service, p, runs, active=active)
+    assignment, decision_id, goal = _summary(service, p, runs, active=active)
+    assessment = None
     criteria: tuple[AssignmentCriterion, ...] = ()
-    if assignment.current_goal:
-        goal = service.runtime.goal_gaps.read_goal(p, state.goal_id)
-        if goal.success_criteria:
-            conditions = {}
-            sources = {}
-            originals = {}
-            if state.assessment_id is not None and state.status != "achieved":
-                gaps = service.runtime.goal_gaps
-                assessment = gaps._store.get_assessment(p, state.assessment_id)
-                if assessment is not None:
-                    try:
-                        gaps.reauthorize_assessment(p, assessment, current=True)
-                        detail = assessment.released.answer.goal_gap
-                        if detail is not None:
-                            conditions = {item.completion_key: item for item in detail.conditions}
-                            sources = {
-                                cite.handle: cite.evidence_id
-                                for segment in assessment.released.answer.segments
-                                for cite in segment.citations
-                            }
-                            originals = {
-                                item.evidence_id: item for item in service.runtime.evidence.get_many(
-                                    p.tenant_id, tuple(dict.fromkeys(
-                                        sources[handle] for condition in conditions.values()
-                                        for handle in condition.basis_evidence if handle in sources
-                                    )), p,
-                                )
-                            }
-                    except (PermissionError, QuestionAnsweringError):
-                        pass
-            progress = []
-            for criterion in goal.success_criteria:
-                condition = conditions.get(criterion.key)
-                status = "satisfied" if state.status == "achieved" else "unreviewed"
-                if condition is not None and condition.completion_statement == criterion.statement:
-                    status = condition.status
-                    if status == "satisfied" and not service.criterion_has_witness(
-                        goal, criterion, tuple(
-                            originals[sources[handle]] for handle in condition.basis_evidence
-                            if handle in sources and sources[handle] in originals
-                        ),
-                    ):
-                        status = "blocked"
-                progress.append(AssignmentCriterion(
-                    key=criterion.key, statement=criterion.statement, assessment=status,
-                ))
-            criteria = tuple(progress)
+    if assignment.current_goal and goal.success_criteria:
+        from fyralis.app.goal_pursuit_closure import review_criteria
+
+        statuses = {}
+        if state.assessment_id is not None and state.status != "achieved":
+            gaps = service.runtime.goal_gaps
+            assessment = gaps._store.get_assessment(p, state.assessment_id)
+            if assessment is not None:
+                try:
+                    gaps.reauthorize_assessment(p, assessment, current=True)
+                    statuses, _, _ = review_criteria(service, p, state, goal, assessment)
+                except (PermissionError, QuestionAnsweringError):
+                    pass
+        criteria = tuple(
+            AssignmentCriterion(
+                key=criterion.key, statement=criterion.statement,
+                assessment="satisfied" if state.status == "achieved" else statuses.get(criterion.key, "unreviewed"),
+            )
+            for criterion in goal.success_criteria
+        )
     run_ids = [run.pursuit_id for run in runs]
     reserved_ids = [run.work_id for run in runs if run.phase == "handoff" and run.work_id]
     with service.pursuits.connect() as connection:
@@ -359,11 +386,20 @@ def read_assignment(
             jobs.append(job)
     active = next((job for job in jobs if job.request.command_id == current), None)
     first = jobs[0].request.goal_step if jobs else None
+    saved_change_awaiting_check = (
+        active is None and current is not None and assignment.current_goal
+        and state.status == "needs_attention" and state.phase == "execute"
+        and _saved_change_awaiting_check(service, p, state, current)
+    )
     baseline_id = first.assessment_id if first else None
+    if saved_change_awaiting_check and baseline_id is None:
+        baseline_id = state.assessment_id
     observation = (
-        None if state.status == "needs_attention"
-        and state.wait_reason == "goal_achievement_evidence_missing"
-        else _observation(service, p, state, state.assessment_id)
+        None if saved_change_awaiting_check or (
+            state.status == "needs_attention" and state.wait_reason == "goal_achievement_evidence_missing"
+        ) else _observation(
+            service, p, state, state.assessment_id, goal, assessment=assessment,
+        )
     )
     completion_work = current or state.inherited_work_id
     completion_approval = (
@@ -389,6 +425,23 @@ def read_assignment(
             reason="The remaining Goal condition needs independent evidence.",
             resolution=state.message or "Provide a verified result for the remaining condition.",
         )
+    elif saved_change_awaiting_check and state.failure is not None and state.failure.kind == "capacity":
+        blocker = AssignmentBlocker(
+            reason="The independent check is still pending.",
+            resolution="An authorized run with current tool access can continue from the saved change.",
+        )
+    question = None
+    if (
+        assignment.current_goal and state.status == "needs_attention"
+        and state.phase == "handoff" and service._correction_capacity(state)
+    ):
+        try:
+            target = service.reply_target(p, state.pursuit_id)
+        except (PermissionError, WorkConflict):
+            pass
+        else:
+            if target and target.version == assignment.version:
+                question = target.question
     return AssignmentDetail(
         assignment=assignment,
         earlier_runs=tuple(
@@ -398,8 +451,8 @@ def read_assignment(
         jobs=tuple(jobs),
         active_work_id=active.request.command_id if active else None,
         decision_id=decision_id,
-        baseline=_observation(service, p, state, baseline_id)
-        if baseline_id != state.assessment_id
+        baseline=_observation(service, p, state, baseline_id, goal)
+        if baseline_id != state.assessment_id or saved_change_awaiting_check
         else None,
         observation=observation,
         history_limited=len(rows) > 50,
@@ -407,4 +460,6 @@ def read_assignment(
         criteria=criteria,
         blocker=blocker,
         can_resume_verification=assignment.next_action == "resume_verification",
+        correction_question=question,
+        saved_change_awaiting_check=saved_change_awaiting_check,
     )

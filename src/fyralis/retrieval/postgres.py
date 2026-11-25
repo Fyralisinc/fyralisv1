@@ -536,6 +536,44 @@ class PostgresRetrieval:
             _validate_retrieval_versions(snapshot)
             return snapshot
 
+    def context_for_evidence(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        scope_id: RunId,
+        evidence_id: EvidenceId,
+    ) -> ContextBundle:
+        """Issue a native journal context for an exact original that was already selected."""
+        _same_tenant(tenant_id, principal)
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            self._prepare_read(cursor)
+            snapshot = _freeze_snapshot(
+                cursor, tenant_id, principal, scope_id,
+                frozen_at=None if self._clock is None else self._clock.now(),
+            )
+            state = _load_candidate_state(
+                cursor, tenant_id, principal, snapshot,
+                proposition_ids=frozenset(),
+                evidence_ids=frozenset({evidence_id}),
+                required_object_ids=frozenset(),
+                include_historical=False,
+            )
+        if evidence_id not in state.evidence:
+            raise RetrievalNotFound("Native journal original is no longer accessible")
+        return _assemble_context(
+            tenant_id=tenant_id, mode=BootstrapMode.ASSIMILATION, snapshot=snapshot, state=state,
+            query="", trigger_evidence_ids=(evidence_id,), previous_evidence_id=None,
+            reconciliation_instruction=None, requested_object_ids=frozenset(),
+            directly_affected_ids=frozenset(), reconciliation_coverage=None,
+            include_historical=False, strict_object_filter=False, budget=RetrievalBudget(),
+            initial_omissions=("Only the selected original was loaded for native publication.",),
+            planned_propositions={}, planned_evidence={},
+        )
+
     def bootstrap(
         self,
         tenant_id: TenantId,

@@ -67,7 +67,49 @@ beforeEach(() => {
   window.history.replaceState({}, "", "/");
 });
 afterEach(() => vi.unstubAllGlobals());
-async function setup() {
+it("opens the owning assignment from the committed reply shown on Home", async () => {
+  const preview = createPreviewApi();
+  preview.delay(0);
+  vi.stubGlobal("fetch", async (url: RequestInfo | URL, init?: RequestInit) => {
+    const path = String(url);
+    if (path.includes("/api/work/replies/latest"))
+      return json({
+        handoff: {
+          work_id: "saved-native-step",
+          pursuit_id: "goal-pursuit:renewal",
+          outcome: "Prepare the renewal brief",
+          current_version: 9,
+          status: "running",
+          last_reply: { message: "Mira is the reviewer.", committed_version: 8 },
+        },
+      });
+    if (path.startsWith("/api/work?") || path.startsWith("/api/work/assignments"))
+      return json({ items: [], next_cursor: null });
+    return preview.fetch(url, init);
+  });
+  await api.session();
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const open = vi.fn();
+  render(
+    <QueryClientProvider client={client}>
+      <HomeWorkAttention
+        actor="actor"
+        workAvailable
+        providers={[]}
+        active
+        onOpenWork={open}
+        onOpenRequest={vi.fn()}
+      />
+    </QueryClientProvider>,
+  );
+  const receipt = await screen.findByRole("article", { name: "Saved Work reply" });
+  expect(receipt).toHaveTextContent("Reply saved");
+  expect(receipt).toHaveTextContent("Fyralis is working on this.");
+  fireEvent.click(within(receipt).getByRole("button", { name: /Prepare the renewal brief/ }));
+  expect(open).toHaveBeenCalledWith("goal-pursuit:renewal");
+});
+
+async function setup(items = [delivery("mine"), delivery("someone-else", "other")]) {
   const preview = createPreviewApi();
   preview.delay(0);
   let fail = false;
@@ -111,7 +153,7 @@ async function setup() {
             roles: ["accept"],
             actor_object_id: "actor",
             resources: [],
-            items: [delivery("mine"), delivery("someone-else", "other")],
+            items,
           });
     return preview.fetch(url, init);
   });
@@ -179,6 +221,34 @@ it("UX01 shows only owned human Work and explicitly routed delivery input, opens
       ([, init]) => !init?.method || init.method === "GET",
     ),
   ).toBe(true);
+});
+it("opens a reported delivery from the acceptor’s Home when another person requested it", async () => {
+  const request: OperationRequest = {
+    ...delivery("reported"),
+    requester_object_id: "customer",
+    status: "awaiting_acceptance",
+    commitment: {
+      actor_object_id: "planner",
+      promised_by: "2026-11-09T20:00:00Z",
+      reservation_reference: "Booking 31",
+    },
+    report: {
+      actor_object_id: "loader",
+      completed: true,
+      evidence_id: "weighbridge-ticket",
+      note: "Delivered to the agreed destination",
+      observed_at: "2026-11-09T14:00:00Z",
+      quantity: "1",
+      unit: "packet",
+    },
+  };
+  const { onOpenRequest } = await setup([request]);
+  const review = await screen.findByRole("button", { name: /Review delivery/ });
+  fireEvent.click(review);
+  expect(onOpenRequest).toHaveBeenCalledExactlyOnceWith({
+    providerId: "company",
+    requestId: request.request_id,
+  });
 });
 it("UX01/14 suppresses denied cached attention, identifies incompleteness and explicitly retries to restore current inputs", async () => {
   const s = await setup();

@@ -27,6 +27,7 @@ from fyralis.foundation.ids import (
 )
 from fyralis.foundation.pursuit_allowance import PursuitDispatchDenied
 from fyralis.foundation.schema_fields import declared_schema_at
+from fyralis.foundation.session_locks import PostgresSessionLocks
 
 __all__ = [
     "AccessLabel",
@@ -42,6 +43,7 @@ __all__ = [
     "FyralisError",
     "HandleKind",
     "ObjectId",
+    "PostgresSessionLocks",
     "PrincipalContext",
     "PrincipalId",
     "PropositionId",

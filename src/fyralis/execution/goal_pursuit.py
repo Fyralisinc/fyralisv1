@@ -39,6 +39,7 @@ class GoalResultRequirement(Contract):
     connection_id: Key | None = Field(default=None, exclude_if=lambda value: value is None)
     resource_ids: tuple[Key, ...] = Field(default=(), exclude_if=lambda values: not values)
     query: dict[str, JsonValue] = Field(default_factory=dict, exclude_if=lambda values: not values)
+    null_is_value: bool = Field(default=False, exclude_if=lambda value: not value)
 
 
 class GoalStepBasis(Contract):
@@ -51,6 +52,8 @@ class GoalStepBasis(Contract):
     expectation_id: Key | None = None
     adoption_xid: int | None = Field(default=None, ge=1)
     approval_bindings: dict[str, str] = Field(default_factory=dict)
+
+    criterion_keys: tuple[Key, ...] = Field(default=(), max_length=8, exclude_if=lambda v: not v)
 
     required_results: tuple[GoalResultRequirement, ...] = Field(
         default=(), max_length=32, exclude_if=lambda value: not value
@@ -94,6 +97,8 @@ class GoalPursuitRestartAuthorization(Contract):
     allowance: PursuitAllowance
     assessment_only: bool = Field(default=False, exclude_if=lambda value: not value)
     verification_only: bool = Field(default=False, exclude_if=lambda value: not value)
+    reuse_saved_plan: bool = Field(default=False, exclude_if=lambda value: not value)
+    settle_saved_read: bool = Field(default=False, exclude_if=lambda value: not value)
     # An explicit fresh authorization may retain terminal unknown model liabilities.
     # It does not settle them or authorize uncertain tool effects or a paused run.
     retained_unsettled_requests: tuple[Key, ...] = Field(
@@ -110,6 +115,10 @@ class GoalPursuitRestartAuthorization(Contract):
             self.assessment_only or self.allowance.tool_limit != 1
         ):
             raise ValueError("Exact verification requires an allowance for one tool read")
+        if self.reuse_saved_plan and (self.assessment_only or self.verification_only):
+            raise ValueError("A saved pre-dispatch plan requires execution authority")
+        if self.settle_saved_read and (self.verification_only or self.reuse_saved_plan):
+            raise ValueError("Choose one saved Work continuation")
         if len(set(self.retained_unsettled_requests)) != len(self.retained_unsettled_requests):
             raise ValueError("Retained unknown requests must be unique")
         return self

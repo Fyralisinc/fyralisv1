@@ -31,7 +31,7 @@ def write(path, body):
     path.write_text(json.dumps(body, indent=2, default=str) + "\n")
 
 
-def rehearse(root: Path, directory: Path, *, native_only: bool):
+def rehearse(root: Path, directory: Path, *, native_only: bool, exercise_permissions: bool = True):
     directory.mkdir(mode=0o700, parents=True, exist_ok=False)
     os.umask(0o077)
     release = verify_release(root / "release.json", static_root=root / "web/dist")
@@ -40,6 +40,7 @@ def rehearse(root: Path, directory: Path, *, native_only: bool):
         "source_inventory_digest": release.source_inventory_digest,
         "manifest_sha256": hashlib.sha256((root / "release.json").read_bytes()).hexdigest(),
         "mode": "native" if native_only else "browser",
+        "permission_scenarios_selected": exercise_permissions,
         "physical_model_calls": 0,
         "external_company_account_calls": 0,
         "executed": [],
@@ -322,19 +323,20 @@ def rehearse(root: Path, directory: Path, *, native_only: bool):
         assert set(receipts["manufacturing_sources"].values()) <= {
             str(cid) for r in rows[:2] for cid in source_ids(r)
         }, rows[1]
-        denial = reviewer.request("GET", "/api/ask/threads/" + thread, status=(403, 404))
-        assert "messages" not in denial and "answer" not in denial
-        receipts["foreign_thread_rejection"] = denial["error"]
-        reviewer.request(
-            "POST",
-            "/api/ask",
-            {
-                "request_id": "reviewer-denied",
-                "question": inputs.QUESTION,
-                "message_text": inputs.QUESTION,
-            },
-            status=403,
-        )
+        if exercise_permissions:
+            denial = reviewer.request("GET", "/api/ask/threads/" + thread, status=(403, 404))
+            assert "messages" not in denial and "answer" not in denial
+            receipts["foreign_thread_rejection"] = denial["error"]
+            reviewer.request(
+                "POST",
+                "/api/ask",
+                {
+                    "request_id": "reviewer-denied",
+                    "question": inputs.QUESTION,
+                    "message_text": inputs.QUESTION,
+                },
+                status=403,
+            )
         local["thread"], local["asks"] = thread, rows
         receipts.update(thread_id=thread, turns=observed)
         write(directory / "ask-answers.json", rows)
@@ -484,6 +486,7 @@ def rehearse(root: Path, directory: Path, *, native_only: bool):
             patch,
             "product-resume",
             observe_assignment=observe,
+            exercise_permissions=exercise_permissions,
         )
         state = json.loads((directory / "company-state.json").read_bytes())
         jira_writes = [w for w in state["writes"] if w[0].startswith("/rest")]

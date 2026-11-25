@@ -13,6 +13,10 @@ def main():
         "output", type=Path, help="New directory for receipts and browser screenshots"
     )
     parser.add_argument("--native-only", action="store_true", help="Exercise HTTP without Chrome")
+    parser.add_argument(
+        "--skip-permission-tests", action="store_true",
+        help="Run the positive journeys without the explicit permission scenarios",
+    )
     args = parser.parse_args()
     source = Path(__file__).resolve().parents[1]
     release = args.release.resolve()
@@ -27,7 +31,10 @@ def main():
     sys.path.insert(1, str(source))
     from tests.support.packaged_pilot.rehearsal import rehearse
 
-    rehearse(release, args.output.resolve(), native_only=args.native_only)
+    rehearse(
+        release, args.output.resolve(), native_only=args.native_only,
+        exercise_permissions=not args.skip_permission_tests,
+    )
 
 
 if __name__ == "__main__":

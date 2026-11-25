@@ -114,6 +114,44 @@ def _reauthorize(scene, receipts=None, *, historical=False, snapshot=None, count
     )
 
 
+def test_question_authorizes_ranked_candidates_until_it_can_fill_the_result(scene, monkeypatch):
+    from fyralis.semantic_loop import investigations
+
+    hidden = scene.receipts[0].investigation_id
+    with scene.connect() as connection:
+        connection.execute(
+            "UPDATE semantic_runs.investigations "
+            "SET input_evidence_ids=array_append(input_evidence_ids,%s) WHERE investigation_id=%s",
+            (str(scene.identity.evidence_id), hidden),
+        )
+        connection.execute(
+            "UPDATE evidence.items SET access_compartments=ARRAY['private'] WHERE evidence_id=%s",
+            (str(scene.identity.evidence_id),),
+        )
+
+    checked = []
+    original = investigations._visible_inquiry_rows
+
+    def record_candidates(cursor, tenant, viewer, rows, snapshot):
+        checked.extend(row["investigation_id"] for row in rows)
+        return original(cursor, tenant, viewer, rows, snapshot)
+
+    monkeypatch.setattr(investigations, "_visible_inquiry_rows", record_candidates)
+    kwargs = {"evidence_cutoff_sequence": scene.snapshot.evidence_cutoff_sequence,
+              "max_results": 2, "snapshot": scene.snapshot}
+    result = scene.store.read_for_question(
+        scene.tenant, scene.viewer, "Atlas scope approval", (scene.owner.object_id,), **kwargs
+    )
+    assert result.question_read_receipts == scene.receipts[1:3]
+    assert checked == [receipt.investigation_id for receipt in scene.receipts[:4]]
+
+    checked.clear()
+    assert not scene.store.read_for_question(
+        scene.tenant, scene.viewer, "hydraulic maintenance", (), **kwargs
+    ).question_read_receipts
+    assert not checked
+
+
 def test_current_and_historical_exact_receipts_use_one_fresh_union(scene, record_property):
     queries = []
     counted = PostgresInvestigationStore(
@@ -127,10 +165,10 @@ def test_current_and_historical_exact_receipts_use_one_fresh_union(scene, record
         old_count = len(queries)
         queries.clear()
         _reauthorize(scene, historical=historical, counted=counted)
-        assert len(queries) == 4  # one row set, current+frozen Evidence, exact Object union
+        assert len(queries) == 3  # one row set, shared Evidence epoch, exact Object union
         assert sum("WITH RECURSIVE paths" in q for q in queries) == 1
         assert old_count > 4 * 3
-        record_property(f"inquiry_{historical}_sql", f"{old_count}->4")
+        record_property(f"inquiry_{historical}_sql", f"{old_count}->3")
         queries.clear()
     # Lifecycle/digest changes invalidate current reads, not frozen historical input.
     identifier = scene.receipts[0].investigation_id

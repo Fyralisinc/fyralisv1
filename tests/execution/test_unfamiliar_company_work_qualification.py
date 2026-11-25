@@ -383,7 +383,17 @@ def test_client_disconnect_drains_one_upstream_and_settles_before_gateway_close(
     assert receipts[0][1] == 200
 
 
-def test_qualified_gateway_stops_stalled_json_without_settling_unknown_usage(monkeypatch):
+@pytest.mark.parametrize(
+    ("prefix", "padding"),
+    [
+        ('{"calls":[{"tool":"update_object_state","add":[{"fact":"observed"}]', " \n"),
+        ('{"calls":[{"goal_gap":{"conditions":[{"basis_evidence":["issued"]', " \t"),
+    ],
+    ids=["assimilation", "goal-assessment"],
+)
+def test_qualified_gateway_stops_stalled_json_without_settling_unknown_usage(
+    monkeypatch, prefix, padding,
+):
     import http.client
     from datetime import UTC, datetime, timedelta
     from types import SimpleNamespace
@@ -400,10 +410,14 @@ def test_qualified_gateway_stops_stalled_json_without_settling_unknown_usage(mon
         return b'data: {"type":"response.completed","response":{"id":"r1",' \
             b'"status":"completed","usage":{"input_tokens":3,"output_tokens":4}}}\n\n'
 
-    stalled_delta = delta(" \t" * 300)
+    stalled_delta = delta(padding * 300)
+    completed_output = (
+        delta('{"text":"quoted } and escaped \\"' + " " * 1300 + '","rows":[1]}')
+        + delta(padding * 650)
+    )
     replies = [
-        [delta('{"text":"kept' + " " * 1300 + 'inside"}'), complete()],
-        [delta('{"basis_evidence":["issued"]') + stalled_delta[:31], stalled_delta[31:],
+        [completed_output, complete()],
+        [delta(prefix) + stalled_delta[:31], stalled_delta[31:],
          stalled_delta, delta(',"late":"too late"}'), complete()],
     ]
     reserves, settlements, contacts, reads = [], [], [], []
@@ -455,7 +469,7 @@ def test_qualified_gateway_stops_stalled_json_without_settling_unknown_usage(mon
             connection.close()
 
     try:
-        assert dispatch() == (200, delta('{"text":"kept' + " " * 1300 + 'inside"}') + complete())
+        assert dispatch() == (200, completed_output + complete())
         assert settlements[0][1] is True
         assert settlements[0][2]["usage"] == {"input_tokens": 3, "output_tokens": 4}
         status, body = dispatch()

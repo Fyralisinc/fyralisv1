@@ -41,6 +41,74 @@ def test_verifier_dates_actual_cohort_execution_without_rewriting_old_readings(
     assert old.cohort_measured_at is None and old.model_dump(mode="json") == historical
 
 
+@pytest.mark.parametrize("incident", [False, True])
+def test_onboarding_verifier_and_published_original_measure_one_state(
+    connection_factory, tmp_path, tenant, instant, monkeypatch, incident
+):
+    from hashlib import sha256
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    from fyralis.evidence import EvidenceLedger
+    from tests.retrieval.conftest import commit_evidence, principal
+    from tests.support.goal_work_causal import CausalWorld
+    from tests.support.goal_work_incident import IncidentWorld
+
+    ledger = EvidenceLedger(connection_factory)
+    policy = commit_evidence(ledger, tenant, source="policy", item="route", content="Use blue.")
+    path = tmp_path / "world.json"
+    world_type = IncidentWorld if incident else CausalWorld
+    world = world_type(path, SimpleNamespace(evidence=ledger), principal(tenant), policy.evidence_id)
+    if incident:
+        world.paired_healthy = True
+    clock = SimpleNamespace(now=lambda: instant)
+
+    def state(queue, commands):
+        return json.dumps({
+            "enterprise_queue": queue, "handover_ready": True, "commands": commands,
+        }).encode()
+
+    path.write_bytes(state("legacy", {}))
+    assert "failed=18; total=100" in world.publish(clock).candidate.content
+    command = {"one-command": {"work_id": "same-assignment"}}
+    wrong, correct = state("wrong", command), state("blue", command)
+    path.write_bytes(wrong)
+    assert "failed=18; total=100" in world.publish(clock).candidate.content
+
+    # The configuration changes while the publisher obtains its state fingerprint.
+    read_bytes = Path.read_bytes
+
+    def concurrent_read(file):
+        if file == path:
+            path.write_bytes(correct)
+        return read_bytes(file)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "read_bytes", concurrent_read)
+        observed = world.publish(clock).candidate.content
+    for data, failures in ((wrong, 18), (correct, 0)):
+        if sha256(data).hexdigest() in observed:
+            assert f"failed={failures}; total=100" in observed
+            break
+    else:
+        pytest.fail("Original does not identify either configuration")
+    assert "failed=0; total=100" in world.publish(clock).candidate.content
+
+    # A policy lookup may also overlap a new configuration while VERIFY runs.
+    path.write_bytes(wrong)
+    get = ledger.get
+
+    def concurrent_get(*args, **kwargs):
+        path.write_bytes(correct)
+        return get(*args, **kwargs)
+
+    monkeypatch.setattr(ledger, "get", concurrent_get)
+    reading = world.reading()
+    assert (reading.enterprise_queue, reading.failed, reading.total) in {
+        ("wrong", 18, 100), ("blue", 0, 100)
+    }
+
+
 def test_conditional_rejection_read_reassessment_then_exact_action_completes(
     connection_factory, tmp_path, tenant, instant
 ):

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import threading
 from collections.abc import Callable, Mapping
 from dataclasses import replace
@@ -150,8 +151,12 @@ class CompanyWorkInstallation:
         pursuit_provider_free: bool = False,
         pursuit_restart_authorizer: Callable[..., Any] | None = None,
         verification_recovery_seconds: int | None = None,
+        saved_reads_only: bool = False,
     ):
-        self.connect, self.tenant_id, self.model = connect, tenant_id, model
+        self._connect, self.tenant_id, self.model = connect, tenant_id, model
+        self.runtime: RuntimeApplication | None = None
+        connect = self.connect
+        self.saved_reads_only = saved_reads_only
         self.clock, self.context = clock or SystemClock(), context
         self.authority = PostgresToolAuthority(
             connect,
@@ -181,7 +186,6 @@ class CompanyWorkInstallation:
         self.goal_completion_approvals = dict(goal_completion_approvals or {})
         if any(label.tenant_id != tenant_id for label in self.knowledge_scopes.values()):
             raise ValueError("Company knowledge scopes must belong to the installation tenant")
-        self.runtime: RuntimeApplication | None = None
         self.evidence: EvidenceLedger | None = None
         self.improvement: ImprovementService | None = None
         self._uploads: dict[tuple[str, str, str], bytes] = {}
@@ -197,6 +201,7 @@ class CompanyWorkInstallation:
             grants=self.authority.grant,
             effects=PostgresActionExecutor(connect),
             clock=self.clock,
+            disconnected_since=self.authority.disconnected_since,
         )
 
     def workflow_resource_references(
@@ -612,6 +617,7 @@ class CompanyWorkInstallation:
             authorize=lambda p, r: False,
             authorize_input=self.observer.authorize_input,
             input_is_current=self.observer.input_is_current,
+            saved_reads_only=self.saved_reads_only,
         )
         self.execution = CapabilityExecutionService(
             self.connect,
@@ -713,6 +719,11 @@ class CompanyWorkInstallation:
         if self.runtime is None or self.runtime.demonstrations is None:
             raise PermissionError("Native demonstration readers are not installed")
         return self.runtime.demonstrations
+
+    def connect(self) -> Connection[Any]:
+        if self.runtime is not None and self.runtime.database_scope.in_publication:
+            return self.runtime.database_scope.connect()
+        return self._connect()
 
     def bind(self, runtime: RuntimeApplication) -> RuntimeApplication:
         self.runtime = runtime
@@ -926,36 +937,70 @@ class CompanyWorkInstallation:
         from fyralis.execution import WorkPoll
 
         poll = WorkPoll(self.connect)
+        maintained = "frame_json::jsonb#>>'{request,maintenance,format_version}'='2'"
+        approval = "frame_json::jsonb#>>'{wait,native_decision_id}' IS NOT NULL"
+        reply = "frame_json::jsonb#>>'{wait,reason}'='external_event'"
+        deferred = "frame_json::jsonb ? 'deferred_waits'"
+        candidates = f"({maintained} OR {approval} OR {reply} OR {deferred})"
+        terms = [maintained]
+        if self.goal_completion is not None:
+            terms.append(approval)
+        if self.deferred_intake is not None:
+            terms.extend((reply, deferred))
+        elif self.reply_intake is not None:
+            terms.append(reply)
+        predicate = "(" + " OR ".join(terms) + ")"
+        checked: dict[tuple[datetime, str, str, str], tuple[PrincipalContext, bool]] = {}
+
+        def check_condition(p: PrincipalContext, row: tuple[datetime, str, str, str]) -> bool:
+            saved = checked.get(row)
+            if saved is not None and saved[0] == p:
+                return saved[1]
+            _, tenant, actor, work_id = row
+            ready = True
+            try:
+                self.observe(p, work_id)
+                if self.goal_completion is not None:
+                    self.goal_completion.poll(p, work_id)
+                deferred = (
+                    self.deferred_intake is not None and self.deferred_intake.poll(p, work_id)
+                )
+                if self.reply_intake is not None and not deferred:
+                    self.reply_intake.poll(p, work_id)
+            except (PermissionError, KeyError, WorkConflict):
+                # Dispatch retains its existing native handling of these outcomes.
+                pass
+            except Exception:
+                ready = False
+                logging.getLogger(__name__).exception(
+                    "Work condition poll failed for tenant %s, actor %s, assignment %s",
+                    tenant, actor, work_id,
+                )
+            checked[row] = (p, ready)
+            return ready
 
         def poll_conditions(limit: int) -> None:
+            checked.clear()
             rows = poll.page(
-                "(frame_json::jsonb#>>'{request,maintenance,format_version}'='2' "
-                "OR frame_json::jsonb->'request'->'goal_completion' IS NOT NULL "
-                "OR frame_json::jsonb->'request'->'goal_step' IS NOT NULL "
-                "OR (%s AND frame_json::jsonb#>>'{wait,reason}'='external_event') "
-                "OR (%s AND frame_json::jsonb ? 'deferred_waits')) "
-                "AND frame_json::jsonb->>'status' IN ('queued','running','waiting') ",
-                (
-                    self.reply_intake is not None or self.deferred_intake is not None,
-                    self.deferred_intake is not None,
-                ),
-                limit,
+                candidates + " AND " + predicate
+                + " AND frame_json::jsonb->>'status' IN ('queued','running','waiting')",
+                (), limit,
             )
-            for _, tenant, actor, work_id in rows:
-                p = principal(TenantId(tenant), PrincipalId(actor))
+            for updated, tenant, actor, work_id in rows:
+                try:
+                    p = principal(TenantId(tenant), PrincipalId(actor))
+                except Exception:
+                    logging.getLogger(__name__).exception(
+                        "Work condition principal lookup failed for %s/%s/%s",
+                        tenant, actor, work_id,
+                    )
+                    continue
                 if p is not None:
-                    try:
-                        self.observe(p, work_id)
-                        if self.goal_completion is not None:
-                            self.goal_completion.poll(p, work_id)
-                        deferred = (
-                            self.deferred_intake is not None and self.deferred_intake.poll(p, work_id)
-                        )
-                        if self.reply_intake is not None and not deferred:
-                            self.reply_intake.poll(p, work_id)
-                    except (PermissionError, KeyError, WorkConflict):
-                        pass
+                    check_condition(p, (updated, tenant, actor, work_id))
             if self.goal_completion is not None:
                 self.goal_completion.maintain_pursuits(principal, limit=limit)
 
-        return WorkWorker(self.work, principal=principal, before_poll=poll_conditions)
+        return WorkWorker(
+            self.work, principal=principal, before_poll=poll_conditions,
+            condition_predicate=predicate, check_condition=check_condition,
+        )

@@ -1,5 +1,7 @@
 from datetime import timedelta
 
+import pytest
+
 from fyralis.execution import (
     CompletionCheck,
     WorkDecision,
@@ -253,6 +255,10 @@ def test_exact_readback_scope_is_checked_before_opening_approval():
 
 
 def test_goal_result_uses_exact_producer_account_and_latest_issued_attempt():
+    from types import SimpleNamespace
+
+    from fyralis.app.goal_verification_recovery import settle_saved_read
+    from fyralis.execution import WorkConflict, WorkPlan, WorkPlanStep
     from fyralis.execution.goal_pursuit import GoalResultRequirement, GoalStepBasis
     from fyralis.execution.preparation_contracts import PursuitBoundStep
     from fyralis.execution.runner import completion_satisfied
@@ -297,6 +303,15 @@ def test_goal_result_uses_exact_producer_account_and_latest_issued_attempt():
     )
     assert not completion_satisfied(value, ("new",))
     assert not completion_satisfied(value, ("last-week",))
+    nullable = GoalResultRequirement.model_validate({**requirement.model_dump(), "null_is_value": True})
+    nullable_basis = basis.model_copy(update={"goal_step": step.model_copy(update={
+        "required_results": (nullable,),
+    })})
+    assert completion_satisfied(value.model_copy(update={"request": nullable_basis}), ("new",))
+    absent = read("new", '{"text":"F-1:2"}')
+    assert not completion_satisfied(value.model_copy(update={
+        "request": nullable_basis, "results": (absent, other, older),
+    }), ("new",))
     wrong = read("new", '{"text":"F-1:2","hours":8}', account="different-calendar")
     assert not completion_satisfied(value.model_copy(update={"results": (wrong, other, older)}), ("new",))
     matching = read("new", '{"text":"F-1:2","hours":0}')
@@ -306,3 +321,22 @@ def test_goal_result_uses_exact_producer_account_and_latest_issued_attempt():
         "results": (matching, other, older),
         "invocations": (*value.invocations[:-1], wrong_query),
     }), ("new",))
+
+    description = SimpleNamespace(
+        tool=REF, effect="read", connection_id=resource.connection_id,
+        output_schema_json='{"properties":{"hours":{"x-fyralis-null-is-value":true}}}',
+    )
+    dispatcher = SimpleNamespace(discover=lambda *args, **kwargs: (description,),
+                                 result_is_current=lambda *args, **kwargs: True)
+    service = SimpleNamespace(host=SimpleNamespace(dispatcher=dispatcher))
+    stopped = value.model_copy(update={"status": "needs_attention", "phase": "model_reserved",
+        "plan_history": (WorkPlan(version=1, reason="Read calendar", steps=(
+            WorkPlanStep(key="current-calendar", action="Read current calendar"),
+        ), completion_keys=tuple(check.key for check in basis.checks)),)})
+    recovered = settle_saved_read(service, P, stopped)
+    assert recovered.status == "completed" and recovered.completion_commands == ("new",)
+    assert recovered.request == stopped.request and recovered.results == stopped.results
+    assert completion_satisfied(WorkFrame.model_validate_json(recovered.model_dump_json()), ("new",))
+    dispatcher.result_is_current = lambda *args, **kwargs: False
+    with pytest.raises(WorkConflict, match="no longer current"):
+        settle_saved_read(service, P, stopped)

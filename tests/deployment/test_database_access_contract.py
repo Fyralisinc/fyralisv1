@@ -363,6 +363,11 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         },
         {
             "schema": "evidence",
+            "name": "current_document_evidence_visible_ids",
+            "arguments": "requested_tenant text, requested_ids text[], requested_principal text, requested_groups text[]",
+        },
+        {
+            "schema": "evidence",
             "name": "current_grounding_evidence_visible",
             "arguments": (
                 "requested_tenant text, requested_evidence text, requested_principal text, "
@@ -404,9 +409,15 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         },
         {
             "schema": "evidence",
+            "name": "hidden_media_evidence_ids",
+            "arguments": "requested_tenant text, requested_ids text[], requested_groups text[]",
+            "security_definer_sha256": "2da4ad8f01e206be3e744c09e002aed4bf54dbb9bee9be264d633eacd5b016ee",
+        },
+        {
+            "schema": "evidence",
             "name": "media_source_visible",
             "arguments": "requested_tenant text, requested_evidence text, requested_groups text[]",
-            "security_definer_sha256": "b6522dcf331bd79f75e072301fdff8b20d10f4ec3c57797cdfecf1a4cef448bd",
+            "security_definer_sha256": "ba65ada30b582a4b026d71fc65e6e52f6b084092aed38f4fd7995cb6175a26ec",
         },
         {
             "schema": "objects",
@@ -442,6 +453,14 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
             "schema": "objects",
             "name": "native_identity_fact_visible",
             "arguments": "tenant text, object_key text, kind_key text, fact text, viewer text, compartments text[], cutoff bigint",
+        },
+        {
+            "schema": "objects",
+            "name": "visible_identity_ids",
+            "arguments": (
+                "requested_tenant text, requested_ids text[], "
+                "requested_principal text, requested_groups text[]"
+            ),
         },
         {
             "schema": "semantic_runs",

@@ -25,7 +25,7 @@ DATABASE_ROLE_NAMES = (
     "code-index",
     "source-runtime",
 )
-_EXPECTED_POLICY_DIGEST = "d9a7a9f457ac8fa9b0c9af4769e5f214cee1bfdeb3a8699d299ce0195821c51e"
+_EXPECTED_POLICY_DIGEST = "0198ce6e6b0a05fe09746c3f1830f58492b7f8dd8ee455465b350d13c0f9fcc2"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -475,6 +475,7 @@ def _specified_principal_policy() -> dict[str, object]:
         ):
             overrides[table] = ["SELECT"]
     assimilation = cast(dict[str, Any], policies["assimilation"])["table_overrides"]
+    assimilation["workflow_assimilation.learning_pending_receipts"] = ["SELECT", "INSERT", "DELETE"]
     for table in (
         "connector_runtime.current_google_drive_document_state",
         "connector_runtime.google_drive_document_state",

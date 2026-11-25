@@ -2,6 +2,7 @@ import type {
   AskResponse,
   GoalPursuitProjection,
   WorkFrame,
+  SavedWorkReply,
   AssessmentCoverage,
   CompanyProjection,
   DecisionVersion,
@@ -563,7 +564,9 @@ export const api = {
     return request<GoalIndex>(`/goals?${params}`, { signal });
   },
   readWork: (id: string) =>
-    request<{ work: WorkFrame }>(`/work/${encodeURIComponent(id)}`),
+    request<{ work: WorkFrame; last_reply?: SavedWorkReply | null }>(
+      `/work/${encodeURIComponent(id)}`,
+    ),
   readGoalPursuit: (goalId: string, pursuitId: string) =>
     request<{ goal_pursuit: GoalPursuitProjection }>(
       `/goals/${encodeURIComponent(goalId)}/pursuits/${encodeURIComponent(pursuitId)}`,
@@ -580,7 +583,17 @@ export const api = {
     },
   ) =>
     request<
-      | { kind: "work"; work: WorkFrame }
+      | {
+          kind: "work";
+          work: WorkFrame;
+          acknowledgement?: {
+            work_id: string;
+            command_id: string;
+            operation: string;
+            committed_version: number;
+            status: "committed";
+          };
+        }
       | {
           kind: "acknowledgement";
           work_id: string;

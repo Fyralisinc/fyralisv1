@@ -24,7 +24,9 @@ from typing import TYPE_CHECKING, Any, Protocol, cast
 from uuid import uuid4
 
 from fyralis.foundation import PursuitDispatchDenied
-from fyralis.providers.codex_transport import ProcessRunner
+from fyralis.providers.codex_transport import (
+    NativeStageComplete, ProcessRunner, native_stage_terminal,
+)
 from fyralis.providers.pursuit_dispatch import PursuitGatewayAllowance, current_dispatch
 
 if TYPE_CHECKING:
@@ -49,6 +51,8 @@ class _StructuredStreamProgress:
         self.in_string = False
         self.escaped = False
         self.padding = 0
+        self.depth = 0
+        self.complete = False
 
     def stalled(self, data: bytes) -> bool:
         *lines, self.partial_line = (self.partial_line + data).split(b"\n")
@@ -63,6 +67,7 @@ class _StructuredStreamProgress:
                 continue
             if event.get("type") == "response.output_text.done":
                 self.in_string, self.escaped, self.padding = False, False, 0
+                self.depth, self.complete = 0, False
                 continue
             if event.get("type") != "response.output_text.delta":
                 continue
@@ -70,6 +75,8 @@ class _StructuredStreamProgress:
             if not isinstance(delta, str):
                 continue
             for char in delta:
+                if self.complete:
+                    break
                 if self.in_string:
                     if self.escaped:
                         self.escaped = False
@@ -84,6 +91,11 @@ class _StructuredStreamProgress:
                 else:
                     self.padding = 0
                     self.in_string = char == '"'
+                    if char in "{[":
+                        self.depth += 1
+                    elif char in "}]" and self.depth > 0:
+                        self.depth -= 1
+                        self.complete = self.depth == 0
         return False
 
 
@@ -121,9 +133,14 @@ def provider_options(base_url: str) -> tuple[str, ...]:
 
 class ModelGateway:
     def __init__(
-        self, allowance: GatewayAllowance, *, upstream: tuple[str, str] | None = None
+        self,
+        allowance: GatewayAllowance,
+        *,
+        upstream: tuple[str, str] | None = None,
+        native_terminal: threading.Event | None = None,
     ) -> None:
         self.allowance = allowance
+        self.native_terminal = native_terminal
         self.upstream = upstream or ("chatgpt.com", "/backend-api/codex")
         self.events: list[dict[str, Any]] = []
         self.denial: PursuitDispatchDenied | None = None
@@ -190,6 +207,10 @@ class ModelGateway:
                     with suppress(OSError):
                         self.end_headers()
                         self.wfile.write(catalog)
+                    return
+                if owner.native_terminal is not None and owner.native_terminal.is_set():
+                    with suppress(OSError):
+                        self.send_error(409, "The native stage has already completed")
                     return
                 request = json.loads(raw)
                 if request.get("model") != owner.allowance.model:
@@ -397,7 +418,31 @@ class QualifiedPursuitTransport:
                 )
                 shutil.copyfile(self.auth_source, private / "auth.json")
                 (private / "auth.json").chmod(0o600)
-                gateway = ModelGateway(allowance, upstream=self.upstream)
+                terminal = native_stage_terminal.get()
+                if terminal is not None:
+                    terminal.metered = True
+                gateway = ModelGateway(allowance, upstream=self.upstream, native_terminal=terminal)
+
+                def check_contact() -> None:
+                    if abort is not None:
+                        abort()
+                    if terminal is None or not terminal.is_set():
+                        return
+                    # Never interrupt a response while its physical usage is being settled.
+                    if not gateway.forward_lock.acquire(blocking=False):
+                        return
+                    try:
+                        if not allowance.blocked and any(
+                            event["event"] == "settled" and event.get("known")
+                            for event in allowance.events
+                        ):
+                            allowance.closing = True
+                            raise NativeStageComplete(
+                                "Native result is durable and model usage is settled"
+                            )
+                    finally:
+                        gateway.forward_lock.release()
+
                 args = list(command[:-1])
                 for option in provider_options(gateway.url + "/" + lane + "/v1"):
                     args.extend(["--config", option])
@@ -430,7 +475,7 @@ class QualifiedPursuitTransport:
                     workspace,
                     min(timeout, allowance.real_deadline - time.monotonic()),
                     diagnostic_sink=diagnostics.append,
-                    abort=abort,
+                    abort=check_contact if terminal is not None else abort,
                 )
             finally:
                 if gateway is not None:

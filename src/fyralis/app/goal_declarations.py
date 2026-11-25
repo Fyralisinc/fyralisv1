@@ -222,20 +222,13 @@ class GoalDeclarationService:
                         )
                     previous = prior.versions[0]
                 else:
-                    context = PostgresRetrieval(connect, clock=self._clock).bootstrap(
-                        principal.tenant_id,
-                        principal,
-                        BootstrapRequest(
-                            mode=BootstrapMode.ANSWER,
-                            scope_id=run_id,
-                            question="Authorize explicit Goal revision.",
-                        ),
-                        in_write_transaction=True,
-                    )
+                    snapshot = PostgresRetrieval(
+                        connect, clock=self._clock, in_write_transaction=lambda: True
+                    ).freeze_snapshot(principal.tenant_id, principal, run_id)
                     selected = store.load(
                         principal.tenant_id,
                         principal,
-                        context.snapshot,
+                        snapshot,
                         goal_ids=(request.goal_id,),
                     )
                     if len(selected.goals) != 1:

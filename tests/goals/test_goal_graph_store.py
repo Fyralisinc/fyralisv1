@@ -97,9 +97,11 @@ def test_empty_graph_authorizes_goal_without_reloading_absent_endpoints(
         return original(*args, **kwargs)
 
     monkeypatch.setattr(graph, "_visible_goals", record_read)
-    empty = graph.load(tenant, viewer, context.snapshot, goal_id="goal-atlas")
-    assert not empty.relations and not empty.routes
-    assert reads == [("goal-atlas",)]
+    goals = ("goal-atlas", "goal-security", "goal-launch")
+    empty = graph.load_many(tenant, viewer, context.snapshot, goals)
+    assert tuple(empty) == goals
+    assert all(not item.relations and not item.routes for item in empty.values())
+    assert reads == [goals]
     with pytest.raises(GoalGraphConflict):
         graph.load(tenant, viewer, context.snapshot, goal_id="absent-goal")
 

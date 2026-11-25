@@ -1,10 +1,13 @@
 """One authenticated conversation completes through native answer, report and source custody."""
 import asyncio
 import json
+from copy import copy
 from dataclasses import replace
+from threading import Event
 
 import pytest
 
+from fyralis.answering import PostgresProductRequests
 from fyralis.app import GoalHostPolicy
 from fyralis.foundation import EvidenceId
 from fyralis.semantic_loop import AnswerCall
@@ -98,6 +101,65 @@ def test_native_mixed_or_nonreport_turn_replays_and_opens_its_sources(clarificat
     asyncio.run(workflow())
 
 
+def test_goal_ask_acknowledges_before_saved_context_and_recovers(clarifications, monkeypatch):
+    runtime, model, viewer, goal, app, headers, body = setup(
+        clarifications, "none", "What remains to verify about the certificate?",
+    )
+    body.update(mode="quick_answer", thread_id="goal-ask-ack-thread")
+    host = app._app._ask
+    authorizer = runtime.goal_gaps._reader_authorizer
+    store = runtime.answering.product_requests
+    baseline_calls = model.calls
+
+    async def exercise():
+        # The accepting host loses its worker. A fresh host resumes the committed request.
+        monkeypatch.setattr(
+            host, "_start_request", lambda *args, **kwargs: asyncio.create_task(asyncio.sleep(0)),
+        )
+        status, ack = await request(app, headers, "/ask", "POST", body)
+        assert status == 202 and ack["status"] == "pending", ack
+        request_id = ack["conversation_id"]
+        row = store.read(viewer, request_id)
+        assert row["status"] == "pending" and row["answer"] is None
+        queued = row["question_request"]
+        assert "goal_saved_context" not in queued
+        assert queued["snapshot"] is not None and model.calls == baseline_calls
+        assessment_id = queued["goal_saved_selection"]["assessment_id"]
+        assert assessment_id
+
+        policy = GoalHostPolicy(
+            principal=viewer, actor_object_id=host._actor,
+            product_goal_owner_object_ids=frozenset({goal.owner_object_id}),
+        )
+        recovered_app, _, recovered_headers = await asyncio.to_thread(browser, runtime, policy)
+        status, completed = await request(
+            recovered_app, recovered_headers, f"/ask/{request_id}/events",
+        )
+        assert status == 200 and completed["status"] == "completed", completed
+        assert completed["segments"] and completed["thread_id"] == body["thread_id"]
+        saved = store.read(viewer, request_id)["question_request"]
+        assert "goal_saved_selection" not in saved
+        assert saved["goal_saved_context"]["goal_version_id"] == goal.version_id
+        assert saved["goal_saved_context"]["records"][0]["record_id"] == assessment_id
+        calls = model.calls
+        status, replay = await request(recovered_app, recovered_headers, "/ask", "POST", body)
+        assert status == 200 and replay["segments"] == completed["segments"]
+        assert model.calls == calls
+
+        followup = {**body, "request_id": "revoked-before-prep", "thread_id": "revoked-thread"}
+        status, queued_again = await request(app, headers, "/ask", "POST", followup)
+        assert status == 202
+        monkeypatch.setattr(runtime.goal_gaps, "_reader_authorizer", lambda *_: False)
+        denied_id = queued_again["conversation_id"]
+        status, denied = await request(recovered_app, recovered_headers, f"/ask/{denied_id}/events")
+        assert status == 200 and denied["status"] == "failed"
+        assert store.read(viewer, denied_id)["error_code"] == "GoalGapDenied"
+        assert "segments" not in denied and model.calls == calls
+        monkeypatch.setattr(runtime.goal_gaps, "_reader_authorizer", authorizer)
+
+    asyncio.run(exercise())
+
+
 def test_stale_report_basis_is_corrected_in_place_without_regenerating_answer(clarifications):
     runtime,model,viewer,goal,app,headers,body=setup(clarifications,"correction",
         "Correction: the certificate is still pending. What remains?",goal_version="stale-goal-version")
@@ -171,6 +233,84 @@ def test_lost_report_acknowledgement_recovers_one_native_report_without_new_gene
         assert status==200 and recovered["message_receipt"]["report"]["status"]=="saved_for_processing"
         assert model.calls==calls and len(attempts)==2 and attempts[0]["evidence_id"]==attempts[1]["evidence_id"]
         assert recovered["message_receipt"]["report"]["replayed"]
+    asyncio.run(workflow())
+
+
+def test_same_report_from_two_signed_hosts_has_one_durable_effect(clarifications, monkeypatch):
+    text = "The certificate is still pending. What remains?"
+    runtime, model, viewer, goal, app, headers, body = setup(clarifications, "update", text)
+    owner = goal.owner_object_id
+    policy = GoalHostPolicy(
+        principal=viewer,
+        actor_object_id=runtime.goal_clarifications._authorizer(viewer, owner).actor_object_id,
+        clarification_owner_object_ids=frozenset({owner}),
+        product_goal_owner_object_ids=frozenset({owner}),
+    )
+    second_answering = copy(runtime.answering)
+    second_store = PostgresProductRequests(runtime.connect)
+    second_answering.product_requests = second_store
+    second_app, _, second_headers = browser(replace(runtime, answering=second_answering), policy)
+
+    entered, release, rejected_duplicate = Event(), Event(), Event()
+    turns = []
+    deliberate = model.deliberate
+    second_run = second_store.run
+
+    def pause_first_turn(turn):
+        if turn.question_user_message:
+            turns.append(turn.question_user_message)
+            if len(turns) == 1:
+                entered.set()
+                assert release.wait(15), "Second host did not reach native Ask"
+        return deliberate(turn)
+
+    def observe_second_attempt(*args, **kwargs):
+        result = second_run(*args, **kwargs)
+        if not kwargs.get("lookup_only") and result is None and not release.is_set():
+            rejected_duplicate.set()
+        return result
+
+    monkeypatch.setattr(model, "deliberate", pause_first_turn)
+    monkeypatch.setattr(second_store, "run", observe_second_attempt)
+
+    async def workflow():
+        try:
+            status, accepted = await request(app, headers, "/ask", "POST", body)
+            assert status == 202
+            assert await asyncio.to_thread(entered.wait, 10)
+            status, duplicate = await request(second_app, second_headers, "/ask", "POST", body)
+            assert status == 202 and duplicate["status"] == "running"
+            assert accepted["conversation_id"] == duplicate["conversation_id"]
+            assert await asyncio.to_thread(rejected_duplicate.wait, 10)
+        finally:
+            release.set()
+
+        route = "/ask/" + accepted["conversation_id"]
+        ((first_status, first), (second_status, second)) = await asyncio.wait_for(
+            asyncio.gather(
+                request(app, headers, route + "/events"),
+                request(second_app, second_headers, route + "/events"),
+            ),
+            timeout=15,
+        )
+        assert first_status == second_status == 200
+        assert first["status"] == second["status"] == "completed"
+        assert first["segments"] == second["segments"]
+        assert first["message_receipt"] == second["message_receipt"]
+        assert turns == [text, text]  # One search turn and one answer turn.
+        report = first["message_receipt"]["report"]
+        assert report["status"] == "saved_for_processing"
+        with runtime.connect() as connection:
+            assert connection.execute(
+                "SELECT evidence_id FROM evidence.items "
+                "WHERE tenant_id=%s AND source_instance_id='fyralis:human-feedback:v1'",
+                (str(viewer.tenant_id),),
+            ).fetchall() == [(report["evidence_id"],)]
+        status, original = await request(
+            second_app, second_headers, "/evidence/" + report["evidence_id"],
+        )
+        assert status == 200 and original["content"].startswith(text)
+
     asyncio.run(workflow())
 
 

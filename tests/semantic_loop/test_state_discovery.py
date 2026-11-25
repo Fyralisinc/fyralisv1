@@ -5,7 +5,7 @@ from fyralis.foundation import RunId
 from fyralis.objects import AddAliasRequest
 from fyralis.providers import ScriptedProvider
 from fyralis.retrieval import BootstrapMode, BootstrapRequest
-from fyralis.semantic_loop import PostgresObjectLocalStateStore
+from fyralis.semantic_loop import PostgresObjectLocalStateStore, state_discovery
 from tests.retrieval.conftest import bind_objects, commit_evidence, principal, register_object
 from tests.support.semantic_loop_state_discovery import MeaningVectors, answer_snapshot, seed
 
@@ -40,7 +40,7 @@ def test_state_semantic_discovery_history_reuse_and_no_evidence_embeddings(
     )
     assert found.targets[0].object_id == owner.object_id
     assert found.targets[0].aliases == ("Harbor Ops",)
-    object_registry.add_alias(
+    alias_update = object_registry.add_alias(
         AddAliasRequest(tenant_id=tenant, object_id=owner.object_id, alias="Future Harbor"),
         "harbor-later-alias",
     )
@@ -57,6 +57,15 @@ def test_state_semantic_discovery_history_reuse_and_no_evidence_embeddings(
         == found
     )
     assert len(model.calls) == count
+    equivalent = snap.model_copy(update={"scope_id": RunId("other-caller")})
+    assert store.search(
+        tenant, viewer, equivalent, "handoff bottleneck", seed_object_ids=(person.object_id,)
+    ) == found
+    assert len(model.calls) == count
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT count(*) FROM retrieval.state_discovery_results"
+        ).fetchone() == (1,)
     # A second independent need embeds its own query, reusing unchanged State vectors.
     second = store.search(tenant, viewer, snap, "who receives the transfer?")
     assert second.targets[0].aliases == ("Harbor Ops",)
@@ -78,6 +87,34 @@ def test_state_semantic_discovery_history_reuse_and_no_evidence_embeddings(
         hashlib.sha256(b"handoff bottleneck").hexdigest(),
         hashlib.sha256(b"handoff bottleneck followup").hexdigest(),
     }
+    with connection_factory() as connection:
+        connection.execute(
+            "UPDATE retrieval.state_discovery_results SET created_at=now()-interval '31 days'"
+        )
+    before_refresh = len(model.calls)
+    refreshed = store.search(
+        tenant, viewer, snap, "handoff bottleneck", seed_object_ids=(person.object_id,)
+    )
+    # Pilot uses the current owner version for optimistic writes, even on a frozen read.
+    current_target = found.targets[0].model_copy(
+        update={"object_version": alias_update.object.object_version}
+    )
+    assert refreshed == found.model_copy(update={"targets": (current_target,)})
+    assert model.calls[before_refresh:] == [("handoff bottleneck",)]
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT count(*) FILTER (WHERE created_at <= now()-interval '30 days'), count(*) "
+            "FROM retrieval.state_discovery_results"
+        ).fetchone() == (1, 2)
+        assert connection.execute(
+            "UPDATE retrieval.state_discovery_results SET created_at=now()-interval '29 days' "
+            "WHERE created_at <= now()-interval '30 days'"
+        ).rowcount == 1
+        assert state_discovery.expire_discovery_results(connection, tenant, limit=1) == 0
+    assert store.search(
+        tenant, viewer, equivalent, "handoff bottleneck", seed_object_ids=(person.object_id,)
+    ) == refreshed
+    assert len(model.calls) == before_refresh + 1
     seed(
         connection_factory,
         evidence_ledger,
@@ -115,7 +152,7 @@ def test_state_semantic_discovery_history_reuse_and_no_evidence_embeddings(
         store.search(
             tenant, viewer, snap, "handoff bottleneck", seed_object_ids=(person.object_id,)
         )
-        == found
+        == refreshed
     )
 
 
@@ -189,6 +226,7 @@ def test_followup_questions_discover_closed_state_sources_and_replay_without_emb
     tenant,
 ):
     from fyralis.answering import QuestionRequest
+    from fyralis.answering.product_requests import PostgresProductRequests
     from fyralis.semantic_loop import (
         AnswerCall,
         AnswerSegment,
@@ -276,13 +314,33 @@ def test_followup_questions_discover_closed_state_sources_and_replay_without_emb
         principal=principal(tenant),
         question="initial priorities",
     )
-    answer = application.answering.ask(request)
+    store = PostgresProductRequests(connection_factory)
+    request_id = str(request.question_run_id)
+    store.submit(request, hashlib.sha256(request.model_dump_json().encode()).hexdigest(), None)
+    store.run(application.answering, request.principal, request_id)
+    saved = store.read(request.principal, request_id)
+    assert saved["status"] == "completed" and saved["release_receipt"]
+    answer = store.answer(application.answering, request.principal, saved)
     assert answer.segments[0].citations[0].evidence_id == first.evidence_id
     assert ("initial priorities",) in embeddings.calls
     assert ("handoff bottleneck",) in embeddings.calls
     assert ("who accepted the transfer?",) in embeddings.calls
     count = len(embeddings.calls)
-    assert application.answering.ask(request).model_copy(update={"replayed": False}) == answer
+    with connection_factory() as connection:
+        assert connection.execute(
+            "UPDATE retrieval.state_discovery_results SET created_at=now()-interval '31 days'"
+        ).rowcount == 3
+        assert state_discovery.expire_discovery_results(connection, tenant, limit=3) == 3
+        assert state_discovery.expire_discovery_results(connection, tenant, limit=3) == 0
+    reopened = compose_runtime(
+        connection_factory, model, state_embedding_transport=embeddings,
+        clock=FrozenClock(datetime.now(UTC)),
+    )
+    cold_store = PostgresProductRequests(connection_factory)
+    cold_store.run(reopened.answering, request.principal, request_id)
+    old = cold_store.read(request.principal, request_id)
+    assert old["release_receipt"] == saved["release_receipt"]
+    assert cold_store.answer(reopened.answering, request.principal, old) == answer
     assert len(embeddings.calls) == count
     assert len(model.requests) == 2
 

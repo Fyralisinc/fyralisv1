@@ -55,7 +55,11 @@ def test_closure_checks_undelivered_relevant_changes(goal_company, tmp_path, mon
     lock = goal_next_acceptance.lock_input_publishers
 
     def interleaved(*args):
-        revise()
+        from concurrent.futures import ThreadPoolExecutor
+
+        # Publish from an independent transaction while closure owns its connection.
+        with ThreadPoolExecutor(max_workers=1) as publisher:
+            publisher.submit(revise).result(timeout=10)
         return lock(*args)
 
     with monkeypatch.context() as race:

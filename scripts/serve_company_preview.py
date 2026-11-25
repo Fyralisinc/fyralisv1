@@ -19,12 +19,14 @@ from pydantic import SecretStr
 
 from fyralis.answering.errors import QuestionNotAnswered
 from fyralis.app import GoalHostPolicy, compose_runtime
+from fyralis.app.database_scope import reset_pool_connection
 from fyralis.app.migrations import load_migration_bundle
 from fyralis.evidence import signal_type_catalog
 from fyralis.foundation import (
     ObjectId,
     PrincipalContext,
     PrincipalId,
+    PostgresSessionLocks,
     PursuitDispatchDenied,
     TenantId,
 )
@@ -516,6 +518,7 @@ def preview_host(
     static_root: Path,
     *,
     company_writes: bool = False,
+    work_reads: bool = False,
     work_writes: bool = False,
     settings_writes: bool = False,
     feedback_writes: bool = False,
@@ -686,6 +689,8 @@ def preview_host(
                         key: value if key in permitted else False
                         for key, value in operations.items()
                     } | {"company_write": False}
+                    if work_reads and operations.get("work"):
+                        body["operations"]["work_read"] = True
                     body["goal_owner_options"] = []
                     encoded = (
                         BrowserSessionView.model_validate_json(json.dumps(body))
@@ -739,6 +744,29 @@ def preview_host(
     return host
 
 
+def open_company_pools(database: str, application_name: str, *, readonly: bool = False):
+    from psycopg_pool import ConnectionPool, NullConnectionPool
+
+    options = "-c statement_timeout=30000"
+    if readonly:
+        options += " -c default_transaction_read_only=on"
+    kwargs = {"dbname": database, "application_name": application_name, "options": options}
+    pool = ConnectionPool(
+        min_size=2, max_size=8, reset=reset_pool_connection, kwargs=kwargs, open=True,
+    )
+    try:
+        pool.wait(timeout=10)
+        # A session lock can span inference. Its holder still needs a data checkout.
+        locks = NullConnectionPool(
+            max_size=8, kwargs={**kwargs, "application_name": application_name + "-locks"},
+            open=True,
+        )
+    except BaseException:
+        pool.close()
+        raise
+    return pool, locks
+
+
 def compose_company_profile(
     connect: Any,
     model: Any,
@@ -760,12 +788,14 @@ def compose_company_profile(
     media_reader_factory: Any = None,
     media_processing_authorized: bool = False,
     human_inquiry_authorizer: Any = None,
+    session_locks: PostgresSessionLocks | None = None,
 ) -> Any:
     """The single and team launcher use exactly the same complete policy wiring."""
     runtime = compose_runtime(
         connect,
         model,
         clock=reviewed_work.clock if reviewed_work else None,
+        session_locks=session_locks,
         runtime_settings=runtime_settings,
         learning_semantic_config=learning_semantic_config,
         question_embedding_transport=question_embeddings,
@@ -1052,24 +1082,12 @@ def main() -> None:
     ):
         parser.error("Capability permissions require --capability-provider-object-id")
 
-    from psycopg_pool import ConnectionPool
-
-    pool = ConnectionPool(
-        min_size=2,
-        max_size=8,
-        kwargs={
-            "dbname": args.database,
-            "application_name": "fyralis-company-preview",
-            # Question journals/snapshots are operational writes. Company commands need
-            # explicit owner admission; Question retains only Search/Answer capabilities.
-            "options": (
-                "-c statement_timeout=30000"
-                if args.authorize_ask or args.authorize_human_reports or team_processing is not None
-                else "-c default_transaction_read_only=on -c statement_timeout=30000"
-            ),
-        },
+    pool, lock_pool = open_company_pools(
+        args.database,
+        "fyralis-company-preview",
+        readonly=not (args.authorize_ask or args.authorize_human_reports or team_processing),
     )
-    pool.wait(timeout=10)
+    session_locks = PostgresSessionLocks(lock_pool.connection)
 
     def connect() -> Any:
         return pool.connection()
@@ -1092,6 +1110,7 @@ def main() -> None:
                 team_calls, team_model, automatic = start_processing(
                     connect,
                     team_processing,
+                    session_locks=session_locks,
                     gate=human_gate,
                     audit_proof=args.human_inquiry_audit_proof,
                     receipts=args.receipts,
@@ -1115,6 +1134,7 @@ def main() -> None:
                     connect,
                     team_model if allowed_ask else NoModel(),
                     policy,
+                    session_locks=session_locks,
                     semantic_config=SemanticExecutionConfig(
                         provider_id="codex-cli",
                         model_version=f"{args.model}:{args.reasoning_effort}",
@@ -1147,6 +1167,7 @@ def main() -> None:
                     automatic.close()
                 if team_calls is not None:
                     team_calls.close()
+                lock_pool.close(timeout=0)
                 pool.close(timeout=0)
 
             if automatic is not None:
@@ -1171,6 +1192,7 @@ def main() -> None:
                 automatic.close()
             if team_calls is not None:
                 team_calls.close()
+            lock_pool.close(timeout=0)
             pool.close()
         return
 
@@ -1384,6 +1406,7 @@ def main() -> None:
         )
         if args.capability_provider_object_id
         else None,
+        session_locks=session_locks,
         semantic_config=SemanticExecutionConfig(
             provider_id="codex-cli" if args.authorize_ask else "disabled",
             model_version=f"{args.model}:{args.reasoning_effort}",
@@ -1472,6 +1495,7 @@ def main() -> None:
             ))
         if worker is not None:
             worker.close()
+        lock_pool.close(timeout=0)
         pool.close(timeout=0)
 
     try:
@@ -1507,6 +1531,7 @@ def main() -> None:
             question_embeddings.close()
         if args.authorize_ask:
             calls.close()
+        lock_pool.close(timeout=0)
         pool.close()
 
 

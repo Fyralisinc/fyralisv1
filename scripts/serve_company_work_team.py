@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 import uvicorn
-from psycopg_pool import ConnectionPool
+from fyralis.foundation import PostgresSessionLocks
 
 from fyralis.product import ProductGoalBrowserHttpApp
 from fyralis.product.session import ProductOperatorRouter
@@ -24,6 +24,7 @@ from scripts.serve_company_preview import (
     NoModel,
     assert_preview_schema,
     compose_company_profile,
+    open_company_pools,
     preview_host,
 )
 from scripts.work_system_gate import ROOT, config_digest, require_work_proof
@@ -138,19 +139,11 @@ def main() -> None:
         parser.error(
             "Restart must preserve the exact host, identities, model and original allowance"
         )
-    pool = ConnectionPool(
-        min_size=2,
-        max_size=8,
-        kwargs={
-            "dbname": args.database,
-            "application_name": "fyralis-enabled-work-team",
-            "options": "-c statement_timeout=30000",
-        },
-    )
+    pool, lock_pool = open_company_pools(args.database, "fyralis-enabled-work-team")
+    session_locks = PostgresSessionLocks(lock_pool.connection)
     calls = model = None
     workers = []
     try:
-        pool.wait(timeout=10)
         with pool.connection() as conn:
             assert_preview_schema(conn)
         validate_operator_records(pool.connection, operators)
@@ -206,6 +199,7 @@ def main() -> None:
                     provider_id=provider, model_version=version
                 ),
                 reviewed_work=reviewed,
+                session_locks=session_locks,
             )
             profiles.append(
                 (
@@ -258,6 +252,7 @@ def main() -> None:
             worker.close()
         if calls is not None:
             calls.close()
+        lock_pool.close(timeout=0)
         pool.close(timeout=0)
 
 

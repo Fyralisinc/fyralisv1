@@ -139,7 +139,11 @@ def test_failed_maintenance_needs_explicit_correction_without_an_automatic_new_a
 def test_submitted_publication_recovers_without_another_model_call(
     scenario, connection_factory, monkeypatch
 ):
-    _, viewer, _, _, _, _, _, _, _, _ = scenario
+    from psycopg.types.json import Jsonb
+
+    from scripts.compact_database_history import compact_history
+
+    tenant, viewer, _, _, _, _, _, _, _, _ = scenario
     service, model, _, _, founder, _ = setup_service(scenario, connection_factory)
     publish = service._publish
 
@@ -150,9 +154,31 @@ def test_submitted_publication_recovers_without_another_model_call(
     with pytest.raises(RuntimeError, match="Interrupted"):
         service.prepare(viewer, founder.object_id, "prepare-1")
     assert service.read(viewer, founder.object_id) is None
+    with connection_factory() as connection:
+        legacy, = connection.execute(
+            "SELECT result FROM semantic_runs.person_goal_views WHERE status='submitted'"
+        ).fetchone()
+        assert legacy
+        assert compact_history(connection, str(tenant))["person_views"] == 0
     monkeypatch.setattr(service, "_publish", publish)
-    assert service.prepare(viewer, founder.object_id, "prepare-1")["status"] == "completed"
-    assert service.read(viewer, founder.object_id)["cards"]
+    completed = service.prepare(viewer, founder.object_id, "prepare-1")
+    assert completed["status"] == "completed"
+    published = service.read(viewer, founder.object_id)
+    assert published["cards"]
+    with connection_factory() as connection:
+        result, = connection.execute(
+            "SELECT result FROM semantic_runs.person_goal_views WHERE view_id=%s",
+            (completed["view_id"],),
+        ).fetchone()
+        assert result is None
+        connection.execute(
+            "UPDATE semantic_runs.person_goal_views SET result=%s WHERE view_id=%s",
+            (Jsonb(legacy), completed["view_id"]),
+        )
+        assert compact_history(connection, str(tenant))["person_views"] == 1
+        assert compact_history(connection, str(tenant))["person_views"] == 0
+    assert service.read(viewer, founder.object_id) == published
+    assert service.prepare(viewer, founder.object_id, "prepare-1")["replayed"]
     assert model.calls == 1
 
 

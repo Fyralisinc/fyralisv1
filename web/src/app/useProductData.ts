@@ -564,13 +564,15 @@ export function useCompany(
         ? resolved(fixtureCompany.goal_index)
         : api.companyDirectory(q, pinned, signal),
   });
+  const emptySearch = directoryFirst && !!q.trim() && directory.isSuccess &&
+    directory.data.goals.length === 0 && directory.data.next_cursor === null;
   const query = useInfiniteQuery({
     queryKey: ["company", q, pinned],
     retry: false,
     // Keep the authorized directory in place while the next query is pending.
     // Placeholder data is withdrawn on error; denied reads never release it.
     placeholderData: keepPreviousData,
-    enabled: enabled && (!directoryFirst || directory.isFetched),
+    enabled: enabled && (!directoryFirst || (directory.isFetched && !emptySearch)),
     initialPageParam: null as string | null,
     queryFn: ({ signal, pageParam }) =>
       fixture()
@@ -584,6 +586,7 @@ export function useCompany(
   const pages = query.data?.pages;
   const readingAssessments =
     directoryFirst &&
+    !emptySearch &&
     (!pages?.length || query.isPlaceholderData) &&
     !query.isError &&
     !!directory.data;
@@ -597,6 +600,14 @@ export function useCompany(
     capabilities: [],
     goal_gaps: [],
   };
+  const hydrated = pages?.length
+    ? mergeCompanyPages(pages, pages.at(-1)!.goal_index.next_cursor)
+    : undefined;
+  const hydratedIds = new Set(hydrated?.goal_index.goals.map((goal) => goal.goal_id));
+  const directoryOnly =
+    directoryFirst && hydrated?.goal_index.next_cursor && !query.isPlaceholderData && !query.isError
+      ? (directory.data?.goals ?? []).filter((goal) => !hydratedIds.has(goal.goal_id))
+      : [];
   return {
     ...query,
     refetch: async () => {
@@ -604,14 +615,19 @@ export function useCompany(
       return query.refetch();
     },
     assessmentsLoading: readingAssessments,
+    unloadedAssessmentGoalIds: new Set(directoryOnly.map((goal) => goal.goal_id)),
     isFetching: query.isFetching || (directoryFirst && directory.isFetching),
     data: denied
       ? undefined
-      : readingAssessments
+      : emptySearch || readingAssessments
         ? directoryProjection
-        : pages?.length
-          ? mergeCompanyPages(pages, pages.at(-1)!.goal_index.next_cursor)
-          : undefined,
+        : hydrated && {
+            ...hydrated,
+            goal_index: {
+              ...hydrated.goal_index,
+              goals: [...hydrated.goal_index.goals, ...directoryOnly],
+            },
+          },
   };
 }
 export function useSavedCompanyAdvice(enabled: boolean) {
