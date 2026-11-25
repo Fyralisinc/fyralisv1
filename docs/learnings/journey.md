@@ -1,5 +1,28 @@
 # Implementation journey
 
+## 2026-11-25 — Provider-free ERP ingestion core architecture defined
+
+Current position: the ERP ingestion work now has a provider-neutral architecture and phased
+implementation plan. It reuses the current generation-fenced acquisition ledger, live/backfill
+lanes, exact raw-object and broker custody, deterministic normalization and sole canonical delivery
+owners. A cloud executor and an outbound-only edge agent share one bounded capture model and converge
+at central raw custody. No provider-specific integration, universal ERP schema or runtime change was
+introduced.
+
+Requirement→affected paths→proof: the architecture inventories installation, acquisition, custody,
+normalization, canonical delivery and deployment boundaries and defines mandatory criteria
+`ERP-C01` through `ERP-C20`. The planned proof uses a strict synthetic ERP corpus across both
+execution profiles, including each custody/offset crash boundary, generation fencing, exact replay,
+DLQ, lifecycle/access transitions, edge spool recovery and a versioned capacity profile. Those gates
+are specifications only; no executable proof, deployment, live-provider or production claim exists
+yet.
+
+Lifecycle accounting: added two architecture documents and recorded the provider-free design
+decision plus explicit provider-integration deferral. Modified no runtime, contract, schema,
+migration, configuration, test, proof artifact or deployment. Superseded and retired nothing.
+Preserved current source connectors, onboarding, canonical owners, historical migrations and
+receipts. Implementation and every qualification state remain open.
+
 ## 2026-11-24 — Canonical CI blocks new regressions while exposing inherited debt
 
 Current position: the `current` workflow is split into independently bounded static/package,

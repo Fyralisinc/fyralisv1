@@ -1,5 +1,16 @@
 # Explicitly deferred work
 
+## 2026-11-25 — Defer provider-specific ERP integrations until the core gate passes
+
+Provider-specific ERP authentication, discovery, endpoint clients, payload normalization and live
+qualification are deliberately outside the ERP ingestion core plan. Owner: ERP ingestion workstream.
+Gate: all mandatory `ERP-C01` through `ERP-C20` criteria in
+`docs/architecture/erp-ingestion-core-implementation-plan.md` pass with reviewed, versioned
+provider-free receipts through both cloud and edge profiles, and the replacement/cleanup lifecycle
+has no unowned temporary path. Only then may a separate provider-integration plan select and scope
+the first real ERP. Preserve current native connectors, migrations and proof history while this work
+is deferred.
+
 ## 2026-11-23 — Retire the canonical CI debt baselines
 
 The bootstrap CI records 532 existing architecture violations by exact path, diagnostic and

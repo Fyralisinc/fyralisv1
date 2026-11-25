@@ -1,5 +1,24 @@
 # Decision record
 
+## DEC-20261125-ERP-INGESTION-CORE — Prove one provider-free backbone before provider integrations
+
+Status: accepted as an implementation direction; runtime work and qualification remain unstarted.
+
+Extend Fyralis's existing acquisition ledger, exact raw custody, normalization and sole canonical
+delivery path for ERP ingestion. Use one bounded capture model for a cloud executor and an
+outbound-only customer-network edge agent. Both profiles converge at central `RawCaptureCommandV3`
+custody; cursors advance only after immutable object custody and confirmed raw publication. The edge
+agent receives no central PostgreSQL, broker or object-store credential and deletes encrypted spool
+items only after a matching durable acknowledgement.
+
+Prove the design first with a strict synthetic ERP fixture. Do not create a universal ERP business
+schema, a second raw/canonical path or provider-specific integration before the provider-free success
+gate passes. Existing `NormalizedEnvelopeV1` variants and canonical owners remain authoritative.
+Keep component, provider-free integration, deployment, live-provider and production qualification as
+separate claims. The architecture and executable gates are recorded in
+`docs/architecture/erp-ingestion-core-system-architecture.md` and
+`docs/architecture/erp-ingestion-core-implementation-plan.md`.
+
 ## DEC-20261123-CANONICAL-CI-BASELINE — Exact debt ratchets and parallel production gates
 
 Status: accepted for the consolidated-branch bootstrap; GitHub execution and human merge review
