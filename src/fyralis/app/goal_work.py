@@ -129,10 +129,14 @@ def goal_completion_context(
         for i in frame.inputs
         if i.kind == "evidence" and i.key.startswith("provider-reply:")
     )
-    priority = [*terms, *(
-        i.reference for i in frame.inputs
-        if i.kind == "evidence" and i.key.startswith("provider-reply:")
-    )]
+    priority = [
+        *terms,
+        *(
+            i.reference
+            for i in frame.inputs
+            if i.kind == "evidence" and i.key.startswith("provider-reply:")
+        ),
+    ]
     ledger = EvidenceLedger(connect)
     observations: list[tuple[ToolResult, str]] = []
     for result in reversed(frame.results):
@@ -734,7 +738,9 @@ class GoalWorkService(GoalPursuitCoordinator):
                     "work_id": frame.request.command_id,
                     "work_status": frame.status,
                     "completion_commands": list(frame.completion_commands),
-                    "goal_step": frame.request.goal_step.model_dump(mode="json") if frame.request.goal_step else None,
+                    "goal_step": frame.request.goal_step.model_dump(mode="json")
+                    if frame.request.goal_step
+                    else None,
                     "record_role": "native_verification" if verified else "execution_record",
                     "result": result.model_dump(mode="json"),
                     "originals": originals,
@@ -1116,7 +1122,9 @@ class GoalWorkService(GoalPursuitCoordinator):
         sources = (
             set(e for c in basis.criteria for e in c.evidence_ids)
             if isinstance(basis, GoalCompletionBasis)
-            else set(map(str, self.runtime.goal_gaps.read_goal(p, basis.goal_id).supporting_evidence_ids))
+            else set(
+                map(str, self.runtime.goal_gaps.read_goal(p, basis.goal_id).supporting_evidence_ids)
+            )
         )
         sources.update(i.reference for i in frame.inputs if i.kind == "evidence")
         deferred = self.host.deferred_intake

@@ -114,9 +114,7 @@ def _artifact(
             conversation_kind="private_channel" if restricted else "public_channel",
             access=AccessLabel(
                 tenant_id="tenant-a",
-                required_compartments=(
-                    frozenset({"team:private"}) if restricted else frozenset()
-                ),
+                required_compartments=(frozenset({"team:private"}) if restricted else frozenset()),
             ),
         ),
     )
@@ -128,9 +126,7 @@ def _artifact(
         enabled=enabled,
         base_url="https://slack.com",
         expected_workspace_id="T-ACME",
-        credential_reference=EnvironmentSecretReferenceV1(
-            variable_name="SLACK_OAUTH_BUNDLE"
-        ),
+        credential_reference=EnvironmentSecretReferenceV1(variable_name="SLACK_OAUTH_BUNDLE"),
         allowed_channel_ids=frozenset({"C-ONE", "C-TWO"}),
         authorized_user_id="U-ADMIN",
         selected_conversations=selected,
@@ -151,12 +147,8 @@ def _lifecycle() -> SourceConnectionLifecycleV1:
         installation_generation=3,
         secret_reference=SourceSecretReferenceV1(secret_id="secret://slack/a"),
     )
-    value.record_authority_verified(
-        installation_generation=3, authority_reference="T-ACME"
-    )
-    value.record_scope_selected(
-        installation_generation=3, scope_ids=("C-ONE", "C-TWO")
-    )
+    value.record_authority_verified(installation_generation=3, authority_reference="T-ACME")
+    value.record_scope_selected(installation_generation=3, scope_ids=("C-ONE", "C-TWO"))
     value.record_bounded_canary_passed(installation_generation=3, item_count=2)
     value.record_ready(installation_generation=3)
     value.activate(installation_generation=3)
@@ -204,8 +196,7 @@ def test_provider_registers_typed_public_authority_and_bounded_history() -> None
         "C-TWO",
     )
     assert all(
-        not item.access.required_compartments
-        for item in authorities.values[0].public_channels
+        not item.access.required_compartments for item in authorities.values[0].public_channels
     )
     assert [item.resource_id for item in state.resources] == [
         "channel/C-ONE/history",
@@ -219,9 +210,7 @@ def test_provider_preserves_restricted_scope_access_labels() -> None:
     provider = _provider(
         state,
         authorities,
-        lambda: _artifact(
-            conversation_kinds=frozenset({"public_channel", "private_channel"})
-        ),
+        lambda: _artifact(conversation_kinds=frozenset({"public_channel", "private_channel"})),
         lifecycle=_lifecycle(),
     )
 
@@ -239,17 +228,13 @@ def test_provider_rejects_review_mismatch_and_artifact_mutation() -> None:
     lifecycle = _lifecycle()
     provider = _provider(state, authorities, lambda: current[0], lifecycle=lifecycle)
     binding = provider()[0]
-    current[0] = current[0].model_copy(
-        update={"allowed_channel_ids": frozenset({"C-ONE"})}
-    )
+    current[0] = current[0].model_copy(update={"allowed_channel_ids": frozenset({"C-ONE"})})
     with pytest.raises(SlackAcquisitionError, match="generation changed"):
         runner = cast(SlackNativeAcquisitionRunnerV1, binding.runner)
         runner.worker.client.assert_current_authority()
 
     with pytest.raises(SlackAcquisitionError, match="reviewed lifecycle authority"):
-        _provider(
-            State(), Authorities(), lambda: current[0], lifecycle=lifecycle
-        )()
+        _provider(State(), Authorities(), lambda: current[0], lifecycle=lifecycle)()
 
 
 @pytest.mark.postgres

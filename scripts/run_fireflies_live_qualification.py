@@ -188,8 +188,7 @@ def _skipped_unavailable_disposition(
         or transcript_id != reference.transcript_id
         or capture.get("variables") != {"transcriptId": transcript_id}
         or type(capture.get("discovered_created_at_milliseconds")) is not int
-        or capture.get("discovered_created_at_milliseconds")
-        != reference.created_at_milliseconds
+        or capture.get("discovered_created_at_milliseconds") != reference.created_at_milliseconds
         or type(capture.get("provider_response_base64")) is not str
         or type(capture.get("provider_response_sha256")) is not str
     ):
@@ -376,8 +375,12 @@ def _normalize(
     stored = {path.stem for path in (output / "normalized").glob("*.json")}
     if stored != set(digests):
         raise ValueError("Fireflies normalized directory contains unexpected artifacts")
-    return sorted(digests), sentences, sections, analyses, sorted(
-        dispositions, key=lambda item: item["resource_digest"]
+    return (
+        sorted(digests),
+        sentences,
+        sections,
+        analyses,
+        sorted(dispositions, key=lambda item: item["resource_digest"]),
     )
 
 

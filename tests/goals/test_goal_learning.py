@@ -2,7 +2,6 @@
 
 import json
 
-# ruff: noqa: F811
 import pytest
 
 from fyralis.answering import QuestionNotAnswered
@@ -59,7 +58,12 @@ def test_learning_feedback_authorization_translates_only_known_denial(
 
 @pytest.mark.parametrize("native", [False, True])
 def test_composed_learning_freezes_goal_and_publishes_with_unchanged_authority(
-    connection_factory, instant, evidence_ledger, object_registry, tenant, native
+    connection_factory,
+    instant,
+    evidence_ledger,  # noqa: F811
+    object_registry,  # noqa: F811
+    tenant,
+    native,
 ):
     model = ScientificModel(write=True)
     _, frontier, seed = _runtime(
@@ -222,7 +226,9 @@ def reader_for(app, connection_factory, grant=lambda p, g: True):
 
 
 def test_existing_gap_next_and_outcome_feed_orientation_with_acceptance_distinction(
-    outcomes, connection_factory, instant
+    outcomes,  # noqa: F811
+    connection_factory,
+    instant,
 ):
     from fyralis.answering.goal_outcome_types import GoalOutcomeEvaluateRequest
     from fyralis_evaluation.goals.outcome_cases import OUTCOMES, source
@@ -301,7 +307,12 @@ def test_existing_gap_next_and_outcome_feed_orientation_with_acceptance_distinct
 
 
 def test_goal_access_revoked_after_discovery_stops_publication(
-    connection_factory, instant, evidence_ledger, object_registry, tenant, monkeypatch
+    connection_factory,
+    instant,
+    evidence_ledger,  # noqa: F811
+    object_registry,  # noqa: F811
+    tenant,
+    monkeypatch,
 ):
     model = ScientificModel(write=True)
     loop, frontier, seed = _runtime(
@@ -358,7 +369,11 @@ def test_goal_access_revoked_after_discovery_stops_publication(
 
 
 def test_goal_freshness_still_blocks_budget_resumption(
-    connection_factory, instant, evidence_ledger, object_registry, tenant
+    connection_factory,
+    instant,
+    evidence_ledger,  # noqa: F811
+    object_registry,  # noqa: F811
+    tenant,
 ):
     from fyralis.semantic_loop import LearningGoalContext
     from tests.semantic_loop.test_learning_depth_budget import DeepModel

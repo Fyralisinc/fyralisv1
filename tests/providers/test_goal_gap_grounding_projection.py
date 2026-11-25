@@ -144,9 +144,13 @@ def test_native_saved_support_requires_original_reads_and_corrects_invalid_perso
                 continuation = None
                 while True:
                     page = (
-                        await sdk.call_tool("read_goal_source", {
-                            "source": token, "continuation": continuation,
-                        })
+                        await sdk.call_tool(
+                            "read_goal_source",
+                            {
+                                "source": token,
+                                "continuation": continuation,
+                            },
+                        )
                     ).structured_content
                     continuation = page["continuation"]
                     if continuation is None:

@@ -133,13 +133,17 @@ class GoalInquiryAnswer(Contract):
 
     @model_validator(mode="after")
     def original_basis(self) -> "GoalInquiryAnswer":
-        if len(set(self.basis_evidence)) != len(self.basis_evidence) or any(h.kind != HandleKind.EVIDENCE for h in self.basis_evidence):
+        if len(set(self.basis_evidence)) != len(self.basis_evidence) or any(
+            h.kind != HandleKind.EVIDENCE for h in self.basis_evidence
+        ):
             raise ValueError("Inquiry answer requires unique original Evidence")
         return self
 
 
 class GoalGapAnswerDetails(Contract):
-    answered_inquiries: tuple[GoalInquiryAnswer, ...] = Field(default=(), max_length=3, exclude_if=lambda v: not v)
+    answered_inquiries: tuple[GoalInquiryAnswer, ...] = Field(
+        default=(), max_length=3, exclude_if=lambda v: not v
+    )
     achievement: GoalAchievementAssessment | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -157,8 +161,12 @@ class GoalGapAnswerDetails(Contract):
     @model_validator(mode="after")
     def coherent(self) -> "GoalGapAnswerDetails":
         answered = {i.investigation_id for i in self.answered_inquiries}
-        if len(answered) != len(self.answered_inquiries) or any(p.reuse_investigation_id in answered for p in self.supporting_inquiries):
-            raise ValueError("An inquiry cannot be answered twice or reopened in the same assessment")
+        if len(answered) != len(self.answered_inquiries) or any(
+            p.reuse_investigation_id in answered for p in self.supporting_inquiries
+        ):
+            raise ValueError(
+                "An inquiry cannot be answered twice or reopened in the same assessment"
+            )
         if self.next_review_at is None:
             if self.review_reason is not None or self.review_basis_evidence:
                 raise ValueError("Review rationale requires a proposed review date")

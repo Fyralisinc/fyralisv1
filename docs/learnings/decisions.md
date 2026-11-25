@@ -1,5 +1,31 @@
 # Decision record
 
+## DEC-20261123-CANONICAL-CI-BASELINE — Exact debt ratchets and parallel production gates
+
+Status: accepted for the consolidated-branch bootstrap; GitHub execution and human merge review
+remain required.
+
+Make `current` a four-job workflow: static/contracts/package, provider-free current backend
+behavior, frontend and WhatsApp. Keep each job independent and provision PostgreSQL only where the
+executed boundary needs it. The jobs use the repository's existing tools and ordinary GitHub-hosted
+runners; this decision requires no paid GitHub plan feature. Run it for pull requests and direct
+updates to `main` or the temporary canonical branch, rather than duplicating a feature-branch push
+run immediately before its pull-request run.
+
+Do not describe the consolidated tree as debt-free. The architecture checker currently reports 532
+pre-existing path/diagnostic occurrences and the reproducible frontend inventory currently has 25
+failing tests out of 675. Check both through exact, versioned baselines: every check still executes,
+any new architecture occurrence, unlisted frontend failure, stale frontend baseline entry or
+collection below 675 frontend tests fails. Reductions require removing their matching baseline
+entries.
+Exclude only prototype tests that require an untracked developer-owned snapshot outside the
+repository; they are not reproducible CI tests until their fixture is promoted.
+
+Use the consolidation guarantee-mapped provider-free suite as `test-current`; retain the exhaustive
+repository suite as the explicit `test-all` target. A green `current` therefore means no regression
+against the reviewed consolidated baseline, not that historical architecture debt, known frontend
+failures, prototype qualification, live-model quality or production operation is complete.
+
 ## DEC-20261123-REPOSITORY-GOVERNANCE — One documented workflow with staged enforcement
 
 Status: accepted; written policy is active and automated enforcement is explicitly deferred.

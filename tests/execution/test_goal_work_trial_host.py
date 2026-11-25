@@ -72,13 +72,12 @@ def test_owned_host_survives_unrelated_expiry_and_threaded_continuation(host):
 )
 def test_owned_host_denial_is_durable_and_not_masked_by_other_assertions(host, fault, category):
     guard, process, env, _ = host
-    with pytest.raises(PursuitDispatchDenied) as caught:
-        with guard:
-            if fault == "died":
-                process.result = 0
-            else:
-                env["owned"] = False
-            guard.require()
+    with pytest.raises(PursuitDispatchDenied) as caught, guard:
+        if fault == "died":
+            process.result = 0
+        else:
+            env["owned"] = False
+        guard.require()
     assert caught.value.error_code == "pursuit_stopped"
     receipt = json.loads(guard.receipt.read_text())
     assert receipt["status"] == "closed" and receipt["failure"]["category"] == category
@@ -95,9 +94,8 @@ def test_failed_host_start_is_recorded_before_execution(host, monkeypatch):
         raise FileNotFoundError("no helper")
 
     monkeypatch.setattr("scripts.goal_work_trial_host.subprocess.Popen", missing)
-    with pytest.raises(PursuitDispatchDenied, match="Cannot start"):
-        with guard:
-            pytest.fail("Must not dispatch")
+    with pytest.raises(PursuitDispatchDenied, match="Cannot start"), guard:
+        pytest.fail("Must not dispatch")
     receipt = json.loads(guard.receipt.read_text())
     assert receipt["status"] == "closed"
     assert receipt["failure"]["category"] == "awake_helper_start_failed"
@@ -107,18 +105,16 @@ def test_closed_trial_host_is_not_reused(host):
     guard, _, _, _ = host
     with guard:
         pass
-    with pytest.raises(PursuitDispatchDenied, match="cannot be reopened"):
-        with guard:
-            pytest.fail("No implicit continuation")
+    with pytest.raises(PursuitDispatchDenied, match="cannot be reopened"), guard:
+        pytest.fail("No implicit continuation")
 
 
 def test_unrelated_helper_cannot_admit_a_trial_without_its_own_assertion(host, monkeypatch):
     guard, process, env, _ = host
     env["owned"] = False
     monkeypatch.setattr("scripts.goal_work_trial_host.time.sleep", lambda _: None)
-    with pytest.raises(PursuitDispatchDenied, match="did not register"):
-        with guard:
-            pytest.fail("Unrelated global assertions must not admit this host")
+    with pytest.raises(PursuitDispatchDenied, match="did not register"), guard:
+        pytest.fail("Unrelated global assertions must not admit this host")
     assert process.poll() == -15
     assert (
         json.loads(guard.receipt.read_text())["failure"]["category"]
@@ -133,9 +129,8 @@ def test_failed_assertion_probe_is_an_identified_dispatch_denial(host, monkeypat
         raise OSError("Cannot query host")
 
     monkeypatch.setattr("scripts.goal_work_trial_host.subprocess.run", failed)
-    with pytest.raises(PursuitDispatchDenied, match="Cannot inspect"):
-        with guard:
-            pytest.fail("Probe failure must stop before dispatch")
+    with pytest.raises(PursuitDispatchDenied, match="Cannot inspect"), guard:
+        pytest.fail("Probe failure must stop before dispatch")
     assert json.loads(guard.receipt.read_text())["failure"]["category"] == "host_probe_failed"
 
 

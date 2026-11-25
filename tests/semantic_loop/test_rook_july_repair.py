@@ -147,8 +147,7 @@ def test_recorded_july15_addition_real_admission(connection_factory, tenant, ver
                     "epistemic_form": entry.epistemic_form.value,
                     "statement": entry.statement,
                     "basis_evidence_handles": [
-                        evidence[case["evidence"][h.token]]
-                        for h in entry.basis_evidence_handles
+                        evidence[case["evidence"][h.token]] for h in entry.basis_evidence_handles
                     ],
                 }
                 additions.append(value)

@@ -90,15 +90,20 @@ def test_import_restores_identity_and_unowned_nextval_without_rewinding(connecti
     with connection_factory() as c:
         c.execute("CREATE SCHEMA allocator_proof")
         c.execute("CREATE SEQUENCE allocator_proof.explicit_clock")
-        c.execute("CREATE TABLE allocator_proof.rows ("
-                  "id bigint GENERATED ALWAYS AS IDENTITY, "
-                  "publication bigint DEFAULT nextval('allocator_proof.explicit_clock'))")
-        c.execute("INSERT INTO allocator_proof.rows(id,publication) "
-                  "OVERRIDING SYSTEM VALUE VALUES (100,200)")
+        c.execute(
+            "CREATE TABLE allocator_proof.rows ("
+            "id bigint GENERATED ALWAYS AS IDENTITY, "
+            "publication bigint DEFAULT nextval('allocator_proof.explicit_clock'))"
+        )
+        c.execute(
+            "INSERT INTO allocator_proof.rows(id,publication) "
+            "OVERRIDING SYSTEM VALUE VALUES (100,200)"
+        )
         proof = restore_native_allocators(c)
         assert any(p["sequence"] == "allocator_proof.explicit_clock" for p in proof)
-        assert c.execute("INSERT INTO allocator_proof.rows DEFAULT VALUES "
-                         "RETURNING id,publication").fetchone() == (101, 201)
+        assert c.execute(
+            "INSERT INTO allocator_proof.rows DEFAULT VALUES RETURNING id,publication"
+        ).fetchone() == (101, 201)
         # A previously charged allocation, even without a row, cannot be rewound.
         c.execute("SELECT setval('allocator_proof.explicit_clock',300,true)")
         restore_native_allocators(c)
@@ -165,15 +170,26 @@ def test_old_identity_output_requires_exact_completed_original_protocol_proof():
     from scripts.upgrade_alpen_customer_storage import digest, verify_historical_identity_output
 
     output = {"proposals": [{"subject": "Company", "mention": None}]}
-    row = {"tenant_id": "alpen", "command_id": "old-command", "status": "completed",
-           "output_json": output}
-    proof = {"status": "original_identity_protocol_verified", "target": "copy", "target_oid": 42,
-             "tenant": "alpen", "outputs_sha256": {"old-command": digest(output)}}
+    row = {
+        "tenant_id": "alpen",
+        "command_id": "old-command",
+        "status": "completed",
+        "output_json": output,
+    }
+    proof = {
+        "status": "original_identity_protocol_verified",
+        "target": "copy",
+        "target_oid": 42,
+        "tenant": "alpen",
+        "outputs_sha256": {"old-command": digest(output)},
+    }
     verify_historical_identity_output(proof, row, "copy", 42, "alpen")
     assert row["output_json"] == output
     for changed in (
-        {**row, "status": "prepared"}, {**row, "command_id": "new-command"},
-        {**row, "tenant_id": "other"}, {**row, "output_json": {"proposals": []}},
+        {**row, "status": "prepared"},
+        {**row, "command_id": "new-command"},
+        {**row, "tenant_id": "other"},
+        {**row, "output_json": {"proposals": []}},
     ):
         with pytest.raises(ValueError, match="exact original-protocol proof"):
             verify_historical_identity_output(proof, changed, "copy", 42, "alpen")

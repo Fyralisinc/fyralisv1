@@ -533,8 +533,13 @@ class EvidenceLedger:
                  AND auth_head.evidence_id = item.evidence_id
                 WHERE item.tenant_id = %s AND item.evidence_id = %s
                 """,
-                (str(principal.principal_id), principal.policy_version,
-                 sorted(principal.compartments), str(tenant_id), str(evidence_id)),
+                (
+                    str(principal.principal_id),
+                    principal.policy_version,
+                    sorted(principal.compartments),
+                    str(tenant_id),
+                    str(evidence_id),
+                ),
             )
             row = cursor.fetchone()
             if row is None:
@@ -620,12 +625,17 @@ class EvidenceLedger:
                 ORDER BY item.evidence_id
                 """,
                 (
-                    str(tenant_id), list(map(str, evidence_ids)),
-                    str(principal.principal_id), sorted(principal.compartments),
-                    str(principal.principal_id), principal.policy_version,
-                    sorted(principal.compartments), str(tenant_id),
+                    str(tenant_id),
                     list(map(str, evidence_ids)),
-                    str(principal.principal_id), sorted(principal.compartments),
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
+                    str(principal.principal_id),
+                    principal.policy_version,
+                    sorted(principal.compartments),
+                    str(tenant_id),
+                    list(map(str, evidence_ids)),
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
                 ),
             )
             visible = {}
@@ -660,8 +670,10 @@ class EvidenceLedger:
                 ORDER BY item.evidence_id
                 """,
                 (
-                    str(principal.principal_id), principal.policy_version,
-                    sorted(principal.compartments), str(tenant_id),
+                    str(principal.principal_id),
+                    principal.policy_version,
+                    sorted(principal.compartments),
+                    str(tenant_id),
                     list(map(str, evidence_ids)),
                     str(principal.principal_id),
                     sorted(principal.compartments),
@@ -700,8 +712,10 @@ class EvidenceLedger:
                     ORDER BY item.evidence_sequence
                     """,
                 (
-                    str(principal.principal_id), principal.policy_version,
-                    sorted(principal.compartments), str(tenant_id),
+                    str(principal.principal_id),
+                    principal.policy_version,
+                    sorted(principal.compartments),
+                    str(tenant_id),
                     maximum_sequence,
                     str(principal.principal_id),
                     sorted(principal.compartments),

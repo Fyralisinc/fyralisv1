@@ -1,4 +1,5 @@
 """A successful initial completeness proof is reused while lifecycle callbacks stay live."""
+
 from datetime import UTC, datetime
 from types import SimpleNamespace
 from typing import Any, cast
@@ -21,6 +22,7 @@ def _runner(monkeypatch, *, complete=True):
         def check():
             counts["probe"] += 1
             return status["complete"]
+
         return check
 
     def work(**_kwargs):
@@ -37,6 +39,7 @@ def _runner(monkeypatch, *, complete=True):
             worker=cast(Any, SimpleNamespace(process_one=work)),
             now=lambda: datetime(2026, 11, 16, tzinfo=UTC),
         )
+
     return build, counts, status
 
 

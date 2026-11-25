@@ -37,44 +37,69 @@ from tests.support.retrieval_document_retrieval import _entitlement, _ledger, _o
 
 def _public_entitlement(day):
     return DocumentEntitlement(
-        capability=EntitlementCapability.FINE_GRAINED, tenant_visible=True,
+        capability=EntitlementCapability.FINE_GRAINED,
+        tenant_visible=True,
         observed_at=datetime(2026, 8, day, tzinfo=UTC),
     )
 
 
 def test_current_merge_proof_controls_reads_new_binding_and_saved_binding(
-    connection_factory, evidence_ledger, object_registry, tenant, monkeypatch,
+    connection_factory,
+    evidence_ledger,
+    object_registry,
+    tenant,
+    monkeypatch,
 ):
     viewer = _principal(tenant)
     wrong, right = pair(connection_factory, evidence_ledger, object_registry, tenant)
     origin, target = wrong.created_object_ids[0], right.created_object_ids[0]
     trigger = _commit_evidence(
-        evidence_ledger, tenant, "Cedar remains blocked.", "path-publication-trigger",
+        evidence_ledger,
+        tenant,
+        "Cedar remains blocked.",
+        "path-publication-trigger",
     )
     ledger = _ledger(connection_factory, tenant)
     occurrence = _occurrence(
-        tenant, _public_entitlement(12), document_key="identity-mapping",
-        blocks=(DocumentBlock(
-            kind=DocumentBlockKind.PARAGRAPH,
-            text="Cedar is our abbreviation for the customer Cedar Instruments.",
-            native_block_id="mapping",
-        ),),
+        tenant,
+        _public_entitlement(12),
+        document_key="identity-mapping",
+        blocks=(
+            DocumentBlock(
+                kind=DocumentBlockKind.PARAGRAPH,
+                text="Cedar is our abbreviation for the customer Cedar Instruments.",
+                native_block_id="mapping",
+            ),
+        ),
     )
     ledger.append_document_revision(normalize_document(occurrence), "merge-path-source")
     manifest = ledger.document_manifest(
-        tenant, occurrence.source_instance_id, occurrence.document_key, viewer,
+        tenant,
+        occurrence.source_instance_id,
+        occurrence.document_key,
+        viewer,
     )
     proof = ledger.get(tenant, manifest.sections[0].evidence_id, viewer)
-    object_registry.merge(CorrectIdentityRequest(
-        tenant_id=tenant, principal=viewer, source_object_id=origin, target_object_id=target,
-        expected_object_registry_version=object_registry.object_registry_version(tenant),
-        evidence_id=proof.evidence_id, quote=proof.candidate.content,
-        reason="Explicit source mapping corrects the initial kind.",
-    ), "source-supported-merge")
+    object_registry.merge(
+        CorrectIdentityRequest(
+            tenant_id=tenant,
+            principal=viewer,
+            source_object_id=origin,
+            target_object_id=target,
+            expected_object_registry_version=object_registry.object_registry_version(tenant),
+            evidence_id=proof.evidence_id,
+            quote=proof.candidate.content,
+            reason="Explicit source mapping corrects the initial kind.",
+        ),
+        "source-supported-merge",
+    )
     request = ContextualBindEvidenceRequest(
-        tenant_id=tenant, evidence_id=trigger.evidence_id,
-        mention=Mention(text="Cedar", start=0, end=5), resolver_version="path-proof",
-        principal=viewer, selected_object_ids=(origin,),
+        tenant_id=tenant,
+        evidence_id=trigger.evidence_id,
+        mention=Mention(text="Cedar", start=0, end=5),
+        resolver_version="path-proof",
+        principal=viewer,
+        selected_object_ids=(origin,),
         support_evidence_ids=(trigger.evidence_id,),
         expected_registry_version=object_registry.object_registry_version(tenant),
     )
@@ -105,12 +130,16 @@ def test_current_merge_proof_controls_reads_new_binding_and_saved_binding(
     resolved = object_registry.resolve(tenant, "Cedar", viewer)
     assert tuple(h.token for h in resolved.object_handles) == (target,)
     assert object_registry.ground(
-        tenant, "Cedar Instruments", (RunHandle(kind=HandleKind.OBJECT, token=origin),),
+        tenant,
+        "Cedar Instruments",
+        (RunHandle(kind=HandleKind.OBJECT, token=origin),),
         principal=viewer,
     ).is_complete
 
     ledger.append_document_entitlement(
-        tenant, occurrence.source_instance_id, occurrence.document_key,
+        tenant,
+        occurrence.source_instance_id,
+        occurrence.document_key,
         _entitlement("another-reader", observed_at=datetime(2026, 8, 13, tzinfo=UTC)),
         "revoke-merge-proof",
     )
@@ -121,7 +150,9 @@ def test_current_merge_proof_controls_reads_new_binding_and_saved_binding(
     assert object_registry.resolve(tenant, "Cedar", viewer).object_handles == ()
     with pytest.raises(ObjectAccessDenied, match="path is not visible"):
         object_registry.ground(
-            tenant, "Cedar Instruments", (RunHandle(kind=HandleKind.OBJECT, token=origin),),
+            tenant,
+            "Cedar Instruments",
+            (RunHandle(kind=HandleKind.OBJECT, token=origin),),
             principal=viewer,
         )
     with pytest.raises(EvidenceNotAccessible, match="path is not visible"):
@@ -133,7 +164,10 @@ def test_current_merge_proof_controls_reads_new_binding_and_saved_binding(
     _cold_replay(connection_factory, request, published, allowed=False)
 
     ledger.append_document_entitlement(
-        tenant, occurrence.source_instance_id, occurrence.document_key, _public_entitlement(14),
+        tenant,
+        occurrence.source_instance_id,
+        occurrence.document_key,
+        _public_entitlement(14),
         "restore-merge-proof",
     )
     restored = object_registry.get_binding(tenant, published.binding.binding_id, viewer)
@@ -143,36 +177,54 @@ def test_current_merge_proof_controls_reads_new_binding_and_saved_binding(
     _cold_replay(connection_factory, request, published, allowed=True)
 
 
-
 def test_native_origin_path_keeps_snapshot_and_current_intermediate_authority(
-    connection_factory, evidence_ledger, object_registry, tenant,
+    connection_factory,
+    evidence_ledger,
+    object_registry,
+    tenant,
 ):
     viewer = _principal(tenant)
     reference = SourceReferenceInput(
-        source_instance_id="object-test-source", namespace="author", value="origin",
+        source_instance_id="object-test-source",
+        namespace="author",
+        value="origin",
     )
     origin = _register(object_registry, tenant, "Origin", "origin", reference=reference).object
     target = _register(object_registry, tenant, "Target", "target").object
     trigger = _commit_evidence(
-        evidence_ledger, tenant, "Origin Origin", "native-path-trigger",
+        evidence_ledger,
+        tenant,
+        "Origin Origin",
+        "native-path-trigger",
     )
     initial = BindEvidenceRequest(
-        tenant_id=tenant, evidence_id=trigger.evidence_id,
-        mention=Mention(text="Origin", start=0, end=6), principal=viewer,
-        source_reference=reference, resolver_version="native-path",
+        tenant_id=tenant,
+        evidence_id=trigger.evidence_id,
+        mention=Mention(text="Origin", start=0, end=6),
+        principal=viewer,
+        source_reference=reference,
+        resolver_version="native-path",
     )
     historical = object_registry.bind(initial, "pre-merge-native")
     ledger = _ledger(connection_factory, tenant)
     occurrence = _occurrence(
-        tenant, _public_entitlement(12), document_key="intermediate-identity",
-        blocks=(DocumentBlock(
-            kind=DocumentBlockKind.PARAGRAPH, text="Middle is a project.",
-            native_block_id="identity",
-        ),),
+        tenant,
+        _public_entitlement(12),
+        document_key="intermediate-identity",
+        blocks=(
+            DocumentBlock(
+                kind=DocumentBlockKind.PARAGRAPH,
+                text="Middle is a project.",
+                native_block_id="identity",
+            ),
+        ),
     )
     ledger.append_document_revision(normalize_document(occurrence), "intermediate-source")
     manifest = ledger.document_manifest(
-        tenant, occurrence.source_instance_id, occurrence.document_key, viewer,
+        tenant,
+        occurrence.source_instance_id,
+        occurrence.document_key,
+        viewer,
     )
 
     class CreateMiddle:
@@ -185,10 +237,15 @@ def test_native_origin_path_keeps_snapshot_and_current_intermediate_authority(
     result = service.resolve(tenant, viewer, manifest.sections[0].evidence_id, "middle-identity")
     middle = result.created_object_ids[0]
     for source, representative in ((origin.object_id, middle), (middle, target.object_id)):
-        object_registry.merge(MergeObjectsRequest(
-            tenant_id=tenant, source_object_id=source, target_object_id=representative,
-            expected_object_registry_version=object_registry.object_registry_version(tenant),
-        ), f"merge-{source}")
+        object_registry.merge(
+            MergeObjectsRequest(
+                tenant_id=tenant,
+                source_object_id=source,
+                target_object_id=representative,
+                expected_object_registry_version=object_registry.object_registry_version(tenant),
+            ),
+            f"merge-{source}",
+        )
     request = initial.model_copy(update={"mention": Mention(text="Origin", start=7, end=13)})
     published = object_registry.bind(request, "post-merge-native")
     assert published.binding.object_ids == (target.object_id,)
@@ -202,7 +259,9 @@ def test_native_origin_path_keeps_snapshot_and_current_intermediate_authority(
     )
 
     ledger.append_document_entitlement(
-        tenant, occurrence.source_instance_id, occurrence.document_key,
+        tenant,
+        occurrence.source_instance_id,
+        occurrence.document_key,
         _entitlement("another-reader", observed_at=datetime(2026, 8, 13, tzinfo=UTC)),
         "revoke-intermediate",
     )
@@ -212,7 +271,9 @@ def test_native_origin_path_keeps_snapshot_and_current_intermediate_authority(
     assert object_registry.resolve(tenant, "Origin", viewer).object_handles == ()
     with pytest.raises(ObjectAccessDenied, match="path is not visible"):
         object_registry.ground(
-            tenant, "Target", (RunHandle(kind=HandleKind.OBJECT, token=origin.object_id),),
+            tenant,
+            "Target",
+            (RunHandle(kind=HandleKind.OBJECT, token=origin.object_id),),
             principal=viewer,
         )
     # Original snapshots remain immutable; later private edges cannot revoke an
@@ -227,7 +288,10 @@ def test_native_origin_path_keeps_snapshot_and_current_intermediate_authority(
         object_registry.bind(request, "post-merge-native")
     _cold_replay(connection_factory, request, published, allowed=False, command="post-merge-native")
     ledger.append_document_entitlement(
-        tenant, occurrence.source_instance_id, occurrence.document_key, _public_entitlement(14),
+        tenant,
+        occurrence.source_instance_id,
+        occurrence.document_key,
+        _public_entitlement(14),
         "restore-intermediate",
     )
     assert (
@@ -241,8 +305,14 @@ def test_native_origin_path_keeps_snapshot_and_current_intermediate_authority(
     assert object_registry.bind(request, "post-merge-native") == published
     _cold_replay(connection_factory, request, published, allowed=True, command="post-merge-native")
 
+
 def _cold_replay(
-    connection_factory, request, published, *, allowed, command="binding-with-visible-path",
+    connection_factory,
+    request,
+    published,
+    *,
+    allowed,
+    command="binding-with-visible-path",
 ):
     with connection_factory() as connection:
         database = connection.execute("SELECT current_database()").fetchone()[0]
@@ -276,16 +346,25 @@ else:
 print(json.dumps({'passed':True,'providers':0,'sql_read_only':True,'allowed':value['allowed']}))
 """
     payload = dict(
-        database=database, request=request.model_dump(mode="json"),
-        binding_id=published.binding.binding_id, published=published.model_dump(mode="json"),
-        allowed=allowed, command=command,
+        database=database,
+        request=request.model_dump(mode="json"),
+        binding_id=published.binding.binding_id,
+        published=published.model_dump(mode="json"),
+        allowed=allowed,
+        command=command,
         contextual=isinstance(request, ContextualBindEvidenceRequest),
     )
     result = subprocess.run(
-        [sys.executable, "-c", program, json.dumps(payload)], capture_output=True, text=True,
-        timeout=60, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+        [sys.executable, "-c", program, json.dumps(payload)],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
     )
     assert result.returncode == 0, result.stderr
     assert json.loads(result.stdout) == dict(
-        passed=True, providers=0, sql_read_only=True, allowed=allowed,
+        passed=True,
+        providers=0,
+        sql_read_only=True,
+        allowed=allowed,
     )

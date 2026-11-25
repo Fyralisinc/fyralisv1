@@ -61,14 +61,14 @@ def test_completed_context_accepts_later_inquiry_progress_but_rechecks_its_acces
         inactivity_window=10000,
     )
     loop._authorize_resumed_learning_context(request, context, completed=True)
-    with pytest.raises(scientific.SemanticInputDenied, match="inquiry.*authorized"):
+    with pytest.raises(scientific.SemanticInputDenied, match=r"inquiry.*authorized"):
         loop._authorize_resumed_learning_context(request, context, completed=False)
     with connection_factory() as c:
         c.execute(
             "UPDATE evidence.items SET access_compartments=ARRAY['private'] WHERE tenant_id=%s AND evidence_id=%s",
             (tenant, later.evidence_id),
         )
-    with pytest.raises(scientific.SemanticInputDenied, match="inquiry.*authorized"):
+    with pytest.raises(scientific.SemanticInputDenied, match=r"inquiry.*authorized"):
         loop._authorize_resumed_learning_context(request, context, completed=True)
     with connection_factory() as c:
         c.execute(

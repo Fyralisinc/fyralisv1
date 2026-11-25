@@ -70,9 +70,7 @@ def test_native_chat_capability_registers_one_full_path_row(connection_factory) 
         authorization=AuthorizationCoordinator(connection_factory),
     )
     capabilities = StaticIngestionCapabilitiesV1((capability,))
-    assertion = AuthorityAssertionV1(
-        **trusted.installation.model_dump(exclude={"active"})
-    )
+    assertion = AuthorityAssertionV1(**trusted.installation.model_dump(exclude={"active"}))
 
     assert capabilities.sources == ("signal",)
     loaded = capability.evidence_capability.authority_loader(assertion)
@@ -94,9 +92,7 @@ def test_native_chat_capability_rejects_stale_generation(connection_factory) -> 
         authorization=AuthorizationCoordinator(connection_factory),
     )
     stale = AuthorityAssertionV1(
-        **trusted.installation.model_dump(
-            exclude={"active", "installation_generation"}
-        ),
+        **trusted.installation.model_dump(exclude={"active", "installation_generation"}),
         installation_generation=1,
     )
 

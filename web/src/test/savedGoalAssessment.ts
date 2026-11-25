@@ -11,16 +11,35 @@ export const savedGoalAssessment: GoalFocus = (() => {
     {
       ...template,
       text: "Atlas publication remains unverified.\\nThe previous docs remain available.",
-      citations: [{ ...citation, evidence_id: "synthetic-source-a", document_title: "Publication notes" }],
+      citations: [
+        {
+          ...citation,
+          evidence_id: "synthetic-source-a",
+          document_title: "Publication notes",
+        },
+      ],
     },
     {
       ...template,
       text: "Approval is pending.\nA release owner has not confirmed publication.",
-      citations: [{ ...citation, evidence_id: "synthetic-source-b", document_title: "Approval notes" }],
+      citations: [
+        {
+          ...citation,
+          evidence_id: "synthetic-source-b",
+          document_title: "Approval notes",
+        },
+      ],
     },
   ];
   focus.gap.answer = { ...focus.gap.answer!, segments };
   focus.gap.text = segments.map((part) => part.text.trim()).join("\n");
-  focus.gap.conditions = [{ ...focus.gap.conditions.find((condition) => condition.status !== "satisfied")!, interventions: [] }];
+  focus.gap.conditions = [
+    {
+      ...focus.gap.conditions.find(
+        (condition) => condition.status !== "satisfied",
+      )!,
+      interventions: [],
+    },
+  ];
   return focus;
 })();

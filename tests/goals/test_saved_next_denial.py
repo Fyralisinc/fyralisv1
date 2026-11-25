@@ -15,11 +15,16 @@ from tests.semantic_loop.test_investigations import _open_effect, _run
 
 
 def test_saved_next_uncited_inquiry_withdrawal_maps_denial_and_restores_exact_answer(
-    next_core, connection_factory, monkeypatch,
+    next_core,
+    connection_factory,
+    monkeypatch,
 ):
     app, model, reader, goal, gaps, service = next_core
     uncited = commit_evidence(
-        app.evidence, reader.tenant_id, source="saved-inquiry-input", item="uncited",
+        app.evidence,
+        reader.tenant_id,
+        source="saved-inquiry-input",
+        item="uncited",
         content="An auxiliary control signal remains under review.",
     )
     seed = app.evidence.get(reader.tenant_id, goal.supporting_evidence_ids[0], reader)
@@ -28,29 +33,46 @@ def test_saved_next_uncited_inquiry_withdrawal_maps_denial_and_restores_exact_an
     opening = _open_effect(
         question="When will Atlas certificate issuance be confirmed?",
         resolution_need="A dated issuer confirmation.",
-        seed_evidence_ids=(seed.evidence_id,), focus_object_ids=goal.grounded_object_ids,
-    ).model_copy(update={
-        "input_evidence_ids": tuple(sorted((seed.evidence_id, uncited.evidence_id))),
-        "input_object_ids": goal.grounded_object_ids,
-    })
+        seed_evidence_ids=(seed.evidence_id,),
+        focus_object_ids=goal.grounded_object_ids,
+    ).model_copy(
+        update={
+            "input_evidence_ids": tuple(sorted((seed.evidence_id, uncited.evidence_id))),
+            "input_object_ids": goal.grounded_object_ids,
+        }
+    )
     admission = app.investigations.apply_effects(
-        reader.tenant_id, RunId("saved-next-inquiry"), (opening,), (), max_open=20,
-        inactivity_window=200, principal=reader, snapshot=context.snapshot,
+        reader.tenant_id,
+        RunId("saved-next-inquiry"),
+        (opening,),
+        (),
+        max_open=20,
+        inactivity_window=200,
+        principal=reader,
+        snapshot=context.snapshot,
     )
     inquiry = admission.opened_investigation_ids[0]
 
     def reuse(request, source, proposal):
         assert inquiry in {item.investigation_id for item in request.question_uncertainties}
-        return proposal.model_copy(update={"recommendation": proposal.recommendation.model_copy(
-            update={"reviewed_investigation_ids": (inquiry,),
-                    "reuse_investigation_id": inquiry, "novelty_reason": None},
-        )})
+        return proposal.model_copy(
+            update={
+                "recommendation": proposal.recommendation.model_copy(
+                    update={
+                        "reviewed_investigation_ids": (inquiry,),
+                        "reuse_investigation_id": inquiry,
+                        "novelty_reason": None,
+                    },
+                )
+            }
+        )
 
     model.recommendation = reuse
     first, _command = resolve_next(next_core)
     stored = service._store.released(service._store.get(reader, run_id=first.run_id))
     assert uncited.evidence_id in {
-        evidence for item in stored.released.receipt.inputs.inquiries
+        evidence
+        for item in stored.released.receipt.inputs.inquiries
         for evidence in item.evidence_ids
     }
     assert uncited.evidence_id not in {
@@ -62,9 +84,14 @@ def test_saved_next_uncited_inquiry_withdrawal_maps_denial_and_restores_exact_an
     assert service.read(reader, goal.goal_id, first.run_id).answer == first.answer
     calls = len(model.requests)
     product = ProductGoalService(
-        connect=connection_factory, retrieval=app.retrieval, goals=app.goals,
-        gaps=gaps, goal_next=service, graph=app.goal_graphs,
-        object_states=app.object_states, authorizer=lambda p, g: True,
+        connect=connection_factory,
+        retrieval=app.retrieval,
+        goals=app.goals,
+        gaps=gaps,
+        goal_next=service,
+        graph=app.goal_graphs,
+        object_states=app.object_states,
+        authorizer=lambda p, g: True,
     )
     http = GoalGapHttpApp(gaps, authenticate=lambda headers: reader, next_service=service)
     path = f"/goals/{goal.goal_id}/next/runs/{first.run_id}"
@@ -123,8 +150,15 @@ def test_saved_next_uncited_inquiry_withdrawal_maps_denial_and_restores_exact_an
     for historical_branch in (False, True):
         defect = SemanticRunConflict("question input receipt snapshot mismatch")
 
-        def broken(principal, released, *, require_current_coverage=True,
-                   branch=historical_branch, error=defect, **kwargs):
+        def broken(
+            principal,
+            released,
+            *,
+            require_current_coverage=True,
+            branch=historical_branch,
+            error=defect,
+            **kwargs,
+        ):
             if released.answer.question_run_id == next_id:
                 if branch and require_current_coverage:
                     raise SemanticRunConflict(

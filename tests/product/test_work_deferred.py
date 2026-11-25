@@ -9,7 +9,10 @@ from fyralis.execution.contracts import WorkPlan, WorkPlanStep
 from fyralis.execution.decisions import DecisionRequirement
 from fyralis.execution.preparation import NativeSlotResolver
 from fyralis.execution.preparation_contracts import (
-    ArgumentHandoff, DraftBoundStep, ExactWriteReadback, ReadbackField,
+    ArgumentHandoff,
+    DraftBoundStep,
+    ExactWriteReadback,
+    ReadbackField,
 )
 from fyralis.execution.runner import operation_id
 from fyralis.execution.store import WorkConflict
@@ -45,14 +48,22 @@ class Release(Resource):
     revision: str
 
 
-@pytest.mark.parametrize("approval_wait", [
-    False,
-    True,
-    "exact",
-    "exact-with-headroom",
-])
+@pytest.mark.parametrize(
+    "approval_wait",
+    [
+        False,
+        True,
+        "exact",
+        "exact-with-headroom",
+    ],
+)
 def test_native_worker_polls_exact_job_and_reopens_original_work(
-    connection_factory, tmp_path, tenant, instant, monkeypatch, approval_wait,
+    connection_factory,
+    tmp_path,
+    tenant,
+    instant,
+    monkeypatch,
+    approval_wait,
     record_testsuite_property,
 ):
     from fyralis.app.work_deferred import DeferredJobRoute
@@ -138,15 +149,38 @@ def test_native_worker_polls_exact_job_and_reopens_original_work(
                         resources,
                         observe,
                     ),
-                    ToolBinding(side, "Check independent release info", "read", connection,
-                                Resource, Resource, resources, lambda _, args: args),
                     ToolBinding(
-                            writer, "Publish the exact release", "write", connection, Resource, Release,
-                        lambda ctx, args: (resources(ctx, args)[0].model_copy(update={"role": "target"}),),
+                        side,
+                        "Check independent release info",
+                        "read",
+                        connection,
+                        Resource,
+                        Resource,
+                        resources,
+                        lambda _, args: args,
+                    ),
+                    ToolBinding(
+                        writer,
+                        "Publish the exact release",
+                        "write",
+                        connection,
+                        Resource,
+                        Release,
+                        lambda ctx, args: (
+                            resources(ctx, args)[0].model_copy(update={"role": "target"}),
+                        ),
                         publish,
                     ),
-                    ToolBinding(verifier, "Independently read the release", "read", connection,
-                                    Resource, Release, resources, readback),
+                    ToolBinding(
+                        verifier,
+                        "Independently read the release",
+                        "read",
+                        connection,
+                        Resource,
+                        Release,
+                        resources,
+                        readback,
+                    ),
                 ),
             ),
             clock=clock,
@@ -164,12 +198,25 @@ def test_native_worker_polls_exact_job_and_reopens_original_work(
     elif approval_wait:
         steps += (("approval", side),)
     release_check = CompletionCheck(
-        key="released", description="The exact approved release was saved", tool=verifier,
-        resource_ids=frozenset({destination}), pointer="/resource_id", equals_json='"release:17"',
-        exact_write=ExactWriteReadback(write_tool=writer, fields=(
-            ReadbackField(source="arguments", source_pointer="/resource_id", readback_pointer="/resource_id"),
-            ReadbackField(source="result", source_pointer="/revision", readback_pointer="/revision"),
-        )),
+        key="released",
+        description="The exact approved release was saved",
+        tool=verifier,
+        resource_ids=frozenset({destination}),
+        pointer="/resource_id",
+        equals_json='"release:17"',
+        exact_write=ExactWriteReadback(
+            write_tool=writer,
+            fields=(
+                ReadbackField(
+                    source="arguments",
+                    source_pointer="/resource_id",
+                    readback_pointer="/resource_id",
+                ),
+                ReadbackField(
+                    source="result", source_pointer="/revision", readback_pointer="/revision"
+                ),
+            ),
+        ),
     )
     req = WorkRequest(
         command_id=work_id,
@@ -208,31 +255,50 @@ def test_native_worker_polls_exact_job_and_reopens_original_work(
             for pointer in ("/resource_id", "/job_id")
         ),
         decision_requirements=(
-            DecisionRequirement(key="release-approval", question="Approve the exact release?",
-                                basis_steps=("prepare-release",), guarded_steps=("approval",),
-                                expires_at=deadline),
-        ) if exact else (),
+            DecisionRequirement(
+                key="release-approval",
+                question="Approve the exact release?",
+                basis_steps=("prepare-release",),
+                guarded_steps=("approval",),
+                expires_at=deadline,
+            ),
+        )
+        if exact
+        else (),
         max_tool_calls=8 if approval_wait == "exact-with-headroom" else 7 if exact else 4,
         max_model_calls=8 if exact else 6 if approval_wait else 3,
         deadline=deadline,
         planning_required=bool(approval_wait),
     )
     human_wait = WorkWait(
-        key="approve-release", reason="human_decision", question="Approve the release?",
+        key="approve-release",
+        reason="human_decision",
+        question="Approve the release?",
         expires_at=deadline,
     )
     plan = WorkPlan(
-        version=1, reason="Track the deferred report while collecting release approval.",
+        version=1,
+        reason="Track the deferred report while collecting release approval.",
         completion_keys=("done", "released") if exact else ("done",),
         steps=(
             WorkPlanStep(key="start-job", action="Start report"),
             WorkPlanStep(key="observe-job", action="Read report", depends_on=("start-job",)),
             *(
                 (
-                    WorkPlanStep(key="prepare-release", action="Read the independent release information"),
-                    WorkPlanStep(key="approval", action="Publish the proposed release", depends_on=("prepare-release",)),
-                    WorkPlanStep(key="verify-release", action="Reopen the release", depends_on=("approval",)),
-                ) if exact else (WorkPlanStep(key="approval", action="Ask the release owner"),)
+                    WorkPlanStep(
+                        key="prepare-release", action="Read the independent release information"
+                    ),
+                    WorkPlanStep(
+                        key="approval",
+                        action="Publish the proposed release",
+                        depends_on=("prepare-release",),
+                    ),
+                    WorkPlanStep(
+                        key="verify-release", action="Reopen the release", depends_on=("approval",)
+                    ),
+                )
+                if exact
+                else (WorkPlanStep(key="approval", action="Ask the release owner"),)
             ),
         ),
     )
@@ -261,13 +327,21 @@ def test_native_worker_polls_exact_job_and_reopens_original_work(
             ),
             *(
                 [
-                    WorkDecision(kind="invoke", step_key=key, invocation=ToolInvocation(
-                        command_id=key, tool=tool,
-                        arguments_json=Resource(resource_id=destination).model_dump_json(),
-                    ))
+                    WorkDecision(
+                        kind="invoke",
+                        step_key=key,
+                        invocation=ToolInvocation(
+                            command_id=key,
+                            tool=tool,
+                            arguments_json=Resource(resource_id=destination).model_dump_json(),
+                        ),
+                    )
                     for key, tool in (("prepare-release", side), ("approval", writer))
-                ] if exact else
-                [WorkDecision(kind="wait", step_key="approval", wait=human_wait)] if approval_wait else []
+                ]
+                if exact
+                else [WorkDecision(kind="wait", step_key="approval", wait=human_wait)]
+                if approval_wait
+                else []
             ),
         ]
     )
@@ -294,7 +368,9 @@ def test_native_worker_polls_exact_job_and_reopens_original_work(
                 connection_id=connection,
                 connection_generation=1,
                 effect="write" if ref == writer else "read",
-                resource_ids=frozenset({destination} if exact and ref in {side, writer, verifier} else {target}),
+                resource_ids=frozenset(
+                    {destination} if exact and ref in {side, writer, verifier} else {target}
+                ),
                 valid_until=deadline,
             ),
             expected=None,
@@ -358,14 +434,24 @@ def test_native_worker_polls_exact_job_and_reopens_original_work(
     assert {
         transfer["source_command_id"] for transfer in paused["work"]["invocation_sources"][poll_id]
     } == {operation_id(work_id, "start")}
-    verification = WorkDecision(kind="invoke", step_key="verify-release", invocation=ToolInvocation(
-        command_id="read-release", tool=verifier,
-        arguments_json=Resource(resource_id=destination).model_dump_json(),
-    ))
-    host = construct([
-        *([verification] if exact else []),
-        WorkDecision(kind="complete", evidence_commands=(poll_id, "read-release") if exact else (poll_id,)),
-    ])
+    verification = WorkDecision(
+        kind="invoke",
+        step_key="verify-release",
+        invocation=ToolInvocation(
+            command_id="read-release",
+            tool=verifier,
+            arguments_json=Resource(resource_id=destination).model_dump_json(),
+        ),
+    )
+    host = construct(
+        [
+            *([verification] if exact else []),
+            WorkDecision(
+                kind="complete",
+                evidence_commands=(poll_id, "read-release") if exact else (poll_id,),
+            ),
+        ]
+    )
     provider_calls_before_recovery = tuple(provider["requests"])
     host.worker(principal=lambda *_: actor).run_once()
     if approval_wait:
@@ -380,12 +466,30 @@ def test_native_worker_polls_exact_job_and_reopens_original_work(
         else:
             assert still_waiting["wait"]["key"] == human_wait.key
         assert not still_waiting.get("deferred_waits")
-        assert http(api, "POST", link + "/control", {
-            "command_id": "release-owner-replied", "expected_version": still_waiting["version"],
-            "kind": "reply", "wait_key": still_waiting["wait"]["key"],
-            **({"decision": {"choice":"approve", "basis_digest":decision["basis_digest"]}}
-               if exact else {"message": "Approve the release."}),
-        })[0] == 200
+        assert (
+            http(
+                api,
+                "POST",
+                link + "/control",
+                {
+                    "command_id": "release-owner-replied",
+                    "expected_version": still_waiting["version"],
+                    "kind": "reply",
+                    "wait_key": still_waiting["wait"]["key"],
+                    **(
+                        {
+                            "decision": {
+                                "choice": "approve",
+                                "basis_digest": decision["basis_digest"],
+                            }
+                        }
+                        if exact
+                        else {"message": "Approve the release."}
+                    ),
+                },
+            )[0]
+            == 200
+        )
         for _ in range(3 if exact else 1):
             host.worker(principal=lambda *_: actor).run_once()
     status, response = http(
@@ -398,7 +502,10 @@ def test_native_worker_polls_exact_job_and_reopens_original_work(
     if exact:
         assert releases == [Release(resource_id=destination, revision="published-1")]
         assert len(response["work"]["decision_receipts"]) == 1
-        assert response["work"]["verified_checks"]["released"] in response["work"]["completion_commands"]
+        assert (
+            response["work"]["verified_checks"]["released"]
+            in response["work"]["completion_commands"]
+        )
     if approval_wait == "exact":
         record_testsuite_property(
             "verified_export",

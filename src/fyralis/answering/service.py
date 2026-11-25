@@ -110,9 +110,15 @@ def _product_source_references(request: QuestionRequest) -> tuple[str, ...]:
     current = source_references(request.question)
     if current or not (
         request.config.product_question
-        and request.config.prompt_version.startswith((
-            "product-ask-v33-", "product-ask-v34-", "product-ask-v35-", "product-ask-v36-", "product-ask-v37-",
-        ))
+        and request.config.prompt_version.startswith(
+            (
+                "product-ask-v33-",
+                "product-ask-v34-",
+                "product-ask-v35-",
+                "product-ask-v36-",
+                "product-ask-v37-",
+            )
+        )
         and request.goal_id is None
         and not broader_state_requested(request.question)
     ):
@@ -183,7 +189,11 @@ class QuestionAnsweringService:
             raise QuestionNotAnswered(str(error)) from error
 
     def _reauthorize_inputs(
-        self, request: SemanticRunRequest, inputs: QuestionInputClosure, *, historical: bool,
+        self,
+        request: SemanticRunRequest,
+        inputs: QuestionInputClosure,
+        *,
+        historical: bool,
         committed_inquiry_effects: tuple[InvestigationDecisionEffect, ...] = (),
     ) -> None:
         """Check identical receipts once inside the existing fresh read boundary."""
@@ -202,7 +212,10 @@ class QuestionAnsweringService:
                             request.mode.value,
                             request.context.snapshot.model_dump(mode="json"),
                             historical,
-                            [effect.model_dump(mode="json") for effect in committed_inquiry_effects],
+                            [
+                                effect.model_dump(mode="json")
+                                for effect in committed_inquiry_effects
+                            ],
                             inputs.model_dump(mode="json"),
                         ],
                         sort_keys=True,
@@ -211,7 +224,11 @@ class QuestionAnsweringService:
                 ).hexdigest()
             )
             if key not in checked:
-                committed = {"committed_inquiry_effects": committed_inquiry_effects} if committed_inquiry_effects else {}
+                committed = (
+                    {"committed_inquiry_effects": committed_inquiry_effects}
+                    if committed_inquiry_effects
+                    else {}
+                )
                 try:
                     verifier(request, inputs, historical=historical, **committed)
                 except SemanticQuestionInputsChanged as error:
@@ -321,9 +338,9 @@ class QuestionAnsweringService:
             # Product can start from nominated State or a selected Goal's exact source
             # pointers. Reserve initial delivery for those before optional broad recall.
             from fyralis.semantic_loop import (
+                explicit_source_read,
                 recent_company_question,
                 requires_originals,
-                explicit_source_read,
                 state_retrieval_question,
             )
 
@@ -338,8 +355,10 @@ class QuestionAnsweringService:
                     or request.state_candidate_version_ids
                     or request.goal_id is not None
                     or recent_company_question(request.question)
-                    or (requires_originals(request.question)
-                        and state_retrieval_question(request.question) != request.question)
+                    or (
+                        requires_originals(request.question)
+                        and state_retrieval_question(request.question) != request.question
+                    )
                 )
             )
             context = (
@@ -595,17 +614,22 @@ class QuestionAnsweringService:
                     )
                 context = context.model_copy(update={"resolved_objects": tuple(objects.values())})
             semantic_config = request.config
-            borrowed = context.budget_report.max_characters - request.config.bootstrap_max_characters
+            borrowed = (
+                context.budget_report.max_characters - request.config.bootstrap_max_characters
+            )
             if required and borrowed > 0:
                 # Mandatory originals can consume optional Search capacity, never expand
                 # the admitted total. Issue the funded split to the semantic journal
                 # and Search; retain the caller's exact frozen Question identity.
                 rounds = request.config.max_search_rounds
-                semantic_config = type(request.config).model_validate(request.config.model_dump() | {
-                    "bootstrap_max_characters": context.budget_report.max_characters,
-                    "search_max_characters": request.config.search_max_characters
-                    - (borrowed + rounds - 1) // rounds,
-                })
+                semantic_config = type(request.config).model_validate(
+                    request.config.model_dump()
+                    | {
+                        "bootstrap_max_characters": context.budget_report.max_characters,
+                        "search_max_characters": request.config.search_max_characters
+                        - (borrowed + rounds - 1) // rounds,
+                    }
+                )
             prepared_request = SemanticRunRequest(
                 capability_context=request.capability_context,
                 learning_run_inputs=request.learning_run_inputs,
@@ -821,23 +845,35 @@ class QuestionAnsweringService:
         omitted = added_results = added_characters = 0
         # Optional retrieval is one bounded page; mandatory delivery can use the
         # full explicitly admitted bootstrap, including retired Search capacity.
-        budget = context.budget_report.model_copy(update={
-            "max_characters": request.config.bootstrap_max_characters,
-        })
-        required = tuple(dict.fromkeys((*request.required_evidence_ids, *(
-            request.goal_assessment_context.required_evidence_ids
-            if request.goal_assessment_context is not None else ()
-        ))))
+        budget = context.budget_report.model_copy(
+            update={
+                "max_characters": request.config.bootstrap_max_characters,
+            }
+        )
+        required = tuple(
+            dict.fromkeys(
+                (
+                    *request.required_evidence_ids,
+                    *(
+                        request.goal_assessment_context.required_evidence_ids
+                        if request.goal_assessment_context is not None
+                        else ()
+                    ),
+                )
+            )
+        )
         if required:
             # Reserve the fixed packet for mandatory originals before optional bootstrap
             # hits. Keep already selected Object/State orientation and account for it.
             removed = sum(len(e.model_dump_json()) for e in evidence.values()) + sum(
                 len(s.model_dump_json()) for s in sources.values()
             )
-            budget = budget.model_copy(update={
-                "consumed_results": max(0, budget.consumed_results - len(evidence)),
-                "consumed_characters": max(0, budget.consumed_characters - removed),
-            })
+            budget = budget.model_copy(
+                update={
+                    "consumed_results": max(0, budget.consumed_results - len(evidence)),
+                    "consumed_characters": max(0, budget.consumed_characters - removed),
+                }
+            )
             evidence, sources = {}, {}
         hydrator = cast(EvidenceHydrator, self._bootstrapper)
         identifiers = tuple(
@@ -905,10 +941,12 @@ class QuestionAnsweringService:
                 make_run_handle(request.tenant_id, context.snapshot, HandleKind.EVIDENCE, str(e)): i
                 for i, e in enumerate(dict.fromkeys((*required, *request.priority_evidence_ids)))
             }
-            hydrations.sort(key=lambda h: min(
-                (priority.get(e.handle, len(priority)) for e in h.evidence),
-                default=len(priority),
-            ))
+            hydrations.sort(
+                key=lambda h: min(
+                    (priority.get(e.handle, len(priority)) for e in h.evidence),
+                    default=len(priority),
+                )
+            )
         delivered = {
             make_run_handle(request.tenant_id, context.snapshot, HandleKind.EVIDENCE, str(e))
             for e in required
@@ -917,19 +955,24 @@ class QuestionAnsweringService:
         # Optional hits cannot consume this reservation. Search retains at least its
         # declared minimum per round and the complete input keeps the same total cap.
         mandatory_cost = budget.consumed_characters
-        seen_evidence, seen_objects, seen_sources = set(), set(objects), set()
+        seen_evidence: set[RunHandle] = set()
+        seen_objects: set[RunHandle] = set(objects)
+        seen_sources: set[RunHandle] = set()
         for hydration in hydrations:
             if not any(e.handle in delivered for e in hydration.evidence):
                 continue
-            for values, seen in (
-                (hydration.evidence, seen_evidence),
-                (hydration.objects, seen_objects),
-                (hydration.sources, seen_sources),
-            ):
-                for item in values:
-                    if item.handle not in seen:
-                        mandatory_cost += len(item.model_dump_json())
-                        seen.add(item.handle)
+            for evidence_item in hydration.evidence:
+                if evidence_item.handle not in seen_evidence:
+                    mandatory_cost += len(evidence_item.model_dump_json())
+                    seen_evidence.add(evidence_item.handle)
+            for object_item in hydration.objects:
+                if object_item.handle not in seen_objects:
+                    mandatory_cost += len(object_item.model_dump_json())
+                    seen_objects.add(object_item.handle)
+            for source_item in hydration.sources:
+                if source_item.handle not in seen_sources:
+                    mandatory_cost += len(source_item.model_dump_json())
+                    seen_sources.add(source_item.handle)
         shared_capacity = budget.max_characters + request.config.max_search_rounds * (
             request.config.search_max_characters - 256
         )
@@ -1036,7 +1079,9 @@ class QuestionAnsweringService:
         return ids[0]
 
     def reauthorize_objects(
-        self, principal: PrincipalContext, context: ContextBundle,
+        self,
+        principal: PrincipalContext,
+        context: ContextBundle,
         items: tuple[ContextObject, ...],
     ) -> dict[str, ObjectId]:
         """Resolve selected exact native identities and check their current visibility."""
@@ -1044,11 +1089,15 @@ class QuestionAnsweringService:
             return {}
         if self._object_reader is None:
             raise QuestionNotAnswered("Object identity authorization is unavailable")
-        selected = context.model_copy(update={
-            "visible_evidence": (), "resolved_objects": items,
-            "current_propositions": (), "historical_predecessors": (),
-            "directly_affected_propositions": (),
-        })
+        selected = context.model_copy(
+            update={
+                "visible_evidence": (),
+                "resolved_objects": items,
+                "current_propositions": (),
+                "historical_predecessors": (),
+                "directly_affected_propositions": (),
+            }
+        )
         exposed = cast(ExposureResolver, self._bootstrapper).expose(
             principal.tenant_id, principal, selected
         )
@@ -1158,7 +1207,9 @@ class QuestionAnsweringService:
                     historical=True,
                 )
 
-    def reauthorize_saved(self, principal: PrincipalContext, released: ReleasedQuestionAnswer) -> None:
+    def reauthorize_saved(
+        self, principal: PrincipalContext, released: ReleasedQuestionAnswer
+    ) -> None:
         """Authorize immutable history with current access to its original inputs."""
         self.reauthorize(principal, released, require_current_coverage=False)
 

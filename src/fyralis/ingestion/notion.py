@@ -114,11 +114,7 @@ def adapt_notion_document_section_v1(
         if source_updated_at is None
         else source_updated_at.astimezone(UTC).isoformat(timespec="microseconds")
     )
-    revision_order = (
-        None
-        if source_updated_at is None
-        else _microseconds(source_updated_at)
-    )
+    revision_order = None if source_updated_at is None else _microseconds(source_updated_at)
     if (
         claim.relationship != "document_is_notion_page"
         or claim.object_kind != "document"
@@ -162,17 +158,12 @@ def adapt_notion_document_section_v1(
         return _rejected(AdapterRejectionReasonV1.PRIMARY_NOTION_RESOURCE_ACCESS_NOT_ACCEPTED)
     if (
         payload.access_assertion.tenant_id != accepted_access.tenant_id
-        or payload.access_assertion.required_compartments
-        != accepted_access.required_compartments
+        or payload.access_assertion.required_compartments != accepted_access.required_compartments
     ):
         return _rejected(AdapterRejectionReasonV1.ACCESS_ASSERTION_MISMATCH)
 
     candidate_attributes = tuple(
-        sorted(
-            (key, value)
-            for key, value in source_attributes
-            if key in _CANDIDATE_ATTRIBUTE_KEYS
-        )
+        sorted((key, value) for key, value in source_attributes if key in _CANDIDATE_ATTRIBUTE_KEYS)
     )
     candidate = EvidenceCandidate(
         tenant_id=installation.tenant_id,

@@ -34,10 +34,18 @@ def test_event_delivery_uses_the_same_authorized_answer_and_hides_revoked_conten
     from fyralis.answering import QuestionRequest
 
     actor = principal(TenantId("product-ask"))
-    request = QuestionRequest(tenant_id=actor.tenant_id, principal=actor,
-        question_run_id="product-ask:events", question="What is established?")
-    row = {"request_id": str(request.question_run_id), "status": "completed",
-           "question_request": request.model_dump(mode="json"), "elapsed_ms": 12}
+    request = QuestionRequest(
+        tenant_id=actor.tenant_id,
+        principal=actor,
+        question_run_id="product-ask:events",
+        question="What is established?",
+    )
+    row = {
+        "request_id": str(request.question_run_id),
+        "status": "completed",
+        "question_request": request.model_dump(mode="json"),
+        "elapsed_ms": 12,
+    }
 
     class Store:
         allowed = True
@@ -49,14 +57,24 @@ def test_event_delivery_uses_the_same_authorized_answer_and_hides_revoked_conten
         def answer(self, *_):
             if not self.allowed:
                 raise PermissionError("revoked private source")
-            return SimpleNamespace(rendered_text="Released answer.", segments=(),
-                coverage_statement="bounded", matched_question=None,
-                state_entry_version_id=None, answer_origin="synthesis", semantic_calls=1,
-                searches=0, replayed=False)
+            return SimpleNamespace(
+                rendered_text="Released answer.",
+                segments=(),
+                coverage_statement="bounded",
+                matched_question=None,
+                state_entry_version_id=None,
+                answer_origin="synthesis",
+                semantic_calls=1,
+                searches=0,
+                replayed=False,
+            )
 
     store = Store()
-    app = ProductAskHttpApp(SimpleNamespace(product_requests=store),
-                            authenticate=lambda _: actor, allow_execution=allow_execution)
+    app = ProductAskHttpApp(
+        SimpleNamespace(product_requests=store),
+        authenticate=lambda _: actor,
+        allow_execution=allow_execution,
+    )
 
     async def run():
         sent = []
@@ -64,8 +82,9 @@ def test_event_delivery_uses_the_same_authorized_answer_and_hides_revoked_conten
         async def send(message):
             sent.append(message)
 
-        await app({"type": "http", "path": "/ask/product-ask:events/events", "method": "GET"},
-                  None, send)
+        await app(
+            {"type": "http", "path": "/ask/product-ask:events/events", "method": "GET"}, None, send
+        )
         assert sent[0]["headers"][0] == (b"content-type", b"text/event-stream")
         return json.loads(sent[-1]["body"].decode().removeprefix("data: ").strip())
 
@@ -80,14 +99,18 @@ def test_disabled_ask_cannot_create_cancel_or_resume_pending_work():
 
     row = {"status": "pending", "request_id": "pending-original"}
     reads = []
+
     class Store:
         def read(self, principal, request_id):
             reads.append(request_id)
             return dict(row)
 
     actor = principal(TenantId("disabled-ask"))
-    app = ProductAskHttpApp(SimpleNamespace(product_requests=Store()),
-                            authenticate=lambda _: actor, allow_execution=False)
+    app = ProductAskHttpApp(
+        SimpleNamespace(product_requests=Store()),
+        authenticate=lambda _: actor,
+        allow_execution=False,
+    )
     for path in ("/ask", "/ask/pending-original/cancel", "/ask/pending-original/report"):
         assert http_invoke(app, method="POST", path=path)[0] == 403
     for path in ("/ask/pending-original", "/ask/pending-original/events"):
@@ -158,7 +181,9 @@ def test_ask_requires_authentication_and_projects_only_released_answer():
     from fyralis.product.questions import ProductQuestionCoordinator
 
     transported = ProductQuestionCoordinator(answering).request(
-        actor, request_id="text-channel", question="Why is Atlas blocked?",
+        actor,
+        request_id="text-channel",
+        question="Why is Atlas blocked?",
         context_evidence_ids=("manufacturing-original",),
     )
     assert transported.context_evidence_ids == ("manufacturing-original",)
@@ -386,22 +411,43 @@ def test_auto_mode_falls_back_to_grounded_answer_for_ambiguous_language():
 
 
 def test_conversation_message_boundaries_fail_before_inference():
-    actor=principal(TenantId("message-boundary"))
-    app=ProductAskHttpApp(SimpleNamespace(product_requests=None),authenticate=lambda _:actor)
+    actor = principal(TenantId("message-boundary"))
+    app = ProductAskHttpApp(SimpleNamespace(product_requests=None), authenticate=lambda _: actor)
     for body in (
-        {"question":"Explain this.","message_text":"A statement only in quoted context."},
-        {"question":"Explain this.","message_text":"Explain this.","goal_version_id":"orphan-version"},
+        {"question": "Explain this.", "message_text": "A statement only in quoted context."},
+        {
+            "question": "Explain this.",
+            "message_text": "Explain this.",
+            "goal_version_id": "orphan-version",
+        },
     ):
-        status,result=invoke(app,body=body)
-        assert status==400 and result["error"]=="invalid_ask_request"
-    assert invoke(app,body={"question":"Explain this.","message_text":"Explain this."})==(422,{"error":"conversation_unavailable"})
+        status, result = invoke(app, body=body)
+        assert status == 400 and result["error"] == "invalid_ask_request"
+    assert invoke(app, body={"question": "Explain this.", "message_text": "Explain this."}) == (
+        422,
+        {"error": "conversation_unavailable"},
+    )
 
 
 def test_conversational_shortcuts_use_current_message_not_quoted_history():
     from fyralis.product.ask import ProductAskRequest
-    message="Pin this goal"
-    request=ProductAskRequest(question=message+"\n\nReading context (earlier dialogue):\nUpdate: the rollout is complete.",message_text=message,goal_id="goal:selected").resolved()
-    assert request.mode=="action" and request.action.type=="set_goal_pin" and request.action.pinned
-    mixed="Pin this goal and note that production promotion is pending."
-    resolved=ProductAskRequest(question=mixed,message_text=mixed,goal_id="goal:selected").resolved()
-    assert resolved.mode=="quick_answer" and resolved.action is None and resolved.message_text==mixed
+
+    message = "Pin this goal"
+    request = ProductAskRequest(
+        question=message
+        + "\n\nReading context (earlier dialogue):\nUpdate: the rollout is complete.",
+        message_text=message,
+        goal_id="goal:selected",
+    ).resolved()
+    assert (
+        request.mode == "action" and request.action.type == "set_goal_pin" and request.action.pinned
+    )
+    mixed = "Pin this goal and note that production promotion is pending."
+    resolved = ProductAskRequest(
+        question=mixed, message_text=mixed, goal_id="goal:selected"
+    ).resolved()
+    assert (
+        resolved.mode == "quick_answer"
+        and resolved.action is None
+        and resolved.message_text == mixed
+    )

@@ -127,10 +127,15 @@ def test_failed_native_lookup_attempt_replays_before_saved_terminal(
         for got, expected in zip(recovered.goal_receipt.versions, published.versions, strict=True):
             # PostgreSQL sequences are not rolled back, and the successful publication
             # has its own timestamp. The operation's complete meaning and identity match.
-            assert got.model_copy(update={
-                "publication_sequence": expected.publication_sequence,
-                "created_at": expected.created_at,
-            }) == expected
+            assert (
+                got.model_copy(
+                    update={
+                        "publication_sequence": expected.publication_sequence,
+                        "created_at": expected.created_at,
+                    }
+                )
+                == expected
+            )
     else:
         assert recovered.goal_receipt == published
     assert recovered.object_state_receipt == terminal_attempts[0].object_state_receipt

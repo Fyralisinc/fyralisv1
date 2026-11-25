@@ -36,7 +36,8 @@ def _capture(tmp_path, page, *, blocks=True):
     with mock_source(responses) as (base_url, requests):
         configuration = config(base_url)
         summary = NotionClientV1(
-            configuration, SourceRuntimeCredentialV1(secret=SecretStr("synthetic")),
+            configuration,
+            SourceRuntimeCredentialV1(secret=SecretStr("synthetic")),
             sleep=lambda _: None,
         ).capture(capture)
     return capture, configuration, summary, requests
@@ -56,7 +57,10 @@ def test_v2_active_revision_retains_stable_page_identity_and_complete_raw_lineag
     assert value.immutable_event_id == "notion:page-root:2026-09-01T00:00:00.000000+00:00"
     assert value.provider_revision_id == "2026-09-01T00:00:00.000000+00:00"
     assert [block.text for block in value.payload.blocks] == [
-        "Hello café", "Details", "Nested one", "Nested two",
+        "Hello café",
+        "Details",
+        "Nested one",
+        "Nested two",
     ]
     assert len(value.raw_objects) == 4
     wire = serialize_normalized_observation_v1(value)
@@ -67,9 +71,7 @@ def test_v2_active_revision_retains_stable_page_identity_and_complete_raw_lineag
 
 
 @pytest.mark.parametrize("marker", ["archived", "in_trash"])
-def test_archived_metadata_is_captured_without_body_fetch_and_v2_stages_tombstone(
-    tmp_path, marker
-):
+def test_archived_metadata_is_captured_without_body_fetch_and_v2_stages_tombstone(tmp_path, marker):
     page = json.loads(fixture("page.json"))
     page[marker] = True
     page["last_edited_time"] = "2026-09-02T05:45:00.000+05:45"
@@ -116,20 +118,33 @@ def test_legacy_v1_normalizer_wire_is_exact_after_lifecycle_addition(tmp_path):
     manifest = spool.verified_manifest()
     configuration_path = tmp_path / "legacy-configuration.json"
     configuration_path.write_text(configuration.model_dump_json())
-    assert main([
-        "capture-normalize", "--source", "notion",
-        "--configuration", str(configuration_path),
-        "--capture-root", str(tmp_path / "capture"),
-        "--spool-root", str(tmp_path / "legacy-spool"),
-    ]) == 0
+    assert (
+        main(
+            [
+                "capture-normalize",
+                "--source",
+                "notion",
+                "--configuration",
+                str(configuration_path),
+                "--capture-root",
+                str(tmp_path / "capture"),
+                "--spool-root",
+                str(tmp_path / "legacy-spool"),
+            ]
+        )
+        == 0
+    )
     assert spool.verified_manifest() == manifest
     assert serialize_normalized_observation_v1(spool.read_verified()[0]) == wire
 
 
-@pytest.mark.parametrize("changes", [
-    {"blocks": (), "is_deleted": False},
-    {"blocks": (), "is_deleted": True, "truncated": True},
-])
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"blocks": (), "is_deleted": False},
+        {"blocks": (), "is_deleted": True, "truncated": True},
+    ],
+)
 def test_v2_payload_cannot_turn_missing_body_or_truncation_into_deletion(changes):
     with pytest.raises(ValidationError):
         NotionDocumentObservationPayloadV2(
@@ -154,16 +169,26 @@ def test_current_command_creates_v2_then_preserves_sealed_spool_without_recaptur
     configuration_path = tmp_path / "configuration.json"
     responses = [
         (200, {}, fixture(name))
-        for name in ["me.json", "page.json", "blocks_page_1.json", "blocks_page_2.json",
-                     "nested_blocks.json"]
+        for name in [
+            "me.json",
+            "page.json",
+            "blocks_page_1.json",
+            "blocks_page_2.json",
+            "nested_blocks.json",
+        ]
     ]
     with mock_source(responses) as (url, _):
         configuration_path.write_text(config(url).model_dump_json())
         arguments = [
-            "capture-normalize", "--source", "notion",
-            "--configuration", str(configuration_path),
-            "--capture-root", str(tmp_path / "capture"),
-            "--spool-root", str(tmp_path / "spool"),
+            "capture-normalize",
+            "--source",
+            "notion",
+            "--configuration",
+            str(configuration_path),
+            "--capture-root",
+            str(tmp_path / "capture"),
+            "--spool-root",
+            str(tmp_path / "spool"),
         ]
         assert main(arguments) == 0
     custody = TrialFileCustody(tmp_path / "capture")

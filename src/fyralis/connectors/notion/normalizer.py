@@ -329,12 +329,18 @@ def _normalize_notion_capture(
             immutable_event_id=f"notion:{page_id}:{revision}",
             payload=(
                 NotionDocumentObservationPayloadV2(
-                    page_id=page_id, title=title, blocks=blocks,
-                    truncated=truncated, is_deleted=is_deleted,
+                    page_id=page_id,
+                    title=title,
+                    blocks=blocks,
+                    truncated=truncated,
+                    is_deleted=is_deleted,
                 )
                 if lifecycle
                 else NotionDocumentObservationPayloadV1(
-                    page_id=page_id, title=title, blocks=blocks, truncated=truncated,
+                    page_id=page_id,
+                    title=title,
+                    blocks=blocks,
+                    truncated=truncated,
                 )
             ),
             source_created_at=created_at,

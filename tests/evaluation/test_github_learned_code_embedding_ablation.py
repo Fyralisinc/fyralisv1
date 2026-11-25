@@ -4,7 +4,6 @@ import math
 from pathlib import Path
 
 import pytest
-
 from fyralis.evaluation.github_code_embedding_ablation import (
     CodeAblationCaseV1,
     CodeAblationDocumentV1,

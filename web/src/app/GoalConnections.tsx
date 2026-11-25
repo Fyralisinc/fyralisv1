@@ -1,4 +1,9 @@
-import type { GoalSummary, GraphSnapshot, PersonalGoals, GapRead } from "../model";
+import type {
+  GoalSummary,
+  GraphSnapshot,
+  PersonalGoals,
+  GapRead,
+} from "../model";
 import { goalTitle } from "./goalPresentation";
 import { ForwardIcon } from "./GoalVisuals";
 import { ReadingArrow } from "./ReadingArrow";
@@ -20,7 +25,7 @@ export function GoalConnections({
   onOpenGoal: (id: string) => void;
   onOpenSource: (id: string) => void;
   mode?: "all" | "purpose" | "related";
-  gaps?: {goal_id:string;gap:GapRead}[];
+  gaps?: { goal_id: string; gap: GapRead }[];
 }) {
   const links =
     graph?.relations.filter(
@@ -72,7 +77,7 @@ export function GoalConnections({
                   key={i}
                   onClick={() => onOpenSource(source.evidence_id)}
                 >
-                  Read relationship source {i + 1} <ReadingArrow/>
+                  Read relationship source {i + 1} <ReadingArrow />
                 </button>
               ))}
             </>
@@ -90,7 +95,7 @@ export function GoalConnections({
               ))}
               {(goal.source_evidence_ids ?? []).map((id, i) => (
                 <button key={id} onClick={() => onOpenSource(id)}>
-                  Read goal source {i + 1} <ReadingArrow/>
+                  Read goal source {i + 1} <ReadingArrow />
                 </button>
               ))}
             </>
@@ -105,9 +110,15 @@ export function GoalConnections({
             const id = child ? link.child_goal_id : link.parent_goal_id;
             const related = goals.find((item) => item.goal_id === id);
             if (!related) return null;
-            const gap=gaps.find(item=>item.goal_id===id && item.gap.goal_version_id===related.version_id)?.gap;
-            const checks=gap?.conditions ?? [];
-            const progress=checks.length ? `${checks.filter(check=>check.status==='satisfied').length} of ${checks.length} checks met${checks.some(check=>check.status==='blocked') ? ' · Blocked' : ''}` : undefined;
+            const gap = gaps.find(
+              (item) =>
+                item.goal_id === id &&
+                item.gap.goal_version_id === related.version_id,
+            )?.gap;
+            const checks = gap?.conditions ?? [];
+            const progress = checks.length
+              ? `${checks.filter((check) => check.status === "satisfied").length} of ${checks.length} checks met${checks.some((check) => check.status === "blocked") ? " · Blocked" : ""}`
+              : undefined;
             return (
               <button
                 key={link.relation_id}
@@ -125,7 +136,14 @@ export function GoalConnections({
                 </small>{" "}
                 <strong>{goalTitle(related)}</strong>
                 {mode !== "purpose" && <span>{link.rationale}</span>}
-                {mode !== "purpose" && progress && <span className="goal-connection-status">{gap?.freshness!=='current' ? 'Earlier assessment · ' : ''}{progress}</span>}
+                {mode !== "purpose" && progress && (
+                  <span className="goal-connection-status">
+                    {gap?.freshness !== "current"
+                      ? "Earlier assessment · "
+                      : ""}
+                    {progress}
+                  </span>
+                )}
                 <ForwardIcon />
               </button>
             );

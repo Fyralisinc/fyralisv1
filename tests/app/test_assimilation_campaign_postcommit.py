@@ -38,41 +38,66 @@ def test_l6_joint_commit_survives_external_ack_loss_and_fresh_process_forbidden_
                 item for item in current.goals if "wet-feed dispatch request" in item.desired_state
             )
             evidence = current.trigger_evidence_handles[0].token
-            return expand({"identity_batch": None, "response": {
-                "kind": "finalize",
-                "objects": [{"object": objects["Mill B"], "remove": [], "beliefs": [{
-                    "decision": "current",
-                    "stable_question": "Which feasibility measurements remain?",
-                    "current_answer": "Actual sustained throughput and wet-feed compatibility are "
-                    "unmeasured. Arun Rao will characterize them; the60 t/h request is not yet "
-                    "established feasible.",
-                    "admission_path": "direct_durable",
-                    "consequence": "Retain the measurement gap.",
-                    "basis_evidence_handles": [evidence],
-                    "contextual_objects": [objects["Arun Rao"]],
-                }]}],
-                "goal_updates": [{
-                    "operation": "revise", "goal": goal.handle.token, "owner": None,
-                    "desired_state": goal.desired_state, "standing": goal.standing,
-                    "grounded_objects": [item.token for item in goal.grounded_objects],
-                    "contextual_objects": [item.token for item in goal.contextual_objects],
-                    "basis_evidence": [evidence], "inherit_prior_support": True,
-                    "close_reason": None, "reason": "Retain this source's feasibility constraint.",
-                }],
-                "open_investigations": [{
-                    "question": "Is Mill B compatible with the requested wet feed?",
-                    "resolution_need": (
-                        "Establish wet-feed compatibility for the requested service."
-                    ),
-                    "focus_objects": [objects["Mill B"]],
-                    "materiality": "Rated throughput alone cannot establish this feasibility.",
-                    "seed_evidence_handles": [evidence], "reviewed_investigation_ids": [],
-                    "novelty_reason": "The existing inquiry asks sustained throughput; this asks "
-                    "the separate wet-feed compatibility condition.",
-                    "reuse_investigation_id": None,
-                }],
-                "investigation_decisions": [],
-            }})
+            return expand(
+                {
+                    "identity_batch": None,
+                    "response": {
+                        "kind": "finalize",
+                        "objects": [
+                            {
+                                "object": objects["Mill B"],
+                                "remove": [],
+                                "beliefs": [
+                                    {
+                                        "decision": "current",
+                                        "stable_question": "Which feasibility measurements remain?",
+                                        "current_answer": "Actual sustained throughput and wet-feed compatibility are "
+                                        "unmeasured. Arun Rao will characterize them; the60 t/h request is not yet "
+                                        "established feasible.",
+                                        "admission_path": "direct_durable",
+                                        "consequence": "Retain the measurement gap.",
+                                        "basis_evidence_handles": [evidence],
+                                        "contextual_objects": [objects["Arun Rao"]],
+                                    }
+                                ],
+                            }
+                        ],
+                        "goal_updates": [
+                            {
+                                "operation": "revise",
+                                "goal": goal.handle.token,
+                                "owner": None,
+                                "desired_state": goal.desired_state,
+                                "standing": goal.standing,
+                                "grounded_objects": [item.token for item in goal.grounded_objects],
+                                "contextual_objects": [
+                                    item.token for item in goal.contextual_objects
+                                ],
+                                "basis_evidence": [evidence],
+                                "inherit_prior_support": True,
+                                "close_reason": None,
+                                "reason": "Retain this source's feasibility constraint.",
+                            }
+                        ],
+                        "open_investigations": [
+                            {
+                                "question": "Is Mill B compatible with the requested wet feed?",
+                                "resolution_need": (
+                                    "Establish wet-feed compatibility for the requested service."
+                                ),
+                                "focus_objects": [objects["Mill B"]],
+                                "materiality": "Rated throughput alone cannot establish this feasibility.",
+                                "seed_evidence_handles": [evidence],
+                                "reviewed_investigation_ids": [],
+                                "novelty_reason": "The existing inquiry asks sustained throughput; this asks "
+                                "the separate wet-feed compatibility condition.",
+                                "reuse_investigation_id": None,
+                            }
+                        ],
+                        "investigation_decisions": [],
+                    },
+                }
+            )
 
         def review_core_goal_participation(self, *args, **kwargs):
             raise AssertionError("Author-only commit called an independent reviewer")
@@ -100,7 +125,7 @@ def test_l6_joint_commit_survives_external_ack_loss_and_fresh_process_forbidden_
                     (str(prepared.tenant_id), list(prepared.route_event_ids)),
                 ).fetchall()
             assert len(statuses) == len(prepared.source_ids)
-            assert {status for status, in statuses} == {"published"}
+            assert {status for (status,) in statuses} == {"published"}
             raise RuntimeError("external acknowledgement lost after observed commit")
         return result
 
@@ -111,16 +136,21 @@ def test_l6_joint_commit_survives_external_ack_loss_and_fresh_process_forbidden_
     assert model.calls == 1
     after = read_case(connection_factory, prepared)
     assert after == committed["rows"]
-    for table in ("evidence.items", "semantic_runs.goal_versions",
-                  "semantic_runs.object_local_state_entry_versions"):
+    for table in (
+        "evidence.items",
+        "semantic_runs.goal_versions",
+        "semantic_runs.object_local_state_entry_versions",
+    ):
         assert {json.dumps(row, sort_keys=True) for row in before[table]} <= {
             json.dumps(row, sort_keys=True) for row in after[table]
         }
     assert len(after["semantic_runs.object_local_state_entry_versions"]) == (
         len(before["semantic_runs.object_local_state_entry_versions"]) + 1
     )
-    assert any(row["investigation_id"] == prepared.inquiry_id
-               for row in after["semantic_runs.investigations"])
+    assert any(
+        row["investigation_id"] == prepared.inquiry_id
+        for row in after["semantic_runs.investigations"]
+    )
 
     receipt = tmp_path / "fresh-process.json"
     script = """
@@ -139,11 +169,19 @@ for name,module in sorted(sys.modules.items()):
 value['actual_imports']=imported
 Path(sys.argv[2]).write_text(json.dumps(value,indent=2)+'\\n')
 """
-    environment = dict(os.environ, FYRALIS_CAMPAIGN_TEST_DATABASE=postgres_database_url,
-                       PYTHONDONTWRITEBYTECODE="1", PYTHONPATH="src:.")
+    environment = dict(
+        os.environ,
+        FYRALIS_CAMPAIGN_TEST_DATABASE=postgres_database_url,
+        PYTHONDONTWRITEBYTECODE="1",
+        PYTHONPATH="src:.",
+    )
     process = subprocess.run(
         [sys.executable, "-c", script, str(prepared.artifact_dir / "case.json"), str(receipt)],
-        cwd=Path(__file__).parents[2], env=environment, capture_output=True, text=True, timeout=30,
+        cwd=Path(__file__).parents[2],
+        env=environment,
+        capture_output=True,
+        text=True,
+        timeout=30,
     )
     assert process.returncode == 0, process.stderr
     replay = json.loads(receipt.read_text())

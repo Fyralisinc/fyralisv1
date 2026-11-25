@@ -202,11 +202,11 @@ from fyralis.semantic_loop.goals import (
     GoalHandle,
     GoalLookupCall,
     GoalOperation,
-    GoalSuccessCriterion,
     GoalReceipt,
     GoalRejection,
     GoalSnapshot,
     GoalStoreConflict,
+    GoalSuccessCriterion,
     GoalUpdateCall,
     GoalVersion,
     goal_digest,
@@ -327,11 +327,11 @@ from fyralis.semantic_loop.question_intent import (
     broader_state_requested,
     comparison_question,
     explicit_month_days,
+    explicit_source_read,
     first_person_question,
     quotation_requested,
     recent_company_question,
     requires_originals,
-    explicit_source_read,
     source_references,
     state_retrieval_question,
 )
@@ -433,6 +433,7 @@ from fyralis.semantic_loop.types import (
     ContinueInvestigationCall,
     DossierSourceGroup,
     HistoricalObjectStateContext,
+    HumanReplyTarget,
     InquiryReadReceipt,
     InvestigationActivationRoute,
     InvestigationDisposition,
@@ -440,7 +441,6 @@ from fyralis.semantic_loop.types import (
     InvestigationEffectReceipt,
     InvestigationHandle,
     InvestigationSelection,
-    HumanReplyTarget,
     MessageInterpretation,
     NoChange,
     NoChangeCall,
@@ -490,12 +490,12 @@ from .capabilities import (
     CapabilityView,
 )
 from .capability_inquiries import (
-    CapabilityHumanQuestion,
-    HumanQuestionValue,
-    CapabilityNeed,
-    HumanInquiryNeed,
     HUMAN_INQUIRY_GUIDANCE,
+    CapabilityHumanQuestion,
+    CapabilityNeed,
     CapabilityRequestAssessment,
+    HumanInquiryNeed,
+    HumanQuestionValue,
 )
 from .capability_store import PostgresCapabilityStore
 from .inquiry_view import CurrentInquiry
@@ -514,6 +514,7 @@ __all__ = [
     "INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION",
     "INQUIRY_BASIS_REPAIR_GUIDANCE",
     "INQUIRY_SELECTION_GUIDANCE",
+    "LEARNING_SOURCE_READ_GUIDANCE",
     "MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE",
     "OBJECT_STATE_ENTRY_CONTRACT",
     "OBJECT_STATE_MEANING_GUIDANCE",
@@ -525,7 +526,6 @@ __all__ = [
     "PUBLICATION_REVIEW_GUIDANCE",
     "SOURCE_CLAIM_PRECISION_GUIDANCE",
     "STATE_ANSWER_GRANULARITY_GUIDANCE",
-    "LEARNING_SOURCE_READ_GUIDANCE",
     "STATE_ONLY_PROMPT_VERSION",
     "STATE_ONLY_PROTOCOL_VERSION",
     "Abstain",
@@ -559,7 +559,6 @@ __all__ = [
     "CapabilityGrounding",
     "CapabilityHandoff",
     "CapabilityHumanQuestion",
-    "HumanQuestionValue",
     "CapabilityNeed",
     "CapabilityOperationCommand",
     "CapabilityPublication",
@@ -621,7 +620,6 @@ __all__ = [
     "GoalNextGoalCandidate",
     "GoalNextQuestion",
     "GoalOperation",
-    "GoalSuccessCriterion",
     "GoalOutcomeAnswer",
     "GoalOutcomeContext",
     "GoalOutcomeLayer",
@@ -636,11 +634,14 @@ __all__ = [
     "GoalRouteVersion",
     "GoalSnapshot",
     "GoalStoreConflict",
+    "GoalSuccessCriterion",
     "GoalUpdateCall",
     "GoalVersion",
     "GroundingAdmissionError",
     "HandleAdmissionError",
     "HistoricalObjectStateContext",
+    "HumanQuestionValue",
+    "HumanReplyTarget",
     "IdentityReviewModel",
     "IdentityReviewSession",
     "IdentityReviewTask",
@@ -705,14 +706,13 @@ __all__ = [
     "LearningSearchRound",
     "LearningSeedProposal",
     "LearningSourcePage",
+    "LearningSourceReadError",
     "LearningSourceReference",
     "LearningSourceUnavailable",
-    "LearningSourceReadError",
     "LearningStateEntryVersion",
     "LearningTrajectory",
     "MemoryToolCall",
     "MemoryToolName",
-    "HumanReplyTarget",
     "MessageInterpretation",
     "NativeLearningCorrection",
     "NativeLearningPassOutcome",
@@ -850,6 +850,7 @@ __all__ = [
     "draft_edit_targets",
     "escape_reserved_citations",
     "explicit_month_days",
+    "explicit_source_read",
     "first_person_question",
     "goal_digest",
     "goal_gap_people",
@@ -882,7 +883,6 @@ __all__ = [
     "render_learning_hypothesis_prompt",
     "repair_diagnostic_guidance",
     "requires_originals",
-    "explicit_source_read",
     "resolve_delivered_quote",
     "resolve_initial_state",
     "resource_conflicts",
@@ -910,69 +910,6 @@ __all__ = [
     "waiting_on_user",
 ]
 
-from fyralis.semantic_loop import question_review as question_review
-from fyralis.semantic_loop.belief_reconciliation import (
-    resolve_initial_state,
-)
-from fyralis.semantic_loop.goal_admission import admit_goal_declaration
-from fyralis.semantic_loop.goal_adoption import (
-    GoalAdoptionSelection,
-    ReviewedGoalDuplicate,
-    adopt_reviewed_goal_duplicates,
-)
-from fyralis.semantic_loop.goal_lookup import GoalLookupReceipt, verify_goal_lookup_receipt
-from fyralis.semantic_loop.goal_next import (
-    GoalNextAction,
-    GoalNextAnswer,
-    GoalNextConditionCandidate,
-    GoalNextContext,
-    GoalNextDecisionAuthority,
-    GoalNextDecisionRequest,
-    GoalNextExecutionRef,
-    GoalNextGoal,
-    GoalNextGoalCandidate,
-    GoalNextQuestion,
-)
-from fyralis.semantic_loop.goal_next_admission import validate_goal_next
-from fyralis.semantic_loop.goal_reading import GOAL_READING_GUIDANCE
-from fyralis.semantic_loop.goal_review import (
-    GOAL_REVIEW_PROMPT,
-    GOAL_REVIEW_TOOL_LIMIT,
-    GOAL_REVIEW_VERSION,
-    GoalReviewModel,
-    GoalReviewOutput,
-    GoalReviewSession,
-)
-from fyralis.semantic_loop.goal_store import PostgresGoalStore
-from fyralis.semantic_loop.goals import (
-    GoalContext,
-    GoalDisposition,
-    GoalHandle,
-    GoalLookupCall,
-    GoalOperation,
-    GoalReceipt,
-    GoalRejection,
-    GoalSnapshot,
-    GoalStoreConflict,
-    GoalUpdateCall,
-    GoalVersion,
-    goal_digest,
-)
-from fyralis.semantic_loop.learning_goals import (
-    LearningGoalContext,
-    LearningGoalLead,
-    LearningGoalReader,
-    LearningRunInput,
-    learning_model_payload,
-)
-from fyralis.semantic_loop.learning_inquiry_repair import (
-    INQUIRY_BASIS_REPAIR_GUIDANCE,
-    prepare_inquiry_basis_repair,
-)
-from fyralis.semantic_loop.learning_reference_repair import (
-    prepare_reference_repair,
-    unsupported_quote_feedback,
-)
 from fyralis.semantic_loop.object_states import (
     ConnectionFactory,
 )
@@ -988,4 +925,4 @@ __all__ += [
     "raw_question",
 ]
 
-__all__ += ['HumanInquiryNeed', 'HUMAN_INQUIRY_GUIDANCE']
+__all__ += ["HUMAN_INQUIRY_GUIDANCE", "HumanInquiryNeed"]

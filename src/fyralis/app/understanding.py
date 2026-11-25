@@ -6,7 +6,12 @@ from typing import TYPE_CHECKING, Literal
 from pydantic import Field, model_validator
 
 from fyralis.foundation import Contract, EvidenceId, ObjectId, PrincipalContext, RunId
-from fyralis.semantic_loop import CurrentInquiry, CapabilityStep, CapabilityHandoff, CapabilityEpisode
+from fyralis.semantic_loop import (
+    CapabilityEpisode,
+    CapabilityHandoff,
+    CapabilityStep,
+    CurrentInquiry,
+)
 
 if TYPE_CHECKING:
     from .compose import RuntimeApplication

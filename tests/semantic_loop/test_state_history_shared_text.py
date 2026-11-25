@@ -7,7 +7,9 @@ from fyralis.semantic_loop import state_history as history
 
 def _candidate(version, text):
     return history.StateHistoryCandidate(
-        object_id="atlas", state_version=version, summary=text,
+        object_id="atlas",
+        state_version=version,
+        summary=text,
         effect_digest=f"{version:064x}",
     )
 
@@ -18,18 +20,20 @@ def _whole_text_reference(current, candidates):
     tokens = {item.state_version: history._tokens(item.summary) for item in ordered}
     current_tokens = history._tokens(current)
     return history._PreparedStateHistoryText(
-        current_state=current, candidates=ordered, candidate_tokens=tokens,
+        current_state=current,
+        candidates=ordered,
+        candidate_tokens=tokens,
         normalized_candidates={
             item.state_version: (
-                None if tokens[item.state_version]
-                and tokens[item.state_version] <= current_tokens
+                None
+                if tokens[item.state_version] and tokens[item.state_version] <= current_tokens
                 else history._normalized(item.summary)
-            ) for item in ordered
+            )
+            for item in ordered
         },
         current_tokens=current_tokens,
         common_terms=(
-            frozenset.intersection(current_tokens, *tokens.values())
-            if ordered else frozenset()
+            frozenset.intersection(current_tokens, *tokens.values()) if ordered else frozenset()
         ),
         normalized_current=history._normalized(current),
         candidate_set_digest=history._digest([item.model_dump(mode="json") for item in ordered]),
@@ -50,8 +54,10 @@ def test_shared_history_tokens_and_receipts_match_whole_text_oracle(boundary, ed
     prepared = history._prepare_state_history_text(current, candidates)
     assert prepared == reference
     arguments = dict(
-        object_id="atlas", trigger="What approval changed for the gateway?",
-        current_state=current, candidates=candidates,
+        object_id="atlas",
+        trigger="What approval changed for the gateway?",
+        current_state=current,
+        candidates=candidates,
     )
     actual = history._select_prepared_state_history(**arguments, prepared=prepared)
     expected = history._select_prepared_state_history(**arguments, prepared=reference)
@@ -65,9 +71,15 @@ def test_repeated_history_lines_are_tokenized_once_per_preparation(monkeypatch):
     )
     current = "\n".join((*shared, "Atlas current delivery awaits approval."))
     candidates = tuple(
-        _candidate(version, "\n".join((
-            *shared, f"Atlas historical decision {version} remains scoped.",
-        )))
+        _candidate(
+            version,
+            "\n".join(
+                (
+                    *shared,
+                    f"Atlas historical decision {version} remains scoped.",
+                )
+            ),
+        )
         for version in range(1, 65)
     )
     reference = _whole_text_reference(current, candidates)
@@ -97,9 +109,14 @@ def test_same_version_text_change_invalidates_only_changed_candidate(monkeypatch
         _candidate(2, "Atlas controls remain active.\nGateway delivery blocked."),
     )
     previous = history._prepare_state_history_text(current, candidates)
-    changed = (candidates[0], candidates[1].model_copy(update={
-        "summary": "Atlas controls remain active.\nGateway delivery approved.",
-    }))
+    changed = (
+        candidates[0],
+        candidates[1].model_copy(
+            update={
+                "summary": "Atlas controls remain active.\nGateway delivery approved.",
+            }
+        ),
+    )
     reference = _whole_text_reference(current, changed)
     tokenize = history._tokens
     calls = []

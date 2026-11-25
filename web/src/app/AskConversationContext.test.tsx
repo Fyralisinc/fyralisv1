@@ -1,4 +1,4 @@
-import { findAskSurface } from '../test/askSurface';
+import { findAskSurface } from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -94,20 +94,28 @@ it("sends readable prose and the depth preference through two actual follow-up s
       within(surface).getByRole("button", { name: "Send to Fyralis" }),
     );
     surface = await findAskSurface();
-    await within(surface).findByText(q,{selector:'.conversation-question'});
-    await import('@testing-library/react').then(({waitFor})=>waitFor(()=>expect(within(surface).getByRole('textbox')).toHaveValue('')));
+    await within(surface).findByText(q, { selector: ".conversation-question" });
+    await import("@testing-library/react").then(({ waitFor }) =>
+      waitFor(() =>
+        expect(within(surface).getByRole("textbox")).toHaveValue(""),
+      ),
+    );
   }
   const bodies = fetch.mock.calls
     .filter(([p]) => String(p) === "/api/ask")
     .map(([, init]) => JSON.parse(String(init?.body)));
   expect(bodies).toHaveLength(3);
   expect(bodies[1].thread_id).toBe(bodies[0].thread_id);
-  expect(bodies[2].parent_request_id).toBe('clarity-2');
-  expect(bodies[1].parent_request_id).toBe('clarity-1');
+  expect(bodies[2].parent_request_id).toBe("clarity-2");
+  expect(bodies[1].parent_request_id).toBe("clarity-1");
   for (const body of bodies.slice(1)) {
     expect(body.message_context).toBeUndefined();
-    expect(body.question).not.toContain('CITATION_SERIALIZATION');
-    expect(body.question).not.toContain('INTERNAL_DIAGNOSTICS');
+    expect(body.question).not.toContain("CITATION_SERIALIZATION");
+    expect(body.question).not.toContain("INTERNAL_DIAGNOSTICS");
   }
-  expect(within(surface).getByText('An active policy is not established.',{exact:false})).toBeVisible();
+  expect(
+    within(surface).getByText("An active policy is not established.", {
+      exact: false,
+    }),
+  ).toBeVisible();
 });

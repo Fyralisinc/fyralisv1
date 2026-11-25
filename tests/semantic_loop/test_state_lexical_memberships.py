@@ -12,37 +12,68 @@ def test_lexical_membership_query_preserves_native_rename_revocation_and_restora
     connection_factory, evidence_ledger, object_registry, tenant, record_property
 ):
     with connection_factory() as connection:
-        record_property("owned_test_database", connection.execute(
-            "SELECT current_database(), oid FROM pg_database WHERE datname=current_database()"
-        ).fetchone())
+        record_property(
+            "owned_test_database",
+            connection.execute(
+                "SELECT current_database(), oid FROM pg_database WHERE datname=current_database()"
+            ).fetchone(),
+        )
     public = principal(tenant)
     private = principal(tenant, "private")
     reference = SourceReferenceInput(
-        source_instance_id=SourceInstanceId("native-label"), namespace="project.id", value="one",
+        source_instance_id=SourceInstanceId("native-label"),
+        namespace="project.id",
+        value="one",
     )
     old = commit_evidence(
-        evidence_ledger, tenant, source="native-label", item="old",
-        content="Private strategy", compartments=private.compartments,
+        evidence_ledger,
+        tenant,
+        source="native-label",
+        item="old",
+        content="Private strategy",
+        compartments=private.compartments,
     )
     admitted = admit_native_identity(
-        object_registry, old, private, NativeIdentityClaim(
-            kind=ObjectKind.PROJECT, canonical_name="Private strategy", source_reference=reference,
-        ), "native-label-private", source_proof=old.candidate,
+        object_registry,
+        old,
+        private,
+        NativeIdentityClaim(
+            kind=ObjectKind.PROJECT,
+            canonical_name="Private strategy",
+            source_reference=reference,
+        ),
+        "native-label-private",
+        source_proof=old.candidate,
     )
     renamed = commit_evidence(
-        evidence_ledger, tenant, source="native-label", item="new", content="Public summary",
+        evidence_ledger,
+        tenant,
+        source="native-label",
+        item="new",
+        content="Public summary",
     )
     admit_native_identity(
-        object_registry, renamed, public, NativeIdentityClaim(
-            kind=ObjectKind.PROJECT, canonical_name="Public summary", source_reference=reference,
-        ), "native-label-public", source_proof=renamed.candidate,
+        object_registry,
+        renamed,
+        public,
+        NativeIdentityClaim(
+            kind=ObjectKind.PROJECT,
+            canonical_name="Public summary",
+            source_reference=reference,
+        ),
+        "native-label-public",
+        source_proof=renamed.candidate,
     )
     native = object_registry.get(tenant, admitted.object.object_id, public)
     assert native is not None and native.canonical_name == "Public summary"
     legacy = register_object(object_registry, tenant, "Legacy project", "legacy-label")
     for owner in (native, legacy):
         seed(
-            connection_factory, evidence_ledger, object_registry, tenant, owner,
+            connection_factory,
+            evidence_ledger,
+            object_registry,
+            tenant,
+            owner,
             "Waiting for the receiving reviewer.",
         )
     snapshot = answer_snapshot(connection_factory, tenant, public)
@@ -59,19 +90,26 @@ def test_lexical_membership_query_preserves_native_rename_revocation_and_restora
     with connection_factory() as connection:
         assert connection.execute(
             "SELECT objects.native_identity_display_name(%s,%s,%s,%s,%s)",
-            (str(tenant), str(native.object_id), str(public.principal_id), [],
-             old.evidence_sequence),
+            (
+                str(tenant),
+                str(native.object_id),
+                str(public.principal_id),
+                [],
+                old.evidence_sequence,
+            ),
         ).fetchone() == (None,)
     with connection_factory() as connection:
         connection.execute(
             "UPDATE evidence.items SET access_compartments=ARRAY['revoked'] "
-            "WHERE tenant_id=%s AND evidence_id=%s", (str(tenant), str(renamed.evidence_id)),
+            "WHERE tenant_id=%s AND evidence_id=%s",
+            (str(tenant), str(renamed.evidence_id)),
         )
     assert not store.search(tenant, public, snapshot, "Public summary").targets
     assert not store.search(tenant, public, snapshot, "Private strategy").targets
     with connection_factory() as connection:
         connection.execute(
             "UPDATE evidence.items SET access_compartments='{}' "
-            "WHERE tenant_id=%s AND evidence_id=%s", (str(tenant), str(renamed.evidence_id)),
+            "WHERE tenant_id=%s AND evidence_id=%s",
+            (str(tenant), str(renamed.evidence_id)),
         )
     assert store.search(tenant, public, snapshot, "Public summary") == found

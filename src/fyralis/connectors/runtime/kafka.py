@@ -75,7 +75,7 @@ class KafkaTransportUnavailable(KafkaAdapterError):
 
 
 def _retryable_kafka_error(error: object) -> bool:
-    from confluent_kafka import KafkaError, KafkaException
+    from confluent_kafka import KafkaError, KafkaException  # type: ignore[import-not-found]
 
     value = error.args[0] if isinstance(error, KafkaException) and error.args else error
     if not isinstance(value, KafkaError):
@@ -752,7 +752,7 @@ def provision_ingestion_topics_v1(
     admin: Any | None = None,
 ) -> tuple[str, ...]:
     try:
-        from confluent_kafka.admin import AdminClient, NewTopic  # type: ignore[attr-defined]
+        from confluent_kafka.admin import AdminClient, NewTopic  # type: ignore[import-not-found]
     except ImportError as error:  # pragma: no cover - packaging boundary
         raise KafkaAdapterError("Kafka runtime dependency is unavailable") from error
     if admin is None:

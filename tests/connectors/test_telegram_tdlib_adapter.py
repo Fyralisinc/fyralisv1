@@ -491,9 +491,7 @@ def test_native_edit_coalesces_paired_tdlib_updates_into_one_semantic_snapshot()
     content_update = _exact(
         {"@type": "updateMessageContent", "chat_id": -100103, "message_id": 7002}
     )
-    edited_update = _exact(
-        {"@type": "updateMessageEdited", "chat_id": -100103, "message_id": 7002}
-    )
+    edited_update = _exact({"@type": "updateMessageEdited", "chat_id": -100103, "message_id": 7002})
     current = _exact(
         {
             "@type": "message",

@@ -142,62 +142,127 @@ def test_exact_readback_rejects_wrong_identity_account_and_superseded_attempt():
     reader = ToolRef(tool_id="reader", version=1)
     label = AccessLabel(tenant_id=P.tenant_id)
     expected = CompletionCheck(
-        key="written", description="Read the exact saved effect.", tool=reader,
-        resource_ids=frozenset({"same-id"}), pointer="/complete", equals_json="true",
-        exact_write=ExactWriteReadback(write_tool=writer, fields=(
-            ReadbackField(source="arguments", source_pointer="/rows", readback_pointer="/rows"),
-            ReadbackField(source="result", source_pointer="/effect_id", readback_pointer="/effect_id"),
-        )),
+        key="written",
+        description="Read the exact saved effect.",
+        tool=reader,
+        resource_ids=frozenset({"same-id"}),
+        pointer="/complete",
+        equals_json="true",
+        exact_write=ExactWriteReadback(
+            write_tool=writer,
+            fields=(
+                ReadbackField(source="arguments", source_pointer="/rows", readback_pointer="/rows"),
+                ReadbackField(
+                    source="result", source_pointer="/effect_id", readback_pointer="/effect_id"
+                ),
+            ),
+        ),
     )
     basis = frame(checks=(expected,), tools=(writer, reader))
     original = ToolInvocation(command_id="write", tool=writer, arguments_json='{"rows":[1,2]}')
     verify = ToolInvocation(command_id="verify", tool=reader, arguments_json="{}")
-    target = ToolResource(connection_id="retained", resource_id="same-id", role="target", label=label)
+    target = ToolResource(
+        connection_id="retained", resource_id="same-id", role="target", label=label
+    )
     saved = ToolResult(
-        command_id=original.command_id, tool=writer, status="completed", observed_at=NOW,
-        access=label, data_json='{"effect_id":"new"}', resources=(target,),
+        command_id=original.command_id,
+        tool=writer,
+        status="completed",
+        observed_at=NOW,
+        access=label,
+        data_json='{"effect_id":"new"}',
+        resources=(target,),
     )
     seen = ToolResult(
-        command_id=verify.command_id, tool=reader, status="completed", observed_at=NOW, access=label,
+        command_id=verify.command_id,
+        tool=reader,
+        status="completed",
+        observed_at=NOW,
+        access=label,
         data_json='{"complete":true,"rows":[1,2],"effect_id":"new"}',
         resources=(target.model_copy(update={"role": "input"}),),
     )
-    verified = basis.model_copy(update={"invocations": (original, verify), "results": (saved, seen)})
+    verified = basis.model_copy(
+        update={"invocations": (original, verify), "results": (saved, seen)}
+    )
     assert completion_satisfied(verified, (verify.command_id,))
     latest = verify.model_copy(update={"command_id": "verify-again"})
-    different = seen.model_copy(update={
-        "command_id": latest.command_id,
-        "data_json": '{"complete":true,"rows":[1,3],"effect_id":"new"}',
-    })
-    changed = verified.model_copy(update={
-        "invocations": (*verified.invocations, latest),
-        "results": (*verified.results, different),
-    })
+    different = seen.model_copy(
+        update={
+            "command_id": latest.command_id,
+            "data_json": '{"complete":true,"rows":[1,3],"effect_id":"new"}',
+        }
+    )
+    changed = verified.model_copy(
+        update={
+            "invocations": (*verified.invocations, latest),
+            "results": (*verified.results, different),
+        }
+    )
     assert not completion_satisfied(changed, (verify.command_id,))
     assert not completion_satisfied(changed, (verify.command_id, latest.command_id))
-    assert completion_satisfied(changed.model_copy(update={
-        "invocations": (*verified.invocations, latest.model_copy(update={"arguments_json": '{"id":"other"}'})),
-    }), (verify.command_id,))
+    assert completion_satisfied(
+        changed.model_copy(
+            update={
+                "invocations": (
+                    *verified.invocations,
+                    latest.model_copy(update={"arguments_json": '{"id":"other"}'}),
+                ),
+            }
+        ),
+        (verify.command_id,),
+    )
     sibling = original.model_copy(update={"command_id": "another-target"})
-    sibling_result = saved.model_copy(update={
-        "command_id": sibling.command_id,
-        "resources": (target.model_copy(update={"resource_id": "other-id"}),),
-    })
-    assert completion_satisfied(verified.model_copy(update={
-        "invocations": (*verified.invocations, sibling), "results": (*verified.results, sibling_result),
-    }), (verify.command_id,))
+    sibling_result = saved.model_copy(
+        update={
+            "command_id": sibling.command_id,
+            "resources": (target.model_copy(update={"resource_id": "other-id"}),),
+        }
+    )
+    assert completion_satisfied(
+        verified.model_copy(
+            update={
+                "invocations": (*verified.invocations, sibling),
+                "results": (*verified.results, sibling_result),
+            }
+        ),
+        (verify.command_id,),
+    )
     variations = (
         {"results": (seen,)},
         {"invalidated_commands": (original.command_id,)},
         {"invalidated_commands": (verify.command_id,)},
         {"invocations": (verify, original)},
-        {"invocations": (*verified.invocations, original.model_copy(update={"command_id": "new-attempt"}))},
-        {"results": (saved, seen.model_copy(update={
-            "data_json": canonical_json({"complete": True, "effect_id": "older", "rows": [1, 2]}),
-        }))},
-        {"results": (saved, seen.model_copy(update={
-            "resources": (seen.resources[0].model_copy(update={"connection_id": "other-account"}),),
-        }))},
+        {
+            "invocations": (
+                *verified.invocations,
+                original.model_copy(update={"command_id": "new-attempt"}),
+            )
+        },
+        {
+            "results": (
+                saved,
+                seen.model_copy(
+                    update={
+                        "data_json": canonical_json(
+                            {"complete": True, "effect_id": "older", "rows": [1, 2]}
+                        ),
+                    }
+                ),
+            )
+        },
+        {
+            "results": (
+                saved,
+                seen.model_copy(
+                    update={
+                        "resources": (
+                            seen.resources[0].model_copy(update={"connection_id": "other-account"}),
+                        ),
+                    }
+                ),
+            )
+        },
     )
     for variation in variations:
         assert not completion_satisfied(verified.model_copy(update=variation), (verify.command_id,))
@@ -215,18 +280,29 @@ def test_exact_readback_scope_is_checked_before_opening_approval():
     reader = ToolRef(tool_id="test.issue.verify", version=1)
     grants = {REF: world["grant"]}
     broker = ToolDispatcher(
-        connections=lambda _: world["connection"], grants=lambda _, tool: grants.get(tool),
-        effects=EphemeralEffects(), clock=FrozenClock(NOW),
+        connections=lambda _: world["connection"],
+        grants=lambda _, tool: grants.get(tool),
+        effects=EphemeralEffects(),
+        clock=FrozenClock(NOW),
     )
     broker.register(writer)
     broker.register(replace(writer, ref=reader, effect="read"))
     check = CompletionCheck(
-        key="verified", description="Match the exact approved write.", tool=reader,
-        resource_ids=frozenset({"F-1"}), pointer="/text", equals_json='"F-1:1"',
-        exact_write=ExactWriteReadback(write_tool=REF, fields=(
-            ReadbackField(source="arguments", source_pointer="/count", readback_pointer="/count"),
-            ReadbackField(source="result", source_pointer="/text", readback_pointer="/text"),
-        )),
+        key="verified",
+        description="Match the exact approved write.",
+        tool=reader,
+        resource_ids=frozenset({"F-1"}),
+        pointer="/text",
+        equals_json='"F-1:1"',
+        exact_write=ExactWriteReadback(
+            write_tool=REF,
+            fields=(
+                ReadbackField(
+                    source="arguments", source_pointer="/count", readback_pointer="/count"
+                ),
+                ReadbackField(source="result", source_pointer="/text", readback_pointer="/text"),
+            ),
+        ),
     )
     basis = frame(checks=(check,), tools=(REF, reader)).model_copy(
         update={"status": "running", "phase": "tool_reserved", "pending": request()}
@@ -237,7 +313,9 @@ def test_exact_readback_scope_is_checked_before_opening_approval():
     def decision(_principal, work):
         opened.append(work.pending)
         return WorkWait(
-            key="approve", reason="human_decision", question="Approve this exact draft?",
+            key="approve",
+            reason="human_decision",
+            question="Approve this exact draft?",
             expires_at=work.request.deadline,
         )
 
@@ -260,49 +338,89 @@ def test_goal_result_uses_exact_producer_account_and_latest_issued_attempt():
     from fyralis.tools import ToolInvocation, ToolResource, ToolResult
 
     label = AccessLabel(tenant_id=P.tenant_id)
-    resource = ToolResource(connection_id="calendar-account", resource_id="november-27",
-                            role="input", label=label)
-    requirement = GoalResultRequirement(tool=REF, pointer="/hours", producer_step="current-calendar",
-                                        connection_id=resource.connection_id,
-                                        resource_ids=(resource.resource_id,),
-                                        query={"/day": "2026-11-27"})
-    step = GoalStepBasis(pursuit_id="pursuit", goal_id="g", goal_version="v",
-                        assessment_id="a", next_run_id="n", proposal_digest="next",
-                        required_results=(requirement,))
+    resource = ToolResource(
+        connection_id="calendar-account", resource_id="november-27", role="input", label=label
+    )
+    requirement = GoalResultRequirement(
+        tool=REF,
+        pointer="/hours",
+        producer_step="current-calendar",
+        connection_id=resource.connection_id,
+        resource_ids=(resource.resource_id,),
+        query={"/day": "2026-11-27"},
+    )
+    step = GoalStepBasis(
+        pursuit_id="pursuit",
+        goal_id="g",
+        goal_version="v",
+        assessment_id="a",
+        next_run_id="n",
+        proposal_digest="next",
+        required_results=(requirement,),
+    )
     basis = frame(
-        goal_step=step, goal_id=step.goal_id, goal_version=step.goal_version,
-        goal_next_run_id=step.next_run_id, step_bindings=tuple(
-            PursuitBoundStep(key=key, local_step_key=key, proposal_receipt_id="proposal",
-                             draft_digest="a" * 64, tools=(REF,))
+        goal_step=step,
+        goal_id=step.goal_id,
+        goal_version=step.goal_version,
+        goal_next_run_id=step.next_run_id,
+        step_bindings=tuple(
+            PursuitBoundStep(
+                key=key,
+                local_step_key=key,
+                proposal_receipt_id="proposal",
+                draft_digest="a" * 64,
+                tools=(REF,),
+            )
             for key in ("current-calendar", "historical-calendar")
         ),
     ).request
 
     def read(command, payload, *, account=resource.connection_id):
-        return ToolResult(command_id=command, tool=REF, status="completed", observed_at=NOW,
-                          data_json=payload, access=label, resources=(resource.model_copy(
-                              update={"connection_id": account}),))
+        return ToolResult(
+            command_id=command,
+            tool=REF,
+            status="completed",
+            observed_at=NOW,
+            data_json=payload,
+            access=label,
+            resources=(resource.model_copy(update={"connection_id": account}),),
+        )
 
     current = read("new", '{"text":"F-1:2","hours":null}')
     older = read("old", '{"text":"F-1:2","hours":8}')
     other = read("last-week", '{"text":"F-1:2","hours":14}')
     value = WorkFrame(
         request=basis,
-        invocations=tuple(ToolInvocation(command_id=command, tool=REF,
-                                         arguments_json='{"day":"2026-11-27"}')
-                          for command in ("old", "last-week", "new")),
+        invocations=tuple(
+            ToolInvocation(command_id=command, tool=REF, arguments_json='{"day":"2026-11-27"}')
+            for command in ("old", "last-week", "new")
+        ),
         results=(current, other, older),  # Response order differs from issuance order.
-        invocation_steps={"old": "current-calendar", "new": "current-calendar",
-                          "last-week": "historical-calendar"},
+        invocation_steps={
+            "old": "current-calendar",
+            "new": "current-calendar",
+            "last-week": "historical-calendar",
+        },
     )
     assert not completion_satisfied(value, ("new",))
     assert not completion_satisfied(value, ("last-week",))
     wrong = read("new", '{"text":"F-1:2","hours":8}', account="different-calendar")
-    assert not completion_satisfied(value.model_copy(update={"results": (wrong, other, older)}), ("new",))
+    assert not completion_satisfied(
+        value.model_copy(update={"results": (wrong, other, older)}), ("new",)
+    )
     matching = read("new", '{"text":"F-1:2","hours":0}')
-    assert completion_satisfied(value.model_copy(update={"results": (matching, other, older)}), ("new",))
-    wrong_query = value.invocations[-1].model_copy(update={"arguments_json": '{"day":"2026-11-20"}'})
-    assert not completion_satisfied(value.model_copy(update={
-        "results": (matching, other, older),
-        "invocations": (*value.invocations[:-1], wrong_query),
-    }), ("new",))
+    assert completion_satisfied(
+        value.model_copy(update={"results": (matching, other, older)}), ("new",)
+    )
+    wrong_query = value.invocations[-1].model_copy(
+        update={"arguments_json": '{"day":"2026-11-20"}'}
+    )
+    assert not completion_satisfied(
+        value.model_copy(
+            update={
+                "results": (matching, other, older),
+                "invocations": (*value.invocations[:-1], wrong_query),
+            }
+        ),
+        ("new",),
+    )

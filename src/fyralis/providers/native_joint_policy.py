@@ -14,7 +14,10 @@ from fyralis.semantic_loop import (
 
 VERSION = "native-subject-state-v14-state-normalization"
 
-SUBJECT_GUIDANCE = SOURCE_CLAIM_PRECISION_GUIDANCE + SUPPORT_GUIDANCE + """\
+SUBJECT_GUIDANCE = (
+    SOURCE_CLAIM_PRECISION_GUIDANCE
+    + SUPPORT_GUIDANCE
+    + """\
 Choose the subject of the claim before choosing its State target. A channel, document, ticket,
 or reporting person can carry information about another Object; use it as owner only when the
 claim concerns that container or person itself. Keep the reporter, time and reported status in
@@ -27,8 +30,10 @@ State, then propose the change on that subject with the governing original suppo
 the claim to a ready container or company to avoid this read. If available sources cannot resolve
 the subject, retain that precise uncertainty rather than guessing a specific owner.
 """
+)
 
-SEMANTIC_POLICY = """\
+SEMANTIC_POLICY = (
+    """\
 # Fyralis assimilation
 
 ## Objective and responsibilities
@@ -120,7 +125,9 @@ guessing. Reuse issued candidates when justified. For a genuinely new enduring s
 a local creation reference; when State or Goals depend on it, include those decisions in the
 same proposal. Do not perform a separate identity commit merely to obtain an ID.
 
-""" + SUBJECT_GUIDANCE + """
+"""
+    + SUBJECT_GUIDANCE
+    + """
 
 State ownership means what the answer is about, not who reported it. Prefer the established
 specific owner; related people and activities need not all have Objects. Store a predicate once,
@@ -189,6 +196,8 @@ the relevant State and Goal decisions. Before submitting a new Goal, compare its
 parent exchange with the people retained in your State answers: a consequential reviewer of
 that pursuit also belongs in its contextual_objects. This does not make every State participant
 a Goal participant, and no Goal is needed when the source establishes no distinct pursuit.
+The host rechecks mechanical admission and atomic publication; it does not supply a later
+semantic reviewer to repair an incomplete interpretation.
 
 The top-level goals are the one current pursuit catalog. participation_context supplies
 source/thread lineage and pursuit_sources pointing to visible basis originals. These are
@@ -210,7 +219,9 @@ superseded extraction as a current pursuit. Read relevant supporting originals t
 Search when scope is unclear. A shared topic does not connect two pursuits; preserve unresolved
 scope as qualified State or an inquiry, without manufacturing a relationship to silence review.
 
-""" + SELECTION_GUIDANCE + """
+"""
+    + SELECTION_GUIDANCE
+    + """
 
 Apply GOAL SELECTION for standing and preserve tentative scope and uncertainty. Company
 intent may use the configured company handle without an exact name occurrence; another
@@ -282,6 +293,7 @@ supported repair path. Reconsider related operations only when the correction af
 Never alter a correct meaning merely to satisfy a mechanical error, and do not assume an
 uncommitted proposal already changed the company.
 """
+)
 
 SEMANTIC_POLICY += "\n" + STATE_ANSWER_GRANULARITY_GUIDANCE
 

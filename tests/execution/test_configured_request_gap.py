@@ -225,12 +225,14 @@ def test_reviewed_gathering_binding_corrects_native_terms_and_completes_without_
     )
     source = old.evidence.get(tenant, seeded.sources[1], p)
     start = source.candidate.content.index(seeded.company.canonical_name)
+
     def ref(binding):
         return {
             "capability_id": binding.capability.capability_id,
             "capability_version": binding.capability.version,
             "binding_version": binding.version,
         }
+
     config = LocalWorkConfig.model_validate_json(
         json.dumps(
             {

@@ -1,5 +1,5 @@
-import { getAskReturn } from '../test/askSurface';
-import { findAskSurface } from '../test/askSurface';
+import { getAskReturn } from "../test/askSurface";
+import { findAskSurface } from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   render,
@@ -103,10 +103,8 @@ it("hands source questions out of a request review and restores its exact privat
     expect(within(answer).queryByText(/Checking company records/)).toBeNull(),
   );
   expect(screen.queryByRole("dialog", { name: "Review details" })).toBeNull();
-  await user.click(
-    getAskReturn(/^← /),
-  );
-  await user.click(await screen.findByRole('button',{name:'Close source'}));
+  await user.click(getAskReturn(/^← /));
+  await user.click(await screen.findByRole("button", { name: "Close source" }));
   const restored = await screen.findByRole("dialog", {
     name: "Review details",
   });
@@ -147,10 +145,8 @@ it("returns keyboard focus to the current Goal decision action after an answer r
   });
   await user.click(screen.getByRole("button", { name: "Send to Fyralis" }));
   const answer = await findAskSurface();
-  await user.click(
-    within(answer).getByRole("button", { name: /^← / }),
-  );
-  await user.click(await screen.findByRole('button',{name:'Close source'}));
+  await user.click(within(answer).getByRole("button", { name: /^← / }));
+  await user.click(await screen.findByRole("button", { name: "Close source" }));
   await screen.findByRole("dialog", { name: "Decision workspace" });
   await user.keyboard("{Escape}");
   await waitFor(() =>
@@ -256,10 +252,7 @@ it.each(["Close", "Escape"])(
     fireEvent.change(screen.getByRole("textbox", { name: "Ask Fyralis" }), {
       target: { value: "What is still unknown?" },
     });
-    if (close === "Close")
-      await user.click(
-        getAskReturn(/^← /),
-      );
+    if (close === "Close") await user.click(getAskReturn(/^← /));
     else await user.keyboard("{Escape}");
     const restored = await screen.findByRole("dialog", {
       name: "Original source",
@@ -288,7 +281,10 @@ it.each(["Close", "Escape"])(
       within(draft).getByRole("textbox", { name: "Follow-up message" }),
     ).toHaveValue("Keep the exact staffing question. 東京");
     expect(
-      fetch.mock.calls.filter(([url, init]) => init?.method === "POST" && String(url)!=="/api/ask/threads/draft"),
+      fetch.mock.calls.filter(
+        ([url, init]) =>
+          init?.method === "POST" && String(url) !== "/api/ask/threads/draft",
+      ),
     ).toHaveLength(0);
   },
 );
@@ -325,8 +321,10 @@ it("keeps company-scoped Ask explicit when opened from updates over a Goal", asy
     }),
   );
   const input = screen.getByRole("textbox", { name: "Ask Fyralis" });
-  const chat=input.closest("main")!;
-  expect(within(chat).getByRole("button",{name:"← Your company"})).toBeVisible();
+  const chat = input.closest("main")!;
+  expect(
+    within(chat).getByRole("button", { name: "← Your company" }),
+  ).toBeVisible();
 });
 it("does not tell the founder to assess a Goal when assessment is not available", async () => {
   useUI.setState({
@@ -627,9 +625,12 @@ it.each([
         }
         if (
           receipt &&
-          String(url).startsWith('/api/ask/threads/') && !init?.method
+          String(url).startsWith("/api/ask/threads/") &&
+          !init?.method
         )
-          return newer ? resumed.then(()=>records.fetch(url,init)) : records.fetch(url,init);
+          return newer
+            ? resumed.then(() => records.fetch(url, init))
+            : records.fetch(url, init);
       },
     );
     if (scope === "goal") {
@@ -645,8 +646,12 @@ it.each([
       target: { value: "What is still unknown about Atlas?" },
     });
     await user.click(screen.getByRole("button", { name: "Send to Fyralis" }));
-    await screen.findByText("What is still unknown about Atlas?", {selector: ".conversation-question"});
-    await waitFor(()=>expect(document.querySelector('.conversation-answer')).not.toBeNull());
+    await screen.findByText("What is still unknown about Atlas?", {
+      selector: ".conversation-question",
+    });
+    await waitFor(() =>
+      expect(document.querySelector(".conversation-answer")).not.toBeNull(),
+    );
     fireEvent.change(screen.getByRole("textbox", { name: "Ask Fyralis" }), {
       target: { value: "What should I confirm first?" },
     });
@@ -654,9 +659,8 @@ it.each([
     if (newer) {
       await waitFor(() =>
         expect(
-          fetch.mock.calls.some(
-            ([url]) =>
-              String(url).startsWith("/api/ask/threads/"),
+          fetch.mock.calls.some(([url]) =>
+            String(url).startsWith("/api/ask/threads/"),
           ),
         ).toBe(true),
       );
@@ -665,14 +669,22 @@ it.each([
       });
       await act(async () => release());
     }
-    const chat=await findAskSurface();
-    expect(chat.querySelector('.conversation-header')).not.toHaveTextContent('Reading context');
-    await waitFor(()=>expect(chat.querySelectorAll('.conversation-answer')).toHaveLength(2));
+    const chat = await findAskSurface();
+    expect(chat.querySelector(".conversation-header")).not.toHaveTextContent(
+      "Reading context",
+    );
+    await waitFor(() =>
+      expect(chat.querySelectorAll(".conversation-answer")).toHaveLength(2),
+    );
     expect(
-      await screen.findByText("What should I confirm first?", {selector: ".conversation-question"}),
+      await screen.findByText("What should I confirm first?", {
+        selector: ".conversation-question",
+      }),
     ).toBeVisible();
     expect(
-      screen.getByRole('button',{name:scope==='goal' ? /^← Launch Atlas/ : '← Your company'}),
+      screen.getByRole("button", {
+        name: scope === "goal" ? /^← Launch Atlas/ : "← Your company",
+      }),
     ).toBeVisible();
     expect(screen.getByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(
       newer ? "Keep this newer thought." : "",
@@ -698,7 +710,9 @@ it.each([
       target: { value: "Who should take it forward?" },
     });
     await user.click(screen.getByRole("button", { name: "Send to Fyralis" }));
-    await screen.findByText("Who should take it forward?", {selector: ".conversation-question"});
+    await screen.findByText("Who should take it forward?", {
+      selector: ".conversation-question",
+    });
     const continued = JSON.parse(
       String(
         fetch.mock.calls.filter(

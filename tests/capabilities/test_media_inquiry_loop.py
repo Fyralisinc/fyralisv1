@@ -9,7 +9,7 @@ import pytest
 
 from fyralis.app import compose_runtime
 from fyralis.app.goal_declarations import GoalDeclarationGrant
-from fyralis.app.human_inquiry_qualification import CHECKS, source_files, HumanInquiryDispatchGate
+from fyralis.app.human_inquiry_qualification import CHECKS, HumanInquiryDispatchGate, source_files
 from fyralis.app.human_inquiry_worker import HumanInquiryWorker
 from fyralis.app.media_worker import MediaContributionWorker
 from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
@@ -17,14 +17,13 @@ from fyralis.foundation import FrozenClock, PrincipalId
 from fyralis.objects import ObjectKind
 from fyralis.product.human_inquiries import ProductHumanInquiryHttpApp
 from fyralis.semantic_loop import AnswerCall, AnswerSegment, SemanticTurnResponse
-from fyralis.semantic_loop.capability_inquiries import HumanInquiryNeed
 from tests.capabilities.test_human_inquiry_loop import HumanLearning
-from tests.capabilities.test_inquiry_loop import CONFIG, NoModel, AnswerIntake, observed
+from tests.capabilities.test_inquiry_loop import CONFIG, AnswerIntake, NoModel, observed
 from tests.connectors.test_media_reading_core import (
-    audio,
-    image,
     FakeMediaTransport,
     FakeSpeechTransport,
+    audio,
+    image,
 )
 from tests.retrieval.conftest import principal, register_object
 
@@ -258,7 +257,7 @@ def test_voice_photo_http_to_same_inquiry_ask_correction_and_model_blocked_resta
     assert learning.contexts[-1].human_need.answered_question == question.question
     assert len(learning.contexts[-1].source_read_pages) >= 2
     from fyralis.answering import QuestionRequest
-    from fyralis.foundation import RunId, EvidenceId
+    from fyralis.foundation import RunId
 
     read_request = QuestionRequest(
         tenant_id=tenant,

@@ -86,7 +86,8 @@ def claim_work(
                 row["work_key"], row["work_kind"], row["first_sequence"], row["through_sequence"]
             )
             for row in eligible
-        ), capacity=capacity,
+        ),
+        capacity=capacity,
     )
     by_key = {row["work_key"]: row for row in eligible}
     claims = []

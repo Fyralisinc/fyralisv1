@@ -16,15 +16,15 @@ from tests.support.app_background_learning import _batches
 
 PREFIX_CHECK = "background_learning_jobs_through_batch_count_check"
 HISTORICAL_SQL = {
-    "semantic_runs/034_background_learning.sql":
-        "b1fcc43a2a396fa2bbcb10acc237739204fc20cf18d879fc22171525c4062009",
-    "semantic_runs/104_learning_execution_profile.sql":
-        "5c3d776c7544e62557141646f682a0d2e93d7f7cad75eb270f7cd39555cf8ad0",
+    "semantic_runs/034_background_learning.sql": "b1fcc43a2a396fa2bbcb10acc237739204fc20cf18d879fc22171525c4062009",
+    "semantic_runs/104_learning_execution_profile.sql": "5c3d776c7544e62557141646f682a0d2e93d7f7cad75eb270f7cd39555cf8ad0",
 }
 
 
 def test_cadence_upgrade_preserves_old_jobs_checksums_and_other_constraints(
-    request, tmp_path, monkeypatch,
+    request,
+    tmp_path,
+    monkeypatch,
 ):
     current_root = Path(__file__).resolve().parents[2] / "migrations"
     current_bundle = load_migration_bundle(current_root)
@@ -45,8 +45,8 @@ def test_cadence_upgrade_preserves_old_jobs_checksums_and_other_constraints(
     old_bundle = load_migration_bundle(old_root)
     assert current_bundle.migration_count == old_bundle.migration_count + 1
     for relative, checksum in HISTORICAL_SQL.items():
-        assert old_bundle.file_digests[relative] == current_bundle.file_digests[relative] == (
-            checksum
+        assert (
+            old_bundle.file_digests[relative] == current_bundle.file_digests[relative] == (checksum)
         )
     # Delay fixture acquisition so the existing empty-DB creator really executes
     # the preserved104 bundle. Its ordinary exact-OID/no-client teardown remains owner.
@@ -101,16 +101,16 @@ def test_cadence_upgrade_preserves_old_jobs_checksums_and_other_constraints(
         assert len(after_receipts) == len(before_receipts) + 1
         assert connection.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations "
-            "WHERE component='semantic_runs' AND migration_id=%s", (extension,),
+            "WHERE component='semantic_runs' AND migration_id=%s",
+            (extension,),
         ).fetchone() == (1,)
         assert after_constraints[PREFIX_CHECK] == (
-            before_constraints[PREFIX_CHECK][0].replace(">= 5", ">= 1"), True,
+            before_constraints[PREFIX_CHECK][0].replace(">= 5", ">= 1"),
+            True,
         )
         assert {
             name: value for name, value in before_constraints.items() if name != PREFIX_CHECK
-        } == {
-            name: value for name, value in after_constraints.items() if name != PREFIX_CHECK
-        }
+        } == {name: value for name, value in after_constraints.items() if name != PREFIX_CHECK}
         connection.commit()
         migrate.apply_migrations(connection)
         assert receipts(connection) == after_receipts

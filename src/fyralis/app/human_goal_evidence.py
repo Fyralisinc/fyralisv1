@@ -41,7 +41,15 @@ def append_human_report(
     grant: GoalDeclarationGrant,
     *,
     clock: Clock,
-    kind: Literal["inquiry_answer", "clarification", "outcome", "feedback", "capability_clarification", "demonstration", "capability_operation"],
+    kind: Literal[
+        "inquiry_answer",
+        "clarification",
+        "outcome",
+        "feedback",
+        "capability_clarification",
+        "demonstration",
+        "capability_operation",
+    ],
     command: str,
     text: str,
     attributes: tuple[tuple[str, str], ...],
@@ -79,18 +87,38 @@ def append_human_report(
         ),
     ).fetchone():
         raise PermissionError("Named-document source access cannot be preserved")
-    suffix = {"inquiry_answer": "answers", "clarification": "clarifications", "outcome": "outcomes",
-              "feedback": "feedback", "capability_clarification": "clarifications", "demonstration": "demonstrations", "capability_operation": "operations"}[kind]
-    domain = "inquiry" if kind == "inquiry_answer" else "company" if kind == "demonstration" else "capability" if kind in {"capability_clarification", "capability_operation"} else "goal"
-    source = SourceInstanceId("fyralis:human-feedback:v1" if kind == "feedback"
-                              else f"fyralis:human-{domain}-{suffix}:v1")
+    suffix = {
+        "inquiry_answer": "answers",
+        "clarification": "clarifications",
+        "outcome": "outcomes",
+        "feedback": "feedback",
+        "capability_clarification": "clarifications",
+        "demonstration": "demonstrations",
+        "capability_operation": "operations",
+    }[kind]
+    domain = (
+        "inquiry"
+        if kind == "inquiry_answer"
+        else "company"
+        if kind == "demonstration"
+        else "capability"
+        if kind in {"capability_clarification", "capability_operation"}
+        else "goal"
+    )
+    source = SourceInstanceId(
+        "fyralis:human-feedback:v1" if kind == "feedback" else f"fyralis:human-{domain}-{suffix}:v1"
+    )
     ledger.register_source(
         SourceDescriptor(
             tenant_id=principal.tenant_id,
             source_instance_id=source,
             descriptor_version=1,
-            source_type="human_demonstration" if kind == "demonstration" else "human_feedback" if kind == "feedback"
-            else "human_capability_operation" if kind == "capability_operation"
+            source_type="human_demonstration"
+            if kind == "demonstration"
+            else "human_feedback"
+            if kind == "feedback"
+            else "human_capability_operation"
+            if kind == "capability_operation"
             else f"human_{domain}_clarification"
             if kind in {"clarification", "capability_clarification"}
             else "human_goal_outcome",
@@ -105,11 +133,12 @@ def append_human_report(
             ),
             freshness_notes=(
                 "Immutable operational declaration tied to exact request terms; not verified performance."
-                if kind == "capability_operation" else
-                "Immutable scoped demonstration; raw source and correction lineage remain attributed."
-                if kind == "demonstration" else
-                "Immutable human report; quoted reading context is not verified truth."
-                if kind == "feedback" else "Immutable reply tied to an issued capability inquiry."
+                if kind == "capability_operation"
+                else "Immutable scoped demonstration; raw source and correction lineage remain attributed."
+                if kind == "demonstration"
+                else "Immutable human report; quoted reading context is not verified truth."
+                if kind == "feedback"
+                else "Immutable reply tied to an issued capability inquiry."
                 if kind == "capability_clarification"
                 else "Immutable reply tied to one assessment and Goal version."
                 if kind == "clarification"

@@ -57,23 +57,33 @@ def test_first_joint_creation_keeps_capability_and_correction_scope_checks():
     from fyralis.semantic_loop import RunCapability, SemanticPhase, SemanticToolName
 
     turn, payload, _ = joint_local_case()
-    turn = turn.model_copy(update={
-        "object_state_target_handles": (), "required_state_review_entry_handles": (),
-        "allowed_tools": tuple(t for t in turn.allowed_tools
-                               if t != SemanticToolName.UPDATE_OBJECT_STATE),
-    })
+    turn = turn.model_copy(
+        update={
+            "object_state_target_handles": (),
+            "required_state_review_entry_handles": (),
+            "allowed_tools": tuple(
+                t for t in turn.allowed_tools if t != SemanticToolName.UPDATE_OBJECT_STATE
+            ),
+        }
+    )
     payload["response"]["objects"] = payload["response"]["objects"][1:]
     request = reconciliation_request(turn, identity_pending=True)
     assert not request.objects
     assert SemanticToolName.UPDATE_OBJECT_STATE in request.allowed_tools
     assert validate_known_state(payload, request) == payload
     correction = turn.model_copy(update={"phase": SemanticPhase.SEMANTIC_REPAIR})
-    assert SemanticToolName.UPDATE_OBJECT_STATE not in reconciliation_request(
-        correction, identity_pending=True,
-    ).allowed_tools
-    denied = turn.model_copy(update={
-        "capabilities": turn.capabilities - {RunCapability.OBJECT_STATE},
-    })
+    assert (
+        SemanticToolName.UPDATE_OBJECT_STATE
+        not in reconciliation_request(
+            correction,
+            identity_pending=True,
+        ).allowed_tools
+    )
+    denied = turn.model_copy(
+        update={
+            "capabilities": turn.capabilities - {RunCapability.OBJECT_STATE},
+        }
+    )
     with pytest.raises(ValueError, match="requires Object-state capability"):
         reconciliation_request(denied, identity_pending=True)
 

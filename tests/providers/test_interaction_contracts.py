@@ -38,53 +38,109 @@ def surface(kind, effects):
     if kind == "search":
         return CodexSearchMcpServer(search), "search_memory", {"questions": ["Who approves?"]}
     if kind == "identity":
-        return CodexSearchMcpServer(search, apply_identity=result, lookup_identity=result), \
-            "lookup_objects", {"names": ["Project Lantern"]}
+        return (
+            CodexSearchMcpServer(search, apply_identity=result, lookup_identity=result),
+            "lookup_objects",
+            {"names": ["Project Lantern"]},
+        )
     if kind == "identity_batch":
-        return CodexSearchMcpServer(search,
-            identity_batch_tools={"lookup": result, "apply": result}), \
-            "lookup_objects", {"lookup": {"sources": [{"source": "S1", "names": ["Lantern"]}]}}
+        return (
+            CodexSearchMcpServer(search, identity_batch_tools={"lookup": result, "apply": result}),
+            "lookup_objects",
+            {"lookup": {"sources": [{"source": "S1", "names": ["Lantern"]}]}},
+        )
     if kind == "state":
-        return CodexSearchMcpServer(search,
-            state_review_tools={"stage": result, "amend": result, "read": result}), \
-            "stage_state_changes", {"submission": {"meaning": MEANING}}
+        return (
+            CodexSearchMcpServer(
+                search, state_review_tools={"stage": result, "amend": result, "read": result}
+            ),
+            "stage_state_changes",
+            {"submission": {"meaning": MEANING}},
+        )
     if kind == "catalogs":
-        return CodexSearchMcpServer(search, lookup_goals=result, lookup_investigations=result), \
-            "lookup_goals", {"query": {"goal": "issued-goal"}}
+        return (
+            CodexSearchMcpServer(search, lookup_goals=result, lookup_investigations=result),
+            "lookup_goals",
+            {"query": {"goal": "issued-goal"}},
+        )
     if kind == "hypothesis":
-        return CodexSearchMcpServer(None, learning_search=result, submit_learning=result), \
-            "search_state_history", {"questions": ["Who approves?"]}
+        return (
+            CodexSearchMcpServer(None, learning_search=result, submit_learning=result),
+            "search_state_history",
+            {"questions": ["Who approves?"]},
+        )
     if kind == "learning":
-        names = ("select_learning_questions", "prepare_learning_question", "read_learning_material",
-                 "read_learning_history", "read_learning_source", "finish_learning_explanation",
-                 "search_state_history", "submit_learning_result", "read_learning_capabilities",
-                 "publish_learning_capabilities")
-        return CodexSearchMcpServer(None, learning_pass_tools=dict.fromkeys(names, result)), \
-            "finish_learning_explanation", {"seed_id": "seed", "explanation": MEANING}
+        names = (
+            "select_learning_questions",
+            "prepare_learning_question",
+            "read_learning_material",
+            "read_learning_history",
+            "read_learning_source",
+            "finish_learning_explanation",
+            "search_state_history",
+            "submit_learning_result",
+            "read_learning_capabilities",
+            "publish_learning_capabilities",
+        )
+        return (
+            CodexSearchMcpServer(None, learning_pass_tools=dict.fromkeys(names, result)),
+            "finish_learning_explanation",
+            {"seed_id": "seed", "explanation": MEANING},
+        )
     if kind == "reasoning":
-        names = ("read_goal_reasoning", "read_goal_source", "search_goal_reasoning",
-                 "submit_goal_reasoning")
-        return CodexSearchMcpServer(None, goal_reasoning_tools=dict.fromkeys(names, result)), \
-            "read_goal_source", {"source": "issued-source"}
+        names = (
+            "read_goal_reasoning",
+            "read_goal_source",
+            "search_goal_reasoning",
+            "submit_goal_reasoning",
+        )
+        return (
+            CodexSearchMcpServer(None, goal_reasoning_tools=dict.fromkeys(names, result)),
+            "read_goal_source",
+            {"source": "issued-source"},
+        )
     if kind == "goal_review":
         session = SimpleNamespace(search_context=result, read_source=result, submit=result)
-        return CodexSearchMcpServer(None, goal_review=session), \
-            "read_goal_source", {"source": "issued-source"}
+        return (
+            CodexSearchMcpServer(None, goal_review=session),
+            "read_goal_source",
+            {"source": "issued-source"},
+        )
     if kind == "identity_review":
         session = SimpleNamespace(search_evidence=result, read_source=result, submit=result)
-        return CodexSearchMcpServer(None, identity_review=session), \
-            "read_identity_source", {"source": "issued-source"}
+        return (
+            CodexSearchMcpServer(None, identity_review=session),
+            "read_identity_source",
+            {"source": "issued-source"},
+        )
     if kind in {"personal_author", "personal_review"}:
-        session = SimpleNamespace(goal=result, source=result, search=result, submit=result,
-                                  check_coverage=result)
-        return CodexSearchMcpServer(None, person_goals=session,
-            person_goals_review=kind == "personal_review"), "read_person_goal", {"goal": "issued"}
+        session = SimpleNamespace(
+            goal=result, source=result, search=result, submit=result, check_coverage=result
+        )
+        return (
+            CodexSearchMcpServer(
+                None, person_goals=session, person_goals_review=kind == "personal_review"
+            ),
+            "read_person_goal",
+            {"goal": "issued"},
+        )
     raise AssertionError(kind)
 
 
-SURFACES = ("search", "identity", "identity_batch", "state", "catalogs", "hypothesis",
-            "learning", "reasoning", "goal_review", "identity_review", "personal_author",
-            "personal_review")
+SURFACES = (
+    "search",
+    "identity",
+    "identity_batch",
+    "state",
+    "catalogs",
+    "hypothesis",
+    "learning",
+    "reasoning",
+    "goal_review",
+    "identity_review",
+    "personal_author",
+    "personal_review",
+)
 
 
 @pytest.mark.parametrize("kind", SURFACES)

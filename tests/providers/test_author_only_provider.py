@@ -19,8 +19,10 @@ def test_codex_provider_exposes_authoring_without_a_core_reviewer_entry_or_flag(
     assert provider.supports_atomic_joint_staging
     assert callable(provider.propose_atomic_joint_batch)
     for name in (
-        "review_core_goal_participation", "_review_core_goal_participation_terminal",
-        "requires_core_goal_participation_review", "supports_core_goal_participation_acquisition",
+        "review_core_goal_participation",
+        "_review_core_goal_participation_terminal",
+        "requires_core_goal_participation_review",
+        "supports_core_goal_participation_acquisition",
     ):
         assert not hasattr(provider, name)
 
@@ -58,7 +60,10 @@ def test_current_author_guidance_preserves_roles_without_promising_a_later_seman
 
     request, _ = fixture()
     prompt = _atomic_joint_prompt(
-        request, [], goal_lookup_enabled=False, investigation_lookup_enabled=False,
+        request,
+        [],
+        goal_lookup_enabled=False,
+        investigation_lookup_enabled=False,
         repair_feedback=None,
     )
     assert "Preserve people whose source-supported involvement matters to the pursuit" in prompt

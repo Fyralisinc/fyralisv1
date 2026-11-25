@@ -95,18 +95,28 @@ def normalize_slack_raw_v1(
             producer_versions=versions,
             normalized_at=normalized_at,
         )
-    if message.resource_kind=='slack_file_event':
-        payload=_closed_object(raw)
-        event=payload.get('event',{})
-        if (message.tenant_id!=authority.tenant_id or message.source_instance_id!=authority.source_instance_id
-            or message.connector_installation_id!=authority.connector_installation_id or message.installation_generation!=authority.installation_generation
-            or not authority.enabled or hashlib.sha256(raw).hexdigest()!=message.object_content_digest
-            or len(raw)!=message.object_content_length or delivery.stream_name!=message.stream_name
-            or message.stream_name!='fyralis.v1.raw.slack' or payload.get('type')!='event_callback'
-            or payload.get('team_id')!=authority.workspace_id or message.resource_id!='event/'+str(payload.get('event_id'))
-            or not isinstance(event,dict) or event.get('type') not in {'file_change','file_deleted','file_unshared','file_shared'}):
-            raise ValueError('Slack file event does not match captured authority')
-        return (_control(message,message.resource_id,'media_file_lifecycle_captured'),)
+    if message.resource_kind == "slack_file_event":
+        payload = _closed_object(raw)
+        event = payload.get("event", {})
+        if (
+            message.tenant_id != authority.tenant_id
+            or message.source_instance_id != authority.source_instance_id
+            or message.connector_installation_id != authority.connector_installation_id
+            or message.installation_generation != authority.installation_generation
+            or not authority.enabled
+            or hashlib.sha256(raw).hexdigest() != message.object_content_digest
+            or len(raw) != message.object_content_length
+            or delivery.stream_name != message.stream_name
+            or message.stream_name != "fyralis.v1.raw.slack"
+            or payload.get("type") != "event_callback"
+            or payload.get("team_id") != authority.workspace_id
+            or message.resource_id != "event/" + str(payload.get("event_id"))
+            or not isinstance(event, dict)
+            or event.get("type")
+            not in {"file_change", "file_deleted", "file_unshared", "file_shared"}
+        ):
+            raise ValueError("Slack file event does not match captured authority")
+        return (_control(message, message.resource_id, "media_file_lifecycle_captured"),)
     return (
         normalize_slack_message_event_v1(
             message,
@@ -445,8 +455,7 @@ def normalize_slack_message_event_v1(
             raise ValueError("malformed Slack created message")
         thread_timestamp = event.get("thread_ts")
         if thread_timestamp is not None and (
-            type(thread_timestamp) is not str
-            or _TIMESTAMP.fullmatch(thread_timestamp) is None
+            type(thread_timestamp) is not str or _TIMESTAMP.fullmatch(thread_timestamp) is None
         ):
             raise ValueError("malformed Slack thread timestamp")
         return _message_output(
@@ -471,13 +480,17 @@ def normalize_slack_message_event_v1(
         message_timestamp, created_at = _timestamp(item.get("ts"))
         raw_text = item.get("text")
         edited = item.get("edited")
-        if type(raw_text) is not str or (not raw_text.strip() and not item.get("files")) or type(edited) is not dict:
+        if (
+            type(raw_text) is not str
+            or (not raw_text.strip() and not item.get("files"))
+            or type(edited) is not dict
+        ):
             raise ValueError("malformed Slack changed message")
         revision_key, updated_at = _timestamp(edited.get("ts"))
         if updated_at < created_at or updated_at > event_at:
             raise ValueError("Slack changed-message times are inconsistent")
         if not raw_text.strip():
-            return _control(message,message_timestamp,'attachment_only_message')
+            return _control(message, message_timestamp, "attachment_only_message")
         thread_timestamp = item.get("thread_ts")
         if thread_timestamp is not None and (
             type(thread_timestamp) is not str or _TIMESTAMP.fullmatch(thread_timestamp) is None

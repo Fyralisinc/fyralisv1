@@ -124,9 +124,12 @@ class GoalReviewService:
                     prior = cur.fetchone()
                     if prior is not None and prior["status"] in {"running", "failed"}:
                         self._material(principal, prior["material"]).authorize(current=False)
-                        return {"status": "needs_attention", "review_id": pending,
-                                "failure": prior["failure"],
-                                "diagnostics": prior["material"].get("review_diagnostics")}
+                        return {
+                            "status": "needs_attention",
+                            "review_id": pending,
+                            "failure": prior["failure"],
+                            "diagnostics": prior["material"].get("review_diagnostics"),
+                        }
                     command = prior["command_id"] if prior else "automatic:" + uuid4().hex
                 elif now < state["next_due_at"] and sequence <= state["evidence_sequence"]:
                     return {"status": "not_due"}
@@ -307,8 +310,12 @@ class GoalReviewService:
                     "NULL THEN 'failed' ELSE status END, "
                     "material=CASE WHEN result IS NULL THEN %s ELSE material END, "
                     "failure=%s WHERE tenant_id=%s AND review_id=%s",
-                    (Jsonb(material.data), json.dumps({"type": type(error).__name__,
-                     "message": str(error)[:4000]}), str(principal.tenant_id), review_id),
+                    (
+                        Jsonb(material.data),
+                        json.dumps({"type": type(error).__name__, "message": str(error)[:4000]}),
+                        str(principal.tenant_id),
+                        review_id,
+                    ),
                 )
             raise
         saved = self._row(principal, review_id=review_id)

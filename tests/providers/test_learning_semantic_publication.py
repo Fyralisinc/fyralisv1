@@ -186,26 +186,29 @@ def test_saved_blockscout_meaning_native_correction_publication_and_cold(
                 offered = discovery["frontier_entries"]
                 chosen = await sdk.call_tool(
                     "select_learning_questions",
-                    current_authored_arguments("select_learning_questions", {
-                        "result": {
-                            "seeds": [
-                                {
-                                    "ordinal": 1,
-                                    "hypothesis": (
-                                        "What Blockscout database/handoff work and partial "
-                                        "downstream progress do these observations support?"
-                                    ),
-                                    "why_useful": "Map supported work and outcome limits.",
-                                    "focus_object_ids": [offered[0]["object_id"]],
-                                    "source_entry_version_ids": [
-                                        e["entry_version_id"] for e in offered
-                                    ],
-                                    "target_entry_version_id": None,
-                                    "resume_investigation_id": None,
-                                }
-                            ]
-                        }
-                    }),
+                    current_authored_arguments(
+                        "select_learning_questions",
+                        {
+                            "result": {
+                                "seeds": [
+                                    {
+                                        "ordinal": 1,
+                                        "hypothesis": (
+                                            "What Blockscout database/handoff work and partial "
+                                            "downstream progress do these observations support?"
+                                        ),
+                                        "why_useful": "Map supported work and outcome limits.",
+                                        "focus_object_ids": [offered[0]["object_id"]],
+                                        "source_entry_version_ids": [
+                                            e["entry_version_id"] for e in offered
+                                        ],
+                                        "target_entry_version_id": None,
+                                        "resume_investigation_id": None,
+                                    }
+                                ]
+                            }
+                        },
+                    ),
                 )
                 assert not chosen.is_error, chosen
                 prepared = chosen.structured_content["prepared_question"]

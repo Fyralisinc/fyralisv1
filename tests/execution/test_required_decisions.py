@@ -94,14 +94,18 @@ def test_live_record_refresh_keeps_separate_before_and_after_steps():
     dispatcher.register(replace(binding, recheck_before_write=True))
     runner = WorkRunner(dispatcher, Script([]), clock=FrozenClock(NOW))
     reads = tuple(request(command=key) for key in ("before", "after", "after-refresh"))
-    current = frame().model_copy(update={
-        "invocations": reads,
-        "invocation_steps": {"before": "prepare", "after": "verify", "after-refresh": "verify"},
-    })
+    current = frame().model_copy(
+        update={
+            "invocations": reads,
+            "invocation_steps": {"before": "prepare", "after": "verify", "after-refresh": "verify"},
+        }
+    )
     for invocation in reads:
         current = runner.settle_tool_result(current, dispatcher.invoke(P, invocation))
     assert current.invalidated_commands == ("after",)
-    assert [result.command_id for _, result in runner.live_observations(current)] == ["after-refresh"]
+    assert [result.command_id for _, result in runner.live_observations(current)] == [
+        "after-refresh"
+    ]
 
 
 DELIVER = ToolRef(tool_id="decision.delivery", version=1)
@@ -127,7 +131,11 @@ def native(
     lose_response=False,
 ):
     _d, state, reader = setup()
-    source = {"text": initial_text, "delivered": [] if deliveries is None else deliveries, "reads": 0}
+    source = {
+        "text": initial_text,
+        "delivered": [] if deliveries is None else deliveries,
+        "reads": 0,
+    }
     delivery_count = len(source["delivered"])
 
     def read(_ctx, _args):

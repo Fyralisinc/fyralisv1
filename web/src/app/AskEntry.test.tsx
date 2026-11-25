@@ -1,4 +1,8 @@
-import { findAskSurface, getAskReturn, queryAskSurface } from '../test/askSurface';
+import {
+  findAskSurface,
+  getAskReturn,
+  queryAskSurface,
+} from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -52,7 +56,9 @@ it("opens Ask at the workspace edge without a modal or focus trap and preserves 
   expect(entry.closest(".app-shell")).not.toBeNull();
   expect(screen.queryByRole("dialog", { name: "Ask Fyralis" })).toBeNull();
   expect(trigger).not.toHaveAttribute("aria-haspopup");
-  const input = await within(entry).findByRole("textbox", { name: "Ask Fyralis" });
+  const input = await within(entry).findByRole("textbox", {
+    name: "Ask Fyralis",
+  });
   expect(input).toHaveFocus();
   fireEvent.change(input, {
     target: { value: "My exact thought — 東京 / مرحبا" },
@@ -69,19 +75,17 @@ it("opens Ask at the workspace edge without a modal or focus trap and preserves 
   expect(queryAskSurface()).toBeNull();
   expect(trigger).toHaveFocus();
   await user.click(trigger);
-  expect(
-    within(await findAskSurface()).getByRole(
-      "textbox",
-    ),
-  ).toHaveValue("My exact thought — 東京 / مرحبا");
+  expect(within(await findAskSurface()).getByRole("textbox")).toHaveValue(
+    "My exact thought — 東京 / مرحبا",
+  );
   await user.click(screen.getByRole("button", { name: "Company goals" }));
   expect(queryAskSurface()).toBeNull();
   await user.click(
     screen.getByRole("button", { name: /Ask about your company/ }),
   );
-  expect(await screen.findByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(
-    "My exact thought — 東京 / مرحبا",
-  );
+  expect(
+    await screen.findByRole("textbox", { name: "Ask Fyralis" }),
+  ).toHaveValue("My exact thought — 東京 / مرحبا");
 });
 
 it("folds on a direct Goal link and returns each subject's exact writing without borrowing context", async () => {
@@ -89,10 +93,13 @@ it("folds on a direct Goal link and returns each subject's exact writing without
   await user.click(
     await screen.findByRole("button", { name: /Ask about your company/ }),
   );
-  fireEvent.change(await screen.findByRole("textbox", { name: "Ask Fyralis" }), {
-    target: { value: "Company question — keep this exact wording." },
-  });
-  await user.click(getAskReturn('← Your company'));
+  fireEvent.change(
+    await screen.findByRole("textbox", { name: "Ask Fyralis" }),
+    {
+      target: { value: "Company question — keep this exact wording." },
+    },
+  );
+  await user.click(getAskReturn("← Your company"));
   await user.click(
     screen.getByRole("button", {
       name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
@@ -114,11 +121,13 @@ it("folds on a direct Goal link and returns each subject's exact writing without
   await user.click(
     screen.getByRole("button", { name: /Ask about your company/ }),
   );
-  expect(await screen.findByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(
-    "Company question — keep this exact wording.",
-  );
+  expect(
+    await screen.findByRole("textbox", { name: "Ask Fyralis" }),
+  ).toHaveValue("Company question — keep this exact wording.");
   await user.click(screen.getByRole("button", { name: "Send to Fyralis" }));
-  await screen.findByText("Company question — keep this exact wording.",{selector:'.conversation-question'});
+  await screen.findByText("Company question — keep this exact wording.", {
+    selector: ".conversation-question",
+  });
   const post = fetch.mock.calls.find(
     ([url, init]) => String(url) === "/api/ask" && init?.method === "POST",
   );
@@ -132,7 +141,7 @@ it("folds on a direct Goal link and returns each subject's exact writing without
     }),
   );
   await user.click(screen.getByRole("button", { name: /Ask Fyralis about/ }));
-  expect(await screen.findByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(
-    "Atlas question — separate writing.",
-  );
+  expect(
+    await screen.findByRole("textbox", { name: "Ask Fyralis" }),
+  ).toHaveValue("Atlas question — separate writing.");
 });

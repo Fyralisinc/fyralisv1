@@ -38,7 +38,8 @@ class AuthoredHomeReview:
             handle = goal["handle"]
             material = session.goal(handle)
             matching = [
-                profile for profile in self.profiles
+                profile
+                for profile in self.profiles
                 if profile["desired_state"] == material["goal"]["desired_state"]
             ]
             if len(matching) != 1 or handle not in packet["direct_person_goals"]:
@@ -62,8 +63,14 @@ class AuthoredHomeReview:
             card = {
                 field: profile[field]
                 for field in (
-                    "title", "relationship", "priority", "priority_reason", "status",
-                    "position", "next_move", "next_reason",
+                    "title",
+                    "relationship",
+                    "priority",
+                    "priority_reason",
+                    "status",
+                    "position",
+                    "next_move",
+                    "next_reason",
                 )
             }
             card["goal"] = handle
@@ -90,9 +97,12 @@ class AuthoredHomeReview:
                     "disposition": "unresolved",
                     "reason": "No authored personal assessment for these other native Goals.",
                 }
-            ] if unresolved else [],
+            ]
+            if unresolved
+            else [],
             "coverage": (
-                "Authored synthetic demonstration: " + str(len(cards))
+                "Authored synthetic demonstration: "
+                + str(len(cards))
                 + " source-backed personal Goals reviewed; other Goals remain unresolved. "
                 "Priorities and next moves are controlled examples, not live-model judgments."
             ),

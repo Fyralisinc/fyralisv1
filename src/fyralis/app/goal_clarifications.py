@@ -1,14 +1,14 @@
 """Authenticated factual replies become original source events, never Goal mutations."""
 
+import json
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import datetime
-import json
 from typing import Annotated, Any, Literal, cast
 
 from psycopg import Connection
-from psycopg.types.json import Jsonb
 from psycopg.errors import SerializationFailure
+from psycopg.types.json import Jsonb
 from pydantic import Field, model_validator
 
 from fyralis.answering import (

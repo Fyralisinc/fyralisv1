@@ -1,0 +1,32 @@
+{
+  "format": "fyralis-vitest-failure-baseline-v1",
+  "scope": "Exact current frontend test failures. All tests still execute; any unlisted failure or collection below the recorded count fails CI.",
+  "minimum_test_count": 675,
+  "failures": [
+    "src/app/App.states.test.tsx :: Fyralis product state handling > keeps a failed focus hidden until its explicit retry succeeds",
+    "src/app/App.states.test.tsx :: Fyralis product state handling > keeps searched goals while reading, withdraws them on 403 and recovers by explicit retry",
+    "src/app/App.states.test.tsx :: Fyralis product state handling > keeps searched goals while reading, withdraws them on 503 and recovers by explicit retry",
+    "src/app/App.states.test.tsx :: Fyralis product state handling > reports a failed pin beside the control and preserves other attention on successful retry",
+    "src/app/App.test.tsx :: Fyralis product shell > asks a grounded company question in context",
+    "src/app/App.test.tsx :: Fyralis product shell > opens the Goal source and the decision that blocks it",
+    "src/app/FounderDeepAudit.test.tsx :: keeps company-scoped Ask explicit when opened from updates over a Goal",
+    "src/app/FounderDeepAudit.test.tsx :: recovers the exact 'goal' follow-up, preserving newer writing=false",
+    "src/app/FounderDeepAudit.test.tsx :: recovers the exact 'goal' follow-up, preserving newer writing=true",
+    "src/app/FounderDeepAudit.test.tsx :: returns an unsent source question to its exact source before its private draft via Close",
+    "src/app/FounderDeepAudit.test.tsx :: returns an unsent source question to its exact source before its private draft via Escape",
+    "src/app/FounderEmpathy.test.tsx :: respect the founder's writing and attention > preserves a multiline unsent thought when opening contextual Ask from its original source, and protects sign-out",
+    "src/app/FounderFindings.test.tsx :: identifies the follow-up question after Explain and retains the explanation in history",
+    "src/app/FounderFindings.test.tsx :: resumes the exact private follow-up directly from Unsent writing",
+    "src/app/FounderFindings.test.tsx :: retains a follow-up for a replaced assessment without retargeting the draft",
+    "src/app/FounderJourney.test.tsx :: founder orientation, intervention and closure > restores an unfinished personal request after returning through the company list",
+    "src/app/FounderRelief.test.tsx :: team work stays optional, and stale or closed checks cannot establish closure",
+    "src/app/GoalActionHierarchy.test.tsx :: ends an unassigned check with a named private draft action and retains writing on return",
+    "src/app/GoalGlance.test.tsx :: shows the actual current status before opening provenance and leads to the exact check",
+    "src/app/GoalPath.test.tsx :: qualifies the saved situation quietly and keeps setup out of the working path",
+    "src/app/GoalToolsJourney.test.tsx :: keeps a single native next-action path beside requests and returns from optional tools without losing writing",
+    "src/app/GoalWorkspace.test.tsx :: can reveal a different check through native count navigation and keep its literal evidence",
+    "src/app/GoalWorkspace.test.tsx :: opens every distinct native source of the focused check without duplicate links",
+    "src/app/GoalWorkspace.test.tsx :: retains every distinct assessment source beyond the first three",
+    "src/app/MediaAttachments.test.tsx :: restores caption and exact command with blobs under StrictMode despite render-time UUIDs"
+  ]
+}

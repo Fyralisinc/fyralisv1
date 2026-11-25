@@ -18,10 +18,7 @@ from fyralis.ingestion import ProducerVersionsV1
 from tests.connectors.test_github_acquisition_runtime import authority
 
 NOW = datetime(2026, 11, 14, tzinfo=UTC)
-FIXTURE = (
-    Path(__file__).parents[1]
-    / "connectors/fixtures/github/acquisition_v1/webhook_issue.json"
-)
+FIXTURE = Path(__file__).parents[1] / "connectors/fixtures/github/acquisition_v1/webhook_issue.json"
 
 
 def test_github_normalizer_registration_owns_poll_and_webhook_control_ingress() -> None:
@@ -33,9 +30,7 @@ def test_github_normalizer_registration_owns_poll_and_webhook_control_ingress() 
             normalizer_version="github-normalizer-v1",
         ),
     )
-    assert registration.ingress_kinds == frozenset(
-        {"github_poll", "github_webhook_wakeup"}
-    )
+    assert registration.ingress_kinds == frozenset({"github_poll", "github_webhook_wakeup"})
 
 
 def _active_lifecycle() -> SourceConnectionLifecycleV1:
@@ -46,19 +41,13 @@ def _active_lifecycle() -> SourceConnectionLifecycleV1:
     )
     lifecycle.record_authorization_ready(
         installation_generation=7,
-        secret_reference=SourceSecretReferenceV1(
-            secret_id="vault://synthetic/github/key"
-        ),
+        secret_reference=SourceSecretReferenceV1(secret_id="vault://synthetic/github/key"),
     )
     lifecycle.record_authority_verified(
         installation_generation=7, authority_reference="github:test"
     )
-    lifecycle.record_scope_selected(
-        installation_generation=7, scope_ids=("501", "902")
-    )
-    lifecycle.record_bounded_canary_passed(
-        installation_generation=7, item_count=1
-    )
+    lifecycle.record_scope_selected(installation_generation=7, scope_ids=("501", "902"))
+    lifecycle.record_bounded_canary_passed(installation_generation=7, item_count=1)
     lifecycle.record_ready(installation_generation=7)
     lifecycle.activate(installation_generation=7)
     return lifecycle
@@ -66,9 +55,9 @@ def _active_lifecycle() -> SourceConnectionLifecycleV1:
 
 def _request(secret: SecretStr) -> WebhookIngressRequestV1:
     body = FIXTURE.read_bytes()
-    signature = "sha256=" + hmac.new(
-        secret.get_secret_value().encode(), body, hashlib.sha256
-    ).hexdigest()
+    signature = (
+        "sha256=" + hmac.new(secret.get_secret_value().encode(), body, hashlib.sha256).hexdigest()
+    )
     return WebhookIngressRequestV1(
         path="/webhooks/github",
         headers={

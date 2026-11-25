@@ -76,8 +76,11 @@ def test_large_required_packet_corrects_legacy_next_and_outcome_without_more_all
     large = extra_originals == 0 and search_rounds == 1
     config = SemanticExecutionConfig.model_validate(
         app.config.model_dump()
-        | {"bootstrap_max_characters": base_characters, "max_search_rounds": search_rounds,
-           "search_max_characters": source_search}
+        | {
+            "bootstrap_max_characters": base_characters,
+            "max_search_rounds": search_rounds,
+            "search_max_characters": source_search,
+        }
     )
     for service in (app.goal_gaps, app.goal_next, app.goal_outcomes):
         service._config = config
@@ -141,7 +144,8 @@ def test_large_required_packet_corrects_legacy_next_and_outcome_without_more_all
         budget = turn.context.budget_report
         assert budget.consumed_characters <= budget.max_characters
         assert (
-            base_characters <= budget.max_characters
+            base_characters
+            <= budget.max_characters
             <= base_characters + search_rounds * source_search
         )
         assert turn.remaining_search_rounds == max(0, rounds - len(turn.search_results))

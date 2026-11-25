@@ -78,6 +78,7 @@ def test_normal_install_upload_journal_replay_read_authority_and_restart(
     item = restarted.evidence.get(tenant, EvidenceId(annotated.evidence_id), viewer)
     assert restarted.artifacts.is_current(viewer, annotated)
     import json
+
     body = json.loads(item.candidate.content)
     assert body.get("native_principal") == str(p.principal_id), body
     assert restarted._shared_output_current(viewer, item, body["native_command"], annotated)

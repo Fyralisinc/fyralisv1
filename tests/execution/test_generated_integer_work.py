@@ -17,8 +17,8 @@ from fyralis.execution import CapabilityBindingRef, WorkDecision, WorkPlan, Work
 from fyralis.execution.contracts import InvocationInputReference
 from fyralis.execution.workflow_authoring import TrustedVerificationProfile, WorkflowDraft
 from fyralis.foundation import FrozenClock
-from fyralis.tools import ToolGrant, ToolInvocation, ToolRef, canonical_json
 from fyralis.objects import ObjectPublicationFence
+from fyralis.tools import ToolGrant, ToolInvocation, ToolRef, canonical_json
 from fyralis.tools.authority import PostgresToolAuthority
 from fyralis.tools.wasm import WasmCandidate
 from scripts.company_work_preview import LocalWorkConfig, ReviewedCompanyWork
@@ -250,7 +250,8 @@ def test_native_build_correction_readback_explicit_activation_reuse_and_retireme
         host.dispatcher.register(binding)
         host.bindings = (*host.bindings, binding)
     manager = PostgresToolAuthority(
-        connection_factory, can_manage=lambda actor, t: actor == p and t == tenant,
+        connection_factory,
+        can_manage=lambda actor, t: actor == p and t == tenant,
         publication_fence=ObjectPublicationFence(),
     )
     manager.put_grant(

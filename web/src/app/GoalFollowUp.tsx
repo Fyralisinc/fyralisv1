@@ -91,7 +91,9 @@ export function GoalFollowUp({
         .join("\n\n"),
     }),
   );
-  const persistence=useWritingPersistence(`follow-up:${personId ?? "company"}:${goal.goal_id}:${goal.version_id}:${gap.assessment_id}`);
+  const persistence = useWritingPersistence(
+    `follow-up:${personId ?? "company"}:${goal.goal_id}:${goal.version_id}:${gap.assessment_id}`,
+  );
   const { conditionId, interventionIndex, recipient, edits, copies } = draft;
   const [failed, setFailed] = useState(false);
   const draftingCheck = Boolean(
@@ -236,7 +238,7 @@ export function GoalFollowUp({
             <h2>{heading}</h2>
           </div>
           <button aria-label="Close follow-up" onClick={closeReview}>
-            <ProductIcon name="close"/>
+            <ProductIcon name="close" />
           </button>
         </header>
         <div className="brief-follow-up">
@@ -414,8 +416,12 @@ export function GoalFollowUp({
           </details>
           {draftingCheck && sourceContext}
           {onOpenGoal && (
-            <button className="follow-up-goal" aria-label="Open goal context →" onClick={onOpenGoal}>
-              Open goal context <ProductIcon name="forward" size={16}/>
+            <button
+              className="follow-up-goal"
+              aria-label="Open goal context →"
+              onClick={onOpenGoal}
+            >
+              Open goal context <ProductIcon name="forward" size={16} />
             </button>
           )}
         </div>
@@ -450,12 +456,41 @@ export function GoalFollowUp({
               : failed
                 ? "Copy did not work. Select the message and copy it manually."
                 : draftOpen
-                  ? persistence.saved ? "Saved privately. You can return to this draft later. Nothing is sent." : "Your writing is kept here. Nothing is sent."
+                  ? persistence.saved
+                    ? "Saved privately. You can return to this draft later. Nothing is sent."
+                    : "Your writing is kept here. Nothing is sent."
                   : "Review the evidence or share what you know. Nothing is sent to anyone."}
           </p>
-          {persistence.status?.state==='saving' && <p role="status">Saving private draft…</p>}
-          {persistence.status?.state==='failed' && <p role="alert">Your draft hasn’t saved yet. Keep this page open or copy it before leaving. <button onClick={()=>persistence.retry()}>Retry save</button></p>}
-          {persistence.status?.state==='conflict' && <section className="follow-up-draft-conflict" aria-label="Review saved draft"><p>Another tab saved a different draft. Your writing is still here.</p><details><summary>Read the other saved draft</summary><p>{persistence.status.other?.recovery?.content ?? 'The saved draft was cleared.'}</p></details><button onClick={()=>persistence.retry(true)}>Replace saved draft with my writing</button></section>}
+          {persistence.status?.state === "saving" && (
+            <p role="status">Saving private draft…</p>
+          )}
+          {persistence.status?.state === "failed" && (
+            <p role="alert">
+              Your draft hasn’t saved yet. Keep this page open or copy it before
+              leaving.{" "}
+              <button onClick={() => persistence.retry()}>Retry save</button>
+            </p>
+          )}
+          {persistence.status?.state === "conflict" && (
+            <section
+              className="follow-up-draft-conflict"
+              aria-label="Review saved draft"
+            >
+              <p>
+                Another tab saved a different draft. Your writing is still here.
+              </p>
+              <details>
+                <summary>Read the other saved draft</summary>
+                <p>
+                  {persistence.status.other?.recovery?.content ??
+                    "The saved draft was cleared."}
+                </p>
+              </details>
+              <button onClick={() => persistence.retry(true)}>
+                Replace saved draft with my writing
+              </button>
+            </section>
+          )}
         </footer>
       </section>
     </div>,
@@ -496,8 +531,11 @@ function RequestSource({
           </small>
         </>
       )}
-      <button aria-label={`Read original update ${index+1} ↗`} onClick={() => onOpen(evidenceId)}>
-        Read original update {index + 1} <ReadingArrow/>
+      <button
+        aria-label={`Read original update ${index + 1} ↗`}
+        onClick={() => onOpen(evidenceId)}
+      >
+        Read original update {index + 1} <ReadingArrow />
       </button>
     </div>
   );

@@ -8,7 +8,11 @@ from fyralis.execution.preparation_contracts import PreparationFeedback
 from fyralis.product.conversation import ProductConversation
 from fyralis.providers.message_wire import parse, schema
 from fyralis.semantic_loop.errors import SemanticModelProtocolError
-from fyralis.semantic_loop.types import MessageInterpretation, WorkflowControlBinding, WorkflowControlProposal
+from fyralis.semantic_loop.types import (
+    MessageInterpretation,
+    WorkflowControlBinding,
+    WorkflowControlProposal,
+)
 from tests.execution.test_conversation_controls import Feedback, values
 from tests.providers.test_message_wire import turn
 
@@ -123,8 +127,12 @@ def test_wire_optional_old_bytes_closed_verbatim_and_single_operation():
     assert "workflow_control" not in MessageInterpretation().model_dump_json()
     message = "For future cases, count accepted quantity."
     payload = control("revise_method", message).model_dump(mode="json")
-    binding = WorkflowControlBinding(authoring_id=WORKFLOW, expected_revision=2,
-        target_digest=DIGEST, description="Quantity reconciliation method")
+    binding = WorkflowControlBinding(
+        authoring_id=WORKFLOW,
+        expected_revision=2,
+        target_digest=DIGEST,
+        description="Quantity reconciliation method",
+    )
     request = turn(message).model_copy(update={"question_workflow_controls": (binding,)})
     wire = {"workflow_control": {"operation": "revise_method", "passage": message}}
     assert parse(request, wire).workflow_control.operation == "revise_method"

@@ -843,9 +843,13 @@ def test_shared_lookup_pages_past_128_and_replay_preserves_issued_candidates(
             assert sources[0]["candidate_coverage_complete"] is False
             # Repeated source items are sequential pages inside the same native
             # lookup. The second wave must see the first wave's exclusions.
-            combined = IdentityBatchLookup.model_validate_json(json.dumps({
-                "sources": [row.model_dump(mode="json") for row in query.sources] * 2,
-            }))
+            combined = IdentityBatchLookup.model_validate_json(
+                json.dumps(
+                    {
+                        "sources": [row.model_dump(mode="json") for row in query.sources] * 2,
+                    }
+                )
+            )
             first_pages = lookup(combined)["sources"]
             assert len(first_pages) == 2
             pages = ((64, True), (64, True), (23, False))

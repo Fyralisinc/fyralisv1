@@ -7,12 +7,8 @@ from pydantic import ValidationError
 
 from fyralis.connectors import (
     PostgresTelegramLifecycleState,
-)
-from fyralis.connectors import (
-    TelegramNativeControlV1,
-)
-from fyralis.connectors import (
     TelegramInstallationConfigV1,
+    TelegramNativeControlV1,
     telegram_authority_digest_v1,
 )
 

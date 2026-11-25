@@ -4,7 +4,6 @@ import json
 import pytest
 
 from fyralis.foundation import PursuitDispatchDenied
-
 from scripts.qualify_goal_work_loop import (
     NODES,
     PROOF_VERSION,

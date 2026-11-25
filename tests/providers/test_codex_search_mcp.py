@@ -21,8 +21,11 @@ from fyralis.providers.learning_wire import (
     learning_effect_schema,
     learning_publication_review_schema,
 )
-from fyralis.semantic_loop import InlineSearchQuestions, SemanticHostDefect
-from fyralis.semantic_loop import InlineCodeSearchToolRequestV2, InlineSearchQuestions
+from fyralis.semantic_loop import (
+    InlineCodeSearchToolRequestV2,
+    InlineSearchQuestions,
+    SemanticHostDefect,
+)
 
 
 def _callback(calls: list[InlineSearchQuestions]):

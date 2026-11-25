@@ -32,6 +32,7 @@ from fyralis.semantic_loop import (
     CapabilityHandoff,
     CapabilityPublication,
     CapabilityRecord,
+    CapabilityReference,
     CapabilityStep,
     ConnectionFactory,
     LearningDiscoveryOutput,
@@ -50,6 +51,7 @@ from fyralis.semantic_loop import (
     make_object_local_state_entry_effect,
     make_object_local_state_entry_mutation,
 )
+from fyralis.semantic_loop.capabilities import CapabilitySupport
 from fyralis.tools import canonical_json
 
 if TYPE_CHECKING:
@@ -58,6 +60,7 @@ if TYPE_CHECKING:
 
 def _definition(draft: WorkflowDraft, observation: LearningObservation) -> CapabilityDefinition:
     descriptions = canonical_workflow_descriptions(draft)
+    support = (CapabilitySupport.model_validate(observation),)
     edges: dict[tuple[str, str], list[str]] = defaultdict(list)
 
     def parent(key: str) -> str:
@@ -97,7 +100,7 @@ def _definition(draft: WorkflowDraft, observation: LearningObservation) -> Capab
                 )
                 if step.component
                 else None,
-                support=(observation,),
+                support=support,
             )
             for step in draft.method.steps
         ),
@@ -107,7 +110,7 @@ def _definition(draft: WorkflowDraft, observation: LearningObservation) -> Capab
                 target_step=target,
                 condition="After the exact predecessor output is confirmed and current.",
                 transferred="; ".join(transferred),
-                support=(observation,),
+                support=support,
             )
             for (source, target), transferred in edges.items()
         ),
@@ -209,7 +212,7 @@ class _ReviewedWorkflowLearning:
             assessment=CapabilityGrounding(
                 basis="reported_action",
                 scope=self.draft.limits.scope,
-                observations=(self.observation,),
+                observations=(CapabilitySupport.model_validate(self.observation),),
                 limits=(
                     "One verified local trial and explicit future-use consent; no claim of "
                     "company-wide policy, measured improvement or general reliability.",

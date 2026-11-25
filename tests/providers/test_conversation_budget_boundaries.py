@@ -77,7 +77,10 @@ def test_api_cancellation_keeps_charge_request_failure_and_reservation_across_re
 @pytest.mark.parametrize("lane", ["native", "api"])
 @pytest.mark.parametrize("failure", [KeyboardInterrupt, RuntimeError, None])
 def test_ask_receipt_fault_never_replaces_primary_error_or_loses_inmemory_charge(
-    tmp_path, monkeypatch, lane, failure,
+    tmp_path,
+    monkeypatch,
+    lane,
+    failure,
 ):
     primary = failure("primary failure") if failure is not None else None
     armed = False
@@ -149,9 +152,12 @@ def test_unavailable_native_process_settles_without_leaving_an_active_reservatio
             "native",
             tmp_path,
             1,
-            diagnostic_sink=lambda event: budget.observe({
-                **event, "physical_call_ordinal": ordinal,
-            }),
+            diagnostic_sink=lambda event: budget.observe(
+                {
+                    **event,
+                    "physical_call_ordinal": ordinal,
+                }
+            ),
         )
     assert budget.snapshot()["unknown_input_calls"] == 1
     assert budget.snapshot()["in_flight_calls"] == 0

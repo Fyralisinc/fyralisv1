@@ -41,9 +41,7 @@ def test_kubernetes_store_patches_only_the_closed_target_and_returns_opaque_refe
     )
     store = KubernetesSourceCredentialStoreV1(
         targets={"grafana": target},
-        patch_secret=lambda **values: calls.append(
-            (values["target"], values["merge_patch"])
-        ),
+        patch_secret=lambda **values: calls.append((values["target"], values["merge_patch"])),
     )
 
     reference = store.put(
@@ -100,9 +98,7 @@ def test_kubernetes_store_wraps_transport_failure_without_exposing_secret() -> N
 
     store = KubernetesSourceCredentialStoreV1(
         targets={
-            "grafana": KubernetesSecretTargetV1(
-                namespace="fyralis", secret_name="grafana-source"
-            )
+            "grafana": KubernetesSecretTargetV1(namespace="fyralis", secret_name="grafana-source")
         },
         patch_secret=fail,
     )
@@ -135,10 +131,13 @@ def test_credential_entry_stores_before_recording_only_an_opaque_reference() -> 
     assert lifecycle.snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY
     assert lifecycle.snapshot.secret_reference == reference
     assert "synthetic-provider-token" not in lifecycle.snapshot.model_dump_json()
-    assert entry.submit(
-        installation_generation=7,
-        credential=SecretStr("replacement-token"),
-    ) == reference
+    assert (
+        entry.submit(
+            installation_generation=7,
+            credential=SecretStr("replacement-token"),
+        )
+        == reference
+    )
     with pytest.raises(SourceConnectionGenerationError):
         entry.submit(
             installation_generation=8,
@@ -176,17 +175,14 @@ def test_in_cluster_transport_builds_one_exact_patch_without_reading_response(
         open_request=open_request,
     )
     transport(
-        target=KubernetesSecretTargetV1(
-            namespace="fyralis-system", secret_name="grafana-source"
-        ),
+        target=KubernetesSecretTargetV1(namespace="fyralis-system", secret_name="grafana-source"),
         merge_patch=b'{"data":{"credential":"dG9rZW4="}}',
     )
 
     assert len(requests) == 1
     request, timeout = requests[0]
     assert request.full_url == (
-        "https://kubernetes.default.svc/api/v1/namespaces/fyralis-system/"
-        "secrets/grafana-source"
+        "https://kubernetes.default.svc/api/v1/namespaces/fyralis-system/secrets/grafana-source"
     )
     assert request.method == "PATCH"
     assert request.get_header("Authorization") == "Bearer service-account-token"
@@ -201,9 +197,7 @@ def test_credential_entry_requires_exact_mounted_projection_and_allows_resubmiss
     stores: list[bytes] = []
     store = KubernetesSourceCredentialStoreV1(
         targets={
-            "grafana": KubernetesSecretTargetV1(
-                namespace="fyralis", secret_name="grafana-source"
-            )
+            "grafana": KubernetesSecretTargetV1(namespace="fyralis", secret_name="grafana-source")
         },
         patch_secret=lambda **values: stores.append(values["merge_patch"]),
     )
@@ -221,9 +215,7 @@ def test_credential_entry_requires_exact_mounted_projection_and_allows_resubmiss
     assert lifecycle.snapshot == before
 
     mounted = SecretStr("submitted-token-λ")
-    reference = entry.submit(
-        installation_generation=7, credential=SecretStr("submitted-token-λ")
-    )
+    reference = entry.submit(installation_generation=7, credential=SecretStr("submitted-token-λ"))
     assert lifecycle.snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY
     assert lifecycle.snapshot.secret_reference == reference
     assert len(stores) == 2
@@ -232,9 +224,10 @@ def test_credential_entry_requires_exact_mounted_projection_and_allows_resubmiss
         entry.submit(installation_generation=7, credential=SecretStr("replacement-token"))
     assert lifecycle.snapshot == before
     mounted = SecretStr("replacement-token")
-    assert entry.submit(
-        installation_generation=7, credential=SecretStr("replacement-token")
-    ) == reference
+    assert (
+        entry.submit(installation_generation=7, credential=SecretStr("replacement-token"))
+        == reference
+    )
     assert "replacement-token" not in lifecycle.snapshot.model_dump_json()
 
 
@@ -298,18 +291,14 @@ def test_mounted_resolver_accepts_kubernetes_rotation_symlink_inside_closed_root
     (generation / "credential").write_text("rotated-token", encoding="utf-8")
     (root / "..data").symlink_to(generation.name)
     (root / "credential").symlink_to("..data/credential")
-    target = KubernetesSecretTargetV1(
-        namespace="fyralis", secret_name="grafana-source"
-    )
+    target = KubernetesSecretTargetV1(namespace="fyralis", secret_name="grafana-source")
     resolver = MountedKubernetesSourceCredentialResolverV1(
         targets={"grafana": target},
         mount_roots={"grafana": root},
     )
 
     secret = resolver.resolve(
-        SourceSecretReferenceV1(
-            secret_id="secret://kubernetes/fyralis/grafana-source/credential"
-        )
+        SourceSecretReferenceV1(secret_id="secret://kubernetes/fyralis/grafana-source/credential")
     )
 
     assert secret.get_secret_value() == "rotated-token"
@@ -329,15 +318,11 @@ def test_mounted_resolver_rejects_unknown_and_escaping_references(tmp_path: Path
 
     with pytest.raises(SourceCredentialCustodyError, match="escaped"):
         resolver.resolve(
-            SourceSecretReferenceV1(
-                secret_id="secret://kubernetes/fyralis/jira-source/credential"
-            )
+            SourceSecretReferenceV1(secret_id="secret://kubernetes/fyralis/jira-source/credential")
         )
     with pytest.raises(SourceCredentialCustodyError, match="not mounted"):
         resolver.resolve(
-            SourceSecretReferenceV1(
-                secret_id="secret://kubernetes/fyralis/other-source/credential"
-            )
+            SourceSecretReferenceV1(secret_id="secret://kubernetes/fyralis/other-source/credential")
         )
 
 

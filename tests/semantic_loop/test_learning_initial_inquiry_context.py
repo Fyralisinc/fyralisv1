@@ -283,11 +283,14 @@ def test_initial_account_reaches_resumed_question_and_progress_survives_restart(
                 await session.initialize()
                 selected = await session.call_tool(
                     "select_learning_questions",
-                    current_authored_arguments("select_learning_questions", {
-                        "result": handles.issue(
-                            second_model.discover_learning(discovery).model_dump(mode="json")
-                        )
-                    }),
+                    current_authored_arguments(
+                        "select_learning_questions",
+                        {
+                            "result": handles.issue(
+                                second_model.discover_learning(discovery).model_dump(mode="json")
+                            )
+                        },
+                    ),
                 )
                 assert not selected.is_error, selected
                 assert "seed_ids" in selected.structured_content, selected.structured_content
@@ -380,6 +383,7 @@ def test_initial_account_reaches_resumed_question_and_progress_survives_restart(
         assert inquiry_id in {item.investigation_id for item in request.resumable_investigations}, (
             "The existing inquiry was not issued to Learning for resumption"
         )
+
         def prepare_selected(canonical_seed_id):
             question = prepare(canonical_seed_id)
             prepared_questions[canonical_seed_id] = question

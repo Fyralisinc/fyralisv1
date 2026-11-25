@@ -9,16 +9,20 @@ from tests.retrieval.conftest import register_object
 
 
 def test_scope_growth_traverses_only_new_frontier_and_keeps_unchanged_history(
-    connection_factory, tenant, monkeypatch,
+    connection_factory,
+    tenant,
+    monkeypatch,
 ):
     app, request, bootstrap, owner, _, support = _creation_scenario(connection_factory, tenant)
     related = register_object(app.objects, tenant, "Boreal", "workspace-related")
     independent = register_object(app.objects, tenant, "Ceramic", "workspace-independent")
     _seed_state(app, tenant, request.principal, related, support, 2, participants=(owner,))
     _seed_state(app, tenant, request.principal, independent, support, 2)
-    request = request.model_copy(update={
-        "context": app.retrieval.bootstrap(tenant, request.principal, bootstrap),
-    })
+    request = request.model_copy(
+        update={
+            "context": app.retrieval.bootstrap(tenant, request.principal, bootstrap),
+        }
+    )
     traversals, history_reads = [], []
     discover, history = app.object_states.discover_referenced_active, app.object_states.load_history
 
@@ -52,9 +56,11 @@ def test_scope_growth_traverses_only_new_frontier_and_keeps_unchanged_history(
     history_reads.clear()
 
     # An independent new root contributes exactly its own frontier.
-    session.bootstrap = session.bootstrap.model_copy(update={
-        "object_ids": (related.object_id, independent.object_id),
-    })
+    session.bootstrap = session.bootstrap.model_copy(
+        update={
+            "object_ids": (related.object_id, independent.object_id),
+        }
+    )
     session._bootstrap_context = None
     advanced = session.turn()
     assert traversals == [(independent.object_id,)]

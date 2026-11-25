@@ -23,10 +23,10 @@ from fyralis.semantic_loop.object_states import (
 from tests.retrieval.conftest import bind_objects, register_object
 from tests.support.app_identity_ingestion import NoModel
 from tests.support.app_shared_identity_batch import CONFIG, staged
+from tests.support.draft_edit_choices import assess_fixture_support
 from tests.support.native_mcp import client
 from tests.support.retrieval_document_retrieval import _entitlement, _ledger, _occurrence
 from tests.support.semantic_loop_object_states import _start_run
-from tests.support.draft_edit_choices import assess_fixture_support
 
 QUESTION = "What operational availability has been confirmed?"
 CONTAMINATED = "The financing archive records a EUR 900000 invoice; payment remains pending."
@@ -269,7 +269,9 @@ def test_native_exact_question_repairs_same_entry_and_cold_publication_preserves
                             "investigation_decisions": [],
                         },
                     }
-                    staged = await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": proposal}))
+                    staged = await assess_fixture_support(
+                        sdk, await sdk.call_tool("stage_state_changes", {"submission": proposal})
+                    )
                     assert not staged.is_error, staged
                     assert staged.structured_content["settled"], staged
                     choice = next(
@@ -278,16 +280,19 @@ def test_native_exact_question_repairs_same_entry_and_cold_publication_preserves
                         if row.get("belief") == belief and row["kind"] == "fields"
                     )
                     assert choice["owner"] == owner and choice["question"] == QUESTION
-                    bad = await assess_fixture_support(sdk, await sdk.call_tool(
-                        "amend_state_changes",
-                        {
-                            "amendment": {
-                                "updates": [
-                                    {"target": choice["target"], "fields": {"belief": None}}
-                                ],
-                            }
-                        },
-                    ))
+                    bad = await assess_fixture_support(
+                        sdk,
+                        await sdk.call_tool(
+                            "amend_state_changes",
+                            {
+                                "amendment": {
+                                    "updates": [
+                                        {"target": choice["target"], "fields": {"belief": None}}
+                                    ],
+                                }
+                            },
+                        ),
+                    )
                     assert not bad.is_error and not bad.structured_content["settled"], bad
                     assert "identity" in json.dumps(bad.structured_content).lower()
                     choice = next(
@@ -295,24 +300,27 @@ def test_native_exact_question_repairs_same_entry_and_cold_publication_preserves
                         for row in bad.structured_content["edit_targets"]
                         if row.get("belief") == belief and row["kind"] == "fields"
                     )
-                    corrected = await assess_fixture_support(sdk, await sdk.call_tool(
-                        "amend_state_changes",
-                        {
-                            "amendment": {
-                                "updates": [
-                                    {
-                                        "target": choice["target"],
-                                        "fields": {
-                                            "current_answer": CORRECT,
-                                            "consequence": (
-                                                "Restores the source-grounded incident answer."
-                                            ),
-                                        },
-                                    }
-                                ],
-                            }
-                        },
-                    ))
+                    corrected = await assess_fixture_support(
+                        sdk,
+                        await sdk.call_tool(
+                            "amend_state_changes",
+                            {
+                                "amendment": {
+                                    "updates": [
+                                        {
+                                            "target": choice["target"],
+                                            "fields": {
+                                                "current_answer": CORRECT,
+                                                "consequence": (
+                                                    "Restores the source-grounded incident answer."
+                                                ),
+                                            },
+                                        }
+                                    ],
+                                }
+                            },
+                        ),
+                    )
                     assert not corrected.is_error and corrected.structured_content["settled"], (
                         corrected
                     )

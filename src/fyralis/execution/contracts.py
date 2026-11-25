@@ -9,14 +9,19 @@ from pydantic import Field, field_serializer, model_validator
 from fyralis.execution.conditions import ConditionAssessment, MaintainedCondition
 from fyralis.execution.decisions import DecisionPrompt, DecisionReceipt, DecisionRequirement
 from fyralis.execution.goal_completion import GoalCompletionBasis
+from fyralis.execution.goal_pursuit import GoalStepBasis
 from fyralis.execution.outcomes import MaintainedOutcome, OutcomeAssessment
 from fyralis.execution.preparation_contracts import (
-    ArgumentHandoff, DraftBoundStep, ExactWriteReadback, PursuitBoundStep, StepRequirement, WorkStepBinding,
+    ArgumentHandoff,
+    DraftBoundStep,
+    ExactWriteReadback,
+    PursuitBoundStep,
+    StepRequirement,
+    WorkStepBinding,
     validate_step_requirements,
 )
-from fyralis.execution.goal_pursuit import GoalStepBasis
-from fyralis.foundation.pursuit_allowance import PursuitAllowanceView
 from fyralis.foundation import AccessLabel, Contract
+from fyralis.foundation.pursuit_allowance import PursuitAllowanceView
 from fyralis.tools import (
     ToolDescription,
     ToolFeedback,
@@ -145,13 +150,17 @@ class WorkRequest(Contract):
         ):
             raise ValueError("Checks must use unique installed work tools")
         if any(
-            c.exact_write is not None and (
-                c.exact_write.write_tool not in self.tools or c.exact_write.write_tool == c.tool
+            c.exact_write is not None
+            and (
+                c.exact_write.write_tool not in self.tools
+                or c.exact_write.write_tool == c.tool
                 or not c.resource_ids
             )
             for c in self.checks
         ):
-            raise ValueError("Exact readback requires distinct admitted tools and a scoped resource")
+            raise ValueError(
+                "Exact readback requires distinct admitted tools and a scoped resource"
+            )
         if (self.goal_id is None) != (self.goal_version is None):
             raise ValueError("Pin both Goal identity and version")
         if self.goal_completion is not None and (
@@ -174,17 +183,25 @@ class WorkRequest(Contract):
                 for result in self.goal_step.required_results
             )
         ):
-            raise ValueError("A Goal intervention retains its exact pursuit, Goal, Next and result tools")
+            raise ValueError(
+                "A Goal intervention retains its exact pursuit, Goal, Next and result tools"
+            )
         if (self.capability_id is None) != (self.capability_version is None):
             raise ValueError("Pin both capability identity and version")
         draft_steps = tuple(step for step in self.step_bindings if isinstance(step, DraftBoundStep))
-        pursuit_steps = tuple(step for step in self.step_bindings if isinstance(step, PursuitBoundStep))
+        pursuit_steps = tuple(
+            step for step in self.step_bindings if isinstance(step, PursuitBoundStep)
+        )
         if pursuit_steps and (
-            self.goal_step is None or len(pursuit_steps) != len(self.step_bindings)
-            or self.capability_id is not None or self.execution_binding_version is not None
+            self.goal_step is None
+            or len(pursuit_steps) != len(self.step_bindings)
+            or self.capability_id is not None
+            or self.execution_binding_version is not None
             or len({(s.proposal_receipt_id, s.draft_digest) for s in pursuit_steps}) != 1
         ):
-            raise ValueError("One-off intervention requires one native pursuit proposal and no method pins")
+            raise ValueError(
+                "One-off intervention requires one native pursuit proposal and no method pins"
+            )
         if draft_steps and (
             len(draft_steps) != len(self.step_bindings)
             or self.capability_id is not None
@@ -203,7 +220,9 @@ class WorkRequest(Contract):
             raise ValueError("Decision requirement keys must be unique")
         order = {step.key: i for i, step in enumerate(self.step_bindings)}
         validate_step_requirements(
-            self.step_requirements, self.step_bindings, {check.key: check.tool for check in self.checks}
+            self.step_requirements,
+            self.step_bindings,
+            {check.key: check.tool for check in self.checks},
         )
         for rule in self.decision_requirements:
             if (
@@ -394,10 +413,10 @@ class WorkDecision(Contract):
     @model_validator(mode="after")
     def coherent(self) -> "WorkDecision":
         if self.kind == "invoke_parallel":
-            if len(self.parallel_reads) < 2 or len({r.step_key for r in self.parallel_reads}) != len(
-                self.parallel_reads
-            ):
-                raise ValueError("Parallel execution needs 2–4 distinct planned read steps")
+            if len(self.parallel_reads) < 2 or len(
+                {r.step_key for r in self.parallel_reads}
+            ) != len(self.parallel_reads):
+                raise ValueError("Parallel execution needs 2-4 distinct planned read steps")
         elif self.parallel_reads:
             raise ValueError("Only invoke_parallel carries parallel reads")
         if self.wait is not None and (
@@ -486,10 +505,12 @@ class WorkFrame(Contract):
     @model_validator(mode="after")
     def exact_stale_action(self) -> "WorkFrame":
         if self.stale_action_id is not None and (
-            self.request.goal_step is None or self.has_reservation
+            self.request.goal_step is None
+            or self.has_reservation
             or self.status not in {"needs_attention", "cancelled"}
             or not any(
-                r.command_id == self.stale_action_id and r.status == "rejected"
+                r.command_id == self.stale_action_id
+                and r.status == "rejected"
                 and r.feedback is not None
                 and r.feedback.code in {"live_basis_changed", "live_basis_scope"}
                 for r in self.results
@@ -500,11 +521,17 @@ class WorkFrame(Contract):
 
     @model_validator(mode="after")
     def exact_deferred_waits(self) -> "WorkFrame":
-        plan_keys = {step.key for step in self.plan_history[-1].steps} if self.plan_history else set()
-        if not self.deferred_waits.keys() <= plan_keys or any(
-            wait.reason != "external_event" or wait.originating_action_id is None
-            for wait in self.deferred_waits.values()
-        ) or len({wait.key for wait in self.deferred_waits.values()}) != len(self.deferred_waits):
+        plan_keys = (
+            {step.key for step in self.plan_history[-1].steps} if self.plan_history else set()
+        )
+        if (
+            not self.deferred_waits.keys() <= plan_keys
+            or any(
+                wait.reason != "external_event" or wait.originating_action_id is None
+                for wait in self.deferred_waits.values()
+            )
+            or len({wait.key for wait in self.deferred_waits.values()}) != len(self.deferred_waits)
+        ):
             raise ValueError("Deferred waits require current plan steps and distinct launch waits")
         return self
 
@@ -513,7 +540,8 @@ class WorkFrame(Contract):
         if self.pending_reads:
             commands = {item.command_id for item in self.pending_reads}
             if (
-                self.phase != "tool_reserved" or self.pending is not None
+                self.phase != "tool_reserved"
+                or self.pending is not None
                 or len(commands) != len(self.pending_reads)
                 or not commands <= self.invocation_steps.keys()
                 or any(item not in self.invocations for item in self.pending_reads)
@@ -546,7 +574,9 @@ def settle_result(frame: WorkFrame, result: ToolResult) -> WorkFrame:
 
 
 def interrupt_parallel_reads(
-    frame: WorkFrame, at: datetime, access: AccessLabel,
+    frame: WorkFrame,
+    at: datetime,
+    access: AccessLabel,
 ) -> WorkFrame:
     if not frame.pending_reads:
         return frame
@@ -556,14 +586,22 @@ def interrupt_parallel_reads(
     )
     interrupted = tuple(
         ToolResult(
-            command_id=invocation.command_id, tool=invocation.tool, status="rejected",
-            observed_at=at, access=access, feedback=feedback,
+            command_id=invocation.command_id,
+            tool=invocation.tool,
+            status="rejected",
+            observed_at=at,
+            access=access,
+            feedback=feedback,
         )
         for invocation in frame.pending_reads
     )
-    return frame.model_copy(update={
-        "results": (*frame.results, *interrupted), "pending_reads": (), "phase": "idle",
-    })
+    return frame.model_copy(
+        update={
+            "results": (*frame.results, *interrupted),
+            "pending_reads": (),
+            "phase": "idle",
+        }
+    )
 
 
 class WorkControlCommandReceipt(Contract):
@@ -627,7 +665,9 @@ class WorkFrameView(Contract):
 
 
 class WorkContext(Contract):
-    pursuit_allowance: "PursuitAllowanceView | None" = Field(default=None, exclude_if=lambda v: v is None)
+    pursuit_allowance: "PursuitAllowanceView | None" = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     format_version: Literal[2] = 2
     frame: WorkFrameView
     tools: tuple[ToolDescription, ...]

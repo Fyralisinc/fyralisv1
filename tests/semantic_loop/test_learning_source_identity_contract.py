@@ -123,12 +123,15 @@ def test_source_scope_identity_survives_native_read_publication_and_cold_replay(
 
                             if read_mode == "same_spelling":
                                 progress = searched.structured_content["source_read_progress"]
-                                continuation = next(p["continuation"] for p in progress
-                                                    if p["source_locator"] == source_key)
+                                continuation = next(
+                                    p["continuation"]
+                                    for p in progress
+                                    if p["source_locator"] == source_key
+                                )
                                 while continuation is not None:
-                                    continuation = (
-                                        await read_source(source_key, continuation)
-                                    )["continuation"]
+                                    continuation = (await read_source(source_key, continuation))[
+                                        "continuation"
+                                    ]
                             elif read_mode == "alias":
                                 prior = question.current().model_dump(mode="json")
                                 with (
@@ -150,8 +153,11 @@ def test_source_scope_identity_survives_native_read_publication_and_cold_replay(
                                     question.read_source(source_uri, offset=7)
                                 wrong = await sdk.call_tool(
                                     "read_learning_source",
-                                    {"seed_id": seed_choice, "source_locator": source_uri,
-                                     "continuation": "unissued-page"},
+                                    {
+                                        "seed_id": seed_choice,
+                                        "source_locator": source_uri,
+                                        "continuation": "unissued-page",
+                                    },
                                 )
                                 assert wrong.is_error, wrong
                                 assert "continuation issued" in " ".join(
@@ -207,9 +213,13 @@ def test_source_scope_identity_survives_native_read_publication_and_cold_replay(
                                 assert {
                                     k: v for k, v in before.items() if k != "source_locator"
                                 } == {
-                                    k: v for k, v in page.items()
-                                    if k not in {
-                                        "source_locator", "continuation", "session_time_budget",
+                                    k: v
+                                    for k, v in page.items()
+                                    if k
+                                    not in {
+                                        "source_locator",
+                                        "continuation",
+                                        "session_time_budget",
                                         "seed_id",
                                     }
                                 }
@@ -225,9 +235,9 @@ def test_source_scope_identity_survives_native_read_publication_and_cold_replay(
                                 )
                                 continuation = page["continuation"]
                                 while continuation is not None:
-                                    continuation = (
-                                        await read_source(source_uri, continuation)
-                                    )["continuation"]
+                                    continuation = (await read_source(source_uri, continuation))[
+                                        "continuation"
+                                    ]
 
                             ids = searched.structured_content["eligible_entry_version_ids"]
                             for start in range(0, len(ids), 6):

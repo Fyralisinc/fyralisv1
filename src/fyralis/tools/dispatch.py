@@ -64,7 +64,11 @@ class ToolRejected(Exception):
     """Safe adapter feedback; use only when a write is known not to have happened."""
 
     def __init__(
-        self, code: str, message: str, *, fields: tuple[str, ...] = (),
+        self,
+        code: str,
+        message: str,
+        *,
+        fields: tuple[str, ...] = (),
         retry_after_seconds: int | None = None,
     ):
         self.feedback = ToolFeedback(code=code, message=message, fields=fields)
@@ -218,40 +222,57 @@ class ToolDispatcher:
             ) from error
 
     def write_targets(
-        self, principal: PrincipalContext, request: ToolInvocation,
-        *, resource_ids: frozenset[str] | None,
+        self,
+        principal: PrincipalContext,
+        request: ToolInvocation,
+        *,
+        resource_ids: frozenset[str] | None,
     ) -> frozenset[str]:
         """Resolve a prospective write's destinations for its independent readback."""
         resources = self._verification_resources(principal, request, resource_ids, effect="write")
         targets = frozenset(r.resource_id for r in resources if r.role in {"target", "destination"})
         if not targets:
-            raise ToolRejected("destination_denied", "Choose a write with an authorized destination.")
+            raise ToolRejected(
+                "destination_denied", "Choose a write with an authorized destination."
+            )
         return targets
 
     def verification_targets(
-        self, principal: PrincipalContext, request: ToolInvocation,
-        *, resource_ids: frozenset[str] | None,
+        self,
+        principal: PrincipalContext,
+        request: ToolInvocation,
+        *,
+        resource_ids: frozenset[str] | None,
     ) -> frozenset[str]:
         resources = self._verification_resources(principal, request, resource_ids, effect="read")
         return frozenset(resource.resource_id for resource in resources)
 
     def _verification_resources(
-        self, principal: PrincipalContext, request: ToolInvocation,
-        resource_ids: frozenset[str] | None, *, effect: Effect,
+        self,
+        principal: PrincipalContext,
+        request: ToolInvocation,
+        resource_ids: frozenset[str] | None,
+        *,
+        effect: Effect,
     ) -> tuple[ToolResource, ...]:
         binding = self._bindings.get(request.tool)
         if binding is None or binding.effect != effect or request.tool in self._withdrawn:
-            raise ToolRejected("tool_unavailable", "Choose a currently permitted verification route.")
+            raise ToolRejected(
+                "tool_unavailable", "Choose a currently permitted verification route."
+            )
         conn, grant = self._authorize(principal, binding, self._clock.now())
         try:
-            args = binding.input_type.model_validate_json(canonical_json(_object(request.arguments_json)))
+            args = binding.input_type.model_validate_json(
+                canonical_json(_object(request.arguments_json))
+            )
             candidates = binding.resolve(ToolContext(principal, request.command_id, conn), args)
         except (ValidationError, TypeError, ValueError) as error:
             raise ToolRejected(
                 "argument_type_invalid", "Correct the scoped operation arguments."
             ) from error
         if any(
-            r.connection_id != conn.connection_id or r.resource_id not in grant.resource_ids
+            r.connection_id != conn.connection_id
+            or r.resource_id not in grant.resource_ids
             or (resource_ids is not None and r.resource_id not in resource_ids)
             or not can_read(r.label, principal)
             for r in candidates
@@ -291,7 +312,9 @@ class ToolDispatcher:
                 "not_authorized", "Connect the permitted account or obtain a current scoped grant."
             )
         if binding.expected_connection is not None and conn != binding.expected_connection:
-            raise ToolRejected("connection_changed", "Reconnect the tool under its current account grant.")
+            raise ToolRejected(
+                "connection_changed", "Reconnect the tool under its current account grant."
+            )
         return conn, grant
 
     def discover(
@@ -491,9 +514,7 @@ class ToolDispatcher:
                         "authority_changed", "Prepare again under current authority."
                     )
                 if request.tool in self._withdrawn or binding.resolve(context, args) != resources:
-                    raise ToolRejected(
-                        "inputs_changed", "Refresh the tool and resource revisions."
-                    )
+                    raise ToolRejected("inputs_changed", "Refresh the tool and resource revisions.")
 
             checked_context = ToolContext(
                 principal, request.command_id, conn, check_dispatch, request.corrects_command_id

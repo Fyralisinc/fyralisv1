@@ -187,7 +187,10 @@ class GoalGapHttpApp:
             if set(query) - {"cursor", "limit"} or any(len(v) != 1 for v in query.values()):
                 raise ValueError("Unsupported query parameters")
             if query and route not in {
-                "history", "outcome_list", "outcome_history", "outcome_observations"
+                "history",
+                "outcome_list",
+                "outcome_history",
+                "outcome_observations",
             }:
                 raise ValueError("This route accepts no query parameters")
             code, result = await asyncio.to_thread(
@@ -202,10 +205,13 @@ class GoalGapHttpApp:
         ):
             code, result = 403, {"error": "goal_gap_denied"}
         except GoalClarificationConflict as error:
-            code, result = 409, {
-                "error": "goal_clarification_conflict",
-                "message": str(error),
-            }
+            code, result = (
+                409,
+                {
+                    "error": "goal_clarification_conflict",
+                    "message": str(error),
+                },
+            )
         except (
             GoalNextConflict,
             GoalNextNotReady,
@@ -216,20 +222,26 @@ class GoalGapHttpApp:
         ):
             code, result = 409, {"error": "goal_gap_conflict"}
         except CodexCliTimeout:
-            code, result = 504, {
-                "error": "model_timed_out",
-                "message": (
-                    "The model timed out. Saved results remain available; "
-                    "unfinished work was not completed."
-                ),
-            }
+            code, result = (
+                504,
+                {
+                    "error": "model_timed_out",
+                    "message": (
+                        "The model timed out. Saved results remain available; "
+                        "unfinished work was not completed."
+                    ),
+                },
+            )
         except ConversationAllowanceExceeded:
-            code, result = 429, {
-                "error": "model_allowance_exhausted",
-                "message": (
-                    "The model allowance is exhausted. Already saved results remain available."
-                ),
-            }
+            code, result = (
+                429,
+                {
+                    "error": "model_allowance_exhausted",
+                    "message": (
+                        "The model allowance is exhausted. Already saved results remain available."
+                    ),
+                },
+            )
         except (ValidationError, ValueError, UnicodeError):
             code, result = 400, {"error": "invalid_gap_request"}
         except Exception:
@@ -272,7 +284,9 @@ class GoalGapHttpApp:
                 return 200, self._outcomes.read(principal, goal_id, eid).model_dump(mode="json")
             if route == "outcome_observations":
                 return 200, self._outcomes.observations(
-                    principal, goal_id, eid,
+                    principal,
+                    goal_id,
+                    eid,
                     cursor=query.get("cursor", [""])[0],
                     limit=int(query.get("limit", ["20"])[0]),
                 )

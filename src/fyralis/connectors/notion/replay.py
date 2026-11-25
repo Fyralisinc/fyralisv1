@@ -652,8 +652,10 @@ def _prepare_data_source_rows_from_v3(
             raise ValueError("Notion complete query exceeds its reviewed row bound")
         for row_id in sorted(expected_rows):
             opening, order = prepared_query.opening_row(row_id)
-            if (type(opening.get("archived")) is not bool
-                    or type(opening.get("in_trash")) is not bool):
+            if (
+                type(opening.get("archived")) is not bool
+                or type(opening.get("in_trash")) is not bool
+            ):
                 raise ValueError("Notion query row lifecycle flags are malformed")
             if opening.get("archived") is True or opening.get("in_trash") is True:
                 message = messages_by_order[order]

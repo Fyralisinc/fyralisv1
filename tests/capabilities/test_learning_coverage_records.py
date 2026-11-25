@@ -39,13 +39,17 @@ def test_existing_operations_preserve_bounds_and_meaningful_basis_renewal():
     Draft202012Validator(capability_publication_schema(legacy=True)).validate(raw)
     native = {key: value for key, value in raw.items() if key != "command_id"}
     from fyralis.providers.learning_handles import LearningHandles
+
     handles = LearningHandles()
     handles.issue({"record": original.model_dump(mode="json")})
     issued_native = handles.display(native)
     Draft202012Validator(capability_publication_schema()).validate(issued_native)
-    assert normalize_native_capability_publication(
-        handles.decode(issued_native), (CapabilityView(record=original),)
-    ).read_coverage == coverage
+    assert (
+        normalize_native_capability_publication(
+            handles.decode(issued_native), (CapabilityView(record=original),)
+        ).read_coverage
+        == coverage
+    )
     canonical = normalize_capability_publication(raw, (CapabilityView(record=original),))
     assert canonical.read_coverage == coverage
     # A new accepted basis can renew a record without fabricating a definition change.

@@ -130,7 +130,9 @@ def test_candidate_excerpts_are_separate_exact_sources_not_synthetic_joined_text
 
 def test_same_named_people_can_participate_in_a_supported_collective():
     ctx = IdentityContext(
-        trigger=IdentitySource(evidence_id=EvidenceId("s"), text="Both Alex and Alex need approval."),
+        trigger=IdentitySource(
+            evidence_id=EvidenceId("s"), text="Both Alex and Alex need approval."
+        ),
         candidates=tuple(
             IdentityCandidate(object_id=ObjectId(key), name="Alex", kind=ObjectKind.PERSON)
             for key in ("one", "two")
@@ -143,9 +145,9 @@ def test_same_named_people_can_participate_in_a_supported_collective():
         support=(IdentitySupport(evidence_id=EvidenceId("s"), quote=ctx.trigger.text),),
         reason="Both explicitly refers to the two distinct people named Alex.",
     )
-    assert anchor_identity_output(ctx, IdentityModelOutput(proposals=(p,))).proposals[0].targets == (
-        "one", "two"
-    )
+    assert anchor_identity_output(ctx, IdentityModelOutput(proposals=(p,))).proposals[
+        0
+    ].targets == ("one", "two")
 
 
 @pytest.mark.parametrize("start,expected", [(3, True), (5, True), (6, False)])

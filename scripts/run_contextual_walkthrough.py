@@ -12,27 +12,27 @@ from pathlib import Path
 import psycopg
 from pydantic import BaseModel, ConfigDict
 
-from fyralis.app import compose_runtime, HumanFeedbackRequest, HumanAnswer
+from fyralis.answering import QuestionRequest, ReleasedQuestionAnswer
+from fyralis.app import HumanAnswer, HumanFeedbackRequest, compose_runtime
 from fyralis.app.goal_declarations import GoalDeclarationGrant
 from fyralis.app.human_inquiry_qualification import HumanInquiryDispatchGate, source_files
 from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
-from fyralis.answering import QuestionRequest, ReleasedQuestionAnswer
 from fyralis.foundation import (
+    EvidenceId,
     FrozenClock,
     ObjectId,
-    EvidenceId,
     PrincipalContext,
     PrincipalId,
     RunId,
     TenantId,
 )
 from fyralis.objects import ObjectKind
-from fyralis.providers.codex_transport import CodexCliConfig
+from fyralis.providers.codex_transport import CodexCliConfig, _run_process
 from fyralis.providers.product_ask_cli import ProductAskCliProvider
-from scripts.run_alpen_human_inquiry import Calls, PROFILE
-from scripts.run_human_inquiry_live import Database, SEMANTIC, save, structured as structured_dict
-from scripts.serve_company_preview import NoModel, AskCalls
-from fyralis.providers.codex_transport import _run_process
+from scripts.run_alpen_human_inquiry import PROFILE, Calls
+from scripts.run_human_inquiry_live import SEMANTIC, Database, save
+from scripts.run_human_inquiry_live import structured as structured_dict
+from scripts.serve_company_preview import AskCalls, NoModel
 from tests.retrieval.conftest import register_object
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -137,11 +137,18 @@ def cold(path):
 
 class BoundedCalls(Calls):
     """Reuse the existing contact settlement with a fresh, explicitly smaller allowance."""
+
     def __init__(self, directory, gate, profile):
         self.gate, self.phase = gate, "initial"
         self.deadline = time.monotonic() + profile["wall_seconds"]
-        AskCalls.__init__(self, directory, calls=profile["calls"], input_tokens=profile["input_tokens"],
-                          input_bytes=profile["input_bytes"], runner=_run_process)
+        AskCalls.__init__(
+            self,
+            directory,
+            calls=profile["calls"],
+            input_tokens=profile["input_tokens"],
+            input_bytes=profile["input_bytes"],
+            runner=_run_process,
+        )
 
 
 def continuation_context(directory):
@@ -150,38 +157,67 @@ def continuation_context(directory):
     authority = json.loads((directory / "authority.json").read_text())
     closed = json.loads((directory / "allowance-closeout.json").read_text())
     usage = previous["usage"]
-    if authority["profile"] != PROFILE or not closed["closed"] or usage["physical_calls"] != 2 or usage["reported_input_calls"] != 2 or usage["in_flight_calls"] or usage["unknown_input_calls"]:
+    if (
+        authority["profile"] != PROFILE
+        or not closed["closed"]
+        or usage["physical_calls"] != 2
+        or usage["reported_input_calls"] != 2
+        or usage["in_flight_calls"]
+        or usage["unknown_input_calls"]
+    ):
         raise PermissionError("Continuation requires the settled original two-contact episode")
-    if previous.get("failure", {}).get("message") != "Only the authorized named recipient can read this question":
-        raise PermissionError("This continuation is only for the diagnosed reporting-scope correction")
+    if (
+        previous.get("failure", {}).get("message")
+        != "Only the authorized named recipient can read this question"
+    ):
+        raise PermissionError(
+            "This continuation is only for the diagnosed reporting-scope correction"
+        )
     owned = json.loads((directory / "trial/databases.json").read_text())
     if len(owned) != 1:
         raise PermissionError("Use the exact single retained trial database")
     name = owned[0]["database"]
     with psycopg.connect(dbname="postgres") as admin:
-        if admin.execute("SELECT oid FROM pg_database WHERE datname=%s", (name,)).fetchone() != (owned[0]["oid"],):
+        if admin.execute("SELECT oid FROM pg_database WHERE datname=%s", (name,)).fetchone() != (
+            owned[0]["oid"],
+        ):
             raise PermissionError("Original trial database identity changed")
+
     def connect():
         return psycopg.connect(dbname=name, application_name="fyralis-contextual-continuation")
+
     app = compose_runtime(connect, NoModel(), clock=FrozenClock(NOW))
     with connect() as c:
-        rows = c.execute("SELECT evidence_id FROM semantic_runs.human_request_events WHERE tenant_id=%s AND principal_id=%s AND evidence_id IS NOT NULL",(str(TENANT),str(EMPLOYEE.principal_id))).fetchall()
+        rows = c.execute(
+            "SELECT evidence_id FROM semantic_runs.human_request_events WHERE tenant_id=%s AND principal_id=%s AND evidence_id IS NOT NULL",
+            (str(TENANT), str(EMPLOYEE.principal_id)),
+        ).fetchall()
     if len(rows) != 1:
         raise PermissionError("The retained episode has already progressed; do not repeat it")
     report = EvidenceId(rows[0][0])
-    original = app.evidence.get(TENANT,report,EMPLOYEE)
+    original = app.evidence.get(TENANT, report, EMPLOYEE)
     if original is None:
         raise PermissionError("Original employee explanation is unavailable")
     attrs = dict(original.candidate.attributes)
-    mapping = {"owner":attrs["owner_object_id"],"actor":attrs["actor_object_id"],"subject":json.loads(attrs["subject_object_ids"])[0]}
+    mapping = {
+        "owner": attrs["owner_object_id"],
+        "actor": attrs["actor_object_id"],
+        "subject": json.loads(attrs["subject_object_ids"])[0],
+    }
     frozen = host(connect, NoModel(), mapping)
-    initial = frozen.human_inquiries.review_report(LEARNER,report)
+    initial = frozen.human_inquiries.review_report(LEARNER, report)
     assert initial.result.replayed and initial.question_id and initial.investigation_id
-    frozen.human_inquiries.get_question(EMPLOYEE,initial.question_id)
-    profile = {**PROFILE,"calls":PROFILE["calls"]-usage["physical_calls"],
-               "input_tokens":PROFILE["input_tokens"]-usage["input_tokens"],
-               "input_bytes":PROFILE["input_bytes"]-usage["prompt_bytes"]-usage["response_schema_bytes"]-usage["mcp_response_bytes"]}
-    if min(profile["calls"],profile["input_tokens"],profile["input_bytes"]) <= 0:
+    frozen.human_inquiries.get_question(EMPLOYEE, initial.question_id)
+    profile = {
+        **PROFILE,
+        "calls": PROFILE["calls"] - usage["physical_calls"],
+        "input_tokens": PROFILE["input_tokens"] - usage["input_tokens"],
+        "input_bytes": PROFILE["input_bytes"]
+        - usage["prompt_bytes"]
+        - usage["response_schema_bytes"]
+        - usage["mcp_response_bytes"],
+    }
+    if min(profile["calls"], profile["input_tokens"], profile["input_bytes"]) <= 0:
         raise PermissionError("The original aggregate bound leaves no continuation allowance")
     return profile, owned, name, connect, mapping, report
 
@@ -189,38 +225,71 @@ def continuation_context(directory):
 def recover_readings(directory):
     """Recover missing outer read receipts from exact acknowledged outcomes, without inference."""
     from fyralis.answering import GroundedAnswer, QuestionReleaseReceipt
-    from fyralis.answering.service import _release, _answer_digest
-    from fyralis.retrieval import BootstrapRequest, BootstrapMode, RetrievalBudget, ReconciliationCoverageInput
-    record=json.loads((directory/"receipt.json").read_text())
-    old=json.loads((directory/"cold-input.json").read_text())
-    app=host(lambda:psycopg.connect(dbname=old["database"]),NoModel(),old["mapping"])
-    releases=[]
-    for raw,saved in zip(old["questions"],(record["before"],record["after"]),strict=True):
-        delivered=GroundedAnswer.model_validate_json(json.dumps(saved))
-        request=QuestionRequest.model_validate_json(json.dumps({**raw,"snapshot":delivered.snapshot.model_dump(mode="json")}))
-        steps=app.answering.answer_steps(request,with_receipt=True)
-        prepared=next(steps)
+    from fyralis.answering.service import _answer_digest, _release
+    from fyralis.retrieval import (
+        BootstrapMode,
+        BootstrapRequest,
+        ReconciliationCoverageInput,
+        RetrievalBudget,
+    )
+
+    record = json.loads((directory / "receipt.json").read_text())
+    old = json.loads((directory / "cold-input.json").read_text())
+    app = host(lambda: psycopg.connect(dbname=old["database"]), NoModel(), old["mapping"])
+    releases = []
+    for raw, saved in zip(old["questions"], (record["before"], record["after"]), strict=True):
+        delivered = GroundedAnswer.model_validate_json(json.dumps(saved))
+        request = QuestionRequest.model_validate_json(
+            json.dumps({**raw, "snapshot": delivered.snapshot.model_dump(mode="json")})
+        )
+        steps = app.answering.answer_steps(request, with_receipt=True)
+        prepared = next(steps)
         # The journal verifies the exact request/context/config digest before returning its
         # acknowledged output. This is receipt issuance, not resuming historical research.
-        journal=app.journal.begin_or_load(prepared)
-        outcome=journal.terminal_outcome
+        journal = app.journal.begin_or_load(prepared)
+        outcome = journal.terminal_outcome
         assert outcome and outcome.question_inputs
-        answer=_release(request,prepared.context,outcome,app.answering._document_catalog,app.answering._evidence_reader)
-        assert answer.model_dump_json()==delivered.model_dump_json()
-        frozen=prepared.context.unsettled_reconciliation_coverage
+        answer = _release(
+            request,
+            prepared.context,
+            outcome,
+            app.answering._document_catalog,
+            app.answering._evidence_reader,
+        )
+        assert answer.model_dump_json() == delivered.model_dump_json()
+        frozen = prepared.context.unsettled_reconciliation_coverage
         assert frozen is not None and not frozen.pending_target_handles
-        coverage=ReconciliationCoverageInput(scope_id=frozen.scope_id,complete=frozen.complete,note=frozen.note)
-        receipt=QuestionReleaseReceipt(version=3,request=request,inputs=outcome.question_inputs,
-            bootstrap=BootstrapRequest(mode=BootstrapMode.ANSWER,scope_id=request.question_run_id,snapshot=request.snapshot,
-                question=request.question,object_ids=(),reconciliation_coverage=coverage,
-                budget=RetrievalBudget(max_results=10,max_characters=request.config.bootstrap_max_characters)),
-            coverage=coverage,answer_digest=_answer_digest(answer,version=3))
-        released=ReleasedQuestionAnswer(answer=answer,receipt=receipt)
-        app.answering.reauthorize(COLLEAGUE,released,require_current_coverage=False)
-        releases.append(released.model_dump(mode="json"));steps.close()
-    target=directory/"cold-input-v3.json"
-    if target.exists():raise PermissionError("Preserve prior recovery evidence; use the existing v3 reading receipt")
-    save(target,{k:v for k,v in old.items() if k!="questions"}|{"releases":releases})
+        coverage = ReconciliationCoverageInput(
+            scope_id=frozen.scope_id, complete=frozen.complete, note=frozen.note
+        )
+        receipt = QuestionReleaseReceipt(
+            version=3,
+            request=request,
+            inputs=outcome.question_inputs,
+            bootstrap=BootstrapRequest(
+                mode=BootstrapMode.ANSWER,
+                scope_id=request.question_run_id,
+                snapshot=request.snapshot,
+                question=request.question,
+                object_ids=(),
+                reconciliation_coverage=coverage,
+                budget=RetrievalBudget(
+                    max_results=10, max_characters=request.config.bootstrap_max_characters
+                ),
+            ),
+            coverage=coverage,
+            answer_digest=_answer_digest(answer, version=3),
+        )
+        released = ReleasedQuestionAnswer(answer=answer, receipt=receipt)
+        app.answering.reauthorize(COLLEAGUE, released, require_current_coverage=False)
+        releases.append(released.model_dump(mode="json"))
+        steps.close()
+    target = directory / "cold-input-v3.json"
+    if target.exists():
+        raise PermissionError(
+            "Preserve prior recovery evidence; use the existing v3 reading receipt"
+        )
+    save(target, {k: v for k, v in old.items() if k != "questions"} | {"releases": releases})
     return target
 
 
@@ -311,7 +380,7 @@ def run(directory, native, audit, continuation=None):
             )
         card = app.human_inquiries.get_question(EMPLOYEE, initial.question_id)
         calls.phase = "colleague-before"
-        before_request, before, before_release = ask(app, "before")
+        _before_request, before, before_release = ask(app, "before")
         receipt.update(
             initial=initial.model_dump(mode="json"),
             question=card.model_dump(mode="json"),
@@ -342,7 +411,7 @@ def run(directory, native, audit, continuation=None):
             and updated.investigation_id == initial.investigation_id
         )
         calls.phase = "colleague-after"
-        after_request, after, after_release = ask(app, "after")
+        _after_request, after, after_release = ask(app, "after")
         assert after.segments and any(s.citations for s in after.segments)
         receipt.update(
             reply=str(reply.evidence_id),
@@ -434,34 +503,100 @@ def run(directory, native, audit, continuation=None):
 
 def evaluate_saved(directory, output, native, audit):
     """One separately authorized reviewer contact; no re-intake, reply or answer generation."""
-    gate=Gate(native,audit);gate.check()
-    if output.exists():raise PermissionError("Use a fresh evaluation receipt directory")
-    record=json.loads((directory/"receipt.json").read_text())
-    ancestor=Path(json.loads((directory/"authority.json").read_text())["continuation_of"])
-    prior=json.loads((ancestor/"receipt.json").read_text())["usage"]
-    current=record["usage"]
-    if prior["physical_calls"]+current["physical_calls"]!=7 or any(u["in_flight_calls"] or u["unknown_input_calls"] for u in (prior,current)):
+    gate = Gate(native, audit)
+    gate.check()
+    if output.exists():
+        raise PermissionError("Use a fresh evaluation receipt directory")
+    record = json.loads((directory / "receipt.json").read_text())
+    ancestor = Path(json.loads((directory / "authority.json").read_text())["continuation_of"])
+    prior = json.loads((ancestor / "receipt.json").read_text())["usage"]
+    current = record["usage"]
+    if prior["physical_calls"] + current["physical_calls"] != 7 or any(
+        u["in_flight_calls"] or u["unknown_input_calls"] for u in (prior, current)
+    ):
         raise PermissionError("The study must contain exactly seven settled prior contacts")
     # Run the exact historical-reader proof in a fresh process with every model blocked.
-    replay=subprocess.run([sys.executable,str(Path(__file__).resolve()),"--cold-input",str((directory/"cold-input-v3.json").resolve())],cwd=ROOT,capture_output=True,text=True,timeout=60)
-    if replay.returncode:raise PermissionError("Saved reader proof failed: "+replay.stderr)
-    output.mkdir(mode=0o700,parents=True)
-    (output/"cold.log").write_text(replay.stdout+replay.stderr)
-    profile={**PROFILE,"calls":1,"input_tokens":100_000,"input_bytes":1_000_000,"wall_seconds":300}
-    save(output/"authority.json",{"profile":profile,"scope":"One final independent value review; total study contacts <= 8", "study":str(directory.resolve()),"native_proof":str(native.resolve()),"audit_proof":str(audit.resolve())})
-    calls=BoundedCalls(output/"calls",gate,profile);calls.phase="independent-value-review"
-    model=ProductAskCliProvider(CodexCliConfig(model=PROFILE["model"],reasoning_effort=PROFILE["reasoning_effort"]),runner=calls.invoke,tool_runner=calls.invoke,stage_preflight=calls.stage_preflight)
-    result={"passed":False,"cold_replayed":True}
+    replay = subprocess.run(
+        [
+            sys.executable,
+            str(Path(__file__).resolve()),
+            "--cold-input",
+            str((directory / "cold-input-v3.json").resolve()),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    if replay.returncode:
+        raise PermissionError("Saved reader proof failed: " + replay.stderr)
+    output.mkdir(mode=0o700, parents=True)
+    (output / "cold.log").write_text(replay.stdout + replay.stderr)
+    profile = {
+        **PROFILE,
+        "calls": 1,
+        "input_tokens": 100_000,
+        "input_bytes": 1_000_000,
+        "wall_seconds": 300,
+    }
+    save(
+        output / "authority.json",
+        {
+            "profile": profile,
+            "scope": "One final independent value review; total study contacts <= 8",
+            "study": str(directory.resolve()),
+            "native_proof": str(native.resolve()),
+            "audit_proof": str(audit.resolve()),
+        },
+    )
+    calls = BoundedCalls(output / "calls", gate, profile)
+    calls.phase = "independent-value-review"
+    model = ProductAskCliProvider(
+        CodexCliConfig(model=PROFILE["model"], reasoning_effort=PROFILE["reasoning_effort"]),
+        runner=calls.invoke,
+        tool_runner=calls.invoke,
+        stage_preflight=calls.stage_preflight,
+    )
+    result = {"passed": False, "cold_replayed": True}
     try:
-        payload={k:v for k,v in record.items() if k not in {"failure","usage","elapsed_seconds","passed"}}
-        review=structured(model,"value-review",
-            "Independently judge this synthetic study. You did not author its question. Compare the original explanation, actual question, simulated employee reply, native current inquiry and cited before/after accounts. Was the question neutral and worthwhile? Did its answer add consequential knowledge absent initially, even if the original question remains partly unresolved? Is the saved understanding better supported with scope and uncertainty preserved? Flag unsupported policy, causation, universal rules or measured benefit. Do not reward counts, JSON or confidence; negative verdicts are allowed. This demonstrates simulated employee value, not real employee elicitation. Technical permission/reader recovery is separately proven and does not establish semantic quality.\n"+json.dumps({"initial_explanation":EXPLANATION,"observed":payload},default=str),Review)
-        result.update(passed=True,evaluation=review.model_dump(mode="json"),semantic_value_passed=review.useful_inquiry and review.supported_gain)
+        payload = {
+            k: v
+            for k, v in record.items()
+            if k not in {"failure", "usage", "elapsed_seconds", "passed"}
+        }
+        review = structured(
+            model,
+            "value-review",
+            "Independently judge this synthetic study. You did not author its question. Compare the original explanation, actual question, simulated employee reply, native current inquiry and cited before/after accounts. Was the question neutral and worthwhile? Did its answer add consequential knowledge absent initially, even if the original question remains partly unresolved? Is the saved understanding better supported with scope and uncertainty preserved? Flag unsupported policy, causation, universal rules or measured benefit. Do not reward counts, JSON or confidence; negative verdicts are allowed. This demonstrates simulated employee value, not real employee elicitation. Technical permission/reader recovery is separately proven and does not establish semantic quality.\n"
+            + json.dumps({"initial_explanation": EXPLANATION, "observed": payload}, default=str),
+            Review,
+        )
+        result.update(
+            passed=True,
+            evaluation=review.model_dump(mode="json"),
+            semantic_value_passed=review.useful_inquiry and review.supported_gain,
+        )
     finally:
-        result["usage"]=calls.budget.snapshot();result["aggregate_physical_calls"]=prior["physical_calls"]+current["physical_calls"]+result["usage"]["physical_calls"]
-        result["aggregate_input_tokens"]=prior["input_tokens"]+current["input_tokens"]+result["usage"]["input_tokens"]
-        save(output/"receipt.json",result);save(output/"allowance-closeout.json",{"closed":True,"used":result["usage"]["physical_calls"],"unused_retired":1-result["usage"]["physical_calls"]});calls.close()
-    db=Database(output/"trial");db.owned=json.loads((directory/"trial/databases.json").read_text());db.retire()
+        result["usage"] = calls.budget.snapshot()
+        result["aggregate_physical_calls"] = (
+            prior["physical_calls"] + current["physical_calls"] + result["usage"]["physical_calls"]
+        )
+        result["aggregate_input_tokens"] = (
+            prior["input_tokens"] + current["input_tokens"] + result["usage"]["input_tokens"]
+        )
+        save(output / "receipt.json", result)
+        save(
+            output / "allowance-closeout.json",
+            {
+                "closed": True,
+                "used": result["usage"]["physical_calls"],
+                "unused_retired": 1 - result["usage"]["physical_calls"],
+            },
+        )
+        calls.close()
+    db = Database(output / "trial")
+    db.owned = json.loads((directory / "trial/databases.json").read_text())
+    db.retire()
     return result
 
 
@@ -472,9 +607,21 @@ def main():
     parser.add_argument("--audit-proof", type=Path)
     parser.add_argument("--authorize-live", action="store_true")
     parser.add_argument("--cold-input", type=Path)
-    parser.add_argument("--evaluate-saved", type=Path, help="Separately authorized final one-contact review of a cold-proven saved study")
-    parser.add_argument("--recover-readings", type=Path, help="Provider-free issuance of saved read receipts from the exact acknowledged study outcomes")
-    parser.add_argument("--continue-from", type=Path, help="Separately authorized continuation of the diagnosed stopped episode; fresh remaining allowance only")
+    parser.add_argument(
+        "--evaluate-saved",
+        type=Path,
+        help="Separately authorized final one-contact review of a cold-proven saved study",
+    )
+    parser.add_argument(
+        "--recover-readings",
+        type=Path,
+        help="Provider-free issuance of saved read receipts from the exact acknowledged study outcomes",
+    )
+    parser.add_argument(
+        "--continue-from",
+        type=Path,
+        help="Separately authorized continuation of the diagnosed stopped episode; fresh remaining allowance only",
+    )
     args = parser.parse_args()
     if args.recover_readings:
         print(recover_readings(args.recover_readings))
@@ -484,7 +631,11 @@ def main():
         return
     if not (args.authorize_live and args.output and args.native_proof and args.audit_proof):
         parser.error("Live requires explicit authorization, fresh output and native/audit proofs")
-    result = (evaluate_saved(args.evaluate_saved,args.output,args.native_proof,args.audit_proof) if args.evaluate_saved else run(args.output, args.native_proof, args.audit_proof, args.continue_from))
+    result = (
+        evaluate_saved(args.evaluate_saved, args.output, args.native_proof, args.audit_proof)
+        if args.evaluate_saved
+        else run(args.output, args.native_proof, args.audit_proof, args.continue_from)
+    )
     print(
         json.dumps(
             {

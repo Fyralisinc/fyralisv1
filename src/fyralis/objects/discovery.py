@@ -235,8 +235,9 @@ def _exact_support_quote(source: str, quote: str) -> str:
     return first.group(1)
 
 
-def _native_mention(context: IdentityContext, mention: Mention,
-                    reference: SourceReferenceInput) -> bool:
+def _native_mention(
+    context: IdentityContext, mention: Mention, reference: SourceReferenceInput
+) -> bool:
     """Recognize exact provider syntax, never a name or an unscoped public key."""
     if str(reference.source_instance_id) != context.trigger.source_instance_id:
         return False
@@ -252,11 +253,18 @@ def _native_mention(context: IdentityContext, mention: Mention,
         return False
     for token in tokens:
         for start, end in source_spans(context.trigger.text, token):
-            if start <= mention.start and mention.end <= end and (
-                reference.namespace != "jira.issue.key" or (
-                    (start == 0 or not context.trigger.text[start - 1].isalnum())
-                    and (end == len(context.trigger.text)
-                         or not context.trigger.text[end].isalnum())
+            if (
+                start <= mention.start
+                and mention.end <= end
+                and (
+                    reference.namespace != "jira.issue.key"
+                    or (
+                        (start == 0 or not context.trigger.text[start - 1].isalnum())
+                        and (
+                            end == len(context.trigger.text)
+                            or not context.trigger.text[end].isalnum()
+                        )
+                    )
                 )
             ):
                 return True
@@ -273,45 +281,64 @@ def new_native_reference(context: IdentityContext, mention: Mention) -> SourceRe
     if source is None:
         return None
     attributes = dict(context.trigger.attributes)
-    if (source.startswith("jira:")
-            or attributes.get("source_primary_reference_namespace", "").startswith("jira.")
-            or attributes.get("native_signal_type", "").startswith("jira.")):
+    if (
+        source.startswith("jira:")
+        or attributes.get("source_primary_reference_namespace", "").startswith("jira.")
+        or attributes.get("native_signal_type", "").startswith("jira.")
+    ):
         account = re.fullmatch(r"\[(?:~accountid|jira:user):([^\]\s]+)\]", mention.text)
         namespace, value = (
             ("jira.user.id", account.group(1)) if account else ("jira.issue.key", mention.text)
         )
         if account or re.fullmatch(r"[A-Z][A-Z0-9]+-\d+", mention.text):
-            return SourceReferenceInput(source_instance_id=SourceInstanceId(source),
-                                        namespace=namespace, value=value)
-    if (source.startswith("slack:")
-            or attributes.get("native_signal_type", "").startswith("slack.")) and (
-        user := re.fullmatch(r"<@([A-Z0-9]+)>", mention.text)
-    ):
-        return SourceReferenceInput(source_instance_id=SourceInstanceId(source),
-                                    namespace="slack.user.id", value=user.group(1))
+            return SourceReferenceInput(
+                source_instance_id=SourceInstanceId(source), namespace=namespace, value=value
+            )
+    if (
+        source.startswith("slack:") or attributes.get("native_signal_type", "").startswith("slack.")
+    ) and (user := re.fullmatch(r"<@([A-Z0-9]+)>", mention.text)):
+        return SourceReferenceInput(
+            source_instance_id=SourceInstanceId(source),
+            namespace="slack.user.id",
+            value=user.group(1),
+        )
     return None
 
 
-def _validate_creation(context: IdentityContext, proposal: IdentityProposal,
-                       earlier: dict[str, IdentityProposal]) -> None:
+def _validate_creation(
+    context: IdentityContext, proposal: IdentityProposal, earlier: dict[str, IdentityProposal]
+) -> None:
     """New policy only; saved pre-policy contexts retain their original protocol."""
     if context.creation_policy is None:
         return
-    native = [c for c in context.candidates for ref in c.native_references
-              if _native_mention(context, proposal.mention, ref)]
+    native = [
+        c
+        for c in context.candidates
+        for ref in c.native_references
+        if _native_mention(context, proposal.mention, ref)
+    ]
     if native:
         raise IdentityValidationError(
             "native identity already exists for this source occurrence; use match with its "
             "issued candidate, or unresolved if the source is contradictory. Candidates: "
             + repr([str(c.object_id) for c in native])
         )
-    collisions = {str(c.object_id) for c in context.candidates
-                  if c.kind == proposal.kind and proposal.name
-                  and normalize_alias(proposal.name) in {
-                      normalize_alias(c.name), *(normalize_alias(a) for a in c.aliases)}}
-    collisions.update(key for key, previous in earlier.items()
-                      if previous.kind == proposal.kind and previous.name and proposal.name
-                      and normalize_alias(previous.name) == normalize_alias(proposal.name))
+    collisions = {
+        str(c.object_id)
+        for c in context.candidates
+        if c.kind == proposal.kind
+        and proposal.name
+        and normalize_alias(proposal.name)
+        in {normalize_alias(c.name), *(normalize_alias(a) for a in c.aliases)}
+    }
+    collisions.update(
+        key
+        for key, previous in earlier.items()
+        if previous.kind == proposal.kind
+        and previous.name
+        and proposal.name
+        and normalize_alias(previous.name) == normalize_alias(proposal.name)
+    )
     supplied = set(proposal.distinct_from)
     if not supplied <= {str(c.object_id) for c in context.candidates} | earlier.keys():
         raise IdentityValidationError("distinct_from must contain issued identity candidates")
@@ -322,8 +349,7 @@ def _validate_creation(context: IdentityContext, proposal: IdentityProposal,
             "establishing a separate namesake; otherwise keep unresolved. Candidates: "
             + repr(sorted(collisions))
         )
-    if supplied and not any(s.evidence_id == context.trigger.evidence_id
-                            for s in proposal.support):
+    if supplied and not any(s.evidence_id == context.trigger.evidence_id for s in proposal.support):
         raise IdentityValidationError("distinct creation requires exact trigger support")
 
 

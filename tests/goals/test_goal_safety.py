@@ -31,9 +31,7 @@ def test_direct_goal_admission_accepts_issued_nontrigger_support_only(issued):  
     assert disposition.rejection is None
     assert disposition.operations[0].operation_evidence_ids == ("old-source",)
     unissued = call.model_copy(
-        update={
-            "basis_evidence": (RunHandle(kind=HandleKind.EVIDENCE, token="unissued"),)
-        }
+        update={"basis_evidence": (RunHandle(kind=HandleKind.EVIDENCE, token="unissued"),)}
     )
     assert admit_goal_group((unissued,), context, snapshot, ()).rejection is not None
 

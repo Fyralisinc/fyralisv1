@@ -39,24 +39,41 @@ class CoreProvider(CodexCliProvider):
     def propose_atomic_joint_batch(self, request, sources, *args, **kwargs):
         self.generations += 1
         current = reconciliation_request(request, identity_pending=True)
-        owner = next(o.object.token for o in current.object_catalog
-                     if o.canonical_name == "Project Lantern")
-        self.people = {o.canonical_name: o.object.token for o in current.object_catalog
-                       if o.kind == "person"}
+        owner = next(
+            o.object.token for o in current.object_catalog if o.canonical_name == "Project Lantern"
+        )
+        self.people = {
+            o.canonical_name: o.object.token for o in current.object_catalog if o.kind == "person"
+        }
         self.basis = current.trigger_evidence_handles[0].token
-        return {"identity_batch": None, "response": {
-            "kind": "finalize", "objects": [], "open_investigations": [],
-            "investigation_decisions": [], "goal_updates": [{
-                "operation": "add", "goal": None, "owner": owner,
-                "desired_state": "Deliver the integrated launch plan requested by Maya.",
-                "standing": "inferred", "grounded_objects": [owner],
-                "contextual_objects": [self.people.get("Maya", "S1/N1"), self.people["Owen"]],
-                "basis_evidence": [self.basis], "inherit_prior_support": False,
-                "close_reason": None,
-                "reason": "Maya requested the plan and approves release scope; "
-                          "Owen owns implementation.",
-            }],
-        }}
+        return {
+            "identity_batch": None,
+            "response": {
+                "kind": "finalize",
+                "objects": [],
+                "open_investigations": [],
+                "investigation_decisions": [],
+                "goal_updates": [
+                    {
+                        "operation": "add",
+                        "goal": None,
+                        "owner": owner,
+                        "desired_state": "Deliver the integrated launch plan requested by Maya.",
+                        "standing": "inferred",
+                        "grounded_objects": [owner],
+                        "contextual_objects": [
+                            self.people.get("Maya", "S1/N1"),
+                            self.people["Owen"],
+                        ],
+                        "basis_evidence": [self.basis],
+                        "inherit_prior_support": False,
+                        "close_reason": None,
+                        "reason": "Maya requested the plan and approves release scope; "
+                        "Owen owns implementation.",
+                    }
+                ],
+            },
+        }
 
 
 class CloseReportedGoal(CoreProvider):
@@ -64,15 +81,27 @@ class CloseReportedGoal(CoreProvider):
         from fyralis.providers.native_joint_wire import expand
 
         current = reconciliation_request(request, identity_pending=True)
-        return expand({"identity_batch": None, "response": {
-            "kind": "finalize", "objects": [], "open_investigations": [],
-            "investigation_decisions": [], "goal_updates": [{
-                "operation": "close", "goal": current.goals[0].handle.token,
-                "standing": "inferred", "close_reason": "achieved",
-                "basis_evidence": [current.trigger_evidence_handles[0].token],
-                "reason": "This fixture source reports the scoped plan complete.",
-            }],
-        }})
+        return expand(
+            {
+                "identity_batch": None,
+                "response": {
+                    "kind": "finalize",
+                    "objects": [],
+                    "open_investigations": [],
+                    "investigation_decisions": [],
+                    "goal_updates": [
+                        {
+                            "operation": "close",
+                            "goal": current.goals[0].handle.token,
+                            "standing": "inferred",
+                            "close_reason": "achieved",
+                            "basis_evidence": [current.trigger_evidence_handles[0].token],
+                            "reason": "This fixture source reports the scoped plan complete.",
+                        }
+                    ],
+                },
+            }
+        )
 
 
 def setup(connection_factory, tenant, *, new_person=False, search=False):
@@ -80,8 +109,10 @@ def setup(connection_factory, tenant, *, new_person=False, search=False):
         connection_factory,
         tenant,
         (SOURCE,),
-        write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}
-                                     | ({RunCapability.SEARCH} if search else set())),
+        write_capabilities=frozenset(
+            {RunCapability.OBJECT_STATE, RunCapability.GOAL}
+            | ({RunCapability.SEARCH} if search else set())
+        ),
     )
     objects = {}
     for name, kind in (
@@ -107,11 +138,22 @@ def test_historical_core_review_targets_supported_goal_operations(operation):
         "evidence": [{"handle": "E1", "content": "The scoped plan remains unapproved."}],
         "proposal": {"response": {"goal_updates": [{"operation": operation}]}},
     }
-    result = review.feedback(inputs, {
-        "complete": False, "reviewed_evidence": ["E1"],
-        "gaps": [{"goal_index": 0, "goal": None, "evidence": "E1", "quote": "remains unapproved",
-                  "reason": "Correct the proposed lifecycle or intent against this scope."}],
-    })
+    result = review.feedback(
+        inputs,
+        {
+            "complete": False,
+            "reviewed_evidence": ["E1"],
+            "gaps": [
+                {
+                    "goal_index": 0,
+                    "goal": None,
+                    "evidence": "E1",
+                    "quote": "remains unapproved",
+                    "reason": "Correct the proposed lifecycle or intent against this scope.",
+                }
+            ],
+        },
+    )
     assert result["targets"] == [{"path": "/response/goal_updates/0", "kind": "goal_row"}]
 
 
@@ -123,10 +165,19 @@ def test_historical_review_schema_preserves_trigger_and_support_scope():
         "evidence": [{"handle": "S1", "content": "A supported earlier commitment."}],
         "proposal": {"response": {"goal_updates": [{"operation": "revise"}]}},
     }
-    result = {"complete": False, "reviewed_evidence": ["E1", "E2"], "gaps": [{
-        "goal_index": 0, "goal": None, "evidence": "S1", "quote": "earlier commitment",
-        "reason": "Preserve the supported earlier commitment.",
-    }]}
+    result = {
+        "complete": False,
+        "reviewed_evidence": ["E1", "E2"],
+        "gaps": [
+            {
+                "goal_index": 0,
+                "goal": None,
+                "evidence": "S1",
+                "quote": "earlier commitment",
+                "reason": "Preserve the supported earlier commitment.",
+            }
+        ],
+    }
     schema = review.schema(inputs)
     jsonschema.Draft202012Validator(schema).validate(result)
     assert review.feedback(inputs, result)["targets"]
@@ -196,8 +247,13 @@ def test_active_goal_author_complete_basis_preserves_owner_and_replay(
     connection_factory, tenant, interrupted, private
 ):
     _participant_correction_workflow(
-        connection_factory, tenant, interrupted, private, correction=True,
-        prior_owner_only=True, closed=False,
+        connection_factory,
+        tenant,
+        interrupted,
+        private,
+        correction=True,
+        prior_owner_only=True,
+        closed=False,
     )
 
 
@@ -213,14 +269,16 @@ def _participant_correction_workflow(
             app.objects, tenant, "Rook", "prior-company", kind=ObjectKind.ORGANIZATION
         )
     if correction or prior_owner_only:
+
         class MistakenInitialParticipant(CoreProvider):
             def propose_atomic_joint_batch(self, *args, **kwargs):
                 proposal = super().propose_atomic_joint_batch(*args, **kwargs)
                 row = proposal["response"]["goal_updates"][0]
                 if prior_owner_only:
                     request = reconciliation_request(args[0], identity_pending=True)
-                    row["owner"] = next(o.object.token for o in request.object_catalog
-                                        if o.canonical_name == "Rook")
+                    row["owner"] = next(
+                        o.object.token for o in request.object_catalog if o.canonical_name == "Rook"
+                    )
                 # Deliberately inject an earlier attribution error. Its immutable
                 # publication must survive correction of the current Goal.
                 if correction:
@@ -228,8 +286,11 @@ def _participant_correction_workflow(
                 return proposal
 
         baseline = MistakenInitialParticipant()
-    baseline_config = CONFIG.model_copy(update={"company_state_owner_object_id": company.object_id}
-                                         ) if prior_owner_only else CONFIG
+    baseline_config = (
+        CONFIG.model_copy(update={"company_state_owner_object_id": company.object_id})
+        if prior_owner_only
+        else CONFIG
+    )
     assert SharedIdentityBatchRunner(app, baseline, baseline_config).run(public, ids).acknowledged
 
     def append_source(key, text, viewer, protected=False):
@@ -237,9 +298,13 @@ def _participant_correction_workflow(
             update={"attributes": (("native_signal_type", "architecture_decisions.adr.decision"),)}
         )
         if protected:
-            source = source.model_copy(update={"access": source.access.model_copy(
-                update={"required_compartments": frozenset({"private"})}
-            )})
+            source = source.model_copy(
+                update={
+                    "access": source.access.model_copy(
+                        update={"required_compartments": frozenset({"private"})}
+                    )
+                }
+            )
         evidence = app.evidence.append_for_identity(source, "held:" + key).evidence
         bind_objects(app.objects, evidence, (objects["Project Lantern"],), viewer)
         return evidence.evidence_id
@@ -248,12 +313,15 @@ def _participant_correction_workflow(
         completed = append_source(
             "closed-plan", "Project Lantern completed its launch plan.", public
         )
-        assert SharedIdentityBatchRunner(app, CloseReportedGoal(), baseline_config).run(
-            public, (completed,)
-        ).acknowledged
+        assert (
+            SharedIdentityBatchRunner(app, CloseReportedGoal(), baseline_config)
+            .run(public, (completed,))
+            .acknowledged
+        )
     snapshot = app.retrieval.freeze_snapshot(tenant, public, RunId("before-closed-participant"))
-    previous = app.goals.load(tenant, public, snapshot,
-                             object_ids=(objects["Project Lantern"].object_id,)).goals[0]
+    previous = app.goals.load(
+        tenant, public, snapshot, object_ids=(objects["Project Lantern"].object_id,)
+    ).goals[0]
     assert previous.status == ("closed" if closed else "active")
     viewer = (
         public.model_copy(update={"compartments": frozenset({"private"})}) if private else public
@@ -261,8 +329,8 @@ def _participant_correction_workflow(
     text = (
         "Maya requested and approved Project Lantern's launch plan; Owen implemented it. "
         "Priya only attended the discussion and did not request, implement or approve the plan."
-        if correction else
-        "Priya reviewed Project Lantern's completed launch plan and approved its release scope."
+        if correction
+        else "Priya reviewed Project Lantern's completed launch plan and approved its release scope."
     )
     if prior_owner_only:
         text = "Rook: " + text
@@ -281,9 +349,15 @@ def _participant_correction_workflow(
                 from fyralis.providers import IdentityBatchLookup
                 from fyralis.semantic_loop import GoalLookupCall
 
-                lookup_batch(IdentityBatchLookup.model_validate_json(json.dumps({
-                    "sources": [{"source": "S1", "names": ["Rook"]}],
-                })))
+                lookup_batch(
+                    IdentityBatchLookup.model_validate_json(
+                        json.dumps(
+                            {
+                                "sources": [{"source": "S1", "names": ["Rook"]}],
+                            }
+                        )
+                    )
+                )
                 current = reconciliation_request(current_turn(), identity_pending=True)
                 owner = next(o.object for o in current.object_catalog if o.canonical_name == "Rook")
                 kwargs["lookup_goals"](GoalLookupCall(owner=owner).model_dump(mode="json"))
@@ -291,15 +365,22 @@ def _participant_correction_workflow(
             if not any(g.desired_state == previous.desired_state for g in current.goals):
                 from fyralis.semantic_loop import GoalLookupCall
 
-                owner = next(o.object for o in current.object_catalog
-                             if o.canonical_name == "Project Lantern")
+                owner = next(
+                    o.object
+                    for o in current.object_catalog
+                    if o.canonical_name == "Project Lantern"
+                )
                 kwargs["lookup_goals"](GoalLookupCall(owner=owner).model_dump(mode="json"))
                 current = reconciliation_request(current_turn(), identity_pending=True)
             goal = next(g for g in current.goals if g.desired_state == previous.desired_state)
-            self.person = next(o.object.token for o in current.object_catalog
-                               if o.canonical_name == "Priya")
-            self.supported_people = [o.object.token for o in current.object_catalog
-                                     if o.canonical_name in {"Maya", "Owen"}]
+            self.person = next(
+                o.object.token for o in current.object_catalog if o.canonical_name == "Priya"
+            )
+            self.supported_people = [
+                o.object.token
+                for o in current.object_catalog
+                if o.canonical_name in {"Maya", "Owen"}
+            ]
             self.prior_basis = [h.token for h in goal.basis_evidence]
             if closed or correction:
                 from fyralis.semantic_loop import InlineSearchQuestions
@@ -310,9 +391,9 @@ def _participant_correction_workflow(
                 delivered = {e.handle.token for e in current.evidence}
                 unread = tuple(h for h in self.prior_basis if h not in delivered)
                 if unread:
-                    execute_search(InlineSearchQuestions(
-                        questions=tuple("evidence:" + h for h in unread)
-                    ))
+                    execute_search(
+                        InlineSearchQuestions(questions=tuple("evidence:" + h for h in unread))
+                    )
                 refreshed = reconciliation_request(current_turn(), identity_pending=True)
                 assert set(self.prior_basis) <= {e.handle.token for e in refreshed.evidence}
                 if prior_owner_only:
@@ -321,28 +402,50 @@ def _participant_correction_workflow(
                     }
             self.basis = current.trigger_evidence_handles[0].token
             self.revision = {
-                "operation": "revise", "goal": goal.handle.token, "owner": None,
-                "desired_state": goal.desired_state, "standing": "inferred",
-                "grounded_objects": [h.token for h in goal.grounded_objects
-                                     if h.token != self.person],
+                "operation": "revise",
+                "goal": goal.handle.token,
+                "owner": None,
+                "desired_state": goal.desired_state,
+                "standing": "inferred",
+                "grounded_objects": [
+                    h.token for h in goal.grounded_objects if h.token != self.person
+                ],
                 "contextual_objects": self.supported_people if correction else [self.person],
                 "basis_evidence": [*self.prior_basis, self.basis],
                 "inherit_prior_support": not correction,
                 "close_reason": None,
                 "reason": "Retain the precise roles established by the source.",
             }
-            return expand({"identity_batch": None, "response": {
-                "kind": "finalize", "goal_updates": [self.revision],
-                "open_investigations": [],
-                "investigation_decisions": [], "objects": [{"object": goal.owner.token,
-                    "beliefs": [{"decision": "current", "stable_question": "Who reviewed the plan?",
-                        "current_answer": text, "basis_evidence_handles": [self.basis],
-                        "admission_path": "direct_durable", "contextual_objects": [self.person],
-                        "consequence": (
-                            "Retains the source's precise participant roles in completed work."
-                        ),
-                    }], "remove": []}],
-            }})
+            return expand(
+                {
+                    "identity_batch": None,
+                    "response": {
+                        "kind": "finalize",
+                        "goal_updates": [self.revision],
+                        "open_investigations": [],
+                        "investigation_decisions": [],
+                        "objects": [
+                            {
+                                "object": goal.owner.token,
+                                "beliefs": [
+                                    {
+                                        "decision": "current",
+                                        "stable_question": "Who reviewed the plan?",
+                                        "current_answer": text,
+                                        "basis_evidence_handles": [self.basis],
+                                        "admission_path": "direct_durable",
+                                        "contextual_objects": [self.person],
+                                        "consequence": (
+                                            "Retains the source's precise participant roles in completed work."
+                                        ),
+                                    }
+                                ],
+                                "remove": [],
+                            }
+                        ],
+                    },
+                }
+            )
 
         def review_core_goal_participation(self, *args, **kwargs):
             raise AssertionError("retired independent reviewer was invoked")
@@ -366,16 +469,27 @@ def _participant_correction_workflow(
     current_snapshot = app.retrieval.freeze_snapshot(
         tenant, viewer, RunId("closed-participant-read")
     )
-    goal = app.goals.load(tenant, viewer, current_snapshot,
-                         goal_ids=(previous.goal_id,)).goals[0]
-    assert (goal.goal_id, goal.desired_state, goal.owner_object_id, goal.standing,
-            goal.status, goal.close_reason) == (
-        previous.goal_id, previous.desired_state, previous.owner_object_id, previous.standing,
-        previous.status, previous.close_reason)
+    goal = app.goals.load(tenant, viewer, current_snapshot, goal_ids=(previous.goal_id,)).goals[0]
+    assert (
+        goal.goal_id,
+        goal.desired_state,
+        goal.owner_object_id,
+        goal.standing,
+        goal.status,
+        goal.close_reason,
+    ) == (
+        previous.goal_id,
+        previous.desired_state,
+        previous.owner_object_id,
+        previous.standing,
+        previous.status,
+        previous.close_reason,
+    )
     expected_people = ("Maya", "Owen") if correction else ("Maya", "Owen", "Priya")
     assert set(goal.contextual_object_ids) == {objects[n].object_id for n in expected_people}
-    person_goals = app.goals.load(tenant, viewer, current_snapshot,
-                                 object_ids=(objects["Priya"].object_id,)).goals
+    person_goals = app.goals.load(
+        tenant, viewer, current_snapshot, object_ids=(objects["Priya"].object_id,)
+    ).goals
     if correction:
         assert objects["Priya"].object_id in previous.grounded_object_ids
         assert objects["Priya"].object_id not in goal.grounded_object_ids
@@ -383,8 +497,13 @@ def _participant_correction_workflow(
     else:
         assert person_goals == (goal,)
     assert set(goal.supporting_evidence_ids) == {*previous.supporting_evidence_ids, evidence_id}
-    history = app.goals.history(tenant, viewer, current_snapshot, goal_id=goal.goal_id,
-                               publication_sequence=goal.publication_sequence)
+    history = app.goals.history(
+        tenant,
+        viewer,
+        current_snapshot,
+        goal_id=goal.goal_id,
+        publication_sequence=goal.publication_sequence,
+    )
     assert history[1] == previous and goal.version == previous.version + 1
     assert runner.run(viewer, (evidence_id,)).replayed
     assert (model.generations, model.checks, model.corrections) == (1, 0, 0)
@@ -393,9 +512,7 @@ def _participant_correction_workflow(
         assert not app.goals.load(tenant, public, public_snapshot, goal_ids=(goal.goal_id,)).goals
 
 
-def test_same_author_person_creation_publishes_canonical_goal_links(
-    connection_factory, tenant
-):
+def test_same_author_person_creation_publishes_canonical_goal_links(connection_factory, tenant):
     app, ids, viewer, _, _ = setup(connection_factory, tenant, new_person=True)
 
     class NewPerson(CoreProvider):
@@ -443,9 +560,7 @@ def test_same_author_person_creation_publishes_canonical_goal_links(
     assert (model.generations, model.checks, model.corrections) == (1, 0, 0)
 
 
-def test_author_supplied_roles_publish_person_lookup_and_cold_replay(
-    connection_factory, tenant
-):
+def test_author_supplied_roles_publish_person_lookup_and_cold_replay(connection_factory, tenant):
     app, ids, viewer, objects, model = setup(connection_factory, tenant)
     runner = SharedIdentityBatchRunner(app, model, CONFIG)
     result = runner.run(viewer, ids)
@@ -481,13 +596,13 @@ def test_participation_only_revision_reuses_the_pursuit_and_survives_replay(
     app, ids, viewer, objects, historical = setup(connection_factory, tenant, search=True)
     assert SharedIdentityBatchRunner(app, historical, CONFIG).run(viewer, ids).acknowledged
     snapshot = app.retrieval.freeze_snapshot(tenant, viewer, RunId("before-participant"))
-    previous = app.goals.load(tenant, viewer, snapshot,
-                             owner_object_ids=(objects["Project Lantern"].object_id,)).goals[0]
-    source = candidate(tenant, "decisions", "participant-followup", "1", order=2,
-                       content=SOURCE)
-    source = source.model_copy(update={"attributes": (
-        ("native_signal_type", "architecture_decisions.adr.decision"),
-    )})
+    previous = app.goals.load(
+        tenant, viewer, snapshot, owner_object_ids=(objects["Project Lantern"].object_id,)
+    ).goals[0]
+    source = candidate(tenant, "decisions", "participant-followup", "1", order=2, content=SOURCE)
+    source = source.model_copy(
+        update={"attributes": (("native_signal_type", "architecture_decisions.adr.decision"),)}
+    )
     evidence = app.evidence.append_for_identity(source, "held:participant-followup").evidence
     bind_objects(app.objects, evidence, (objects["Project Lantern"],), viewer)
 
@@ -498,12 +613,17 @@ def test_participation_only_revision_reuses_the_pursuit_and_survives_replay(
             existing = next(g for g in current.goals if g.desired_state == previous.desired_state)
             from fyralis.semantic_loop import InlineSearchQuestions
 
-            args[0](InlineSearchQuestions(questions=(
-                "evidence:" + existing.basis_evidence[0].token,
-            )))
+            args[0](
+                InlineSearchQuestions(questions=("evidence:" + existing.basis_evidence[0].token,))
+            )
             row = proposal["response"]["goal_updates"][0]
-            row.update(operation="revise", goal=existing.handle.token, owner=None,
-                       desired_state=previous.desired_state, inherit_prior_support=True)
+            row.update(
+                operation="revise",
+                goal=existing.handle.token,
+                owner=None,
+                desired_state=previous.desired_state,
+                inherit_prior_support=True,
+            )
             return proposal
 
     model = ReviseParticipant()
@@ -511,14 +631,19 @@ def test_participation_only_revision_reuses_the_pursuit_and_survives_replay(
     result = runner.run(viewer, (evidence.evidence_id,))
     assert result.acknowledged
     after = app.retrieval.freeze_snapshot(tenant, viewer, RunId("after-participant"))
-    current = app.goals.load(tenant, viewer, after,
-                            object_ids=(objects["Maya"].object_id,)).goals[0]
+    current = app.goals.load(tenant, viewer, after, object_ids=(objects["Maya"].object_id,)).goals[
+        0
+    ]
     assert (current.goal_id, current.owner_object_id, current.desired_state, current.standing) == (
-        previous.goal_id, previous.owner_object_id, previous.desired_state, previous.standing
+        previous.goal_id,
+        previous.owner_object_id,
+        previous.desired_state,
+        previous.standing,
     )
     assert current.version == previous.version + 1
     assert set(current.contextual_object_ids) == {
-        objects["Maya"].object_id, objects["Owen"].object_id
+        objects["Maya"].object_id,
+        objects["Owen"].object_id,
     }
     assert set(previous.supporting_evidence_ids) <= set(current.supporting_evidence_ids)
     assert runner.run(viewer, (evidence.evidence_id,)).replayed
@@ -534,12 +659,23 @@ def test_omitted_goal_is_not_mechanically_invented_or_sent_to_another_model(
         def propose_atomic_joint_batch(self, request, sources, *args, **kwargs):
             proposal = super().propose_atomic_joint_batch(request, sources, *args, **kwargs)
             owner = proposal["response"]["goal_updates"].pop()["owner"]
-            proposal["response"]["objects"] = [{"object": owner, "beliefs": [{
-                "decision": "current", "stable_question": "What launch work was requested?",
-                "current_answer": SOURCE, "admission_path": "direct_durable",
-                "basis_evidence_handles": [self.basis], "contextual_objects": [],
-                "consequence": "Retain source-backed knowledge despite missing Goal selection.",
-            }], "remove": []}]
+            proposal["response"]["objects"] = [
+                {
+                    "object": owner,
+                    "beliefs": [
+                        {
+                            "decision": "current",
+                            "stable_question": "What launch work was requested?",
+                            "current_answer": SOURCE,
+                            "admission_path": "direct_durable",
+                            "basis_evidence_handles": [self.basis],
+                            "contextual_objects": [],
+                            "consequence": "Retain source-backed knowledge despite missing Goal selection.",
+                        }
+                    ],
+                    "remove": [],
+                }
+            ]
             from fyralis.providers.native_joint_wire import expand
 
             return expand(proposal)
@@ -551,8 +687,9 @@ def test_omitted_goal_is_not_mechanically_invented_or_sent_to_another_model(
     assert (model.generations, model.checks, model.corrections) == (1, 0, 0)
     with connection_factory() as c:
         assert c.execute("SELECT count(*) FROM semantic_runs.goal_versions").fetchone() == (0,)
-        assert c.execute("SELECT statement FROM semantic_runs.object_local_state_entry_versions"
-                         ).fetchone() == (SOURCE,)
+        assert c.execute(
+            "SELECT statement FROM semantic_runs.object_local_state_entry_versions"
+        ).fetchone() == (SOURCE,)
 
 
 def test_core_source_relationship_reaches_composed_worker_and_protected_personal_view(
@@ -592,8 +729,9 @@ def test_core_source_relationship_reaches_composed_worker_and_protected_personal
                 value[field] = [
                     {
                         "source": source["handle"],
-                        "quote": ("Maya requested the plan from Owen "
-                                  "and must approve its release scope."),
+                        "quote": (
+                            "Maya requested the plan from Owen and must approve its release scope."
+                        ),
                     }
                 ]
             assert session.submit(

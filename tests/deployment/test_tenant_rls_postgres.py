@@ -78,12 +78,15 @@ def test_runtime_role_without_or_with_wrong_tenant_context_sees_no_other_tenant(
 
 @pytest.mark.postgres
 def test_runtime_role_cannot_insert_a_row_for_another_tenant() -> None:
-    with _disposable_database() as (database_url, roles, passwords), psycopg.connect(
-        database_url,
-        user=roles["evidence-coordinator"],
-        password=passwords["evidence-coordinator"],
-        autocommit=True,
-    ) as connection:
+    with (
+        _disposable_database() as (database_url, roles, passwords),
+        psycopg.connect(
+            database_url,
+            user=roles["evidence-coordinator"],
+            password=passwords["evidence-coordinator"],
+            autocommit=True,
+        ) as connection,
+    ):
         bind_tenant_session(connection, "tenant-policy")
         with pytest.raises(psycopg.errors.InsufficientPrivilege, match="row-level security"):
             connection.execute(

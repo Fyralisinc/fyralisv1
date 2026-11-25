@@ -250,10 +250,9 @@ it("preserves an unsent draft when history is denied and retries only protected 
   mount();
   await user.click(screen.getByRole("button", { name: "Ask Fyralis" }));
   await screen.findByRole("button", { name: "Retry saved conversation" });
-  fireEvent.change(
-    screen.getByRole("textbox", { name: "Ask Fyralis" }),
-    { target: { value: "Keep my unsubmitted question" } },
-  );
+  fireEvent.change(screen.getByRole("textbox", { name: "Ask Fyralis" }), {
+    target: { value: "Keep my unsubmitted question" },
+  });
   denied = false;
   await user.click(
     screen.getByRole("button", { name: "Retry saved conversation" }),
@@ -261,9 +260,9 @@ it("preserves an unsent draft when history is denied and retries only protected 
   await screen.findByText(
     "Authorized reply to Restored after permission grant",
   );
-  expect(
-    screen.getByRole("textbox", { name: "Ask Fyralis" }),
-  ).toHaveValue("Keep my unsubmitted question");
+  expect(screen.getByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(
+    "Keep my unsubmitted question",
+  );
   expect(
     fetch.mock.calls.every(
       ([, init]) => !init?.method || init.method === "GET",

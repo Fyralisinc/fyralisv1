@@ -2,6 +2,7 @@
 
 import asyncio
 from dataclasses import replace
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 import pytest
@@ -295,6 +296,11 @@ def test_native_binding_selects_delivered_observed_bodies_without_attaching_unre
         lambda tools: _through_sdk(tools, actor),
         Mock(return_value=("seed", "later")),
         lambda seed: earlier if seed == "seed" else later,
+        # A standalone contact deliberately prepares only one pending question.
+        # This proof needs the combined session's multi-question boundary so it
+        # can verify that support read for one question is bound only to another
+        # question that explicitly selects it.
+        goal_reasoning=SimpleNamespace(started=False),
     )
 
 

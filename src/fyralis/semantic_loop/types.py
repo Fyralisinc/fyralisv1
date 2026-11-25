@@ -896,7 +896,8 @@ class ObjectLocalStateContext(Contract):
         ):
             raise ValueError("State identity representative requires an Object handle")
         if (
-            not self.entries and self.legacy_orientation is None
+            not self.entries
+            and self.legacy_orientation is None
             and self.representative_object_handle is None
             and self.write_scope == "direct"
             and self.state_entry_count is None
@@ -1082,9 +1083,7 @@ class SavedGoalContext(Contract):
     goal_id: NonEmpty
     goal_version_id: NonEmpty
     records: Annotated[tuple[SavedGoalRecord, ...], Field(max_length=2)] = ()
-    not_supplied: Annotated[
-        tuple[Literal["assessment", "next"], ...], Field(max_length=2)
-    ] = ()
+    not_supplied: Annotated[tuple[Literal["assessment", "next"], ...], Field(max_length=2)] = ()
 
     @model_validator(mode="after")
     def coherent_records(self) -> "SavedGoalContext":
@@ -1092,7 +1091,8 @@ class SavedGoalContext(Contract):
         if len(set(kinds)) != len(kinds) or len(set(self.not_supplied)) != len(self.not_supplied):
             raise ValueError("Saved Goal records and missing kinds must be unique")
         if set(kinds) & set(self.not_supplied) or set(kinds) | set(self.not_supplied) != {
-            "assessment", "next"
+            "assessment",
+            "next",
         }:
             raise ValueError("Saved Goal coverage must identify each supplied or missing kind")
         return self
@@ -1103,9 +1103,13 @@ class SemanticTurnRequest(Contract):
     question_findings: bool = Field(default=False, exclude_if=lambda value: not value)
     question_state_answers: bool = Field(default=False, exclude_if=lambda value: not value)
     question_state_composition: bool = Field(default=False, exclude_if=lambda value: not value)
-    pursuit_allowance: PursuitAllowanceView | None = Field(default=None, exclude_if=lambda v: v is None)
+    pursuit_allowance: PursuitAllowanceView | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     question_user_message: str | None = Field(default=None, exclude_if=lambda v: v is None)
-    question_reply_target: HumanReplyTarget | None = Field(default=None, exclude_if=lambda v: v is None)
+    question_reply_target: HumanReplyTarget | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     question_work_available: bool = Field(default=False, exclude_if=lambda v: not v)
     question_work_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
     question_workflow_controls: tuple[WorkflowControlBinding, ...] = Field(
@@ -1738,7 +1742,9 @@ class SemanticRunRequest(Contract):
         default=(), exclude_if=lambda value: not value
     )
     question_user_message: str | None = Field(default=None, exclude_if=lambda v: v is None)
-    question_reply_target: HumanReplyTarget | None = Field(default=None, exclude_if=lambda v: v is None)
+    question_reply_target: HumanReplyTarget | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     question_work_available: bool = Field(default=False, exclude_if=lambda v: not v)
     question_work_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
     question_workflow_controls: tuple[WorkflowControlBinding, ...] = Field(
@@ -1831,9 +1837,7 @@ class SemanticRunRequest(Contract):
             or len({item.investigation_id for item in selections}) != len(selections)
         ):
             raise ValueError("inquiry selection requires bounded unique assimilation context")
-        if self.prior_goal_lookups and (
-            RunCapability.GOAL not in self.capabilities
-        ):
+        if self.prior_goal_lookups and (RunCapability.GOAL not in self.capabilities):
             raise ValueError("prior Goal lookup requires capability and bounded receipts")
         if any(
             r.attempt_number != 0 or r.ordinal != index
@@ -1851,15 +1855,13 @@ class SemanticRunRequest(Contract):
         # access, and publication still requires independent source grounding.
         if len(self.direct_state_object_ids) != len(set(self.direct_state_object_ids)):
             raise ValueError("direct State Object seeds must be unique")
-        if (
-            len(self.state_read_selections) != len(set(self.state_read_selections))
-            or any(
-                make_run_handle(
-                    self.tenant_id, self.context.snapshot, HandleKind.EVIDENCE, str(evidence_id)
-                ) not in self.context.trigger.evidence_handles
-                or object_id not in self.direct_state_object_ids
-                for evidence_id, object_id in self.state_read_selections
+        if len(self.state_read_selections) != len(set(self.state_read_selections)) or any(
+            make_run_handle(
+                self.tenant_id, self.context.snapshot, HandleKind.EVIDENCE, str(evidence_id)
             )
+            not in self.context.trigger.evidence_handles
+            or object_id not in self.direct_state_object_ids
+            for evidence_id, object_id in self.state_read_selections
         ):
             raise ValueError("State read selections require unique issued source/owner pairs")
         explicit_read_owners = {owner for _, owner in self.state_read_selections}

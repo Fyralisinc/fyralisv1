@@ -161,12 +161,15 @@ def test_native_broad_then_new_exact_name_reads_state_after_rollback_and_publish
                         },
                     }
                     accepted = (
-                        await assess_fixture_support(sdk, await sdk.call_tool(
-                            "stage_state_changes",
-                            {
-                                "submission": proposal,
-                            },
-                        ))
+                        await assess_fixture_support(
+                            sdk,
+                            await sdk.call_tool(
+                                "stage_state_changes",
+                                {
+                                    "submission": proposal,
+                                },
+                            ),
+                        )
                     ).structured_content
                     assert accepted["settled"], accepted
                     broad = (
@@ -236,32 +239,35 @@ def test_native_broad_then_new_exact_name_reads_state_after_rollback_and_publish
                     assert recipe(inspected_sessions[0])[1:] == before_repeat
                     assert state_rows(connection_factory) == before
                     amended = (
-                        await assess_fixture_support(sdk, await sdk.call_tool(
-                            "amend_state_changes",
-                            {
-                                "amendment": {
-                                    "additions": [
-                                        {
-                                            "target": draft_choice(
-                                                body["draft_status"],
-                                                kind="collection",
-                                                label="objects",
-                                            ),
-                                            "value": {
-                                                "object": required["object"],
-                                                "beliefs": [
-                                                    {
-                                                        "belief": required["belief"],
-                                                        "decision": "unaffected",
-                                                    }
-                                                ],
-                                                "remove": [],
-                                            },
-                                        }
-                                    ],
-                                }
-                            },
-                        ))
+                        await assess_fixture_support(
+                            sdk,
+                            await sdk.call_tool(
+                                "amend_state_changes",
+                                {
+                                    "amendment": {
+                                        "additions": [
+                                            {
+                                                "target": draft_choice(
+                                                    body["draft_status"],
+                                                    kind="collection",
+                                                    label="objects",
+                                                ),
+                                                "value": {
+                                                    "object": required["object"],
+                                                    "beliefs": [
+                                                        {
+                                                            "belief": required["belief"],
+                                                            "decision": "unaffected",
+                                                        }
+                                                    ],
+                                                    "remove": [],
+                                                },
+                                            }
+                                        ],
+                                    }
+                                },
+                            ),
+                        )
                     ).structured_content
                     assert amended["settled"], amended
                     return {"result": {"done": True}}

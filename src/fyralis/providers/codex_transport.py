@@ -14,7 +14,7 @@ from pathlib import Path
 from tempfile import TemporaryFile
 from uuid import UUID, uuid4
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator  # type: ignore[import-untyped]
 
 _REASONING_EFFORTS = frozenset({"low", "medium", "high", "xhigh"})
 
@@ -113,16 +113,22 @@ class CodexCliConfig:
             )
         if not isfinite(self.timeout_seconds) or self.timeout_seconds <= 0:
             raise ValueError("Codex CLI timeout_seconds must be positive")
-        if (not isfinite(self.learning_goal_timeout_seconds)
-                or self.learning_goal_timeout_seconds <= 0):
+        if (
+            not isfinite(self.learning_goal_timeout_seconds)
+            or self.learning_goal_timeout_seconds <= 0
+        ):
             raise ValueError("Codex CLI learning_goal_timeout_seconds must be positive")
         if not self.executable.strip():
             raise ValueError("Codex CLI executable must be nonempty")
         if self.native_context_characters < 256:
             raise ValueError("Native context target must be at least 256 characters")
-        if any(type(value) is not int or value < 1 for value in (
-            self.native_tool_calls, self.response_bytes,
-        )):
+        if any(
+            type(value) is not int or value < 1
+            for value in (
+                self.native_tool_calls,
+                self.response_bytes,
+            )
+        ):
             raise ValueError("Native tool and response limits must be positive integers")
 
 

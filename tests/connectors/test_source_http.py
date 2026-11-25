@@ -224,15 +224,12 @@ def test_auth_malformed_json_and_retry_after_fail_safely() -> None:
 
 def test_authentication_failure_refreshes_once_and_rebuilds_authorization() -> None:
     refreshed: list[bool] = []
-    with mock_source(
-        [(401, {}, b"expired"), (200, {}, b'{"ok":true}')]
-    ) as (base_url, requests):
+    with mock_source([(401, {}, b"expired"), (200, {}, b'{"ok":true}')]) as (base_url, requests):
         client = SourceHttpClient(
             base_url=base_url,
             credential=SourceRuntimeCredentialV1(secret=SecretStr("expired-token")),
             credential_refresh=lambda: (
-                refreshed.append(True)
-                or SourceRuntimeCredentialV1(secret=SecretStr("fresh-token"))
+                refreshed.append(True) or SourceRuntimeCredentialV1(secret=SecretStr("fresh-token"))
             ),
             limits=SourceHttpLimitsV1(max_attempts=1),
             request_budget=2,
@@ -258,8 +255,7 @@ def test_authentication_refresh_is_bounded_to_one_attempt() -> None:
             base_url=base_url,
             credential=SourceRuntimeCredentialV1(secret=SecretStr("expired-token")),
             credential_refresh=lambda: (
-                refreshes.append(True)
-                or SourceRuntimeCredentialV1(secret=SecretStr("fresh-token"))
+                refreshes.append(True) or SourceRuntimeCredentialV1(secret=SecretStr("fresh-token"))
             ),
             limits=SourceHttpLimitsV1(max_attempts=1),
             request_budget=2,
@@ -277,9 +273,7 @@ def test_authentication_refresh_consumes_the_shared_request_budget() -> None:
         client = SourceHttpClient(
             base_url=base_url,
             credential=SourceRuntimeCredentialV1(secret=SecretStr("expired-token")),
-            credential_refresh=lambda: SourceRuntimeCredentialV1(
-                secret=SecretStr("fresh-token")
-            ),
+            credential_refresh=lambda: SourceRuntimeCredentialV1(secret=SecretStr("fresh-token")),
             limits=SourceHttpLimitsV1(max_attempts=1),
             request_budget=1,
         )

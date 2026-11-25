@@ -180,7 +180,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / "architecture" / "public_api_snapshot.json"
 EXPLICIT_PUBLIC_MODELS: tuple[type[BaseModel], ...] = (
     CreateGoalRequest,
-    MediaSubmission, MediaUploadReceipt, MediaContributionStatus,
+    MediaSubmission,
+    MediaUploadReceipt,
+    MediaContributionStatus,
     GoalDeclarationGrant,
     GoalDeclarationReceipt,
     CompanySourceImportReceiptV1,

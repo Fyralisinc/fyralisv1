@@ -100,7 +100,10 @@ def test_one_configured_mcp_read_on_two_accounts_keeps_grants_and_records_distin
             )
             (remote,) = await asyncio.to_thread(north.list_tools)
             _, fixture, native = setup()
-            digest = lambda schema: hashlib.sha256(canonical_json(schema).encode()).hexdigest()
+
+            def digest(schema):
+                return hashlib.sha256(canonical_json(schema).encode()).hexdigest()
+
             spec = McpReadInstallation(
                 definition=native.ref,
                 remote_name="ledger_row",

@@ -1012,9 +1012,9 @@ class PostgresAcquisitionState:
         key = (*_installation_key(installation), installation.installation_generation)
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             self._current_installation(cursor, installation, lock=False)
-            closing = _attempt_from_row(self._attempt_row(
-                cursor, installation, closing_capture_id, for_update=False
-            ))
+            closing = _attempt_from_row(
+                self._attempt_row(cursor, installation, closing_capture_id, for_update=False)
+            )
             if (
                 closing.resource_id != closing_resource_id
                 or closing.lane is not lane
@@ -1030,17 +1030,18 @@ class PostgresAcquisitionState:
                     source_instance_id=installation.source_instance_id,
                     connector_installation_id=installation.connector_installation_id,
                     installation_generation=installation.installation_generation,
-                    resource_id=resource_id, lane=lane,
+                    resource_id=resource_id,
+                    lane=lane,
                 )
                 cursor.execute(
                     "SELECT * FROM connector_runtime.raw_capture_attempts "
                     "WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s "
                     "AND installation_generation=%s AND resource_id=%s AND lane=%s "
-                    "ORDER BY cursor_version_before DESC LIMIT 1", _resource_key(resource),
+                    "ORDER BY cursor_version_before DESC LIMIT 1",
+                    _resource_key(resource),
                 )
                 latest = cursor.fetchone()
-                if (latest is None or latest["status"] != "complete"
-                        or not latest["cycle_complete"]):
+                if latest is None or latest["status"] != "complete" or not latest["cycle_complete"]:
                     raise AcquisitionWindowUnavailable("acquisition member cycle is unfinished")
                 attempts = self._read_completed_cycle(
                     cursor, resource, int(latest["cursor_version_before"])
@@ -1064,8 +1065,7 @@ class PostgresAcquisitionState:
                     "acquisition member precedes its current inventory"
                 )
             if any(
-                cast(RawCustodyReceiptV3, a.receipt).broker_receipt.offset < low
-                for a in schema
+                cast(RawCustodyReceiptV3, a.receipt).broker_receipt.offset < low for a in schema
             ):
                 raise AcquisitionWindowUnavailable("acquisition member lacks its current schema")
             cursor.execute(
@@ -1076,8 +1076,15 @@ class PostgresAcquisitionState:
                 "AND (receipt_payload->'broker_receipt'->>'partition')::integer=%s "
                 "AND (receipt_payload->'broker_receipt'->>'offset')::bigint BETWEEN %s AND %s "
                 "ORDER BY resource_id",
-                (*key, lane.value, member_resource_prefix, member_resource_prefix,
-                 partition, low, high),
+                (
+                    *key,
+                    lane.value,
+                    member_resource_prefix,
+                    member_resource_prefix,
+                    partition,
+                    low,
+                    high,
+                ),
             )
             resource_ids = tuple(row["resource_id"] for row in cursor.fetchall())
             selected = [*query, *schema]
@@ -1095,9 +1102,11 @@ class PostgresAcquisitionState:
             if closing.capture_id not in {a.capture_id for a in selected}:
                 raise AcquisitionWindowUnavailable("acquisition member closing was superseded")
             self._current_installation(cursor, installation, lock=False)
-        return tuple(sorted(selected, key=lambda a: cast(
-            RawCustodyReceiptV3, a.receipt
-        ).broker_receipt.offset))
+        return tuple(
+            sorted(
+                selected, key=lambda a: cast(RawCustodyReceiptV3, a.receipt).broker_receipt.offset
+            )
+        )
 
     def completed_attempts_between_latest_fences(
         self,

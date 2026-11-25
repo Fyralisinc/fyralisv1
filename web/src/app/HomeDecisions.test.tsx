@@ -1,5 +1,12 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { App } from "./App";
@@ -68,26 +75,47 @@ it("returns to the exact Home decision after a pointer click without native focu
   });
   home.focus();
   fireEvent.click(opener);
-  const dialog = await screen.findByRole("dialog", { name: "Decision workspace" });
-  await user.click(within(dialog).getByRole("button", { name: "Close decision workspace" }));
+  const dialog = await screen.findByRole("dialog", {
+    name: "Decision workspace",
+  });
+  await user.click(
+    within(dialog).getByRole("button", { name: "Close decision workspace" }),
+  );
   await waitFor(() => expect(opener).toHaveFocus());
-  expect(fetch.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(0);
+  expect(
+    fetch.mock.calls.filter(([, init]) => init?.method === "POST"),
+  ).toHaveLength(0);
 });
 
 it("sets expectations on Home when a waiting decision can only be viewed", async () => {
   const preview = createPreviewApi();
-  const { user } = setup((path) => path === "/api/session"
-    ? preview.fetch(path).then(async (response) => {
-        const session = await response.json();
-        return json({ ...session, operations: { ...session.operations, decision_commit: false } });
-      })
-    : undefined);
+  const { user } = setup((path) =>
+    path === "/api/session"
+      ? preview.fetch(path).then(async (response) => {
+          const session = await response.json();
+          return json({
+            ...session,
+            operations: { ...session.operations, decision_commit: false },
+          });
+        })
+      : undefined,
+  );
   const opener = await screen.findByRole("button", {
     name: "View decision: Choose Atlas’s certification route",
   });
-  expect(opener).toHaveAccessibleDescription(/Recording a choice is unavailable here/);
-  await user.click(screen.getByRole("button", { name: "Open goal: Launch Atlas for enterprise customers" }));
-  expect(await screen.findByRole("button", { name: "View decision: Choose Atlas’s certification route" })).toBeVisible();
+  expect(opener).toHaveAccessibleDescription(
+    /Recording a choice is unavailable here/,
+  );
+  await user.click(
+    screen.getByRole("button", {
+      name: "Open goal: Launch Atlas for enterprise customers",
+    }),
+  );
+  expect(
+    await screen.findByRole("button", {
+      name: "View decision: Choose Atlas’s certification route",
+    }),
+  ).toBeVisible();
 });
 
 it("filters Goal rows, keeps source and Goal return, and completes the same explicit decision", async () => {
@@ -188,10 +216,14 @@ it("opens the exact decision from the Home card and restores focus there", async
     name: "Review decision: Choose Atlas’s certification route",
   });
   await user.click(review);
-  const dialog = await screen.findByRole("dialog", { name: "Decision workspace" });
-  expect(await within(dialog).findByRole("heading", {
-    name: "Choose Atlas’s certification route",
-  })).toBeVisible();
+  const dialog = await screen.findByRole("dialog", {
+    name: "Decision workspace",
+  });
+  expect(
+    await within(dialog).findByRole("heading", {
+      name: "Choose Atlas’s certification route",
+    }),
+  ).toBeVisible();
   expect(window.location.search).toBe("?home=decisions");
   await user.keyboard("{Escape}");
   await waitFor(() => expect(review).toHaveFocus());
@@ -403,14 +435,20 @@ it("reads an exact Work approval as a brief and confirms the original decision v
   expect(submitted()).toBeUndefined();
   await user.click(dialog.getByRole("button", { name: "Approve publication" }));
   expect(submitted()).toBeUndefined();
-  const changedDecision = preview.data.decisions.find((item) => item.decision_id === id)!;
+  const changedDecision = preview.data.decisions.find(
+    (item) => item.decision_id === id,
+  )!;
   changedDecision.version = 4;
   await act(async () => {
     await client.invalidateQueries({ queryKey: ["decision", id] });
   });
   await waitFor(() => {
-    expect(screen.getByText(/The decision changed while you were reviewing it/)).toBeVisible();
-    expect(screen.getByRole("button", { name: "Confirm approval" })).toBeDisabled();
+    expect(
+      screen.getByText(/The decision changed while you were reviewing it/),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Confirm approval" }),
+    ).toBeDisabled();
   });
   expect(submitted()).toBeUndefined();
   await user.click(dialog.getByRole("button", { name: "Cancel" }));
@@ -582,7 +620,11 @@ it.each([
     const session = await (await initial.fetch("/api/session")).json();
     const expected = initial.data.decisions[0];
     const id = authorized ? expected.decision_id : "another-review";
-    window.history.replaceState({}, "", `/?home=decisions&approval=${encodeURIComponent(id)}`);
+    window.history.replaceState(
+      {},
+      "",
+      `/?home=decisions&approval=${encodeURIComponent(id)}`,
+    );
     useUI.setState({ homeFilter: "decisions" });
     const { fetch } = setup((path) =>
       path === "/api/session"
@@ -601,17 +643,35 @@ it.each([
     await waitFor(() => expect(window.location.search).toBe("?home=decisions"));
     const nav = within(screen.getByRole("navigation", { name: "Main views" }));
     expect(nav.queryByRole("button", { name: "Work" })).toBeNull();
-    if (!separateWorkHost) expect(nav.queryByRole("link", { name: "Work" })).toBeNull();
-    expect(fetch.mock.calls.some(([url]) => /^\/api\/work(?:\/|\?|$)/.test(String(url)))).toBe(false);
+    if (!separateWorkHost)
+      expect(nav.queryByRole("link", { name: "Work" })).toBeNull();
+    expect(
+      fetch.mock.calls.some(([url]) =>
+        /^\/api\/work(?:\/|\?|$)/.test(String(url)),
+      ),
+    ).toBe(false);
     if (authorized) {
-      const dialog = await screen.findByRole("dialog", {name: "Decision workspace"});
-      expect(await within(dialog).findByRole("heading", {name: expected.question})).toBeVisible();
+      const dialog = await screen.findByRole("dialog", {
+        name: "Decision workspace",
+      });
+      expect(
+        await within(dialog).findByRole("heading", { name: expected.question }),
+      ).toBeVisible();
     } else {
-      expect(screen.queryByRole("dialog", {name: "Decision workspace"})).toBeNull();
-      expect(fetch.mock.calls.some(([url]) => String(url).includes("another-review"))).toBe(false);
+      expect(
+        screen.queryByRole("dialog", { name: "Decision workspace" }),
+      ).toBeNull();
+      expect(
+        fetch.mock.calls.some(([url]) =>
+          String(url).includes("another-review"),
+        ),
+      ).toBe(false);
     }
-    expect(fetch.mock.calls.some(([url, init]) =>
-      init?.method === "POST" && String(url).endsWith("/commit"),
-    )).toBe(false);
+    expect(
+      fetch.mock.calls.some(
+        ([url, init]) =>
+          init?.method === "POST" && String(url).endsWith("/commit"),
+      ),
+    ).toBe(false);
   },
 );

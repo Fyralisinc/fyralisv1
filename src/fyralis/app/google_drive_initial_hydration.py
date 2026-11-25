@@ -146,9 +146,7 @@ class PostgresGoogleDriveInitialHydrationWork:
                 identity,
             )
             row = cursor.fetchone()
-            if row is None or (
-                row["work_state"] == "LEASED" and row["lease_expires_at"] > now
-            ):
+            if row is None or (row["work_state"] == "LEASED" and row["lease_expires_at"] > now):
                 return None
             attempt = int(row["attempt_number"]) + 1
             cursor.execute(

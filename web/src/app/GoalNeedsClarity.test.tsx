@@ -40,8 +40,12 @@ it("marks the exact current personal request, without assigning other people's o
     />,
   );
   expect(screen.queryByText("Needs you")).toBeNull();
-  const reassurance = screen.getByText("No input requested from you in this assessment.");
-  expect(reassurance).toHaveTextContent("No input requested from you in this assessment.");
+  const reassurance = screen.getByText(
+    "No input requested from you in this assessment.",
+  );
+  expect(reassurance).toHaveTextContent(
+    "No input requested from you in this assessment.",
+  );
   expect(
     reassurance.compareDocumentPosition(
       screen.getByRole("article", { name: "Executive commitment" }),

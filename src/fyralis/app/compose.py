@@ -771,10 +771,11 @@ def compose_runtime(
         if identity_model is None
         else IdentityService(connect, evidence, objects, identity_model),
     )
+    import os
+    from pathlib import Path
+
     from fyralis.app.media_contributions import MediaContributionService
     from fyralis.connectors import LocalRawObjectStore
-    from pathlib import Path
-    import os
 
     media = MediaContributionService(
         application,
@@ -806,9 +807,8 @@ def compose_runtime(
                 "Human processing requires configured native Learning and identity models"
             )
         from fyralis.app.human_inquiry_worker import HumanInquiryWorker
-        from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
-
         from fyralis.app.media_worker import MediaContributionWorker
+        from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
 
         media_worker = None
         if media_processing_authorized:

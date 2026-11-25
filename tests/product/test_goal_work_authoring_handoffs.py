@@ -27,7 +27,10 @@ def test_pursuit_gap_search_continues_only_with_new_originals(
     )
     first_need, next_need = "Current release observation RB500", "Original review number RV601"
     commit_evidence(
-        runtime.evidence, p.tenant_id, source="release-register", item="RB500",
+        runtime.evidence,
+        p.tenant_id,
+        source="release-register",
+        item="RB500",
         content="Current release observation RB500. Manual review RV601 is required.",
     )
     retriever = runtime.answering._semantic_runner._retriever
@@ -40,22 +43,36 @@ def test_pursuit_gap_search_continues_only_with_new_originals(
         if delivers_original:
             return result
         # Reproduce the captured shape with searched sources and omissions but no delivered rows.
-        coverage = result.coverage_limitations.model_copy(update={
-            "truncated": True, "omissions": ("selected_evidence_omitted_by_character_budget",),
-            "searched_sources": (),
-        })
-        return type(result).model_validate(result.model_dump() | {
-            "coverage_limitations": coverage,
-            "results": type(result.results).model_validate(result.results.model_dump() | {
-                "retrieval_coverage": coverage, "evidence_candidates": (), "visible_evidence": (),
-                "source_context": (), "why_retrieved": (),
-            }),
-            "information_needs": tuple(need.model_copy(update={"relevant_handles": ()})
-                                       for need in result.information_needs),
-            "result_count": 0,
-            "why_retrieved": (),
-            "searched_sources": (),
-        })
+        coverage = result.coverage_limitations.model_copy(
+            update={
+                "truncated": True,
+                "omissions": ("selected_evidence_omitted_by_character_budget",),
+                "searched_sources": (),
+            }
+        )
+        return type(result).model_validate(
+            result.model_dump()
+            | {
+                "coverage_limitations": coverage,
+                "results": type(result.results).model_validate(
+                    result.results.model_dump()
+                    | {
+                        "retrieval_coverage": coverage,
+                        "evidence_candidates": (),
+                        "visible_evidence": (),
+                        "source_context": (),
+                        "why_retrieved": (),
+                    }
+                ),
+                "information_needs": tuple(
+                    need.model_copy(update={"relevant_handles": ()})
+                    for need in result.information_needs
+                ),
+                "result_count": 0,
+                "why_retrieved": (),
+                "searched_sources": (),
+            }
+        )
 
     def ask(need):
         return SemanticTurnResponse(calls=(SearchCall(questions=(need,)),))
@@ -94,11 +111,17 @@ def test_pursuit_gap_search_continues_only_with_new_originals(
     observed = advance_until(service, p, initial.pursuit_id, "observe")
     assert host.work.read(p, observed.work_id).status == "completed"
     readback = commit_evidence(
-        runtime.evidence, p.tenant_id, source="synthetic-crm", item="search-boundary-retest",
+        runtime.evidence,
+        p.tenant_id,
+        source="synthetic-crm",
+        item="search-boundary-retest",
         content="Synthetic CRM original: conversion=26%; qualified population=100.",
     )
     service.supply_pursuit_sources(
-        p, initial.pursuit_id, command_id="search-boundary-retest", evidence_ids=(readback.evidence_id,),
+        p,
+        initial.pursuit_id,
+        command_id="search-boundary-retest",
+        evidence_ids=(readback.evidence_id,),
     )
     assert advance_until(service, p, initial.pursuit_id, "close").phase == "close"
     assert service.advance_pursuit(p, initial.pursuit_id).status == "achieved"
@@ -108,15 +131,11 @@ def test_pursuit_gap_search_continues_only_with_new_originals(
     )
 
 
-def test_new_verifier_resumes_original_assignment_from_same_assessment(
-    goal_company, tmp_path
-):
+def test_new_verifier_resumes_original_assignment_from_same_assessment(goal_company, tmp_path):
     from tests.product.test_goal_work_boundary_recovery import read_assignment
     from tests.retrieval.conftest import commit_evidence
 
-    runtime, host, p, goal, service, initial, model, effects = install_world(
-        goal_company, tmp_path
-    )
+    runtime, host, p, goal, service, initial, model, effects = install_world(goal_company, tmp_path)
     (exact,) = service.oneoff_profiles
     generic = exact.model_copy(
         update={"profile_id": "synthetic-list-completeness", "semantics": "Check list completion."}
@@ -146,14 +165,20 @@ def test_new_verifier_resumes_original_assignment_from_same_assessment(
     assert len(model.requests) == prior_calls
 
     paused = service.control_pursuit(
-        p, identifier, command_id="pause-before-install", expected_version=waiting.version,
+        p,
+        identifier,
+        command_id="pause-before-install",
+        expected_version=waiting.version,
         kind="pause",
     )
     service.oneoff_profiles = (generic, exact)
     assert poll() == poll() == paused
     assert len(model.requests) == prior_calls
     service.control_pursuit(
-        p, identifier, command_id="resume-after-install", expected_version=paused.version,
+        p,
+        identifier,
+        command_id="resume-after-install",
+        expected_version=paused.version,
         kind="resume",
     )
     for _ in range(3):
@@ -169,11 +194,17 @@ def test_new_verifier_resumes_original_assignment_from_same_assessment(
     assert host.work.read(p, observed.work_id).status == "completed"
     assert len(json.loads(effects.read_text())) == 1
     readback = commit_evidence(
-        runtime.evidence, p.tenant_id, source="synthetic-crm", item="late-verifier-retest",
+        runtime.evidence,
+        p.tenant_id,
+        source="synthetic-crm",
+        item="late-verifier-retest",
         content="Synthetic CRM original: conversion=26%; qualified population=100.",
     )
     service.supply_pursuit_sources(
-        p, identifier, command_id="late-verifier-retest", evidence_ids=(readback.evidence_id,),
+        p,
+        identifier,
+        command_id="late-verifier-retest",
+        evidence_ids=(readback.evidence_id,),
     )
     assert advance_until(service, p, identifier, "close").phase == "close"
     assert service.advance_pursuit(p, identifier).status == "achieved"
@@ -191,18 +222,25 @@ def test_one_off_authoring_receives_only_scoped_checks_and_no_invented_values(
     _, host, p, goal, service, initial, model, _ = install_world(goal_company, tmp_path)
     (supported,) = service.oneoff_profiles
     service.oneoff_profiles = (
-        supported, supported.model_copy(update={"semantics": "A different check."})
+        supported,
+        supported.model_copy(update={"semantics": "A different check."}),
     )
     ambiguous = service.operation_context(p, goal)
     assert not ambiguous.oneoff_available and ambiguous.verification_profiles == ()
     service.oneoff_profiles = (supported,)
     service.oneoff_profiles += (
-        supported.model_copy(update={
-            "profile_id": "unavailable-tool", "tool": ToolRef(tool_id="absent.read", version=1)
-        }),
-        supported.model_copy(update={
-            "profile_id": "unavailable-dependency", "required_profiles": ("unavailable-tool",)
-        }),
+        supported.model_copy(
+            update={
+                "profile_id": "unavailable-tool",
+                "tool": ToolRef(tool_id="absent.read", version=1),
+            }
+        ),
+        supported.model_copy(
+            update={
+                "profile_id": "unavailable-dependency",
+                "required_profiles": ("unavailable-tool",),
+            }
+        ),
     )
     propose = model.propose
     requests = []
@@ -226,9 +264,7 @@ def test_one_off_authoring_receives_only_scoped_checks_and_no_invented_values(
 def test_undeclared_proposal_value_corrects_before_work_adoption(
     goal_company, tmp_path, monkeypatch
 ):
-    runtime, host, p, _, service, initial, model, effects = install_world(
-        goal_company, tmp_path
-    )
+    runtime, host, p, _, service, initial, model, effects = install_world(goal_company, tmp_path)
     from tests.product.test_goal_work_boundary_recovery import read_assignment
     from tests.retrieval.conftest import commit_evidence
 
@@ -239,9 +275,9 @@ def test_undeclared_proposal_value_corrects_before_work_adoption(
         requests.append(request)
         if len(requests) == 1:
             answer = propose(request)
-            return answer.model_copy(update={
-                "values": {**answer.values, "unlisted_workspace": "company-files"}
-            })
+            return answer.model_copy(
+                update={"values": {**answer.values, "unlisted_workspace": "company-files"}}
+            )
         assert len(requests) == 2
         assert request.current_draft is not None
         assert "unlisted_workspace" in "\n".join(request.compiler_feedback)
@@ -258,11 +294,17 @@ def test_undeclared_proposal_value_corrects_before_work_adoption(
     assert host.work.read(p, observed.work_id).status == "completed"
     assert len(json.loads(effects.read_text())) == 1
     readback = commit_evidence(
-        runtime.evidence, p.tenant_id, source="synthetic-crm", item="independent-named-input-retest",
+        runtime.evidence,
+        p.tenant_id,
+        source="synthetic-crm",
+        item="independent-named-input-retest",
         content="Synthetic CRM original: conversion=26%; qualified population=100; independent retest.",
     )
     service.supply_pursuit_sources(
-        p, initial.pursuit_id, command_id="named-input-retest", evidence_ids=(readback.evidence_id,),
+        p,
+        initial.pursuit_id,
+        command_id="named-input-retest",
+        evidence_ids=(readback.evidence_id,),
     )
     assert advance_until(service, p, initial.pursuit_id, "close").phase == "close"
     assert service.advance_pursuit(p, initial.pursuit_id).status == "achieved"

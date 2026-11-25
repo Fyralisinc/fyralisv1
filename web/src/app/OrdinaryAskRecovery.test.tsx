@@ -1,4 +1,4 @@
-import { findAskSurface } from '../test/askSurface';
+import { findAskSurface } from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   fireEvent,
@@ -70,7 +70,7 @@ it("restores the server-issued goal for an ordinary saved answer and its explici
   );
   await findAskSurface();
   expect(
-    await screen.findByRole("button",{name:/^← (?:.*Acme|.*this goal)/}),
+    await screen.findByRole("button", { name: /^← (?:.*Acme|.*this goal)/ }),
   ).toBeVisible();
   fireEvent.change(screen.getByRole("textbox", { name: "Ask Fyralis" }), {
     target: { value: "Why is that the next useful step?" },
@@ -89,7 +89,7 @@ it("restores the server-issued goal for an ordinary saved answer and its explici
   expect(posts).toHaveLength(1);
   const body = JSON.parse(String(posts[0][1]?.body));
   expect(body.goal_id).toBe("acme");
-  expect(body.parent_request_id).toBe('product-ask:saved-goal');
+  expect(body.parent_request_id).toBe("product-ask:saved-goal");
   expect(body.thread_id).toBeTruthy();
 });
 
@@ -168,20 +168,27 @@ it("starts a new answer with its supporting sources closed after the previous an
   fireEvent.click(summary);
   expect(summary.closest("details")).toHaveAttribute("open");
   expect(screen.queryByText("3 supporting sources")).toBeNull();
-  expect(chat.querySelectorAll('.answer-source-inventory')).toHaveLength(1);
-  expect(within(summary.closest('details')!).getAllByRole('button',{name:'Read original source ↗'})).toHaveLength(3);
+  expect(chat.querySelectorAll(".answer-source-inventory")).toHaveLength(1);
+  expect(
+    within(summary.closest("details")!).getAllByRole("button", {
+      name: "Read original source ↗",
+    }),
+  ).toHaveLength(3);
   fireEvent.change(screen.getByRole("textbox", { name: "Ask Fyralis" }), {
     target: { value: "What should Lena confirm?" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Send to Fyralis" }));
-  expect(await screen.findByText("Lena checks security for the revised scope.", {
-    selector: ".conversation-answer p",
-  })).toBeVisible();
-  const latest=document.querySelectorAll('.conversation-turn');
-  const last=latest[latest.length-1] as HTMLElement;
-  expect(within(last).getByText('How we know · 3 sources').closest('details')).not.toHaveAttribute('open');
-  expect(within(last).queryByText('3 supporting sources')).toBeNull();
-  expect(last.querySelectorAll('.answer-source-inventory')).toHaveLength(1);
-  expect(summary.closest('details')).toHaveAttribute('open'); // Earlier reading remains as left.
-
+  expect(
+    await screen.findByText("Lena checks security for the revised scope.", {
+      selector: ".conversation-answer p",
+    }),
+  ).toBeVisible();
+  const latest = document.querySelectorAll(".conversation-turn");
+  const last = latest[latest.length - 1] as HTMLElement;
+  expect(
+    within(last).getByText("How we know · 3 sources").closest("details"),
+  ).not.toHaveAttribute("open");
+  expect(within(last).queryByText("3 supporting sources")).toBeNull();
+  expect(last.querySelectorAll(".answer-source-inventory")).toHaveLength(1);
+  expect(summary.closest("details")).toHaveAttribute("open"); // Earlier reading remains as left.
 });

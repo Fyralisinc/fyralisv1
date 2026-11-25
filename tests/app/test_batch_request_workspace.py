@@ -22,7 +22,9 @@ def _count_requests(session, monkeypatch):
 
 
 def test_unchanged_batch_recipe_reuses_exact_request_after_fresh_stamp(
-    connection_factory, tenant, monkeypatch,
+    connection_factory,
+    tenant,
+    monkeypatch,
 ):
     app, request, *_ = _creation_scenario(connection_factory, tenant)
     session = session_for(app, request)
@@ -43,13 +45,17 @@ def test_unchanged_batch_recipe_reuses_exact_request_after_fresh_stamp(
     assert len(stamps) == 4 and len(set(stamps)) == 1
     # Independent fresh read/preparation remains an exact successful oracle.
     assert first == app.semantic_loop.preview_identity_turn(
-        session.request(), retain_issued_state_entries=True,
+        session.request(),
+        retain_issued_state_entries=True,
     )
 
 
 @pytest.mark.parametrize("change", ["recipe", "same_count", "context_recipe"])
 def test_changed_recipe_or_database_revision_performs_fresh_successful_read(
-    connection_factory, tenant, monkeypatch, change,
+    connection_factory,
+    tenant,
+    monkeypatch,
+    change,
 ):
     app, request, *_ = _creation_scenario(connection_factory, tenant)
     session = session_for(app, request)
@@ -66,7 +72,8 @@ def test_changed_recipe_or_database_revision_performs_fresh_successful_read(
         with connection_factory() as connection:
             connection.execute(
                 "UPDATE semantic_runs.object_local_state_entry_versions "
-                "SET statement=statement WHERE tenant_id=%s", (str(tenant),),
+                "SET statement=statement WHERE tenant_id=%s",
+                (str(tenant),),
             )
     refreshed = session.turn()
     assert len(reads) == 2
@@ -76,13 +83,16 @@ def test_changed_recipe_or_database_revision_performs_fresh_successful_read(
 
 
 def test_failed_turn_does_not_advance_the_request_recipe(
-    connection_factory, tenant, monkeypatch,
+    connection_factory,
+    tenant,
+    monkeypatch,
 ):
     app, request, *_ = _creation_scenario(connection_factory, tenant)
     session = session_for(app, request)
     first = session.turn()
     preparation, inputs = session._context_preparation, session._prepared_request_inputs
     with monkeypatch.context() as patch:
+
         def fail(*args, **kwargs):
             raise RuntimeError("derived view failed")
 
@@ -95,7 +105,9 @@ def test_failed_turn_does_not_advance_the_request_recipe(
 
 
 def test_original_hydration_extends_only_new_ids_in_exact_sequence_order(
-    connection_factory, tenant, monkeypatch,
+    connection_factory,
+    tenant,
+    monkeypatch,
 ):
     app, request, _, _, source, support = _creation_scenario(connection_factory, tenant)
     selected = []
@@ -109,32 +121,55 @@ def test_original_hydration_extends_only_new_ids_in_exact_sequence_order(
         with monkeypatch.context() as patch:
             patch.setattr(retrieval_postgres, "_load_candidate_state", load)
             _, first = app.retrieval._prepare_evidence_hydration(
-                tenant, request.principal, request.context.snapshot, (support.evidence_id,),
+                tenant,
+                request.principal,
+                request.context.snapshot,
+                (support.evidence_id,),
             )
             extended, second = app.retrieval._prepare_evidence_hydration(
-                tenant, request.principal, request.context.snapshot,
-                (support.evidence_id, source.evidence_id), previous=first,
+                tenant,
+                request.principal,
+                request.context.snapshot,
+                (support.evidence_id, source.evidence_id),
+                previous=first,
             )
             repeated, third = app.retrieval._prepare_evidence_hydration(
-                tenant, request.principal, request.context.snapshot,
-                (source.evidence_id, support.evidence_id), previous=second,
+                tenant,
+                request.principal,
+                request.context.snapshot,
+                (source.evidence_id, support.evidence_id),
+                previous=second,
             )
         assert selected == [frozenset({support.evidence_id}), frozenset({source.evidence_id})]
         assert tuple(first.state.evidence) == (support.evidence_id,)
         assert first.state is not second.state and second.state is third.state
-        assert extended == repeated == app.retrieval.hydrate_evidence(
-            tenant, request.principal, request.context.snapshot,
-            (source.evidence_id, support.evidence_id),
+        assert (
+            extended
+            == repeated
+            == app.retrieval.hydrate_evidence(
+                tenant,
+                request.principal,
+                request.context.snapshot,
+                (source.evidence_id, support.evidence_id),
+            )
         )
         assert [item.handle for item in extended.evidence] == [
             app.retrieval.hydrate_evidence(
-                tenant, request.principal, request.context.snapshot, (item,),
-            ).evidence[0].handle for item in (source.evidence_id, support.evidence_id)
+                tenant,
+                request.principal,
+                request.context.snapshot,
+                (item,),
+            )
+            .evidence[0]
+            .handle
+            for item in (source.evidence_id, support.evidence_id)
         ]
 
 
 def test_batch_original_preparation_is_guarded_by_fresh_revision_and_restored_on_failure(
-    connection_factory, tenant, monkeypatch,
+    connection_factory,
+    tenant,
+    monkeypatch,
 ):
     app, request, _, _, _, support = _creation_scenario(connection_factory, tenant)
     session = session_for(app, request)
@@ -156,15 +191,18 @@ def test_batch_original_preparation_is_guarded_by_fresh_revision_and_restored_on
     # The same-value row update must discard stored authorization, not only text.
     with connection_factory() as connection:
         connection.execute(
-            "UPDATE evidence.items SET content=content WHERE tenant_id=%s", (str(tenant),),
+            "UPDATE evidence.items SET content=content WHERE tenant_id=%s",
+            (str(tenant),),
         )
     assert session.turn() == first
     assert observed[-1] is None
     checkpoint = session._document_preparation
     session.lookups["S1"].append("Baseline")
     with monkeypatch.context() as patch:
+
         def fail(*args, **kwargs):
             raise RuntimeError("hydration rollback")
+
         patch.setattr(app.semantic_loop, "advance_identity_context", fail)
         with pytest.raises(RuntimeError, match="hydration rollback"):
             session.turn()
@@ -173,7 +211,9 @@ def test_batch_original_preparation_is_guarded_by_fresh_revision_and_restored_on
 
 
 def test_new_original_reuses_checked_bootstrap_but_revocation_is_freshly_denied(
-    connection_factory, tenant, monkeypatch,
+    connection_factory,
+    tenant,
+    monkeypatch,
 ):
     app, request, _, _, source, support = _creation_scenario(connection_factory, tenant)
     session = session_for(app, request)
@@ -211,8 +251,9 @@ def test_new_original_reuses_checked_bootstrap_but_revocation_is_freshly_denied(
     grown = session.turn()
     assert session._bootstrap_context is cached
     assert len(exposes) == 1 and not bootstraps
-    assert any(item.content == "Atlas retains baseline control."
-               for item in grown.context.visible_evidence)
+    assert any(
+        item.content == "Atlas retains baseline control." for item in grown.context.visible_evidence
+    )
     assert session.turn() == grown
     assert len(exposes) == 1
     # A direct caller lacks a freshly checked stamp and cannot reuse authority.
@@ -243,13 +284,18 @@ def test_new_original_reuses_checked_bootstrap_but_revocation_is_freshly_denied(
 
 
 def test_original_content_acquisition_loads_each_new_body_once_and_repeat_loads_none(
-    connection_factory, tenant, monkeypatch,
+    connection_factory,
+    tenant,
+    monkeypatch,
 ):
     app, request, _, _, _, support = _creation_scenario(connection_factory, tenant)
     session = session_for(app, request)
     first = session.turn()
     support_handle = make_run_handle(
-        tenant, first.context.snapshot, HandleKind.EVIDENCE, str(support.evidence_id),
+        tenant,
+        first.context.snapshot,
+        HandleKind.EVIDENCE,
+        str(support.evidence_id),
     ).token
     assert support_handle in {handle.token for handle in session._issued_source_references}
     selected = []

@@ -43,9 +43,14 @@ def _issued_query(reference=URL):
         questions=("Read the selected source",),
         source_reads=(reference,),
         snapshot=RetrievalSnapshot(
-            scope_id=RunId("notion-query-work"), frozen_at=datetime(2026, 11, 3, tzinfo=UTC),
-            evidence_cutoff_sequence=100, semantic_cutoff_version=0, object_cutoff_version=0,
-            binding_cutoff_sequence=0, access_policy_version=1, access_scope_digest="0" * 64,
+            scope_id=RunId("notion-query-work"),
+            frozen_at=datetime(2026, 11, 3, tzinfo=UTC),
+            evidence_cutoff_sequence=100,
+            semantic_cutoff_version=0,
+            object_cutoff_version=0,
+            binding_cutoff_sequence=0,
+            access_policy_version=1,
+            access_scope_digest="0" * 64,
         ),
         anchors=SearchAnchorSet(mode=BootstrapMode.ANSWER),
         budget=RetrievalBudget(max_results=8, max_characters=4000),
@@ -78,12 +83,15 @@ def test_notion_prefilter_preserves_every_supported_optional_hyphen_alias_and_ca
     groups = (PAGE[:8], PAGE[8:12], PAGE[12:16], PAGE[16:20], PAGE[20:])
     for hyphens in itertools.product(("", "-"), repeat=4):
         identifier = "".join(
-            group + (hyphens[index] if index < 4 else "")
-            for index, group in enumerate(groups)
+            group + (hyphens[index] if index < 4 else "") for index, group in enumerate(groups)
         )
         for host in (
-            "https://app.notion.com/p/", "https://notion.so/", "https://www.notion.so/",
-            "https://team.notion.site/", "notion://workspace/", "http://app.notion.com/p/",
+            "https://app.notion.com/p/",
+            "https://notion.so/",
+            "https://www.notion.so/",
+            "https://team.notion.site/",
+            "notion://workspace/",
+            "http://app.notion.com/p/",
         ):
             for case in (str.lower, str.upper):
                 for suffix in ("", "#block=abc", "?source=copy", "/subpage"):
@@ -91,9 +99,11 @@ def test_notion_prefilter_preserves_every_supported_optional_hyphen_alias_and_ca
                     assert re.search(pattern, locator, re.IGNORECASE)
                     assert prefix in locator.lower()
     for locator in (
-        f"https://evil.example/{PAGE}", f"https://app.notion.com.evil/p/{PAGE}",
+        f"https://evil.example/{PAGE}",
+        f"https://app.notion.com.evil/p/{PAGE}",
         f"https://app.notion.com/p/a{PAGE[1:]}",
-        f"https://app.notion.com/p/{PAGE[:8]}unrelated", f"jira://other/{PAGE}",
+        f"https://app.notion.com/p/{PAGE[:8]}unrelated",
+        f"jira://other/{PAGE}",
         "notion://workspace/unrelated",
     ):
         old_match = bool(re.search(pattern, locator, re.IGNORECASE))
@@ -104,7 +114,8 @@ def test_notion_prefilter_preserves_every_supported_optional_hyphen_alias_and_ca
 
 
 def test_native_notion_partial_hyphen_uppercase_alias_keeps_registered_section_scope(
-    connection_factory, tenant,
+    connection_factory,
+    tenant,
 ):
     stored = "https://app.notion.com/p/FEE-MODEL-3A7901BA-000F80F6-955EF634FA965120"
     occurrence = _occurrence(tenant, _entitlement("reader")).model_copy(
@@ -115,7 +126,10 @@ def test_native_notion_partial_hyphen_uppercase_alias_keeps_registered_section_s
     ledger.append_document_revision(revision, "partial-hyphen-uppercase")
     viewer = _principal(tenant, "reader")
     manifest = ledger.document_manifest(
-        tenant, occurrence.source_instance_id, occurrence.document_key, viewer,
+        tenant,
+        occurrence.source_instance_id,
+        occurrence.document_key,
+        viewer,
     )
     assert manifest is not None
     retrieval = PostgresRetrieval(connection_factory)

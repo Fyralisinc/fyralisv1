@@ -19,7 +19,8 @@ def _stamp(scope, tenant):
 
 
 def test_revision_catches_insert_same_count_update_tenant_move_and_delete(
-    connection_factory, tenant,
+    connection_factory,
+    tenant,
 ):
     scope = RuntimeDatabaseScope(connection_factory)
     other = str(tenant) + "-other"
@@ -51,7 +52,8 @@ def test_revision_catches_insert_same_count_update_tenant_move_and_delete(
 
 
 def test_uncommitted_and_rolled_back_mutations_do_not_escape_but_late_commit_does(
-    connection_factory, tenant,
+    connection_factory,
+    tenant,
 ):
     scope = RuntimeDatabaseScope(connection_factory)
     initial = _stamp(scope, tenant)
@@ -73,7 +75,8 @@ def test_uncommitted_and_rolled_back_mutations_do_not_escape_but_late_commit_doe
 
 
 def test_savepoint_rollback_restores_revision_and_invalidates_handoff(
-    connection_factory, tenant,
+    connection_factory,
+    tenant,
 ):
     scope = RuntimeDatabaseScope(connection_factory)
     with scope.publication(repeatable_read=True):
@@ -109,7 +112,8 @@ def test_late_commit_below_newer_transaction_id_changes_visible_stamp(connection
     with connection_factory() as connection:
         assert connection.execute(
             "SELECT max(transaction_id) FROM semantic_runs.canonical_read_versions "
-            "WHERE tenant_id=%s", (str(tenant),),
+            "WHERE tenant_id=%s",
+            (str(tenant),),
         ).fetchone() == (newer,)
 
 
@@ -129,13 +133,15 @@ def test_later_mutations_in_one_transaction_change_its_single_marker(connection_
             )
             assert connection.execute(
                 "SELECT count(*),sum(revision) FROM semantic_runs.canonical_read_versions "
-                "WHERE tenant_id=%s", (str(tenant),),
+                "WHERE tenant_id=%s",
+                (str(tenant),),
             ).fetchone() == (1, 2)
         assert scope.canonical_read_stamp(str(tenant)) != first
 
 
 def test_truncate_invalidates_other_tenants_and_replication_role_cannot_bypass_updates(
-    connection_factory, tenant,
+    connection_factory,
+    tenant,
 ):
     scope = RuntimeDatabaseScope(connection_factory)
     other = str(tenant) + "-other"
@@ -151,7 +157,8 @@ def test_truncate_invalidates_other_tenants_and_replication_role_cannot_bypass_u
 
 
 def test_current_rights_revoke_restore_and_backdating_change_revisions(
-    connection_factory, tenant,
+    connection_factory,
+    tenant,
 ):
     scope = RuntimeDatabaseScope(connection_factory)
     ledger = EvidenceLedger(connection_factory)
@@ -207,7 +214,8 @@ def test_unscoped_table_mutation_invalidates_every_tenant(connection_factory, te
 
 
 def test_independent_writers_keep_canonical_lock_order_without_shared_marker_lock(
-    connection_factory, tenant,
+    connection_factory,
+    tenant,
 ):
     scope = RuntimeDatabaseScope(connection_factory)
     with connection_factory() as connection:
@@ -260,16 +268,21 @@ def test_independent_writers_keep_canonical_lock_order_without_shared_marker_loc
     with connection_factory() as connection:
         assert connection.execute(
             "SELECT last_object_version,last_binding_sequence FROM objects.registry_versions "
-            "JOIN objects.binding_sequences USING (tenant_id) WHERE tenant_id=%s", (str(tenant),),
-        ).fetchone() == (2, 3)
-        assert connection.execute(
-            "SELECT count(*) FROM semantic_runs.canonical_read_versions WHERE tenant_id=%s",
+            "JOIN objects.binding_sequences USING (tenant_id) WHERE tenant_id=%s",
             (str(tenant),),
-        ).fetchone()[0] >= 3
+        ).fetchone() == (2, 3)
+        assert (
+            connection.execute(
+                "SELECT count(*) FROM semantic_runs.canonical_read_versions WHERE tenant_id=%s",
+                (str(tenant),),
+            ).fetchone()[0]
+            >= 3
+        )
 
 
 def test_committed_markers_reject_direct_compensating_writes_and_restore_guard(
-    connection_factory, tenant,
+    connection_factory,
+    tenant,
 ):
     scope = RuntimeDatabaseScope(connection_factory)
     with connection_factory() as connection:
@@ -304,7 +317,8 @@ def test_committed_markers_reject_direct_compensating_writes_and_restore_guard(
 
 
 def test_new_tables_disabled_triggers_and_replaced_helper_fail_closed_then_recover(
-    connection_factory, tenant,
+    connection_factory,
+    tenant,
 ):
     scope = RuntimeDatabaseScope(connection_factory)
     assert _stamp(scope, tenant)
@@ -366,7 +380,9 @@ def test_new_tables_disabled_triggers_and_replaced_helper_fail_closed_then_recov
 
 
 def test_function_definition_change_invalidates_without_scanning_data(
-    connection_factory, tenant, monkeypatch,
+    connection_factory,
+    tenant,
+    monkeypatch,
 ):
     scope = RuntimeDatabaseScope(connection_factory)
     initial = _stamp(scope, tenant)
@@ -397,13 +413,19 @@ def test_function_definition_change_invalidates_without_scanning_data(
 
 def test_stored_evidence_vectors_preserve_parse_and_rank(connection_factory, tenant):
     ledger = EvidenceLedger(connection_factory)
-    for ordinal, content in enumerate((
-        "Kiln A heats clinker; Mill B grinds cement.",
-        "Clinker clinker: STR-4080, cafés and naïve inputs.",
-        "中文 words—emoji 🧱; \"quoted\" lines\nnew text",
-    )):
+    for ordinal, content in enumerate(
+        (
+            "Kiln A heats clinker; Mill B grinds cement.",
+            "Clinker clinker: STR-4080, cafés and naïve inputs.",
+            '中文 words—emoji 🧱; "quoted" lines\nnew text',
+        )
+    ):
         evidence = commit_evidence(
-            ledger, tenant, source="stored-vector", item=str(ordinal), content=content,
+            ledger,
+            tenant,
+            source="stored-vector",
+            item=str(ordinal),
+            content=content,
         )
         with connection_factory() as connection:
             row = connection.execute(

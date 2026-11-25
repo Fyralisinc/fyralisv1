@@ -172,11 +172,15 @@ def test_embedding_path_finds_the_authorized_semantic_neighbor_before_top_k(
     assert transport.calls[-1] == ("Counsel prevents go-live",)
     with pytest.raises(ValueError, match="between 1 and 200"):
         index.search_candidates(
-            tenant, public, "Counsel prevents go-live", context.snapshot,
-            include_historical=False, required_object_ids=(atlas.object_id,), max_candidates=201,
+            tenant,
+            public,
+            "Counsel prevents go-live",
+            context.snapshot,
+            include_historical=False,
+            required_object_ids=(atlas.object_id,),
+            max_candidates=201,
         )
     assert len(transport.calls) == 4
-
 
     searched = retrieval.search(
         tenant,

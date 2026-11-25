@@ -21,10 +21,10 @@ from fyralis.semantic_loop import GoalOperation, RunCapability, reconciliation_r
 from tests.retrieval.conftest import bind_objects, register_object
 from tests.support.app_identity_ingestion import NoModel
 from tests.support.app_shared_identity_batch import CONFIG, staged
+from tests.support.draft_edit_choices import assess_fixture_support
 from tests.support.native_mcp import client, reference_choices, short_context
 from tests.support.retrieval_document_retrieval import _entitlement, _ledger, _occurrence
 from tests.support.semantic_loop_object_states import _start_run
-from tests.support.draft_edit_choices import assess_fixture_support
 
 SOURCE = "Maya reviews Project Lantern's design. Compatibility and capacity remain unknown."
 ORIGINAL = "Project Lantern needs its design reviewed. Maya is the design reviewer."
@@ -33,7 +33,9 @@ EXTRA = "Theo raised a checkpoint edge case in Project Lantern's design review."
 MULTI_SOURCE_MODES = {"correction_extra_source", "recover_correction"}
 CORRECTION_MODES = {"correction", "reviewer_read"} | MULTI_SOURCE_MODES
 HISTORICAL_READ_MODES = {
-    "historical_reads", "historical_read_recovery", "historical_read_revoked",
+    "historical_reads",
+    "historical_read_recovery",
+    "historical_read_revoked",
 }
 
 
@@ -302,14 +304,17 @@ def test_original_read_is_citable_through_native_writers_correction_and_cold_rec
                                 "basis_evidence"
                             ] == [basis]
                             receipt = (
-                                await assess_fixture_support(sdk, await sdk.call_tool(
-                                    "amend_state_changes",
-                                    {
-                                        "amendment": {
-                                            "updates": [],
-                                        }
-                                    },
-                                ))
+                                await assess_fixture_support(
+                                    sdk,
+                                    await sdk.call_tool(
+                                        "amend_state_changes",
+                                        {
+                                            "amendment": {
+                                                "updates": [],
+                                            }
+                                        },
+                                    ),
+                                )
                             ).structured_content
                         else:
                             if mode not in CORRECTION_MODES:
@@ -325,8 +330,10 @@ def test_original_read_is_citable_through_native_writers_correction_and_cold_rec
                                     )
                                     assert "reads" in newer.structured_content, newer
                                     if (
-                                        mode in {
-                                            "historical_read_recovery", "historical_read_revoked",
+                                        mode
+                                        in {
+                                            "historical_read_recovery",
+                                            "historical_read_revoked",
                                         }
                                         and not self.interrupted
                                     ):
@@ -340,10 +347,12 @@ def test_original_read_is_citable_through_native_writers_correction_and_cold_rec
                                     assert len(preparations) == before_older
                                     repeated = await sdk.call_tool(
                                         "read_evidence",
-                                        {"reads": [
-                                            {"evidence": basis, "part": "full"},
-                                            {"evidence": other, "part": "full"},
-                                        ]},
+                                        {
+                                            "reads": [
+                                                {"evidence": basis, "part": "full"},
+                                                {"evidence": other, "part": "full"},
+                                            ]
+                                        },
                                     )
                                     assert "reads" in repeated.structured_content, repeated
                                     assert len(preparations) == before_older
@@ -352,9 +361,11 @@ def test_original_read_is_citable_through_native_writers_correction_and_cold_rec
                                         item.handle.token
                                         for item in session.request().context.visible_evidence
                                     ]
-                                    canonical = self.references.decode({
-                                        "evidence": [basis, other],
-                                    })["evidence"]
+                                    canonical = self.references.decode(
+                                        {
+                                            "evidence": [basis, other],
+                                        }
+                                    )["evidence"]
                                     assert order.index(canonical[0]) < order.index(canonical[1])
                                     with app.database_scope.publication(repeatable_read=True):
                                         # Native admission receives the pre-read handoff;
@@ -363,7 +374,8 @@ def test_original_read_is_citable_through_native_writers_correction_and_cold_rec
                                         prepared = session.prepare_turn(before_read)
                                         assert len(preparations) == before_older
                                         fresh = app.semantic_loop.preview_identity_turn(
-                                            session.request(), retain_issued_state_entries=True,
+                                            session.request(),
+                                            retain_issued_state_entries=True,
                                         )
                                         assert prepared.turn == session._delivered_turn == fresh
                                     assert len(preparations) == before_older + 1
@@ -371,7 +383,12 @@ def test_original_read_is_citable_through_native_writers_correction_and_cold_rec
                                     self.interrupted = True
                                     return {"interrupted": "exact original acquisition"}
                             receipt = (
-                                await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": proposal}))
+                                await assess_fixture_support(
+                                    sdk,
+                                    await sdk.call_tool(
+                                        "stage_state_changes", {"submission": proposal}
+                                    ),
+                                )
                             ).structured_content
                         assert receipt.get("settled"), receipt
                         if mode == "recover_draft" and not self.interrupted:
@@ -394,8 +411,14 @@ def test_original_read_is_citable_through_native_writers_correction_and_cold_rec
             return subprocess.CompletedProcess(command, 0, "", "")
 
     model = Model()
-    if mode in {"recover_read", "recover_draft", "revoked", "recover_correction",
-                "historical_read_recovery", "historical_read_revoked"}:
+    if mode in {
+        "recover_read",
+        "recover_draft",
+        "revoked",
+        "recover_correction",
+        "historical_read_recovery",
+        "historical_read_revoked",
+    }:
         with pytest.raises(RuntimeError, match="interrupt after"):
             SharedIdentityBatchRunner(app, model, config).run(viewer, ids)
         # Reconstruct both app and provider. Only persisted membership/checkpoints

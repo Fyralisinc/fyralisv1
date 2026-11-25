@@ -116,7 +116,8 @@ class SharedBatchModel(Protocol):
         read_state_originals: Callable[[str, str | None], dict[str, Any]] | None = None,
         read_state_originals_many: Callable[
             [tuple[tuple[str, str | None], ...]], tuple[dict[str, Any], ...]
-        ] | None = None,
+        ]
+        | None = None,
     ) -> BeliefReconciliationOutput: ...
 
 
@@ -160,16 +161,17 @@ class _AtomicJointRepairExhausted(ValueError):
 
 class _AtomicJointRejected(ValueError):
     def __init__(
-        self, feedback: dict[str, Any], *, feedback_context: dict[str, Any] | None = None,
+        self,
+        feedback: dict[str, Any],
+        *,
+        feedback_context: dict[str, Any] | None = None,
     ) -> None:
         super().__init__(str(feedback.get("error", "joint decision rejected")))
         self.feedback = feedback
         self.feedback_context = feedback_context or {}
 
 
-def _ungrounded_goal_owner_rows(
-    proposal: dict[str, Any], request: Any
-) -> list[dict[str, Any]]:
+def _ungrounded_goal_owner_rows(proposal: dict[str, Any], request: Any) -> list[dict[str, Any]]:
     """Locate unsupported ADD owners for a precise Goal amendment."""
     issued = {item.handle.token: item for item in request.evidence}
     fallback = (
@@ -216,47 +218,59 @@ def _validation_targets(error: Exception, proposal: dict[str, Any]) -> list[dict
                 loc = loc[1:]
             if len(loc) >= 5 and loc[:1] == ("sources",) and isinstance(loc[1], int):
                 if loc[2:4] == ("decisions", "proposals") and isinstance(loc[4], int):
-                    paths.append({
-                        "path": f"/identity_batch/sources/{loc[1]}/decisions/proposals/{loc[4]}",
-                        "kind": "identity_proposal",
-                    })
+                    paths.append(
+                        {
+                            "path": f"/identity_batch/sources/{loc[1]}/decisions/proposals/{loc[4]}",
+                            "kind": "identity_proposal",
+                        }
+                    )
             elif len(loc) >= 2 and loc[:1] == ("objects",) and isinstance(loc[1], int):
                 if len(loc) >= 4 and loc[2] == "beliefs" and isinstance(loc[3], int):
-                    paths.append({
-                        "path": f"/response/objects/{loc[1]}/beliefs/{loc[3]}",
-                        "kind": "state_belief",
-                    })
+                    paths.append(
+                        {
+                            "path": f"/response/objects/{loc[1]}/beliefs/{loc[3]}",
+                            "kind": "state_belief",
+                        }
+                    )
                 elif len(loc) >= 4 and loc[2] == "remove" and isinstance(loc[3], int):
-                    paths.append({
-                        "path": f"/response/objects/{loc[1]}/remove/{loc[3]}",
-                        "kind": "state_remove",
-                    })
+                    paths.append(
+                        {
+                            "path": f"/response/objects/{loc[1]}/remove/{loc[3]}",
+                            "kind": "state_remove",
+                        }
+                    )
                 elif len(loc) >= 3 and loc[2] == "object":
-                    paths.append({
-                        "path": f"/response/objects/{loc[1]}/object",
-                        "kind": "object_owner",
-                    })
+                    paths.append(
+                        {
+                            "path": f"/response/objects/{loc[1]}/object",
+                            "kind": "object_owner",
+                        }
+                    )
                 else:
                     paths.append({"path": f"/response/objects/{loc[1]}", "kind": "object_row"})
             elif len(loc) >= 2 and loc[0] == "goal_updates" and isinstance(loc[1], int):
                 paths.append({"path": f"/response/goal_updates/{loc[1]}", "kind": "goal_row"})
             elif len(loc) >= 2 and loc[0] == "open_investigations" and isinstance(loc[1], int):
-                paths.append({
-                    "path": f"/response/open_investigations/{loc[1]}",
-                    "kind": "opening_row",
-                })
-            elif len(loc) >= 2 and loc[0] == "investigation_decisions" and isinstance(
-                loc[1], int
-            ):
-                paths.append({
-                    "path": f"/response/investigation_decisions/{loc[1]}",
-                    "kind": "investigation_decision_row",
-                })
+                paths.append(
+                    {
+                        "path": f"/response/open_investigations/{loc[1]}",
+                        "kind": "opening_row",
+                    }
+                )
+            elif len(loc) >= 2 and loc[0] == "investigation_decisions" and isinstance(loc[1], int):
+                paths.append(
+                    {
+                        "path": f"/response/investigation_decisions/{loc[1]}",
+                        "kind": "investigation_decision_row",
+                    }
+                )
             elif loc[:1] == ("investigation_assessment",):
-                paths.append({
-                    "path": "/response/investigation_assessment",
-                    "kind": "investigation_assessment",
-                })
+                paths.append(
+                    {
+                        "path": "/response/investigation_assessment",
+                        "kind": "investigation_assessment",
+                    }
+                )
     elif isinstance(error_path := getattr(error, "path", None), str) and isinstance(
         error_kind := getattr(error, "kind", None), str
     ):
@@ -284,15 +298,15 @@ def _canonical_call_targets(
         return []
     match = re.match(r"^semantic_repair\[([\d,]+)\]\|", errors[0])
     if match is None:
-        if errors[0].startswith("goal_") and len(output.goal_updates) == 1 and len(
-            proposal.get("response", {}).get("goal_updates", [])
-        ) == 1:
+        if (
+            errors[0].startswith("goal_")
+            and len(output.goal_updates) == 1
+            and len(proposal.get("response", {}).get("goal_updates", [])) == 1
+        ):
             return [{"path": "/response/goal_updates/0", "kind": "goal_row"}]
         return []
     ordinals = [int(item) for item in match[1].split(",")]
-    issue_ordinals = [
-        int(item) for item in re.findall(r"(?:\||,)call_(\d+):", errors[0])
-    ]
+    issue_ordinals = [int(item) for item in re.findall(r"(?:\||,)call_(\d+):", errors[0])]
     if not ordinals or ordinals != issue_ordinals:
         return []
     original = proposal.get("response", {})
@@ -330,7 +344,8 @@ def _canonical_call_targets(
         ):
             rows = original.get("investigation_decisions", [])
             matches = [
-                i for i, row in enumerate(rows)
+                i
+                for i, row in enumerate(rows)
                 if row.get("investigation") == call.investigation.token
             ]
             if len(matches) == 1:
@@ -363,9 +378,7 @@ def _identity_issue_targets(
         ):
             return []
         kind = (
-            "identity_mention"
-            if len(path) == 7 and path[6] == "mention"
-            else "identity_proposal"
+            "identity_mention" if len(path) == 7 and path[6] == "mention" else "identity_proposal"
         )
         selected = {
             "path": f"/identity_batch/sources/{path[2]}/decisions/proposals/{path[5]}"
@@ -382,7 +395,8 @@ def _identity_issue_targets(
 
 
 def _proposal_state_review_objects(
-    request: BeliefReconciliationRequest, output: BeliefReconciliationOutput,
+    request: BeliefReconciliationRequest,
+    output: BeliefReconciliationOutput,
 ) -> set[RunHandle] | None:
     """Conservative dependency scope; None preserves full review for unscoped decisions.
 
@@ -393,7 +407,9 @@ def _proposal_state_review_objects(
         return None
     objects = {item.object for item in output.objects}
     objects.update(
-        handle for item in output.objects for belief in item.beliefs
+        handle
+        for item in output.objects
+        for belief in item.beliefs
         for handle in belief.contextual_objects
     )
     goals = {goal.handle: goal for goal in request.goals}
@@ -420,12 +436,12 @@ def _proposal_state_review_objects(
             return None
         objects.update(current.focus_object_handles)
     representatives = {
-        item.object: item.representative_object_handle or item.object
-        for item in request.objects
+        item.object: item.representative_object_handle or item.object for item in request.objects
     }
     objects.update(representatives.get(handle, handle) for handle in tuple(objects))
-    objects.update(handle for handle, representative in representatives.items()
-                   if representative in objects)
+    objects.update(
+        handle for handle, representative in representatives.items() if representative in objects
+    )
     return objects or None
 
 
@@ -433,23 +449,29 @@ def _state_review_content(owner: RunHandle, belief: Any) -> str:
     # Exposing an already-stored basis through a later original read changes
     # navigation, not the State fact. Its canonical version and fresh source
     # authority remain independently checked at publication.
-    return _digest({
-        "owner": owner.model_dump(mode="json"),
-        "belief": belief.model_dump(mode="json", exclude={"basis_evidence_handles"}),
-    })
+    return _digest(
+        {
+            "owner": owner.model_dump(mode="json"),
+            "belief": belief.model_dump(mode="json", exclude={"basis_evidence_handles"}),
+        }
+    )
 
 
 def _investigation_review_content(investigation: Any) -> str:
-    return _digest(investigation.model_dump(
-        mode="json", exclude={"matching_evidence_handles", "activation_routes"},
-    ))
+    return _digest(
+        investigation.model_dump(
+            mode="json",
+            exclude={"matching_evidence_handles", "activation_routes"},
+        )
+    )
 
 
 def _authored_context_snapshot(turn: SemanticTurnRequest) -> dict[str, Any]:
     request = reconciliation_request(turn, identity_pending=True)
     versions = {
         entry.entry.token: entry.entry_version_id
-        for owner in turn.object_local_states for entry in owner.entries
+        for owner in turn.object_local_states
+        for entry in owner.entries
     }
     return {
         "state": {
@@ -457,10 +479,12 @@ def _authored_context_snapshot(turn: SemanticTurnRequest) -> dict[str, Any]:
                 "content_digest": _state_review_content(owner.object, belief),
                 "entry_version_id": versions.get(belief.belief.token),
             }
-            for owner in request.objects for belief in owner.beliefs
+            for owner in request.objects
+            for belief in owner.beliefs
         },
-        "goals": {goal.handle.token: _digest(goal.model_dump(mode="json"))
-                  for goal in request.goals},
+        "goals": {
+            goal.handle.token: _digest(goal.model_dump(mode="json")) for goal in request.goals
+        },
         "investigations": {
             item.handle.token: _investigation_review_content(item)
             for item in request.activated_investigations
@@ -476,7 +500,8 @@ def _authored_context_values(value: Any) -> dict[str, Any]:
 
 
 def _feedback_context_snapshot(
-    turn: SemanticTurnRequest, feedback: dict[str, Any],
+    turn: SemanticTurnRequest,
+    feedback: dict[str, Any],
 ) -> dict[str, Any]:
     """Fingerprint only the full bodies this rejection actually delivers to the author."""
     snapshot = _authored_context_snapshot(turn)
@@ -485,13 +510,17 @@ def _feedback_context_snapshot(
         "goals": {item["handle"]["token"] for item in feedback["new_goals"]},
         "investigations": {item["handle"]["token"] for item in feedback["new_investigations"]},
     }
-    return {kind: {token: value for token, value in values.items() if token in tokens[kind]}
-            for kind, values in snapshot.items()}
+    return {
+        kind: {token: value for token, value in values.items() if token in tokens[kind]}
+        for kind, values in snapshot.items()
+    }
 
 
 def _new_unreviewed_state(
-    request: BeliefReconciliationRequest, output: BeliefReconciliationOutput,
-    seen_state: set[str] | Mapping[str, Any], *,
+    request: BeliefReconciliationRequest,
+    output: BeliefReconciliationOutput,
+    seen_state: set[str] | Mapping[str, Any],
+    *,
     state_versions: Mapping[str, str | None] | None = None,
 ) -> list[dict[str, Any]]:
     objects = _proposal_state_review_objects(request, output)
@@ -503,51 +532,73 @@ def _new_unreviewed_state(
         return (
             isinstance(previous, dict)
             and previous.get("content_digest") == _state_review_content(owner, belief)
-            and (state_versions is None or previous.get("entry_version_id")
-                 == state_versions.get(belief.belief.token))
+            and (
+                state_versions is None
+                or previous.get("entry_version_id") == state_versions.get(belief.belief.token)
+            )
         )
 
     return [
         {"object": item.object.token, **belief.model_dump(mode="json")}
-        for item in request.objects for belief in item.beliefs
+        for item in request.objects
+        for belief in item.beliefs
         if not already_seen(item.object, belief)
-        and (objects is None or item.object in objects
-             or bool(set((*belief.grounded_object_handles,
-                          *belief.contextual_object_handles)) & objects)
-             or belief.belief in request.required_state_review_entry_handles)
+        and (
+            objects is None
+            or item.object in objects
+            or bool(
+                set((*belief.grounded_object_handles, *belief.contextual_object_handles)) & objects
+            )
+            or belief.belief in request.required_state_review_entry_handles
+        )
     ]
 
 
 def _new_unreviewed_goals(
-    request: BeliefReconciliationRequest, output: BeliefReconciliationOutput,
+    request: BeliefReconciliationRequest,
+    output: BeliefReconciliationOutput,
     seen_goals: set[str] | Mapping[str, Any],
 ) -> list[dict[str, Any]]:
     objects = _proposal_state_review_objects(request, output)
     explicit_owners = {item.object for item in output.objects}
     explicit_owners.update(item.owner for item in output.goal_updates if item.owner is not None)
     existing = {item.handle: item.owner for item in request.goals}
-    explicit_owners.update(existing[item.goal] for item in output.goal_updates
-                           if item.goal in existing)
+    explicit_owners.update(
+        existing[item.goal] for item in output.goal_updates if item.goal in existing
+    )
     if objects is not None and request.company_state_fallback_handle not in explicit_owners:
         objects = objects - {request.company_state_fallback_handle}
-    return [goal.model_dump(mode="json") for goal in request.goals
-            if (goal.handle.token not in seen_goals if isinstance(seen_goals, set)
-                else seen_goals.get(goal.handle.token) != _digest(goal.model_dump(mode="json")))
-            and (objects is None
-                 or bool({goal.owner, *goal.grounded_objects, *goal.contextual_objects} & objects))]
+    return [
+        goal.model_dump(mode="json")
+        for goal in request.goals
+        if (
+            goal.handle.token not in seen_goals
+            if isinstance(seen_goals, set)
+            else seen_goals.get(goal.handle.token) != _digest(goal.model_dump(mode="json"))
+        )
+        and (
+            objects is None
+            or bool({goal.owner, *goal.grounded_objects, *goal.contextual_objects} & objects)
+        )
+    ]
 
 
 def _new_unreviewed_investigations(
-    request: BeliefReconciliationRequest, output: BeliefReconciliationOutput,
+    request: BeliefReconciliationRequest,
+    output: BeliefReconciliationOutput,
     seen_investigations: set[str] | Mapping[str, Any],
 ) -> list[dict[str, Any]]:
     objects = _proposal_state_review_objects(request, output)
-    return [item.model_dump(mode="json") for item in request.activated_investigations
-            if (item.handle.token not in seen_investigations
-                if isinstance(seen_investigations, set)
-                else seen_investigations.get(item.handle.token)
-                != _investigation_review_content(item))
-            and (objects is None or bool(set(item.focus_object_handles) & objects))]
+    return [
+        item.model_dump(mode="json")
+        for item in request.activated_investigations
+        if (
+            item.handle.token not in seen_investigations
+            if isinstance(seen_investigations, set)
+            else seen_investigations.get(item.handle.token) != _investigation_review_content(item)
+        )
+        and (objects is None or bool(set(item.focus_object_handles) & objects))
+    ]
 
 
 def _has_local_joint_review(proposal: dict[str, Any], feedback: dict[str, Any]) -> bool:
@@ -615,9 +666,7 @@ def _visible_markdown_source(content: str) -> tuple[str, tuple[int, ...]]:
     return "".join(visible), tuple(offsets)
 
 
-def _speaker_quote_region(
-    content: str, text: str, quote: str
-) -> tuple[int, int, int] | None:
+def _speaker_quote_region(content: str, text: str, quote: str) -> tuple[int, int, int] | None:
     """Locate one transcript turn when a speaker quote omits its lead-in.
 
     The model must still supply a substantial contiguous source passage under
@@ -657,23 +706,16 @@ def _speaker_quote_region(
     return found[0] if len(found) == 1 else None
 
 
-def _punctuation_variant_spans(
-    content: str, quote: str
-) -> tuple[tuple[int, int], ...]:
+def _punctuation_variant_spans(content: str, quote: str) -> tuple[tuple[int, int], ...]:
     """Find raw spans with the same words when a quoted comma or stop differs."""
     words = re.findall(r"\w+", quote)
     if not words:
         return ()
     pattern = r"(?<!\w)" + r"\W+".join(map(re.escape, words)) + r"(?!\w)"
-    return tuple(
-        match.span(1)
-        for match in re.finditer(r"(?=(" + pattern + r"))", content)
-    )
+    return tuple(match.span(1) for match in re.finditer(r"(?=(" + pattern + r"))", content))
 
 
-def _first_letter_quote_spans(
-    content: str, quote: str
-) -> tuple[tuple[int, int], ...]:
+def _first_letter_quote_spans(content: str, quote: str) -> tuple[tuple[int, int], ...]:
     """Locate an otherwise exact quote with only its first word's case changed."""
     word = re.match(r"[A-Za-z]+", quote)
     if word is None or len(word.group()) < 2 or word.group().isupper():
@@ -688,9 +730,7 @@ def _first_letter_quote_spans(
     )
 
 
-def _raw_support_quote(
-    content: str, quote: str | None, start: int, end: int
-) -> str:
+def _raw_support_quote(content: str, quote: str | None, start: int, end: int) -> str:
     if quote is None:
         return content[start:end]
     regions = tuple(source_spans(content, quote))
@@ -701,8 +741,7 @@ def _raw_support_quote(
     if not regions:
         visible, offsets = _visible_markdown_source(content)
         regions = tuple(
-            (offsets[left], offsets[right - 1] + 1)
-            for left, right in source_spans(visible, quote)
+            (offsets[left], offsets[right - 1] + 1) for left, right in source_spans(visible, quote)
         )
     if not regions:
         speaker = _speaker_quote_region(content, content[start:end], quote)
@@ -724,10 +763,7 @@ def _titlecase_name_spans(source: str, text: str) -> tuple[tuple[int, int], ...]
         raw = match.group()
         if any(
             actual != expected
-            and (
-                (index != 0 and text[index - 1] != " ")
-                or actual.lower() != expected.lower()
-            )
+            and ((index != 0 and text[index - 1] != " ") or actual.lower() != expected.lower())
             for index, (actual, expected) in enumerate(zip(raw, text, strict=True))
         ):
             continue
@@ -773,8 +809,7 @@ def _wire_span(
                 # A reader can quote an inline Markdown link as visible text.
                 # Resolve only a unique rendering and keep support on raw bytes.
                 quotes = tuple(
-                    (offsets[start], offsets[end - 1] + 1)
-                    for start, end in rendered_quotes
+                    (offsets[start], offsets[end - 1] + 1) for start, end in rendered_quotes
                 )
                 visible_mentions = tuple(
                     (start, end)
@@ -792,8 +827,7 @@ def _wire_span(
                     and any(qs <= start and end <= qe for qs, qe in rendered_quotes)
                 )
                 spans = tuple(
-                    (offsets[start], offsets[end - 1] + 1)
-                    for start, end in visible_mentions
+                    (offsets[start], offsets[end - 1] + 1) for start, end in visible_mentions
                 )
             else:
                 speaker = _speaker_quote_region(content, text, quote)
@@ -807,9 +841,7 @@ def _wire_span(
             quotes = tuple(
                 (start, end)
                 for start, end in quotes
-                if not re.fullmatch(
-                    r" {0,3}#+", content[content.rfind("\n", 0, start) + 1 : start]
-                )
+                if not re.fullmatch(r" {0,3}#+", content[content.rfind("\n", 0, start) + 1 : start])
             )
         same_link = occurrence is None and any(
             quotes and all(link.start() <= start and end <= link.end() for start, end in quotes)
@@ -848,9 +880,7 @@ def _wire_span(
             }
             spans = tuple(
                 sorted(
-                    (offsets[start], offsets[end - 1] + 1)
-                    if rendered_quotes
-                    else (start, end)
+                    (offsets[start], offsets[end - 1] + 1) if rendered_quotes else (start, end)
                     for start, end in variant_spans
                 )
             )
@@ -864,9 +894,7 @@ def _wire_span(
                 if any(qs <= start and end <= qe for qs, qe in anchored_quotes)
             )
             spans = tuple(
-                (offsets[start], offsets[end - 1] + 1)
-                if rendered_quotes
-                else (start, end)
+                (offsets[start], offsets[end - 1] + 1) if rendered_quotes else (start, end)
                 for start, end in name_spans
             )
     if occurrence is None and len(spans) > 1:
@@ -929,9 +957,7 @@ class SharedIdentityBatchRunner:
         if outcome is None:
             return
         snapshot = batch.current_attempt.retrieval_snapshot
-        inquiries = self.app.journal.investigation_context(
-            batch.tenant_id, outcome.semantic_run_id
-        )
+        inquiries = self.app.journal.investigation_context(batch.tenant_id, outcome.semantic_run_id)
         if inquiries is not None:
             if snapshot is None:
                 raise ValueError("Inquiry receipt is missing its authorization snapshot")
@@ -941,9 +967,9 @@ class SharedIdentityBatchRunner:
         if snapshot is None:
             raise ValueError("Goal receipt is missing its authorization snapshot")
         saved = self.sessions.load(batch.tenant_id, batch.batch_id)
-        exact_reads = (() if saved is None else saved["recovery"].get(
-            "document_read_evidence_ids", ()
-        ))
+        exact_reads = (
+            () if saved is None else saved["recovery"].get("document_read_evidence_ids", ())
+        )
         if exact_reads:
             # Exact reviewer/author reads, like Search originals below, remain part
             # of receipt authority even when their text did not become a write basis.
@@ -1026,40 +1052,58 @@ class SharedIdentityBatchRunner:
             # Retain only known previous author/review command shapes. Probe them together;
             # archive compatibility must not add a database roundtrip per variant.
             review_versions = (
-                "core-goal-participation-v13-issued-identity-navigation",
-                "core-goal-participation-v12-source-complete-pursuit-context",
-                "core-goal-participation-v11-actionable-source-scope", None,
-            ) if "goal_contract" in spec else (None,)
-            shapes: list[tuple[str, tuple[str | None, ...], tuple[str | None, ...]]] = [(
-                "shared-identity-batch-v35-single-admission",
-                ("native-subject-state-v10-unit-equivalence",
-                 "native-subject-state-v9-unit-precision",
-                 "native-subject-state-v8-media-clarification",
-                 "native-subject-state-v7-source-support-assessment",
-                 "native-subject-state-v6-source-claim-precision",
-                 "native-subject-state-v5-host-owned-selections",
-                 "native-subject-state-v4-single-admission"), (None,),
-            ), (
-                "shared-identity-batch-v34-author-only",
-                ("native-subject-state-v3-scoped-goal-context",
-                 "native-subject-state-v2-author-only", None),
-                (None,),
-            ), (
-                "shared-identity-batch-v33-acquisition-continuation",
-                ("native-subject-state-v1", None), review_versions,
-            )]
+                (
+                    "core-goal-participation-v13-issued-identity-navigation",
+                    "core-goal-participation-v12-source-complete-pursuit-context",
+                    "core-goal-participation-v11-actionable-source-scope",
+                    None,
+                )
+                if "goal_contract" in spec
+                else (None,)
+            )
+            shapes: list[tuple[str, tuple[str | None, ...], tuple[str | None, ...]]] = [
+                (
+                    "shared-identity-batch-v35-single-admission",
+                    (
+                        "native-subject-state-v10-unit-equivalence",
+                        "native-subject-state-v9-unit-precision",
+                        "native-subject-state-v8-media-clarification",
+                        "native-subject-state-v7-source-support-assessment",
+                        "native-subject-state-v6-source-claim-precision",
+                        "native-subject-state-v5-host-owned-selections",
+                        "native-subject-state-v4-single-admission",
+                    ),
+                    (None,),
+                ),
+                (
+                    "shared-identity-batch-v34-author-only",
+                    (
+                        "native-subject-state-v3-scoped-goal-context",
+                        "native-subject-state-v2-author-only",
+                        None,
+                    ),
+                    (None,),
+                ),
+                (
+                    "shared-identity-batch-v33-acquisition-continuation",
+                    ("native-subject-state-v1", None),
+                    review_versions,
+                ),
+            ]
             if "goal_contract" in spec:
-                shapes.append((
-                    "shared-identity-batch-v31-participant-correction", (None,), review_versions,
-                ))
+                shapes.append(
+                    (
+                        "shared-identity-batch-v31-participant-correction",
+                        (None,),
+                        review_versions,
+                    )
+                )
             shapes.append(("shared-identity-batch-v27-local-first-repair", (None,), (None,)))
             historical_specs = []
             for contract, authors, reviews in shapes:
                 for author in authors:
                     for version in reviews:
-                        candidate = {
-                            k: v for k, v in spec.items() if k != "native_author_contract"
-                        }
+                        candidate = {k: v for k, v in spec.items() if k != "native_author_contract"}
                         candidate["contract"] = contract
                         if author is not None:
                             candidate["native_author_contract"] = author
@@ -1102,7 +1146,10 @@ class SharedIdentityBatchRunner:
                     self.app.evidence.claim_identity_sources(tenant, sources, owner, until)
                     if route_event_ids is None
                     else self.app.evidence.claim_outbox_events(
-                        tenant, route_event_ids, owner, until,
+                        tenant,
+                        route_event_ids,
+                        owner,
+                        until,
                         _identity_ready=None if claim_mixed_routes else True,
                     )
                 )
@@ -1160,30 +1207,40 @@ class SharedIdentityBatchRunner:
                     actions = turns[-1]["response"]["actions"] if turns else []
                     material = workspace.get("new_material")
                     rebased_recovery = (
-                        pending is not None and pending["response"] is not None
-                    ) or (
-                        pending is None and len(actions) == 1
-                        and actions[0]["kind"] in {"stage_state", "amend_state"}
-                        and isinstance(material, dict) and material.get("settled") is True
-                    ) or workspace.get("revision", 0) >= workspace_contract.MAX_TURNS
+                        (pending is not None and pending["response"] is not None)
+                        or (
+                            pending is None
+                            and len(actions) == 1
+                            and actions[0]["kind"] in {"stage_state", "amend_state"}
+                            and isinstance(material, dict)
+                            and material.get("settled") is True
+                        )
+                        or workspace.get("revision", 0) >= workspace_contract.MAX_TURNS
+                    )
                 if saved is None or (saved["final"] is None and not rebased_recovery):
                     draft = recovery.get("state_draft") or {}
                     inference_free = self.atomic_joint and (
                         draft.get("atomic_joint_status") == "candidate"
-                        or (draft.get("atomic_joint_status") == "rejected"
-                            and int(draft.get("attempt", 0)) >= self._ATOMIC_MAX_ATTEMPTS)
+                        or (
+                            draft.get("atomic_joint_status") == "rejected"
+                            and int(draft.get("attempt", 0)) >= self._ATOMIC_MAX_ATTEMPTS
+                        )
                     )
                     if not inference_free:
                         feedback = draft.get("feedback")
                         local_review = (
-                            self.atomic_joint and feedback is not None
+                            self.atomic_joint
+                            and feedback is not None
                             and _has_local_joint_review(draft.get("proposal", {}), feedback)
                             and callable(getattr(self.model, "review_atomic_joint_proposal", None))
                         )
                         self._preflight_contact(
-                            "atomic-joint-proposal-review" if local_review
-                            else "atomic-joint-batch" if self.atomic_joint
-                            else "rebased-identity-turn" if self.execution_mode == "rebased"
+                            "atomic-joint-proposal-review"
+                            if local_review
+                            else "atomic-joint-batch"
+                            if self.atomic_joint
+                            else "rebased-identity-turn"
+                            if self.execution_mode == "rebased"
                             else "shared-identity-batch"
                         )
                 initial = None
@@ -1191,15 +1248,21 @@ class SharedIdentityBatchRunner:
                 if saved is None:
                     if self.identity_selectors and self.execution_mode == "native":
                         frozen = self.app.retrieval.freeze_snapshot(
-                            tenant, principal, bootstrap.scope_id,
+                            tenant,
+                            principal,
+                            bootstrap.scope_id,
                         )
                         initial_sources = self._nominate_initial_sources(
-                            principal, {f"S{i}": source for i, source in enumerate(sources, 1)},
+                            principal,
+                            {f"S{i}": source for i, source in enumerate(sources, 1)},
                             frozen,
                         )
-                        bootstrap = bootstrap.model_copy(update={
-                            "object_ids": initial_sources[2], "snapshot": frozen,
-                        })
+                        bootstrap = bootstrap.model_copy(
+                            update={
+                                "object_ids": initial_sources[2],
+                                "snapshot": frozen,
+                            }
+                        )
                     # Source/identity validation completes before any session is saved.
                     initial = self.app.retrieval.bootstrap(tenant, principal, bootstrap)
                     saved = self.sessions.begin(
@@ -1448,7 +1511,9 @@ class SharedIdentityBatchRunner:
         refs: dict[str, EvidenceId],
         snapshot: RetrievalSnapshot,
     ) -> tuple[
-        dict[str, IdentityContext], dict[str, tuple[IdentityCandidate, ...]], tuple[ObjectId, ...],
+        dict[str, IdentityContext],
+        dict[str, tuple[IdentityCandidate, ...]],
+        tuple[ObjectId, ...],
     ]:
         """Determine the initial roots before constructing the full retrieval packet."""
         tenant = principal.tenant_id
@@ -1478,8 +1543,7 @@ class SharedIdentityBatchRunner:
                 affiliation_names = tuple(
                     name
                     for name in visible_names
-                    if len(name) >= 6
-                    and re.sub(r"[^a-z0-9]", "", name.casefold()) in domain_stems
+                    if len(name) >= 6 and re.sub(r"[^a-z0-9]", "", name.casefold()) in domain_stems
                 )[:8]
                 affiliation = (
                     tuple(
@@ -1575,8 +1639,7 @@ class SharedIdentityBatchRunner:
                     if c.object_id in seeded_ids
                     and c.object_id
                     not in {
-                        candidate.object_id
-                        for candidate in affiliation_candidates.get(ref, ())
+                        candidate.object_id for candidate in affiliation_candidates.get(ref, ())
                     }
                 )
                 if ref in initial_contexts
@@ -1635,9 +1698,7 @@ class SharedIdentityBatchRunner:
                 raise IdentityValidationError("identity source is no longer visible")
             delivered_start = context.trigger.source_start or 0
             delivered_end = delivered_start + len(context.trigger.text)
-            if source_item.candidate.content[
-                delivered_start:delivered_end
-            ] != context.trigger.text:
+            if source_item.candidate.content[delivered_start:delivered_end] != context.trigger.text:
                 raise IdentityValidationError(
                     "delivered identity source differs from its raw revision"
                 )
@@ -1647,12 +1708,8 @@ class SharedIdentityBatchRunner:
                 start=delivered_start,
                 end=delivered_end,
             )
-            session.issued_passages[ref] = {
-                item.handle: item for item in passages
-            }
-            card["passages"] = [
-                item.card(source_item.candidate.content) for item in passages
-            ]
+            session.issued_passages[ref] = {item.handle: item for item in passages}
+            card["passages"] = [item.card(source_item.candidate.content) for item in passages]
             if self.identity_selectors:
                 for field in (
                     "candidates",
@@ -1695,9 +1752,7 @@ class SharedIdentityBatchRunner:
             if self.identity_selectors:
                 by_object = {
                     str(candidate.object_id): choice["selector"]
-                    for candidate, choice in zip(
-                        hint_candidates, hint_cards, strict=True
-                    )
+                    for candidate, choice in zip(hint_candidates, hint_cards, strict=True)
                 }
                 by_selector = {choice["selector"]: choice for choice in hint_cards}
                 if ref in initial_contexts:
@@ -1723,15 +1778,11 @@ class SharedIdentityBatchRunner:
                             for identifier in ids
                             if str(identifier) in by_object
                         ]
-                        prior["unissued_referent_count"] = len(ids) - len(
-                            prior["candidates"]
-                        )
+                        prior["unissued_referent_count"] = len(ids) - len(prior["candidates"])
                 if self.atomic_joint:
                     linked_handles = {
                         selector: handle
-                        for selector, object_id in session.candidate_selectors[
-                            ref
-                        ].items()
+                        for selector, object_id in session.candidate_selectors[ref].items()
                         if (
                             handle := make_run_handle(
                                 tenant,
@@ -1761,19 +1812,17 @@ class SharedIdentityBatchRunner:
         propose = getattr(self.model, "propose_atomic_joint_batch", None)
         if propose is None:
             raise SemanticModelPreflightError("atomic_joint_provider_unavailable")
-        selector_digest = _digest(
-            {
-                card["source"]: card.get("passages", ())
-                for card in cards
-            }
-        )
+        selector_digest = _digest({card["source"]: card.get("passages", ()) for card in cards})
         tenant = session.tenant
         # This catalog reads its own currently authorized inquiry scope. It needs
         # the existing principal/snapshot, not another original-source preparation.
-        catalog_request = (session._context_preparation[1].request
-                           if session._context_preparation is not None else session.request())
-        initial_investigation_catalog = (
-            self.app.semantic_loop.initial_investigation_catalog(catalog_request)
+        catalog_request = (
+            session._context_preparation[1].request
+            if session._context_preparation is not None
+            else session.request()
+        )
+        initial_investigation_catalog = self.app.semantic_loop.initial_investigation_catalog(
+            catalog_request
         )
         if initial_investigation_catalog["complete"]:
             session.inquiry_lookup_ids.update(
@@ -1825,16 +1874,27 @@ class SharedIdentityBatchRunner:
                                 "current_turn": guarded(session.turn),
                                 "lookup_batch": guarded(session.lookup),
                                 "lookup_source_refs": tuple(session.refs),
-                                **({"read_evidence_contents": guarded(
-                                    session.read_evidence_contents
-                                )} if getattr(self.model, "supports_evidence_content_reads", False)
-                                   else {}),
-                                **({"read_state_originals": guarded(
-                                    session.read_state_originals
-                                ), "read_state_originals_many": guarded(
-                                    session.read_state_originals_many
-                                )} if getattr(self.model, "supports_state_original_reads", False)
-                                   else {}),
+                                **(
+                                    {
+                                        "read_evidence_contents": guarded(
+                                            session.read_evidence_contents
+                                        )
+                                    }
+                                    if getattr(self.model, "supports_evidence_content_reads", False)
+                                    else {}
+                                ),
+                                **(
+                                    {
+                                        "read_state_originals": guarded(
+                                            session.read_state_originals
+                                        ),
+                                        "read_state_originals_many": guarded(
+                                            session.read_state_originals_many
+                                        ),
+                                    }
+                                    if getattr(self.model, "supports_state_original_reads", False)
+                                    else {}
+                                ),
                                 "state_checkpoint": guarded(
                                     lambda value, active_session=session: (
                                         active_session.checkpoint_state(
@@ -1845,11 +1905,18 @@ class SharedIdentityBatchRunner:
                                         )
                                     )
                                 ),
-                                "restored_state": draft.get("native_staging") or (
-                                    {"payload": draft["proposal"], "feedback": {
-                                        "settled": False, "canonical_feedback": feedback,
-                                    }, "source_review": _saved_source_review(draft)}
-                                    if _saved_source_review(draft) is not None else None
+                                "restored_state": draft.get("native_staging")
+                                or (
+                                    {
+                                        "payload": draft["proposal"],
+                                        "feedback": {
+                                            "settled": False,
+                                            "canonical_feedback": feedback,
+                                        },
+                                        "source_review": _saved_source_review(draft),
+                                    }
+                                    if _saved_source_review(draft) is not None
+                                    else None
                                 ),
                             }
                             if getattr(self.model, "supports_atomic_joint_staging", False)
@@ -1860,8 +1927,11 @@ class SharedIdentityBatchRunner:
                     if proposal is None:
                         session.state_draft = {
                             **draft,
-                            **({"source_review": _saved_source_review(session.state_draft)}
-                               if _saved_source_review(session.state_draft) is not None else {}),
+                            **(
+                                {"source_review": _saved_source_review(session.state_draft)}
+                                if _saved_source_review(session.state_draft) is not None
+                                else {}
+                            ),
                             "atomic_joint_status": "rejected",
                             "attempt": attempt + 1,
                             "feedback": {
@@ -1934,12 +2004,22 @@ class SharedIdentityBatchRunner:
                                         )
                                     )
                                 ),
-                                "restored_state": draft.get("native_staging") or (
-                                    {"payload": draft["proposal"], "feedback": {
-                                        "settled": False, "canonical_feedback": feedback,
-                                    }, **({"source_review": _saved_source_review(draft)}
-                                          if _saved_source_review(draft) is not None else {})}
-                                    if feedback is not None else None
+                                "restored_state": draft.get("native_staging")
+                                or (
+                                    {
+                                        "payload": draft["proposal"],
+                                        "feedback": {
+                                            "settled": False,
+                                            "canonical_feedback": feedback,
+                                        },
+                                        **(
+                                            {"source_review": _saved_source_review(draft)}
+                                            if _saved_source_review(draft) is not None
+                                            else {}
+                                        ),
+                                    }
+                                    if feedback is not None
+                                    else None
                                 ),
                             }
                             if getattr(self.model, "supports_atomic_joint_staging", False)
@@ -1960,8 +2040,11 @@ class SharedIdentityBatchRunner:
                     for kind, values in delivered.items()
                 }
                 session.state_draft = {
-                    **({"source_review": _saved_source_review(session.state_draft)}
-                       if _saved_source_review(session.state_draft) is not None else {}),
+                    **(
+                        {"source_review": _saved_source_review(session.state_draft)}
+                        if _saved_source_review(session.state_draft) is not None
+                        else {}
+                    ),
                     "atomic_joint_status": "candidate",
                     "attempt": attempt + 1,
                     "proposal": proposal,
@@ -1982,16 +2065,21 @@ class SharedIdentityBatchRunner:
                 # Semantic interpretation belongs to the author. Canonical admission
                 # retains current source/identity/State/Goal checks and atomic writes.
                 return self._admit_atomic_native(
-                    session, proposal, cards=cards, seen_state=seen_state, seen_goals=seen_goals,
-                    seen_investigations=seen_investigations, selector_digest=selector_digest,
-                    batch=batch, events=events, owner=owner,
+                    session,
+                    proposal,
+                    cards=cards,
+                    seen_state=seen_state,
+                    seen_goals=seen_goals,
+                    seen_investigations=seen_investigations,
+                    selector_digest=selector_digest,
+                    batch=batch,
+                    events=events,
+                    owner=owner,
                 )
             except _AtomicJointRejected as error:
                 saved = self.sessions.load(tenant, batch.batch_id)
                 assert saved is not None
-                snapshot = RetrievalSnapshot.model_validate_json(
-                    json.dumps(saved["snapshot"])
-                )
+                snapshot = RetrievalSnapshot.model_validate_json(json.dumps(saved["snapshot"]))
                 passages = session.issued_passages
                 session = _BatchSession(
                     self,
@@ -2005,8 +2093,11 @@ class SharedIdentityBatchRunner:
                 session.issued_passages = passages
                 session.restore_prefix()
                 session.state_draft = {
-                    **({"source_review": _saved_source_review(session.state_draft)}
-                       if _saved_source_review(session.state_draft) is not None else {}),
+                    **(
+                        {"source_review": _saved_source_review(session.state_draft)}
+                        if _saved_source_review(session.state_draft) is not None
+                        else {}
+                    ),
                     "atomic_joint_status": "rejected",
                     "attempt": attempt + 1,
                     "proposal": proposal,
@@ -2024,7 +2115,8 @@ class SharedIdentityBatchRunner:
 
     @staticmethod
     def _atomic_identity(
-        proposal: dict[str, Any], cards: list[dict[str, Any]],
+        proposal: dict[str, Any],
+        cards: list[dict[str, Any]],
     ) -> IdentityWireBatchDecisions:
         """One pure wire decoder shared by drafts and final admission."""
         try:
@@ -2032,9 +2124,7 @@ class SharedIdentityBatchRunner:
             identity = (
                 IdentityWireBatchDecisions(sources=(), finish=True)
                 if raw_identity is None
-                else IdentityWireBatchDecisions.model_validate_json(
-                    json.dumps(raw_identity)
-                )
+                else IdentityWireBatchDecisions.model_validate_json(json.dumps(raw_identity))
             )
         except (ValueError, TypeError) as error:
             targets = _validation_targets(error, proposal)
@@ -2063,15 +2153,16 @@ class SharedIdentityBatchRunner:
                     "code": "identity_passage_required",
                     "path": "identity_batch.sources[].decisions.proposals[].mention",
                     "targets": passage_targets,
-                    "source_cards": _identity_target_cards(
-                        passage_targets, proposal, cards
-                    ),
+                    "source_cards": _identity_target_cards(passage_targets, proposal, cards),
                 }
             )
         return identity
 
     def _check_atomic_native(
-        self, session: "_BatchSession", proposal: dict[str, Any], *,
+        self,
+        session: "_BatchSession",
+        proposal: dict[str, Any],
+        *,
         cards: list[dict[str, Any]],
     ) -> dict[str, Any] | None:
         """Check draft references without running any canonical writer."""
@@ -2084,29 +2175,46 @@ class SharedIdentityBatchRunner:
             # This converter performs authorized reads and pure decoding only;
             # canonical publication rechecks the source and binding authority.
             session._convert_wire(identity)
-            context = reconciliation_request(session._delivered_turn or session.turn(),
-                                             identity_pending=True)
+            context = reconciliation_request(
+                session._delivered_turn or session.turn(), identity_pending=True
+            )
             validate_known_state(proposal, context)
         except _AtomicJointRejected as error:
             return error.feedback
         except _IdentityLocatorErrors as error:
-            return {"code": "identity_rejected", "path": "identity_batch",
-                    "error": str(error), "issues": error.issues}
+            return {
+                "code": "identity_rejected",
+                "path": "identity_batch",
+                "error": str(error),
+                "issues": error.issues,
+            }
         except (ValueError, TypeError, KeyError) as error:
-            return {"code": "joint_response_invalid", "path": "response", "error": str(error),
-                    "targets": _validation_targets(error, proposal),
-                    **({"required_state_reviews": error.required_state_reviews}
-                       if isinstance(error, JointResponsePathError)
-                       and error.required_state_reviews else {})}
+            return {
+                "code": "joint_response_invalid",
+                "path": "response",
+                "error": str(error),
+                "targets": _validation_targets(error, proposal),
+                **(
+                    {"required_state_reviews": error.required_state_reviews}
+                    if isinstance(error, JointResponsePathError) and error.required_state_reviews
+                    else {}
+                ),
+            }
         return None
 
     def _admit_atomic_native(
-        self, session: "_BatchSession", proposal: dict[str, Any], *,
+        self,
+        session: "_BatchSession",
+        proposal: dict[str, Any],
+        *,
         cards: list[dict[str, Any]],
-        seen_state: set[str] | Mapping[str, Any], seen_goals: set[str] | Mapping[str, Any],
+        seen_state: set[str] | Mapping[str, Any],
+        seen_goals: set[str] | Mapping[str, Any],
         seen_investigations: set[str] | Mapping[str, Any],
-        selector_digest: str, batch: AssimilationBatch,
-        events: tuple[EvidenceRouteEvent, ...], owner: str,
+        selector_digest: str,
+        batch: AssimilationBatch,
+        events: tuple[EvidenceRouteEvent, ...],
+        owner: str,
     ) -> AssimilationBatchWorkResult:
         """The single atomic admission/publication path for the acknowledged proposal."""
         from fyralis.providers import (
@@ -2119,28 +2227,41 @@ class SharedIdentityBatchRunner:
             from fyralis.semantic_loop import source_review_feedback
 
             source_review = _saved_source_review(session.state_draft)
-            if source_review is not None and (feedback := source_review_feedback(
-                source_review, proposal,
-                reconciliation_request(session._delivered_turn or session.turn(),
-                                       identity_pending=True),
-            )):
+            if source_review is not None and (
+                feedback := source_review_feedback(
+                    source_review,
+                    proposal,
+                    reconciliation_request(
+                        session._delivered_turn or session.turn(), identity_pending=True
+                    ),
+                )
+            ):
                 raise _AtomicJointRejected(feedback)
             identity = self._atomic_identity(proposal, cards)
             if "source_reviews" not in proposal:
                 try:
                     question_review.normalize(
-                        proposal, reconciliation_request(
-                            session._delivered_turn or session.turn(), identity_pending=True,
+                        proposal,
+                        reconciliation_request(
+                            session._delivered_turn or session.turn(),
+                            identity_pending=True,
                         ),
                     )
                 except (ValueError, TypeError, KeyError) as error:
-                    raise _AtomicJointRejected({
-                        "code": "joint_response_invalid", "path": "response",
-                        "error": str(error), "targets": _validation_targets(error, proposal),
-                        **({"required_state_reviews": error.required_state_reviews}
-                           if isinstance(error, JointResponsePathError)
-                           and error.required_state_reviews else {}),
-                    }) from error
+                    raise _AtomicJointRejected(
+                        {
+                            "code": "joint_response_invalid",
+                            "path": "response",
+                            "error": str(error),
+                            "targets": _validation_targets(error, proposal),
+                            **(
+                                {"required_state_reviews": error.required_state_reviews}
+                                if isinstance(error, JointResponsePathError)
+                                and error.required_state_reviews
+                                else {}
+                            ),
+                        }
+                    ) from error
             # Capture the current governed read before applying identity. The semantic
             # core decides whether the actual resulting recipe remains compatible;
             # a nonempty proposal can still be an audit-only/no-change result.
@@ -2161,12 +2282,15 @@ class SharedIdentityBatchRunner:
             proposals = tuple(p for source in identity.sources for p in source.decisions.proposals)
             created: tuple[ObjectId, ...] = ()
             if any(p.action == "create" and not p.author_fallback for p in proposals):
-                candidates = tuple(dict.fromkeys(
-                    oid for source in identity.sources
-                    for accepted in (session.accepted.get(source.source),)
-                    if accepted is not None and accepted.result is not None
-                    for oid in accepted.result.created_object_ids
-                ))
+                candidates = tuple(
+                    dict.fromkeys(
+                        oid
+                        for source in identity.sources
+                        for accepted in (session.accepted.get(source.source),)
+                        if accepted is not None and accepted.result is not None
+                        for oid in accepted.result.created_object_ids
+                    )
+                )
                 # An idempotent/recovered creation is not a fresh empty UUID. Check the
                 # actual registry boundary, not its current mutable Object version.
                 with self.app.database_scope.connect() as connection:
@@ -2174,9 +2298,12 @@ class SharedIdentityBatchRunner:
                         "SELECT object_id FROM objects.objects WHERE tenant_id=%s "
                         "AND object_id=ANY(%s) AND created_registry_version>%s "
                         "AND created_registry_version<=%s",
-                        (str(tenant), list(map(str, candidates)),
-                         prior_preparation.request.context.snapshot.object_cutoff_version,
-                         session.snapshot.object_cutoff_version),
+                        (
+                            str(tenant),
+                            list(map(str, candidates)),
+                            prior_preparation.request.context.snapshot.object_cutoff_version,
+                            session.snapshot.object_cutoff_version,
+                        ),
                     ).fetchall()
                 if {str(row[0]) for row in rows} == set(map(str, candidates)):
                     created = candidates
@@ -2187,22 +2314,26 @@ class SharedIdentityBatchRunner:
                 bound = json.loads(
                     resolve_initial_state(json.loads(json.dumps(proposal)), result, turn)
                 )
-                normalized = question_review.normalize(
-                    bound, reconciliation_request(turn)
-                )
+                normalized = question_review.normalize(bound, reconciliation_request(turn))
                 normalized.pop("identity_batch")
                 output = _parse_belief_reconciliation_response(
                     reconciliation_request(turn), json.dumps(normalized).encode()
                 )
                 new_state = _new_unreviewed_state(
-                    after_identity, output, seen_state,
-                    state_versions={entry.entry.token: entry.entry_version_id
-                                    for owner in turn.object_local_states
-                                    for entry in owner.entries},
+                    after_identity,
+                    output,
+                    seen_state,
+                    state_versions={
+                        entry.entry.token: entry.entry_version_id
+                        for owner in turn.object_local_states
+                        for entry in owner.entries
+                    },
                 )
                 new_goals = _new_unreviewed_goals(after_identity, output, seen_goals)
                 new_investigations = _new_unreviewed_investigations(
-                    after_identity, output, seen_investigations,
+                    after_identity,
+                    output,
+                    seen_investigations,
                 )
                 if new_state or new_goals or new_investigations:
                     feedback = {
@@ -2214,14 +2345,16 @@ class SharedIdentityBatchRunner:
                         "allowed_tools": list(after_identity.allowed_tools),
                     }
                     raise _AtomicJointRejected(
-                        feedback, feedback_context=_feedback_context_snapshot(turn, feedback),
+                        feedback,
+                        feedback_context=_feedback_context_snapshot(turn, feedback),
                     )
                 response = compile_reconciliation(reconciliation_request(turn), output)
             except _AtomicJointRejected:
                 raise
             except (ValueError, TypeError, KeyError) as error:
                 inquiry_error = getattr(error, "kind", None) in {
-                    "investigation_decision_row", "investigation_assessment"
+                    "investigation_decision_row",
+                    "investigation_assessment",
                 }
                 raise _AtomicJointRejected(
                     {
@@ -2229,17 +2362,24 @@ class SharedIdentityBatchRunner:
                         "path": "response",
                         "error": str(error),
                         "targets": _validation_targets(error, proposal),
-                        **({"required_state_reviews": error.required_state_reviews}
-                           if isinstance(error, JointResponsePathError)
-                           and error.required_state_reviews else {}),
-                        **({
-                            "requires_inquiry_lookup": True,
-                            "activated_investigations": [
-                                item.model_dump(mode="json")
-                                for item in after_identity.activated_investigations
-                            ],
-                            "allowed_tools": list(after_identity.allowed_tools),
-                        } if inquiry_error else {}),
+                        **(
+                            {"required_state_reviews": error.required_state_reviews}
+                            if isinstance(error, JointResponsePathError)
+                            and error.required_state_reviews
+                            else {}
+                        ),
+                        **(
+                            {
+                                "requires_inquiry_lookup": True,
+                                "activated_investigations": [
+                                    item.model_dump(mode="json")
+                                    for item in after_identity.activated_investigations
+                                ],
+                                "allowed_tools": list(after_identity.allowed_tools),
+                            }
+                            if inquiry_error
+                            else {}
+                        ),
                     }
                 ) from error
             errors = self.app.semantic_loop.validate_prepared_identity_proposal(prepared, response)
@@ -2257,9 +2397,7 @@ class SharedIdentityBatchRunner:
                     admission_feedback["targets"] = _canonical_call_targets(
                         errors, response, output, proposal, normalized
                     )
-                raise _AtomicJointRejected(
-                    admission_feedback
-                )
+                raise _AtomicJointRejected(admission_feedback)
             request = prepared.request
             self.app.assimilation_batches.record_snapshot(
                 tenant, batch.batch_id, request.semantic_run_id, request.context.snapshot
@@ -2273,12 +2411,14 @@ class SharedIdentityBatchRunner:
                     if scope is not None:
                         ordinals = ",".join(str(item) for item in scope.original_ordinals)
                         issues = ",".join(
-                            f"call_{item}:runtime_repair"
-                            for item in scope.original_ordinals
+                            f"call_{item}:runtime_repair" for item in scope.original_ordinals
                         )
                         targets = _canonical_call_targets(
                             (f"semantic_repair[{ordinals}]|{issues}",),
-                            response, output, proposal, normalized,
+                            response,
+                            output,
+                            proposal,
+                            normalized,
                         )
                     raise _AtomicJointRejected(
                         {
@@ -2290,13 +2430,21 @@ class SharedIdentityBatchRunner:
                     )
                 outcome = conversation.outcome
             assert outcome is not None
-            if outcome.disposition in {
-                SemanticDisposition.FAILED_RETRYABLE,
-                SemanticDisposition.FAILED_TERMINAL,
-            } or outcome.goal_rejection is not None:
-                targets = _canonical_call_targets(
-                    (outcome.error_code,), response, output, proposal, normalized
-                ) if outcome.error_code is not None else []
+            if (
+                outcome.disposition
+                in {
+                    SemanticDisposition.FAILED_RETRYABLE,
+                    SemanticDisposition.FAILED_TERMINAL,
+                }
+                or outcome.goal_rejection is not None
+            ):
+                targets = (
+                    _canonical_call_targets(
+                        (outcome.error_code,), response, output, proposal, normalized
+                    )
+                    if outcome.error_code is not None
+                    else []
+                )
                 if (
                     not targets
                     and outcome.goal_rejection is not None
@@ -2304,17 +2452,17 @@ class SharedIdentityBatchRunner:
                 ):
                     targets = [{"path": "/response/goal_updates/0", "kind": "goal_row"}]
                 raise _AtomicJointRejected(
-                        {
-                            "code": "semantic_outcome_rejected",
-                            "path": "response",
-                            "error": outcome.error_code
-                            or (
-                                outcome.goal_rejection.error_code
-                                if outcome.goal_rejection is not None
-                                else "Goal admission rejected"
-                            ),
-                            "targets": targets,
-                        }
+                    {
+                        "code": "semantic_outcome_rejected",
+                        "path": "response",
+                        "error": outcome.error_code
+                        or (
+                            outcome.goal_rejection.error_code
+                            if outcome.goal_rejection is not None
+                            else "Goal admission rejected"
+                        ),
+                        "targets": targets,
+                    }
                 )
             self.fault("after_state_commit")
             self.sessions.record_final(
@@ -2330,9 +2478,7 @@ class SharedIdentityBatchRunner:
                     "proposal_digest": _digest(normalized),
                 },
             )
-            batch = self.app.assimilation_batches.record_outcome(
-                tenant, batch.batch_id, outcome
-            )
+            batch = self.app.assimilation_batches.record_outcome(tenant, batch.batch_id, outcome)
             self.fault("after_batch_receipt")
             self.app.evidence.acknowledge_outbox_batch(
                 tenant, tuple(item.event_id for item in events), owner
@@ -2432,7 +2578,9 @@ class SharedIdentityBatchRunner:
             ]
 
         navigation = EvidenceNavigation(
-            current_payload(), current_payload, read_contents=session.read_evidence_contents,
+            current_payload(),
+            current_payload,
+            read_contents=session.read_evidence_contents,
             read_state_originals=session.read_state_originals,
             read_state_originals_many=session.read_state_originals_many,
         )
@@ -2450,7 +2598,8 @@ class SharedIdentityBatchRunner:
             error = submission_schema_error(
                 compatible_submission_schema(
                     question_review.direct_schema(canonical, request), canonical
-                ), checked,
+                ),
+                checked,
             )
             if error is not None:
                 raise ValueError(error)
@@ -2488,14 +2637,18 @@ class SharedIdentityBatchRunner:
             validator=validate_rebased,
             normalize=normalize_rebased,
             checkpoint=checkpoint_reads,
-            restored=(session.state_draft if session.state_draft is not None
-                      and "payload" in session.state_draft else None),
+            restored=(
+                session.state_draft
+                if session.state_draft is not None and "payload" in session.state_draft
+                else None
+            ),
         )
         # A saved draft is untrusted after a process restart. Re-stage against the current
         # authorized context so a prior digest alone cannot authorize publication.
         restaged_result = None
         if session.state_draft is not None and "payload" in session.state_draft:
             restaged_result = review.stage(session.state_draft["payload"])
+
         def complete_draft(draft_digest: str) -> BeliefReconciliationOutput:
             reviewed = review.finalize({"result": {"reviewed_draft": draft_digest}})
             normalized = question_review.normalize(reviewed, current_request())
@@ -2718,11 +2871,14 @@ class _BatchSession:
         self.tenant, self.batch_id, self.bootstrap = principal.tenant_id, batch_id, bootstrap
         self.snapshot = snapshot
         self._bootstrap_context = initial_context
-        self._initial_identity_sources: tuple[
-            dict[str, IdentityContext],
-            dict[str, tuple[IdentityCandidate, ...]],
-            tuple[ObjectId, ...],
-        ] | None = None
+        self._initial_identity_sources: (
+            tuple[
+                dict[str, IdentityContext],
+                dict[str, tuple[IdentityCandidate, ...]],
+                tuple[ObjectId, ...],
+            ]
+            | None
+        ) = None
         self.refs = {f"S{i}": s for i, s in enumerate(sources, 1)}
         self.accepted: dict[str, SharedIdentitySource] = {}
         self.mappings: dict[str, dict[str, str]] = {}
@@ -2741,11 +2897,18 @@ class _BatchSession:
             # Older unfinished receipts encoded lookup scope in bootstrap roots.
             # Preserve that cold reconstruction once; subsequent recovery writes
             # persist the existing explicit State-read recipe separately.
-            self.bootstrap = self.bootstrap.model_copy(update={
-                "object_ids": tuple(dict.fromkeys((
-                    *self.bootstrap.object_ids, *self._state_context_object_ids,
-                ))),
-            })
+            self.bootstrap = self.bootstrap.model_copy(
+                update={
+                    "object_ids": tuple(
+                        dict.fromkeys(
+                            (
+                                *self.bootstrap.object_ids,
+                                *self._state_context_object_ids,
+                            )
+                        )
+                    ),
+                }
+            )
             if self.bootstrap.object_ids != bootstrap.object_ids:
                 self._bootstrap_context = None
         # Existing durable additive-read ledger; the historical key also carries
@@ -2806,11 +2969,20 @@ class _BatchSession:
                 "lookup_seen": self.lookup_seen,
                 "issued_evidence": sorted(self.issued_evidence),
                 "retained_state_entry_handles": self.retained_state_entry_handles,
-                "state_context_object_ids": list(map(str, dict.fromkeys((
-                    *self.bootstrap.object_ids, *self._state_context_object_ids,
-                )))),
-                "state_read_selections": [list(map(str, pair))
-                                          for pair in self._lookup_state_reads],
+                "state_context_object_ids": list(
+                    map(
+                        str,
+                        dict.fromkeys(
+                            (
+                                *self.bootstrap.object_ids,
+                                *self._state_context_object_ids,
+                            )
+                        ),
+                    )
+                ),
+                "state_read_selections": [
+                    list(map(str, pair)) for pair in self._lookup_state_reads
+                ],
             },
         )
 
@@ -2884,10 +3056,16 @@ class _BatchSession:
             source_contents[item.source] = evidence.candidate.content
             for proposal_index, proposal in enumerate(item.decisions.proposals):
                 try:
-                    self._locate_wire_mention(item.source, evidence.candidate.content,
-                                              proposal.mention.model_dump(),
-                                              tuple(support.quote for support in proposal.support
-                                                    if support.evidence_id == source_id))
+                    self._locate_wire_mention(
+                        item.source,
+                        evidence.candidate.content,
+                        proposal.mention.model_dump(),
+                        tuple(
+                            support.quote
+                            for support in proposal.support
+                            if support.evidence_id == source_id
+                        ),
+                    )
                 except IdentityValidationError as error:
                     issues.append(
                         {
@@ -2906,10 +3084,14 @@ class _BatchSession:
                             "instruction": "Select an issued passage containing the whole "
                             "mention, then select its issued occurrence choice or a unique "
                             "source support excerpt if it repeats.",
-                            **({
-                                "occurrence_choices": error.occurrence_choices,
-                                "occurrence_choices_truncated": error.occurrence_choices_truncated,
-                            } if getattr(error, "occurrence_choices", ()) else {}),
+                            **(
+                                {
+                                    "occurrence_choices": error.occurrence_choices,
+                                    "occurrence_choices_truncated": error.occurrence_choices_truncated,
+                                }
+                                if getattr(error, "occurrence_choices", ())
+                                else {}
+                            ),
                         }
                     )
         if issues:
@@ -2935,15 +3117,25 @@ class _BatchSession:
             }
             for proposal in item.decisions.proposals:
                 start, end = self._locate_wire_mention(
-                    item.source, content, proposal.mention.model_dump(),
-                    tuple(support.quote for support in proposal.support
-                          if support.evidence_id == source_id),
+                    item.source,
+                    content,
+                    proposal.mention.model_dump(),
+                    tuple(
+                        support.quote
+                        for support in proposal.support
+                        if support.evidence_id == source_id
+                    ),
                 )
                 targets = []
-                if any(target not in issued and target not in created_here
-                       and not (target.startswith(f"{item.source}/")
-                                and target[len(item.source) + 1:] in created_here)
-                       for target in proposal.distinct_from):
+                if any(
+                    target not in issued
+                    and target not in created_here
+                    and not (
+                        target.startswith(f"{item.source}/")
+                        and target[len(item.source) + 1 :] in created_here
+                    )
+                    for target in proposal.distinct_from
+                ):
                     raise IdentityValidationError(
                         "distinct_from requires issued source-specific candidate selectors"
                     )
@@ -2952,9 +3144,11 @@ class _BatchSession:
                         targets.append(issued[target])
                     elif target in created_here:
                         targets.append(target)
-                    elif (target.startswith(f"{item.source}/")
-                          and target[len(item.source) + 1:] in created_here):
-                        targets.append(target[len(item.source) + 1:])
+                    elif (
+                        target.startswith(f"{item.source}/")
+                        and target[len(item.source) + 1 :] in created_here
+                    ):
+                        targets.append(target[len(item.source) + 1 :])
                     elif re.fullmatch(r"S[1-9][0-9]*/N[\w-]+", target) or re.fullmatch(
                         r"N[\w-]+", target
                     ):
@@ -2968,16 +3162,17 @@ class _BatchSession:
                         **proposal.model_dump(mode="json", exclude={"mention"}),
                         "local_id": (
                             creation_local_id(item.source, proposal.local_id)
-                            if proposal.action == "create"
-                            and proposal.local_id is not None
+                            if proposal.action == "create" and proposal.local_id is not None
                             else proposal.local_id
                         ),
                         "mention": {"text": content[start:end], "quote": content[start:end]},
                         "targets": targets,
                         "distinct_from": [
-                            issued[target] if target in issued else
-                            target[len(item.source) + 1:]
-                            if target.startswith(f"{item.source}/") else target
+                            issued[target]
+                            if target in issued
+                            else target[len(item.source) + 1 :]
+                            if target.startswith(f"{item.source}/")
+                            else target
                             for target in proposal.distinct_from
                         ],
                     }
@@ -2997,33 +3192,46 @@ class _BatchSession:
         return converted, locations
 
     def _locate_wire_mention(
-        self, ref: str, content: str, mention: dict[str, Any],
+        self,
+        ref: str,
+        content: str,
+        mention: dict[str, Any],
         support_quotes: tuple[str, ...] = (),
     ) -> tuple[int, int]:
         selected = mention.get("passage")
         if selected is None:
             if mention.get("choice") is not None:
                 raise IdentityValidationError("identity mention choice requires its issued passage")
-            return _wire_span(content, mention["text"], mention.get("quote"),
-                              mention.get("occurrence"))
+            return _wire_span(
+                content, mention["text"], mention.get("quote"), mention.get("occurrence")
+            )
         passage = self.issued_passages.get(ref, {}).get(selected)
         if passage is None:
             raise IdentityValidationError("identity passage was not issued for this source")
         try:
             if mention.get("choice") is not None:
                 return locate_surface(
-                    content, passage, mention["text"], choice=mention["choice"],
+                    content,
+                    passage,
+                    mention["text"],
+                    choice=mention["choice"],
                     occurrence=mention.get("occurrence"),
                 )
             supported = locate_supported_surface(
-                content, tuple(self.issued_passages[ref].values()),
-                mention["text"], support_quotes,
+                content,
+                tuple(self.issued_passages[ref].values()),
+                mention["text"],
+                support_quotes,
             )
             if supported is not None:
                 return supported
-            return locate_surface(content, passage, mention["text"],
-                                  occurrence=mention.get("occurrence"),
-                                  support_quotes=support_quotes)
+            return locate_surface(
+                content,
+                passage,
+                mention["text"],
+                occurrence=mention.get("occurrence"),
+                support_quotes=support_quotes,
+            )
         except PassageLocationError as error:
             rejected = IdentityValidationError(str(error))
             rejected.occurrence_choices = error.choices
@@ -3322,10 +3530,14 @@ class _BatchSession:
         else:
             cached = self._context_preparation
             inputs = self._prepared_request_inputs
-            if not (checked_stamp is not None and cached is not None
-                    and cached[0] == checked_stamp and inputs is not None
-                    and inputs["principal"] == self.principal
-                    and inputs["bootstrap_context"] == context):
+            if not (
+                checked_stamp is not None
+                and cached is not None
+                and cached[0] == checked_stamp
+                and inputs is not None
+                and inputs["principal"] == self.principal
+                and inputs["bootstrap_context"] == context
+            ):
                 # Direct/recovery callers and changed canonical/authority revisions
                 # freshly check exact members. A checked unchanged bootstrap is
                 # already part of the prepared view; appended reads do not revoke it.
@@ -3337,14 +3549,23 @@ class _BatchSession:
             if checked_stamp is None:
                 # Publication, recovery and direct callers freshly authorize all members.
                 hydration = self.app.retrieval.hydrate_evidence(
-                    self.tenant, self.principal, self.snapshot, identifiers,
+                    self.tenant,
+                    self.principal,
+                    self.snapshot,
+                    identifiers,
                 )
             else:
                 previous = self._document_preparation
                 hydration, prepared_documents = self.app.retrieval._prepare_evidence_hydration(
-                    self.tenant, self.principal, self.snapshot, identifiers,
-                    previous=(previous[1].select(identifiers) if previous is not None
-                              and previous[0] == checked_stamp else None),
+                    self.tenant,
+                    self.principal,
+                    self.snapshot,
+                    identifiers,
+                    previous=(
+                        previous[1].select(identifiers)
+                        if previous is not None and previous[0] == checked_stamp
+                        else None
+                    ),
                 )
                 self._document_preparation = (
                     checked_stamp,
@@ -3400,7 +3621,8 @@ class _BatchSession:
                 roots_by_handle[item.handle]: {
                     normalize_alias(name) for name in (item.canonical_name, *item.aliases)
                 }
-                for item in context.resolved_objects if item.handle in roots_by_handle
+                for item in context.resolved_objects
+                if item.handle in roots_by_handle
             }
             for ref, names in self.lookups.items():
                 requested_names = {normalize_alias(name) for name in names}
@@ -3430,9 +3652,14 @@ class _BatchSession:
                 for token in self.retained_state_entry_handles
             ),
             direct_state_object_ids=(
-                tuple(dict.fromkeys((
-                    *self.bootstrap.object_ids, *self._state_context_object_ids,
-                )))
+                tuple(
+                    dict.fromkeys(
+                        (
+                            *self.bootstrap.object_ids,
+                            *self._state_context_object_ids,
+                        )
+                    )
+                )
                 if self.runner.identity_selectors and self.runner.execution_mode == "native"
                 else ()
             ),
@@ -3451,20 +3678,25 @@ class _BatchSession:
         Freeze mutable session collections so in-place additions cannot alter an old key.
         """
         return {
-            "tenant": self.tenant, "principal": self.principal,
-            "snapshot": self.snapshot, "bootstrap": self.bootstrap,
+            "tenant": self.tenant,
+            "principal": self.principal,
+            "snapshot": self.snapshot,
+            "bootstrap": self.bootstrap,
             "bootstrap_context": self._bootstrap_context,
-            "capabilities": self.app.normal_write_capabilities, "config": self.runner.config,
+            "capabilities": self.app.normal_write_capabilities,
+            "config": self.runner.config,
             "identity_selectors": self.runner.identity_selectors,
             "execution_mode": self.runner.execution_mode,
             "refs": tuple(self.refs.items()),
             "document_reads": frozenset(self.document_read_evidence_ids),
             "lookups": tuple((ref, tuple(names)) for ref, names in self.lookups.items()),
-            "candidate_selectors": tuple((ref, tuple(choices.items()))
-                                        for ref, choices in self.candidate_selectors.items()),
+            "candidate_selectors": tuple(
+                (ref, tuple(choices.items())) for ref, choices in self.candidate_selectors.items()
+            ),
             "state_context_object_ids": self._state_context_object_ids,
             "state_read_selections": tuple(self._lookup_state_reads),
-            "searches": tuple(self.searches), "goal_lookups": self.goal_lookups,
+            "searches": tuple(self.searches),
+            "goal_lookups": self.goal_lookups,
             "inquiry_lookups": tuple(sorted(self.inquiry_lookup_ids)),
             "investigation_selections": self.investigation_selections,
             "retained_state": tuple(self.retained_state_entry_handles),
@@ -3478,17 +3710,22 @@ class _BatchSession:
         # identity read even when no source, permission or query domain had changed.
         request = (
             cached[1].request
-            if cached is not None and cached[0] == stamp
+            if cached is not None
+            and cached[0] == stamp
             and self._prepared_request_inputs == self._request_inputs()
             else self.request(checked_stamp=stamp)
         )
         if cached is not None and cached[0] == stamp:
-            acquired = (self._document_preparation[1].exposure_hint()
-                        if self._document_preparation is not None
-                        and self._document_preparation[0] == stamp else None)
+            acquired = (
+                self._document_preparation[1].exposure_hint()
+                if self._document_preparation is not None and self._document_preparation[0] == stamp
+                else None
+            )
             prepared = self.app.semantic_loop.advance_identity_context(
-                request, replace(cached[1], transaction=self.app.database_scope.publication_token),
-                known_exposure=acquired, acquired_exposure=acquired,
+                request,
+                replace(cached[1], transaction=self.app.database_scope.publication_token),
+                known_exposure=acquired,
+                acquired_exposure=acquired,
             )
             if prepared is not None:
                 return stamp, prepared
@@ -3496,16 +3733,22 @@ class _BatchSession:
 
     def turn(self) -> SemanticTurnRequest:
         previous = (
-            self.retained_state_entry_handles.copy(), self._issued_source_references.copy(),
-            self._delivered_turn, self._document_preparation,
+            self.retained_state_entry_handles.copy(),
+            self._issued_source_references.copy(),
+            self._delivered_turn,
+            self._document_preparation,
         )
         try:
             with self.app.database_scope.publication(repeatable_read=True):
                 stamp, prepared = self._prepare_current_context()
                 self._record_turn(prepared.turn)
         except BaseException:
-            (self.retained_state_entry_handles, self._issued_source_references,
-             self._delivered_turn, self._document_preparation) = previous
+            (
+                self.retained_state_entry_handles,
+                self._issued_source_references,
+                self._delivered_turn,
+                self._document_preparation,
+            ) = previous
             raise
         # Delivery/cache advancement is outside the successful transaction boundary.
         # Only compatible appended reads advance; governing changes reconstruct afresh.
@@ -3514,17 +3757,21 @@ class _BatchSession:
         return prepared.turn
 
     def prepare_turn(
-        self, unchanged_identity: PreparedIdentityContext | None = None,
-        *, created_object_ids: tuple[ObjectId, ...] = (),
+        self,
+        unchanged_identity: PreparedIdentityContext | None = None,
+        *,
+        created_object_ids: tuple[ObjectId, ...] = (),
     ) -> PreparedIdentityContext:
         # Admission already acquired a fresh canonical/authority view in this exact
         # publication transaction. Audit-only identity decisions change no request
         # dependency; do not expose, hydrate and render that same view a second time.
         # Actual binding/registry changes still refresh their affected read scopes.
-        if (unchanged_identity is not None
-                and unchanged_identity.transaction is self.app.database_scope.publication_token
-                and unchanged_identity.request.context.snapshot == self.snapshot
-                and self._prepared_request_inputs == self._request_inputs()):
+        if (
+            unchanged_identity is not None
+            and unchanged_identity.transaction is self.app.database_scope.publication_token
+            and unchanged_identity.request.context.snapshot == self.snapshot
+            and self._prepared_request_inputs == self._request_inputs()
+        ):
             self._record_turn(unchanged_identity.turn)
             return unchanged_identity
         request = self.request()
@@ -3534,13 +3781,17 @@ class _BatchSession:
                 request,
                 replace(unchanged_identity, transaction=self.app.database_scope.publication_token),
             )
-            if (prepared is None and unchanged_identity.transaction is
-                    self.app.database_scope.publication_token):
+            if (
+                prepared is None
+                and unchanged_identity.transaction is self.app.database_scope.publication_token
+            ):
                 # Binding-changing matches also refresh the identity snapshot. Reuse
                 # their prepared derivatives only after the same fresh dependency
                 # checks as fenced creation; a new existing root still falls back.
                 prepared = self.app.semantic_loop._prepare_changed_identity_context(
-                    request, unchanged_identity, created_object_ids,
+                    request,
+                    unchanged_identity,
+                    created_object_ids,
                 )
         if prepared is None:
             prepared = self.app.semantic_loop.prepare_identity_context(request)
@@ -3564,9 +3815,13 @@ class _BatchSession:
         for result in turn.goal_lookup_results:
             self._issue_goal_sources(result)
         self._issued_source_references.update(
-            handle for owner in turn.object_local_states for entry in owner.entries
-            for handle in (*entry.supporting_evidence_handles,
-                           *entry.corroborating_evidence_handles)
+            handle
+            for owner in turn.object_local_states
+            for entry in owner.entries
+            for handle in (
+                *entry.supporting_evidence_handles,
+                *entry.corroborating_evidence_handles,
+            )
         )
         self._delivered_turn = turn
 
@@ -3608,77 +3863,106 @@ class _BatchSession:
             ]
         }, turn
 
-    def _acquire_read_evidence(
-        self, additions: set[str]
-    ) -> SemanticTurnRequest:
+    def _acquire_read_evidence(self, additions: set[str]) -> SemanticTurnRequest:
         """Share exact-source acquisition, rollback and durable recovery with section reads."""
-        previous = (self.document_read_evidence_ids.copy(), self.issued_evidence.copy(),
-                    self._context_preparation, self._delivered_turn,
-                    self._issued_source_references.copy(), self.retained_state_entry_handles.copy(),
-                    self._prepared_request_inputs, self._document_preparation)
+        previous = (
+            self.document_read_evidence_ids.copy(),
+            self.issued_evidence.copy(),
+            self._context_preparation,
+            self._delivered_turn,
+            self._issued_source_references.copy(),
+            self.retained_state_entry_handles.copy(),
+            self._prepared_request_inputs,
+            self._document_preparation,
+        )
         try:
             with self.app.database_scope.publication(repeatable_read=True):
                 self.document_read_evidence_ids.update(additions)
                 self.issued_evidence.update(additions)
-                if (self.document_read_evidence_ids != previous[0]
-                        or self.issued_evidence != previous[1]):
+                if (
+                    self.document_read_evidence_ids != previous[0]
+                    or self.issued_evidence != previous[1]
+                ):
                     self.save_recovery()
                 return self.turn()
         except BaseException:
-            (self.document_read_evidence_ids, self.issued_evidence, self._context_preparation,
-             self._delivered_turn, self._issued_source_references,
-             self.retained_state_entry_handles, self._prepared_request_inputs,
-             self._document_preparation) = previous
+            (
+                self.document_read_evidence_ids,
+                self.issued_evidence,
+                self._context_preparation,
+                self._delivered_turn,
+                self._issued_source_references,
+                self.retained_state_entry_handles,
+                self._prepared_request_inputs,
+                self._document_preparation,
+            ) = previous
             raise
 
     def read_state_originals(
-        self, belief: str, continuation: str | None = None,
+        self,
+        belief: str,
+        continuation: str | None = None,
     ) -> dict[str, Any]:
         """Select a bounded page of an issued belief's exact, freshly authorized basis."""
         return self.read_state_originals_many(((belief, continuation),))[0]
 
     def read_state_originals_many(
-        self, reads: tuple[tuple[str, str | None], ...],
+        self,
+        reads: tuple[tuple[str, str | None], ...],
     ) -> tuple[dict[str, Any], ...]:
         """Select exact bases together; authorize all before one union acquisition."""
         if not 1 <= len(reads) <= 8:
             raise ValueError("State original reads require one to eight selections")
         unique = tuple(dict.fromkeys(reads))
         delivered = self._delivered_turn
-        issued = {} if delivered is None else {
-            entry.entry.token: entry
-            for owner in delivered.object_local_states for entry in owner.entries
-        }
+        issued = (
+            {}
+            if delivered is None
+            else {
+                entry.entry.token: entry
+                for owner in delivered.object_local_states
+                for entry in owner.entries
+            }
+        )
         for belief, continuation in unique:
             selected = issued.get(belief)
             if selected is None or selected.entry_version_id is None:
                 raise ValueError("State original reads require an issued current belief")
             if continuation is not None and not isinstance(continuation, str):
                 raise ValueError("State original continuation must be an issued choice")
-        previous = (self.document_read_evidence_ids.copy(), self.issued_evidence.copy(),
-                    self._context_preparation, self._delivered_turn,
-                    self._issued_source_references.copy(), self.retained_state_entry_handles.copy(),
-                    self._prepared_request_inputs, self._document_preparation)
+        previous = (
+            self.document_read_evidence_ids.copy(),
+            self.issued_evidence.copy(),
+            self._context_preparation,
+            self._delivered_turn,
+            self._issued_source_references.copy(),
+            self.retained_state_entry_handles.copy(),
+            self._prepared_request_inputs,
+            self._document_preparation,
+        )
         try:
             with self.app.database_scope.publication(repeatable_read=True):
                 self.fence()
                 current = self.turn()
                 fresh = {
                     entry.entry.token: entry
-                    for owner in current.object_local_states for entry in owner.entries
+                    for owner in current.object_local_states
+                    for entry in owner.entries
                 }
                 assert self._context_preparation is not None
                 snapshot = self._context_preparation[1].state.object_state_snapshot
                 entries = {
                     (entry.handle.token, entry.entry_version_id): entry
                     for target in (() if snapshot is None else snapshot.targets)
-                    if target.current is not None for entry in target.current.active_entries
+                    if target.current is not None
+                    for entry in target.current.active_entries
                 }
                 bases: dict[str, tuple[Any, Any, str, dict[str, int]]] = {}
                 planned: dict[tuple[str, str | None], dict[str, Any]] = {}
                 additions: set[str] = set()
                 for belief, continuation in unique:
                     selected = issued[belief]
+                    assert selected.entry_version_id is not None
                     visible = fresh.get(belief)
                     if visible is None or visible.entry_version_id != selected.entry_version_id:
                         raise ValueError("State belief changed; select its current issued version")
@@ -3689,59 +3973,95 @@ class _BatchSession:
                         # The one fresh State view authorizes each entire conjunctive
                         # basis. Page union never nominates partial corroboration.
                         support = entry.full_support_evidence_ids
-                        identity_digest = _digest({
-                            "batch": self.batch_id,
-                            "principal": self.principal.model_dump(mode="json"),
-                            "snapshot": self.snapshot.model_dump(mode="json"), "belief": belief,
-                            "version": entry.entry_version_id, "support": list(map(str, support)),
-                        })
+                        identity_digest = _digest(
+                            {
+                                "batch": self.batch_id,
+                                "principal": self.principal.model_dump(mode="json"),
+                                "snapshot": self.snapshot.model_dump(mode="json"),
+                                "belief": belief,
+                                "version": entry.entry_version_id,
+                                "support": list(map(str, support)),
+                            }
+                        )
                         choices = {
-                            "state-originals:" + _digest({
-                                "basis": identity_digest, "offset": offset,
-                            }): offset for offset in range(8, len(support), 8)
+                            "state-originals:"
+                            + _digest(
+                                {
+                                    "basis": identity_digest,
+                                    "offset": offset,
+                                }
+                            ): offset
+                            for offset in range(8, len(support), 8)
                         }
                         bases[belief] = entry, support, identity_digest, choices
                     entry, support, identity_digest, choices = bases[belief]
                     offset = 0 if continuation is None else choices.get(continuation)
                     if offset is None:
                         raise ValueError("State original continuation is no longer issued")
-                    page = support[offset:offset + 8]
+                    page = support[offset : offset + 8]
                     additions.update(map(str, page))
                     next_offset = offset + len(page)
                     planned[(belief, continuation)] = {
                         "belief": belief,
                         "current_answer": entry.statement,
-                        "evidence": [make_run_handle(
-                            self.tenant, self.snapshot, HandleKind.EVIDENCE, str(evidence_id),
-                        ).token for evidence_id in page],
+                        "evidence": [
+                            make_run_handle(
+                                self.tenant,
+                                self.snapshot,
+                                HandleKind.EVIDENCE,
+                                str(evidence_id),
+                            ).token
+                            for evidence_id in page
+                        ],
                         "support_evidence_count": len(support),
-                        "continuation": ("state-originals:" + _digest({
-                            "basis": identity_digest, "offset": next_offset,
-                        })) if next_offset < len(support) else None,
+                        "continuation": (
+                            "state-originals:"
+                            + _digest(
+                                {
+                                    "basis": identity_digest,
+                                    "offset": next_offset,
+                                }
+                            )
+                        )
+                        if next_offset < len(support)
+                        else None,
                         "complete": next_offset == len(support),
                     }
                 self._acquire_read_evidence(additions)
                 return tuple(copy.deepcopy(planned[query]) for query in reads)
         except BaseException:
-            (self.document_read_evidence_ids, self.issued_evidence, self._context_preparation,
-             self._delivered_turn, self._issued_source_references,
-             self.retained_state_entry_handles, self._prepared_request_inputs,
-             self._document_preparation) = previous
+            (
+                self.document_read_evidence_ids,
+                self.issued_evidence,
+                self._context_preparation,
+                self._delivered_turn,
+                self._issued_source_references,
+                self.retained_state_entry_handles,
+                self._prepared_request_inputs,
+                self._document_preparation,
+            ) = previous
             raise
 
-    def read_evidence_contents(
-        self, handles: tuple[str, ...]
-    ) -> dict[str, str]:
+    def read_evidence_contents(self, handles: tuple[str, ...]) -> dict[str, str]:
         """Reauthorize issued originals and acquire their existing canonical citation handles."""
         self.fence()
         issued = {h.token: h for h in self._issued_source_references}
-        if (not 1 <= len(handles) <= 8 or len(handles) != len(set(handles))
-                or any(h not in issued for h in handles)):
+        if (
+            not 1 <= len(handles) <= 8
+            or len(handles) != len(set(handles))
+            or any(h not in issued for h in handles)
+        ):
             raise ValueError("Evidence read requires one to eight unique issued handles")
         identifiers = self.app.retrieval._resolve_evidence_handles(
-            self.tenant, self.principal, self.snapshot, tuple(issued[h] for h in handles),
-            _known_exposure=(self._context_preparation[1].state.exposure
-                             if self._context_preparation is not None else None),
+            self.tenant,
+            self.principal,
+            self.snapshot,
+            tuple(issued[h] for h in handles),
+            _known_exposure=(
+                self._context_preparation[1].state.exposure
+                if self._context_preparation is not None
+                else None
+            ),
         )
         if len(identifiers) != len(handles):
             raise ValueError("requested original is no longer visible")
@@ -3753,6 +4073,7 @@ class _BatchSession:
         context = self._context_preparation[1].request.context
         originals = {item.handle.token: item.content for item in context.visible_evidence}
         from fyralis.semantic_loop import escape_reserved_citations
+
         return {handle: escape_reserved_citations(originals[handle]) for handle in handles}
 
     def lookup(self, lookup: IdentityBatchLookup) -> dict[str, Any]:
@@ -3763,7 +4084,9 @@ class _BatchSession:
             {key: value.copy() for key, value in self.lookups.items()},
             {key: value.copy() for key, value in self.lookup_seen.items()},
             {key: value.copy() for key, value in self.candidate_selectors.items()},
-            self.issued.copy(), self._state_context_object_ids, self._lookup_state_reads.copy(),
+            self.issued.copy(),
+            self._state_context_object_ids,
+            self._lookup_state_reads.copy(),
             self.retained_state_entry_handles.copy(),
         )
         result = []
@@ -3777,26 +4100,49 @@ class _BatchSession:
                     # sources, including the real17-name batch, share one reader call.
                     stop = offset
                     seen_sources: set[str] = set()
-                    while (stop < len(lookup.sources)
-                           and lookup.sources[stop].source not in seen_sources):
+                    while (
+                        stop < len(lookup.sources)
+                        and lookup.sources[stop].source not in seen_sources
+                    ):
                         seen_sources.add(lookup.sources[stop].source)
                         stop += 1
                     items = lookup.sources[offset:stop]
-                    contexts = iter(self.app.identities.preview_compact_many(
-                        self.tenant, self.principal,
-                        tuple((self.refs[item.source], (name,), tuple(
-                            ObjectId(oid) for oid in (
-                                () if item.questions or normalize_alias(name) not in {
-                                    normalize_alias(previous_name)
-                                    for previous_name in self.lookups.get(item.source, [])
-                                } else self.lookup_seen.get(item.source, [])
-                            )
-                        )) for item in items for name in item.names),
-                        as_of_sequence=self.snapshot.evidence_cutoff_sequence,
-                    ))
+                    contexts = iter(
+                        self.app.identities.preview_compact_many(
+                            self.tenant,
+                            self.principal,
+                            tuple(
+                                (
+                                    self.refs[item.source],
+                                    (name,),
+                                    tuple(
+                                        ObjectId(oid)
+                                        for oid in (
+                                            ()
+                                            if item.questions
+                                            or normalize_alias(name)
+                                            not in {
+                                                normalize_alias(previous_name)
+                                                for previous_name in self.lookups.get(
+                                                    item.source, []
+                                                )
+                                            }
+                                            else self.lookup_seen.get(item.source, [])
+                                        )
+                                    ),
+                                )
+                                for item in items
+                                for name in item.names
+                            ),
+                            as_of_sequence=self.snapshot.evidence_cutoff_sequence,
+                        )
+                    )
                     for item in items:
                         self.runner.sessions.record_lookup(
-                            self.tenant, self.batch_id, item.source, item.names,
+                            self.tenant,
+                            self.batch_id,
+                            item.source,
+                            item.names,
                         )
                         self.lookups[item.source] = list(
                             dict.fromkeys((*self.lookups.get(item.source, []), *item.names))
@@ -3809,17 +4155,22 @@ class _BatchSession:
                             candidates.update((c.object_id, c) for c in context.candidates)
                             checked_names.extend(context.checked_candidate_names)
                         self.lookup_seen[item.source] = list(
-                            dict.fromkeys((
-                                *self.lookup_seen.get(item.source, []), *map(str, candidates),
-                            ))
+                            dict.fromkeys(
+                                (
+                                    *self.lookup_seen.get(item.source, []),
+                                    *map(str, candidates),
+                                )
+                            )
                         )
                         cards = (
                             self.offer_candidates(
                                 item.source, list(candidates.values()), lookup_names=item.names
                             )
                             if self.runner.identity_selectors
-                            else [c.model_dump(mode="json", exclude={"evidence"})
-                                  for c in candidates.values()]
+                            else [
+                                c.model_dump(mode="json", exclude={"evidence"})
+                                for c in candidates.values()
+                            ]
                         )
                         if not self.runner.identity_selectors:
                             self.issue(c.object_id for c in candidates.values())
@@ -3829,18 +4180,29 @@ class _BatchSession:
                             state_ids = tuple(
                                 candidate.object_id
                                 for candidate in candidates.values()
-                                if names & {normalize_alias(n)
-                                            for n in (candidate.name, *candidate.aliases)}
+                                if names
+                                & {normalize_alias(n) for n in (candidate.name, *candidate.aliases)}
                             )
-                            ids = tuple(dict.fromkeys((
-                                *self._state_context_object_ids, *state_ids,
-                            )))
-                            reads = list(dict.fromkeys((
-                                *self._lookup_state_reads,
-                                *((self.refs[item.source], oid) for oid in state_ids),
-                            )))
-                            if (ids != self._state_context_object_ids
-                                    or reads != self._lookup_state_reads):
+                            ids = tuple(
+                                dict.fromkeys(
+                                    (
+                                        *self._state_context_object_ids,
+                                        *state_ids,
+                                    )
+                                )
+                            )
+                            reads = list(
+                                dict.fromkeys(
+                                    (
+                                        *self._lookup_state_reads,
+                                        *((self.refs[item.source], oid) for oid in state_ids),
+                                    )
+                                )
+                            )
+                            if (
+                                ids != self._state_context_object_ids
+                                or reads != self._lookup_state_reads
+                            ):
                                 self._state_context_object_ids = ids
                                 self._lookup_state_reads = reads
                                 self.save_recovery()
@@ -3856,24 +4218,38 @@ class _BatchSession:
                                 )
                             for question in item.questions:
                                 matches = self.app.object_states.lookup_answers(
-                                    self.tenant, self.principal, self.snapshot, question,
+                                    self.tenant,
+                                    self.principal,
+                                    self.snapshot,
+                                    question,
                                     object_ids=state_ids,
                                 )
-                                self.retained_state_entry_handles = list(dict.fromkeys((
-                                    *self.retained_state_entry_handles,
-                                    *(match.entry.entry_id for match in matches),
-                                )))
-                                questions.append({
-                                    "question": question,
-                                    "matches": [{
-                                        "object": make_run_handle(
-                                            self.tenant, self.snapshot, HandleKind.OBJECT,
-                                            str(match.object_id),
-                                        ).token,
-                                        "belief": match.entry.entry_id,
-                                        "question": match.entry.dimension,
-                                    } for match in matches],
-                                })
+                                self.retained_state_entry_handles = list(
+                                    dict.fromkeys(
+                                        (
+                                            *self.retained_state_entry_handles,
+                                            *(match.entry.entry_id for match in matches),
+                                        )
+                                    )
+                                )
+                                questions.append(
+                                    {
+                                        "question": question,
+                                        "matches": [
+                                            {
+                                                "object": make_run_handle(
+                                                    self.tenant,
+                                                    self.snapshot,
+                                                    HandleKind.OBJECT,
+                                                    str(match.object_id),
+                                                ).token,
+                                                "belief": match.entry.entry_id,
+                                                "question": match.entry.dimension,
+                                            }
+                                            for match in matches
+                                        ],
+                                    }
+                                )
                             self.save_recovery()
                         result.append(
                             {
@@ -3902,9 +4278,15 @@ class _BatchSession:
                     offset = stop
                 self.fence()
         except BaseException:
-            (self.lookups, self.lookup_seen, self.candidate_selectors, self.issued,
-             self._state_context_object_ids, self._lookup_state_reads,
-             self.retained_state_entry_handles) = previous
+            (
+                self.lookups,
+                self.lookup_seen,
+                self.candidate_selectors,
+                self.issued,
+                self._state_context_object_ids,
+                self._lookup_state_reads,
+                self.retained_state_entry_handles,
+            ) = previous
             raise
         return {"sources": result}
 
@@ -3926,7 +4308,8 @@ class _BatchSession:
         return keys
 
     def apply(
-        self, batch: IdentityBatchDecisions | IdentityWireBatchDecisions,
+        self,
+        batch: IdentityBatchDecisions | IdentityWireBatchDecisions,
     ) -> dict[str, Any]:
         wire_rows = (
             {item.source: item.decisions.model_dump(mode="json") for item in batch.sources}
@@ -4045,7 +4428,10 @@ class _BatchSession:
                 if ref in self.accepted:
                     if ref in wire_rows and decisions.proposals:
                         correction_issue = self.correct_wire(
-                            ref, decisions, wire_locations[ref], wire_rows[ref],
+                            ref,
+                            decisions,
+                            wire_locations[ref],
+                            wire_rows[ref],
                         )
                         if correction_issue is not None:
                             return correction_issue
@@ -4231,6 +4617,7 @@ class _BatchSession:
     def lookup_goals(self, payload: dict[str, Any]) -> dict[str, Any]:
         self.fence()
         from fyralis.semantic_loop import GoalLookupCall
+
         if "queries" in payload:
             if (
                 set(payload) != {"queries"}
@@ -4248,8 +4635,10 @@ class _BatchSession:
         if any(call.cursor is not None and call.cursor not in issued_cursors for call in calls):
             raise ValueError("goal_lookup_cursor_not_issued")
         previous = (
-            self.goal_lookups, self.retained_state_entry_handles.copy(),
-            self._issued_source_references.copy(), self._delivered_turn,
+            self.goal_lookups,
+            self.retained_state_entry_handles.copy(),
+            self._issued_source_references.copy(),
+            self._delivered_turn,
         )
         try:
             with self.app.database_scope.publication(repeatable_read=True):
@@ -4265,8 +4654,12 @@ class _BatchSession:
                 self.save_recovery()
                 self._record_turn(prepared.turn)
         except BaseException:
-            (self.goal_lookups, self.retained_state_entry_handles,
-             self._issued_source_references, self._delivered_turn) = previous
+            (
+                self.goal_lookups,
+                self.retained_state_entry_handles,
+                self._issued_source_references,
+                self._delivered_turn,
+            ) = previous
             raise
         self._context_preparation = (stamp, prepared)
         self._prepared_request_inputs = self._request_inputs()
@@ -4302,7 +4695,9 @@ class _BatchSession:
         current_turn = self.turn()
         assert self._context_preparation is not None
         result = self.app.semantic_loop.lookup_investigations(
-            self._context_preparation[1].request, payload, turn=current_turn,
+            self._context_preparation[1].request,
+            payload,
+            turn=current_turn,
             delivered_ids=self.inquiry_lookup_ids,
         )
         self.save_recovery()
@@ -4356,6 +4751,7 @@ class _BatchSession:
                 )
         if len(self.searches) >= self.runner.config.max_search_rounds:
             from fyralis.semantic_loop import ToolAllowanceExhausted
+
             raise ToolAllowanceExhausted(
                 "search_budget_exhausted", "Finish using issued context; do not retry Search."
             )
@@ -4381,9 +4777,14 @@ class _BatchSession:
         if any(key in previous for key in value.question_keys()):
             raise ValueError("duplicate Search question; use the previously returned result")
         previous_state = (
-            self.searches.copy(), self.issued.copy(), self.retained_state_entry_handles.copy(),
-            self._issued_source_references.copy(), self._context_preparation,
-            self._prepared_request_inputs, self._delivered_turn, self._document_preparation,
+            self.searches.copy(),
+            self.issued.copy(),
+            self.retained_state_entry_handles.copy(),
+            self._issued_source_references.copy(),
+            self._context_preparation,
+            self._prepared_request_inputs,
+            self._delivered_turn,
+            self._document_preparation,
         )
         try:
             with self.app.database_scope.publication(repeatable_read=True):
@@ -4395,22 +4796,35 @@ class _BatchSession:
                     self.runner.config.search_max_characters,
                 )
                 anchors = anchors_from_contexts(request.context, *(s.results for s in prior))
-                anchors = anchors.model_copy(update={
-                    "shown_handles": tuple(sorted(
-                        {*anchors.shown_handles, *self._issued_source_references}, key=str,
-                    )),
-                    "shown_evidence_handles": tuple(sorted(
-                        {*anchors.shown_evidence_handles, *self._issued_source_references}, key=str,
-                    )),
-                })
+                anchors = anchors.model_copy(
+                    update={
+                        "shown_handles": tuple(
+                            sorted(
+                                {*anchors.shown_handles, *self._issued_source_references},
+                                key=str,
+                            )
+                        ),
+                        "shown_evidence_handles": tuple(
+                            sorted(
+                                {*anchors.shown_evidence_handles, *self._issued_source_references},
+                                key=str,
+                            )
+                        ),
+                    }
+                )
                 search = SearchRequest(
-                    delivery_breadth=value.breadth, questions=value.questions,
-                    snapshot=self.snapshot, anchors=anchors,
+                    delivery_breadth=value.breadth,
+                    questions=value.questions,
+                    snapshot=self.snapshot,
+                    anchors=anchors,
                     budget=RetrievalBudget(max_results=max_results, max_characters=max_characters),
                 )
                 result, _pages, replay, exposure, originals = (
                     self.app.retrieval._search_with_replay_and_exposure(
-                        self.tenant, self.principal, search, source_pages=False,
+                        self.tenant,
+                        self.principal,
+                        search,
+                        source_pages=False,
                     )
                 )
                 seed = PriorSearch(request=search, replay=replay)
@@ -4422,11 +4836,14 @@ class _BatchSession:
                     else originals,
                 )
                 self.runner.sessions.record_search(
-                    self.tenant, self.batch_id, seed.model_dump(mode="json"),
+                    self.tenant,
+                    self.batch_id,
+                    seed.model_dump(mode="json"),
                 )
                 self.searches.append(seed)
                 projected = compact_search_results(
-                    request.context, (*prior, result),
+                    request.context,
+                    (*prior, result),
                     initially_visible_evidence_handles=(
                         initially_visible_evidence_handles
                         if initially_visible_evidence_handles is not None
@@ -4438,7 +4855,8 @@ class _BatchSession:
                 # independently reauthorizes the durable receipt in a new process.
                 advanced = self.app.semantic_loop.advance_identity_context(
                     request.model_copy(update={"prior_searches": tuple(self.searches)}),
-                    prepared, acquired_searches=((result, exposure),),
+                    prepared,
+                    acquired_searches=((result, exposure),),
                 )
                 if advanced is None:
                     raise SemanticHostDefect("fresh_search_handoff_scope_changed")
@@ -4461,10 +4879,16 @@ class _BatchSession:
                     elapsed_milliseconds=0,
                 )
         except BaseException:
-            (self.searches, self.issued, self.retained_state_entry_handles,
-             self._issued_source_references, self._context_preparation,
-             self._prepared_request_inputs, self._delivered_turn,
-             self._document_preparation) = previous_state
+            (
+                self.searches,
+                self.issued,
+                self.retained_state_entry_handles,
+                self._issued_source_references,
+                self._context_preparation,
+                self._prepared_request_inputs,
+                self._delivered_turn,
+                self._document_preparation,
+            ) = previous_state
             raise
         self._context_preparation = (stamp, advanced)
         self._prepared_request_inputs = self._request_inputs()

@@ -297,6 +297,15 @@ class CalendarStructuralEvidenceReaderV1:
         self._connect, self._evidence = connect, evidence
         self._current, self._authority_reference = current_configuration, authority_reference
 
+    def source_locators(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> dict[EvidenceId, str]:
+        return {
+            item.evidence_id: item.candidate.source_locator
+            for evidence_id in dict.fromkeys(evidence_ids)
+            if (item := self.get(tenant_id, evidence_id, principal)) is not None
+        }
+
     def get(
         self, tenant_id: TenantId, evidence_id: EvidenceId, principal: PrincipalContext
     ) -> Evidence | None:

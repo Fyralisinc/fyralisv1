@@ -9,7 +9,17 @@ from scripts.work_system_gate import LEGACY_REQUIRED, REQUIRED, NativeWorkProof,
 
 
 @pytest.mark.parametrize(
-    "fault", ["missing", "foreign", "stale", "configuration", "failed", "incomplete", "goal_failed", "legacy"]
+    "fault",
+    [
+        "missing",
+        "foreign",
+        "stale",
+        "configuration",
+        "failed",
+        "incomplete",
+        "goal_failed",
+        "legacy",
+    ],
 )
 def test_invalid_native_proof_opens_no_allowance_or_contact(tmp_path, fault):
     path = tmp_path / "gate.json"

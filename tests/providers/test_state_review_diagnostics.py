@@ -10,8 +10,8 @@ from mcp.client.streamable_http import streamable_http_client
 
 from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
 from fyralis.providers.state_review_session import StateReviewSession
-from tests.support.providers_state_change_review import case
 from tests.support.draft_edit_choices import assess_fixture_support
+from tests.support.providers_state_change_review import case
 
 
 def test_review_receipts_retain_decisions_without_changing_responses_or_metadata():
@@ -48,9 +48,7 @@ def test_review_receipts_retain_decisions_without_changing_responses_or_metadata
             assert rejected["error"]["code"] == "draft_selection_invalid"
             settled = await call(
                 "amend_state_changes",
-                {
-                    "amendment": {"updates": []}
-                },
+                {"amendment": {"updates": []}},
             )
             assert settled["settled"]
             transcripts.append(exchanges)
@@ -92,10 +90,13 @@ def test_review_receipt_preserves_arguments_before_callback_mutation():
             ClientSession(*streams) as client,
         ):
             await client.initialize()
-            await assess_fixture_support(client, await client.call_tool(
-                "stage_state_changes",
-                {"submission": {"nested": {"reason": "submitted explanation"}}},
-            ))
+            await assess_fixture_support(
+                client,
+                await client.call_tool(
+                    "stage_state_changes",
+                    {"submission": {"nested": {"reason": "submitted explanation"}}},
+                ),
+            )
 
     with CodexSearchMcpServer(
         lambda _: None,
@@ -138,38 +139,52 @@ def test_unissued_unchanged_owner_is_rejected_before_it_can_lock_the_draft():
         ):
             await client.initialize()
             rejected = (
-                await assess_fixture_support(client, await client.call_tool("stage_state_changes", {"submission": malformed}))
+                await assess_fixture_support(
+                    client, await client.call_tool("stage_state_changes", {"submission": malformed})
+                )
             ).structured_content
             assert not rejected["settled"]
             assert "unissued Object handle" in str(rejected["admission_errors"])
             owner = next(
-                target["target"] for target in rejected["edit_targets"]
-                if target["kind"] == "fields" and target.get("owner") == "other-mistyped"
+                target["target"]
+                for target in rejected["edit_targets"]
+                if target["kind"] == "fields"
+                and target.get("owner") == "other-mistyped"
                 and "beliefs" in target["fields"]
             )
             owners = next(
-                target["target"] for target in rejected["edit_targets"]
+                target["target"]
+                for target in rejected["edit_targets"]
                 if target["kind"] == "collection" and target["label"] == "objects"
             )
             corrected = (
-                await assess_fixture_support(client, await client.call_tool(
-                    "amend_state_changes",
-                    {"amendment": {
-                        "removals": [owner],
-                        "additions": [{
-                            "target": owners, "value": payload["response"]["objects"][0],
-                        }],
-                    }},
-                ))
+                await assess_fixture_support(
+                    client,
+                    await client.call_tool(
+                        "amend_state_changes",
+                        {
+                            "amendment": {
+                                "removals": [owner],
+                                "additions": [
+                                    {
+                                        "target": owners,
+                                        "value": payload["response"]["objects"][0],
+                                    }
+                                ],
+                            }
+                        },
+                    ),
+                )
             ).structured_content
             assert "draft_digest" in corrected
             settled = (
-                await assess_fixture_support(client, await client.call_tool(
-                    "amend_state_changes",
-                    {
-                        "amendment": {"updates": []}
-                    },
-                ))
+                await assess_fixture_support(
+                    client,
+                    await client.call_tool(
+                        "amend_state_changes",
+                        {"amendment": {"updates": []}},
+                    ),
+                )
             ).structured_content
             assert settled["settled"]
             final = {"result": {"done": True}}
@@ -274,10 +289,12 @@ def test_response_capabilities_rechecked_before_amendment_and_settlement():
     assert "unexpected=['investigation_assessment']" in str(rejected["admission_errors"])
     with pytest.raises(ValueError, match="rejected State proposal is pending"):
         session.finalize({"result": {"reviewed_draft": staged["draft_digest"]}})
-    corrected = session.amend({
-        "repair_digest": rejected["repair_digest"],
-        "replacements": [{"path": ["response", "investigation_assessment"], "remove": True}],
-    })
+    corrected = session.amend(
+        {
+            "repair_digest": rejected["repair_digest"],
+            "replacements": [{"path": ["response", "investigation_assessment"], "remove": True}],
+        }
+    )
     assert corrected["settled"]
     completed = session.finalize({"result": {"reviewed_draft": corrected["draft_digest"]}})
     assert "investigation_assessment" not in completed["response"]

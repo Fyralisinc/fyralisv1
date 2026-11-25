@@ -56,7 +56,8 @@ def _prerequisite_keys(frame: WorkFrame, step_key: str | None) -> set[str]:
         return set()
     dependencies = (
         {step.key: set(step.depends_on) for step in frame.plan_history[-1].steps}
-        if frame.plan_history else {}
+        if frame.plan_history
+        else {}
     )
     for requirement in frame.request.step_requirements:
         dependencies.setdefault(requirement.step_key, set()).update(requirement.depends_on)
@@ -71,34 +72,41 @@ def _prerequisite_keys(frame: WorkFrame, step_key: str | None) -> set[str]:
 
 def _matches_check(frame: WorkFrame, result: ToolResult, check: CompletionCheck) -> bool:
     if (
-        result.tool != check.tool or result.data_json is None
+        result.tool != check.tool
+        or result.data_json is None
         or not check.resource_ids <= {resource.resource_id for resource in result.resources}
     ):
         return False
     try:
         data = json.loads(result.data_json)
-        if canonical_json(pointer(data, check.pointer)) != canonical_json(json.loads(check.equals_json)):
+        if canonical_json(pointer(data, check.pointer)) != canonical_json(
+            json.loads(check.equals_json)
+        ):
             return False
         if check.exact_write is None:
             return True
         read_targets = {
             (r.connection_id, r.resource_id)
-            for r in result.resources if r.resource_id in check.resource_ids
+            for r in result.resources
+            if r.resource_id in check.resource_ids
         }
         receipts = {r.command_id: r for r in frame.results}
         invocation_ids = tuple(i.command_id for i in frame.invocations)
         read_order = invocation_ids.index(result.command_id)
         read = frame.invocations[read_order]
-        for later in frame.invocations[read_order + 1:]:
+        for later in frame.invocations[read_order + 1 :]:
             if later.tool != read.tool or later.arguments_json != read.arguments_json:
                 continue
             observed = receipts.get(later.command_id)
             if (
-                observed is not None and observed.status == "completed"
+                observed is not None
+                and observed.status == "completed"
                 and observed.command_id not in frame.invalidated_commands
-                and read_targets == {
+                and read_targets
+                == {
                     (r.connection_id, r.resource_id)
-                    for r in observed.resources if r.resource_id in check.resource_ids
+                    for r in observed.resources
+                    if r.resource_id in check.resource_ids
                 }
             ):
                 return False  # A newer observation of this exact lookup owns verification.
@@ -108,23 +116,28 @@ def _matches_check(frame: WorkFrame, result: ToolResult, check: CompletionCheck)
                 continue
             saved = receipts.get(writer.command_id)
             if (
-                saved is None or saved.tool != writer.tool
-                or saved.status != "completed" or saved.data_json is None
+                saved is None
+                or saved.tool != writer.tool
+                or saved.status != "completed"
+                or saved.data_json is None
             ):
                 return False  # An unresolved attempt has no confirmed destination receipt.
             write_targets = {
                 (r.connection_id, r.resource_id)
-                for r in saved.resources if r.role in {"target", "destination"}
+                for r in saved.resources
+                if r.role in {"target", "destination"}
             }
             if write_targets.isdisjoint(read_targets):
                 continue
             if (
-                read_targets != write_targets or order >= read_order
+                read_targets != write_targets
+                or order >= read_order
                 or writer.command_id in frame.invalidated_commands
             ):
                 return False
             expected = {
-                "arguments": json.loads(writer.arguments_json), "result": json.loads(saved.data_json),
+                "arguments": json.loads(writer.arguments_json),
+                "result": json.loads(saved.data_json),
             }
             return all(
                 canonical_json(pointer(data, field.readback_pointer))
@@ -138,8 +151,10 @@ def _matches_check(frame: WorkFrame, result: ToolResult, check: CompletionCheck)
 
 def _step_results(frame: WorkFrame, step_key: str) -> tuple[ToolResult, ...]:
     return tuple(
-        result for result in frame.results
-        if result.status == "completed" and result.command_id not in frame.invalidated_commands
+        result
+        for result in frame.results
+        if result.status == "completed"
+        and result.command_id not in frame.invalidated_commands
         and frame.invocation_steps.get(result.command_id) == step_key
     )
 
@@ -175,15 +190,19 @@ def require_step_ready(
     if missing_steps:
         raise ToolRejected(
             "dependency_pending",
-            "Finish the required earlier steps before this step: " + ", ".join(sorted(missing_steps)),
+            "Finish the required earlier steps before this step: "
+            + ", ".join(sorted(missing_steps)),
         )
 
 
 def settle_deferred_waits(frame: WorkFrame) -> WorkFrame:
     """Sleep on a provider job only after the independent ready steps have run."""
     if (
-        not frame.deferred_waits or frame.status not in {"queued", "running"}
-        or frame.phase != "idle" or frame.plan_needs_revision or not frame.plan_history
+        not frame.deferred_waits
+        or frame.status not in {"queued", "running"}
+        or frame.phase != "idle"
+        or frame.plan_needs_revision
+        or not frame.plan_history
     ):
         return frame
     checks = {check.key: check for check in frame.request.checks}
@@ -201,7 +220,8 @@ def settle_deferred_waits(frame: WorkFrame) -> WorkFrame:
         # mandatory for the downstream step, which may change after the job settles.
         if not settled or any(
             not any(
-                result.tool == checks[key].tool and result.data_json is not None
+                result.tool == checks[key].tool
+                and result.data_json is not None
                 and checks[key].resource_ids <= {r.resource_id for r in result.resources}
                 for result in settled
             )
@@ -209,9 +229,7 @@ def settle_deferred_waits(frame: WorkFrame) -> WorkFrame:
         ):
             return frame
     step_key, wait = min(frame.deferred_waits.items(), key=lambda item: item[1].expires_at)
-    return frame.model_copy(
-        update={"status": "waiting", "wait": wait, "active_step_key": step_key}
-    )
+    return frame.model_copy(update={"status": "waiting", "wait": wait, "active_step_key": step_key})
 
 
 def _required_goal_results(
@@ -223,8 +241,10 @@ def _required_goal_results(
     exact = {check.tool for check in frame.request.checks if check.exact_write is not None}
     credited = set(verified.values())
     candidates = [
-        result for result in reversed(frame.results)
-        if result.data_json is not None and result.status == "completed"
+        result
+        for result in reversed(frame.results)
+        if result.data_json is not None
+        and result.status == "completed"
         and result.command_id not in frame.invalidated_commands
         and (result.tool not in exact or result.command_id in credited)
     ]
@@ -233,16 +253,22 @@ def _required_goal_results(
     for requirement in required:
         producer = None
         if requirement.producer_step is not None:
-            producer = next((
-                invocation for invocation in reversed(frame.invocations)
-                if invocation.tool == requirement.tool
-                and frame.invocation_steps.get(invocation.command_id) == requirement.producer_step
-            ), None)
+            producer = next(
+                (
+                    invocation
+                    for invocation in reversed(frame.invocations)
+                    if invocation.tool == requirement.tool
+                    and frame.invocation_steps.get(invocation.command_id)
+                    == requirement.producer_step
+                ),
+                None,
+            )
         for result in candidates:
             if result.tool != requirement.tool:
                 continue
             if requirement.producer_step is not None and (
-                producer is None or result.command_id != producer.command_id
+                producer is None
+                or result.command_id != producer.command_id
                 or not _query_matches(producer, requirement.query)
             ):
                 continue
@@ -257,6 +283,7 @@ def _required_goal_results(
                 continue
             try:
                 require_step_ready(frame, frame.invocation_steps.get(result.command_id))
+                assert result.data_json is not None
                 value = json_pointer(json.loads(result.data_json), requirement.pointer)
                 if value is None and requirement.producer_step is not None:
                     continue
@@ -352,18 +379,19 @@ def settle_exact_checks(frame: WorkFrame) -> WorkFrame:
         or not frame.plan_history
         or len(verified) != len(frame.request.checks)
         or not decisions_completed(frame)
-        or not {step.key for step in frame.plan_history[-1].steps} <= {
-            frame.invocation_steps.get(result.command_id) for result in eligible
-        }
+        or not {step.key for step in frame.plan_history[-1].steps}
+        <= {frame.invocation_steps.get(result.command_id) for result in eligible}
     ):
         return frame
     required, missing = _required_goal_results(frame, verified)
     if missing:
         return frame
-    return frame.model_copy(update={
-        "status": "completed",
-        "completion_commands": tuple(dict.fromkeys((*verified.values(), *required))),
-    })
+    return frame.model_copy(
+        update={
+            "status": "completed",
+            "completion_commands": tuple(dict.fromkeys((*verified.values(), *required))),
+        }
+    )
 
 
 class WorkRunner:
@@ -435,15 +463,20 @@ class WorkRunner:
     ) -> tuple[ToolInvocation, tuple[InvocationInputReference, ...]]:
         self.require_retry_ready(frame, requested)
         work_id = frame.request.command_id
-        invocation = requested.model_copy(update={
-            "command_id": operation_id(work_id, requested.command_id),
-            "corrects_command_id": (
-                operation_id(work_id, requested.corrects_command_id)
-                if requested.corrects_command_id else None
-            ),
-        })
+        invocation = requested.model_copy(
+            update={
+                "command_id": operation_id(work_id, requested.command_id),
+                "corrects_command_id": (
+                    operation_id(work_id, requested.corrects_command_id)
+                    if requested.corrects_command_id
+                    else None
+                ),
+            }
+        )
         references = tuple(
-            ref.model_copy(update={"source_command_id": operation_id(work_id, ref.source_command_id)})
+            ref.model_copy(
+                update={"source_command_id": operation_id(work_id, ref.source_command_id)}
+            )
             for ref in input_references
         )
         if frame.request.step_bindings or frame.request.argument_constraints or references:
@@ -463,7 +496,8 @@ class WorkRunner:
         if goal is not None:
             for requirement in goal.required_results:
                 if (
-                    requirement.tool == invocation.tool and requirement.producer_step == step_key
+                    requirement.tool == invocation.tool
+                    and requirement.producer_step == step_key
                     and not _query_matches(invocation, requirement.query)
                 ):
                     raise ToolRejected(
@@ -473,17 +507,23 @@ class WorkRunner:
                     )
 
     def require_readback_capacity(
-        self, principal: PrincipalContext, frame: WorkFrame,
-        operations: tuple[ToolInvocation | None, ...]
+        self,
+        principal: PrincipalContext,
+        frame: WorkFrame,
+        operations: tuple[ToolInvocation | None, ...],
     ) -> int:
         """Keep pending verification reachable when independent work is also ready."""
         from fyralis.providers.pursuit_dispatch import allowance_view
 
         confirmed = {
-            (result.tool, frozenset(
-                resource.resource_id for resource in result.resources
-                if resource.role in {"target", "destination"}
-            ))
+            (
+                result.tool,
+                frozenset(
+                    resource.resource_id
+                    for resource in result.resources
+                    if resource.role in {"target", "destination"}
+                ),
+            )
             for result in frame.results
             if result.status in {"completed", "uncertain"}
         }
@@ -505,7 +545,9 @@ class WorkRunner:
             if operation is None or not any(route[0] == operation.tool for route in readbacks):
                 continue
             resources = self.dispatcher.verification_targets(
-                principal, operation, resource_ids=frame.request.resource_ids,
+                principal,
+                operation,
+                resource_ids=frame.request.resource_ids,
             )
             readbacks.discard((operation.tool, resources))
         needed = len(operations) + len(readbacks)
@@ -517,11 +559,17 @@ class WorkRunner:
         return len(readbacks)
 
     def _require_verifier(
-        self, principal: PrincipalContext, frame: WorkFrame, invocation: ToolInvocation,
-        *, pursuit_reserved: bool = False, additional_calls: int = 0,
+        self,
+        principal: PrincipalContext,
+        frame: WorkFrame,
+        invocation: ToolInvocation,
+        *,
+        pursuit_reserved: bool = False,
+        additional_calls: int = 0,
     ) -> int:
         checks = tuple(
-            c for c in frame.request.checks
+            c
+            for c in frame.request.checks
             if c.exact_write is not None and c.exact_write.write_tool == invocation.tool
         )
         if not checks:
@@ -532,11 +580,15 @@ class WorkRunner:
         tools = {tool.tool: tool for tool in self._catalog(principal, frame)}
         write_tool = tools.get(invocation.tool)
         current = tuple(c for c in checks if c.resource_ids == targets)
-        if not current or write_tool is None or any(
-            (reader := tools.get(check.tool)) is None
-            or reader.connection_id != write_tool.connection_id
-            or not check.resource_ids <= set(reader.resource_ids) & set(write_tool.resource_ids)
-            for check in current
+        if (
+            not current
+            or write_tool is None
+            or any(
+                (reader := tools.get(check.tool)) is None
+                or reader.connection_id != write_tool.connection_id
+                or not check.resource_ids <= set(reader.resource_ids) & set(write_tool.resource_ids)
+                for check in current
+            )
         ):
             raise ToolRejected(
                 "verification_route_unavailable",
@@ -546,13 +598,11 @@ class WorkRunner:
 
         scope = allowance_view()
         readbacks = len({(check.tool, check.resource_ids) for check in current})
-        if (
-            frame.request.max_tool_calls - frame.tool_calls
-            < readbacks + (frame.pending != invocation) + additional_calls
-            or (
-                scope is not None and scope.tool_calls_remaining
-                < readbacks + (not pursuit_reserved) + additional_calls
-            )
+        if frame.request.max_tool_calls - frame.tool_calls < readbacks + (
+            frame.pending != invocation
+        ) + additional_calls or (
+            scope is not None
+            and scope.tool_calls_remaining < readbacks + (not pursuit_reserved) + additional_calls
         ):
             raise ToolRejected(
                 "verification_allowance",
@@ -590,7 +640,9 @@ class WorkRunner:
             frame.phase != "idle"
             or frame.has_reservation
             or frame.status not in {"queued", "running"}
-            or not any(result.feedback and result.feedback.retry_not_before for result in frame.results)
+            or not any(
+                result.feedback and result.feedback.retry_not_before for result in frame.results
+            )
             or completion_satisfied(
                 frame,
                 tuple(
@@ -621,29 +673,41 @@ class WorkRunner:
         plan_keys = {step.key for step in current.steps}
         read_keys = {item.step_key for item in reads}
         catalog = {tool.tool: tool.effect for tool in self._catalog(principal, frame)}
-        guarded_steps = {step for rule in frame.request.decision_requirements for step in rule.guarded_steps}
+        guarded_steps = {
+            step for rule in frame.request.decision_requirements for step in rule.guarded_steps
+        }
         capacity = allowance_view()
         if len(reads) > frame.request.max_tool_calls - frame.tool_calls or (
             capacity is not None and len(reads) > capacity.tool_calls_remaining
         ):
-            raise ToolRejected("parallel_limit", "Choose only reads within the remaining tool allowance.")
+            raise ToolRejected(
+                "parallel_limit", "Choose only reads within the remaining tool allowance."
+            )
         invocations: list[ToolInvocation] = []
         steps = dict(frame.invocation_steps)
         sources = dict(frame.invocation_sources)
         used = {result.command_id for result in frame.results}
         for read in reads:
             if read.step_key not in plan_keys or read.step_key in guarded_steps:
-                raise ToolRejected("parallel_step", "Choose independent read steps from the current plan.")
+                raise ToolRejected(
+                    "parallel_step", "Choose independent read steps from the current plan."
+                )
             if _prerequisite_keys(frame, read.step_key) & read_keys:
-                raise ToolRejected("parallel_dependency", "Dependent steps need separate dispatches.")
+                raise ToolRejected(
+                    "parallel_dependency", "Dependent steps need separate dispatches."
+                )
             if catalog.get(read.invocation.tool) != "read" or read.invocation.corrects_command_id:
-                raise ToolRejected("parallel_effect", "Use the serial path for writes or action corrections.")
+                raise ToolRejected(
+                    "parallel_effect", "Use the serial path for writes or action corrections."
+                )
             require_step_ready(frame, read.step_key)
             invocation, references = self._prepare_invocation(
                 principal, frame, read.step_key, read.invocation, read.input_references
             )
             if invocation.command_id in used:
-                raise ToolRejected("parallel_identity", "Use separate command identities for new reads.")
+                raise ToolRejected(
+                    "parallel_identity", "Use separate command identities for new reads."
+                )
             used.add(invocation.command_id)
             invocations.append(invocation)
             steps[invocation.command_id] = read.step_key
@@ -661,6 +725,7 @@ class WorkRunner:
 
     def context(self, principal: PrincipalContext, frame: WorkFrame) -> WorkContext:
         from fyralis.providers.pursuit_dispatch import allowance_view
+
         catalog = self._catalog(principal, frame)
         rejected = {r.command_id for r in frame.results if r.status == "rejected"}
         available = {tool.tool for tool in catalog}
@@ -708,10 +773,13 @@ class WorkRunner:
             decision = model_call(next_decision)
             decision = WorkDecision.model_validate_json(decision.model_dump_json())
         except ContextCapacityError as error:
-            return frame.model_copy(update={
-                "status": "needs_attention", "phase": "idle",
-                "messages": (*frame.messages, str(error)),
-            })
+            return frame.model_copy(
+                update={
+                    "status": "needs_attention",
+                    "phase": "idle",
+                    "messages": (*frame.messages, str(error)),
+                }
+            )
         except ValidationError:
             # Correction is a new, durably charged model step under the original allowance.
             # Never echo raw output, which may contain restricted source text or credentials.
@@ -758,7 +826,8 @@ class WorkRunner:
             )
         active_plan = frame.plan_history[-1] if frame.plan_history else None
         evidence_commands = tuple(
-            operation_id(frame.request.command_id, command) for command in decision.evidence_commands
+            operation_id(frame.request.command_id, command)
+            for command in decision.evidence_commands
         )
         if decision.kind == "plan":
             assert decision.plan is not None
@@ -789,13 +858,15 @@ class WorkRunner:
                 changes["messages"] = (
                     *frame.messages,
                     "Plan must use the next version and exactly the original completion keys. "
-                    + "Required version=" + str(expected_version)
+                    + "Required version="
+                    + str(expected_version)
                     + "; completion_keys="
                     + canonical_json([check.key for check in frame.request.checks])
                     + (
                         "; every plan step key and dependency must reuse an issued step key: "
                         + canonical_json([step.key for step in frame.request.step_bindings])
-                        if frame.request.step_bindings else ""
+                        if frame.request.step_bindings
+                        else ""
                     )
                     + ". Preserve the requested outcome, authority and limits.",
                 )
@@ -813,7 +884,7 @@ class WorkRunner:
             changes["messages"] = (
                 *frame.messages,
                 "Persist a current small plan before invoking tools, waiting or completing. "
-                    "Return kind=plan with ordered steps, dependencies, unknowns and exactly "
+                "Return kind=plan with ordered steps, dependencies, unknowns and exactly "
                 "the original completion keys. Planning uses the existing model allowance.",
             )
         elif (
@@ -828,7 +899,9 @@ class WorkRunner:
         elif decision.kind == "invoke_parallel":
             try:
                 if active_plan is None or frame.plan_needs_revision:
-                    raise ToolRejected("plan_required", "Persist independent reads in the current plan.")
+                    raise ToolRejected(
+                        "plan_required", "Persist independent reads in the current plan."
+                    )
                 changes.update(self._reserve_parallel_reads(principal, frame, decision))
                 changes["inspection_reads"] = ()
             except (ToolRejected, PermissionError, ValueError) as error:
@@ -838,13 +911,22 @@ class WorkRunner:
             try:
                 require_step_ready(frame, decision.step_key)
                 invocation, references = self._prepare_invocation(
-                    principal, frame, decision.step_key, decision.invocation, decision.input_references
+                    principal,
+                    frame,
+                    decision.step_key,
+                    decision.invocation,
+                    decision.input_references,
                 )
             except (ToolRejected, PermissionError, ValueError) as error:
-                return frame.model_copy(update={
-                    "phase": "idle",
-                    "messages": (*frame.messages, "Correct the typed step input: " + str(error)),
-                })
+                return frame.model_copy(
+                    update={
+                        "phase": "idle",
+                        "messages": (
+                            *frame.messages,
+                            "Correct the typed step input: " + str(error),
+                        ),
+                    }
+                )
             if invocation.tool not in {t.tool for t in self._catalog(principal, frame)}:
                 changes["messages"] = (*frame.messages, "Discover a permitted work tool.")
             elif any(r.command_id == invocation.command_id for r in frame.results):
@@ -890,13 +972,19 @@ class WorkRunner:
             if (
                 isinstance(request, WorkRecordRead)
                 and request.key not in frame.invalidated_commands
-                and (request in frame.inspection_reads or (
-                    frame.inspection is not None and frame.inspection.feedback is None
-                    and frame.inspection.request == request
-                ))
+                and (
+                    request in frame.inspection_reads
+                    or (
+                        frame.inspection is not None
+                        and frame.inspection.feedback is None
+                        and frame.inspection.request == request
+                    )
+                )
                 and inspect_record(frame, self._catalog(principal, frame), request).feedback is None
             ):
-                feedback = "That exact page is already visible. Use it to make the pending decision."
+                feedback = (
+                    "That exact page is already visible. Use it to make the pending decision."
+                )
                 if frame.messages and frame.messages[-1] == feedback:
                     changes["status"] = "needs_attention"
                 else:
@@ -913,10 +1001,12 @@ class WorkRunner:
                 try:
                     self.require_readback_capacity(principal, frame, (None,))
                 except ToolRejected as error:
-                    return frame.model_copy(update={
-                        "phase": "idle",
-                        "messages": (*frame.messages, str(error)),
-                    })
+                    return frame.model_copy(
+                        update={
+                            "phase": "idle",
+                            "messages": (*frame.messages, str(error)),
+                        }
+                    )
                 inspection = inspect_record(frame, self._catalog(principal, frame), request)
                 selected = frame.inspection_reads
                 previous = frame.inspection
@@ -930,17 +1020,28 @@ class WorkRunner:
                 if isinstance(request, WorkRecordRead) and inspection.feedback is None:
                     selected = (*[read for read in selected if read != request], request)
                     try:
-                        self.context(principal, frame.model_copy(update={
-                            "inspection": inspection, "inspection_reads": selected,
-                        }))
+                        self.context(
+                            principal,
+                            frame.model_copy(
+                                update={
+                                    "inspection": inspection,
+                                    "inspection_reads": selected,
+                                }
+                            ),
+                        )
                     except ContextCapacityError as error:
-                        return frame.model_copy(update={
-                            "status": "needs_attention", "phase": "idle",
-                            "messages": (*frame.messages, str(error)),
-                        })
+                        return frame.model_copy(
+                            update={
+                                "status": "needs_attention",
+                                "phase": "idle",
+                                "messages": (*frame.messages, str(error)),
+                            }
+                        )
                 reserve_tool("inspect:" + frame.request.command_id + ":" + str(frame.model_calls))
                 changes.update(
-                    inspection=inspection, tool_calls=frame.tool_calls + 1, inspection_reads=selected,
+                    inspection=inspection,
+                    tool_calls=frame.tool_calls + 1,
+                    inspection_reads=selected,
                 )
         elif decision.kind == "wait":
             assert decision.wait is not None
@@ -953,9 +1054,12 @@ class WorkRunner:
                     and self.is_deferred_wait(frame, decision.wait, decision.step_key)
                 )
             except ToolRejected as error:
-                return frame.model_copy(update={
-                    "phase": "idle", "messages": (*frame.messages, str(error)),
-                })
+                return frame.model_copy(
+                    update={
+                        "phase": "idle",
+                        "messages": (*frame.messages, str(error)),
+                    }
+                )
             if not self.clock.now() < decision.wait.expires_at <= frame.request.deadline:
                 changes["messages"] = (*frame.messages, "Choose a wait inside the work deadline.")
             elif deferred:
@@ -987,26 +1091,34 @@ class WorkRunner:
         elif (verified := _completed_checks(frame, evidence_commands)) is not None:
             required_commands, missing = _required_goal_results(frame, verified)
             if missing:
-                return frame.model_copy(update={
-                    "phase": "idle",
-                    "messages": (*frame.messages, "Obtain the required Goal Next result: " + ", ".join(missing)),
-                })
+                return frame.model_copy(
+                    update={
+                        "phase": "idle",
+                        "messages": (
+                            *frame.messages,
+                            "Obtain the required Goal Next result: " + ", ".join(missing),
+                        ),
+                    }
+                )
             exact_tools = {
                 check.tool for check in frame.request.checks if check.exact_write is not None
             }
             native_checks = {
-                check.key: verified[check.key] for check in frame.request.checks
+                check.key: verified[check.key]
+                for check in frame.request.checks
                 if check.tool in exact_tools
             }
             credited = set(verified.values())
             unverified = {
-                r.command_id for r in frame.results if r.tool in exact_tools
-                and r.command_id not in credited
+                r.command_id
+                for r in frame.results
+                if r.tool in exact_tools and r.command_id not in credited
             }
             changes.update(
                 status="completed",
                 completion_commands=tuple(
-                    command for command in dict.fromkeys((*evidence_commands, *required_commands))
+                    command
+                    for command in dict.fromkeys((*evidence_commands, *required_commands))
                     if command not in unverified
                 ),
                 verified_checks=native_checks,
@@ -1080,14 +1192,19 @@ class WorkRunner:
             try:
                 self._require_verifier(principal, frame, frame.pending)
             except ToolRejected as error:
-                return frame.model_copy(update={
-                    "status": "needs_attention", "messages": (*frame.messages, str(error)),
-                })
+                return frame.model_copy(
+                    update={
+                        "status": "needs_attention",
+                        "messages": (*frame.messages, str(error)),
+                    }
+                )
             if self.action_decision is not None:
                 wait = self.action_decision(principal, frame)
                 if wait is not None:
                     if parallel_read:
-                        raise ToolRejected("decision_required", "Use a serial step for this required approval.")
+                        raise ToolRejected(
+                            "decision_required", "Use a serial step for this required approval."
+                        )
                     return frame.model_copy(update={"status": "waiting", "wait": wait})
             for rule in frame.request.decision_requirements:
                 if frame.active_step_key not in rule.guarded_steps:
@@ -1134,7 +1251,8 @@ class WorkRunner:
                         "decision_required", "Obtain the exact current native Decision."
                     )
             if (
-                frame.request.step_bindings or frame.request.argument_constraints
+                frame.request.step_bindings
+                or frame.request.argument_constraints
                 or frame.invocation_sources.get(frame.pending.command_id)
             ):
                 checked = materialize_handoffs(
@@ -1178,9 +1296,7 @@ class WorkRunner:
             return settled.model_copy(update={"status": "needs_attention"})
         return settled.model_copy(update={"phase": "idle", "pending": None})
 
-    def live_observations(
-        self, frame: WorkFrame
-    ) -> tuple[tuple[ToolInvocation, ToolResult], ...]:
+    def live_observations(self, frame: WorkFrame) -> tuple[tuple[ToolInvocation, ToolResult], ...]:
         invocations = {item.command_id: item for item in frame.invocations}
         latest: dict[tuple[ToolRef, str], tuple[ToolInvocation, ToolResult]] = {}
         for result in frame.results:
@@ -1205,12 +1321,15 @@ class WorkRunner:
         # before/after step can still cite its own observation as historical evidence.
         step = frame.invocation_steps.get(result.command_id)
         active = {
-            item.command_id for item in frame.results
+            item.command_id
+            for item in frame.results
             if item.status == "completed" and item.command_id not in frame.invalidated_commands
         }
         previous = {
-            item.command_id for item in frame.invocations
-            if item.command_id != result.command_id and item.command_id in active
+            item.command_id
+            for item in frame.invocations
+            if item.command_id != result.command_id
+            and item.command_id in active
             and frame.invocation_steps.get(item.command_id) == step
             and self.dispatcher.live_observation_key(item) == key
         }
@@ -1250,13 +1369,19 @@ class WorkRunner:
                 tool.tool == invocation.tool and tool.effect == "read"
                 for tool in self._catalog(principal, frame)
             ):
-                raise ToolRejected("parallel_effect", "This operation is no longer an authorized read.")
+                raise ToolRejected(
+                    "parallel_effect", "This operation is no longer an authorized read."
+                )
 
         read_guard()
         dispatched = self.dispatch(
             principal,
-            frame.model_copy(update={"pending": invocation, "pending_reads": (), "active_step_key": step}),
+            frame.model_copy(
+                update={"pending": invocation, "pending_reads": (), "active_step_key": step}
+            ),
             read_guard,
             parallel_read=True,
         )
-        return next(result for result in dispatched.results if result.command_id == invocation.command_id)
+        return next(
+            result for result in dispatched.results if result.command_id == invocation.command_id
+        )

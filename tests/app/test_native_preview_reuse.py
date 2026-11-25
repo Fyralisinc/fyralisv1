@@ -22,7 +22,11 @@ from tests.app.test_native_staging_full_flow import (
 
 @pytest.mark.parametrize("reintroduce_reload", (False, True), ids=("scale", "reload_mutation"))
 def test_native_drafts_have_no_writers_and_publication_reuses_applied_identity(
-    connection_factory, tenant, monkeypatch, record_property, reintroduce_reload,
+    connection_factory,
+    tenant,
+    monkeypatch,
+    record_property,
+    reintroduce_reload,
 ):
     phases, stack = [], []
     calls = Counter()
@@ -32,7 +36,10 @@ def test_native_drafts_have_no_writers_and_publication_reuses_applied_identity(
 
         def reload_applied_source(self, ref, source):
             source = SharedIdentitySource(
-                self.app.identities, self.principal, self.refs[ref], source.command,
+                self.app.identities,
+                self.principal,
+                self.refs[ref],
+                source.command,
                 as_of_sequence=self.snapshot.evidence_cutoff_sequence,
                 on_demand_candidates=self.runner.identity_selectors,
             )
@@ -50,11 +57,14 @@ def test_native_drafts_have_no_writers_and_publication_reuses_applied_identity(
         try:
             yield
         finally:
-            phases.append({
-                "phase": name, "parent": parent,
-                "seconds": time.perf_counter() - started,
-                "work": dict(calls - before),
-            })
+            phases.append(
+                {
+                    "phase": name,
+                    "parent": parent,
+                    "seconds": time.perf_counter() - started,
+                    "work": dict(calls - before),
+                }
+            )
             stack.pop()
 
     def instrument(cls, name):
@@ -63,7 +73,8 @@ def test_native_drafts_have_no_writers_and_publication_reuses_applied_identity(
         @wraps(original)
         def timed(*args, **kwargs):
             if (
-                cls is SharedIdentityBatchRunner and name == "_run_atomic_native"
+                cls is SharedIdentityBatchRunner
+                and name == "_run_atomic_native"
                 and isinstance(args[0].model, CodexCliProvider)
             ):
                 # The fixture publishes baseline knowledge before its native author.
@@ -80,10 +91,13 @@ def test_native_drafts_have_no_writers_and_publication_reuses_applied_identity(
         (SharedIdentityBatchRunner, "_run_atomic_native"),
         (SharedIdentityBatchRunner, "_check_atomic_native"),
         (SharedIdentityBatchRunner, "_admit_atomic_native"),
-        (_BatchSession, "apply"), (_BatchSession, "prepare_turn"),
-        (_BatchSession, "restore_prefix"), (_BatchSession, "save_recovery"),
+        (_BatchSession, "apply"),
+        (_BatchSession, "prepare_turn"),
+        (_BatchSession, "restore_prefix"),
+        (_BatchSession, "save_recovery"),
         (SemanticLoop, "validate_prepared_identity_proposal"),
-        (IdentityService, "prepare"), (IdentityService, "apply_prepared"),
+        (IdentityService, "prepare"),
+        (IdentityService, "apply_prepared"),
     ):
         instrument(cls, method)
     original_conversation = SemanticLoop.conversation
@@ -116,12 +130,16 @@ def test_native_drafts_have_no_writers_and_publication_reuses_applied_identity(
         # Actual rejected/accepted drafts and Goal-only amendment run no writer;
         # one acknowledged proposal publishes, then cold replay performs no work.
         full_flow(
-            connection_factory, tenant, monkeypatch,
-            "create_reads" if reintroduce_reload else "scale_search", record_property,
+            connection_factory,
+            tenant,
+            monkeypatch,
+            "create_reads" if reintroduce_reload else "scale_search",
+            record_property,
         )
     finally:
         result = {
-            "phases": phases, "counts": dict(calls),
+            "phases": phases,
+            "counts": dict(calls),
             "scope": "Primary native operation; fixture seeding excluded; no live provider.",
         }
         directory = Path("artifacts/assimilation-core-simplification-20261028/native")
@@ -136,14 +154,17 @@ def test_native_drafts_have_no_writers_and_publication_reuses_applied_identity(
     assert calls["SharedIdentityBatchRunner._admit_atomic_native"] == 1
     assert calls["SemanticLoop.conversation_and_writers"] == 1
     checks = [
-        phase for phase in phases
+        phase
+        for phase in phases
         if phase["phase"] == "SharedIdentityBatchRunner._check_atomic_native"
     ]
     assert len(checks) == (2 if reintroduce_reload else 3)
     for phase in checks:
         for forbidden in (
-            "_BatchSession.apply", "_BatchSession.restore_prefix",
-            "IdentityService.prepare", "IdentityService.apply_prepared",
+            "_BatchSession.apply",
+            "_BatchSession.restore_prefix",
+            "IdentityService.prepare",
+            "IdentityService.apply_prepared",
             "SemanticLoop.conversation_and_writers",
         ):
             assert not phase["work"].get(forbidden, 0), phase
@@ -169,7 +190,10 @@ def test_native_drafts_have_no_writers_and_publication_reuses_applied_identity(
 
 @pytest.mark.parametrize("invalidated", ("support", "prefix", "rollback"))
 def test_reused_identity_output_still_requires_current_visible_durable_checkpoint(
-    connection_factory, tenant, monkeypatch, invalidated,
+    connection_factory,
+    tenant,
+    monkeypatch,
+    invalidated,
 ):
     from types import SimpleNamespace
 
@@ -183,15 +207,23 @@ def test_reused_identity_output_still_requires_current_visible_durable_checkpoin
 
     def source():
         return SharedIdentitySource(
-            app.identities, viewer, ids[0], "reused-output",
-            as_of_sequence=snapshot.evidence_cutoff_sequence, on_demand_candidates=True,
+            app.identities,
+            viewer,
+            ids[0],
+            "reused-output",
+            as_of_sequence=snapshot.evidence_cutoff_sequence,
+            on_demand_candidates=True,
         )
 
     prepared = source()
     prepared.lookup(("Project Lantern",))
-    decisions = IdentityModelOutput.model_validate_json(json.dumps({
-        "proposals": [decision("create", "Project Lantern", SOURCE)],
-    }))
+    decisions = IdentityModelOutput.model_validate_json(
+        json.dumps(
+            {
+                "proposals": [decision("create", "Project Lantern", SOURCE)],
+            }
+        )
+    )
     if invalidated == "rollback":
         with (
             pytest.raises(RuntimeError, match="preview interruption"),
@@ -205,20 +237,31 @@ def test_reused_identity_output_still_requires_current_visible_durable_checkpoin
     # This is deliberately the real accepted object retained in Python after apply.
     # The removed extra source construction must never turn it into durable authority.
     session = SimpleNamespace(
-        app=app, tenant=tenant, principal=viewer, snapshot=snapshot,
-        accepted={}, mappings={}, pending={}, issues={}, issued=set(),
+        app=app,
+        tenant=tenant,
+        principal=viewer,
+        snapshot=snapshot,
+        accepted={},
+        mappings={},
+        pending={},
+        issues={},
+        issued=set(),
     )
     if invalidated == "support":
         read = app.evidence.get
         monkeypatch.setattr(
-            app.evidence, "get",
-            lambda tenant, evidence, principal: None if evidence == ids[0]
-            else read(tenant, evidence, principal),
+            app.evidence,
+            "get",
+            lambda tenant, evidence, principal: (
+                None if evidence == ids[0] else read(tenant, evidence, principal)
+            ),
         )
     elif invalidated == "prefix":
-        session.snapshot = snapshot.model_copy(update={
-            "object_cutoff_version": snapshot.object_cutoff_version + 1,
-        })
+        session.snapshot = snapshot.model_copy(
+            update={
+                "object_cutoff_version": snapshot.object_cutoff_version + 1,
+            }
+        )
     before = session.snapshot
     with pytest.raises(IdentityValidationError, match="checkpoint"):
         _BatchSession.advance(session, "S1", prepared)
@@ -237,7 +280,9 @@ def test_reused_identity_output_still_requires_current_visible_durable_checkpoin
 
 
 def test_wire_correction_rolls_back_recovery_with_writers_then_recovers_once(
-    connection_factory, tenant, monkeypatch,
+    connection_factory,
+    tenant,
+    monkeypatch,
 ):
     from fyralis.objects import IdentityModelOutput, IdentityValidationError
     from tests.app.test_atomic_joint_validator import AtomicProposalModel
@@ -264,16 +309,29 @@ def test_wire_correction_rolls_back_recovery_with_writers_then_recovers_once(
         runner.run(viewer, ids)
     (session,) = captured
     initial = SharedIdentitySource(
-        app.identities, viewer, ids[0], session.command("S1"),
-        as_of_sequence=session.snapshot.evidence_cutoff_sequence, on_demand_candidates=True,
+        app.identities,
+        viewer,
+        ids[0],
+        session.command("S1"),
+        as_of_sequence=session.snapshot.evidence_cutoff_sequence,
+        on_demand_candidates=True,
     )
     initial.lookup(("Project Lantern", "Project Beacon"))
     first = decision("create", "Project Lantern", text)
-    second = {**decision("create", "Project Beacon", text), "local_id": "N2",
-              "name": "Project Beacon"}
-    initial.apply(IdentityModelOutput.model_validate_json(json.dumps({
-        "proposals": [first, second, decision("match", "our", text, ("N1",))],
-    })))
+    second = {
+        **decision("create", "Project Beacon", text),
+        "local_id": "N2",
+        "name": "Project Beacon",
+    }
+    initial.apply(
+        IdentityModelOutput.model_validate_json(
+            json.dumps(
+                {
+                    "proposals": [first, second, decision("match", "our", text, ("N1",))],
+                }
+            )
+        )
+    )
     session.advance("S1", initial)
     session.ready = True
     session.save_recovery()
@@ -301,8 +359,13 @@ def test_wire_correction_rolls_back_recovery_with_writers_then_recovers_once(
     from fyralis.retrieval import RetrievalSnapshot
 
     restored = _BatchSession(
-        runner, viewer, ids, session.batch_id, session.bootstrap,
-        RetrievalSnapshot.model_validate_json(json.dumps(saved["snapshot"])), saved,
+        runner,
+        viewer,
+        ids,
+        session.batch_id,
+        session.bootstrap,
+        RetrievalSnapshot.model_validate_json(json.dumps(saved["snapshot"])),
+        saved,
     )
     restored.restore_prefix()
     writes.clear()

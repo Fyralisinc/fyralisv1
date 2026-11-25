@@ -43,8 +43,12 @@ class IdentityPort:
         return {token: self.identities[token] for token in tokens}
 
     def object_reference(self, object_id):
-        return make_run_handle(self.value.context.tenant_id, self.value.context.snapshot,
-                               HandleKind.OBJECT, str(object_id))
+        return make_run_handle(
+            self.value.context.tenant_id,
+            self.value.context.snapshot,
+            HandleKind.OBJECT,
+            str(object_id),
+        )
 
     def accept(self, response):
         self.accepted.append(response)
@@ -61,21 +65,40 @@ def _boundary(*, after_kind="person", keep=True, after_id="person-id"):
         company = make_run_handle(base.context.tenant_id, snapshot, HandleKind.OBJECT, "company-id")
         person_id = "person-id" if scope == "before" else after_id
         person = make_run_handle(base.context.tenant_id, snapshot, HandleKind.OBJECT, person_id)
-        identities.update({
-            company.token: ObjectId("company-id"), person.token: ObjectId(person_id),
-        })
+        identities.update(
+            {
+                company.token: ObjectId("company-id"),
+                person.token: ObjectId(person_id),
+            }
+        )
         rows = (
             ContextObject(handle=company, canonical_name="Company", kind="organization"),
-            ContextObject(handle=person, canonical_name="Maya", kind=("person" if scope == "before"
-                                                                   else after_kind)),
+            ContextObject(
+                handle=person,
+                canonical_name="Maya",
+                kind=("person" if scope == "before" else after_kind),
+            ),
         )
         if scope != "before" and not keep:
             rows = rows[:1]
-        return base.model_copy(update={"context": base.context.model_copy(update={
-            "snapshot": snapshot, "visible_evidence": (source.model_copy(update={
-                "bound_object_handles": tuple(item.handle for item in rows),
-            }),), "resolved_objects": rows,
-        }), "model_evidence_handles": (source.handle,)})
+        return base.model_copy(
+            update={
+                "context": base.context.model_copy(
+                    update={
+                        "snapshot": snapshot,
+                        "visible_evidence": (
+                            source.model_copy(
+                                update={
+                                    "bound_object_handles": tuple(item.handle for item in rows),
+                                }
+                            ),
+                        ),
+                        "resolved_objects": rows,
+                    }
+                ),
+                "model_evidence_handles": (source.handle,),
+            }
+        )
 
     before, after = turn(initial, "before"), turn(next_request(), "after")
     port = IdentityPort(before, after, identities)
@@ -90,8 +113,11 @@ def test_sdk_prior_object_rebinds_to_same_current_identity_for_each_next_branch(
     async def actor(command, environment):
         async with client(command, environment) as sdk:
             first = (await sdk.call_tool("read_goal_reasoning", {})).structured_content
-            old = next(row["handle"] for row in first["record_catalog_delta"]["objects"]["upsert"]
-                       if row["canonical_name"] == "Company")
+            old = next(
+                row["handle"]
+                for row in first["record_catalog_delta"]["objects"]["upsert"]
+                if row["canonical_name"] == "Company"
+            )
             port.value = after
             current = (await sdk.call_tool("read_goal_reasoning", {})).structured_content
             expected = after.context.resolved_objects[0].handle.token
@@ -100,19 +126,24 @@ def test_sdk_prior_object_rebinds_to_same_current_identity_for_each_next_branch(
             proposed = raw(kind)
             proposed["calls"][0]["segments"][0]["state_entry_version_ids"] = []
             item = proposed["calls"][0]["goal_next"]["recommendation"]
-            field = {"question": "focus_objects", "action": "subject_handles",
-                     "goal": "owner_handle"}[kind]
+            field = {
+                "question": "focus_objects",
+                "action": "subject_handles",
+                "goal": "owner_handle",
+            }[kind]
             item[field] = old if kind == "goal" else [old]
-            accepted = (await sdk.call_tool(
-                "submit_goal_reasoning", {"result": proposed}
-            )).structured_content
+            accepted = (
+                await sdk.call_tool("submit_goal_reasoning", {"result": proposed})
+            ).structured_content
             assert accepted["status"] == "completed", accepted
 
     with CodexSearchMcpServer(None, goal_reasoning_tools=tools) as server:
         asyncio.run(actor(*connection(server)))
     item = port.accepted[0].calls[0].goal_next.recommendation
-    actual = item.owner_handle if kind == "goal" else (
-        item.focus_objects[0] if kind == "question" else item.subject_handles[0]
+    actual = (
+        item.owner_handle
+        if kind == "goal"
+        else (item.focus_objects[0] if kind == "question" else item.subject_handles[0])
     )
     assert actual == after.context.resolved_objects[0].handle
 
@@ -131,12 +162,18 @@ def test_same_identity_person_alias_is_typed_and_permission_is_fresh_at_submissi
     details["supporting_inquiries"][0]["focus_objects"] = [
         before.context.resolved_objects[0].handle.token
     ]
-    details["conditions"][0]["interventions"] = [{
-        "person": old_person, "kind": "confirm", "reason": "Maya must confirm this condition.",
-        "action": "Confirm the stated condition.", "intended_effect": "Clarify the condition.",
-        "priority": "uncertain", "priority_reason": "No confirmed urgency.",
-        "basis_evidence": ["e1"],
-    }]
+    details["conditions"][0]["interventions"] = [
+        {
+            "person": old_person,
+            "kind": "confirm",
+            "reason": "Maya must confirm this condition.",
+            "action": "Confirm the stated condition.",
+            "intended_effect": "Clarify the condition.",
+            "priority": "uncertain",
+            "priority_reason": "No confirmed urgency.",
+            "basis_evidence": ["e1"],
+        }
+    ]
     proposed = {"result": answer(details)}
     port.denied.add(current_person)
     for _ in range(4):
@@ -156,7 +193,8 @@ def test_same_identity_person_alias_is_typed_and_permission_is_fresh_at_submissi
 def test_identity_alias_never_promotes_absent_wrong_kind_or_unissued_reference(mutation):
     port, tools, before, after = _boundary(
         after_kind="organization" if mutation == "kind" else "person",
-        keep=mutation != "removed", after_id="merged-id" if mutation == "merged" else "person-id",
+        keep=mutation != "removed",
+        after_id="merged-id" if mutation == "merged" else "person-id",
     )
     tools["read_goal_reasoning"]({})
     old = before.context.resolved_objects[1].handle.token
@@ -184,33 +222,55 @@ def test_object_aliases_do_not_rewrite_versioned_next_conditions():
     item["subject_handles"] = [old]
     item["target_condition_ids"] = [old]
     with pytest.raises(ValueError, match="condition_not_issued"):
-        _parse_transport_response(after, json.dumps(proposed).encode(),
-                                  object_aliases={old: after.context.resolved_objects[0].handle})
+        _parse_transport_response(
+            after,
+            json.dumps(proposed).encode(),
+            object_aliases={old: after.context.resolved_objects[0].handle},
+        )
     assert packet["object_reference_aliases"][old] == after.context.resolved_objects[0].handle.token
 
 
 def test_unemitted_candidate_does_not_gain_identity_continuity_from_current_visibility():
     port, tools, before, after = _boundary()
-    old = make_run_handle(before.context.tenant_id, before.context.snapshot,
-                          HandleKind.OBJECT, "hidden-id")
-    current = make_run_handle(after.context.tenant_id, after.context.snapshot,
-                              HandleKind.OBJECT, "hidden-id")
+    old = make_run_handle(
+        before.context.tenant_id, before.context.snapshot, HandleKind.OBJECT, "hidden-id"
+    )
+    current = make_run_handle(
+        after.context.tenant_id, after.context.snapshot, HandleKind.OBJECT, "hidden-id"
+    )
     hidden = ContextObject(handle=old, canonical_name="Hidden candidate", kind="system")
     port.identities.update({old.token: ObjectId("hidden-id"), current.token: ObjectId("hidden-id")})
-    port.value = before.model_copy(update={"context": before.context.model_copy(update={
-        "resolved_objects": (*before.context.resolved_objects, hidden),
-    })})
+    port.value = before.model_copy(
+        update={
+            "context": before.context.model_copy(
+                update={
+                    "resolved_objects": (*before.context.resolved_objects, hidden),
+                }
+            )
+        }
+    )
     first = tools["read_goal_reasoning"]({})
     assert old.token not in {
         row["handle"] for row in first["record_catalog_delta"]["objects"]["upsert"]
     }
     # The same identity is now explicitly visible. Its undisclosed old candidate
     # pointer still never became an actually issued choice in this conversation.
-    port.value = after.model_copy(update={"context": after.context.model_copy(update={
-        "resolved_objects": (*after.context.resolved_objects, hidden.model_copy(update={
-            "handle": current,
-        })),
-    })})
+    port.value = after.model_copy(
+        update={
+            "context": after.context.model_copy(
+                update={
+                    "resolved_objects": (
+                        *after.context.resolved_objects,
+                        hidden.model_copy(
+                            update={
+                                "handle": current,
+                            }
+                        ),
+                    ),
+                }
+            )
+        }
+    )
     packet = tools["read_goal_reasoning"]({})
     assert old.token not in packet.get("object_reference_aliases", {})
     proposed = raw("question")

@@ -58,9 +58,7 @@ def _lifecycle(
     )
     lifecycle.record_authority_verified(
         installation_generation=value.installation_generation,
-        authority_reference=(
-            f"company:{value.company_id}:service-user:{value.service_user_id}"
-        ),
+        authority_reference=(f"company:{value.company_id}:service-user:{value.service_user_id}"),
     )
     lifecycle.record_scope_selected(
         installation_generation=value.installation_generation,
@@ -161,10 +159,7 @@ def test_metadata_first_cycle_restarts_people_from_custody_and_normalizes(
             )
         )
     assert outputs[0].kind is NormalizationOutputKindV1.CONTROL
-    assert all(
-        item.kind is NormalizationOutputKindV1.NORMALIZED_ENVELOPE
-        for item in outputs[1:]
-    )
+    assert all(item.kind is NormalizationOutputKindV1.NORMALIZED_ENVELOPE for item in outputs[1:])
 
 
 def test_provider_rejects_reviewed_scope_drift() -> None:

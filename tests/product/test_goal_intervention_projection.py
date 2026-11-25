@@ -25,8 +25,8 @@ from tests.goals.test_goal_gap_worker import drain
 from tests.goals.test_goal_store import scenario as scenario
 from tests.product.test_goal_projections import TOKEN, invoke
 from tests.retrieval.conftest import bind_objects, commit_evidence, register_object
-from tests.support.semantic_loop_object_states import _start_run
 from tests.support.answer_basis import authored_answer
+from tests.support.semantic_loop_object_states import _start_run
 
 
 def test_shared_interventions_reach_each_person_without_goal_tags_and_recover(
@@ -66,10 +66,15 @@ def test_shared_interventions_reach_each_person_without_goal_tags_and_recover(
                 self.feedback.extend(i.code for i in request.repair_scope.issues)
             if not request.search_results:
                 return SemanticTurnResponse(
-                    calls=(SearchCall(questions=(
-                        "All launch prerequisites complete" if self.resolved
-                        else "Atlas launch prerequisites Priya Alex",
-                    )),)
+                    calls=(
+                        SearchCall(
+                            questions=(
+                                "All launch prerequisites complete"
+                                if self.resolved
+                                else "Atlas launch prerequisites Priya Alex",
+                            )
+                        ),
+                    )
                 )
             self.answers += 1
             sources = [
@@ -82,10 +87,17 @@ def test_shared_interventions_reach_each_person_without_goal_tags_and_recover(
                 if ("All launch prerequisites" if self.resolved else "Atlas is waiting")
                 in e.content
             )
-            objects = {o.canonical_name: o.handle.token for o in (
-                *request.context.resolved_objects,
-                *(o for result in request.search_results for o in result.results.resolved_objects),
-            )}
+            objects = {
+                o.canonical_name: o.handle.token
+                for o in (
+                    *request.context.resolved_objects,
+                    *(
+                        o
+                        for result in request.search_results
+                        for o in result.results.resolved_objects
+                    ),
+                )
+            }
             interventions = (
                 []
                 if self.resolved

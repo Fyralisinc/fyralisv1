@@ -851,8 +851,10 @@ class _PreparedAssimilationState:
 
 
 def _extend_lexical_rows(
-    previous: _PreparedLexicalState, questions: tuple[str, ...],
-    seeds: tuple[ObjectId, ...], additions: list[dict[str, Any]],
+    previous: _PreparedLexicalState,
+    questions: tuple[str, ...],
+    seeds: tuple[ObjectId, ...],
+    additions: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
     """Only newly seeded owners can move above a prior per-question shortlist.
 
@@ -868,11 +870,14 @@ def _extend_lexical_rows(
     for ordinal, question in enumerate(questions):
         unique = {
             (row["effect_id"], row["candidate_entry_version_id"]): {
-                **row, "question_ordinal": ordinal, "seeded": ObjectId(row["object_id"]) in seeds,
+                **row,
+                "question_ordinal": ordinal,
+                "seeded": ObjectId(row["object_id"]) in seeds,
             }
-            for row in (*old_by_question.get(question, ()), *(
-                row for row in additions if row["question_ordinal"] == ordinal
-            ))
+            for row in (
+                *old_by_question.get(question, ()),
+                *(row for row in additions if row["question_ordinal"] == ordinal),
+            )
         }
 
         def rank(row: dict[str, Any]) -> tuple[Any, ...]:
@@ -882,14 +887,19 @@ def _extend_lexical_rows(
 
             source = row["source_time"]
             return (
-                source is None, -source.timestamp() if source is not None else 0,
-                not row["named"], not row["seeded"],
-                descending(row["lexical_rank"]), descending(row["dimension_rank"]),
-                -row["created_at"].timestamp(), row["access_scope_digest"],
-                row["object_id"], row["candidate_entry_id"],
+                source is None,
+                -source.timestamp() if source is not None else 0,
+                not row["named"],
+                not row["seeded"],
+                descending(row["lexical_rank"]),
+                descending(row["dimension_rank"]),
+                -row["created_at"].timestamp(),
+                row["access_scope_digest"],
+                row["object_id"],
+                row["candidate_entry_id"],
             )
 
-        shortlisted = sorted(unique.values(), key=rank)[:MAX_QUESTION_STATE_ENTRIES * 4]
+        shortlisted = sorted(unique.values(), key=rank)[: MAX_QUESTION_STATE_ENTRIES * 4]
         for index, row in enumerate(shortlisted):
             result.append({**row, "question_rank": index + 1})
     return result
@@ -903,7 +913,8 @@ def _lexical_candidate_rows(
     questions: tuple[str, ...],
     seeds: tuple[ObjectId, ...],
     versions: tuple[str, ...],
-    *, owner_object_ids: tuple[ObjectId, ...] | None = None,
+    *,
+    owner_object_ids: tuple[ObjectId, ...] | None = None,
 ) -> list[dict[str, Any]]:
     """One common authorized candidate preparation, exact SQL ranking per question."""
     from fyralis.semantic_loop.question_intent import recent_company_question
@@ -1100,23 +1111,37 @@ def _lexical_candidate_rows(
         """,
         (
             json.dumps(queries),
-            str(tenant_id), snapshot.frozen_at, snapshot.object_cutoff_version,
-            None if owner_object_ids is None else list(owner_object_ids),
-            None if owner_object_ids is None else list(owner_object_ids),
-            str(tenant_id), snapshot.object_cutoff_version,
-            str(tenant_id), snapshot.object_cutoff_version,
             str(tenant_id),
-            str(principal.principal_id), sorted(principal.compartments),
-            snapshot.evidence_cutoff_sequence, str(tenant_id), snapshot.object_cutoff_version,
+            snapshot.frozen_at,
             snapshot.object_cutoff_version,
-            str(principal.principal_id), sorted(principal.compartments),
-            str(principal.principal_id), sorted(principal.compartments),
-            str(tenant_id), snapshot.object_cutoff_version,
-            str(principal.principal_id), sorted(principal.compartments),
+            None if owner_object_ids is None else list(owner_object_ids),
+            None if owner_object_ids is None else list(owner_object_ids),
+            str(tenant_id),
+            snapshot.object_cutoff_version,
+            str(tenant_id),
+            snapshot.object_cutoff_version,
+            str(tenant_id),
+            str(principal.principal_id),
+            sorted(principal.compartments),
+            snapshot.evidence_cutoff_sequence,
+            str(tenant_id),
+            snapshot.object_cutoff_version,
+            snapshot.object_cutoff_version,
+            str(principal.principal_id),
+            sorted(principal.compartments),
+            str(principal.principal_id),
+            sorted(principal.compartments),
+            str(tenant_id),
+            snapshot.object_cutoff_version,
+            str(principal.principal_id),
+            sorted(principal.compartments),
             [str(seed) for seed in seeds],
             any(q["recent"] for q in queries),
-            list(versions), str(tenant_id),
-            list(versions), list(versions), MAX_QUESTION_STATE_ENTRIES * 4,
+            list(versions),
+            str(tenant_id),
+            list(versions),
+            list(versions),
+            MAX_QUESTION_STATE_ENTRIES * 4,
             MAX_QUESTION_STATE_ENTRIES * 4,
         ),
     )
@@ -1155,14 +1180,23 @@ class ObjectLocalStateStore(Protocol):
     ) -> ObjectLocalStateSnapshot: ...
 
     def load_selected(
-        self, tenant_id: TenantId, principal: PrincipalContext, snapshot: RetrievalSnapshot,
-        object_ids: tuple[ObjectId, ...], *, entry_version_ids: tuple[str, ...],
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        object_ids: tuple[ObjectId, ...],
+        *,
+        entry_version_ids: tuple[str, ...],
         context_object_ids: tuple[ObjectId, ...] = (),
     ) -> ObjectLocalStateSnapshot: ...
 
     def prepare_assimilation_state(
-        self, tenant_id: TenantId, principal: PrincipalContext, snapshot: RetrievalSnapshot,
-        signals: "tuple[StateEntryRoutingSignal, ...]", *,
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        signals: "tuple[StateEntryRoutingSignal, ...]",
+        *,
         direct_object_ids: tuple[ObjectId, ...],
         protected_entry_handles: tuple[ObjectLocalStateEntryHandle, ...] = (),
         governing_object_ids: tuple[ObjectId, ...] = (),
@@ -1170,14 +1204,25 @@ class ObjectLocalStateStore(Protocol):
     ) -> tuple[ObjectLocalStateSnapshot, _PreparedAssimilationState]: ...
 
     def materialize_assimilation_state(
-        self, tenant_id: TenantId, principal: PrincipalContext, snapshot: RetrievalSnapshot,
-        object_ids: tuple[ObjectId, ...], *, entry_version_ids: tuple[str, ...] = (),
-        direct_object_ids: tuple[ObjectId, ...] = (), previous: _PreparedAssimilationState,
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        object_ids: tuple[ObjectId, ...],
+        *,
+        entry_version_ids: tuple[str, ...] = (),
+        direct_object_ids: tuple[ObjectId, ...] = (),
+        previous: _PreparedAssimilationState,
     ) -> tuple[ObjectLocalStateSnapshot, _PreparedAssimilationState]: ...
 
     def hydrate_assimilation_state(
-        self, tenant_id: TenantId, principal: PrincipalContext, snapshot: RetrievalSnapshot,
-        entry_version_ids: tuple[str, ...], *, previous: _PreparedAssimilationState,
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        entry_version_ids: tuple[str, ...],
+        *,
+        previous: _PreparedAssimilationState,
     ) -> tuple[tuple[ObjectLocalStateEntryRecord, ...], _PreparedAssimilationState]: ...
 
     def discover_referenced_active(
@@ -1345,8 +1390,12 @@ class PostgresObjectLocalStateStore:
             scoped_ids: tuple[ObjectId, ...] = ()
             if object_ids:
                 scoped_ids, representatives = visible_identity_families(
-                    cursor, tenant_id, principal, object_ids,
-                    snapshot.object_cutoff_version, snapshot.evidence_cutoff_sequence,
+                    cursor,
+                    tenant_id,
+                    principal,
+                    object_ids,
+                    snapshot.object_cutoff_version,
+                    snapshot.evidence_cutoff_sequence,
                 )
                 if not set(object_ids) <= representatives.keys():
                     raise ObjectLocalStateConflict("State question identity is inaccessible")
@@ -1428,7 +1477,8 @@ class PostgresObjectLocalStateStore:
         principal: PrincipalContext,
         snapshot: RetrievalSnapshot,
         object_ids: tuple[ObjectId, ...],
-        *, selected_entry_version_ids: tuple[str, ...] | None = None,
+        *,
+        selected_entry_version_ids: tuple[str, ...] | None = None,
         context_object_ids: tuple[ObjectId, ...] = (),
     ) -> ObjectLocalStateSnapshot:
         if principal.tenant_id != tenant_id:
@@ -1491,29 +1541,48 @@ class PostgresObjectLocalStateStore:
                    WHERE tenant_id=%s AND object_id=ANY(%s)
                      AND access_scope_digest=%s AND created_at<=%s
                    ORDER BY object_id,state_version DESC""",
-                (str(tenant_id), list(object_ids), snapshot.access_scope_digest,
-                 snapshot.frozen_at),
+                (
+                    str(tenant_id),
+                    list(object_ids),
+                    snapshot.access_scope_digest,
+                    snapshot.frozen_at,
+                ),
             )
             state_rows = {row["object_id"]: row for row in cursor.fetchall()}
-            entry_ids = tuple(dict.fromkeys(
-                version for row in state_rows.values()
-                if int(row.get("state_contract_version", 1)) == 2
-                for version in row["active_entry_version_ids"]
-            ))
+            entry_ids = tuple(
+                dict.fromkeys(
+                    version
+                    for row in state_rows.values()
+                    if int(row.get("state_contract_version", 1)) == 2
+                    for version in row["active_entry_version_ids"]
+                )
+            )
             conflicts = (
                 _visible_entry_conflicts_at_snapshot(
-                    cursor, tenant_id, principal, snapshot, entry_ids,
+                    cursor,
+                    tenant_id,
+                    principal,
+                    snapshot,
+                    entry_ids,
                 )
-                if selected_entry_version_ids is not None else ()
+                if selected_entry_version_ids is not None
+                else ()
             )
-            selected_ids = (entry_ids if selected_entry_version_ids is None else
-                            tuple(version for version in entry_ids
-                                  if version in set(selected_entry_version_ids)))
+            selected_ids = (
+                entry_ids
+                if selected_entry_version_ids is None
+                else tuple(
+                    version for version in entry_ids if version in set(selected_entry_version_ids)
+                )
+            )
             visible_entries = {
-                entry.entry_version_id: entry for entry in (
+                entry.entry_version_id: entry
+                for entry in (
                     _visible_entry_records_at_snapshot(
                         cursor, tenant_id, principal, snapshot, selected_ids
-                    ) if selected_ids else ()
+                    )
+                    if selected_ids
+                    else ()
                 )
             }
             targets: list[ObjectLocalStateTarget] = []
@@ -1539,16 +1608,25 @@ class PostgresObjectLocalStateStore:
                     else:
                         current = _state_record(
                             state_row,
-                            active_entries=tuple(sorted(
-                                (visible_entries[version]
-                                 for version in state_row["active_entry_version_ids"]
-                                 if version in visible_entries), key=lambda entry: entry.entry_id,
-                            )),
+                            active_entries=tuple(
+                                sorted(
+                                    (
+                                        visible_entries[version]
+                                        for version in state_row["active_entry_version_ids"]
+                                        if version in visible_entries
+                                    ),
+                                    key=lambda entry: entry.entry_id,
+                                )
+                            ),
                             active_entry_conflicts=(
-                                tuple(item for item in conflicts
-                                      if item.entry_version_id in
-                                      state_row["active_entry_version_ids"])
-                                if selected_entry_version_ids is not None else None
+                                tuple(
+                                    item
+                                    for item in conflicts
+                                    if item.entry_version_id
+                                    in state_row["active_entry_version_ids"]
+                                )
+                                if selected_entry_version_ids is not None
+                                else None
                             ),
                         )
                 else:
@@ -1577,21 +1655,45 @@ class PostgresObjectLocalStateStore:
                         foreign_ids = tuple(candidate["active_entry_version_ids"])
                         candidate_conflicts = (
                             _visible_entry_conflicts_at_snapshot(
-                                cursor, tenant_id, principal, snapshot, foreign_ids,
-                            ) if selected_entry_version_ids is not None else ()
+                                cursor,
+                                tenant_id,
+                                principal,
+                                snapshot,
+                                foreign_ids,
+                            )
+                            if selected_entry_version_ids is not None
+                            else ()
                         )
-                        selected_foreign = (foreign_ids if selected_entry_version_ids is None else
-                                            tuple(version for version in foreign_ids
-                                                  if version in set(selected_entry_version_ids)))
-                        candidate_entries = _visible_entry_records_at_snapshot(
-                            cursor, tenant_id, principal, snapshot, selected_foreign,
-                        ) if selected_foreign else ()
+                        selected_foreign = (
+                            foreign_ids
+                            if selected_entry_version_ids is None
+                            else tuple(
+                                version
+                                for version in foreign_ids
+                                if version in set(selected_entry_version_ids)
+                            )
+                        )
+                        candidate_entries = (
+                            _visible_entry_records_at_snapshot(
+                                cursor,
+                                tenant_id,
+                                principal,
+                                snapshot,
+                                selected_foreign,
+                            )
+                            if selected_foreign
+                            else ()
+                        )
                         if candidate_entries or candidate_conflicts:
                             state_row = candidate
                             current = _state_record(
-                                candidate, active_entries=candidate_entries,
-                                active_entry_conflicts=(candidate_conflicts
-                                    if selected_entry_version_ids is not None else None),
+                                candidate,
+                                active_entries=candidate_entries,
+                                active_entry_conflicts=(
+                                    candidate_conflicts
+                                    if selected_entry_version_ids is not None
+                                    else None
+                                ),
                             )
                             write_scope = "visible_support_only"
                             break
@@ -1600,7 +1702,8 @@ class PostgresObjectLocalStateStore:
                         object_id=object_id,
                         representative_object_id=(
                             representatives[object_id]
-                            if representatives[object_id] != object_id else None
+                            if representatives[object_id] != object_id
+                            else None
                         ),
                         object_version=object_version,
                         object_kind=ObjectKind(object_row["object_kind"]),
@@ -1619,14 +1722,23 @@ class PostgresObjectLocalStateStore:
                 access_scope_digest=snapshot.access_scope_digest,
                 targets=frozen_targets,
                 context_objects=_state_context_objects(
-                    cursor, tenant_id, snapshot, frozen_targets, principal,
+                    cursor,
+                    tenant_id,
+                    snapshot,
+                    frozen_targets,
+                    principal,
                     extra_object_ids=context_object_ids,
                 ),
             )
 
     def load_selected(
-        self, tenant_id: TenantId, principal: PrincipalContext, snapshot: RetrievalSnapshot,
-        object_ids: tuple[ObjectId, ...], *, entry_version_ids: tuple[str, ...],
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        object_ids: tuple[ObjectId, ...],
+        *,
+        entry_version_ids: tuple[str, ...],
         context_object_ids: tuple[ObjectId, ...] = (),
     ) -> ObjectLocalStateSnapshot:
         """Read selected bodies plus all authorized current conflict metadata.
@@ -1634,9 +1746,14 @@ class PostgresObjectLocalStateStore:
         Full membership remains a publication precondition. Untouched entries are
         represented only by exact conflict keys; they are never issued as handles.
         """
-        return self.load(tenant_id, principal, snapshot, object_ids,
-                         selected_entry_version_ids=entry_version_ids,
-                         context_object_ids=context_object_ids)
+        return self.load(
+            tenant_id,
+            principal,
+            snapshot,
+            object_ids,
+            selected_entry_version_ids=entry_version_ids,
+            context_object_ids=context_object_ids,
+        )
 
     def discover_referenced_active(
         self,
@@ -1667,8 +1784,12 @@ class PostgresObjectLocalStateStore:
         ):
             self._prepare_read(cursor)
             references = visible_identity_family_members(
-                cursor, tenant_id, principal, referenced_object_ids,
-                snapshot.object_cutoff_version, snapshot.evidence_cutoff_sequence,
+                cursor,
+                tenant_id,
+                principal,
+                referenced_object_ids,
+                snapshot.object_cutoff_version,
+                snapshot.evidence_cutoff_sequence,
             )
             if not references:
                 return ()
@@ -1702,10 +1823,14 @@ class PostgresObjectLocalStateStore:
                 ORDER BY latest.object_id, membership.entry_version_id
                 """,
                 (
-                    str(tenant_id), snapshot.access_scope_digest, snapshot.frozen_at,
+                    str(tenant_id),
+                    snapshot.access_scope_digest,
+                    snapshot.frozen_at,
                     [str(item) for item in exclude_object_ids],
-                    snapshot.object_cutoff_version, snapshot.object_cutoff_version,
-                    [str(item) for item in references], [str(item) for item in references],
+                    snapshot.object_cutoff_version,
+                    snapshot.object_cutoff_version,
+                    [str(item) for item in references],
+                    [str(item) for item in references],
                 ),
             )
             versions = tuple(dict.fromkeys(row["entry_version_id"] for row in cursor.fetchall()))
@@ -1735,8 +1860,12 @@ class PostgresObjectLocalStateStore:
         ):
             self._prepare_read(cursor)
             governing = visible_identity_family_members(
-                cursor, tenant_id, principal, governing_object_ids,
-                snapshot.object_cutoff_version, snapshot.evidence_cutoff_sequence,
+                cursor,
+                tenant_id,
+                principal,
+                governing_object_ids,
+                snapshot.object_cutoff_version,
+                snapshot.evidence_cutoff_sequence,
             )
             cursor.execute(
                 """WITH heads AS (
@@ -1759,16 +1888,24 @@ class PostgresObjectLocalStateStore:
                   AND object.object_version<=%s AND object.created_registry_version<=%s
                 ORDER BY entry.entry_version_id""",
                 (
-                    str(tenant_id), snapshot.frozen_at,
-                    [handle.token for handle in handles], list(governing),
-                    bool(corrected_evidence_ids), snapshot.object_cutoff_version,
+                    str(tenant_id),
+                    snapshot.frozen_at,
+                    [handle.token for handle in handles],
+                    list(governing),
+                    bool(corrected_evidence_ids),
+                    snapshot.object_cutoff_version,
                     snapshot.object_cutoff_version,
                 ),
             )
             versions = tuple(row["entry_version_id"] for row in cursor.fetchall())
             return _visible_entry_owner_ids(
-                cursor, tenant_id, principal, snapshot, versions,
-                required_handles=handles, corrected_evidence_ids=corrected_evidence_ids,
+                cursor,
+                tenant_id,
+                principal,
+                snapshot,
+                versions,
+                required_handles=handles,
+                corrected_evidence_ids=corrected_evidence_ids,
             )
 
     def load_referenced_active(
@@ -1795,7 +1932,10 @@ class PostgresObjectLocalStateStore:
         ):
             self._prepare_read(cursor)
             referenced_object_ids = visible_identity_family_members(
-                cursor, tenant_id, principal, referenced_object_ids,
+                cursor,
+                tenant_id,
+                principal,
+                referenced_object_ids,
                 snapshot.object_cutoff_version,
             )
             if not referenced_object_ids:
@@ -1852,10 +1992,13 @@ class PostgresObjectLocalStateStore:
                 grouped[object_id][1].append(row["entry_version_id"])
             selected_entry_ids = tuple(dict.fromkeys(row["entry_version_id"] for row in rows))
             visible_entries = {
-                entry.entry_version_id: entry for entry in (
+                entry.entry_version_id: entry
+                for entry in (
                     _visible_entry_records_at_snapshot(
                         cursor, tenant_id, principal, snapshot, selected_entry_ids
-                    ) if selected_entry_ids else ()
+                    )
+                    if selected_entry_ids
+                    else ()
                 )
             }
             representatives = visible_identity_representatives(
@@ -1863,11 +2006,16 @@ class PostgresObjectLocalStateStore:
             )
             targets = []
             for object_id, (effect, entry_ids) in grouped.items():
-                visible = tuple(sorted(
-                    (visible_entries[version] for version in entry_ids
-                     if version in visible_entries),
-                    key=lambda entry: entry.entry_id,
-                ))
+                visible = tuple(
+                    sorted(
+                        (
+                            visible_entries[version]
+                            for version in entry_ids
+                            if version in visible_entries
+                        ),
+                        key=lambda entry: entry.entry_id,
+                    )
+                )
                 if not visible:
                     continue
                 cursor.execute(
@@ -1893,7 +2041,8 @@ class PostgresObjectLocalStateStore:
                         object_id=object_id,
                         representative_object_id=(
                             representatives[object_id]
-                            if representatives[object_id] != object_id else None
+                            if representatives[object_id] != object_id
+                            else None
                         ),
                         object_version=int(effect["target_object_version"]),
                         object_kind=ObjectKind(effect["object_kind"]),
@@ -1914,8 +2063,12 @@ class PostgresObjectLocalStateStore:
             )
 
     def prepare_assimilation_state(
-        self, tenant_id: TenantId, principal: PrincipalContext, snapshot: RetrievalSnapshot,
-        signals: "tuple[StateEntryRoutingSignal, ...]", *,
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        signals: "tuple[StateEntryRoutingSignal, ...]",
+        *,
         direct_object_ids: tuple[ObjectId, ...],
         protected_entry_handles: tuple[ObjectLocalStateEntryHandle, ...] = (),
         governing_object_ids: tuple[ObjectId, ...] = (),
@@ -1932,16 +2085,22 @@ class PostgresObjectLocalStateStore:
         """
         from fyralis.semantic_loop.state_entry_routing import _tokens
 
-        if (principal.tenant_id != tenant_id
-                or _access_scope_digest(principal) != snapshot.access_scope_digest):
+        if (
+            principal.tenant_id != tenant_id
+            or _access_scope_digest(principal) != snapshot.access_scope_digest
+        ):
             raise ObjectLocalStateConflict("Object-local state access scope changed")
         if previous is not None and (
-            previous.tenant_id != tenant_id or previous.principal != principal
+            previous.tenant_id != tenant_id
+            or previous.principal != principal
             or previous.snapshot != snapshot
         ):
             previous = None
-        with (self._connect() as connection, connection.transaction(),
-              connection.cursor(row_factory=dict_row) as cursor):
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
             self._prepare_read(cursor)
             if previous is None:
                 cursor.execute(
@@ -1956,14 +2115,22 @@ class PostgresObjectLocalStateStore:
                          AND object.created_registry_version<=%s
                        ORDER BY effect.object_id,effect.access_scope_digest,
                                 effect.state_version DESC""",
-                    (str(tenant_id), snapshot.frozen_at, snapshot.object_cutoff_version,
-                     snapshot.object_cutoff_version),
+                    (
+                        str(tenant_id),
+                        snapshot.frozen_at,
+                        snapshot.object_cutoff_version,
+                        snapshot.object_cutoff_version,
+                    ),
                 )
                 heads = tuple(cursor.fetchall())
-                versions = tuple(sorted({version for head in heads
-                                         for version in head["active_entry_version_ids"]}))
-                compact = _active_entry_rows(cursor, tenant_id, versions,
-                                            include_content=False, include_statement=True)
+                versions = tuple(
+                    sorted(
+                        {version for head in heads for version in head["active_entry_version_ids"]}
+                    )
+                )
+                compact = _active_entry_rows(
+                    cursor, tenant_id, versions, include_content=False, include_statement=True
+                )
                 rows = {row["entry_version_id"]: row for row in compact}
                 words: dict[str, set[str]] = {}
                 owners: dict[ObjectId, set[str]] = {}
@@ -1971,19 +2138,36 @@ class PostgresObjectLocalStateStore:
                 evidence: dict[EvidenceId, set[str]] = {}
                 for version, row in rows.items():
                     owners.setdefault(ObjectId(row["object_id"]), set()).add(version)
-                    for word in (_tokens(row["dimension"] or "", None)
-                                 | _tokens(row["statement"], None)):
+                    for word in _tokens(row["dimension"] or "", None) | _tokens(
+                        row["statement"], None
+                    ):
                         words.setdefault(word, set()).add(version)
-                    for oid in (*row["support_grounded_object_ids"],
-                                *(row.get("contextual_object_ids") or ())):
+                    for oid in (
+                        *row["support_grounded_object_ids"],
+                        *(row.get("contextual_object_ids") or ()),
+                    ):
                         relationships.setdefault(ObjectId(oid), set()).add(version)
                     for eid in row["support_evidence_ids"]:
                         evidence.setdefault(EvidenceId(eid), set()).add(version)
                 previous = _PreparedAssimilationState(
-                    tenant_id, principal, snapshot, heads, rows, words, owners,
-                    relationships, evidence,
+                    tenant_id,
+                    principal,
+                    snapshot,
+                    heads,
+                    rows,
+                    words,
+                    owners,
+                    relationships,
+                    evidence,
                     {row["entry_id"]: version for version, row in rows.items()},
-                    frozenset(), {}, {}, {}, {}, frozenset(), {}, {},
+                    frozenset(),
+                    {},
+                    {},
+                    {},
+                    {},
+                    frozenset(),
+                    {},
+                    {},
                 )
             nominated: set[str] = set()
             for signal in signals:
@@ -1998,15 +2182,20 @@ class PostgresObjectLocalStateStore:
                 if (version := previous.handles.get(handle.token)) is not None:
                     nominated.add(version)
             governing = set(governing_object_ids)
-            nominated.update(version for version, row in previous.rows.items()
-                             if row["object_id"] in governing
-                             and row["formation_mode"] == "synthesized")
+            nominated.update(
+                version
+                for version, row in previous.rows.items()
+                if row["object_id"] in governing and row["formation_mode"] == "synthesized"
+            )
             missing = tuple(sorted(nominated - previous.loaded_versions))
             entries = dict(previous.entries)
             representatives = dict(previous.representatives)
             if missing:
                 light, authorized = _visible_routing_entry_records(
-                    cursor, tenant_id, principal, snapshot,
+                    cursor,
+                    tenant_id,
+                    principal,
+                    snapshot,
                     [previous.rows[version] for version in missing],
                 )
                 entries.update((entry.entry_version_id, entry) for entry in light)
@@ -2015,36 +2204,67 @@ class PostgresObjectLocalStateStore:
             # project every candidate owner's labels/conflicts into the model.
             missing_direct = tuple(oid for oid in direct_object_ids if oid not in representatives)
             if missing_direct:
-                representatives.update(visible_identity_representatives(
-                    cursor, tenant_id, principal, missing_direct,
-                    snapshot.object_cutoff_version, snapshot.evidence_cutoff_sequence,
-                ))
-            eligible_heads = [head for head in previous.heads
-                              if head["object_id"] in representatives
-                              and (head["object_id"] in direct_object_ids
-                                   or set(head["active_entry_version_ids"])
-                                   & nominated & entries.keys())]
+                representatives.update(
+                    visible_identity_representatives(
+                        cursor,
+                        tenant_id,
+                        principal,
+                        missing_direct,
+                        snapshot.object_cutoff_version,
+                        snapshot.evidence_cutoff_sequence,
+                    )
+                )
+            eligible_heads = [
+                head
+                for head in previous.heads
+                if head["object_id"] in representatives
+                and (
+                    head["object_id"] in direct_object_ids
+                    or set(head["active_entry_version_ids"]) & nominated & entries.keys()
+                )
+            ]
             chosen: dict[ObjectId, dict[str, Any]] = {}
-            for head in sorted(eligible_heads, key=lambda row: (
-                row["access_scope_digest"] != snapshot.access_scope_digest,
-                -row["created_at"].timestamp(), row["effect_id"],
-            )):
+            for head in sorted(
+                eligible_heads,
+                key=lambda row: (
+                    row["access_scope_digest"] != snapshot.access_scope_digest,
+                    -row["created_at"].timestamp(),
+                    row["effect_id"],
+                ),
+            ):
                 chosen.setdefault(ObjectId(head["object_id"]), head)
-            selectable = frozenset(version for head in chosen.values()
-                                   for version in head["active_entry_version_ids"]
-                                   if version in nominated and version in entries)
+            selectable = frozenset(
+                version
+                for head in chosen.values()
+                for version in head["active_entry_version_ids"]
+                if version in nominated and version in entries
+            )
             discovery_cache = dict(previous.discovery_cache)
             for version in (nominated & entries.keys()) - discovery_cache.keys():
                 discovery_cache[version] = DiscoveredStateEntry(
                     object_id=ObjectId(previous.rows[version]["object_id"]),
-                    entry=entries[version], is_current=True,
+                    entry=entries[version],
+                    is_current=True,
                 )
             prepared = _PreparedAssimilationState(
-                previous.tenant_id, previous.principal, previous.snapshot, previous.heads,
-                previous.rows, previous.words, previous.owners, previous.relationships,
-                previous.evidence, previous.handles,
-                previous.loaded_versions | nominated, entries, previous.full_entries,
-                representatives, chosen, selectable, previous.header_cache, discovery_cache,
+                previous.tenant_id,
+                previous.principal,
+                previous.snapshot,
+                previous.heads,
+                previous.rows,
+                previous.words,
+                previous.owners,
+                previous.relationships,
+                previous.evidence,
+                previous.handles,
+                previous.loaded_versions | nominated,
+                entries,
+                previous.full_entries,
+                representatives,
+                chosen,
+                selectable,
+                previous.header_cache,
+                discovery_cache,
             )
             protected_owners = {
                 ObjectId(previous.rows[version]["object_id"])
@@ -2057,62 +2277,102 @@ class PostgresObjectLocalStateStore:
                 if previous.rows[version]["object_id"] in governing
                 and previous.rows[version]["formation_mode"] == "synthesized"
             }
-            header_owners = tuple(sorted(set(direct_object_ids) | protected_owners
-                                  | governing_synthesized, key=str))
+            header_owners = tuple(
+                sorted(set(direct_object_ids) | protected_owners | governing_synthesized, key=str)
+            )
             selected, prepared = self._materialize_assimilation_heads(
-                cursor, tenant_id, principal, snapshot, header_owners, (),
-                direct_object_ids, prepared,
+                cursor,
+                tenant_id,
+                principal,
+                snapshot,
+                header_owners,
+                (),
+                direct_object_ids,
+                prepared,
             )
             discoveries = tuple(discovery_cache[v] for v in sorted(nominated) if v in entries)
             foreign = any(hit.entry.entry_version_id not in selectable for hit in discoveries)
-            return selected.model_copy(update={
-                "discovered_entries": discoveries,
-                "selection_truncated": foreign,
-                "discovery_omissions": (
-                    ("additional_authorized_state_scopes_not_in_current_mutation_head",)
-                    if foreign else ()
-                ),
-            }), prepared
+            return selected.model_copy(
+                update={
+                    "discovered_entries": discoveries,
+                    "selection_truncated": foreign,
+                    "discovery_omissions": (
+                        ("additional_authorized_state_scopes_not_in_current_mutation_head",)
+                        if foreign
+                        else ()
+                    ),
+                }
+            ), prepared
 
     def materialize_assimilation_state(
-        self, tenant_id: TenantId, principal: PrincipalContext, snapshot: RetrievalSnapshot,
-        object_ids: tuple[ObjectId, ...], *, entry_version_ids: tuple[str, ...] = (),
-        direct_object_ids: tuple[ObjectId, ...] = (), previous: _PreparedAssimilationState,
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        object_ids: tuple[ObjectId, ...],
+        *,
+        entry_version_ids: tuple[str, ...] = (),
+        direct_object_ids: tuple[ObjectId, ...] = (),
+        previous: _PreparedAssimilationState,
     ) -> tuple[ObjectLocalStateSnapshot, _PreparedAssimilationState]:
         """Materialize only final selected owners, using the one authorized corpus."""
-        if (previous.tenant_id != tenant_id or previous.principal != principal
-                or previous.snapshot != snapshot
-                or _access_scope_digest(principal) != snapshot.access_scope_digest):
+        if (
+            previous.tenant_id != tenant_id
+            or previous.principal != principal
+            or previous.snapshot != snapshot
+            or _access_scope_digest(principal) != snapshot.access_scope_digest
+        ):
             raise ObjectLocalStateConflict("Object-local state access scope changed")
         if not set(entry_version_ids) <= previous.selectable_versions:
             raise ObjectLocalStateConflict("selected State version is outside its mutation head")
-        with (self._connect() as connection, connection.transaction(),
-              connection.cursor(row_factory=dict_row) as cursor):
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
             self._prepare_read(cursor)
             return self._materialize_assimilation_heads(
-                cursor, tenant_id, principal, snapshot, object_ids, entry_version_ids,
-                direct_object_ids, previous,
+                cursor,
+                tenant_id,
+                principal,
+                snapshot,
+                object_ids,
+                entry_version_ids,
+                direct_object_ids,
+                previous,
             )
 
     def _materialize_assimilation_heads(
-        self, cursor: Any, tenant_id: TenantId, principal: PrincipalContext,
-        snapshot: RetrievalSnapshot, object_ids: tuple[ObjectId, ...],
-        entry_version_ids: tuple[str, ...], direct_object_ids: tuple[ObjectId, ...],
+        self,
+        cursor: Any,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        object_ids: tuple[ObjectId, ...],
+        entry_version_ids: tuple[str, ...],
+        direct_object_ids: tuple[ObjectId, ...],
         previous: _PreparedAssimilationState,
     ) -> tuple[ObjectLocalStateSnapshot, _PreparedAssimilationState]:
         wanted = tuple(sorted(set(object_ids), key=str))
         if not wanted:
-            return (ObjectLocalStateSnapshot(
-                access_scope_digest=snapshot.access_scope_digest,
-            ), previous)
-        keys = {oid: (oid, str(head["access_scope_digest"]), str(head["effect_id"]))
-                if (head := previous.chosen_heads.get(oid)) is not None else (oid, "", "")
-                for oid in wanted}
+            return (
+                ObjectLocalStateSnapshot(
+                    access_scope_digest=snapshot.access_scope_digest,
+                ),
+                previous,
+            )
+        keys = {
+            oid: (oid, str(head["access_scope_digest"]), str(head["effect_id"]))
+            if (head := previous.chosen_heads.get(oid)) is not None
+            else (oid, "", "")
+            for oid in wanted
+        }
         headers = dict(previous.header_cache)
         missing = tuple(oid for oid in wanted if keys[oid] not in headers)
         if missing:
-            chosen = {oid: previous.chosen_heads[oid] for oid in missing
-                      if oid in previous.chosen_heads}
+            chosen = {
+                oid: previous.chosen_heads[oid] for oid in missing if oid in previous.chosen_heads
+            }
             cursor.execute(
                 "SELECT * FROM semantic_runs.object_local_state_effects "
                 "WHERE tenant_id=%s AND effect_id=ANY(%s)",
@@ -2129,12 +2389,23 @@ class PostgresObjectLocalStateStore:
                    ) aliases ON TRUE WHERE object.tenant_id=%s AND object.object_id=ANY(%s)
                      AND object.created_registry_version<=%s
                    ORDER BY object.object_id""",
-                (snapshot.object_cutoff_version, str(tenant_id), list(missing),
-                 snapshot.object_cutoff_version),
+                (
+                    snapshot.object_cutoff_version,
+                    str(tenant_id),
+                    list(missing),
+                    snapshot.object_cutoff_version,
+                ),
             )
-            identities = {ObjectId(row["object_id"]): row for row in visible_identity_rows(
-                cursor, cursor.fetchall(), tenant_id, principal, snapshot.evidence_cutoff_sequence,
-            )}
+            identities = {
+                ObjectId(row["object_id"]): row
+                for row in visible_identity_rows(
+                    cursor,
+                    cursor.fetchall(),
+                    tenant_id,
+                    principal,
+                    snapshot.evidence_cutoff_sequence,
+                )
+            }
             if set(identities) != set(missing):
                 raise ObjectLocalStateConflict(
                     "State target identity is outside the frozen snapshot"
@@ -2142,38 +2413,61 @@ class PostgresObjectLocalStateStore:
             unknown = tuple(oid for oid in missing if oid not in previous.representatives)
             representatives = dict(previous.representatives)
             if unknown:
-                representatives.update(visible_identity_representatives(
-                    cursor, tenant_id, principal, unknown, snapshot.object_cutoff_version,
-                    snapshot.evidence_cutoff_sequence,
-                ))
+                representatives.update(
+                    visible_identity_representatives(
+                        cursor,
+                        tenant_id,
+                        principal,
+                        unknown,
+                        snapshot.object_cutoff_version,
+                        snapshot.evidence_cutoff_sequence,
+                    )
+                )
             versions = {v for head in chosen.values() for v in head["active_entry_version_ids"]}
             compact = [previous.rows[v] for v in versions]
             visible = _visible_evidence_ids(
-                cursor, tenant_id, principal,
+                cursor,
+                tenant_id,
+                principal,
                 tuple({EvidenceId(e) for row in compact for e in row["support_evidence_ids"]}),
                 snapshot,
             )
-            conflicts = {row["entry_version_id"]: _entry_conflict(
-                row["entry_version_id"], row["dimension"], row["statement"],
-            ) for row in compact if set(row["support_evidence_ids"]) <= visible}
+            conflicts = {
+                row["entry_version_id"]: _entry_conflict(
+                    row["entry_version_id"],
+                    row["dimension"],
+                    row["statement"],
+                )
+                for row in compact
+                if set(row["support_evidence_ids"]) <= visible
+            }
             for oid in missing:
                 identity = identities[oid]
                 head = chosen.get(oid)
-                current = None if head is None else _state_record(
-                    effects[head["effect_id"]], active_entry_conflicts=tuple(
-                        conflicts[v] for v in sorted(head["active_entry_version_ids"])
-                        if v in conflicts
-                    ),
+                current = (
+                    None
+                    if head is None
+                    else _state_record(
+                        effects[head["effect_id"]],
+                        active_entry_conflicts=tuple(
+                            conflicts[v]
+                            for v in sorted(head["active_entry_version_ids"])
+                            if v in conflicts
+                        ),
+                    )
                 )
                 headers[keys[oid]] = ObjectLocalStateTarget(
-                    object_id=oid, representative_object_id=(
+                    object_id=oid,
+                    representative_object_id=(
                         representatives[oid] if representatives.get(oid, oid) != oid else None
-                    ), object_version=int(identity["object_version"]),
+                    ),
+                    object_version=int(identity["object_version"]),
                     object_kind=ObjectKind(identity["object_kind"]),
                     canonical_name=identity["canonical_name"],
                     aliases=tuple(identity["aliases"] or ()),
                     state_access_scope_digest=None if head is None else head["access_scope_digest"],
-                    current=current, state_complete=head is None,
+                    current=current,
+                    state_complete=head is None,
                 )
             previous = replace(previous, representatives=representatives)
         direct = set(direct_object_ids)
@@ -2183,50 +2477,85 @@ class PostgresObjectLocalStateStore:
             header = headers[keys[oid]]
             current = header.current
             if current is not None:
-                entries = tuple(previous.full_entries.get(v, previous.entries[v])
-                                for v in sorted(current.active_entry_version_ids)
-                                if v in selected and v in previous.entries)
-                current = current.model_copy(update={
-                    "active_entries": entries,
-                    "summary": render_object_local_state_entries(entries),
-                })
-            targets.append(header.model_copy(update={
-                "write_scope": ("direct" if oid in direct and header.state_access_scope_digest
-                                in {None, snapshot.access_scope_digest}
-                                else "visible_support_only"),
-                "current": current,
-            }))
+                entries = tuple(
+                    previous.full_entries.get(v, previous.entries[v])
+                    for v in sorted(current.active_entry_version_ids)
+                    if v in selected and v in previous.entries
+                )
+                current = current.model_copy(
+                    update={
+                        "active_entries": entries,
+                        "summary": render_object_local_state_entries(entries),
+                    }
+                )
+            targets.append(
+                header.model_copy(
+                    update={
+                        "write_scope": (
+                            "direct"
+                            if oid in direct
+                            and header.state_access_scope_digest
+                            in {None, snapshot.access_scope_digest}
+                            else "visible_support_only"
+                        ),
+                        "current": current,
+                    }
+                )
+            )
         prepared = replace(previous, header_cache=headers)
         frozen = tuple(targets)
         # Selected owner labels have already been projected and authorized above.
         # Resolve only additional participants instead of re-reading those owners.
         context_ids = set(_state_context_object_ids(frozen))
-        known_context = {target.object_id: ObjectLocalStateContextObject(
-            object_id=target.object_id, object_kind=target.object_kind,
-            canonical_name=target.canonical_name, aliases=target.aliases,
-        ) for target in frozen if target.object_id in context_ids
-            and target.object_kind is not None and target.canonical_name is not None}
-        known_context.update((item.object_id, item) for item in _state_context_objects(
-            cursor, tenant_id, snapshot, frozen, principal,
-            exclude_object_ids=tuple(known_context),
-        ))
+        known_context = {
+            target.object_id: ObjectLocalStateContextObject(
+                object_id=target.object_id,
+                object_kind=target.object_kind,
+                canonical_name=target.canonical_name,
+                aliases=target.aliases,
+            )
+            for target in frozen
+            if target.object_id in context_ids
+            and target.object_kind is not None
+            and target.canonical_name is not None
+        }
+        known_context.update(
+            (item.object_id, item)
+            for item in _state_context_objects(
+                cursor,
+                tenant_id,
+                snapshot,
+                frozen,
+                principal,
+                exclude_object_ids=tuple(known_context),
+            )
+        )
         return ObjectLocalStateSnapshot(
-            access_scope_digest=snapshot.access_scope_digest, targets=frozen,
+            access_scope_digest=snapshot.access_scope_digest,
+            targets=frozen,
             context_objects=tuple(known_context[oid] for oid in sorted(known_context, key=str)),
         ), prepared
 
     def hydrate_assimilation_state(
-        self, tenant_id: TenantId, principal: PrincipalContext, snapshot: RetrievalSnapshot,
-        entry_version_ids: tuple[str, ...], *, previous: _PreparedAssimilationState,
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        entry_version_ids: tuple[str, ...],
+        *,
+        previous: _PreparedAssimilationState,
     ) -> tuple[tuple[ObjectLocalStateEntryRecord, ...], _PreparedAssimilationState]:
         """Replace internal selection projections with fully authorized actual bodies.
 
         Only the existing router's selected/required entries reach this read. No
         projection may cross the model or admission boundary before this succeeds.
         """
-        if (previous.tenant_id != tenant_id or previous.principal != principal
-                or previous.snapshot != snapshot
-                or _access_scope_digest(principal) != snapshot.access_scope_digest):
+        if (
+            previous.tenant_id != tenant_id
+            or previous.principal != principal
+            or previous.snapshot != snapshot
+            or _access_scope_digest(principal) != snapshot.access_scope_digest
+        ):
             raise ObjectLocalStateConflict("Object-local state access scope changed")
         if not set(entry_version_ids) <= previous.entries.keys():
             raise ObjectLocalStateConflict(
@@ -2235,11 +2564,18 @@ class PostgresObjectLocalStateStore:
         full = dict(previous.full_entries)
         missing = tuple(sorted(set(entry_version_ids) - full.keys()))
         if missing:
-            with (self._connect() as connection, connection.transaction(),
-                  connection.cursor(row_factory=dict_row) as cursor):
+            with (
+                self._connect() as connection,
+                connection.transaction(),
+                connection.cursor(row_factory=dict_row) as cursor,
+            ):
                 self._prepare_read(cursor)
                 actual = _visible_entry_records_at_snapshot(
-                    cursor, tenant_id, principal, snapshot, missing,
+                    cursor,
+                    tenant_id,
+                    principal,
+                    snapshot,
+                    missing,
                 )
             if {entry.entry_version_id for entry in actual} != set(missing):
                 raise ObjectLocalStateConflict("selected State support is no longer readable")
@@ -2250,8 +2586,10 @@ class PostgresObjectLocalStateStore:
                         "selected State candidate changed before hydration"
                     )
                 full[entry.entry_version_id] = entry
-        return (tuple(full[version] for version in entry_version_ids),
-                replace(previous, full_entries=full))
+        return (
+            tuple(full[version] for version in entry_version_ids),
+            replace(previous, full_entries=full),
+        )
 
     def search(
         self,
@@ -2289,8 +2627,12 @@ class PostgresObjectLocalStateStore:
 
         question = state_retrieval_question(question)
         recent_company = recent_company_question(question)
-        if (self._embedding_transport is not None and not candidate_entry_version_ids
-                and embedding_discovery and not recent_company):
+        if (
+            self._embedding_transport is not None
+            and not candidate_entry_version_ids
+            and embedding_discovery
+            and not recent_company
+        ):
             from fyralis.semantic_loop.state_discovery import discover_state
 
             return discover_state(
@@ -2306,10 +2648,16 @@ class PostgresObjectLocalStateStore:
                 max_characters=max_characters,
             )
         return self._search_lexical_many(
-            tenant_id, principal, snapshot, (question,), seed_object_ids=seed_object_ids,
+            tenant_id,
+            principal,
+            snapshot,
+            (question,),
+            seed_object_ids=seed_object_ids,
             candidate_entry_version_ids=candidate_entry_version_ids,
             include_discovery_leads=include_discovery_leads,
-            max_objects=max_objects, max_entries=max_entries, max_characters=max_characters,
+            max_objects=max_objects,
+            max_entries=max_entries,
+            max_characters=max_characters,
         )[0]
 
     def search_many(
@@ -2341,9 +2689,14 @@ class PostgresObjectLocalStateStore:
             with discovery_operation():
                 return tuple(
                     self.search(
-                        tenant_id, principal, snapshot, question, seed_object_ids=seed_object_ids,
+                        tenant_id,
+                        principal,
+                        snapshot,
+                        question,
+                        seed_object_ids=seed_object_ids,
                         include_discovery_leads=include_discovery_leads,
-                        max_objects=max_objects, max_entries=max_entries,
+                        max_objects=max_objects,
+                        max_entries=max_entries,
                         max_characters=max_characters,
                     )
                     for question in questions
@@ -2382,15 +2735,26 @@ class PostgresObjectLocalStateStore:
         max_characters: int = DEFAULT_QUESTION_STATE_CHARACTERS,
     ) -> tuple[ObjectLocalStateSnapshot, ...]:
         return self._prepare_lexical_search_many(
-            tenant_id, principal, snapshot, questions, seed_object_ids=seed_object_ids,
+            tenant_id,
+            principal,
+            snapshot,
+            questions,
+            seed_object_ids=seed_object_ids,
             candidate_entry_version_ids=candidate_entry_version_ids,
             include_discovery_leads=include_discovery_leads,
-            max_objects=max_objects, max_entries=max_entries, max_characters=max_characters,
+            max_objects=max_objects,
+            max_entries=max_entries,
+            max_characters=max_characters,
         )[0]
 
     def _prepare_lexical_search_many(
-        self, tenant_id: TenantId, principal: PrincipalContext, snapshot: RetrievalSnapshot,
-        questions: tuple[str, ...], *, seed_object_ids: tuple[ObjectId, ...] = (),
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        questions: tuple[str, ...],
+        *,
+        seed_object_ids: tuple[ObjectId, ...] = (),
         candidate_entry_version_ids: tuple[str, ...] = (),
         include_discovery_leads: bool = False,
         max_objects: int = DEFAULT_QUESTION_STATE_OBJECTS,
@@ -2413,32 +2777,48 @@ class PostgresObjectLocalStateStore:
             seeds = visible_identity_family_members(
                 cursor, tenant_id, principal, seed_object_ids, snapshot.object_cutoff_version
             )
-            if (previous is not None and (
-                previous.tenant_id != tenant_id or previous.principal != principal
-                or previous.snapshot != snapshot or not set(previous.seeds) <= set(seeds)
-                or previous.candidate_versions or candidate_entry_version_ids
-            )):
+            if previous is not None and (
+                previous.tenant_id != tenant_id
+                or previous.principal != principal
+                or previous.snapshot != snapshot
+                or not set(previous.seeds) <= set(seeds)
+                or previous.candidate_versions
+                or candidate_entry_version_ids
+            ):
                 previous = None
             if previous is None:
                 rows = _lexical_candidate_rows(
-                    cursor, tenant_id, principal, snapshot, normalized, seeds,
+                    cursor,
+                    tenant_id,
+                    principal,
+                    snapshot,
+                    normalized,
+                    seeds,
                     candidate_entry_version_ids,
                 )
             else:
                 added_seeds = tuple(oid for oid in seeds if oid not in previous.seeds)
                 rows = []
                 for old in (True, False):
-                    selected = tuple((i, q) for i, q in enumerate(normalized)
-                                     if (q in previous.questions) == old)
+                    selected = tuple(
+                        (i, q) for i, q in enumerate(normalized) if (q in previous.questions) == old
+                    )
                     if not selected or (old and not added_seeds):
                         continue
                     added = _lexical_candidate_rows(
-                        cursor, tenant_id, principal, snapshot,
-                        tuple(q for _, q in selected), seeds, (),
+                        cursor,
+                        tenant_id,
+                        principal,
+                        snapshot,
+                        tuple(q for _, q in selected),
+                        seeds,
+                        (),
                         **({"owner_object_ids": added_seeds} if old else {}),
                     )
-                    rows.extend({**row, "question_ordinal": selected[row["question_ordinal"]][0]}
-                                for row in added)
+                    rows.extend(
+                        {**row, "question_ordinal": selected[row["question_ordinal"]][0]}
+                        for row in added
+                    )
             if previous is not None:
                 rows = _extend_lexical_rows(previous, normalized, seeds, rows)
             # Keep the SQL shortlist BEFORE the later cutoff-safe identity projection.
@@ -2449,12 +2829,23 @@ class PostgresObjectLocalStateStore:
             unknown = [row for row in rows if row["object_id"] not in identity_projection]
             if unknown:
                 identity_projection.update((ObjectId(row["object_id"]), None) for row in unknown)
-                identity_projection.update((ObjectId(row["object_id"]), (
-                    row["canonical_name"], tuple(row["object_aliases"] or ()),
-                )) for row in visible_identity_rows(
-                    cursor, unknown, tenant_id, principal, snapshot.evidence_cutoff_sequence,
-                    alias_field="object_aliases",
-                ))
+                identity_projection.update(
+                    (
+                        ObjectId(row["object_id"]),
+                        (
+                            row["canonical_name"],
+                            tuple(row["object_aliases"] or ()),
+                        ),
+                    )
+                    for row in visible_identity_rows(
+                        cursor,
+                        unknown,
+                        tenant_id,
+                        principal,
+                        snapshot.evidence_cutoff_sequence,
+                        alias_field="object_aliases",
+                    )
+                )
             rows = [
                 {**row, "canonical_name": identity[0], "object_aliases": identity[1]}
                 for row in raw_rows
@@ -2465,10 +2856,16 @@ class PostgresObjectLocalStateStore:
             visible_by_id = dict(previous.entries) if previous is not None else {}
             missing_versions = tuple(sorted(versions - loaded))
             if missing_versions:
-                visible_by_id.update((entry.entry_version_id, entry) for entry in
-                    _visible_entry_records_at_snapshot(
-                        cursor, tenant_id, principal, snapshot, missing_versions,
-                    ))
+                visible_by_id.update(
+                    (entry.entry_version_id, entry)
+                    for entry in _visible_entry_records_at_snapshot(
+                        cursor,
+                        tenant_id,
+                        principal,
+                        snapshot,
+                        missing_versions,
+                    )
+                )
             question_rows = tuple(
                 [row for row in rows if row["question_ordinal"] == ordinal]
                 for ordinal in range(len(normalized))
@@ -2486,13 +2883,19 @@ class PostgresObjectLocalStateStore:
                         (entry.entry_version_id, entry) for entry in entries
                     )
             representatives = dict(previous.representatives) if previous is not None else {}
-            missing_owners = tuple(dict.fromkeys(
-                head[0] for head in entries_by_head if head[0] not in representatives
-            ))
+            missing_owners = tuple(
+                dict.fromkeys(head[0] for head in entries_by_head if head[0] not in representatives)
+            )
             if missing_owners:
-                representatives.update(visible_identity_representatives(
-                    cursor, tenant_id, principal, missing_owners, snapshot.object_cutoff_version,
-                ))
+                representatives.update(
+                    visible_identity_representatives(
+                        cursor,
+                        tenant_id,
+                        principal,
+                        missing_owners,
+                        snapshot.object_cutoff_version,
+                    )
+                )
             # Project the union once inside this governed read. Relevance, dimensions,
             # budgets and the final context subset remain independently per question.
             context_targets = tuple(
@@ -2507,39 +2910,65 @@ class PostgresObjectLocalStateStore:
                 for head, entries in entries_by_head.items()
             )
             context_by_id = dict(previous.context_objects) if previous is not None else {}
-            context_by_id.update((item.object_id, item) for item in _state_context_objects(
-                cursor, tenant_id, snapshot, context_targets, principal,
-                exclude_object_ids=tuple(context_by_id),
-            ))
+            context_by_id.update(
+                (item.object_id, item)
+                for item in _state_context_objects(
+                    cursor,
+                    tenant_id,
+                    snapshot,
+                    context_targets,
+                    principal,
+                    exclude_object_ids=tuple(context_by_id),
+                )
+            )
             recent = tuple(recent_company_question(question) for question in normalized)
             originals = dict(previous.originals) if previous is not None else {}
             if any(recent):
-                evidence_ids = sorted({
-                    str(evidence_id)
-                    for use_recent, (_, eligible) in zip(recent, candidate_groups, strict=True)
-                    if use_recent
-                    for _, entries in eligible for entry in entries
-                    for evidence_id in entry.full_support_evidence_ids
-                    if str(evidence_id) not in originals
-                })
+                evidence_ids = sorted(
+                    {
+                        str(evidence_id)
+                        for use_recent, (_, eligible) in zip(recent, candidate_groups, strict=True)
+                        if use_recent
+                        for _, entries in eligible
+                        for entry in entries
+                        for evidence_id in entry.full_support_evidence_ids
+                        if str(evidence_id) not in originals
+                    }
+                )
                 if evidence_ids:
                     cursor.execute(
                         "SELECT evidence_id,source_locator FROM evidence.items "
                         "WHERE tenant_id=%s AND evidence_id=ANY(%s)",
                         (str(tenant_id), evidence_ids),
                     )
-                    originals.update({
-                        row["evidence_id"]: row["source_locator"] for row in cursor.fetchall()
-                    })
+                    originals.update(
+                        {row["evidence_id"]: row["source_locator"] for row in cursor.fetchall()}
+                    )
             prepared = _PreparedLexicalState(
-                tenant_id, principal, snapshot, normalized, seeds,
-                candidate_entry_version_ids, raw_rows, identity_projection,
-                loaded | versions, visible_by_id, representatives, context_by_id, originals,
+                tenant_id,
+                principal,
+                snapshot,
+                normalized,
+                seeds,
+                candidate_entry_version_ids,
+                raw_rows,
+                identity_projection,
+                loaded | versions,
+                visible_by_id,
+                representatives,
+                context_by_id,
+                originals,
             )
             return tuple(
                 self._pack_lexical_rows(
-                    snapshot, question, group, candidates[0], candidates[1],
-                    representatives, context_by_id, originals,
+                    snapshot,
+                    question,
+                    group,
+                    candidates[0],
+                    candidates[1],
+                    representatives,
+                    context_by_id,
+                    originals,
                     recent_company=use_recent,
                     include_discovery_leads=include_discovery_leads,
                     max_objects=max_objects,
@@ -2589,16 +3018,20 @@ class PostgresObjectLocalStateStore:
         # constructing another full State record for every question repeats that
         # validation without contributing any selected content.
         names = {
-            head[0]: (effect_by_head[head]["canonical_name"],
-                      *(effect_by_head[head]["object_aliases"] or ()))
-            for head, _ in eligible if effect_by_head[head]["canonical_name"] is not None
+            head[0]: (
+                effect_by_head[head]["canonical_name"],
+                *(effect_by_head[head]["object_aliases"] or ()),
+            )
+            for head, _ in eligible
+            if effect_by_head[head]["canonical_name"] is not None
         }
         context_ids = {
-            object_id for _, entries in eligible for entry in entries
+            object_id
+            for _, entries in eligible
+            for entry in entries
             for object_id in (*entry.grounded_object_ids, *entry.contextual_object_ids)
         } | {
-            representatives[head[0]] for head, _ in eligible
-            if representatives[head[0]] != head[0]
+            representatives[head[0]] for head, _ in eligible if representatives[head[0]] != head[0]
         }
         names.update(
             (item.object_id, (item.canonical_name, *item.aliases))
@@ -2671,9 +3104,7 @@ class PostgresObjectLocalStateStore:
                 # subject's whole neighborhood must not bury the other topic.
                 terms = set(_question_state_tsquery(question).split(" | "))
                 query_words = re.findall(r"[a-z0-9]+(?:-[0-9]+)?", question.casefold())
-                query_pairs = {
-                    pair for pair in pairwise(query_words) if set(pair) <= terms
-                }
+                query_pairs = {pair for pair in pairwise(query_words) if set(pair) <= terms}
 
                 def coverage_terms(dimension: str | None) -> set[str]:
                     words = re.findall(r"[a-z0-9]+(?:-[0-9]+)?", (dimension or "").casefold())
@@ -2690,8 +3121,7 @@ class PostgresObjectLocalStateStore:
                     )
                     for version, (_, entry) in authorized_entries.items()
                 }
-                pending = [row for row in rows
-                           if str(row["candidate_entry_version_id"]) in matched]
+                pending = [row for row in rows if str(row["candidate_entry_version_id"]) in matched]
                 covered: tuple[set[str], set[str]] = (set(), set())
                 rows = []
                 while pending and len(rows) < max_entries:
@@ -2699,10 +3129,13 @@ class PostgresObjectLocalStateStore:
                     for index in range(2):
                         if not pending or len(rows) >= max_entries:
                             break
-                        best = max(pending, key=lambda row: len(
-                            matched[str(row["candidate_entry_version_id"])][index]
-                            - covered[index]
-                        ))
+                        best = max(
+                            pending,
+                            key=lambda row: len(
+                                matched[str(row["candidate_entry_version_id"])][index]
+                                - covered[index]
+                            ),
+                        )
                         coverage = matched[str(best["candidate_entry_version_id"])]
                         if not coverage[index] - covered[index]:
                             continue
@@ -2733,9 +3166,13 @@ class PostgresObjectLocalStateStore:
             ):
                 selection_truncated = True
                 if include_discovery_leads:
-                    discovery_leads.append(DiscoveredStateEntry(
-                        object_id=head[0], entry=entry, is_current=True,
-                    ))
+                    discovery_leads.append(
+                        DiscoveredStateEntry(
+                            object_id=head[0],
+                            entry=entry,
+                            is_current=True,
+                        )
+                    )
                 continue
             selected_by_head.setdefault(head, []).append(entry)
             selected_entries += 1
@@ -2763,15 +3200,19 @@ class PostgresObjectLocalStateStore:
             access_scope_digest=snapshot.access_scope_digest,
             selection_truncated=selection_truncated,
             discovery_omissions=("lexical_candidate_recall_is_bounded",),
-            entry_priority=tuple(dict.fromkeys(
-                str(row["candidate_entry_version_id"]) for row in rows
-                if str(row["candidate_entry_version_id"]) in authorized_entries
-            )) if include_discovery_leads else (),
+            entry_priority=tuple(
+                dict.fromkeys(
+                    str(row["candidate_entry_version_id"])
+                    for row in rows
+                    if str(row["candidate_entry_version_id"]) in authorized_entries
+                )
+            )
+            if include_discovery_leads
+            else (),
             discovery_leads=tuple(discovery_leads),
             targets=frozen_targets,
             context_objects=tuple(
-                context_by_id[object_id]
-                for object_id in _state_context_object_ids(frozen_targets)
+                context_by_id[object_id] for object_id in _state_context_object_ids(frozen_targets)
             ),
         )
 
@@ -2937,7 +3378,8 @@ class PostgresObjectLocalStateStore:
                 if effect.object_id not in representatives:
                     raise ObjectLocalStateConflict("State target identity is inaccessible")
                 if representatives[effect.object_id] != effect.object_id and (
-                    prior is None or int(prior["state_contract_version"]) != 2
+                    prior is None
+                    or int(prior["state_contract_version"]) != 2
                     or effect.state_contract_version != 2
                     or any(m.operation == "add" for m in effect.entry_mutations)
                 ):
@@ -3811,12 +4253,24 @@ def _validate_entry_effect_transition(
             (str(tenant_id), list(prior_active_entry_version_ids)),
         )
         prior_rows = list(cursor.fetchall())
-        touched_ids = tuple(sorted({mutation.predecessor_version_id
-                                   for mutation in effect.entry_mutations
-                                   if mutation.predecessor_version_id is not None}
-                                  & set(prior_active_entry_version_ids)))
-        touched = {row["entry_version_id"]: row for row in
-                   _active_entry_rows(cursor, tenant_id, touched_ids)} if touched_ids else {}
+        touched_ids = tuple(
+            sorted(
+                {
+                    mutation.predecessor_version_id
+                    for mutation in effect.entry_mutations
+                    if mutation.predecessor_version_id is not None
+                }
+                & set(prior_active_entry_version_ids)
+            )
+        )
+        touched = (
+            {
+                row["entry_version_id"]: row
+                for row in _active_entry_rows(cursor, tenant_id, touched_ids)
+            }
+            if touched_ids
+            else {}
+        )
         prior_rows = [touched.get(row["entry_version_id"], row) for row in prior_rows]
     if len(prior_rows) != len(prior_active_entry_version_ids):
         raise ObjectLocalStateConflict("active State-entry membership is incomplete")
@@ -4443,39 +4897,67 @@ def _visible_entry_owner_ids(
         retained = {handle.token for handle in required_handles}
         corrected = set(corrected_evidence_ids)
         rows = [
-            row for row in rows
-            if row["entry_id"] in retained or row["formation_mode"] == "synthesized"
+            row
+            for row in rows
+            if row["entry_id"] in retained
+            or row["formation_mode"] == "synthesized"
             or corrected.intersection(row["support_evidence_ids"])
         ]
         if not rows:
             return ()
     owners = visible_identity_representatives(
-        cursor, tenant_id, principal,
+        cursor,
+        tenant_id,
+        principal,
         tuple({ObjectId(row["object_id"]) for row in rows}),
-        snapshot.object_cutoff_version, snapshot.evidence_cutoff_sequence,
+        snapshot.object_cutoff_version,
+        snapshot.evidence_cutoff_sequence,
     )
     rows = [row for row in rows if row["object_id"] in owners]
     support = tuple({EvidenceId(item) for row in rows for item in row["support_evidence_ids"]})
     visible = _visible_evidence_ids(cursor, tenant_id, principal, support, snapshot)
-    return tuple(sorted({
-        ObjectId(row["object_id"]) for row in rows
-        if set(row["support_evidence_ids"]) <= visible
-    }, key=str))
+    return tuple(
+        sorted(
+            {
+                ObjectId(row["object_id"])
+                for row in rows
+                if set(row["support_evidence_ids"]) <= visible
+            },
+            key=str,
+        )
+    )
 
 
 def _routing_entry_signature(entry: ObjectLocalStateEntryRecord) -> tuple[Any, ...]:
     """Every routing/cost/authority field; source presentation is hydrated later."""
-    return (entry.handle, entry.entry_id, entry.entry_version, entry.entry_version_id,
-            entry.dimension, entry.statement, entry.lifecycle, entry.formation_mode,
-            entry.support_mode, entry.full_support_evidence_ids,
-            entry.full_support_grounded_object_ids, entry.contextual_object_ids,
-            entry.capability, entry.basis_state_entry_version_ids, entry.learning_receipt_digest,
-            entry.predecessor_version_id, entry.entry_version_digest, entry.created_at)
+    return (
+        entry.handle,
+        entry.entry_id,
+        entry.entry_version,
+        entry.entry_version_id,
+        entry.dimension,
+        entry.statement,
+        entry.lifecycle,
+        entry.formation_mode,
+        entry.support_mode,
+        entry.full_support_evidence_ids,
+        entry.full_support_grounded_object_ids,
+        entry.contextual_object_ids,
+        entry.capability,
+        entry.basis_state_entry_version_ids,
+        entry.learning_receipt_digest,
+        entry.predecessor_version_id,
+        entry.entry_version_digest,
+        entry.created_at,
+    )
 
 
 def _visible_routing_entry_records(
-    cursor: Any, tenant_id: TenantId, principal: PrincipalContext,
-    snapshot: RetrievalSnapshot, rows: list[dict[str, Any]],
+    cursor: Any,
+    tenant_id: TenantId,
+    principal: PrincipalContext,
+    snapshot: RetrievalSnapshot,
+    rows: list[dict[str, Any]],
 ) -> tuple[tuple[ObjectLocalStateEntryRecord, ...], dict[ObjectId, ObjectId]]:
     """Authorize compact candidates before ranking; never issue their partial DTOs.
 
@@ -4487,60 +4969,95 @@ def _visible_routing_entry_records(
         ObjectId(oid) for row in rows for oid in row.get("contextual_object_ids") or ()
     }
     representatives = visible_identity_representatives(
-        cursor, tenant_id, principal, tuple(sorted(identities, key=str)),
-        snapshot.object_cutoff_version, snapshot.evidence_cutoff_sequence,
+        cursor,
+        tenant_id,
+        principal,
+        tuple(sorted(identities, key=str)),
+        snapshot.object_cutoff_version,
+        snapshot.evidence_cutoff_sequence,
     )
     owner_rows = [row for row in rows if row["object_id"] in representatives]
     visible = _visible_evidence_ids(
-        cursor, tenant_id, principal,
-        tuple({EvidenceId(e) for row in owner_rows for e in row["support_evidence_ids"]}), snapshot,
+        cursor,
+        tenant_id,
+        principal,
+        tuple({EvidenceId(e) for row in owner_rows for e in row["support_evidence_ids"]}),
+        snapshot,
     )
-    projected = tuple(ObjectLocalStateEntryRecord.model_construct(
-        handle=ObjectLocalStateEntryHandle(token=row["entry_id"]),
-        entry_id=row["entry_id"], entry_version=int(row["entry_version"]),
-        entry_version_id=row["entry_version_id"], dimension=row["dimension"],
-        lifecycle=ObjectLocalStateLifecycle(row.get("lifecycle") or "continuous"),
-        support_mode=ObjectLocalStateRevisionSupportMode(row.get("support_mode") or "replace"),
-        statement=row["statement"],
-        basis_evidence_ids=tuple(EvidenceId(e) for e in row["basis_evidence_ids"]),
-        grounded_object_ids=tuple(ObjectId(oid) for oid in row["grounded_object_ids"]),
-        contextual_object_ids=tuple(ObjectId(oid) for oid in row.get("contextual_object_ids") or ()
-                                    if oid in representatives),
-        support_evidence_ids=tuple(EvidenceId(e) for e in row["support_evidence_ids"]),
-        support_grounded_object_ids=tuple(
-            ObjectId(oid) for oid in row["support_grounded_object_ids"]
-        ),
-        capability=(None if row.get("capability") is None
-                    else CapabilityAssessment.model_validate(row["capability"])),
-        formation_mode=row["formation_mode"],
-        basis_state_entry_version_ids=tuple(sorted(row.get("basis_state_entry_version_ids") or ())),
-        learning_receipt_digest=row.get("learning_receipt_digest"),
-        predecessor_version_id=row["predecessor_version_id"],
-        entry_version_digest=row["entry_version_digest"], created_at=row["created_at"],
-    ) for row in owner_rows if set(row["support_evidence_ids"]) <= visible)
+    projected = tuple(
+        ObjectLocalStateEntryRecord.model_construct(
+            handle=ObjectLocalStateEntryHandle(token=row["entry_id"]),
+            entry_id=row["entry_id"],
+            entry_version=int(row["entry_version"]),
+            entry_version_id=row["entry_version_id"],
+            dimension=row["dimension"],
+            lifecycle=ObjectLocalStateLifecycle(row.get("lifecycle") or "continuous"),
+            support_mode=ObjectLocalStateRevisionSupportMode(row.get("support_mode") or "replace"),
+            statement=row["statement"],
+            basis_evidence_ids=tuple(EvidenceId(e) for e in row["basis_evidence_ids"]),
+            grounded_object_ids=tuple(ObjectId(oid) for oid in row["grounded_object_ids"]),
+            contextual_object_ids=tuple(
+                ObjectId(oid)
+                for oid in row.get("contextual_object_ids") or ()
+                if oid in representatives
+            ),
+            support_evidence_ids=tuple(EvidenceId(e) for e in row["support_evidence_ids"]),
+            support_grounded_object_ids=tuple(
+                ObjectId(oid) for oid in row["support_grounded_object_ids"]
+            ),
+            capability=(
+                None
+                if row.get("capability") is None
+                else CapabilityAssessment.model_validate(row["capability"])
+            ),
+            formation_mode=row["formation_mode"],
+            basis_state_entry_version_ids=tuple(
+                sorted(row.get("basis_state_entry_version_ids") or ())
+            ),
+            learning_receipt_digest=row.get("learning_receipt_digest"),
+            predecessor_version_id=row["predecessor_version_id"],
+            entry_version_digest=row["entry_version_digest"],
+            created_at=row["created_at"],
+        )
+        for row in owner_rows
+        if set(row["support_evidence_ids"]) <= visible
+    )
     return projected, representatives
 
 
 def _visible_entry_conflicts_at_snapshot(
-    cursor: Any, tenant_id: TenantId, principal: PrincipalContext,
-    snapshot: RetrievalSnapshot, entry_version_ids: tuple[str, ...],
+    cursor: Any,
+    tenant_id: TenantId,
+    principal: PrincipalContext,
+    snapshot: RetrievalSnapshot,
+    entry_version_ids: tuple[str, ...],
 ) -> tuple[ObjectLocalStateEntryConflict, ...]:
     if not entry_version_ids:
         return ()
-    rows = _active_entry_rows(cursor, tenant_id, entry_version_ids,
-                              include_content=False, include_statement=True)
+    rows = _active_entry_rows(
+        cursor, tenant_id, entry_version_ids, include_content=False, include_statement=True
+    )
     owners = visible_identity_representatives(
-        cursor, tenant_id, principal,
+        cursor,
+        tenant_id,
+        principal,
         tuple(sorted({ObjectId(row["object_id"]) for row in rows}, key=str)),
-        snapshot.object_cutoff_version, snapshot.evidence_cutoff_sequence,
+        snapshot.object_cutoff_version,
+        snapshot.evidence_cutoff_sequence,
     )
     rows = [row for row in rows if row["object_id"] in owners]
     visible = _visible_evidence_ids(
-        cursor, tenant_id, principal,
-        tuple({EvidenceId(e) for row in rows for e in row["support_evidence_ids"]}), snapshot,
+        cursor,
+        tenant_id,
+        principal,
+        tuple({EvidenceId(e) for row in rows for e in row["support_evidence_ids"]}),
+        snapshot,
     )
-    return tuple(_entry_conflict(row["entry_version_id"], row["dimension"], row["statement"])
-                 for row in rows if set(row["support_evidence_ids"]) <= visible)
+    return tuple(
+        _entry_conflict(row["entry_version_id"], row["dimension"], row["statement"])
+        for row in rows
+        if set(row["support_evidence_ids"]) <= visible
+    )
 
 
 def _visible_entry_records_at_snapshot(
@@ -4566,7 +5083,11 @@ def _visible_entry_records_current(
         ObjectId(item) for row in rows for item in row.get("contextual_object_ids") or ()
     }
     visible_identities = visible_identity_representatives(
-        cursor, tenant_id, principal, tuple(sorted(identities, key=str)), cutoff,
+        cursor,
+        tenant_id,
+        principal,
+        tuple(sorted(identities, key=str)),
+        cutoff,
         None if snapshot is None else snapshot.evidence_cutoff_sequence,
     )
     rows = [row for row in rows if row["object_id"] in visible_identities]
@@ -4616,12 +5137,19 @@ def _active_entry_rows(
 ) -> list[dict[str, Any]]:
     if not entry_version_ids:
         return []
-    columns = (_ENTRY_RECORD_COLUMNS if include_content else
-               _ENTRY_SUPPORT_COLUMNS + (
-                   (", statement, contextual_object_ids, entry_version, entry_version_digest, "
-                    "created_at, lifecycle, capability, learning_receipt_digest")
-                   if include_statement else ""
-               ))
+    columns = (
+        _ENTRY_RECORD_COLUMNS
+        if include_content
+        else _ENTRY_SUPPORT_COLUMNS
+        + (
+            (
+                ", statement, contextual_object_ids, entry_version, entry_version_digest, "
+                "created_at, lifecycle, capability, learning_receipt_digest"
+            )
+            if include_statement
+            else ""
+        )
+    )
     cursor.execute(
         f"""
         SELECT {columns}
@@ -4689,8 +5217,10 @@ def _state_context_object_ids(
                 if target.current is not None
                 for entry in target.current.active_entries
                 for object_id in (*entry.grounded_object_ids, *entry.contextual_object_ids)
-            } | {
-                target.representative_object_id for target in targets
+            }
+            | {
+                target.representative_object_id
+                for target in targets
                 if target.representative_object_id is not None
             },
             key=str,
@@ -4704,18 +5234,23 @@ def _state_context_objects(
     snapshot: RetrievalSnapshot,
     targets: tuple[ObjectLocalStateTarget, ...],
     principal: PrincipalContext,
-    *, exclude_object_ids: tuple[ObjectId, ...] = (),
+    *,
+    exclude_object_ids: tuple[ObjectId, ...] = (),
     extra_entries: tuple[ObjectLocalStateEntryRecord, ...] = (),
     extra_object_ids: tuple[ObjectId, ...] = (),
 ) -> tuple[ObjectLocalStateContextObject, ...]:
     """Load exact frozen identities already named by visible active State."""
 
-    context_ids = set(_state_context_object_ids(targets)) | set(extra_object_ids) | {
-        oid for entry in extra_entries
-        for oid in (*entry.grounded_object_ids, *entry.contextual_object_ids)
-    }
-    object_ids = tuple(oid for oid in sorted(context_ids, key=str)
-                       if oid not in exclude_object_ids)
+    context_ids = (
+        set(_state_context_object_ids(targets))
+        | set(extra_object_ids)
+        | {
+            oid
+            for entry in extra_entries
+            for oid in (*entry.grounded_object_ids, *entry.contextual_object_ids)
+        }
+    )
+    object_ids = tuple(oid for oid in sorted(context_ids, key=str) if oid not in exclude_object_ids)
     if not object_ids:
         return ()
     cursor.execute(
@@ -4763,32 +5298,32 @@ def _state_context_objects(
 # Canonical entry content/support projection. Rebuildable search columns do not
 # belong in ordinary authorized hydration or recursive ancestry reads.
 _ENTRY_RECORD_FIELDS = (
-    'tenant_id',
-    'entry_id',
-    'entry_version',
-    'entry_version_id',
-    'object_id',
-    'access_scope_digest',
-    'operation_ordinal',
-    'operation',
-    'dimension',
-    'statement',
-    'basis_evidence_ids',
-    'grounded_object_ids',
-    'predecessor_version_id',
-    'close_disposition',
-    'close_reason',
-    'formation_effect_id',
-    'entry_version_digest',
-    'created_at',
-    'support_mode',
-    'formation_mode',
-    'basis_state_entry_version_ids',
-    'capability',
-    'contextual_object_ids',
-    'lifecycle',
-    'learning_sequence',
-    'learning_receipt_digest',
+    "tenant_id",
+    "entry_id",
+    "entry_version",
+    "entry_version_id",
+    "object_id",
+    "access_scope_digest",
+    "operation_ordinal",
+    "operation",
+    "dimension",
+    "statement",
+    "basis_evidence_ids",
+    "grounded_object_ids",
+    "predecessor_version_id",
+    "close_disposition",
+    "close_reason",
+    "formation_effect_id",
+    "entry_version_digest",
+    "created_at",
+    "support_mode",
+    "formation_mode",
+    "basis_state_entry_version_ids",
+    "capability",
+    "contextual_object_ids",
+    "lifecycle",
+    "learning_sequence",
+    "learning_receipt_digest",
 )
 _ENTRY_RECORD_COLUMNS = ", ".join(_ENTRY_RECORD_FIELDS)
 
@@ -4796,9 +5331,19 @@ _ENTRY_RECORD_COLUMNS = ", ".join(_ENTRY_RECORD_FIELDS)
 # Projection shared by graph discovery and its EXTEND predecessors. No statement,
 # rendered State, capability, quality metadata or corroboration is fetched.
 _ENTRY_SUPPORT_FIELDS = (
-    "tenant_id", "entry_id", "entry_version_id", "object_id", "access_scope_digest",
-    "operation", "dimension", "basis_state_entry_version_ids", "basis_evidence_ids",
-    "grounded_object_ids", "predecessor_version_id", "support_mode", "formation_mode",
+    "tenant_id",
+    "entry_id",
+    "entry_version_id",
+    "object_id",
+    "access_scope_digest",
+    "operation",
+    "dimension",
+    "basis_state_entry_version_ids",
+    "basis_evidence_ids",
+    "grounded_object_ids",
+    "predecessor_version_id",
+    "support_mode",
+    "formation_mode",
 )
 _ENTRY_SUPPORT_COLUMNS = ", ".join(
     (*_ENTRY_SUPPORT_FIELDS, "statement IS NOT NULL AS has_statement")
@@ -4813,10 +5358,12 @@ def _support_ancestors(
     roots = [row["entry_version_id"] for row in rows if row.get("support_mode") == "extend"]
     if not roots:
         return {}
-    columns = ", ".join((
-        *("entry." + field for field in _ENTRY_SUPPORT_FIELDS),
-        "entry.statement IS NOT NULL AS has_statement",
-    ))
+    columns = ", ".join(
+        (
+            *("entry." + field for field in _ENTRY_SUPPORT_FIELDS),
+            "entry.statement IS NOT NULL AS has_statement",
+        )
+    )
     # Traverse identity refs, not the storage row shape. UNION must retain its
     # cycle/dedup semantics even when a rebuildable projection adds a non-hashable
     # column (such as tsvector) to entry storage. Hydrate the exact union once.
@@ -4981,12 +5528,15 @@ def object_local_state_statement_digest(statement: str) -> str:
 
 
 def _entry_conflict(
-    entry_version_id: str, dimension: str | None, statement: str,
+    entry_version_id: str,
+    dimension: str | None,
+    statement: str,
 ) -> ObjectLocalStateEntryConflict:
     return ObjectLocalStateEntryConflict(
         entry_version_id=entry_version_id,
-        dimension=(None if dimension is None
-                   else normalize_object_local_state_dimension(dimension)),
+        dimension=(
+            None if dimension is None else normalize_object_local_state_dimension(dimension)
+        ),
         statement_digest=object_local_state_statement_digest(statement),
     )
 
@@ -5017,9 +5567,12 @@ def _state_record(
         active_entry_set_digest=(None if contract_version == 1 else row["active_entry_set_digest"]),
         active_entries=active_entries,
         active_entry_conflicts=(
-            tuple(_entry_conflict(entry.entry_version_id, entry.dimension, entry.statement)
-                  for entry in active_entries)
-            if active_entry_conflicts is None else active_entry_conflicts
+            tuple(
+                _entry_conflict(entry.entry_version_id, entry.dimension, entry.statement)
+                for entry in active_entries
+            )
+            if active_entry_conflicts is None
+            else active_entry_conflicts
         ),
         formation_context=(
             None

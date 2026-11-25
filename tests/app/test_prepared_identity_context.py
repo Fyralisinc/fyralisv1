@@ -30,7 +30,8 @@ def no_change():
 
 
 def test_prepared_turn_matches_fresh_and_only_accepts_exact_current_request(
-    connection_factory, tenant,
+    connection_factory,
+    tenant,
 ):
     app, request = native_request(connection_factory, tenant, "prepared-exact")
     loop = app.semantic_loop
@@ -43,23 +44,29 @@ def test_prepared_turn_matches_fresh_and_only_accepts_exact_current_request(
         assert loop.validate_prepared_identity_proposal(prepared, no_change()) == ()
         variants = (
             request.model_copy(update={"mode": RunMode.RECONCILE}),
-            request.model_copy(update={
-                "principal": request.principal.model_copy(update={"policy_version": 2})
-            }),
+            request.model_copy(
+                update={"principal": request.principal.model_copy(update={"policy_version": 2})}
+            ),
             request.model_copy(update={"capabilities": frozenset()}),
             request.model_copy(update={"direct_state_object_ids": (ObjectId("another-root"),)}),
             request.model_copy(update={"prior_inquiry_lookup_ids": ("new-inquiry",)}),
-            request.model_copy(update={
-                "config": request.config.model_copy(update={"max_search_rounds": 1})
-            }),
-            request.model_copy(update={
-                "context": request.context.model_copy(update={
-                    "snapshot": request.context.snapshot.model_copy(update={
-                        "evidence_cutoff_sequence":
-                            request.context.snapshot.evidence_cutoff_sequence + 1
-                    })
-                })
-            }),
+            request.model_copy(
+                update={"config": request.config.model_copy(update={"max_search_rounds": 1})}
+            ),
+            request.model_copy(
+                update={
+                    "context": request.context.model_copy(
+                        update={
+                            "snapshot": request.context.snapshot.model_copy(
+                                update={
+                                    "evidence_cutoff_sequence": request.context.snapshot.evidence_cutoff_sequence
+                                    + 1
+                                }
+                            )
+                        }
+                    )
+                }
+            ),
         )
         for changed in variants:
             with (
@@ -73,7 +80,9 @@ def test_prepared_turn_matches_fresh_and_only_accepts_exact_current_request(
 
 @pytest.mark.parametrize("rollback_kind", ["publication", "borrowed_connection"])
 def test_savepoint_rollback_invalidates_and_fresh_preparation_continues(
-    connection_factory, tenant, rollback_kind,
+    connection_factory,
+    tenant,
+    rollback_kind,
 ):
     app, request = native_request(connection_factory, tenant, "prepared-rollback")
     loop = app.semantic_loop
@@ -103,7 +112,9 @@ def test_savepoint_rollback_invalidates_and_fresh_preparation_continues(
 
 
 def test_new_journal_reuses_one_preparation_without_mutating_the_handoff(
-    connection_factory, tenant, monkeypatch,
+    connection_factory,
+    tenant,
+    monkeypatch,
 ):
     app, request = native_request(connection_factory, tenant, "prepared-new-journal")
     loop = app.semantic_loop
@@ -146,7 +157,10 @@ def test_new_journal_reuses_one_preparation_without_mutating_the_handoff(
 
 @pytest.mark.parametrize("changed_response", [False, True])
 def test_admitted_plan_is_reused_only_for_the_exact_validated_calls(
-    connection_factory, tenant, monkeypatch, changed_response,
+    connection_factory,
+    tenant,
+    monkeypatch,
+    changed_response,
 ):
     app, request = native_request(connection_factory, tenant, "prepared-exact-calls")
     loop = app.semantic_loop
@@ -161,7 +175,8 @@ def test_admitted_plan_is_reused_only_for_the_exact_validated_calls(
     validated = no_change()
     submitted = (
         SemanticTurnResponse(calls=(NoChangeCall(reason="A distinct supported final decision."),))
-        if changed_response else validated
+        if changed_response
+        else validated
     )
     with app.database_scope.publication(repeatable_read=True):
         prepared = loop.prepare_identity_context(request)
@@ -177,7 +192,9 @@ def test_admitted_plan_is_reused_only_for_the_exact_validated_calls(
 
 
 def test_recovered_journal_reconstructs_its_saved_context_instead_of_using_handoff(
-    connection_factory, tenant, monkeypatch,
+    connection_factory,
+    tenant,
+    monkeypatch,
 ):
     app, request = native_request(connection_factory, tenant, "prepared-recovered-journal")
     loop = app.semantic_loop
@@ -201,7 +218,9 @@ def test_recovered_journal_reconstructs_its_saved_context_instead_of_using_hando
 
 
 def test_inflight_journal_keeps_indeterminate_outcome_instead_of_consuming_handoff(
-    connection_factory, tenant, monkeypatch,
+    connection_factory,
+    tenant,
+    monkeypatch,
 ):
     app, request = native_request(connection_factory, tenant, "prepared-inflight-journal")
     loop = app.semantic_loop
@@ -222,12 +241,16 @@ def test_inflight_journal_keeps_indeterminate_outcome_instead_of_consuming_hando
 
 
 def test_atomic_stage_and_publication_hydrate_at_most_once_and_preserve_native_replay(
-    connection_factory, tenant, monkeypatch,
+    connection_factory,
+    tenant,
+    monkeypatch,
 ):
     from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
 
     app, sources, viewer = staged(
-        connection_factory, tenant, (SOURCE,),
+        connection_factory,
+        tenant,
+        (SOURCE,),
         write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
     )
     preview = app.semantic_loop._preview_identity_state

@@ -427,9 +427,7 @@ def test_ordinary_cli_native_http_work_shares_allowance_and_reopens_without_effe
         Path(command[command.index("--output-last-message") + 1]).write_text(
             json.dumps(work_wire(decision))
         )
-        options["diagnostic_sink"](
-            {"cli_event": "turn.completed", "usage": {"input_tokens": 12}}
-        )
+        options["diagnostic_sink"]({"cli_event": "turn.completed", "usage": {"input_tokens": 12}})
         return subprocess.CompletedProcess(command, 0, "", "")
 
     def allowance(*args, **kwargs):

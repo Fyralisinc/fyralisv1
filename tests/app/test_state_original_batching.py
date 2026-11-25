@@ -26,11 +26,17 @@ def many_world(monkeypatch, count):
                 continue
             handle = SimpleNamespace(token=token)
             displayed.append(SimpleNamespace(entry=handle, entry_version_id=f"v{index}"))
-            records.append(SimpleNamespace(
-                handle=handle, entry_version_id=f"v{index}", statement=f"Answer {index}.",
-                full_support_evidence_ids=(EvidenceId("source_record_0"),
-                                           EvidenceId(f"source_extra_{index}")),
-            ))
+            records.append(
+                SimpleNamespace(
+                    handle=handle,
+                    entry_version_id=f"v{index}",
+                    statement=f"Answer {index}.",
+                    full_support_evidence_ids=(
+                        EvidenceId("source_record_0"),
+                        EvidenceId(f"source_extra_{index}"),
+                    ),
+                )
+            )
         turn.object_local_states[0].entries = tuple(displayed)
         snapshot.targets[0].current.active_entries = tuple(records)
         return turn
@@ -58,9 +64,11 @@ def test_distinct_bases_union_acquisition_once_with_serial_output_parity(monkeyp
     actual = session.read_state_originals_many(keys)
     assert actual == expected
     assert len(acquisitions) == 1
-    assert acquisitions[0] == {"source_record_0", "source_record_1", *(
-        f"source_extra_{index}" for index in range(1, count)
-    )}
+    assert acquisitions[0] == {
+        "source_record_0",
+        "source_record_1",
+        *(f"source_extra_{index}" for index in range(1, count)),
+    }
     assert work["turns"] - before["turns"] == 2
     assert work["saves"] - before["saves"] == 1
     assert len(session.document_read_evidence_ids) == count + 1
@@ -68,7 +76,8 @@ def test_distinct_bases_union_acquisition_once_with_serial_output_parity(monkeyp
 
 @pytest.mark.parametrize("repeats", [1, 4, 8])
 def test_native_navigation_duplicate_selections_keep_constant_work_and_exact_output(
-    monkeypatch, repeats,
+    monkeypatch,
+    repeats,
 ):
     session, _, work = _world(monkeypatch, 1)
     source = {"handle": "evidence:source_record_0", "content": "Exact original."}
@@ -79,7 +88,8 @@ def test_native_navigation_duplicate_selections_keep_constant_work_and_exact_out
         return session.read_state_originals_many(reads)
 
     nav = EvidenceNavigation(
-        {"evidence": []}, lambda: {"evidence": [source]},
+        {"evidence": []},
+        lambda: {"evidence": [source]},
         read_state_originals=lambda *_: pytest.fail("Native batch callback was bypassed"),
         read_state_originals_many=acquire,
     )
@@ -102,7 +112,8 @@ def test_native_navigation_duplicate_selections_keep_constant_work_and_exact_out
 
 @pytest.mark.parametrize("failure", ["foreign", "hidden", "continuation", "acquisition"])
 def test_group_failure_preserves_every_ledger_then_explicit_correction_completes(
-    monkeypatch, failure,
+    monkeypatch,
+    failure,
 ):
     session, control, work, keys = many_world(monkeypatch, 3)
     bad = (*keys[:-1], ("foreign", None)) if failure == "foreign" else keys
@@ -142,10 +153,13 @@ def test_multiple_pages_of_one_basis_hash_full_support_once(monkeypatch):
         return original(value)
 
     monkeypatch.setattr(batch, "_digest", digest)
-    result = session.read_state_originals_many((
-        ("belief", None), ("belief", first["continuation"]),
-        ("belief", second["continuation"]),
-    ))
+    result = session.read_state_originals_many(
+        (
+            ("belief", None),
+            ("belief", first["continuation"]),
+            ("belief", second["continuation"]),
+        )
+    )
     assert sum("support" in value for value in calls) == 1
     assert [len(item["evidence"]) for item in result] == [8, 8, 1]
     assert len({handle for item in result for handle in item["evidence"]}) == 17

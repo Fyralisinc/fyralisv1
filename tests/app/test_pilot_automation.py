@@ -187,22 +187,32 @@ def test_failed_automatic_job_stays_held_after_restart_and_explicit_recovery_com
 
 @pytest.mark.parametrize("cadence", [1, 3, 12])
 def test_custom_saved_cadence_executes_each_prefix_once(
-    connection_factory, stage, tmp_path, instant, cadence,
+    connection_factory,
+    stage,
+    tmp_path,
+    instant,
+    cadence,
 ):
     _, _, principal, model = stage
     path = tmp_path / "custom-cadence.json"
     manager = RuntimeSettingsService(path, principal.tenant_id, lambda p: p == principal)
-    manager.update(principal, SettingsUpdate(
-        expected_revision=0, changes={"automation.learning_every_batches": cadence},
-    ))
+    manager.update(
+        principal,
+        SettingsUpdate(
+            expected_revision=0,
+            changes={"automation.learning_every_batches": cadence},
+        ),
+    )
     assert manager.active.settings.automation.learning_every_batches == 10
     assert not model.discovery_requests
 
     def restart():
         settings = RuntimeSettingsService(path, principal.tenant_id, lambda p: p == principal)
         application = compose_runtime(
-            connection_factory, ScriptedProvider(()),
-            scientific_learning_model=model, runtime_settings=settings,
+            connection_factory,
+            ScriptedProvider(()),
+            scientific_learning_model=model,
+            runtime_settings=settings,
             clock=FrozenClock(instant),
         )
         assert application.learning_worker is not None
@@ -240,7 +250,8 @@ def test_custom_saved_cadence_executes_each_prefix_once(
         assert connection.execute(
             "SELECT through_batch_count,cardinality(batch_ids),status "
             "FROM semantic_runs.background_learning_jobs WHERE tenant_id=%s "
-            "ORDER BY through_batch_count", (str(principal.tenant_id),),
+            "ORDER BY through_batch_count",
+            (str(principal.tenant_id),),
         ).fetchall() == [(cadence, cadence, "completed"), (2 * cadence, cadence, "completed")]
 
 
@@ -251,7 +262,12 @@ def test_automatic_prefixes_are_isolated_across_tenants(connection_factory, stag
     registry_b = ObjectRegistry(connection_factory, ledger_b, clock=FrozenClock(instant))
     model_b = ScientificModel(search_first=True)
     loop_b, _, seed_b = _runtime(
-        connection_factory, instant, ledger_b, registry_b, tenant_b, model_b,
+        connection_factory,
+        instant,
+        ledger_b,
+        registry_b,
+        tenant_b,
+        model_b,
     )
     principal_b = seed_b.principal
     assert principal_a.principal_id == principal_b.principal_id
@@ -259,7 +275,9 @@ def test_automatic_prefixes_are_isolated_across_tenants(connection_factory, stag
 
     def worker(loop):
         return BackgroundLearningWorker(
-            connection_factory, loop, PostgresRetrieval(connection_factory),
+            connection_factory,
+            loop,
+            PostgresRetrieval(connection_factory),
             batches_per_learning=3,
         )
 
@@ -284,24 +302,29 @@ def test_automatic_prefixes_are_isolated_across_tenants(connection_factory, stag
     with connection_factory() as connection:
         object_ids = {
             principal.tenant_id: {
-                row[0] for row in connection.execute(
+                row[0]
+                for row in connection.execute(
                     "SELECT object_id FROM objects.objects WHERE tenant_id=%s",
                     (str(principal.tenant_id),),
                 )
-            } for principal in (principal_a, principal_b)
+            }
+            for principal in (principal_a, principal_b)
         }
         assert connection.execute(
             "SELECT tenant_id,through_batch_count,status "
             "FROM semantic_runs.background_learning_jobs ORDER BY tenant_id",
-        ).fetchall() == sorted([
-            (str(principal_a.tenant_id), 3, "completed"),
-            (str(principal_b.tenant_id), 3, "completed"),
-        ])
+        ).fetchall() == sorted(
+            [
+                (str(principal_a.tenant_id), 3, "completed"),
+                (str(principal_b.tenant_id), 3, "completed"),
+            ]
+        )
     assert not object_ids[principal_a.tenant_id] & object_ids[principal_b.tenant_id]
     for principal, model in ((principal_a, model_a), (principal_b, model_b)):
         assert {
             str(entry.object_id)
-            for request in model.discovery_requests for entry in request.frontier_entries
+            for request in model.discovery_requests
+            for entry in request.frontier_entries
         } <= object_ids[principal.tenant_id]
     calls = (len(model_a.hypothesis_requests), len(model_b.hypothesis_requests))
     assert worker(loop_a).run_once(principal_a)["status"] == "not_due"
@@ -309,16 +332,25 @@ def test_automatic_prefixes_are_isolated_across_tenants(connection_factory, stag
     assert (len(model_a.hypothesis_requests), len(model_b.hypothesis_requests)) == calls
 
 
-@pytest.mark.parametrize("status,continues", [
-    ("completed", True), ("not_due", True), ("busy", True), ("running", True),
-    ("publication_pending", True),
-    ("failed", False), ("budget_paused", False), ("settings_mismatch", False),
-    ("unknown_usage", False),
-])
+@pytest.mark.parametrize(
+    "status,continues",
+    [
+        ("completed", True),
+        ("not_due", True),
+        ("busy", True),
+        ("running", True),
+        ("publication_pending", True),
+        ("failed", False),
+        ("budget_paused", False),
+        ("settings_mismatch", False),
+        ("unknown_usage", False),
+    ],
+)
 def test_automatic_outcome_matrix_prevents_unapproved_redispatch(tenant, status, continues):
     principal = PrincipalContext(tenant_id=tenant, principal_id="pilot", policy_version=1)
     original = {
-        "status": status, "job_id": "retained-job",
+        "status": status,
+        "job_id": "retained-job",
         "pending_publication_seed_ids": ["acknowledged-seed"],
         "acknowledged_answer": "Exact research remains pending registration.",
     }
@@ -331,8 +363,10 @@ def test_automatic_outcome_matrix_prevents_unapproved_redispatch(tenant, status,
 
     loop = PilotAutomationLoop(
         SimpleNamespace(learning_worker=SimpleNamespace(run_once=poll), work_installation=None),
-        principal, AutomationSettings(enabled=True, run_work=False),
-        authorized=True, record=records.append,
+        principal,
+        AutomationSettings(enabled=True, run_work=False),
+        authorized=True,
+        record=records.append,
     )
     first = loop.run_once()
     assert first["learning"] == original
@@ -351,18 +385,32 @@ def test_automatic_outcome_matrix_prevents_unapproved_redispatch(tenant, status,
     assert original["acknowledged_answer"] == "Exact research remains pending registration."
 
 
-@pytest.mark.parametrize("reason,continues", [
-    ("question_yield", True), ("time_budget", True),
-    ("tool_budget", False), ("host_repair", False), (None, False),
-])
-def test_only_ordinary_learning_checkpoints_keep_the_existing_poller_running(tenant, reason, continues):
+@pytest.mark.parametrize(
+    "reason,continues",
+    [
+        ("question_yield", True),
+        ("time_budget", True),
+        ("tool_budget", False),
+        ("host_repair", False),
+        (None, False),
+    ],
+)
+def test_only_ordinary_learning_checkpoints_keep_the_existing_poller_running(
+    tenant, reason, continues
+):
     principal = PrincipalContext(tenant_id=tenant, principal_id="pilot", policy_version=1)
-    worker = SimpleNamespace(run_once=lambda *a, **k: {
-        "status": "budget_paused", "checkpoint_reason": reason,
-    })
+    worker = SimpleNamespace(
+        run_once=lambda *a, **k: {
+            "status": "budget_paused",
+            "checkpoint_reason": reason,
+        }
+    )
     loop = PilotAutomationLoop(
-        SimpleNamespace(learning_worker=worker, work_installation=None), principal,
-        AutomationSettings(enabled=True, run_work=False), authorized=True, record=lambda _: None,
+        SimpleNamespace(learning_worker=worker, work_installation=None),
+        principal,
+        AutomationSettings(enabled=True, run_work=False),
+        authorized=True,
+        record=lambda _: None,
     )
     assert loop.run_once()["status"] == ("running" if continues else "needs_attention")
     assert loop.stopping.is_set() is not continues
@@ -381,13 +429,16 @@ def test_automatic_status_storage_failure_holds_next_dispatch(tenant):
 
     loop = PilotAutomationLoop(
         SimpleNamespace(learning_worker=SimpleNamespace(run_once=poll), work_installation=None),
-        principal, AutomationSettings(enabled=True, run_work=False),
-        authorized=True, record=failed_record,
+        principal,
+        AutomationSettings(enabled=True, run_work=False),
+        authorized=True,
+        record=failed_record,
     )
     with pytest.raises(OSError, match="status receipt failed"):
         loop.run_once()
     assert loop.stopping.is_set() and loop.last == {
-        "status": "failed", "error": "status_record_failed",
+        "status": "failed",
+        "error": "status_record_failed",
     }
     assert loop.run_once()["status"] == "stopped"
     assert calls == [{"max_passes": 1, "hold_on_failure": True}]

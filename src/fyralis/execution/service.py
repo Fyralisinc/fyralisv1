@@ -48,7 +48,7 @@ from fyralis.execution.preparation_contracts import (
 from fyralis.execution.runner import WorkRunner, operation_id, settle_deferred_waits
 from fyralis.execution.store import PostgresWorkStore, WorkConflict, WorkNotFound
 from fyralis.foundation import AccessLabel, PrincipalContext, PursuitDispatchDenied, can_read
-from fyralis.tools import ToolInvocation, ToolRejected, ToolResult, canonical_json
+from fyralis.tools import ToolInvocation, ToolRef, ToolRejected, ToolResult, canonical_json
 from fyralis.tools.reconciliation import preserve_unresolved_readback
 
 
@@ -92,13 +92,20 @@ class WorkService:
         ] = lambda *_: None
         self.prepare_command_request = prepare_command_request
         self.prepare_intent_command = prepare_intent_command
-        self.prepare_goal: Callable[
-            [PrincipalContext, str, str, str, str | None], GoalPursuit | WorkFrame | PreparationFeedback
-        ] | None = None
+        self.prepare_goal: (
+            Callable[
+                [PrincipalContext, str, str, str, str | None],
+                GoalPursuit | WorkFrame | PreparationFeedback,
+            ]
+            | None
+        ) = None
         self.goal_pursuit_service: Any | None = None
-        self.pursuit_tick: Callable[
-            [PrincipalContext, str, Callable[[PrincipalContext, str], WorkFrame]], WorkFrame
-        ] | None = None
+        self.pursuit_tick: (
+            Callable[
+                [PrincipalContext, str, Callable[[PrincipalContext, str], WorkFrame]], WorkFrame
+            ]
+            | None
+        ) = None
         self.pursuit_denial: (
             Callable[[PrincipalContext, WorkFrame, PursuitDispatchDenied], None] | None
         ) = None
@@ -596,7 +603,9 @@ class WorkService:
             if kind != "reply" and wait_key is not None:
                 raise ValueError("Only a wait reply carries a wait identity")
             if kind in {"resume", "steer"}:
-                frame = interrupt_parallel_reads(frame, now, AccessLabel(tenant_id=principal.tenant_id))
+                frame = interrupt_parallel_reads(
+                    frame, now, AccessLabel(tenant_id=principal.tenant_id)
+                )
             return frame.model_copy(
                 update={
                     "status": "queued",
@@ -1180,9 +1189,10 @@ class WorkService:
             raise PermissionError("Current host work grant is absent")
         if self.runner.retry_sleep_until(principal, original) is not None:
             return original
-        lease = self.store.claim(principal, work_id, self.runner.clock.now(), self.lease_duration)
-        if lease is None:
+        claimed = self.store.claim(principal, work_id, self.runner.clock.now(), self.lease_duration)
+        if claimed is None:
             return self.read(principal, work_id)
+        lease = claimed
         try:
             if lease.frame.status == "running" and not lease.frame.has_reservation:
                 frame = self.runner.reserve_model(principal, lease.frame)
@@ -1219,7 +1229,8 @@ class WorkService:
                             principal, work_id, active_lease.fence, self.runner.clock.now()
                         )
                         if not self.authorize(principal, active_lease.frame.request) or (
-                            check_sources and not self._context_is_current(principal, active_lease.frame)
+                            check_sources
+                            and not self._context_is_current(principal, active_lease.frame)
                         ):
                             raise WorkConflict("Work grant was revoked")
                     except WorkConflict:
@@ -1234,8 +1245,12 @@ class WorkService:
                     with ThreadPoolExecutor(max_workers=len(reads)) as pool:
                         futures = [
                             pool.submit(
-                                copy_context().run, self.runner.dispatch_parallel_read,
-                                principal, active_lease.frame, invocation, guard,
+                                copy_context().run,
+                                self.runner.dispatch_parallel_read,
+                                principal,
+                                active_lease.frame,
+                                invocation,
+                                guard,
                             )
                             for invocation in reads
                         ]
@@ -1246,7 +1261,8 @@ class WorkService:
                                 interrupted = interrupted or error
                                 continue
                             remaining = tuple(
-                                read for read in lease.frame.pending_reads
+                                read
+                                for read in lease.frame.pending_reads
                                 if read.command_id != result.command_id
                             )
                             frame = self.runner.settle_tool_result(lease.frame, result).model_copy(
@@ -1272,7 +1288,10 @@ class WorkService:
                             return False
                         from fyralis.providers.pursuit_dispatch import allowance_view, reserve_tool
 
-                        by_source = {}
+                        by_source: dict[
+                            tuple[ToolRef, str] | None,
+                            tuple[ToolInvocation, ToolResult, bool],
+                        ] = {}
                         work = lease.frame
                         basis = work.request.goal_step or work.request.goal_completion
                         exact_approval = (
@@ -1286,33 +1305,46 @@ class WorkService:
                         if exact_approval:
                             for item in work.inputs:
                                 try:
-                                    imported = self.live_input_observation(principal, work, item)
+                                    imported_observation = self.live_input_observation(
+                                        principal, work, item
+                                    )
                                 except (PermissionError, WorkNotFound, WorkConflict):
                                     raise ToolRejected(
                                         "live_basis_unavailable",
                                         "Restore current access to the prior live evidence.",
                                     ) from None
-                                if imported is not None:
-                                    read, result = imported
+                                if imported_observation is not None:
+                                    read, result = imported_observation
                                     source = self.runner.dispatcher.live_observation_key(read)
                                     previous = by_source.get(source)
-                                    if previous is None or result.observed_at >= previous[1].observed_at:
+                                    if (
+                                        previous is None
+                                        or result.observed_at >= previous[1].observed_at
+                                    ):
                                         by_source[source] = read, result, True
                         for read, result in self.runner.live_observations(lease.frame):
                             by_source[self.runner.dispatcher.live_observation_key(read)] = (
-                                read, result, False,
+                                read,
+                                result,
+                                False,
                             )
                         observations = tuple(by_source.values())
                         if not observations:
                             return False
                         if work.pending is not None:
                             self.runner._require_verifier(
-                                principal, work, work.pending, pursuit_reserved=True,
+                                principal,
+                                work,
+                                work.pending,
+                                pursuit_reserved=True,
                                 additional_calls=len(observations),
                             )
                         allowance = allowance_view()
-                        if len(observations) > lease.frame.request.max_tool_calls - lease.frame.tool_calls or (
-                            allowance is not None and len(observations) > allowance.tool_calls_remaining
+                        if len(
+                            observations
+                        ) > lease.frame.request.max_tool_calls - lease.frame.tool_calls or (
+                            allowance is not None
+                            and len(observations) > allowance.tool_calls_remaining
                         ):
                             raise ToolRejected(
                                 "live_basis_allowance",
@@ -1325,7 +1357,7 @@ class WorkService:
                                     "Replace the stale live observation before another write.",
                                 )
                             self.runner.require_retry_ready(lease.frame, original_read)
-                        for original_read, observed, imported in observations:
+                        for original_read, observed, was_imported in observations:
                             guard(check_sources=False)
                             command = operation_id(
                                 work_id, f"live-basis:{lease.frame.version}:{observed.command_id}"
@@ -1353,8 +1385,11 @@ class WorkService:
                                 recheck,
                                 pre_dispatch=lambda: guard(check_sources=False),
                                 resource_ids=(
-                                    frozenset(resource.resource_id for resource in observed.resources)
-                                    if imported else lease.frame.request.resource_ids
+                                    frozenset(
+                                        resource.resource_id for resource in observed.resources
+                                    )
+                                    if was_imported
+                                    else lease.frame.request.resource_ids
                                 ),
                             )
                             if current.status != "completed":
@@ -1372,7 +1407,7 @@ class WorkService:
                                 != canonical_json(json.loads(observed.data_json or "null"))
                             ):
                                 stale.add(observed.command_id)
-                                if imported and (
+                                if was_imported and (
                                     original_read.tool not in work.request.tools
                                     or (
                                         work.request.resource_ids is not None
@@ -1389,7 +1424,7 @@ class WorkService:
                                         + ", ".join(r.resource_id for r in observed.resources)
                                         + " before requesting a new approval.",
                                     )
-                                if imported or work.request.goal_step is not None:
+                                if was_imported or work.request.goal_step is not None:
                                     refreshed_input = recheck, current
                                 raise ToolRejected(
                                     "live_basis_changed",
@@ -1406,11 +1441,16 @@ class WorkService:
                     )
                     frame = frame.model_copy(update={"tool_calls": lease.frame.tool_calls})
                     action = lease.frame.pending
-                    rejected = next((
-                        result for result in frame.results
-                        if action is not None and result.command_id == action.command_id
-                        and result.status == "rejected"
-                    ), None)
+                    rejected = next(
+                        (
+                            result
+                            for result in frame.results
+                            if action is not None
+                            and result.command_id == action.command_id
+                            and result.status == "rejected"
+                        ),
+                        None,
+                    )
                     dispatch_feedback = rejected.feedback if rejected is not None else None
                     if failed_recheck is not None:
                         invocation, failure = failed_recheck
@@ -1433,14 +1473,22 @@ class WorkService:
                             update={"invocations": (*frame.invocations, invocation)}
                         )
                     if (
-                        stale and frame.request.goal_step is not None and rejected is not None
+                        stale
+                        and frame.request.goal_step is not None
+                        and rejected is not None
                         and dispatch_feedback is not None
                         and dispatch_feedback.code in {"live_basis_changed", "live_basis_scope"}
                     ):
-                        frame = frame.model_copy(update={
-                            "status": "needs_attention", "stale_action_id": rejected.command_id,
-                        })
-                    elif dispatch_feedback is not None and dispatch_feedback.code == "live_basis_scope":
+                        frame = frame.model_copy(
+                            update={
+                                "status": "needs_attention",
+                                "stale_action_id": rejected.command_id,
+                            }
+                        )
+                    elif (
+                        dispatch_feedback is not None
+                        and dispatch_feedback.code == "live_basis_scope"
+                    ):
                         frame = frame.model_copy(
                             update={
                                 "status": "needs_attention",

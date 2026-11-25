@@ -150,6 +150,7 @@ class GoogleDriveCurrentDocumentAuthorizationService:
             for state in states.values()
         )
 
+
 def _validate_projection(
     adaptation: Adaptation,
     projection: GoogleDriveDocumentProjectionReceiptV1,

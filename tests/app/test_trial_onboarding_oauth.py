@@ -165,8 +165,12 @@ def test_notion_oauth_exchanges_code_and_private_store_is_collision_safe(
         store.resolve(NOTION_REFRESH_TOKEN_VARIABLE).get_secret_value()
         == "nrt_synthetic_refresh_token"
     )
-    store.put_notion_tokens(SecretStr("ntn_synthetic_access_token"),
-        SecretStr("nrt_synthetic_refresh_token"), workspace_id="workspace-1", bot_id="bot-1")
+    store.put_notion_tokens(
+        SecretStr("ntn_synthetic_access_token"),
+        SecretStr("nrt_synthetic_refresh_token"),
+        workspace_id="workspace-1",
+        bot_id="bot-1",
+    )
     with pytest.raises(TrialOAuthError, match="different token"):
         store.put(NOTION_TOKEN_VARIABLE, SecretStr("different"))
     assert b"ntn_synthetic_access_token" not in path.read_bytes()
@@ -440,12 +444,24 @@ def test_oauth_client_ids_reject_credential_delimiters() -> None:
 
 
 def test_slack_top_level_user_refresh_persists_successor_pair_for_next_rotation(tmp_path):
-    responses = iter([
-        {"ok": True, "token_type": "user", "access_token": "user-access-1",
-         "refresh_token": "user-refresh-1", "expires_in": 43200},
-        {"ok": True, "token_type": "user", "access_token": "user-access-2",
-         "refresh_token": "user-refresh-2", "expires_in": 43200},
-    ])
+    responses = iter(
+        [
+            {
+                "ok": True,
+                "token_type": "user",
+                "access_token": "user-access-1",
+                "refresh_token": "user-refresh-1",
+                "expires_in": 43200,
+            },
+            {
+                "ok": True,
+                "token_type": "user",
+                "access_token": "user-access-2",
+                "refresh_token": "user-refresh-2",
+                "expires_in": 43200,
+            },
+        ]
+    )
     requests = []
 
     class Opener:

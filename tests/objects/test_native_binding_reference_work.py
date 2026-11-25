@@ -17,14 +17,23 @@ def _world(*, references=True, saved=False, matching=True, other_principal=False
     original = principal.model_copy(update={"principal_id": "original"})
     reference = SourceReferenceInput(source_instance_id="source", namespace="author", value="u1")
     binding = EvidenceObjectBinding(
-        binding_id="binding", tenant_id=tenant, evidence_id=EvidenceId("evidence"),
-        mention=Mention(text="Cedar", start=0, end=5), resolution_kind=ResolutionKind.RESOLVED,
-        object_ids=(ObjectId("object"),), resolver_version="resolver", binding_sequence=1,
-        object_registry_version=7, created_at=datetime(2026, 10, 30, tzinfo=UTC),
+        binding_id="binding",
+        tenant_id=tenant,
+        evidence_id=EvidenceId("evidence"),
+        mention=Mention(text="Cedar", start=0, end=5),
+        resolution_kind=ResolutionKind.RESOLVED,
+        object_ids=(ObjectId("object"),),
+        resolver_version="resolver",
+        binding_sequence=1,
+        object_registry_version=7,
+        created_at=datetime(2026, 10, 30, tzinfo=UTC),
     )
     request = BindEvidenceRequest(
-        tenant_id=tenant, evidence_id=binding.evidence_id, mention=binding.mention,
-        principal=original if other_principal else principal, source_reference=reference,
+        tenant_id=tenant,
+        evidence_id=binding.evidence_id,
+        mention=binding.mention,
+        principal=original if other_principal else principal,
+        source_reference=reference,
         resolver_version=binding.resolver_version,
     )
 
@@ -40,13 +49,24 @@ def _world(*, references=True, saved=False, matching=True, other_principal=False
             if "SELECT native_source_reference" in sql:
                 self.rows = [{"native_source_reference": reference.model_dump() if saved else None}]
             elif "SELECT request_digest" in sql:
-                self.rows = [{
-                    "request_digest": object_command_digest(request) if matching else "x",
-                }]
+                self.rows = [
+                    {
+                        "request_digest": object_command_digest(request) if matching else "x",
+                    }
+                ]
             elif "FROM objects.object_source_refs" in sql:
                 assert params == (str(tenant), ["object"], 7)
-                self.rows = [dict(source_instance_id="source", reference_namespace="author",
-                                  reference_value="u1")] if references else []
+                self.rows = (
+                    [
+                        dict(
+                            source_instance_id="source",
+                            reference_namespace="author",
+                            reference_value="u1",
+                        )
+                    ]
+                    if references
+                    else []
+                )
             elif "FROM objects.identity_runs" in sql:
                 self.rows = [dict(principal=original.model_dump(mode="json"))]
             else:
@@ -69,17 +89,25 @@ def test_no_possible_native_key_skips_unrelated_identity_run_history():
     assert not any("identity_runs" in sql for sql, _ in cursor.calls)
 
 
-@pytest.mark.parametrize("saved,matching,other_principal,expected_queries", [
-    (True, True, False, 1),
-    (False, True, False, 4),
-    (False, True, True, 4),
-    (False, False, True, 4),
-])
+@pytest.mark.parametrize(
+    "saved,matching,other_principal,expected_queries",
+    [
+        (True, True, False, 1),
+        (False, True, False, 4),
+        (False, True, True, 4),
+        (False, False, True, 4),
+    ],
+)
 def test_saved_and_digest_proven_native_references_preserve_exact_results(
-    saved, matching, other_principal, expected_queries,
+    saved,
+    matching,
+    other_principal,
+    expected_queries,
 ):
     cursor, binding, principal, reference = _world(
-        saved=saved, matching=matching, other_principal=other_principal,
+        saved=saved,
+        matching=matching,
+        other_principal=other_principal,
     )
     assert _native_binding_reference(cursor, binding, principal) == (
         reference if saved or matching else None

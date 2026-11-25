@@ -121,9 +121,7 @@ def test_cycle_restarts_from_preparse_custody_and_normalizes(
     assert Client.calls == 1
     assert completed == [True]
     message = deserialize_raw_capture_message_v3(broker.messages[0])
-    outputs = PersistedAwsRawNormalizerV1(
-        state=state, load_authority=lambda: value
-    )(
+    outputs = PersistedAwsRawNormalizerV1(state=state, load_authority=lambda: value)(
         message,
         objects.read(message.object_key),
         RawDeliveryV1(
@@ -142,9 +140,7 @@ def test_cycle_restarts_from_preparse_custody_and_normalizes(
 def test_provider_rejects_reviewed_role_drift() -> None:
     value = _authority()
     lifecycle = _lifecycle(value)
-    changed = value.model_copy(
-        update={"role_arn": "arn:aws:iam::123456789012:role/other"}
-    )
+    changed = value.model_copy(update={"role_arn": "arn:aws:iam::123456789012:role/other"})
     provider = AwsActivationBindingProviderV1(
         state=cast(PostgresAcquisitionState, object()),
         load_enabled=lambda: changed,

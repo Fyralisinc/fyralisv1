@@ -535,10 +535,17 @@ def test_installed_exact_readback_is_required_and_survives_compilation():
     from fyralis.execution.preparation_contracts import BoundStep, ExactWriteReadback, ReadbackField
     from fyralis.execution.workflow_authoring import WorkflowComponent
 
-    relation = ExactWriteReadback(write_tool=RECONCILE, fields=(
-        ReadbackField(source="result", source_pointer="/identity", readback_pointer="/identity"),
-        ReadbackField(source="arguments", source_pointer="/received_column", readback_pointer="/column"),
-    ))
+    relation = ExactWriteReadback(
+        write_tool=RECONCILE,
+        fields=(
+            ReadbackField(
+                source="result", source_pointer="/identity", readback_pointer="/identity"
+            ),
+            ReadbackField(
+                source="arguments", source_pointer="/received_column", readback_pointer="/column"
+            ),
+        ),
+    )
     stricter = PROFILE.model_copy(update={"profile_id": "exact-effect", "exact_write": relation})
     writer, reader = TOOLS
     output = json.loads(writer.output_schema_json)
@@ -551,7 +558,10 @@ def test_installed_exact_readback_is_required_and_survives_compilation():
 
     def compile_pair(candidate, tool=read):
         return compile_workflow(
-            candidate, tools=(written, tool), profiles=(PROFILE, stricter), draft_evidence_id="exact-shape",
+            candidate,
+            tools=(written, tool),
+            profiles=(PROFILE, stricter),
+            draft_evidence_id="exact-shape",
         )
 
     weak = compile_pair(original)
@@ -567,11 +577,17 @@ def test_installed_exact_readback_is_required_and_survives_compilation():
     child = accepted.compiled.recipe
     component = WorkflowComponent(
         method=CapabilityBindingRef(capability_id="child", capability_version=1, binding_version=1),
-        name="Recorded reconciliation", outcome="Verify the saved reconciliation.",
+        name="Recorded reconciliation",
+        outcome="Verify the saved reconciliation.",
         source_refs=("employee-message-1",),
         steps=tuple(
-            BoundStep(capability_id="child", capability_version=1, local_step_key=step.local_step_key,
-                      key=step.key, tools=step.tools)
+            BoundStep(
+                capability_id="child",
+                capability_version=1,
+                local_step_key=step.local_step_key,
+                key=step.key,
+                tools=step.tools,
+            )
             for step in child.step_bindings
         ),
         preparation=child.template,
@@ -579,17 +595,24 @@ def test_installed_exact_readback_is_required_and_survives_compilation():
     composed = proposal.model_dump(mode="json")
     composed["digest"] = ""
     composed["method"]["steps"] = [
-        {"key": "reuse", "action": "Reuse the verified child.",
-         "component": component.method.model_dump(mode="json")},
+        {
+            "key": "reuse",
+            "action": "Reuse the verified child.",
+            "component": component.method.model_dump(mode="json"),
+        },
     ]
-    composed["method"]["rules"][0]["target"] = "reuse::" + component.steps[0].key + ":/received_column"
+    composed["method"]["rules"][0]["target"] = (
+        "reuse::" + component.steps[0].key + ":/received_column"
+    )
     composed["preparation"]["slot_arguments"][0]["target_step"] = "reuse::" + component.steps[0].key
 
     def compose_candidate():
         return compile_workflow(
-            WorkflowDraft.model_validate_json(json.dumps(composed)), tools=(written, read),
+            WorkflowDraft.model_validate_json(json.dumps(composed)),
+            tools=(written, read),
             profiles=(PROFILE, stricter),
-            draft_evidence_id="combined", components=(component,),
+            draft_evidence_id="combined",
+            components=(component,),
         )
 
     combined = compose_candidate()

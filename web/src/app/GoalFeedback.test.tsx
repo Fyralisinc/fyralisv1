@@ -94,11 +94,9 @@ describe("goal revision correction", () => {
       owner_object_id: "team-b",
       desired_state: "The operating review is ready.",
     };
-    const save = vi
-      .spyOn(api, "createGoal")
-      .mockResolvedValue({
-        goal: { ...created, owner_object_id: "company-a" },
-      });
+    const save = vi.spyOn(api, "createGoal").mockResolvedValue({
+      goal: { ...created, owner_object_id: "company-a" },
+    });
     const saved = vi.fn();
     function Editing() {
       const [open, setOpen] = useState(true);

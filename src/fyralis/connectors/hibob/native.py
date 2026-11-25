@@ -111,8 +111,8 @@ class HiBobInstallationV1(Contract):
         return self
 
     def acquisition_installation(self) -> AcquisitionInstallationV1:
-        ledger_credential_reference = (
-            "secret://native/" + self.credential_reference.removeprefix("secret-ref:")
+        ledger_credential_reference = "secret://native/" + self.credential_reference.removeprefix(
+            "secret-ref:"
         )
         return AcquisitionInstallationV1(
             tenant_id=self.tenant_id,
@@ -479,9 +479,7 @@ def hibob_capture_command_v1(
     return _command(authority, checkpoint)
 
 
-def hibob_batch_ids_v1(
-    authority: HiBobInstallationV1, batch_index: int
-) -> tuple[str, ...]:
+def hibob_batch_ids_v1(authority: HiBobInstallationV1, batch_index: int) -> tuple[str, ...]:
     """Return the selected employee IDs in one bounded production batch."""
 
     return _batch(authority, batch_index)

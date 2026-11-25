@@ -1352,7 +1352,8 @@ export function WorkflowReview({
                         className="source-open"
                         onClick={() => onOpenEvidence(source.reference)}
                       >
-                        Read source {index + 1} <ProductIcon name="external" size={16} />
+                        Read source {index + 1}{" "}
+                        <ProductIcon name="external" size={16} />
                       </button>
                     )}
                     {source.passage && (

@@ -349,53 +349,109 @@ it.each([undefined, "goal-reading:atlas:atlas-v1"])(
 );
 
 it("bookmarks an admitted Goal pursuit for reload without saving company text", async () => {
-  const {api,savedAskRequest}=await import('./client');
-  const fetch=vi.fn(async(input:RequestInfo|URL)=>String(input)==='/api/session'?json(session()):json({status:'completed',conversation_id:'ask-goal',mode:'quick_answer',query:'Complete this goal.',goal_id:'atlas',message_receipt:{goal_pursuit:{pursuit_id:'pursuit-a',goal_id:'atlas',goal_version:'v1',version:1,phase:'assess',status:'active',work_id:null,wait_reason:null,message:null}}}));
-  vi.stubGlobal('fetch',fetch);await api.session();
-  await api.ask('Complete this goal.','atlas','auto',undefined,'goal-reading:atlas:v1');
-  expect(savedAskRequest()).toBe('ask-goal');
-  expect(window.location.search).toContain('goal=atlas');
-  expect(JSON.stringify({...sessionStorage})).not.toContain('Complete this goal');
+  const { api, savedAskRequest } = await import("./client");
+  const fetch = vi.fn(async (input: RequestInfo | URL) =>
+    String(input) === "/api/session"
+      ? json(session())
+      : json({
+          status: "completed",
+          conversation_id: "ask-goal",
+          mode: "quick_answer",
+          query: "Complete this goal.",
+          goal_id: "atlas",
+          message_receipt: {
+            goal_pursuit: {
+              pursuit_id: "pursuit-a",
+              goal_id: "atlas",
+              goal_version: "v1",
+              version: 1,
+              phase: "assess",
+              status: "active",
+              work_id: null,
+              wait_reason: null,
+              message: null,
+            },
+          },
+        }),
+  );
+  vi.stubGlobal("fetch", fetch);
+  await api.session();
+  await api.ask(
+    "Complete this goal.",
+    "atlas",
+    "auto",
+    undefined,
+    "goal-reading:atlas:v1",
+  );
+  expect(savedAskRequest()).toBe("ask-goal");
+  expect(window.location.search).toContain("goal=atlas");
+  expect(JSON.stringify({ ...sessionStorage })).not.toContain(
+    "Complete this goal",
+  );
 });
 
 it.each([
-  { scope: "thread:planning", options: { thread_id: "planning" }, bookmarkReply: true },
-  { scope: "goal-start:atlas:v1", options: { goal_version_id: "v1" }, bookmarkReply: false },
-])("recovers accepted Work from $scope without changing the open conversation", async ({
-  scope,
-  options,
-  bookmarkReply,
-}) => {
-  const { api, pendingAskRequest } = await import("./client");
-  const id = "product-ask:accepted";
-  const location = "/?view=work&thread=planning";
-  window.history.replaceState({}, "", location);
-  const onAccepted = vi.fn();
-  const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-    const path = String(input);
-    if (path === "/api/session") return json(session());
-    if (path === "/api/ask" && init?.method === "POST") {
-      expect(JSON.parse(String(init.body))).toMatchObject(options);
-      return json({ conversation_id: id, status: "pending" });
-    }
-    if (path === `/api/ask/${encodeURIComponent(id)}/events`)
-      return new Response("");
-    if (path === `/api/ask/${encodeURIComponent(id)}`) return json(receipt(id));
-    throw new Error(`Unexpected dispatch: ${path}`);
-  });
-  vi.stubGlobal("fetch", fetch);
-  await api.session();
-  await expect(
-    api.ask("Complete this goal.", "atlas", "auto", options, scope, onAccepted, bookmarkReply),
-  ).rejects.toMatchObject({ code: "answer_stream_interrupted" });
-  expect(onAccepted).toHaveBeenCalledOnce();
-  expect(pendingAskRequest(scope)).toBe(id);
-  vi.resetModules();
-  const recovered = await import("./client");
-  await recovered.api.session();
-  const answer = await recovered.api.resumeAsk(recovered.pendingAskRequest(scope)!, scope, bookmarkReply);
-  expect(answer.message_receipt?.work?.status).toBe("waiting");
-  expect(recovered.pendingAskRequest(scope)).toBeNull();
-  expect(window.location.pathname + window.location.search).toBe(location);
-  expect(fetch.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
-});
+  {
+    scope: "thread:planning",
+    options: { thread_id: "planning" },
+    bookmarkReply: true,
+  },
+  {
+    scope: "goal-start:atlas:v1",
+    options: { goal_version_id: "v1" },
+    bookmarkReply: false,
+  },
+])(
+  "recovers accepted Work from $scope without changing the open conversation",
+  async ({ scope, options, bookmarkReply }) => {
+    const { api, pendingAskRequest } = await import("./client");
+    const id = "product-ask:accepted";
+    const location = "/?view=work&thread=planning";
+    window.history.replaceState({}, "", location);
+    const onAccepted = vi.fn();
+    const fetch = vi.fn(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const path = String(input);
+        if (path === "/api/session") return json(session());
+        if (path === "/api/ask" && init?.method === "POST") {
+          expect(JSON.parse(String(init.body))).toMatchObject(options);
+          return json({ conversation_id: id, status: "pending" });
+        }
+        if (path === `/api/ask/${encodeURIComponent(id)}/events`)
+          return new Response("");
+        if (path === `/api/ask/${encodeURIComponent(id)}`)
+          return json(receipt(id));
+        throw new Error(`Unexpected dispatch: ${path}`);
+      },
+    );
+    vi.stubGlobal("fetch", fetch);
+    await api.session();
+    await expect(
+      api.ask(
+        "Complete this goal.",
+        "atlas",
+        "auto",
+        options,
+        scope,
+        onAccepted,
+        bookmarkReply,
+      ),
+    ).rejects.toMatchObject({ code: "answer_stream_interrupted" });
+    expect(onAccepted).toHaveBeenCalledOnce();
+    expect(pendingAskRequest(scope)).toBe(id);
+    vi.resetModules();
+    const recovered = await import("./client");
+    await recovered.api.session();
+    const answer = await recovered.api.resumeAsk(
+      recovered.pendingAskRequest(scope)!,
+      scope,
+      bookmarkReply,
+    );
+    expect(answer.message_receipt?.work?.status).toBe("waiting");
+    expect(recovered.pendingAskRequest(scope)).toBeNull();
+    expect(window.location.pathname + window.location.search).toBe(location);
+    expect(
+      fetch.mock.calls.filter(([, init]) => init?.method === "POST"),
+    ).toHaveLength(1);
+  },
+);

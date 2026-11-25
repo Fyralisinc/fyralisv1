@@ -150,8 +150,13 @@ class NotionV3AggregateCapability:
         )
 
     def project_data_source_row(
-        self, *, installation: AcquisitionInstallationV1, assertion: AuthorityAssertionV1,
-        data_source_id: str, row_id: str, closing_capture_id: str,
+        self,
+        *,
+        installation: AcquisitionInstallationV1,
+        assertion: AuthorityAssertionV1,
+        data_source_id: str,
+        row_id: str,
+        closing_capture_id: str,
     ) -> tuple[NotionDocumentProjectionReceiptV1, ...] | None:
         _validate_installation_assertion(installation, assertion)
         parent = self.authority_store.load(assertion)
@@ -164,9 +169,13 @@ class NotionV3AggregateCapability:
         principal, entitlement = self.data_source_authorization(parent, data_source_id)
         self.source_registrar(parent)
         return self.data_sources.project_managed_row(
-            installation=installation, authority=parent, data_source_id=data_source_id,
-            row_id=row_id, closing_capture_id=closing_capture_id,
-            entitlements=entitlement, principal=principal,
+            installation=installation,
+            authority=parent,
+            data_source_id=data_source_id,
+            row_id=row_id,
+            closing_capture_id=closing_capture_id,
+            entitlements=entitlement,
+            principal=principal,
         )
 
 

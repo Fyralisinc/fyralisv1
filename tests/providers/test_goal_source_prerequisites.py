@@ -142,8 +142,10 @@ def test_native_goal_reads_only_relevant_support_and_human_feedback_before_accep
             }
             assert [item["handle"] for item in issued["mandatory_original_sources"]] == ["e_human"]
             assert "not an unconditional full-read checklist" in issued["source_read_policy"]
-            assert all(not item["complete"] and item["next_offset"] == 0
-                       for item in issued["original_sources"])
+            assert all(
+                not item["complete"] and item["next_offset"] == 0
+                for item in issued["original_sources"]
+            )
 
             async def read(source, continuation=None, *, partial=False):
                 while True:
@@ -218,9 +220,13 @@ def test_unicode_goal_pages_have_bounded_delivery_visible_progress_and_reauthori
 
     turn, _ = _case()
     source = turn.context.visible_evidence[0].model_copy(update={"content": "🧱\\\n水" * 4_000})
-    turn = turn.model_copy(update={"context": turn.context.model_copy(update={
-        "visible_evidence": (source, *turn.context.visible_evidence[1:])
-    })})
+    turn = turn.model_copy(
+        update={
+            "context": turn.context.model_copy(
+                update={"visible_evidence": (source, *turn.context.visible_evidence[1:])}
+            )
+        }
+    )
     native = NativeSession(turn)
     tools = CodexCliProvider(CodexCliConfig())._goal_reasoning_tools(native)
     tools["read_goal_reasoning"]({})

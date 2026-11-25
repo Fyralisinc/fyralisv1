@@ -132,7 +132,9 @@ async def finish_visible_goals(sdk):
                 },
             }
         packet = (
-            await sdk.call_tool("submit_goal_reasoning", {"result": authored_answer({"calls": [call]}, view.schema)})
+            await sdk.call_tool(
+                "submit_goal_reasoning", {"result": authored_answer({"calls": [call]}, view.schema)}
+            )
         ).structured_content
         assert packet["status"] != "rejected", packet
         statuses.append(packet["status"])
@@ -706,7 +708,8 @@ def test_native_phase_checkpoint_defers_goal_and_explicit_resume_cold_replays(
                     chosen.extend(selected["seed_ids"])
                     assert len(chosen) == 1 and selected["prepared_question"]
                     observation = next(
-                        row for row in discovery["frontier_entries"]
+                        row
+                        for row in discovery["frontier_entries"]
                         if row["entry_version_id"]
                         == payload["result"]["seeds"][0]["source_entry_version_ids"][0]
                     )
@@ -793,7 +796,8 @@ def test_native_phase_checkpoint_defers_goal_and_explicit_resume_cold_replays(
                     "pending_tool": {
                         "tool": "provider_deadline",
                         "arguments": {
-                            "phase": "learning", "limit_seconds": 400,
+                            "phase": "learning",
+                            "limit_seconds": 400,
                             "pending_tool": {
                                 "tool": "submit_learning_result",
                                 "arguments": {
@@ -805,10 +809,15 @@ def test_native_phase_checkpoint_defers_goal_and_explicit_resume_cold_replays(
                                         "capability_review": {
                                             "disposition": "not_supported",
                                             "reason": "Must remain queued.",
-                                            "observations": [{"entry_version_id": next(
-                                                row["entry_version_id"] for row in entries
-                                                if row["statement"] == held_observation[0]
-                                            )}],
+                                            "observations": [
+                                                {
+                                                    "entry_version_id": next(
+                                                        row["entry_version_id"]
+                                                        for row in entries
+                                                        if row["statement"] == held_observation[0]
+                                                    )
+                                                }
+                                            ],
                                         },
                                     },
                                 },

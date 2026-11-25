@@ -21,8 +21,7 @@ def _authority_work(plan, maximum):
             or "objects.identity_reference_visible" in predicate
         ):
             checks.append(
-                (node["Actual Rows"] + node.get("Rows Removed by Filter", 0))
-                * node["Actual Loops"]
+                (node["Actual Rows"] + node.get("Rows Removed by Filter", 0)) * node["Actual Loops"]
             )
         for child in node.get("Plans", []):
             visit(child)
@@ -36,7 +35,11 @@ def _authority_work(plan, maximum):
 
 
 def test_native_reference_hydration_limits_current_authority_work_to_merged_family(
-    connection_factory, evidence_ledger, object_registry, tenant, record_property,
+    connection_factory,
+    evidence_ledger,
+    object_registry,
+    tenant,
+    record_property,
 ):
     principal = _principal(tenant)
     target = _register(object_registry, tenant, "Target engineer", "target").object
@@ -47,7 +50,10 @@ def test_native_reference_hydration_limits_current_authority_work_to_merged_fami
     )
     open_proof = _commit_evidence(evidence_ledger, tenant, "Former account exists.", "open-proof")
     private_proof = _commit_evidence(
-        evidence_ledger, tenant, "Private account exists.", "private-proof",
+        evidence_ledger,
+        tenant,
+        "Private account exists.",
+        "private-proof",
         compartments=frozenset({"private"}),
     )
     trigger = _commit_evidence(evidence_ledger, tenant, "Target engineer has an update.", "trigger")
@@ -55,17 +61,22 @@ def test_native_reference_hydration_limits_current_authority_work_to_merged_fami
         evidence_ledger, tenant, "Later account exists.", "future-proof"
     )
     private_trigger = _commit_evidence(
-        evidence_ledger, tenant, "Target engineer has a private update.", "private-trigger",
+        evidence_ledger,
+        tenant,
+        "Target engineer has a private update.",
+        "private-trigger",
         compartments=frozenset({"private"}),
     )
 
     def reference(owner, value, proof):
         object_registry.add_source_reference(
             AddSourceReferenceRequest(
-                tenant_id=tenant, object_id=owner,
+                tenant_id=tenant,
+                object_id=owner,
                 source_reference=SourceReferenceInput(
                     source_instance_id=SourceInstanceId("object-test-source"),
-                    namespace="employee.account", value=value,
+                    namespace="employee.account",
+                    value=value,
                 ),
             ),
             "reference-" + value,
@@ -84,7 +95,8 @@ def test_native_reference_hydration_limits_current_authority_work_to_merged_fami
     reference(original.object_id, "origin-future", future_proof)
     object_registry.merge(
         MergeObjectsRequest(
-            tenant_id=tenant, source_object_id=original.object_id,
+            tenant_id=tenant,
+            source_object_id=original.object_id,
             target_object_id=target.object_id,
             expected_object_registry_version=object_registry.object_registry_version(tenant),
         ),
@@ -128,7 +140,11 @@ def test_native_reference_hydration_limits_current_authority_work_to_merged_fami
 
     def read(viewer=principal, source=trigger, cutoff=None):
         context, _ = reader.read(
-            tenant, viewer, source.evidence_id, (), cutoff,
+            tenant,
+            viewer,
+            source.evidence_id,
+            (),
+            cutoff,
             candidate_ids=(target.object_id,),
         )
         assert len(context.candidates) == 1
@@ -138,10 +154,15 @@ def test_native_reference_hydration_limits_current_authority_work_to_merged_fami
     assert read() == {"target-public", "origin-public"}
     query, params = captured[-1]
     assert read(cutoff=private_trigger.evidence_sequence) == {
-        "target-public", "origin-public", "origin-future",
+        "target-public",
+        "origin-public",
+        "origin-future",
     }
     assert read(_principal(tenant, "private"), private_trigger) == {
-        "target-public", "origin-public", "origin-private", "origin-future",
+        "target-public",
+        "origin-public",
+        "origin-private",
+        "origin-future",
     }
     # Current permission withdrawal and restoration change the same historical
     # read; no earlier successful hydration may become an authorization cache.

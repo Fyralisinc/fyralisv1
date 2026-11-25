@@ -220,10 +220,7 @@ def test_browser_sessions_are_isolated_and_do_not_survive_process_restart():
         origin=ORIGIN,
         secure_cookie=False,
     )
-    assert (
-        invoke(restarted, "GET", "/session", ((b"cookie", second_cookie.encode()),))[0]
-        == 401
-    )
+    assert invoke(restarted, "GET", "/session", ((b"cookie", second_cookie.encode()),))[0] == 401
 
 
 def test_browser_session_boundary_serves_real_http_over_loopback():

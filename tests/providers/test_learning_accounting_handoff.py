@@ -17,22 +17,35 @@ def test_late_submission_checkpoints_before_hard_deadline_without_aborting_termi
 
     def checkpoint(payload):
         checkpoints.append(payload)
-        return {"status": "budget_paused", "checkpoint": {
-            "reason": "time_budget", "paused_seed_ids": ["seed"],
-            "issued_context_digests": {"seed": "original-issued-context"},
-        }}
+        return {
+            "status": "budget_paused",
+            "checkpoint": {
+                "reason": "time_budget",
+                "paused_seed_ids": ["seed"],
+                "issued_context_digests": {"seed": "original-issued-context"},
+            },
+        }
 
-    question = replace(first, initial=context, current=lambda: context,
-                       submit=submit, outcome=lambda: submitted[0] if submitted else None,
-                       checkpoint_budget=checkpoint)
+    question = replace(
+        first,
+        initial=context,
+        current=lambda: context,
+        submit=submit,
+        outcome=lambda: submitted[0] if submitted else None,
+        checkpoint_budget=checkpoint,
+    )
 
     async def actor(sdk):
         await sdk.call_tool("select_learning_questions", {"result": {"seeds": []}})
         # Exact request start from retained grant030/call0002; hard limit remains240.
         clock[0] = 222.77
-        reply = await sdk.call_tool("submit_learning_result", {
-            "seed_id": "seed", "result": {"decision": "no_candidate", "reason": "Bounded."},
-        })
+        reply = await sdk.call_tool(
+            "submit_learning_result",
+            {
+                "seed_id": "seed",
+                "result": {"decision": "no_candidate", "reason": "Bounded."},
+            },
+        )
         assert not reply.is_error, reply
         control = reply.structured_content
         assert control["status"] == "budget_paused"
@@ -41,9 +54,13 @@ def test_late_submission_checkpoints_before_hard_deadline_without_aborting_termi
         assert "empty object" in control["instruction"]
         assert not submitted
         # Closing the contact cannot execute another read/write or consume a correction.
-        repeated = await sdk.call_tool("submit_learning_result", {
-            "seed_id": "seed", "result": {"decision": "no_candidate", "reason": "Too late."},
-        })
+        repeated = await sdk.call_tool(
+            "submit_learning_result",
+            {
+                "seed_id": "seed",
+                "result": {"decision": "no_candidate", "reason": "Too late."},
+            },
+        )
         assert repeated.structured_content["checkpoint"] == control["checkpoint"]
         assert not submitted
         clock[0] = 230.0  # Normal final response/usage may finish inside the original240s.
@@ -61,16 +78,23 @@ def test_atomic_accepted_question_saves_remainder_before_returning_receipt():
 
     def checkpoint(payload):
         checkpoints.append(payload)
-        return {"status": "budget_paused", "checkpoint": {
-            "reason": "question_yield", "paused_seed_ids": ["second"],
-            "issued_context_digests": {},
-        }}
+        return {
+            "status": "budget_paused",
+            "checkpoint": {
+                "reason": "question_yield",
+                "paused_seed_ids": ["second"],
+                "issued_context_digests": {},
+            },
+        }
 
     def prepare(seed):
         preparations.append(seed)
-        context = base.initial.model_copy(update={
-            "seed_id": seed, "working_explanation": "A bounded supported account.",
-        })
+        context = base.initial.model_copy(
+            update={
+                "seed_id": seed,
+                "working_explanation": "A bounded supported account.",
+            }
+        )
 
         def submit(output):
             # Work admitted before216s may commit atomically after that boundary.
@@ -78,20 +102,30 @@ def test_atomic_accepted_question_saves_remainder_before_returning_receipt():
             outcomes[seed] = output
             return {"status": "accepted", "outcome": {"disposition": "no_candidate"}}
 
-        return replace(base, initial=context, current=lambda: context, submit=submit,
-                       outcome=lambda: outcomes.get(seed), checkpoint_budget=checkpoint)
+        return replace(
+            base,
+            initial=context,
+            current=lambda: context,
+            submit=submit,
+            outcome=lambda: outcomes.get(seed),
+            checkpoint_budget=checkpoint,
+        )
 
     async def actor(sdk):
         await sdk.call_tool("select_learning_questions", {"result": {"seeds": []}})
         clock[0] = 214.0
-        done = await sdk.call_tool("submit_learning_result", {
-            "seed_id": "first", "result": {"decision": "no_candidate", "reason": "Bounded."},
-        })
+        done = await sdk.call_tool(
+            "submit_learning_result",
+            {
+                "seed_id": "first",
+                "result": {"decision": "no_candidate", "reason": "Bounded."},
+            },
+        )
         assert done.structured_content["status"] == "accepted"
         assert "empty object" in done.structured_content["instruction"]
-        assert done.structured_content["learning_checkpoint"]["checkpoint"][
-            "paused_seed_ids"
-        ] == ["second"]
+        assert done.structured_content["learning_checkpoint"]["checkpoint"]["paused_seed_ids"] == [
+            "second"
+        ]
         assert len(checkpoints) == 1  # Already durable before the model terminal response.
         assert checkpoints[0]["arguments"]["pending_tool"]["tool"] == "submit_learning_result"
         held = await sdk.call_tool("prepare_learning_question", {"seed_id": "second"})
@@ -99,8 +133,14 @@ def test_atomic_accepted_question_saves_remainder_before_returning_receipt():
         assert preparations == ["first"] and tuple(outcomes) == ("first",)
         clock[0] = 234.0
 
-    _native(clock, base, actor, config=CodexCliConfig(timeout_seconds=240),
-            select=lambda _: seeds, prepare=prepare)
+    _native(
+        clock,
+        base,
+        actor,
+        config=CodexCliConfig(timeout_seconds=240),
+        select=lambda _: seeds,
+        prepare=prepare,
+    )
     assert len(checkpoints) == 1
 
 
@@ -124,20 +164,27 @@ def test_checkpoint_and_accepted_handoffs_settle_actual_process_usage_and_cold_a
     mode = ["late"]
 
     def checkpoint(payload):
-        value = {"status": "budget_paused", "checkpoint": {
-            "reason": "question_yield" if payload["tool"] == "question_completed"
-            else "time_budget",
-            "paused_seed_ids": [seed for seed in seeds if seed not in outcomes],
-            "issued_context_digests": {},
-        }}
+        value = {
+            "status": "budget_paused",
+            "checkpoint": {
+                "reason": "question_yield"
+                if payload["tool"] == "question_completed"
+                else "time_budget",
+                "paused_seed_ids": [seed for seed in seeds if seed not in outcomes],
+                "issued_context_digests": {},
+            },
+        }
         checkpoints.append(value)
         return value
 
     def prepare(seed):
         prepared.append(seed)
-        context = base.initial.model_copy(update={
-            "seed_id": seed, "working_explanation": "Bounded supported account.",
-        })
+        context = base.initial.model_copy(
+            update={
+                "seed_id": seed,
+                "working_explanation": "Bounded supported account.",
+            }
+        )
         clock[0] = 222.77 if mode[0] == "late" else 214.0
 
         def submit(output):
@@ -146,8 +193,14 @@ def test_checkpoint_and_accepted_handoffs_settle_actual_process_usage_and_cold_a
             clock[0] = 227.2
             return {"status": "accepted", "outcome": {"disposition": "no_candidate"}}
 
-        return replace(base, initial=context, current=lambda: context, submit=submit,
-                       outcome=lambda: outcomes.get(seed), checkpoint_budget=checkpoint)
+        return replace(
+            base,
+            initial=context,
+            current=lambda: context,
+            submit=submit,
+            outcome=lambda: outcomes.get(seed),
+            checkpoint_budget=checkpoint,
+        )
 
     def forbidden(*args, **kwargs):
         raise AssertionError("No paid model or retained database execution")
@@ -176,36 +229,59 @@ asyncio.run(main())
 print(json.dumps({'type':'turn.completed','usage':{'input_tokens':37,'output_tokens':2}}),flush=True)
 """
         bindings = {
-            "COMMAND": list(command), "ENVIRONMENT": kwargs["child_environment"],
-            "MODE": mode[0], "RESPONSE": command[command.index("--output-last-message") + 1],
+            "COMMAND": list(command),
+            "ENVIRONMENT": kwargs["child_environment"],
+            "MODE": mode[0],
+            "RESPONSE": command[command.index("--output-last-message") + 1],
         }
         setup = "\n".join(f"{key}={value!r}" for key, value in bindings.items())
         root = Path(__file__).resolve().parents[2]
         return _run_process(
-            (sys.executable, "-c", setup + "\n" + child,
-             "--output-schema", command[command.index("--output-schema") + 1],
-             "--output-last-message", bindings["RESPONSE"]),
-            prompt, workspace, 5,
-            child_environment={**kwargs["child_environment"],
-                               "PYTHONPATH": os.pathsep.join((str(root / "src"), str(root))),
-                               "PYTHONDONTWRITEBYTECODE": "1"},
-            abort=kwargs["abort"], diagnostic_sink=kwargs["diagnostic_sink"],
+            (
+                sys.executable,
+                "-c",
+                setup + "\n" + child,
+                "--output-schema",
+                command[command.index("--output-schema") + 1],
+                "--output-last-message",
+                bindings["RESPONSE"],
+            ),
+            prompt,
+            workspace,
+            5,
+            child_environment={
+                **kwargs["child_environment"],
+                "PYTHONPATH": os.pathsep.join((str(root / "src"), str(root))),
+                "PYTHONDONTWRITEBYTECODE": "1",
+            },
+            abort=kwargs["abort"],
+            diagnostic_sink=kwargs["diagnostic_sink"],
             interaction_sink=kwargs["interaction_sink"],
         )
 
     directory = tmp_path / "isolated-scripted-allowance"
     calls = AskCalls(directory, calls=2, runner=runner)
     provider = CodexCliProvider(
-        CodexCliConfig(timeout_seconds=240), runner=forbidden, tool_runner=calls.invoke,
-        stage_preflight=calls.stage_preflight, mcp_event_sink=calls.event,
+        CodexCliConfig(timeout_seconds=240),
+        runner=forbidden,
+        tool_runner=calls.invoke,
+        stage_preflight=calls.stage_preflight,
+        mcp_event_sink=calls.event,
         mcp_tool_result_sink=calls.event,
     )
     discovery = LearningDiscoveryRequest(
-        learning_run_id="actual-terminal-handoff", frontier_entries=(LearningFrontierEntry(
-            learning_sequence=1, entry_id="entry", entry_version_id="entry-0",
-            object_id="project", object_name="Project", dimension="ownership",
-            statement="Ownership remains qualified.",
-        ),)
+        learning_run_id="actual-terminal-handoff",
+        frontier_entries=(
+            LearningFrontierEntry(
+                learning_sequence=1,
+                entry_id="entry",
+                entry_version_id="entry-0",
+                object_id="project",
+                object_name="Project",
+                dimension="ownership",
+                statement="Ownership remains qualified.",
+            ),
+        ),
     )
     try:
         with patch("fyralis.providers.codex_cli.monotonic", side_effect=lambda: clock[0]):
@@ -227,8 +303,11 @@ print(json.dumps({'type':'turn.completed','usage':{'input_tokens':37,'output_tok
         calls.stage_preflight("learning-pass")
         mode[0], clock[0] = "accepted", 0.0
         provider = CodexCliProvider(
-            CodexCliConfig(timeout_seconds=240), runner=forbidden, tool_runner=calls.invoke,
-            stage_preflight=calls.stage_preflight, mcp_event_sink=calls.event,
+            CodexCliConfig(timeout_seconds=240),
+            runner=forbidden,
+            tool_runner=calls.invoke,
+            stage_preflight=calls.stage_preflight,
+            mcp_event_sink=calls.event,
             mcp_tool_result_sink=calls.event,
         )
         with patch("fyralis.providers.codex_cli.monotonic", side_effect=lambda: clock[0]):

@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from fyralis.semantic_loop import learning_compat
-
 import hashlib
 from collections.abc import Callable
 from datetime import datetime
@@ -50,6 +48,7 @@ from fyralis.semantic_loop import (
     ScientificLearningFrontierRequest,
     ScientificLearningSeedRequest,
     SemanticRunRequest,
+    learning_compat,
     make_object_local_state_entry_effect,
     make_object_local_state_entry_mutation,
 )
@@ -415,14 +414,20 @@ class ScientificLearningWorldModelRunner:
                 )
                 for seed_id in frontier.seed_ids
             )
-            outcomes = () if not seed_requests else learning_compat.run_seed_batch(self._loop, seed_requests)
+            outcomes = (
+                ()
+                if not seed_requests
+                else learning_compat.run_seed_batch(self._loop, seed_requests)
+            )
             completed = tuple(item for item in outcomes if item is not None)
             after_calls = (
                 len(self._model.discovery_requests),
                 len(self._model.hypothesis_requests),
             )
             frontier_replay = learning_compat.run_frontier_once(self._loop, frontier_request)
-            replayed_seeds = tuple(learning_compat.run_next_seed(self._loop, request) for request in seed_requests)
+            replayed_seeds = tuple(
+                learning_compat.run_next_seed(self._loop, request) for request in seed_requests
+            )
             replay_call_free = (
                 after_calls
                 == (

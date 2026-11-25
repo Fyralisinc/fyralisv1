@@ -99,7 +99,9 @@ it("keeps a single native next-action path beside requests and returns from opti
   await user.click(within(review).getByRole("button", { name: /Close/ }));
   expect(screen.queryByText("More goal tools")).toBeNull();
   await user.click(
-    await within(next).findByRole("button", { name: "Review saved approaches" }),
+    await within(next).findByRole("button", {
+      name: "Review saved approaches",
+    }),
   );
   expect(
     await screen.findByRole("heading", { name: "Proposed approaches" }),
@@ -127,26 +129,49 @@ it("keeps a single native next-action path beside requests and returns from opti
   expect(writing).toHaveValue("Keep the release owner’s exact qualification.");
 }, 15000);
 
-
 it("shows no approaches entry for an empty or unrelated proposal list", async () => {
   const preview = createPreviewApi();
   preview.delay(0);
   const fetch = vi.fn((path: RequestInfo | URL, init?: RequestInit) =>
     String(path) === "/api/scenarios"
-      ? Promise.resolve(new Response(JSON.stringify([]), { status: 200, headers: { "Content-Type": "application/json" } }))
+      ? Promise.resolve(
+          new Response(JSON.stringify([]), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          }),
+        )
       : preview.fetch(path, init),
   );
   vi.stubGlobal("fetch", fetch);
-  vi.stubGlobal("EventSource", class extends EventTarget { close() {} });
+  vi.stubGlobal(
+    "EventSource",
+    class extends EventTarget {
+      close() {}
+    },
+  );
   renderProduct(<App />);
   const user = userEvent.setup();
-  await user.click(await screen.findByRole("button", { name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/ }));
-  await waitFor(() => expect(fetch.mock.calls.some(([path]) => String(path) === "/api/scenarios")).toBe(true));
-  expect(screen.queryByRole("button", { name: "Review saved approaches" })).toBeNull();
+  await user.click(
+    await screen.findByRole("button", {
+      name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
+    }),
+  );
+  await waitFor(() =>
+    expect(
+      fetch.mock.calls.some(([path]) => String(path) === "/api/scenarios"),
+    ).toBe(true),
+  );
+  expect(
+    screen.queryByRole("button", { name: "Review saved approaches" }),
+  ).toBeNull();
   expect(screen.queryByText("More goal tools")).toBeNull();
   await user.click(screen.getByText("Goal options"));
-  expect(screen.getByRole("button", { name: "Review delegated permissions" })).toBeVisible();
-  expect(fetch.mock.calls.some(([path]) => String(path) === "/api/delegations")).toBe(false);
+  expect(
+    screen.getByRole("button", { name: "Review delegated permissions" }),
+  ).toBeVisible();
+  expect(
+    fetch.mock.calls.some(([path]) => String(path) === "/api/delegations"),
+  ).toBe(false);
 });
 
 it("retries the proposal read in context without creating a proposal or losing goal scope", async () => {
@@ -155,20 +180,50 @@ it("retries the proposal read in context without creating a proposal or losing g
   let fail = true;
   const fetch = vi.fn((path: RequestInfo | URL, init?: RequestInit) =>
     String(path) === "/api/scenarios" && fail
-      ? Promise.resolve(new Response(JSON.stringify({error:"unavailable"}), {status:503,headers:{"Content-Type":"application/json"}}))
+      ? Promise.resolve(
+          new Response(JSON.stringify({ error: "unavailable" }), {
+            status: 503,
+            headers: { "Content-Type": "application/json" },
+          }),
+        )
       : preview.fetch(path, init),
   );
   vi.stubGlobal("fetch", fetch);
-  vi.stubGlobal("EventSource", class extends EventTarget { close() {} });
+  vi.stubGlobal(
+    "EventSource",
+    class extends EventTarget {
+      close() {}
+    },
+  );
   renderProduct(<App />);
   const user = userEvent.setup();
-  await user.click(await screen.findByRole("button", { name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/ }));
-  await screen.findByRole("button", { name:"Retry saved approaches" });
+  await user.click(
+    await screen.findByRole("button", {
+      name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
+    }),
+  );
+  await screen.findByRole("button", { name: "Retry saved approaches" });
   fail = false;
-  await user.click(screen.getByRole("button", { name:"Retry saved approaches" }));
-  await user.click(await screen.findByRole("button", { name:"Review saved approaches" }));
+  await user.click(
+    screen.getByRole("button", { name: "Retry saved approaches" }),
+  );
+  await user.click(
+    await screen.findByRole("button", { name: "Review saved approaches" }),
+  );
   expect(await screen.findByText("Compare Atlas launch routes")).toBeVisible();
-  await user.click(screen.getByRole("button", { name:"Close scenarios workspace" }));
-  expect(screen.getByRole("heading",{level:1,name:"Launch Atlas for enterprise customers"})).toBeVisible();
-  expect(fetch.mock.calls.some(([path,init]) => String(path) === "/api/scenarios" && init?.method === "POST")).toBe(false);
+  await user.click(
+    screen.getByRole("button", { name: "Close scenarios workspace" }),
+  );
+  expect(
+    screen.getByRole("heading", {
+      level: 1,
+      name: "Launch Atlas for enterprise customers",
+    }),
+  ).toBeVisible();
+  expect(
+    fetch.mock.calls.some(
+      ([path, init]) =>
+        String(path) === "/api/scenarios" && init?.method === "POST",
+    ),
+  ).toBe(false);
 });

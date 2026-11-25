@@ -92,6 +92,7 @@ def _provider_free_popen(popen):
 @pytest.fixture(autouse=True)
 def forbid_live_model_processes(monkeypatch):
     """A forgotten fake fails before a provider process; tests may inject a launch spy."""
+
     def install(popen):
         guarded = _provider_free_popen(popen)
         monkeypatch.setattr(subprocess, "Popen", guarded)

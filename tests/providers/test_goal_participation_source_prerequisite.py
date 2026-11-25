@@ -175,12 +175,19 @@ def native_case():
     )
     turn = turn.model_copy(
         update={
-            "context": turn.context.model_copy(update={
-                "resolved_objects": (owner, person),
-                "visible_evidence": tuple(e.model_copy(update={
-                    "bound_object_handles": (*e.bound_object_handles, person.handle),
-                }) for e in turn.context.visible_evidence),
-            }),
+            "context": turn.context.model_copy(
+                update={
+                    "resolved_objects": (owner, person),
+                    "visible_evidence": tuple(
+                        e.model_copy(
+                            update={
+                                "bound_object_handles": (*e.bound_object_handles, person.handle),
+                            }
+                        )
+                        for e in turn.context.visible_evidence
+                    ),
+                }
+            ),
             "goals": (goal,),
             "allowed_tools": (*turn.allowed_tools, SemanticToolName.UPDATE_GOAL),
         }
@@ -213,21 +220,29 @@ def test_native_author_explicit_read_correction_completes_same_contact_and_retai
 
     def runner(command, prompt, workspace, timeout, environment, abort):
         contacts.append(prompt)
-        packet = json.loads(prompt.split("BELIEF_RECONCILIATION_REQUEST_JSON_BEGIN\n")[1]
-                            .split("\nBELIEF_RECONCILIATION_REQUEST_JSON_END")[0])
+        packet = json.loads(
+            prompt.split("BELIEF_RECONCILIATION_REQUEST_JSON_BEGIN\n")[1].split(
+                "\nBELIEF_RECONCILIATION_REQUEST_JSON_END"
+            )[0]
+        )
         issued_goal = next(g for g in packet["goals"] if g["desired_state"] == goal.desired_state)
-        person = next(o["handle"] for o in packet["object_catalog"]
-                      if o["canonical_name"] == "Person")
+        person = next(
+            o["handle"] for o in packet["object_catalog"] if o["canonical_name"] == "Person"
+        )
         submitted = copy.deepcopy(candidate)
         submitted_row = submitted["response"]["goal_updates"][0]
         submitted_row.update(
-            goal=issued_goal["handle"], grounded_objects=issued_goal["grounded_objects"],
-            contextual_objects=[person], basis_evidence=packet["trigger_evidence_handles"],
+            goal=issued_goal["handle"],
+            grounded_objects=issued_goal["grounded_objects"],
+            contextual_objects=[person],
+            basis_evidence=packet["trigger_evidence_handles"],
         )
 
         async def exercise():
             async with client(command, environment) as sdk:
-                rejected = await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": submitted}))
+                rejected = await assess_fixture_support(
+                    sdk, await sdk.call_tool("stage_state_changes", {"submission": submitted})
+                )
                 assert "settled" in rejected.structured_content, rejected
                 assert not rejected.structured_content["settled"], rejected
                 assert "issued basis" in json.dumps(rejected.structured_content)
@@ -236,14 +251,17 @@ def test_native_author_explicit_read_correction_completes_same_contact_and_retai
                     "lookup_goals", {"query": {"goal": issued_goal["handle"]}}
                 )
                 assert not found.is_error
-                preview_only = await assess_fixture_support(sdk, await sdk.call_tool(
-                    "amend_state_changes",
-                    {
-                        "amendment": {
-                            "updates": [],
-                        }
-                    },
-                ))
+                preview_only = await assess_fixture_support(
+                    sdk,
+                    await sdk.call_tool(
+                        "amend_state_changes",
+                        {
+                            "amendment": {
+                                "updates": [],
+                            }
+                        },
+                    ),
+                )
                 assert not preview_only.structured_content["settled"], preview_only
                 read = await sdk.call_tool(
                     "read_evidence",
@@ -257,14 +275,17 @@ def test_native_author_explicit_read_correction_completes_same_contact_and_retai
                     },
                 )
                 assert not read.is_error
-                corrected = await assess_fixture_support(sdk, await sdk.call_tool(
-                    "amend_state_changes",
-                    {
-                        "amendment": {
-                            "updates": [],
-                        }
-                    },
-                ))
+                corrected = await assess_fixture_support(
+                    sdk,
+                    await sdk.call_tool(
+                        "amend_state_changes",
+                        {
+                            "amendment": {
+                                "updates": [],
+                            }
+                        },
+                    ),
+                )
                 assert corrected.structured_content["settled"], corrected
                 return {"result": {"done": True}}
 
@@ -365,21 +386,32 @@ def test_selected_native_correction_receives_existing_goal_basis_and_keeps_unkno
         if extra_source:
             assert extra.handle not in goal.basis_evidence
             assert '"handle":"h_additional_role_source"' not in prompt
-        packet = json.loads(prompt.split("PROPOSAL_TARGET_REVIEW_JSON_BEGIN\n")[1]
-                            .split("\nPROPOSAL_TARGET_REVIEW_JSON_END")[0])
+        packet = json.loads(
+            prompt.split("PROPOSAL_TARGET_REVIEW_JSON_BEGIN\n")[1].split(
+                "\nPROPOSAL_TARGET_REVIEW_JSON_END"
+            )[0]
+        )
 
         def token(value):
             return value if isinstance(value, str) else value["token"]
 
-        visible_goal = (packet["current_goals"][0] if targeted
-                        else packet["new_context"]["new_goals"][0])
+        visible_goal = (
+            packet["current_goals"][0] if targeted else packet["new_context"]["new_goals"][0]
+        )
         basis_ref = token(visible_goal["basis_evidence"][0])
-        person_ref = next(token(o["object"]) for o in packet["issued_objects"]
-                          if o["canonical_name"] == "Person")
+        person_ref = next(
+            token(o["object"]) for o in packet["issued_objects"] if o["canonical_name"] == "Person"
+        )
         navigation = packet["available_evidence"]
         assert all("preview" in source and "content" not in source for source in navigation)
-        extra_ref = next((source["handle"] for source in navigation
-                          if "checkpoint review case" in source["preview"]), None)
+        extra_ref = next(
+            (
+                source["handle"]
+                for source in navigation
+                if "checkpoint review case" in source["preview"]
+            ),
+            None,
+        )
         assert (extra_ref is not None) == extra_source
         support_refs = [basis_ref, *([extra_ref] if extra_source else [])]
 
@@ -410,15 +442,25 @@ def test_selected_native_correction_receives_existing_goal_basis_and_keeps_unkno
                         read.structured_content["reads"][0]["passages"][0]["text"] == extra.content
                     )
                 draft = (await sdk.call_tool("read_state_draft", {"query": {}})).structured_content
-                receipt = await assess_fixture_support(sdk, await sdk.call_tool(
-                    "amend_state_changes",
-                    {"amendment": {"updates": [{
-                        "target": draft_choice(draft, fields=("desired_state",)),
-                        "fields": {
-                            "contextual_objects": [person_ref], "basis_evidence": support_refs,
+                receipt = await assess_fixture_support(
+                    sdk,
+                    await sdk.call_tool(
+                        "amend_state_changes",
+                        {
+                            "amendment": {
+                                "updates": [
+                                    {
+                                        "target": draft_choice(draft, fields=("desired_state",)),
+                                        "fields": {
+                                            "contextual_objects": [person_ref],
+                                            "basis_evidence": support_refs,
+                                        },
+                                    }
+                                ]
+                            }
                         },
-                    }]}},
-                ))
+                    ),
+                )
                 assert receipt.structured_content["settled"], receipt
                 return {"result": {"done": True}}
 

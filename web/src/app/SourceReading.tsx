@@ -60,9 +60,21 @@ export function SourceFinder({
 
 // Presentation only. Exact recorded bytes remain available in the source drawer.
 export function sourceReading(source: EvidenceSource, humanReport = false) {
-  if(humanReport) {
-    const [body,...quoted]=source.content.split("\n\nQuoted reading context (not independently verified):\n");
-    return {title:"Your update",ticket:undefined,metadata:quoted.length ? ["Quoted earlier context (not independently verified):",quoted.join("\n\n")] : [],body};
+  if (humanReport) {
+    const [body, ...quoted] = source.content.split(
+      "\n\nQuoted reading context (not independently verified):\n",
+    );
+    return {
+      title: "Your update",
+      ticket: undefined,
+      metadata: quoted.length
+        ? [
+            "Quoted earlier context (not independently verified):",
+            quoted.join("\n\n"),
+          ]
+        : [],
+      body,
+    };
   }
   const lines = source.content.split("\n");
   const metadata: string[] = [];

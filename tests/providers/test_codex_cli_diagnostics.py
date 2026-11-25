@@ -20,9 +20,7 @@ def test_delayed_stdin_reader_receives_complete_large_utf8_prompt(tmp_path: Path
         "import pathlib,sys,time; time.sleep(1.3); "
         "pathlib.Path(sys.argv[1]).write_text(sys.stdin.read(),encoding='utf-8')"
     )
-    completed = _run_process(
-        (sys.executable, "-c", code, str(destination)), prompt, tmp_path, 4
-    )
+    completed = _run_process((sys.executable, "-c", code, str(destination)), prompt, tmp_path, 4)
     assert completed.returncode == 0
     assert destination.read_text(encoding="utf-8") == prompt
 

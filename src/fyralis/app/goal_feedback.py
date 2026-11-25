@@ -60,9 +60,12 @@ def _original_packet_config(
 
 
 def load_feedback_sources(
-    connect: Callable[[], Connection[Any]], principal: PrincipalContext,
-    goal_id: str, snapshot: RetrievalSnapshot,
-    *, expectation_id: str | None = None,
+    connect: Callable[[], Connection[Any]],
+    principal: PrincipalContext,
+    goal_id: str,
+    snapshot: RetrievalSnapshot,
+    *,
+    expectation_id: str | None = None,
 ) -> tuple[EvidenceId, ...]:
     """Offer recent completed native reports even when assimilation made no State change.
 
@@ -96,33 +99,59 @@ def load_feedback_sources(
                    WHERE route.tenant_id=item.tenant_id AND route.evidence_id=item.evidence_id
                      AND route.semantic_route='assimilate' AND route.status<>'published')
                ORDER BY item.evidence_sequence DESC LIMIT 8""",
-            (str(principal.tenant_id), list(GOAL_FEEDBACK_SOURCES),
-             snapshot.evidence_cutoff_sequence, sorted(principal.compartments),
-             str(principal.principal_id), goal_id, goal_id, expectation_id, expectation_id),
+            (
+                str(principal.tenant_id),
+                list(GOAL_FEEDBACK_SOURCES),
+                snapshot.evidence_cutoff_sequence,
+                sorted(principal.compartments),
+                str(principal.principal_id),
+                goal_id,
+                goal_id,
+                expectation_id,
+                expectation_id,
+            ),
         ).fetchall()
     ids = tuple(EvidenceId(row[0]) for row in rows)
     ledger = EvidenceLedger(connect)
-    reports = {item.evidence_id: item for item in ledger.get_many(
-        principal.tenant_id, ids, principal
-    )} if ids else {}
+    reports = (
+        {item.evidence_id: item for item in ledger.get_many(principal.tenant_id, ids, principal)}
+        if ids
+        else {}
+    )
     # Explicit original IDs in a report are discovery leads, never read authority.
     # Load them mechanically so lexical Search cannot drop the cited counterexample.
-    references = tuple(dict.fromkeys(
-        EvidenceId(match)
-        for identifier in ids if identifier in reports
-        for match in (
-            *re.findall(r"\bev_[a-f0-9]{32}\b", reports[identifier].candidate.content),
-            *(value for key, value in reports[identifier].candidate.attributes
-              if key == "corrects_evidence_id" and value),
+    references = tuple(
+        dict.fromkeys(
+            EvidenceId(match)
+            for identifier in ids
+            if identifier in reports
+            for match in (
+                *re.findall(r"\bev_[a-f0-9]{32}\b", reports[identifier].candidate.content),
+                *(
+                    value
+                    for key, value in reports[identifier].candidate.attributes
+                    if key == "corrects_evidence_id" and value
+                ),
+            )
         )
-    ))[:8]
-    originals = {item.evidence_id for item in ledger.get_many(
-        principal.tenant_id, references, principal
-    ) if item.evidence_sequence <= snapshot.evidence_cutoff_sequence} if references else set()
-    return tuple(dict.fromkeys((
-        *(identifier for identifier in ids if identifier in reports),
-        *(identifier for identifier in references if identifier in originals),
-    )))
+    )[:8]
+    originals = (
+        {
+            item.evidence_id
+            for item in ledger.get_many(principal.tenant_id, references, principal)
+            if item.evidence_sequence <= snapshot.evidence_cutoff_sequence
+        }
+        if references
+        else set()
+    )
+    return tuple(
+        dict.fromkeys(
+            (
+                *(identifier for identifier in ids if identifier in reports),
+                *(identifier for identifier in references if identifier in originals),
+            )
+        )
+    )
 
 
 def release_inputs(released: ReleasedQuestionAnswer) -> tuple[GoalFeedbackInput, ...]:

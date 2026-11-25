@@ -28,7 +28,9 @@ def action_database():
     try:
         with psycopg.connect(dsn) as conn:
             conn.execute(Path("migrations/tool_execution/001_actions.sql").read_text())
-            conn.execute(Path("migrations/tool_execution/010_action_reconciliation.sql").read_text())
+            conn.execute(
+                Path("migrations/tool_execution/010_action_reconciliation.sql").read_text()
+            )
             conn.execute(Path("migrations/tool_execution/014_effect_identity.sql").read_text())
         yield lambda: psycopg.connect(dsn)
     finally:
@@ -115,10 +117,14 @@ def test_same_native_resource_in_two_accounts_has_separate_effects(action_databa
         saved = {}
 
         def resolve(context, arguments):
-            return (ToolResource(
-                connection_id=context.connection.connection_id, resource_id=arguments.resource_id,
-                role="target", label=AccessLabel(tenant_id=context.principal.tenant_id),
-            ),)
+            return (
+                ToolResource(
+                    connection_id=context.connection.connection_id,
+                    resource_id=arguments.resource_id,
+                    role="target",
+                    label=AccessLabel(tenant_id=context.principal.tenant_id),
+                ),
+            )
 
         def write(context, arguments):
             context.check_dispatch()
@@ -127,11 +133,18 @@ def test_same_native_resource_in_two_accounts_has_separate_effects(action_databa
             saved[arguments.resource_id] = output
             return output
 
-        return dispatcher(state, replace(
-            binding, connection_id=key, resolve=resolve, invoke=write,
-            reconcile=confirmed_readback(lambda _, arguments: saved.get(arguments.resource_id)),
-            effect_key=lambda arguments: arguments.resource_id,
-        ), executor)
+        return dispatcher(
+            state,
+            replace(
+                binding,
+                connection_id=key,
+                resolve=resolve,
+                invoke=write,
+                reconcile=confirmed_readback(lambda _, arguments: saved.get(arguments.resource_id)),
+                effect_key=lambda arguments: arguments.resource_id,
+            ),
+            executor,
+        )
 
     a, b = account("tenant-account-a"), account("tenant-account-b")
     one, two = request(command="account-a-write"), request(command="account-b-write")
@@ -231,7 +244,11 @@ def test_revocation_after_acknowledgment_preserves_uncertainty_until_readback(ac
         ctx.check_dispatch()
         raise AssertionError("Revoked readback must stop")
 
-    b = replace(binding, invoke=write, reconcile=confirmed_readback(lambda ctx, args: remote[ctx.command_id]))
+    b = replace(
+        binding,
+        invoke=write,
+        reconcile=confirmed_readback(lambda ctx, args: remote[ctx.command_id]),
+    )
     d = dispatcher(state, b, PostgresActionExecutor(action_database))
     req = request(command="revoked-after-ack")
     assert d.invoke(P, req).status == "uncertain"
@@ -253,7 +270,9 @@ def test_read_only_reconciliation_after_rotation_keeps_original_provider_identit
         state["calls"].append(context.command_id)
         raise TimeoutError("lost acknowledgment")
 
-    binding = replace(binding, invoke=lost, reconcile=confirmed_readback(lambda c, a: remote.get(a.resource_id)))
+    binding = replace(
+        binding, invoke=lost, reconcile=confirmed_readback(lambda c, a: remote.get(a.resource_id))
+    )
     d = dispatcher(state, binding, PostgresActionExecutor(action_database))
     original = request(command="rotate-uncertain")
     assert d.invoke(P, original).status == "uncertain"

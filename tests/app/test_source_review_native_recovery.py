@@ -71,15 +71,28 @@ def test_saved_candidate_replay_rejects_unreviewed_source_failure_before_any_wri
         _atomic_identity=forbidden,
     )
     session = SimpleNamespace(
-        tenant="review-tenant", _delivered_turn=object(), turn=forbidden,
-        state_draft={"atomic_joint_status": "candidate", "proposal": proposal,
-                     "source_review": {"feedback": FINDING}},
+        tenant="review-tenant",
+        _delivered_turn=object(),
+        turn=forbidden,
+        state_draft={
+            "atomic_joint_status": "candidate",
+            "proposal": proposal,
+            "source_review": {"feedback": FINDING},
+        },
     )
     with pytest.raises(_AtomicJointRejected) as denied:
         SharedIdentityBatchRunner._admit_atomic_native(
-            runner, session, proposal, cards=[], seen_state=set(), seen_goals=set(),
-            seen_investigations=set(), selector_digest="held-selectors", batch=None,
-            events=(), owner="held-owner",
+            runner,
+            session,
+            proposal,
+            cards=[],
+            seen_state=set(),
+            seen_goals=set(),
+            seen_investigations=set(),
+            selector_digest="held-selectors",
+            batch=None,
+            events=(),
+            owner="held-owner",
         )
     assert denied.value.feedback["code"] == "source_review_required"
     assert denied.value.feedback["source_review"] == FINDING
@@ -92,13 +105,18 @@ def test_actual_checkpoint_preserves_failure_and_new_nested_approval_over_old_pe
     events = []
     session = SimpleNamespace(
         state_draft={"native_staging": {"source_review": pending}},
-        fence=lambda: events.append("fence"), save_recovery=lambda: events.append("save"),
+        fence=lambda: events.append("fence"),
+        save_recovery=lambda: events.append("save"),
     )
     _BatchSession.checkpoint_state(session, {"atomic_joint_status": "candidate"})
     assert session.state_draft["source_review"] == pending
-    _BatchSession.checkpoint_state(session, {
-        **session.state_draft, "native_staging": {"source_review": approved},
-    })
+    _BatchSession.checkpoint_state(
+        session,
+        {
+            **session.state_draft,
+            "native_staging": {"source_review": approved},
+        },
+    )
     assert session.state_draft["source_review"] == approved
     assert _saved_source_review(session.state_draft) == approved
     _BatchSession.checkpoint_state(session, {"atomic_joint_status": "rejected"})
@@ -109,15 +127,25 @@ def test_actual_checkpoint_preserves_failure_and_new_nested_approval_over_old_pe
 
 @pytest.mark.parametrize("interrupt", [False, True], ids=["ordinary", "publication-rollback"])
 def test_source_review_sdk_correction_publication_and_cold_recovery(
-    connection_factory, postgres_database_url, tenant, tmp_path, monkeypatch,
-    interrupt, record_property,
+    connection_factory,
+    postgres_database_url,
+    tenant,
+    tmp_path,
+    monkeypatch,
+    interrupt,
+    record_property,
 ):
     with connection_factory() as connection:
-        record_property("owned_test_database", connection.execute(
-            "SELECT current_database(), oid FROM pg_database WHERE datname=current_database()"
-        ).fetchone())
+        record_property(
+            "owned_test_database",
+            connection.execute(
+                "SELECT current_database(), oid FROM pg_database WHERE datname=current_database()"
+            ).fetchone(),
+        )
     app, ids, viewer = staged(
-        connection_factory, tenant, ORIGINALS,
+        connection_factory,
+        tenant,
+        ORIGINALS,
         write_capabilities=frozenset({RunCapability.OBJECT_STATE}),
     )
     atlas = register_object(app.objects, tenant, "Atlas", "source-review-atlas")
@@ -159,71 +187,142 @@ def test_source_review_sdk_correction_publication_and_cold_recovery(
             contacts.append("native-author")
             assert len(sessions) == 1
             session = sessions[0]
-            packet = json.loads(prompt.split("BELIEF_RECONCILIATION_REQUEST_JSON_BEGIN\n")[1].split(
-                "\nBELIEF_RECONCILIATION_REQUEST_JSON_END"
-            )[0])
-            owner = next(row["handle"] for row in packet["object_catalog"]
-                         if row["canonical_name"] == "Atlas")
+            packet = json.loads(
+                prompt.split("BELIEF_RECONCILIATION_REQUEST_JSON_BEGIN\n")[1].split(
+                    "\nBELIEF_RECONCILIATION_REQUEST_JSON_END"
+                )[0]
+            )
+            owner = next(
+                row["handle"]
+                for row in packet["object_catalog"]
+                if row["canonical_name"] == "Atlas"
+            )
             sources = packet["trigger_evidence_handles"]
             assert len(sources) == 2 and all(source.startswith("R") for source in sources)
-            proposal = {"identity_batch": None, "response": {
-                "kind": "finalize", "objects": [{
-                    "object": owner, "beliefs": [{
-                        "decision": "current", "stable_question": "What is Atlas capacity?",
-                        "current_answer": WRONG, "admission_path": "direct_durable",
-                        "consequence": "Retains capacity before and after restart.",
-                        "basis_evidence_handles": sources, "contextual_objects": [],
-                    }], "remove": [],
-                }], "open_investigations": [], "investigation_decisions": [],
-            }}
+            proposal = {
+                "identity_batch": None,
+                "response": {
+                    "kind": "finalize",
+                    "objects": [
+                        {
+                            "object": owner,
+                            "beliefs": [
+                                {
+                                    "decision": "current",
+                                    "stable_question": "What is Atlas capacity?",
+                                    "current_answer": WRONG,
+                                    "admission_path": "direct_durable",
+                                    "consequence": "Retains capacity before and after restart.",
+                                    "basis_evidence_handles": sources,
+                                    "contextual_objects": [],
+                                }
+                            ],
+                            "remove": [],
+                        }
+                    ],
+                    "open_investigations": [],
+                    "investigation_decisions": [],
+                },
+            }
 
             async def drive():
                 async with client(command, environment) as sdk:
                     tools = {tool.name for tool in (await sdk.list_tools()).tools}
                     assert not any("approve" in name or "source_review" in name for name in tools)
-                    missing = (await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {
-                        "submission": proposal,
-                    }))).structured_content
+                    missing = (
+                        await assess_fixture_support(
+                            sdk,
+                            await sdk.call_tool(
+                                "stage_state_changes",
+                                {
+                                    "submission": proposal,
+                                },
+                            ),
+                        )
+                    ).structured_content
                     assert not missing["settled"] and missing["required_state_reviews"], missing
                     (required,) = missing["required_state_reviews"]
-                    staged_wrong = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {
-                        "additions": [{
-                            "target": draft_choice(missing, kind="collection", label="objects"),
-                            "value": {"object": required["object"], "beliefs": [{
-                                "belief": required["belief"], "decision": "unaffected",
-                            }], "remove": []},
-                        }],
-                    }}))).structured_content
+                    staged_wrong = (
+                        await assess_fixture_support(
+                            sdk,
+                            await sdk.call_tool(
+                                "amend_state_changes",
+                                {
+                                    "amendment": {
+                                        "additions": [
+                                            {
+                                                "target": draft_choice(
+                                                    missing, kind="collection", label="objects"
+                                                ),
+                                                "value": {
+                                                    "object": required["object"],
+                                                    "beliefs": [
+                                                        {
+                                                            "belief": required["belief"],
+                                                            "decision": "unaffected",
+                                                        }
+                                                    ],
+                                                    "remove": [],
+                                                },
+                                            }
+                                        ],
+                                    }
+                                },
+                            ),
+                        )
+                    ).structured_content
                     assert staged_wrong["settled"], staged_wrong
                     rejection = session.require_source_review(FINDING)
                     assert not rejection["settled"] and "same reporter" in str(rejection)
                     assert rows(connection_factory) == before
 
-                    for change in ({}, {"consequence": "Capacity informs restart readiness."},
-                                   {"current_answer": CORRECTED}):
-                        view = (await sdk.call_tool("read_state_draft", {
-                            "query": {},
-                        })).structured_content
-                        updates = [] if not change else [{
-                            "target": draft_choice(view, fields=tuple(change)), "fields": change,
-                        }]
-                        pending = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {
-                            "amendment": {"updates": updates},
-                        }))).structured_content
+                    for change in (
+                        {},
+                        {"consequence": "Capacity informs restart readiness."},
+                        {"current_answer": CORRECTED},
+                    ):
+                        view = (
+                            await sdk.call_tool(
+                                "read_state_draft",
+                                {
+                                    "query": {},
+                                },
+                            )
+                        ).structured_content
+                        updates = (
+                            []
+                            if not change
+                            else [
+                                {
+                                    "target": draft_choice(view, fields=tuple(change)),
+                                    "fields": change,
+                                }
+                            ]
+                        )
+                        pending = (
+                            await assess_fixture_support(
+                                sdk,
+                                await sdk.call_tool(
+                                    "amend_state_changes",
+                                    {
+                                        "amendment": {"updates": updates},
+                                    },
+                                ),
+                            )
+                        ).structured_content
                         assert not pending["settled"] and "same reporter" in str(pending), pending
                         assert rows(connection_factory) == before
                         with pytest.raises(ValueError, match="pending"):
                             session.finalize({"result": {"done": True}})
 
-                    read = await sdk.call_tool("read_evidence", {"reads": [
-                        {"evidence": source, "part": "full"} for source in sources
-                    ]})
+                    read = await sdk.call_tool(
+                        "read_evidence",
+                        {"reads": [{"evidence": source, "part": "full"} for source in sources]},
+                    )
                     assert not read.is_error, read
                     material = read.structured_content
                     assert len(material["reads"]) == 2
-                    delivered = {
-                        item["passages"][0]["text"] for item in material["reads"]
-                    }
+                    delivered = {item["passages"][0]["text"] for item in material["reads"]}
                     assert delivered == set(ORIGINALS)
                     candidate = session.read_issued({})["submission"]
                     new_answer = candidate["response"]["objects"][0]["beliefs"][0]
@@ -234,9 +333,17 @@ def test_source_review_sdk_correction_publication_and_cold_recovery(
                     approved = session.approve_source_review(candidate)
                     assert not approved["settled"] and approved["source_support_required"], approved
                     assert session._source_review["approved"]
-                    acknowledged = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {
-                        "amendment": {"updates": []},
-                    }))).structured_content
+                    acknowledged = (
+                        await assess_fixture_support(
+                            sdk,
+                            await sdk.call_tool(
+                                "amend_state_changes",
+                                {
+                                    "amendment": {"updates": []},
+                                },
+                            ),
+                        )
+                    ).structured_content
                     assert acknowledged["settled"], acknowledged
                     assert rows(connection_factory) == before
                     proof.update(source_reviewed=True, sdk_acknowledged=True)
@@ -261,11 +368,16 @@ def test_source_review_sdk_correction_publication_and_cold_recovery(
     assert checkpoints[-1]["source_review"]["approved"]
 
     request = tmp_path / "cold-source-review-request.json"
-    request.write_text(json.dumps({
-        "dsn": postgres_database_url, "principal": viewer.model_dump(mode="json"),
-        "sources": list(ids),
-    }))
-    cold_code = r'''
+    request.write_text(
+        json.dumps(
+            {
+                "dsn": postgres_database_url,
+                "principal": viewer.model_dump(mode="json"),
+                "sources": list(ids),
+            }
+        )
+    )
+    cold_code = r"""
 import json,sys
 import psycopg
 from pathlib import Path
@@ -285,12 +397,15 @@ app=compose_runtime(connect,ScriptedProvider(()),identity_model=NoModel(),semant
 model=CodexCliProvider(CodexCliConfig(),runner=forbidden,tool_runner=forbidden)
 r=SharedIdentityBatchRunner(app,model,CONFIG).run(PrincipalContext.model_validate_json(json.dumps(p['principal'])),tuple(p['sources']))
 print(json.dumps({'acknowledged':r.acknowledged,'replayed':r.replayed}))
-'''
+"""
 
     def cold(mode):
         completed = subprocess.run(
             [sys.executable, "-c", cold_code, str(request), mode],
-            env={**os.environ, "PYTHONPATH": "src:."}, text=True, capture_output=True, check=False,
+            env={**os.environ, "PYTHONPATH": "src:."},
+            text=True,
+            capture_output=True,
+            check=False,
         )
         assert completed.returncode == 0, completed.stdout + completed.stderr
         return json.loads(completed.stdout)
@@ -310,7 +425,13 @@ print(json.dumps({'acknowledged':r.acknowledged,'replayed':r.replayed}))
     assert cold("readonly") == {"acknowledged": True, "replayed": True}
     assert rows(connection_factory) == after
     assert contacts == ["native-author"] and all(proof.values())
-    record_property("native_source_review", {
-        "rollback": interrupt, "one_contact": True, "two_originals_reviewed": True,
-        "exact_correction_published": True, "fresh_readonly_replay": True,
-    })
+    record_property(
+        "native_source_review",
+        {
+            "rollback": interrupt,
+            "one_contact": True,
+            "two_originals_reviewed": True,
+            "exact_correction_published": True,
+            "fresh_readonly_replay": True,
+        },
+    )

@@ -21,11 +21,14 @@ SECRET = SecretStr("synthetic-signing-secret")
 
 def _request(body: bytes) -> WebhookIngressRequestV1:
     timestamp = str(int(NOW.timestamp()))
-    signature = "v0=" + hmac.new(
-        SECRET.get_secret_value().encode(),
-        b"v0:" + timestamp.encode() + b":" + body,
-        hashlib.sha256,
-    ).hexdigest()
+    signature = (
+        "v0="
+        + hmac.new(
+            SECRET.get_secret_value().encode(),
+            b"v0:" + timestamp.encode() + b":" + body,
+            hashlib.sha256,
+        ).hexdigest()
+    )
     return WebhookIngressRequestV1(
         path="/webhooks/slack",
         headers={
@@ -62,9 +65,7 @@ def test_event_reloads_exact_authority_and_acks_only_after_custody(
     configuration = object()
     authority = object()
     observed: dict[str, Any] = {}
-    lifecycle = SimpleNamespace(
-        snapshot=SimpleNamespace(state=SourceConnectionStateV1.ACTIVE)
-    )
+    lifecycle = SimpleNamespace(snapshot=SimpleNamespace(state=SourceConnectionStateV1.ACTIVE))
     loads = 0
 
     def load() -> object:

@@ -115,7 +115,9 @@ class ProductGoalWorkHttpApp:
                         raise ValueError("Resume verification uses only the saved Work basis")
                     state = await asyncio.to_thread(
                         service.resume_verification,
-                        principal, state.pursuit_id, command_id=command.command_id,
+                        principal,
+                        state.pursuit_id,
+                        command_id=command.command_id,
                         expected_version=command.expected_version,
                     )
                 elif command.kind in {"correct", "replan"}:

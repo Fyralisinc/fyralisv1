@@ -3,6 +3,7 @@ import pytest
 
 def test_inquiry_lookup_obeys_the_shared_pursuit_tool_cap():
     from types import SimpleNamespace
+
     from fyralis.providers.pursuit_dispatch import PursuitDispatch, pursuit_dispatch
     from fyralis.semantic_loop.runtime import SemanticLoop
     from tests.support.providers_native_belief_search import native_turn
@@ -37,8 +38,8 @@ def test_inquiry_lookup_obeys_the_shared_pursuit_tool_cap():
     assert len(searches) == 1
 
 
-from fyralis.foundation import ObjectId
-from fyralis.semantic_loop.inquiry_lookup import (
+from fyralis.foundation import ObjectId  # noqa: E402
+from fyralis.semantic_loop.inquiry_lookup import (  # noqa: E402
     InvestigationLookupItem,
     rank_open_inquiries,
     review_inquiry_opening,

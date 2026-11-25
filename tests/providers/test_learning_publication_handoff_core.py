@@ -328,8 +328,11 @@ def test_native_clock_reserves_goal_time_without_extra_contact_and_cold_replays(
         return subprocess.CompletedProcess(command, 0, "", "")
 
     provider = CodexCliProvider(
-        CodexCliConfig(executable="/providers-disabled/codex", timeout_seconds=200,
-                       learning_goal_timeout_seconds=600),
+        CodexCliConfig(
+            executable="/providers-disabled/codex",
+            timeout_seconds=200,
+            learning_goal_timeout_seconds=600,
+        ),
         tool_runner=runner,
     )
     loop, frontier, seed = _runtime(

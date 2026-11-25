@@ -240,7 +240,9 @@ class PostgresWorkStore:
             if row["lease_until"] is not None and row["lease_until"] > now:
                 return None
             if row["lease_until"] is not None:
-                frame = interrupt_parallel_reads(frame, now, AccessLabel(tenant_id=principal.tenant_id))
+                frame = interrupt_parallel_reads(
+                    frame, now, AccessLabel(tenant_id=principal.tenant_id)
+                )
             if frame.request.deadline <= now or frame.phase == "model_reserved":
                 frame = frame.model_copy(
                     update={
@@ -344,7 +346,7 @@ class PostgresWorkStore:
         _lease_until: datetime | None = None,
     ) -> WorkFrame:
         payload = canonical_json({"version": expected_version, **intent})
-        with (nullcontext(_connection) if _connection is not None else self.connect()) as conn:
+        with nullcontext(_connection) if _connection is not None else self.connect() as conn:
             row = self._load(
                 conn, principal, work_id, lock=True, check_labels=intent.get("kind") != "cancel"
             )
@@ -363,7 +365,12 @@ class PostgresWorkStore:
                 raise WorkConflict("Read the current work version before changing it")
             frame = change(row["frame"])
             frame = self._write(
-                conn, principal, row, frame, str(intent["kind"]), fence=row["fence"] + 1,
+                conn,
+                principal,
+                row,
+                frame,
+                str(intent["kind"]),
+                fence=row["fence"] + 1,
                 lease_until=_lease_until,
             )
             conn.execute(

@@ -94,7 +94,6 @@ from fyralis.providers.learning_wire import (
 )
 from fyralis.providers.wire_references import IssuedReferenceError, resolve_handles
 from fyralis.semantic_loop import (
-    GoalNextAdmissionError,
     GOAL_REVIEW_PROMPT,
     IDENTITY_REVIEW_PROMPT,
     INLINE_SEARCH_GUIDANCE,
@@ -112,6 +111,7 @@ from fyralis.semantic_loop import (
     CallbackCapability,
     CapabilityPublicationRejected,
     ContinueInvestigationCall,
+    GoalNextAdmissionError,
     GoalReviewSession,
     IdentityReviewSession,
     InlineCodeSearchExecutorV2,
@@ -5344,10 +5344,17 @@ treat an existing Object as new.
             callback = prepared[seed_id].native.read_source if seed_id in prepared else None
             if callback is None:
                 raise ValueError("Prepare the selected question before reading its complete source")
-            return handles.issue(callback(
-                payload["source_locator"], offset=payload.get("offset"),
-                **({"scope": payload["scope"]} if payload.get("scope") == "conversation" else {}),
-            ))
+            return handles.issue(
+                callback(
+                    payload["source_locator"],
+                    offset=payload.get("offset"),
+                    **(
+                        {"scope": payload["scope"]}
+                        if payload.get("scope") == "conversation"
+                        else {}
+                    ),
+                )
+            )
 
         def lookup_investigations(payload: dict[str, Any]) -> dict[str, Any]:
             seed_id = payload.get("seed_id")
@@ -9402,7 +9409,8 @@ def _call_schema(request: SemanticTurnRequest, tool: SemanticToolName) -> dict[s
                 evidence_tokens,
                 object_tokens,
                 sorted(
-                    item.investigation_id for item in request.question_uncertainties
+                    item.investigation_id
+                    for item in request.question_uncertainties
                     if item.investigation_id is not None
                 ),
                 execution_check=True,

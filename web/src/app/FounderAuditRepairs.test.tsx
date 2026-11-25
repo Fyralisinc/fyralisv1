@@ -1,4 +1,4 @@
-import { findAskSurface } from '../test/askSurface';
+import { findAskSurface } from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   fireEvent,
@@ -142,7 +142,9 @@ it("UX22 returns visibly to the same answer after a Home and Updates detour", as
   await user.click(screen.getByRole("button", { name: "Send to Fyralis" }));
   const answer = await findAskSurface();
   expect(
-    await within(answer).findByText("What prevents Atlas launch?", {selector: ".conversation-question"}),
+    await within(answer).findByText("What prevents Atlas launch?", {
+      selector: ".conversation-question",
+    }),
   ).toBeVisible();
   await user.click(
     screen.getAllByRole("button", { name: "Company updates" })[0],
@@ -153,7 +155,9 @@ it("UX22 returns visibly to the same answer after a Home and Updates detour", as
   await user.click(
     screen.getByRole("button", { name: "Close notifications workspace" }),
   );
-  await user.click(screen.getByRole('button',{name:/Return to conversation/}));
+  await user.click(
+    screen.getByRole("button", { name: /Return to conversation/ }),
+  );
   expect(await findAskSurface()).toBeVisible();
   // A real Home navigation establishes the saved-answer exploration state.
   await user.click(screen.getByRole("button", { name: "Home" }));
@@ -165,8 +169,12 @@ it("UX22 returns visibly to the same answer after a Home and Updates detour", as
   );
   const updates = await screen.findByRole("main", { name: "Company updates" });
   expect(updates).toBeVisible();
-  await user.click(screen.getByRole("button", { name: /Return to conversation/ }));
-  expect(screen.queryByRole("button", { name: /Return to conversation/ })).toBeNull();
+  await user.click(
+    screen.getByRole("button", { name: /Return to conversation/ }),
+  );
+  expect(
+    screen.queryByRole("button", { name: /Return to conversation/ }),
+  ).toBeNull();
   expect(updates).not.toBeVisible();
   expect(new URLSearchParams(window.location.search).get("panel")).toBeNull();
   expect(useUI.getState().utility).toBeUndefined();

@@ -98,9 +98,7 @@ def test_lifecycle_fences_before_grafana_verification(monkeypatch: pytest.Monkey
     configuration = SimpleNamespace(webhook=SimpleNamespace())
     handler = GrafanaWebhookCustodyHandlerV1(
         load_configuration=lambda: configuration,  # type: ignore[arg-type]
-        load_lifecycle=lambda _configuration: _lifecycle(
-            SourceConnectionStateV1.DISCONNECTED
-        ),
+        load_lifecycle=lambda _configuration: _lifecycle(SourceConnectionStateV1.DISCONNECTED),
         resolve_signing_secret=lambda: SecretStr("signing-secret"),
         replay_guard=lambda _configuration: object(),  # type: ignore[return-value]
         objects=object(),  # type: ignore[arg-type]

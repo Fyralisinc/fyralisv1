@@ -25,11 +25,12 @@ export function HomeWorkAttention({
 }) {
   const [visible, setVisible] = useState(3);
   const assignments = useAssignments(active && workAvailable && !!actor);
-  const interrupted = assignments.isError || !workAvailable || !actor
-    ? []
-    : assignments.data?.pages.flatMap((page) => page.items).filter(
-        (item) => item.next_action === "resume_verification",
-      ) ?? [];
+  const interrupted =
+    assignments.isError || !workAvailable || !actor
+      ? []
+      : (assignments.data?.pages
+          .flatMap((page) => page.items)
+          .filter((item) => item.next_action === "resume_verification") ?? []);
   // Native Work.list is tenant AND principal scoped, not the set of all readable shared jobs.
   const waiting = useInfiniteQuery({
     queryKey: ["work-attention", actor, "waiting"],
@@ -101,7 +102,10 @@ export function HomeWorkAttention({
         : [];
     });
   });
-  const reads = [...(workAvailable ? [assignments, ...workReads] : []), ...requests];
+  const reads = [
+    ...(workAvailable ? [assignments, ...workReads] : []),
+    ...requests,
+  ];
   const failed = reads.some((read) => read.isError);
   const pending = reads.some((read) => read.isLoading);
   const limited = requests.some(
@@ -152,9 +156,15 @@ export function HomeWorkAttention({
         </p>
       )}
       {interrupted.slice(0, visible).map((assignment) => (
-        <article className="home-action-card home-attention-goal" key={assignment.assignment_id}>
-          <button className="home-goal-entry" data-home-goal-entry
-            onClick={() => onOpenWork(assignment.assignment_id)}>
+        <article
+          className="home-action-card home-attention-goal"
+          key={assignment.assignment_id}
+        >
+          <button
+            className="home-goal-entry"
+            data-home-goal-entry
+            onClick={() => onOpenWork(assignment.assignment_id)}
+          >
             <span className="home-goal-entry-copy">
               <strong>{assignment.title}</strong>
               <span className="home-attention-reason">
@@ -162,7 +172,9 @@ export function HomeWorkAttention({
               </span>
               <small>Fyralis work</small>
             </span>
-            <span className="home-goal-open">Open work <ForwardIcon /></span>
+            <span className="home-goal-open">
+              Open work <ForwardIcon />
+            </span>
           </button>
         </article>
       ))}
@@ -226,7 +238,9 @@ export function HomeWorkAttention({
       {[assignments, ...workReads].some((read) => read.hasNextPage) && (
         <button
           className="home-more"
-          disabled={[assignments, ...workReads].some((read) => read.isFetchingNextPage)}
+          disabled={[assignments, ...workReads].some(
+            (read) => read.isFetchingNextPage,
+          )}
           onClick={() =>
             [assignments, ...workReads]
               .filter((read) => read.hasNextPage)

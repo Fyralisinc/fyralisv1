@@ -34,29 +34,42 @@ def delivery_scenario(connect, tenant):
             "FROM semantic_runs.investigations inquiry "
             "JOIN semantic_runs.investigation_seed_evidence seed "
             "USING (tenant_id,investigation_id) "
-            "WHERE inquiry.investigation_id=%s", (first,),
+            "WHERE inquiry.investigation_id=%s",
+            (first,),
         ).fetchone()
     seed = app.evidence.get(tenant, seed_id, viewer)
     owner = app.objects.get(tenant, owner_id, viewer)
     _seed_state(app, tenant, viewer, owner, seed, 3)
     _run(app.retrieval, app.journal, tenant, viewer, seed, "delivery-inquiries")
     opened = app.investigations.apply_effects(
-        tenant, RunId("delivery-inquiries"), tuple(
+        tenant,
+        RunId("delivery-inquiries"),
+        tuple(
             _open_effect(
                 question=f"What delivery milestone decision resolves dependency {index}?",
                 resolution_need=f"A delivery milestone dependency {index} decision.",
-                seed_evidence_ids=(seed.evidence_id,), focus_object_ids=(owner.object_id,),
-                effect_ordinal=index + 1, reviewed_investigation_ids=(first,),
+                seed_evidence_ids=(seed.evidence_id,),
+                focus_object_ids=(owner.object_id,),
+                effect_ordinal=index + 1,
+                reviewed_investigation_ids=(first,),
                 novelty_reason=f"Dependency {index} is an independent milestone decision.",
-            ) for index in range(4)
-        ), (), max_open=100, inactivity_window=5_000,
+            )
+            for index in range(4)
+        ),
+        (),
+        max_open=100,
+        inactivity_window=5_000,
     )
     return app, ids, viewer, owner, (first, *opened.opened_investigation_ids)
 
 
 @pytest.mark.parametrize("interrupt", [False, True], ids=["publication", "rollback-recovery"])
 def test_native_inquiry_pages_bound_state_history_work_and_publish_reuse(
-    connection_factory, tenant, monkeypatch, interrupt, record_property,
+    connection_factory,
+    tenant,
+    monkeypatch,
+    interrupt,
+    record_property,
 ):
     app, ids, viewer, owner, inquiries = delivery_scenario(connection_factory, tenant)
     # Select the already-existing owner as a State read target while leaving inquiry
@@ -65,16 +78,28 @@ def test_native_inquiry_pages_bound_state_history_work_and_publish_reuse(
     from tests.retrieval.conftest import bind_objects
 
     source = candidate(
-        tenant, "decisions", "delivery-state-source", "1", order=1,
+        tenant,
+        "decisions",
+        "delivery-state-source",
+        "1",
+        order=1,
         content=SOURCE + " Atlas reviews the milestone.",
-    ).model_copy(update={
-        "attributes": (("native_signal_type", "architecture_decisions.adr.decision"),),
-    })
+    ).model_copy(
+        update={
+            "attributes": (("native_signal_type", "architecture_decisions.adr.decision"),),
+        }
+    )
     ids = (app.evidence.append_for_identity(source, "delivery-state-source").evidence.evidence_id,)
     bind_objects(app.objects, app.evidence.get(tenant, ids[0], viewer), (owner,), viewer)
-    monkeypatch.setattr(app.semantic_loop, "initial_investigation_catalog", lambda request: {
-        "complete": False, "items": [], "total": len(inquiries),
-    })
+    monkeypatch.setattr(
+        app.semantic_loop,
+        "initial_investigation_catalog",
+        lambda request: {
+            "complete": False,
+            "items": [],
+            "total": len(inquiries),
+        },
+    )
     preparations = count_preparations(app.semantic_loop, monkeypatch)
     history, load_history = [], app.object_states.load_history
 
@@ -113,17 +138,24 @@ def test_native_inquiry_pages_bound_state_history_work_and_publish_reuse(
                     query = {
                         "question": "What establishes the delivery milestone?",
                         "resolution_need": "A delivery milestone decision.",
-                        "focus_objects": [], "limit": 2,
+                        "focus_objects": [],
+                        "limit": 2,
                     }
-                    mistaken = await sdk.call_tool("lookup_investigations", {
-                        "query": {**query, "focus_objects": ["h_unissued"]},
-                    })
+                    mistaken = await sdk.call_tool(
+                        "lookup_investigations",
+                        {
+                            "query": {**query, "focus_objects": ["h_unissued"]},
+                        },
+                    )
                     assert mistaken.structured_content["status"] == "rejected"
                     found, next_query = [], query
                     while True:
-                        corrected = await sdk.call_tool("lookup_investigations", {
-                            "query": next_query,
-                        })
+                        corrected = await sdk.call_tool(
+                            "lookup_investigations",
+                            {
+                                "query": next_query,
+                            },
+                        )
                         assert not corrected.is_error, corrected
                         page = corrected.structured_content
                         assert page["reference_authority"] == "reuse_only"
@@ -147,9 +179,12 @@ def test_native_inquiry_pages_bound_state_history_work_and_publish_reuse(
             assert advanced.turn.activated_investigations == ()
             assert cached.state == old_state
             self.work = {
-                "pages": len(page_sizes), "delivered_inquiries": len(found),
-                "cold_builds_before_pages": work[0], "cold_builds_after_pages": len(preparations),
-                "history_reads_before_pages": work[1], "history_reads_after_pages": len(history),
+                "pages": len(page_sizes),
+                "delivered_inquiries": len(found),
+                "cold_builds_before_pages": work[0],
+                "cold_builds_after_pages": len(preparations),
+                "history_reads_before_pages": work[1],
+                "history_reads_after_pages": len(history),
             }
             with app.database_scope.publication(repeatable_read=True):
                 fresh = app.semantic_loop.prepare_identity_context(advanced.request)
@@ -157,17 +192,27 @@ def test_native_inquiry_pages_bound_state_history_work_and_publish_reuse(
                 assert fresh.state.object_state_snapshot == advanced.state.object_state_snapshot
                 assert fresh.state.exposure == advanced.state.exposure
             result = super().propose_atomic_joint_batch(
-                request, sources, search, lookup, current, **kwargs,
+                request,
+                sources,
+                search,
+                lookup,
+                current,
+                **kwargs,
             )
-            result["response"]["open_investigations"] = [{
-                "focus_objects": ["S1/N1"],
-                "question": "What fixes release timing?",
-                "resolution_need": "An authorized launch date.",
-                "materiality": "Launch coordination depends on the answer.",
-                "seed_evidence_handles": [h.token for h in before.context.trigger.evidence_handles],
-                "novelty_reason": None, "reuse_investigation_id": inquiries[-1],
-                "reviewed_investigation_ids": ["forged-model-coverage"],
-            }]
+            result["response"]["open_investigations"] = [
+                {
+                    "focus_objects": ["S1/N1"],
+                    "question": "What fixes release timing?",
+                    "resolution_need": "An authorized launch date.",
+                    "materiality": "Launch coordination depends on the answer.",
+                    "seed_evidence_handles": [
+                        h.token for h in before.context.trigger.evidence_handles
+                    ],
+                    "novelty_reason": None,
+                    "reuse_investigation_id": inquiries[-1],
+                    "reviewed_investigation_ids": ["forged-model-coverage"],
+                }
+            ]
             return result
 
     model = Model()
@@ -178,7 +223,10 @@ def test_native_inquiry_pages_bound_state_history_work_and_publish_reuse(
             raise RuntimeError("injected publication rollback after inquiry delivery")
 
     runner = SharedIdentityBatchRunner(
-        app, model, config, fault=fail_publication if interrupt else None,
+        app,
+        model,
+        config,
+        fault=fail_publication if interrupt else None,
     )
     if interrupt:
         with pytest.raises(RuntimeError, match="injected publication rollback"):
@@ -197,7 +245,8 @@ def test_native_inquiry_pages_bound_state_history_work_and_publish_reuse(
         assert connection.execute(
             "SELECT disposition,investigation_id "
             "FROM semantic_runs.investigation_opening_admissions "
-            "WHERE investigation_id=%s AND disposition='reused'", (inquiries[-1],),
+            "WHERE investigation_id=%s AND disposition='reused'",
+            (inquiries[-1],),
         ).fetchone() == ("reused", inquiries[-1])
         assert connection.execute(
             "SELECT count(*) FROM semantic_runs.goal_versions",
@@ -215,23 +264,32 @@ def test_native_inquiry_pages_bound_state_history_work_and_publish_reuse(
             pytest.fail("Saved source replay must not contact a provider")
 
     cold = compose_runtime(
-        connection_factory, ScriptedProvider(()), identity_model=NoModel(),
-        semantic_config=config, normal_write_capabilities=app.normal_write_capabilities,
+        connection_factory,
+        ScriptedProvider(()),
+        identity_model=NoModel(),
+        semantic_config=config,
+        normal_write_capabilities=app.normal_write_capabilities,
     )
     assert SharedIdentityBatchRunner(cold, ForbiddenModel(), config).run(viewer, ids).replayed
     assert _canonical_rows(connection_factory) == published
     assert len(preparations) == (3 if interrupt else 2)
     assert len(history) == (4 if interrupt else 3)
-    record_property("inquiry_delivery_work", {
-        **model.work, "rollback": interrupt, "scripted_contacts": model.calls,
-        "total_cold_builds_including_fresh_oracle": len(preparations),
-        "total_history_reads_including_fresh_oracle": len(history),
-        "new_composition_replay": True,
-    })
+    record_property(
+        "inquiry_delivery_work",
+        {
+            **model.work,
+            "rollback": interrupt,
+            "scripted_contacts": model.calls,
+            "total_cold_builds_including_fresh_oracle": len(preparations),
+            "total_history_reads_including_fresh_oracle": len(history),
+            "new_composition_replay": True,
+        },
+    )
 
 
 def test_inquiry_delivery_advancement_preserves_governing_scope_and_failed_transaction_controls(
-    connection_factory, tenant,
+    connection_factory,
+    tenant,
 ):
     app, ids, viewer, _, inquiries = delivery_scenario(connection_factory, tenant)
     request = selection_request(app, ids, viewer)
@@ -245,36 +303,72 @@ def test_inquiry_delivery_advancement_preserves_governing_scope_and_failed_trans
         grown = first.model_copy(update={"prior_inquiry_lookup_ids": (inquiries[0], inquiries[1])})
         advanced = app.semantic_loop.advance_identity_context(grown, advanced)
         assert advanced is not None and advanced.turn == prepared.turn
-        assert app.semantic_loop.advance_identity_context(
-            advanced.request.model_copy(update={"prior_inquiry_lookup_ids": (inquiries[0],)}),
-            advanced,
-        ) is None
-        selection = app.semantic_loop.select_investigation(grown, {
-            "select_investigation_id": inquiries[0],
-            "evidence_handles": [grown.context.trigger.evidence_handles[0].token],
-            "reason": "This record advances the selected delivery inquiry.",
-        })
+        assert (
+            app.semantic_loop.advance_identity_context(
+                advanced.request.model_copy(update={"prior_inquiry_lookup_ids": (inquiries[0],)}),
+                advanced,
+            )
+            is None
+        )
+        selection = app.semantic_loop.select_investigation(
+            grown,
+            {
+                "select_investigation_id": inquiries[0],
+                "evidence_handles": [grown.context.trigger.evidence_handles[0].token],
+                "reason": "This record advances the selected delivery inquiry.",
+            },
+        )
         variants = (
             grown.model_copy(update={"prior_investigation_selections": (selection,)}),
             grown.model_copy(update={"principal": viewer.model_copy(update={"policy_version": 2})}),
-            grown.model_copy(update={"config": grown.config.model_copy(update={
-                "max_search_rounds": 0,
-            })}),
-            grown.model_copy(update={"context": grown.context.model_copy(update={
-                "snapshot": grown.context.snapshot.model_copy(update={
-                    "evidence_cutoff_sequence": grown.context.snapshot.evidence_cutoff_sequence + 1,
-                }),
-            })}),
-            grown.model_copy(update={"context": grown.context.model_copy(update={
-                "visible_evidence": grown.context.visible_evidence[1:],
-            })}),
-            grown.model_copy(update={"context": grown.context.model_copy(update={
-                "visible_evidence": (
-                    grown.context.visible_evidence[0].model_copy(update={
-                        "quality_flags": ("changed delivered input",),
-                    }), *grown.context.visible_evidence[1:],
-                ),
-            })}),
+            grown.model_copy(
+                update={
+                    "config": grown.config.model_copy(
+                        update={
+                            "max_search_rounds": 0,
+                        }
+                    )
+                }
+            ),
+            grown.model_copy(
+                update={
+                    "context": grown.context.model_copy(
+                        update={
+                            "snapshot": grown.context.snapshot.model_copy(
+                                update={
+                                    "evidence_cutoff_sequence": grown.context.snapshot.evidence_cutoff_sequence
+                                    + 1,
+                                }
+                            ),
+                        }
+                    )
+                }
+            ),
+            grown.model_copy(
+                update={
+                    "context": grown.context.model_copy(
+                        update={
+                            "visible_evidence": grown.context.visible_evidence[1:],
+                        }
+                    )
+                }
+            ),
+            grown.model_copy(
+                update={
+                    "context": grown.context.model_copy(
+                        update={
+                            "visible_evidence": (
+                                grown.context.visible_evidence[0].model_copy(
+                                    update={
+                                        "quality_flags": ("changed delivered input",),
+                                    }
+                                ),
+                                *grown.context.visible_evidence[1:],
+                            ),
+                        }
+                    )
+                }
+            ),
         )
         for changed in variants:
             assert app.semantic_loop.advance_identity_context(changed, advanced) is None
@@ -294,7 +388,9 @@ def test_inquiry_delivery_advancement_preserves_governing_scope_and_failed_trans
 
 
 def test_inquiry_delivery_keeps_fresh_authority_and_restores_after_withdrawal(
-    connection_factory, tenant, monkeypatch,
+    connection_factory,
+    tenant,
+    monkeypatch,
 ):
     app, ids, viewer, _, inquiries = delivery_scenario(connection_factory, tenant)
     request = selection_request(app, ids, viewer)
@@ -302,9 +398,12 @@ def test_inquiry_delivery_keeps_fresh_authority_and_restores_after_withdrawal(
     session.fence = lambda: None  # Read-only fixture has no batch workflow lease.
     preparations = count_preparations(app.semantic_loop, monkeypatch)
     first = session.turn()
-    page = session.lookup_investigations({
-        "question": "What establishes the delivery milestone?", "limit": 2,
-    })
+    page = session.lookup_investigations(
+        {
+            "question": "What establishes the delivery milestone?",
+            "limit": 2,
+        }
+    )
     assert page["items"]
     assert session.turn() == first and len(preparations) == 1
     saved = session._context_preparation
@@ -312,8 +411,8 @@ def test_inquiry_delivery_keeps_fresh_authority_and_restores_after_withdrawal(
     # addition was read-only inquiry custody. A changed fresh stamp cannot reuse it.
     with connection_factory() as connection:
         connection.execute(
-            "UPDATE evidence.items SET access_compartments=ARRAY['withdrawn'] "
-            "WHERE evidence_id=%s", (str(ids[0]),),
+            "UPDATE evidence.items SET access_compartments=ARRAY['withdrawn'] WHERE evidence_id=%s",
+            (str(ids[0]),),
         )
     with pytest.raises(RetrievalHandleError):
         session.lookup_investigations({"question": "What establishes the delivery milestone?"})
@@ -323,9 +422,12 @@ def test_inquiry_delivery_keeps_fresh_authority_and_restores_after_withdrawal(
             "UPDATE evidence.items SET access_compartments=ARRAY[]::text[] WHERE evidence_id=%s",
             (str(ids[0]),),
         )
-    restored = session.lookup_investigations({
-        "question": "What establishes the delivery milestone?", "limit": 50,
-    })
+    restored = session.lookup_investigations(
+        {
+            "question": "What establishes the delivery milestone?",
+            "limit": 50,
+        }
+    )
     assert {item["investigation_id"] for item in restored["items"]} == set(inquiries)
     assert session.turn() == first
     assert len(preparations) == 2
@@ -333,22 +435,30 @@ def test_inquiry_delivery_keeps_fresh_authority_and_restores_after_withdrawal(
     with connection_factory() as connection:
         connection.execute(
             "UPDATE semantic_runs.investigations SET state_access_compartments=ARRAY['withdrawn'] "
-            "WHERE investigation_id=%s", (inquiries[0],),
+            "WHERE investigation_id=%s",
+            (inquiries[0],),
         )
-    hidden = session.lookup_investigations({
-        "question": "What establishes the delivery milestone?", "limit": 50,
-    })
+    hidden = session.lookup_investigations(
+        {
+            "question": "What establishes the delivery milestone?",
+            "limit": 50,
+        }
+    )
     assert {item["investigation_id"] for item in hidden["items"]} == set(inquiries[1:])
     assert inquiries[0] in session.inquiry_lookup_ids
     assert len(preparations) == 3
     with connection_factory() as connection:
         connection.execute(
             "UPDATE semantic_runs.investigations SET state_access_compartments=ARRAY[]::text[] "
-            "WHERE investigation_id=%s", (inquiries[0],),
+            "WHERE investigation_id=%s",
+            (inquiries[0],),
         )
-    restored = session.lookup_investigations({
-        "question": "What establishes the delivery milestone?", "limit": 50,
-    })
+    restored = session.lookup_investigations(
+        {
+            "question": "What establishes the delivery milestone?",
+            "limit": 50,
+        }
+    )
     assert {item["investigation_id"] for item in restored["items"]} == set(inquiries)
     assert session.turn() == first
     assert len(preparations) == 4

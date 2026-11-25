@@ -87,19 +87,19 @@ def test_current_managed_successor_never_falls_back_to_legacy_floor(tmp_path: Pa
     active = selected.activation_directory / "notion-installation.json"
     write_private_contract(disabled, successor)
     store = cast(PostgresSourceConnectionStoreV1, LatestStore())
-    assert load_current_notion_configuration_v1(
-        settings, store=store, tenant_id=floor.tenant_id
-    ) is None
-    write_private_contract(active, successor.model_copy(update={"enabled": True}))
-    current = load_current_notion_configuration_v1(
-        settings, store=store, tenant_id=floor.tenant_id
+    assert (
+        load_current_notion_configuration_v1(settings, store=store, tenant_id=floor.tenant_id)
+        is None
     )
+    write_private_contract(active, successor.model_copy(update={"enabled": True}))
+    current = load_current_notion_configuration_v1(settings, store=store, tenant_id=floor.tenant_id)
     assert isinstance(current, ManagedNotionInstallationConfigV2)
     assert current.scope_ids == successor.scope_ids
     active.unlink()
-    assert load_current_notion_configuration_v1(
-        settings, store=store, tenant_id=floor.tenant_id
-    ) is None
+    assert (
+        load_current_notion_configuration_v1(settings, store=store, tenant_id=floor.tenant_id)
+        is None
+    )
 
 
 @pytest.mark.parametrize("field", ["source_instance_id", "expected_workspace_identity"])

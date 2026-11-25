@@ -381,10 +381,10 @@ class JiraTrialSourceImporterV3:
         if len(rows) != len(evidence_ids):
             raise TrialSourceImportError("Jira audit does not cover exact imported Evidence")
         if any(
-            int(row[2]) != 1 or int(row[3]) != 1
+            int(row[2]) != 1
+            or int(row[3]) != 1
             or (row[5] is None and row[6] is not True)
-            or (row[5] is not None and (row[0] not in {"pending", "published"}
-                                      or row[6] is True))
+            or (row[5] is not None and (row[0] not in {"pending", "published"} or row[6] is True))
             for row in rows
         ):
             raise TrialSourceImportError(

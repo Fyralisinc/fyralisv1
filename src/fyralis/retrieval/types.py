@@ -26,7 +26,9 @@ SourceReference = Annotated[
     Field(
         # Compile with Python so Pydantic and JSON Schema share exact-end semantics:
         # a bare '$' can accept a trailing newline in JSON Schema's regex engine.
-        min_length=1, max_length=1_000, pattern=re.compile(SOURCE_REFERENCE_PATTERN),
+        min_length=1,
+        max_length=1_000,
+        pattern=re.compile(SOURCE_REFERENCE_PATTERN),
         description="An exact locator URI from delivered source metadata, or a supported "
         "uppercase issue key (at least two characters before the hyphen, then digits). "
         "Business labels and unknown addresses belong in questions: omit source_reads for "
@@ -351,9 +353,7 @@ class SourceReadPage(Contract):
     read_scope: Literal["item", "conversation"] = Field(
         default="item", exclude_if=lambda value: value == "item"
     )
-    source_scope_id: NonEmpty | None = Field(
-        default=None, exclude_if=lambda value: value is None
-    )
+    source_scope_id: NonEmpty | None = Field(default=None, exclude_if=lambda value: value is None)
     snapshot: RetrievalSnapshot
     offset: Annotated[int, Field(ge=0)]
     total_records: Annotated[int, Field(ge=1)]

@@ -262,92 +262,131 @@ def test_three_goal_correction_publishes_and_fresh_forbidden_provider_replays(
                     mistaken = copy.deepcopy(proposal)
                     mistaken["response"]["goal_updates"][0]["goal"] = "goal-typo-not-issued"
                     rejected = (
-                        await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": mistaken}))
+                        await assess_fixture_support(
+                            sdk,
+                            await sdk.call_tool("stage_state_changes", {"submission": mistaken}),
+                        )
                     ).structured_content
                     assert rejected["code"] == "unissued_reference", rejected
                     # Unknown choices are refused at the wire, before a draft exists.
                     # An issued Object in a Goal position exercises the separate
                     # canonical draft precheck and explicit amendment path.
-                    mistaken["response"]["goal_updates"][0]["goal"] = (
-                        self.context.object_catalog[0].object.token
-                    )
+                    mistaken["response"]["goal_updates"][0]["goal"] = self.context.object_catalog[
+                        0
+                    ].object.token
                     rejected = (
-                        await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": mistaken}))
+                        await assess_fixture_support(
+                            sdk,
+                            await sdk.call_tool("stage_state_changes", {"submission": mistaken}),
+                        )
                     ).structured_content
                     assert not rejected["settled"] and "goal" in str(rejected).lower(), rejected
                     # Complete the ordinary mechanical feedback loop within this author.
                     receipt = (
-                        await assess_fixture_support(sdk, await sdk.call_tool(
-                            "amend_state_changes",
-                            {
-                                "amendment": {
-                                    "removals": [draft_choice(
-                                        rejected, fields=("desired_state",),
-                                        goal=self.context.object_catalog[0].object.token,
-                                    )],
-                                    "additions": [{
-                                        "target": draft_choice(
-                                            rejected, kind="collection", label="goal_updates",
-                                        ),
-                                        "value": rows[0],
-                                    }],
-                                }
-                            },
-                        ))
+                        await assess_fixture_support(
+                            sdk,
+                            await sdk.call_tool(
+                                "amend_state_changes",
+                                {
+                                    "amendment": {
+                                        "removals": [
+                                            draft_choice(
+                                                rejected,
+                                                fields=("desired_state",),
+                                                goal=self.context.object_catalog[0].object.token,
+                                            )
+                                        ],
+                                        "additions": [
+                                            {
+                                                "target": draft_choice(
+                                                    rejected,
+                                                    kind="collection",
+                                                    label="goal_updates",
+                                                ),
+                                                "value": rows[0],
+                                            }
+                                        ],
+                                    }
+                                },
+                            ),
+                        )
                     ).structured_content
                     assert receipt["settled"], receipt
                     invalid_sibling = (
-                        await assess_fixture_support(sdk, await sdk.call_tool(
-                            "amend_state_changes",
-                            {
-                                "amendment": {
-                                    "additions": [{
-                                        "target": draft_choice(
-                                            receipt, kind="collection", label="objects",
-                                        ),
-                                        "value": {
-                                            "object": "unissued_sibling",
-                                            "beliefs": [], "remove": [],
-                                        },
-                                    }],
-                                }
-                            },
-                        ))
+                        await assess_fixture_support(
+                            sdk,
+                            await sdk.call_tool(
+                                "amend_state_changes",
+                                {
+                                    "amendment": {
+                                        "additions": [
+                                            {
+                                                "target": draft_choice(
+                                                    receipt,
+                                                    kind="collection",
+                                                    label="objects",
+                                                ),
+                                                "value": {
+                                                    "object": "unissued_sibling",
+                                                    "beliefs": [],
+                                                    "remove": [],
+                                                },
+                                            }
+                                        ],
+                                    }
+                                },
+                            ),
+                        )
                     ).structured_content
                     assert invalid_sibling["code"] == "unissued_reference", invalid_sibling
                     sibling = (
-                        await assess_fixture_support(sdk, await sdk.call_tool(
-                            "amend_state_changes",
-                            {
-                                "amendment": {
-                                    "additions": [{
-                                        "target": draft_choice(
-                                            receipt, kind="collection", label="objects",
-                                        ),
-                                        "value": {
-                                            "object": rows[0]["goal"], "beliefs": [], "remove": [],
-                                        },
-                                    }],
-                                }
-                            },
-                        ))
+                        await assess_fixture_support(
+                            sdk,
+                            await sdk.call_tool(
+                                "amend_state_changes",
+                                {
+                                    "amendment": {
+                                        "additions": [
+                                            {
+                                                "target": draft_choice(
+                                                    receipt,
+                                                    kind="collection",
+                                                    label="objects",
+                                                ),
+                                                "value": {
+                                                    "object": rows[0]["goal"],
+                                                    "beliefs": [],
+                                                    "remove": [],
+                                                },
+                                            }
+                                        ],
+                                    }
+                                },
+                            ),
+                        )
                     ).structured_content
                     assert not sibling["settled"]
                     assert sibling["admission_errors"] == [
                         "State owner is not an issued Object or joint creation"
                     ]
                     restored = (
-                        await assess_fixture_support(sdk, await sdk.call_tool(
-                            "amend_state_changes",
-                            {
-                                "amendment": {
-                                    "removals": [draft_choice(
-                                        sibling, fields=("beliefs", "remove"),
-                                        owner=rows[0]["goal"],
-                                    )],
-                                }
-                            },
-                        ))
+                        await assess_fixture_support(
+                            sdk,
+                            await sdk.call_tool(
+                                "amend_state_changes",
+                                {
+                                    "amendment": {
+                                        "removals": [
+                                            draft_choice(
+                                                sibling,
+                                                fields=("beliefs", "remove"),
+                                                owner=rows[0]["goal"],
+                                            )
+                                        ],
+                                    }
+                                },
+                            ),
+                        )
                     ).structured_content
                     assert restored["settled"], restored
                     return {"result": {"done": True}}
@@ -465,9 +504,7 @@ def test_late_identity_context_corrects_in_same_native_author_and_replays(
 
         def propose_atomic_joint_batch(self, request, sources, *args, **kwargs):
             projected = reconciliation_request(request, identity_pending=True)
-            self.context = short_context(
-                projected, sources
-            )
+            self.context = short_context(projected, sources)
             assert all(not o.beliefs for o in self.context.objects)
             self.cards = reference_choices(projected, sources).display(sources)
             return super().propose_atomic_joint_batch(request, sources, *args, **kwargs)
@@ -528,7 +565,12 @@ def test_late_identity_context_corrects_in_same_native_author_and_replays(
                 async def exercise():
                     async with client(command, environment) as sdk:
                         packet = (
-                            await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": proposal}))
+                            await assess_fixture_support(
+                                sdk,
+                                await sdk.call_tool(
+                                    "stage_state_changes", {"submission": proposal}
+                                ),
+                            )
                         ).structured_content
                         assert not packet.get("issues"), packet.get("issues")
                         assert packet["settled"], packet
@@ -538,36 +580,51 @@ def test_late_identity_context_corrects_in_same_native_author_and_replays(
                 result = asyncio.run(exercise())
             elif "CURRENT_DRAFT_JSON" in prompt:
                 assert self.calls == 2
-                payload = json.loads(prompt.split("PROPOSAL_TARGET_REVIEW_JSON_BEGIN\n")[1].split(
-                    "\nPROPOSAL_TARGET_REVIEW_JSON_END"
-                )[0])
+                payload = json.loads(
+                    prompt.split("PROPOSAL_TARGET_REVIEW_JSON_BEGIN\n")[1].split(
+                        "\nPROPOSAL_TARGET_REVIEW_JSON_END"
+                    )[0]
+                )
                 assert payload["new_context"]["code"] == "new_context_requires_review"
                 assert len(payload["new_context"]["new_state"]) == 1
+
                 async def correct():
                     async with client(command, environment) as sdk:
-                        saved = (await sdk.call_tool(
-                            "read_state_draft", {"query": {}}
-                        )).structured_content
+                        saved = (
+                            await sdk.call_tool("read_state_draft", {"query": {}})
+                        ).structured_content
                         row_target = draft_choice(saved, fields=("current_answer",))
-                        row = copy.deepcopy(saved["submission"]["response"]["objects"][0][
-                            "beliefs"
-                        ][0])
+                        row = copy.deepcopy(
+                            saved["submission"]["response"]["objects"][0]["beliefs"][0]
+                        )
                         row.update(
                             belief=payload["new_context"]["new_state"][0]["belief"]["token"],
                             inherit_prior_support=False,
                         )
                         row.pop("stable_question", None)
-                        packet = (await assess_fixture_support(sdk, await sdk.call_tool(
-                            "amend_state_changes", {"amendment": {
-                                "removals": [row_target],
-                                "additions": [{
-                                    "target": draft_choice(
-                                        saved, kind="collection", label="beliefs",
-                                    ),
-                                    "value": row,
-                                }],
-                            }},
-                        ))).structured_content
+                        packet = (
+                            await assess_fixture_support(
+                                sdk,
+                                await sdk.call_tool(
+                                    "amend_state_changes",
+                                    {
+                                        "amendment": {
+                                            "removals": [row_target],
+                                            "additions": [
+                                                {
+                                                    "target": draft_choice(
+                                                        saved,
+                                                        kind="collection",
+                                                        label="beliefs",
+                                                    ),
+                                                    "value": row,
+                                                }
+                                            ],
+                                        }
+                                    },
+                                ),
+                            )
+                        ).structured_content
                         assert packet["settled"], packet
                         assert counts(connection_factory)[:2] == before[:2]
                         return {"result": {"done": True}}

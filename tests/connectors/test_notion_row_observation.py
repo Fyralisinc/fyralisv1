@@ -1,4 +1,5 @@
 """A complete managed row never pretends its uncaptured peers were observed."""
+
 import hashlib
 import json
 
@@ -21,14 +22,22 @@ from tests.connectors.test_notion_v3_data_source_replay import (
 def captures():
     original = _complete_capture()
     query = _capture(
-        "data_source/data-source-atlas/query", "notion_data_source_query",
-        _list([_row(), _row("row-two")], next_cursor="query-next"), offset=10,
+        "data_source/data-source-atlas/query",
+        "notion_data_source_query",
+        _list([_row(), _row("row-two")], next_cursor="query-next"),
+        offset=10,
     )
     schema = _capture(
-        "data_source/data-source-atlas/schema", "notion_data_source_schema",
-        json.dumps({"object": "data_source", "id": "data-source-atlas", "properties": {
-            "Name": {"id": "title", "type": "title", "title": {}}
-        }}).encode(), offset=12,
+        "data_source/data-source-atlas/schema",
+        "notion_data_source_schema",
+        json.dumps(
+            {
+                "object": "data_source",
+                "id": "data-source-atlas",
+                "properties": {"Name": {"id": "title", "type": "title", "title": {}}},
+            }
+        ).encode(),
+        offset=12,
     )
     return query, original[1], schema, *original[2:]
 
@@ -46,10 +55,14 @@ def replace(values, offset, transform):
             message = deserialize_raw_capture_message(delivery.message)
             payload = json.loads(raw)
             transform(payload)
-            result.append(_capture(
-                message.resource_id, message.resource_kind,
-                json.dumps(payload).encode(), offset=offset,
-            ))
+            result.append(
+                _capture(
+                    message.resource_id,
+                    message.resource_kind,
+                    json.dumps(payload).encode(),
+                    offset=offset,
+                )
+            )
         else:
             result.append((delivery, raw))
     return tuple(result)
@@ -97,9 +110,13 @@ def test_nonmember_or_changed_provider_revision_remains_not_ready():
     with pytest.raises(NotionCaptureWindowChanged):
         prepare(replace(captures(), 10, lambda value: value.update(results=[_row("row-two")])))
     with pytest.raises(NotionCaptureWindowChanged):
-        prepare(replace(captures(), 30, lambda value: value.update(
-            last_edited_time="2026-09-03T00:00:00.000Z"
-        )))
+        prepare(
+            replace(
+                captures(),
+                30,
+                lambda value: value.update(last_edited_time="2026-09-03T00:00:00.000Z"),
+            )
+        )
 
 
 def test_raw_digest_and_foreign_authority_remain_hard_failures():
@@ -108,8 +125,10 @@ def test_raw_digest_and_foreign_authority_remain_hard_failures():
         prepare((*actual[:-1], (actual[-1][0], actual[-1][1] + b" ")))
     with pytest.raises(ValueError):
         prepare_managed_notion_row_observation_from_v3_v1(
-            actual, authority=parent().model_copy(update={"tenant_id": "foreign-tenant"}),
-            data_source_id="data-source-atlas", row_id="row-one",
+            actual,
+            authority=parent().model_copy(update={"tenant_id": "foreign-tenant"}),
+            data_source_id="data-source-atlas",
+            row_id="row-one",
         )
 
 

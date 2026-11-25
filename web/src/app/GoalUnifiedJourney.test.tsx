@@ -78,7 +78,9 @@ it("shows the literal outcome and every written criterion, including versions an
     "Validate rollback on version 1.8.0 before launch. A route choice does not approve launch.";
   focus.goal.desired_state = `${outcome} ${scope}`;
   render(<GoalBrief {...handlers} goal={focus.goal} focus={focus} />);
-  const description = screen.getByRole("region", { name: "What success looks like" });
+  const description = screen.getByRole("region", {
+    name: "What success looks like",
+  });
   expect(within(description).getByText(outcome, { exact: true })).toBeVisible();
   expect(description.querySelector(".goal-reading-points")).toBeVisible();
   expect(description.querySelector(".goal-reading-points")).toHaveTextContent(

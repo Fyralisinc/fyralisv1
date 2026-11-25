@@ -246,23 +246,30 @@ def adapt_trial_notion_document_v1(
 def _adapt_trial_notion_document(
     value: NormalizedObservationV1, access: AccessLabel
 ) -> DocumentOccurrence:
-    assert isinstance(value.payload, (NotionDocumentObservationPayloadV1,
-                                      NotionDocumentObservationPayloadV2))
+    assert isinstance(
+        value.payload, (NotionDocumentObservationPayloadV1, NotionDocumentObservationPayloadV2)
+    )
     _assert_tenant_wide_access(value, access)
     observed_at = value.source_updated_at or value.source_created_at
     if observed_at is None:
         raise ValueError("Notion trial observation requires a source timestamp")
     actor = "" if value.author_locator is None else f"\nNotion last editor: {value.author_locator}"
-    blocks = [
-        DocumentBlock(
-            kind=DocumentBlockKind.HEADING,
-            text=f"{value.payload.title}{actor}",
-            native_block_id=f"trial-title:{value.payload.page_id}",
-            heading_level=1,
-            source_locator=value.source_locator,
+    blocks = (
+        [
+            DocumentBlock(
+                kind=DocumentBlockKind.HEADING,
+                text=f"{value.payload.title}{actor}",
+                native_block_id=f"trial-title:{value.payload.page_id}",
+                heading_level=1,
+                source_locator=value.source_locator,
+            )
+        ]
+        if not (
+            isinstance(value.payload, NotionDocumentObservationPayloadV2)
+            and value.payload.is_deleted
         )
-    ] if not (isinstance(value.payload, NotionDocumentObservationPayloadV2)
-              and value.payload.is_deleted) else []
+        else []
+    )
     for block in value.payload.blocks:
         blocks.append(
             DocumentBlock(
@@ -273,9 +280,11 @@ def _adapt_trial_notion_document(
                 heading_level=(
                     None if block.heading_level is None else min(block.heading_level + 1, 6)
                 ),
-                source_locator=(None if isinstance(value.payload,
-                                                   NotionDocumentObservationPayloadV2)
-                                else value.source_locator),
+                source_locator=(
+                    None
+                    if isinstance(value.payload, NotionDocumentObservationPayloadV2)
+                    else value.source_locator
+                ),
             )
         )
     raw_basis = [
@@ -323,9 +332,11 @@ def adapt_trial_notion_document_v2(
     access: AccessLabel,
 ) -> DocumentOccurrence:
     """Native page identity survives edits; historical v1 occurrences stay unchanged."""
-    if value.source_type != "notion" or not isinstance(
-        value.payload, NotionDocumentObservationPayloadV2
-    ) or value.normalizer_version != "trial-notion-normalizer-v2":
+    if (
+        value.source_type != "notion"
+        or not isinstance(value.payload, NotionDocumentObservationPayloadV2)
+        or value.normalizer_version != "trial-notion-normalizer-v2"
+    ):
         raise ValueError("Notion v2 adapter requires a current Notion page observation")
     _assert_tenant_wide_access(value, access)
     updated = value.source_updated_at
@@ -337,13 +348,15 @@ def adapt_trial_notion_document_v2(
     epoch = datetime(1970, 1, 1, tzinfo=UTC)
     delta = updated.astimezone(UTC) - epoch
     order = (delta.days * 86400 + delta.seconds) * 1_000_000 + delta.microseconds
-    return rendered.model_copy(update={
-        "document_key": f"notion:{value.payload.page_id}",
-        "revision_order": order,
-        "is_deleted": value.payload.is_deleted,
-        "is_complete": not value.payload.truncated,
-        "blocks": () if value.payload.is_deleted else rendered.blocks,
-    })
+    return rendered.model_copy(
+        update={
+            "document_key": f"notion:{value.payload.page_id}",
+            "revision_order": order,
+            "is_deleted": value.payload.is_deleted,
+            "is_complete": not value.payload.truncated,
+            "blocks": () if value.payload.is_deleted else rendered.blocks,
+        }
+    )
 
 
 def adapt_trial_fireflies_transcript_v1(

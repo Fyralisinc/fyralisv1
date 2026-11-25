@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import http.client
 import json
 import os
 import shutil
@@ -14,7 +13,6 @@ import threading
 import time
 from contextlib import suppress
 from datetime import UTC, datetime
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from scripts.qualify_unfamiliar_company_work import require_live_gate, source_manifest
@@ -120,7 +118,7 @@ def validate_carried(proof):
             raise ValueError("A source-bound prior allowance changed")
 
 
-from fyralis.providers.qualified_transport import provider_options
+from fyralis.providers.qualified_transport import provider_options  # noqa: E402
 
 
 def usage_from_body(raw):
@@ -138,7 +136,9 @@ def usage_from_body(raw):
     return None
 
 
-from fyralis.providers.qualified_transport import ModelGateway  # Retained trial import.
+from fyralis.providers.qualified_transport import (  # noqa: E402
+    ModelGateway,
+)  # Retained trial import.
 
 
 def network_gate(python):

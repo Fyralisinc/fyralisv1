@@ -29,9 +29,9 @@ from fyralis.semantic_loop.object_states import (
 from tests.retrieval.conftest import bind_objects, commit_evidence, register_object
 from tests.support.app_identity_ingestion import NoModel
 from tests.support.app_shared_identity_batch import CONFIG, staged
+from tests.support.draft_edit_choices import assess_fixture_support
 from tests.support.native_mcp import client, reference_choices
 from tests.support.semantic_loop_object_states import _start_run
-from tests.support.draft_edit_choices import assess_fixture_support
 
 ANSWER = "The fullnode seems down; nobody has confirmed recovery."
 
@@ -252,9 +252,9 @@ def test_catalog_owner_lookup_preserves_account_under_protected_overflow_and_col
 
         def shown(self, request):
             self.references.issue(_native_joint_payload(request))
-            return type(request).model_validate_json(json.dumps(
-                self.references.display(request.model_dump(mode="json"))
-            ))
+            return type(request).model_validate_json(
+                json.dumps(self.references.display(request.model_dump(mode="json")))
+            )
 
         def review_atomic_joint_proposal(self, request, previous, feedback, **kwargs):
             projected = reconciliation_request(request, identity_pending=True)
@@ -342,10 +342,22 @@ def test_catalog_owner_lookup_preserves_account_under_protected_overflow_and_col
                                     for i in range(first, min(first + 8, 22))
                                 ]
                                 before_setup = len(setup_preparations)
-                                acquired = (await sdk.call_tool("lookup_objects", {"lookup": {
-                                    "sources": [{"source": "S1", "names": ["Operations Log"],
-                                                 "questions": questions}],
-                                }})).structured_content
+                                acquired = (
+                                    await sdk.call_tool(
+                                        "lookup_objects",
+                                        {
+                                            "lookup": {
+                                                "sources": [
+                                                    {
+                                                        "source": "S1",
+                                                        "names": ["Operations Log"],
+                                                        "questions": questions,
+                                                    }
+                                                ],
+                                            }
+                                        },
+                                    )
+                                ).structured_content
                                 assert "sources" in acquired, acquired
                                 returned = acquired["sources"][0]["state_questions"]
                                 assert [row["question"] for row in returned] == questions
@@ -354,10 +366,12 @@ def test_catalog_owner_lookup_preserves_account_under_protected_overflow_and_col
                                     and row["matches"][0]["object"] == names["Operations Log"]
                                     for row in returned
                                 )
-                                setup_work.append({
-                                    "questions": len(questions),
-                                    "preparations": len(setup_preparations) - before_setup,
-                                })
+                                setup_work.append(
+                                    {
+                                        "questions": len(questions),
+                                        "preparations": len(setup_preparations) - before_setup,
+                                    }
+                                )
                         finally:
                             acquiring_protected[0] = False
                         current = self.current()
@@ -377,7 +391,9 @@ def test_catalog_owner_lookup_preserves_account_under_protected_overflow_and_col
                         assert protected_chars > 8000
                         rejected = await sdk.call_tool(
                             "stage_state_changes" if author_mode else "amend_state_changes",
-                            {"submission": submission} if author_mode else {
+                            {"submission": submission}
+                            if author_mode
+                            else {
                                 "amendment": {"updates": []},
                             },
                         )
@@ -431,14 +447,17 @@ def test_catalog_owner_lookup_preserves_account_under_protected_overflow_and_col
                         assert not repeated.is_error
                         assert repeated.structured_content["state_reads"] == result["state_reads"]
                         assert len(preparations) == preparation_count
-                        accepted = await assess_fixture_support(sdk, await sdk.call_tool(
-                            "amend_state_changes",
-                            {
-                                "amendment": {
-                                    "updates": [],
-                                }
-                            },
-                        ))
+                        accepted = await assess_fixture_support(
+                            sdk,
+                            await sdk.call_tool(
+                                "amend_state_changes",
+                                {
+                                    "amendment": {
+                                        "updates": [],
+                                    }
+                                },
+                            ),
+                        )
                         assert not accepted.is_error, accepted
                         receipt = accepted.structured_content
                         assert receipt["settled"], receipt
@@ -512,11 +531,16 @@ def test_catalog_owner_lookup_preserves_account_under_protected_overflow_and_col
         {"questions": 6, "preparations": 1},
     ]
     assert len(setup_preparations) == 3
-    assert len(preparations) + len(setup_preparations) == {
-        "author": 4, "correction": 5,
-    }[entrypoint]
-    record_property("catalog_complete_operation_preparations",
-                    len(preparations) + len(setup_preparations))
+    assert (
+        len(preparations) + len(setup_preparations)
+        == {
+            "author": 4,
+            "correction": 5,
+        }[entrypoint]
+    )
+    record_property(
+        "catalog_complete_operation_preparations", len(preparations) + len(setup_preparations)
+    )
     assert all(request.principal == viewer for request in preparations)
     all_requests = [*preparations, *setup_preparations, *advance_requests]
     assert all(request.principal == viewer for request in all_requests)

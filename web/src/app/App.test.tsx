@@ -221,7 +221,9 @@ describe("Fyralis product shell", () => {
     expect(
       await screen.findByRole("region", { name: "Where things stand" }),
     ).toHaveTextContent("Legal approval and rollback verification remain.");
-    expect(screen.getByRole("region", { name: "Where things stand" })).toHaveAttribute("data-historical", "true");
+    expect(
+      screen.getByRole("region", { name: "Where things stand" }),
+    ).toHaveAttribute("data-historical", "true");
     expect(
       screen.getByRole("region", { name: "Path to completion" }),
     ).toBeVisible();

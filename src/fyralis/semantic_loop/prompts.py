@@ -965,7 +965,8 @@ def trusted_instructions(
         ]
         if config is not None and config.goal_gap:
             from fyralis.semantic_loop.goal_gap_admission import (
-                CURRENT_GAP_GROUNDING, PURSUIT_GAP_GROUNDING,
+                CURRENT_GAP_GROUNDING,
+                PURSUIT_GAP_GROUNDING,
             )
 
             if config.prompt_version.endswith(":goal-gap-v16"):
@@ -1101,11 +1102,15 @@ def _repair_guidance(code: str, *, has_additions: bool = True) -> str:
 
 def _repair_diagnostic_guidance(code: str) -> str:
     if "message_work_unavailable" in code:
-        return "Omit Work interpretation: this operation has no installed Work authority. " \
+        return (
+            "Omit Work interpretation: this operation has no installed Work authority. "
             "Preserve the answer and report meaning without enabling or inventing Work."
+        )
     if "message_workflow_binding_not_issued" in code:
-        return "Select only a currently issued workflow review choice, or omit that control. " \
+        return (
+            "Select only a currently issued workflow review choice, or omit that control. "
             "The host binds its exact saved revision; do not supply copied versions or digests."
+        )
     if "work_passage_not_verbatim" in code:
         return (
             "Return a complete Answer replacement for the issued invalid call, not a field-only "
@@ -1121,12 +1126,14 @@ def _repair_diagnostic_guidance(code: str) -> str:
             "passage, and keep outcome/kind null and values empty."
         )
     if "message_passage_not_verbatim" in code or "message_interpretation_required" in code:
-        return ("Supply message_interpretation. Copy report_passages verbatim from the current "
-                "user message, preserving negation; never copy quoted context or prior dialogue. "
-                "A goal_reply.passage must also be a verbatim current answer "
-                "to the issued question. "
-                "Use report_kind=none and no passages when there is no clear authored report. "
-                "Preserve the other answer and citation fields.")
+        return (
+            "Supply message_interpretation. Copy report_passages verbatim from the current "
+            "user message, preserving negation; never copy quoted context or prior dialogue. "
+            "A goal_reply.passage must also be a verbatim current answer "
+            "to the issued question. "
+            "Use report_kind=none and no passages when there is no clear authored report. "
+            "Preserve the other answer and citation fields."
+        )
     scoped = tuple(re.split(r",(?=call_\d+:)", code))
     if len(scoped) > 1 or scoped[0].startswith("call_"):
         guidance = []

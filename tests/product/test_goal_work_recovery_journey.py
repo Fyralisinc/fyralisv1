@@ -292,9 +292,13 @@ class ControlledModel:
         )
         if self.exact_verification:
             for output, argument in (("/native_id", "/comment_id"), ("/text", "/expected_text")):
-                preparation["handoffs"].append({
-                    **preparation["handoffs"][-1], "output_pointer": output, "argument_pointer": argument,
-                })
+                preparation["handoffs"].append(
+                    {
+                        **preparation["handoffs"][-1],
+                        "output_pointer": output,
+                        "argument_pointer": argument,
+                    }
+                )
         self.draft = WorkflowDraft.model_validate_json(canonical_json(draft))
         return WorkflowAuthoringProposal(
             kind="draft",
@@ -377,7 +381,8 @@ def setup(
     p = operator.principal
     source = (
         basic.evidence.head(tenant, "handover-native", "policy")
-        if existing_goal_id is not None else commit_evidence(
+        if existing_goal_id is not None
+        else commit_evidence(
             basic.evidence, tenant, source="handover-native", item="policy", content=model.source
         )
     )
@@ -673,12 +678,19 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
             if decision.wait is None or decision.wait.reason != "external_event":
                 return decision
             if invalid_waits:
-                assert "A confirmed request and an authorized reply route" in context.frame.messages[-1]
+                assert (
+                    "A confirmed request and an authorized reply route"
+                    in context.frame.messages[-1]
+                )
                 return decision
             invalid_waits.append(decision.wait.originating_action_id)
-            return decision.model_copy(update={"wait": decision.wait.model_copy(
-                update={"originating_action_id": "different-saved-command"},
-            )})
+            return decision.model_copy(
+                update={
+                    "wait": decision.wait.model_copy(
+                        update={"originating_action_id": "different-saved-command"},
+                    )
+                }
+            )
 
         monkeypatch.setattr(model, "next", propose_wait)
     seed = compose_runtime(connection_factory, model, clock=clock)
@@ -705,8 +717,16 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
     )
     with company(tmp_path, timestamp_seconds=int(instant.timestamp())) as (simulator, url):
         runtime, host, goal, source = setup(
-            connection_factory, tmp_path, tenant, clock, *policies, url, model,
-            verification_profiles=(PROFILES[0], EXACT_COMMENT_PROFILE) if exact_verification else PROFILES,
+            connection_factory,
+            tmp_path,
+            tenant,
+            clock,
+            *policies,
+            url,
+            model,
+            verification_profiles=(PROFILES[0], EXACT_COMMENT_PROFILE)
+            if exact_verification
+            else PROFILES,
         )
         employee, approver = (BrowserRoutes(runtime, policy, tmp_path) for policy in policies)
         expanded = employee.request("GET", f"/api/goals/{goal.goal_id}/context")
@@ -722,7 +742,12 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
         def observe(checkpoint):
             if observe_assignment is not None:
                 return observe_assignment(
-                    checkpoint, runtime, policies, goal, ask["conversation_id"], identifier,
+                    checkpoint,
+                    runtime,
+                    policies,
+                    goal,
+                    ask["conversation_id"],
+                    identifier,
                 )
 
         observe("accepted")
@@ -734,9 +759,13 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
             routes = "/api/work/assignments", f"/api/work/assignments?goal_id={goal.goal_id}"
             for route in routes:
                 items = employee.request("GET", route)["items"]
-                assert next(item for item in items if item["assignment_id"] == identifier) == assignment
+                assert (
+                    next(item for item in items if item["assignment_id"] == identifier)
+                    == assignment
+                )
             assert assignment.get("next_action") == kind
             return detail
+
         service = host.goal_completion
         service.supply_pursuit_sources(
             p, identifier, command_id="handover-original", evidence_ids=(source.evidence_id,)
@@ -896,13 +925,17 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
             observe("approved")
         if verification_restart:
             from contextlib import nullcontext
+
             from fyralis.execution.goal_pursuit import (
-                GoalPursuitRestartAuthorization, PursuitAllowance,
+                GoalPursuitRestartAuthorization,
+                PursuitAllowance,
             )
 
-            advance_until(lambda _, frame: frame and any(
-                r.tool == POST and r.status == "completed" for r in frame.results
-            ))
+            advance_until(
+                lambda _, frame: (
+                    frame and any(r.tool == POST and r.status == "completed" for r in frame.results)
+                )
+            )
             prior = service.read_pursuit(p, identifier)
             frame = host.work.read_saved(p, reply_work)
             assert not any(r.tool == READBACK for r in frame.results)
@@ -911,14 +944,22 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
 
                 host.verification_recovery_seconds = 180
                 with monkeypatch.context() as injection:
+
                     def interrupt(*_):
-                        raise PursuitDispatchDenied("Verification window interrupted", reason="model_limit")
+                        raise PursuitDispatchDenied(
+                            "Verification window interrupted", reason="model_limit"
+                        )
+
                     injection.setattr(host.work.runner, "reserve_model", interrupt)
                     service.advance_pursuit(p, identifier)
                 stopped = service.read_pursuit(p, identifier)
-                assert stopped.status == "needs_attention" and stopped.wait_reason == "pursuit_model_limit"
+                assert (
+                    stopped.status == "needs_attention"
+                    and stopped.wait_reason == "pursuit_model_limit"
+                )
                 admission = {
-                    "kind": "resume_verification", "command_id": "resume-exact-read",
+                    "kind": "resume_verification",
+                    "command_id": "resume-exact-read",
                     "expected_version": stopped.version,
                 }
                 assert assert_assignment_views("resume_verification")["can_resume_verification"]
@@ -950,29 +991,51 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
                 assert replay["allowance"] == successor["allowance"]
                 permit_deadline = successor["allowance"]["deadline"]
             else:
-                employee.request("POST", f"/api/work/{reply_work}/control", {
-                    "kind": "cancel", "command_id": "retire-exhausted-work",
-                    "expected_version": frame.version,
-                })
-                employee.request("POST", control, {
-                    "kind": "cancel", "command_id": "retire-exhausted-window",
-                    "expected_version": prior.version,
-                })
+                employee.request(
+                    "POST",
+                    f"/api/work/{reply_work}/control",
+                    {
+                        "kind": "cancel",
+                        "command_id": "retire-exhausted-work",
+                        "expected_version": frame.version,
+                    },
+                )
+                employee.request(
+                    "POST",
+                    control,
+                    {
+                        "kind": "cancel",
+                        "command_id": "retire-exhausted-window",
+                        "expected_version": prior.version,
+                    },
+                )
                 retired = service.read_pursuit(p, identifier)
                 permit = GoalPursuitRestartAuthorization(
-                    authorization_id="readback-only", predecessor_id=identifier, goal_id=goal.goal_id,
-                    goal_version=goal.version_id, principal=p, verification_only=True,
+                    authorization_id="readback-only",
+                    predecessor_id=identifier,
+                    goal_id=goal.goal_id,
+                    goal_version=goal.version_id,
+                    principal=p,
+                    verification_only=True,
                     allowance=PursuitAllowance(
-                        model_limit=1, tool_limit=1, deadline=clock.now() + timedelta(minutes=4),
+                        model_limit=1,
+                        tool_limit=1,
+                        deadline=clock.now() + timedelta(minutes=4),
                     ),
                 )
                 host.pursuit_restart_authorizer = lambda who, earlier, key: (
                     permit if (who, earlier, key) == (p, retired, permit.authorization_id) else None
                 )
-                successor = employee.request("POST", control, {
-                    "kind": "restart", "command_id": permit.authorization_id,
-                    "authorization_id": permit.authorization_id, "expected_version": retired.version,
-                })["goal_pursuit"]
+                successor = employee.request(
+                    "POST",
+                    control,
+                    {
+                        "kind": "restart",
+                        "command_id": permit.authorization_id,
+                        "authorization_id": permit.authorization_id,
+                        "expected_version": retired.version,
+                    },
+                )["goal_pursuit"]
                 permit_deadline = permit.allowance.deadline.isoformat()
             assert successor["verification"]["decision_id"] == decision_id
             assert successor["verification"]["invocation"]["tool"] == READBACK.model_dump()
@@ -993,12 +1056,17 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
             assert completed["earlier_runs"][0]["pursuit_id"] == identifier
             assert approver.request("GET", decision_path) == committed
             assert [(method, route) for method, route, _ in simulator["calls"][before_read:]] == [
-                ("GET", f"/rest/api/3/issue/{ISSUE}"), ("GET", f"/rest/api/3/issue/{ISSUE}/comment/800"),
+                ("GET", f"/rest/api/3/issue/{ISSUE}"),
+                ("GET", f"/rest/api/3/issue/{ISSUE}/comment/800"),
             ]
             assert simulator["comments"] == {ISSUE: [{"id": "800", "body": adf(COMMENT)}]}
             assert len([item for item in simulator["writes"] if item[0].startswith("/rest")]) == 1
             assert runtime.goal_gaps.read_goal(p, goal.goal_id).close_reason == "achieved"
-            verified = [j for j in completed["jobs"] if j["request"]["goal_step"]["pursuit_id"] == continuation_id]
+            verified = [
+                j
+                for j in completed["jobs"]
+                if j["request"]["goal_step"]["pursuit_id"] == continuation_id
+            ]
             (job,) = verified
             assert job["model_calls"] == 0 and job["tool_calls"] == 1
             (result,) = job["results"]
@@ -1009,17 +1077,33 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
                 assert assert_assignment_views(None) == completed
                 originals = runtime.evidence.get_many(
                     p.tenant_id,
-                    tuple(EvidenceId(e) for e in completed["observation"]["verification_evidence_ids"]),
+                    tuple(
+                        EvidenceId(e) for e in completed["observation"]["verification_evidence_ids"]
+                    ),
                     p,
                 )
                 assert any(result["command_id"] in source.candidate.content for source in originals)
-            (tmp_path / "native-verification-proof.json").write_text(json.dumps({
-                "original_path": path, "url_query": query, "goal": goal.goal_id,
-                "assignment": identifier, "approval": decision_id,
-                "result": result, "assignment_status": completed["assignment"]["status"],
-                "settings": {"deadline": permit_deadline, "started": clock.now().isoformat()},
-                "owner": str(owner.object_id), "operator": str(operator.object_id),
-            }, indent=2) + "\n")
+            (tmp_path / "native-verification-proof.json").write_text(
+                json.dumps(
+                    {
+                        "original_path": path,
+                        "url_query": query,
+                        "goal": goal.goal_id,
+                        "assignment": identifier,
+                        "approval": decision_id,
+                        "result": result,
+                        "assignment_status": completed["assignment"]["status"],
+                        "settings": {
+                            "deadline": permit_deadline,
+                            "started": clock.now().isoformat(),
+                        },
+                        "owner": str(owner.object_id),
+                        "operator": str(operator.object_id),
+                    },
+                    indent=2,
+                )
+                + "\n"
+            )
             if product_resume:
                 observe("achieved")
             return
@@ -1068,13 +1152,18 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
             assert saved_page["comments"] == simulator["comments"][ISSUE]
         cited = runtime.evidence.get_many(
             p.tenant_id,
-            tuple(EvidenceId(identifier) for identifier in completed["observation"]["evidence_ids"]),
+            tuple(
+                EvidenceId(identifier) for identifier in completed["observation"]["evidence_ids"]
+            ),
             p,
         )
         assert any(readback["command_id"] in source.candidate.content for source in cited)
         actions = [(method, route) for method, route, _ in simulator["calls"]]
         write = ("POST", f"/rest/api/3/issue/{ISSUE}/comment")
-        read = ("GET", f"/rest/api/3/issue/{ISSUE}/comment" + ("/800" if exact_verification else ""))
+        read = (
+            "GET",
+            f"/rest/api/3/issue/{ISSUE}/comment" + ("/800" if exact_verification else ""),
+        )
         assert actions.count(write) == 1 and actions.index(write) < actions.index(read)
         if exact_verification:
             assert actions.count(read) == 2  # Action confirmation and the separate Work check.

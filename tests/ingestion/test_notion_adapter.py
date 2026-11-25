@@ -226,7 +226,7 @@ def test_adapter_rejects_untrusted_scope_access_and_reserved_attributes() -> Non
                         ),
                         "primary_object_claim": payload.primary_object_claim.model_copy(
                             update={"reference_value": "page-other"}
-                        )
+                        ),
                     }
                 )
             }

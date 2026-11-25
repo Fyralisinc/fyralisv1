@@ -192,9 +192,8 @@ class NormalizedObservationV1(Contract):
                 (NotionDocumentObservationPayloadV1, NotionDocumentObservationPayloadV2),
             ):
                 raise ValueError("Notion observation requires Notion payload")
-            if (
-                isinstance(self.payload, NotionDocumentObservationPayloadV2)
-                != (self.normalizer_version == "trial-notion-normalizer-v2")
+            if isinstance(self.payload, NotionDocumentObservationPayloadV2) != (
+                self.normalizer_version == "trial-notion-normalizer-v2"
             ):
                 raise ValueError("Notion lifecycle payload requires the v2 normalizer contract")
             if (

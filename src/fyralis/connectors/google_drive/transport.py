@@ -24,9 +24,7 @@ from .mixed_adapter import GoogleDriveMixedContentAdaptationV1
 from .types import GoogleDriveInstallationAuthorityV1
 
 DriveAdaptation = GoogleDriveDocumentAdaptationV1 | GoogleDriveMixedContentAdaptationV1
-DriveAdaptationContract = Literal[
-    "google_drive.document.v1", "google_drive.mixed_content.v1"
-]
+DriveAdaptationContract = Literal["google_drive.document.v1", "google_drive.mixed_content.v1"]
 
 
 class GoogleDriveAdaptationCustodyV1(Contract):

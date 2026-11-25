@@ -40,46 +40,77 @@ def current(request: SemanticTurnRequest) -> bool:
 
 
 def segment_schema(request: SemanticTurnRequest, evidence_tokens: list[str]) -> dict[str, Any]:
-    versions = sorted({
-        entry.entry_version_id for state in request.object_local_states for entry in state.entries
-        if entry.entry_version_id is not None
-    })
+    versions = sorted(
+        {
+            entry.entry_version_id
+            for state in request.object_local_states
+            for entry in state.entries
+            if entry.entry_version_id is not None
+        }
+    )
     properties: dict[str, Any] = {
-        "text": {"type": "string", "minLength": 1}, "factual": {"type": "boolean"},
+        "text": {"type": "string", "minLength": 1},
+        "factual": {"type": "boolean"},
     }
     if request.question_findings:
         properties.pop("text")
         properties["claim"] = {"type": "string", "minLength": 1}
         for field in ("conditions", "uncertainty"):
             properties[field] = {
-                "type": "array", "items": {"type": "string", "minLength": 1},
+                "type": "array",
+                "items": {"type": "string", "minLength": 1},
             }
     if current(request):
         properties["basis"] = {
             "type": "array",
-            "items": {"type": "string", "enum": sorted(set((
-                *(() if request.question_state_answers and not request.question_state_composition
-                  else versions), *evidence_tokens,
-            )))},
+            "items": {
+                "type": "string",
+                "enum": sorted(
+                    set(
+                        (
+                            *(
+                                ()
+                                if request.question_state_answers
+                                and not request.question_state_composition
+                                else versions
+                            ),
+                            *evidence_tokens,
+                        )
+                    )
+                ),
+            },
         }
     else:
-        properties.update({
-            "state_entry_version_ids": {
-                "type": "array", "items": {"type": "string", "enum": versions},
-            },
-            "citation_handles": {
-                "type": "array", "items": {"type": "string", "enum": evidence_tokens},
-            },
-        })
-    finding = {"type": "object", "additionalProperties": False,
-               "properties": properties, "required": list(properties)}
+        properties.update(
+            {
+                "state_entry_version_ids": {
+                    "type": "array",
+                    "items": {"type": "string", "enum": versions},
+                },
+                "citation_handles": {
+                    "type": "array",
+                    "items": {"type": "string", "enum": evidence_tokens},
+                },
+            }
+        )
+    finding = {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": properties,
+        "required": list(properties),
+    }
     if request.question_state_answers and versions:
-        return {"anyOf": [
-            {"type": "object", "additionalProperties": False,
-             "properties": {"state_answer": {"type": "string", "enum": versions}},
-             "required": ["state_answer"]},
-            finding,
-        ]}
+        return {
+            "anyOf": [
+                {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "properties": {"state_answer": {"type": "string", "enum": versions}},
+                    "required": ["state_answer"],
+                },
+                finding,
+            ]
+        }
     return finding
 
 
@@ -90,7 +121,8 @@ def compile_segment(
         return value
     states = {
         entry.entry_version_id: entry
-        for state in request.object_local_states for entry in state.entries
+        for state in request.object_local_states
+        for entry in state.entries
         if entry.entry_version_id is not None
     }
     if request.question_state_answers and "state_answer" in value:
@@ -98,16 +130,21 @@ def compile_segment(
             raise SemanticModelProtocolError(("answer:state_answer_accepts_only_issued_id",))
         reference = value["state_answer"]
         if not isinstance(reference, str) or reference not in states:
-            raise IssuedReferenceError("segments.state_answer", "State", reference,
-                                       tuple(sorted(states)))
+            raise IssuedReferenceError(
+                "segments.state_answer", "State", reference, tuple(sorted(states))
+            )
         entry = states[reference]
         return {
-            "text": entry.statement, "factual": True,
+            "text": entry.statement,
+            "factual": True,
             "state_entry_version_ids": [reference],
             "citation_handles": [handle.token for handle in entry.supporting_evidence_handles],
         }
-    if (request.question_state_answers and not request.question_state_composition
-            and any(ref in states for ref in value.get("basis", []))):
+    if (
+        request.question_state_answers
+        and not request.question_state_composition
+        and any(ref in states for ref in value.get("basis", []))
+    ):
         raise SemanticModelProtocolError(("answer:use_state_answer_for_learned_facts",))
     if request.question_findings:
         import json
@@ -117,7 +154,8 @@ def compile_segment(
         finding = _Finding.model_validate_json(json.dumps(value))
         value = {
             "text": " ".join((finding.claim, *finding.conditions, *finding.uncertainty)),
-            "factual": finding.factual, "basis": list(finding.basis),
+            "factual": finding.factual,
+            "basis": list(finding.basis),
         }
     if set(value) != {"text", "factual", "basis"}:
         raise ValueError("answer_segment_requires_text_factual_basis")
@@ -138,7 +176,8 @@ def compile_segment(
         else:
             raise IssuedReferenceError("segments.basis", "Evidence", basis, eligible)
     return {
-        "text": value["text"], "factual": value["factual"],
+        "text": value["text"],
+        "factual": value["factual"],
         "state_entry_version_ids": list(dict.fromkeys(versions)),
         "citation_handles": list(dict.fromkeys(citations)),
     }

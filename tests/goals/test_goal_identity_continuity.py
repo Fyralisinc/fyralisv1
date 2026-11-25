@@ -21,9 +21,9 @@ from tests.goals.test_unified_goal_reasoning import postgres_database_url as pos
 from tests.providers.test_goal_gap_answer import answer, metadata
 from tests.providers.test_native_goal_hardening import VisibleView
 from tests.retrieval.conftest import bind_objects, commit_evidence, principal, register_object
+from tests.support.answer_basis import authored_answer
 from tests.support.app_identity_ingestion import NoModel
 from tests.support.native_mcp import client
-from tests.support.answer_basis import authored_answer
 
 
 @pytest.mark.parametrize("mistake", ["unknown", "wrong_kind", "cross_scope"])

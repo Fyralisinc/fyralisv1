@@ -159,7 +159,8 @@ def test_actual_native_chat_snapshot_reaches_governed_postgres_canonical_state(
                     )
                 ),
                 authority_observer=lambda value, authority: observer(
-                    value, authority  # type: ignore[arg-type]
+                    value,
+                    authority,  # type: ignore[arg-type]
                 ),
             ),
         )
@@ -167,9 +168,7 @@ def test_actual_native_chat_snapshot_reaches_governed_postgres_canonical_state(
     outcome = EvidenceCoordinatorWorker(
         consumer=Consumer(),
         registry=registry,
-        non_evidence_store=PostgresPipelineDeliveryStore(
-            connection_factory, clock=lambda: NOW
-        ),
+        non_evidence_store=PostgresPipelineDeliveryStore(connection_factory, clock=lambda: NOW),
         cluster_id="native-chat-canonical-runtime",
     ).process_one()
 

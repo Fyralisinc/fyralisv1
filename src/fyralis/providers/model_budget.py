@@ -304,7 +304,8 @@ class BudgetedModelAdapter:
                     output_characters=output_characters,
                     input_tokens=input_tokens if reported_input is None else reported_input,
                     output_tokens=_estimated_tokens(output_characters)
-                    if reported_output is None else reported_output,
+                    if reported_output is None
+                    else reported_output,
                     elapsed_ns=time.perf_counter_ns() - started,
                     pricing=self._pricing,
                 ),
@@ -318,9 +319,13 @@ class BudgetedModelAdapter:
                 ),
                 error_type=type(final_error).__name__ if final_error is not None else None,
                 failure_category=_failure_category(final_error)
-                if final_error is not None else None,
-                response_kind=None if final_error is not None or response is None else (
-                    "search" if any(isinstance(call, SearchCall) for call in response.calls)
+                if final_error is not None
+                else None,
+                response_kind=None
+                if final_error is not None or response is None
+                else (
+                    "search"
+                    if any(isinstance(call, SearchCall) for call in response.calls)
                     else "finalization"
                 ),
                 prompt_component_sizes=prompt_component_sizes,

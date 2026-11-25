@@ -1,5 +1,4 @@
 """Verified immutable inputs may be prepared once; permission checks stay fresh."""
-# ruff: noqa: F811 - pytest discovers the imported fixture under this name.
 
 import json
 from unittest.mock import patch
@@ -13,7 +12,7 @@ from fyralis.semantic_loop.scientific_learning import LearningHypothesisRequest
 from tests.semantic_loop.test_learning_authorization_batching import published_graph  # noqa: F401
 
 
-def test_verified_receipt_reuses_typed_inputs_but_rechecks_native_sources(published_graph):
+def test_verified_receipt_reuses_typed_inputs_but_rechecks_native_sources(published_graph):  # noqa: F811
     loop, _frontier, request, model, _originals = published_graph
     loop.capabilities = PostgresCapabilityStore(loop._connect, loop._authorize_capability_basis)
     references = model.contexts[-1].capability_writes
@@ -40,7 +39,7 @@ def test_verified_receipt_reuses_typed_inputs_but_rechecks_native_sources(publis
         assert sources.call_count >= 2
 
 
-def test_native_cold_reads_wide_once_and_warm_dependency_headers_batch_once(published_graph):
+def test_native_cold_reads_wide_once_and_warm_dependency_headers_batch_once(published_graph):  # noqa: F811
     loop, _frontier, request, model, _originals = published_graph
     loop.capabilities = PostgresCapabilityStore(loop._connect, loop._authorize_capability_basis)
     refs = model.contexts[-1].capability_writes
@@ -55,7 +54,7 @@ def test_native_cold_reads_wide_once_and_warm_dependency_headers_batch_once(publ
 
 
 def test_actual_receipt_changes_invalidate_prepared_inputs_then_restore(
-    published_graph,
+    published_graph,  # noqa: F811
     connection_factory,
 ):
     loop, _frontier, request, model, _originals = published_graph
@@ -118,7 +117,7 @@ def test_actual_receipt_changes_invalidate_prepared_inputs_then_restore(
     assert loop.capabilities.get(request.principal, reference, review=False) == expected
 
 
-def test_prepared_inputs_preserve_principal_cutoff_and_private_record(published_graph):
+def test_prepared_inputs_preserve_principal_cutoff_and_private_record(published_graph):  # noqa: F811
     loop, _frontier, request, model, _originals = published_graph
     reference = model.contexts[-1].capability_writes[0]
     expected = loop.capabilities.get(request.principal, reference, review=False)
@@ -144,7 +143,7 @@ def test_prepared_inputs_preserve_principal_cutoff_and_private_record(published_
     )
 
 
-def test_caught_prepared_authorization_fault_clears_all_boundary_state(published_graph):
+def test_caught_prepared_authorization_fault_clears_all_boundary_state(published_graph):  # noqa: F811
     loop, _frontier, request, model, _originals = published_graph
     references = model.contexts[-1].capability_writes
     expected = loop.capabilities.get_many(request.principal, references, review=False)
@@ -169,7 +168,7 @@ def test_caught_prepared_authorization_fault_clears_all_boundary_state(published
 
 
 def test_fresh_requested_version_membership_and_metadata_survive_private_reuse(
-    published_graph,
+    published_graph,  # noqa: F811
     connection_factory,
 ):
     loop, _frontier, request, model, _originals = published_graph
@@ -250,7 +249,7 @@ def test_fresh_requested_version_membership_and_metadata_survive_private_reuse(
 
 
 @pytest.mark.parametrize("fail", [False, True])
-def test_legacy_mutating_callback_never_retains_private_inputs(published_graph, fail):
+def test_legacy_mutating_callback_never_retains_private_inputs(published_graph, fail):  # noqa: F811
     loop, _frontier, request, model, _originals = published_graph
     reference = model.contexts[0].capability_writes[0]
     original = loop._authorize_capability_basis

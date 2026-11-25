@@ -16,16 +16,22 @@ from scripts.support.assimilation_fail_fast_cases import (
     read_case,
 )
 
-FIXTURE = Path(__file__).parents[1] / 'fixtures/assimilation_fail_fast/review_state_impact.json'
+FIXTURE = Path(__file__).parents[1] / "fixtures/assimilation_fail_fast/review_state_impact.json"
 
 
-@pytest.mark.parametrize('interrupted', [False, True])
+@pytest.mark.parametrize("interrupted", [False, True])
 def test_late_source_acquisition_publishes_without_disjoint_author_repair(
-    connection_factory, tmp_path, monkeypatch, interrupted,
+    connection_factory,
+    tmp_path,
+    monkeypatch,
+    interrupted,
 ):
     saved = json.loads(FIXTURE.read_text())
     case = prepare_case(
-        connection_factory, 'L6', tmp_path / 'case', campaign_id=saved['campaign_id'],
+        connection_factory,
+        "L6",
+        tmp_path / "case",
+        campaign_id=saved["campaign_id"],
     )
     captures = []
     original = native._new_unreviewed_state
@@ -34,23 +40,29 @@ def test_late_source_acquisition_publishes_without_disjoint_author_repair(
         captures.append((request, output, seen.copy()))
         return original(request, output, seen, **kwargs)
 
-    monkeypatch.setattr(native, '_new_unreviewed_state', capture)
+    monkeypatch.setattr(native, "_new_unreviewed_state", capture)
 
     class Model(CodexCliProvider):
         authors = reviews = 0
 
         def propose_atomic_joint_batch(self, request, cards, search, lookup, current_turn, **opts):
             self.authors += 1
-            lookup(IdentityBatchLookup.model_validate_json(json.dumps({
-                'sources': [{'source': 'S1', 'names': ['Arun Rao', 'Mira Chen']}],
-            })))
-            issued = reconciliation_request(current_turn(), identity_pending=True)
-            assert any(b.belief.token == 'seed-mill-0' for o in issued.objects for b in o.beliefs)
-            assert not any(
-                b.belief.token == 'seed-kiln-0' for o in issued.objects for b in o.beliefs
+            lookup(
+                IdentityBatchLookup.model_validate_json(
+                    json.dumps(
+                        {
+                            "sources": [{"source": "S1", "names": ["Arun Rao", "Mira Chen"]}],
+                        }
+                    )
+                )
             )
-            proposal = copy.deepcopy(saved['proposal'])
-            assert opts['validate_atomic_joint'](proposal) is None
+            issued = reconciliation_request(current_turn(), identity_pending=True)
+            assert any(b.belief.token == "seed-mill-0" for o in issued.objects for b in o.beliefs)
+            assert not any(
+                b.belief.token == "seed-kiln-0" for o in issued.objects for b in o.beliefs
+            )
+            proposal = copy.deepcopy(saved["proposal"])
+            assert opts["validate_atomic_joint"](proposal) is None
             return proposal
 
         def review_core_goal_participation(self, *args, **kwargs):
@@ -58,7 +70,7 @@ def test_late_source_acquisition_publishes_without_disjoint_author_repair(
             raise AssertionError("Independent Goal review must not run")
 
         def review_atomic_joint_proposal(self, *args, **kwargs):
-            pytest.fail('Disjoint Kiln A State requested an extra author correction')
+            pytest.fail("Disjoint Kiln A State requested an extra author correction")
 
     model = Model(CodexCliConfig())
     app = _app(connection_factory, model, case.config)
@@ -67,100 +79,198 @@ def test_late_source_acquisition_publishes_without_disjoint_author_repair(
         def _admit_atomic_native(self, session, proposal, **kwargs):
             # A late authorized dependency acquisition exercises the surviving final
             # guard independently of the retired reviewer producer.
-            if (kwargs.get('batch') is not None and not kwargs.get('preview', False)
-                    and not session.searches):
-                session.search(InlineSearchQuestions(questions=tuple(saved['questions'])))
+            if (
+                kwargs.get("batch") is not None
+                and not kwargs.get("preview", False)
+                and not session.searches
+            ):
+                session.search(InlineSearchQuestions(questions=tuple(saved["questions"])))
                 if interrupted:
-                    raise RuntimeError('after late source acquisition')
+                    raise RuntimeError("after late source acquisition")
             return super()._admit_atomic_native(session, proposal, **kwargs)
 
     runner = Runner(app, model, case.config)
     if interrupted:
-        with pytest.raises(RuntimeError, match='after late source acquisition'):
+        with pytest.raises(RuntimeError, match="after late source acquisition"):
             runner.run(case.principal, case.source_ids, route_event_ids=case.route_event_ids)
         runner = Runner(app, model, case.config)
     result = runner.run(case.principal, case.source_ids, route_event_ids=case.route_event_ids)
     assert result.acknowledged
     assert (model.authors, model.reviews) == (1, 0)
     replay = cold_replay_case(connection_factory, case)
-    assert replay['canonical_unchanged'] and replay['provider_calls'] == 0
+    assert replay["canonical_unchanged"] and replay["provider_calls"] == 0
     after = read_case(connection_factory, case)
-    for name in ('evidence.items', 'semantic_runs.object_local_state_entry_versions',
-                 'semantic_runs.goal_versions'):
+    for name in (
+        "evidence.items",
+        "semantic_runs.object_local_state_entry_versions",
+        "semantic_runs.goal_versions",
+    ):
         old_rows = [json.dumps(x, sort_keys=True) for x in case.baseline[name]]
         new_rows = {json.dumps(x, sort_keys=True) for x in after[name]}
         assert set(old_rows) <= new_rows
 
-    # The exact saved native delta contains these unseen entries, but no proposal
-    # dependency touches their owner or references. Existing relevant entries stay protected.
+    # The exact saved native delta contains both Kiln entries. Current search preparation
+    # delivers one; the remaining unseen entry has no proposal dependency touching its owner
+    # or references. Existing relevant entries stay protected.
     request, output, seen = captures[-1]
-    unseen = [(owner, b) for owner in request.objects for b in owner.beliefs
-              if b.belief.token not in seen]
-    assert {b.belief.token for _, b in unseen} == {'seed-kiln-0', 'seed-kiln-1'}
+    kiln = {
+        b.belief.token
+        for owner in request.objects
+        for b in owner.beliefs
+        if b.belief.token.startswith("seed-kiln-")
+    }
+    assert kiln == {"seed-kiln-0", "seed-kiln-1"}
+    assert "seed-kiln-1" in seen
+    unseen = [
+        (owner, b) for owner in request.objects for b in owner.beliefs if b.belief.token not in seen
+    ]
+    assert {b.belief.token for _, b in unseen} == {"seed-kiln-0"}
     assert native._new_unreviewed_state(request, output, seen) == []
     owner, belief = unseen[0]
     scope = native._proposal_state_review_objects(request, output)
     assert scope and owner.object not in scope
 
     def changed_request(replacement):
-        return request.model_copy(update={'objects': tuple(
-            o.model_copy(update={'beliefs': tuple(
-                replacement if b.belief == belief.belief else b for b in o.beliefs
-            )}) if o.object == owner.object else o for o in request.objects
-        )})
+        return request.model_copy(
+            update={
+                "objects": tuple(
+                    o.model_copy(
+                        update={
+                            "beliefs": tuple(
+                                replacement if b.belief == belief.belief else b for b in o.beliefs
+                            )
+                        }
+                    )
+                    if o.object == owner.object
+                    else o
+                    for o in request.objects
+                )
+            }
+        )
 
     # A cross-owner dependency on any changed subject/participant cannot be ignored.
     for linked in scope:
-        linked_request = changed_request(belief.model_copy(update={
-            'contextual_object_handles': (linked,),
-        }))
+        linked_request = changed_request(
+            belief.model_copy(
+                update={
+                    "contextual_object_handles": (linked,),
+                }
+            )
+        )
         assert native._new_unreviewed_state(linked_request, output, seen)
     # A merged/alias owner representing a proposal subject is never disjoint.
-    assert native._new_unreviewed_state(request.model_copy(update={'objects': tuple(
-        o.model_copy(update={'representative_object_handle': next(iter(scope))})
-        if o.object == owner.object else o for o in request.objects
-    )}), output, seen)
+    assert native._new_unreviewed_state(
+        request.model_copy(
+            update={
+                "objects": tuple(
+                    o.model_copy(update={"representative_object_handle": next(iter(scope))})
+                    if o.object == owner.object
+                    else o
+                    for o in request.objects
+                )
+            }
+        ),
+        output,
+        seen,
+    )
     # Goal-only participant references and inquiry-only focus remain dependencies.
-    goal_only = output.model_copy(update={
-        'objects': (), 'open_investigations': (), 'investigation_decisions': (),
-        'investigation_assessment': None,
-    })
+    goal_only = output.model_copy(
+        update={
+            "objects": (),
+            "open_investigations": (),
+            "investigation_decisions": (),
+            "investigation_assessment": None,
+        }
+    )
     assert goal_only.goal_updates
     for participant in goal_only.goal_updates[0].contextual_objects:
-        assert native._new_unreviewed_state(changed_request(belief.model_copy(update={
-            'contextual_object_handles': (participant,),
-        })), goal_only, seen)
-    inquiry_only = output.model_copy(update={'objects': (), 'goal_updates': ()})
+        assert native._new_unreviewed_state(
+            changed_request(
+                belief.model_copy(
+                    update={
+                        "contextual_object_handles": (participant,),
+                    }
+                )
+            ),
+            goal_only,
+            seen,
+        )
+    inquiry_only = output.model_copy(update={"objects": (), "goal_updates": ()})
     assert inquiry_only.investigation_decisions
     inquiry_scope = native._proposal_state_review_objects(request, inquiry_only)
     assert inquiry_scope
     for focus in inquiry_scope:
-        assert native._new_unreviewed_state(changed_request(belief.model_copy(update={
-            'grounded_object_handles': (focus,),
-        })), inquiry_only, seen)
-    assert native._proposal_state_review_objects(request.model_copy(update={
-        'activated_investigations': (),
-    }), inquiry_only) is None
+        assert native._new_unreviewed_state(
+            changed_request(
+                belief.model_copy(
+                    update={
+                        "grounded_object_handles": (focus,),
+                    }
+                )
+            ),
+            inquiry_only,
+            seen,
+        )
+    assert (
+        native._proposal_state_review_objects(
+            request.model_copy(
+                update={
+                    "activated_investigations": (),
+                }
+            ),
+            inquiry_only,
+        )
+        is None
+    )
     # Changing this owner, an explicit required read, and unscoped decisions retain review.
-    assert native._new_unreviewed_state(request, output.model_copy(update={
-        'objects': (*output.objects, output.objects[0].model_copy(update={'object': owner.object})),
-    }), seen)
-    assert native._new_unreviewed_state(request.model_copy(update={
-        'required_state_review_entry_handles': (belief.belief,),
-    }), output, seen)
-    assert native._new_unreviewed_state(request, output.model_copy(update={
-        'objects': (), 'goal_updates': (), 'open_investigations': (),
-        'investigation_decisions': (), 'investigation_assessment': None,
-    }), seen)
+    assert native._new_unreviewed_state(
+        request,
+        output.model_copy(
+            update={
+                "objects": (
+                    *output.objects,
+                    output.objects[0].model_copy(update={"object": owner.object}),
+                ),
+            }
+        ),
+        seen,
+    )
+    assert native._new_unreviewed_state(
+        request.model_copy(
+            update={
+                "required_state_review_entry_handles": (belief.belief,),
+            }
+        ),
+        output,
+        seen,
+    )
+    assert native._new_unreviewed_state(
+        request,
+        output.model_copy(
+            update={
+                "objects": (),
+                "goal_updates": (),
+                "open_investigations": (),
+                "investigation_decisions": (),
+                "investigation_assessment": None,
+            }
+        ),
+        seen,
+    )
 
 
 def test_saved_live_case_detects_restored_blanket_context_guard(
-    connection_factory, tmp_path, monkeypatch,
+    connection_factory,
+    tmp_path,
+    monkeypatch,
 ):
-    monkeypatch.setattr(native, '_proposal_state_review_objects', lambda *args: None)
-    with pytest.raises(pytest.fail.Exception, match='Disjoint Kiln A State'):
+    monkeypatch.setattr(native, "_proposal_state_review_objects", lambda *args: None)
+    with pytest.raises(pytest.fail.Exception, match="Disjoint Kiln A State"):
         test_late_source_acquisition_publishes_without_disjoint_author_repair(
-            connection_factory, tmp_path, monkeypatch, False,
+            connection_factory,
+            tmp_path,
+            monkeypatch,
+            False,
         )
     with connection_factory() as connection:
         completed = connection.execute(

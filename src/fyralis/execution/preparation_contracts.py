@@ -13,8 +13,8 @@ from pydantic import Field, JsonValue, model_validator
 from fyralis.execution.decisions import DecisionRequirementTemplate
 from fyralis.execution.goal_completion import GoalCompletionBasis
 from fyralis.execution.goal_pursuit import GoalStepBasis
-from fyralis.foundation.pursuit_allowance import PursuitAllowanceView
 from fyralis.foundation import Contract
+from fyralis.foundation.pursuit_allowance import PursuitAllowanceView
 from fyralis.tools import ToolRef, canonical_json
 
 if TYPE_CHECKING:
@@ -46,9 +46,10 @@ class GoalPreparationContext(Contract):
     goal_step: GoalStepBasis | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
-    def exact_step(self) -> "GoalPreparationContext":
+    def exact_step(self) -> GoalPreparationContext:
         if self.goal_step is not None and (
-            self.goal_step.goal_id != self.goal_id or self.goal_step.goal_version != self.goal_version
+            self.goal_step.goal_id != self.goal_id
+            or self.goal_step.goal_version != self.goal_version
             or self.goal_step.next_run_id != self.next_run_id
             or self.goal_step.proposal_digest != self.proposal_digest
         ):
@@ -173,7 +174,7 @@ class PursuitBoundStep(Contract):
     tools: tuple[ToolRef, ...] = Field(min_length=1, max_length=100)
 
     @model_validator(mode="after")
-    def unique_tools(self) -> "PursuitBoundStep":
+    def unique_tools(self) -> PursuitBoundStep:
         if len(set(self.tools)) != len(self.tools):
             raise ValueError("One-off steps require unique exact tools")
         return self
@@ -255,7 +256,9 @@ class BindingProposal(Contract):
 
 
 class BindingRequest(Contract):
-    pursuit_allowance: PursuitAllowanceView | None = Field(default=None, exclude_if=lambda v: v is None)
+    pursuit_allowance: PursuitAllowanceView | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     command: PreparationCommand
     inputs: PreparationInputs
     feedback: PreparationFeedback
@@ -345,12 +348,13 @@ class ExactWriteReadback(Contract):
     fields: tuple[ReadbackField, ...] = Field(min_length=2, max_length=24)
 
     @model_validator(mode="after")
-    def coherent(self) -> "ExactWriteReadback":
-        if (
-            {field.source for field in self.fields} != {"arguments", "result"}
-            or len({field.readback_pointer for field in self.fields}) != len(self.fields)
-        ):
-            raise ValueError("Readback must compare saved identity and approved arguments at distinct fields")
+    def coherent(self) -> ExactWriteReadback:
+        if {field.source for field in self.fields} != {"arguments", "result"} or len(
+            {field.readback_pointer for field in self.fields}
+        ) != len(self.fields):
+            raise ValueError(
+                "Readback must compare saved identity and approved arguments at distinct fields"
+            )
         return self
 
 
@@ -385,7 +389,7 @@ class StepRequirement(Contract):
     readiness_checks: tuple[Key, ...] = Field(default=(), max_length=24)
 
     @model_validator(mode="after")
-    def coherent(self) -> "StepRequirement":
+    def coherent(self) -> StepRequirement:
         if len(set(self.depends_on)) != len(self.depends_on) or len(
             set(self.readiness_checks)
         ) != len(self.readiness_checks):
@@ -406,12 +410,16 @@ def validate_step_requirements(
         raise ValueError("Each admitted step can have one native requirement")
     for requirement in requirements:
         key = requirement.step_key
-        if key not in order or any(
-            dependency not in order or order[dependency] >= order[key]
-            for dependency in requirement.depends_on
-        ) or any(
-            check_tools.get(check) not in step_tools[key]
-            for check in requirement.readiness_checks
+        if (
+            key not in order
+            or any(
+                dependency not in order or order[dependency] >= order[key]
+                for dependency in requirement.depends_on
+            )
+            or any(
+                check_tools.get(check) not in step_tools[key]
+                for check in requirement.readiness_checks
+            )
         ):
             raise ValueError("Step requirements must bind earlier steps and their own check tools")
 

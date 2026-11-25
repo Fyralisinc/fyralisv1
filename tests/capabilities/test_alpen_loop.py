@@ -548,16 +548,20 @@ class AuthoredLearning:
                     )
                     publication = initial_publication(question.current())
                     first_change = publication.changes[0]
-                    invalid_definition = first_change.definition.model_copy(update={
-                        "steps": (
-                            first_change.definition.steps[0].model_copy(update={
-                                "component": CapabilityReference(
-                                    capability_id="new:missing-child", version=1
+                    invalid_definition = first_change.definition.model_copy(
+                        update={
+                            "steps": (
+                                first_change.definition.steps[0].model_copy(
+                                    update={
+                                        "component": CapabilityReference(
+                                            capability_id="new:missing-child", version=1
+                                        ),
+                                    }
                                 ),
-                            }),
-                            *first_change.definition.steps[1:],
-                        ),
-                    })
+                                *first_change.definition.steps[1:],
+                            ),
+                        }
+                    )
                     invalid = publication.model_copy(
                         update={
                             "changes": (
@@ -607,40 +611,43 @@ class AuthoredLearning:
                     first_page = await call(
                         "read_learning_capabilities", {"seed_id": seed_id, "query": {}}
                     )
-                    assert len(
-                        first_page["capabilities"] or first_page["capability_references"]
-                    ) == 2
+                    assert (
+                        len(first_page["capabilities"] or first_page["capability_references"]) == 2
+                    )
                     assert first_page["continuation"] and not first_page["complete"]
                     second_query = {"continuation": first_page["continuation"]}
                     second_page = await call(
                         "read_learning_capabilities", {"seed_id": seed_id, "query": second_query}
                     )
-                    assert len(
-                        second_page["capabilities"] or second_page["capability_references"]
-                    ) == 1
+                    assert (
+                        len(second_page["capabilities"] or second_page["capability_references"])
+                        == 1
+                    )
                     assert second_page["continuation"] is None and second_page["complete"]
                     repeated_page = await call(
                         "read_learning_capabilities", {"seed_id": seed_id, "query": second_query}
                     )
                     assert {
                         k: v for k, v in repeated_page.items() if k != "session_time_budget"
-                    } == {
-                        k: v for k, v in second_page.items() if k != "session_time_budget"
-                    }
+                    } == {k: v for k, v in second_page.items() if k != "session_time_budget"}
                     returned = set()
                     for page in (first_page, second_page):
-                        returned.update(view["record"]["capability_id"]
-                                        for view in page["capabilities"])
-                        returned.update(accepted["capability_choices"][choice]["capability_id"]
-                                        for choice in page.get("capability_references", ()))
+                        returned.update(
+                            view["record"]["capability_id"] for view in page["capabilities"]
+                        )
+                        returned.update(
+                            accepted["capability_choices"][choice]["capability_id"]
+                            for choice in page.get("capability_references", ())
+                        )
                     assert returned == {
                         view["record"]["capability_id"] for view in accepted["capabilities"]
                     }
                     read = await call(
-                        "read_learning_capabilities", {
+                        "read_learning_capabilities",
+                        {
                             "seed_id": seed_id,
                             "query": {"references": list(accepted["capability_choices"])},
-                        }
+                        },
                     )
                     assert len(read["capabilities"]) == 3
                     await call(
@@ -878,14 +885,19 @@ def consume_goal_through_mcp(app, model, viewer, goal_id, receipt_root):
                         )
                         choices = capability_choices(current_turn.capability_context)
                         answer_schema = next(
-                            branch["properties"] for branch in packet["response_schema"]
-                            ["properties"]["calls"]["items"]["anyOf"]
+                            branch["properties"]
+                            for branch in packet["response_schema"]["properties"]["calls"]["items"][
+                                "anyOf"
+                            ]
                             if branch["properties"]["tool"].get("const") == "answer"
                         )
                         gap_schema = answer_schema["goal_gap"]
                         if "anyOf" in gap_schema:
-                            gap_schema = next(branch for branch in gap_schema["anyOf"]
-                                              if branch.get("type") == "object")
+                            gap_schema = next(
+                                branch
+                                for branch in gap_schema["anyOf"]
+                                if branch.get("type") == "object"
+                            )
                         condition_schema = gap_schema["properties"]["conditions"]["items"]
                         issued_choices = condition_schema["properties"]["capability_uses"]
                         issued_choices = issued_choices["items"]["properties"]["capability"]["enum"]
@@ -894,7 +906,8 @@ def consume_goal_through_mcp(app, model, viewer, goal_id, receipt_root):
                                 for use in condition.get("capability_uses", []):
                                     reference = use["capability"]
                                     choice = next(
-                                        choice for choice, record in choices.items()
+                                        choice
+                                        for choice, record in choices.items()
                                         if record.capability_id == reference["capability_id"]
                                         and record.version == reference["version"]
                                     )

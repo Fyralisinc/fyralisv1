@@ -572,8 +572,11 @@ def test_product_discovery_rank_merge_keeps_each_distinct_choice_without_duplica
         ((), (), ()),
         ((), ("new-A", "new-B"), ("new-A", "new-B")),
         (("old-A", "old-B"), (), ("old-A", "old-B")),
-        (("old-A", "old-B", "old-C"), ("new-A", "new-B"),
-         ("old-A", "new-A", "old-B", "new-B", "old-C")),
+        (
+            ("old-A", "old-B", "old-C"),
+            ("new-A", "new-B"),
+            ("old-A", "new-A", "old-B", "new-B", "old-C"),
+        ),
         # A shared first entry must not use Search's first distinct choice slot.
         (("A", "B", "C"), ("A", "D", "C", "E"), ("A", "D", "B", "C", "E")),
         (("A", "B", "C"), ("B", "D", "A"), ("A", "B", "C", "D")),
@@ -593,7 +596,8 @@ def test_product_discovery_rank_merge_keeps_each_distinct_choice_without_duplica
         assert base.entry_priority == prior_rank and found.entry_priority == search_rank
         if prior_rank and search_rank:
             first_distinct_search = next(
-                (version for version in search_rank if version != prior_rank[0]), None,
+                (version for version in search_rank if version != prior_rank[0]),
+                None,
             )
             if first_distinct_search is not None:
                 assert merged.entry_priority[:2] == (prior_rank[0], first_distinct_search)

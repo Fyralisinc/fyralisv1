@@ -1,7 +1,7 @@
 """Read the admitted assignment through native Goal, Work and Evidence authority."""
 
 import json
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, cast
 
 from pydantic import Field
 
@@ -24,13 +24,22 @@ class AssignmentSummary(Contract):
     instruction: str
     version: int
     status: Literal["active", "waiting", "paused", "needs_attention", "achieved", "cancelled"]
-    phase: Literal["assess", "select", "handoff", "execute", "observe", "verify", "reassess", "close"]
+    phase: Literal[
+        "assess", "select", "handoff", "execute", "observe", "verify", "reassess", "close"
+    ]
     wait_reason: str | None
     current_goal: bool
-    next_action: Literal[
-        "external_reply", "approval", "apply_approved_change", "resume_verification",
-    ] | None = Field(
-        default=None, exclude_if=lambda value: value is None,
+    next_action: (
+        Literal[
+            "external_reply",
+            "approval",
+            "apply_approved_change",
+            "resume_verification",
+        ]
+        | None
+    ) = Field(
+        default=None,
+        exclude_if=lambda value: value is None,
     )
 
 
@@ -39,7 +48,8 @@ class AssignmentObservation(Contract):
     finding: str
     evidence_ids: tuple[str, ...]
     verification_evidence_ids: tuple[str, ...] = Field(
-        default=(), exclude_if=lambda value: not value,
+        default=(),
+        exclude_if=lambda value: not value,
     )
 
 
@@ -81,7 +91,9 @@ class AssignmentDetail(Contract):
     history_limited: bool
     completion_approval: AssignmentCompletionApproval | None = None
     blocker: AssignmentBlocker | None = Field(default=None, exclude_if=lambda value: value is None)
-    criteria: tuple[AssignmentCriterion, ...] = Field(default=(), exclude_if=lambda items: not items)
+    criteria: tuple[AssignmentCriterion, ...] = Field(
+        default=(), exclude_if=lambda items: not items
+    )
     can_resume_verification: bool = Field(default=False, exclude_if=lambda value: not value)
 
 
@@ -90,7 +102,9 @@ def _current_work_id(state: GoalPursuit) -> str | None:
 
 
 def _read_work(
-    service: "GoalPursuitCoordinator", p: PrincipalContext, work_id: str,
+    service: "GoalPursuitCoordinator",
+    p: PrincipalContext,
+    work_id: str,
 ) -> WorkFrame | None:
     try:
         return service.host.work.read_saved(p, work_id)
@@ -99,19 +113,28 @@ def _read_work(
 
 
 def _summary(
-    service: "GoalPursuitCoordinator", p: PrincipalContext, runs: tuple[GoalPursuit, ...],
-    *, active: WorkFrame | None,
+    service: "GoalPursuitCoordinator",
+    p: PrincipalContext,
+    runs: tuple[GoalPursuit, ...],
+    *,
+    active: WorkFrame | None,
 ) -> tuple[AssignmentSummary, str | None]:
     state = runs[-1]
     goal = service.runtime.goal_gaps.read_goal(p, state.goal_id)
     same_target = goal.version_id in (state.goal_version, state.closure_version)
-    action = None
+    action: (
+        Literal["external_reply", "approval", "apply_approved_change", "resume_verification"] | None
+    ) = None
     decision_id = None
     if same_target and goal.status == "active":
         if state.status in {"active", "waiting"} and not state.blocked_on_next:
             wait = (
-                active.wait if state.phase == "execute" and active and active.status == "waiting"
-                and active.request.goal_step == state.step else None
+                active.wait
+                if state.phase == "execute"
+                and active
+                and active.status == "waiting"
+                and active.request.goal_step == state.step
+                else None
             )
             if wait and wait.expires_at > service.host.clock.now():
                 if wait.reason == "external_event":
@@ -130,7 +153,8 @@ def _summary(
                             action = "approval"
                     else:
                         if (
-                            wait and decision.status == "committed"
+                            wait
+                            and decision.status == "committed"
                             and decision.chosen_option_id == "approve"
                         ):
                             action = "apply_approved_change"
@@ -184,7 +208,8 @@ def list_assignments(
             active = (
                 _read_work(service, p, state.work_id)
                 if state.status in {"active", "waiting"}
-                and state.phase == "execute" and state.work_id
+                and state.phase == "execute"
+                and state.work_id
                 else None
             )
             summary, _ = _summary(service, p, runs, active=active)
@@ -216,24 +241,27 @@ def _observation(
     brief, achievement = answer.goal_gap.brief, answer.goal_gap.achievement
     if brief is None and achievement is None:
         return None
-    finding, basis = (
-        (brief.position, brief.basis_evidence)
-        if brief
-        else (achievement.rationale, achievement.basis_evidence)
-    )
+    if brief is not None:
+        finding, basis = brief.position, brief.basis_evidence
+    else:
+        assert achievement is not None
+        finding, basis = achievement.rationale, achievement.basis_evidence
     sources = {
         citation.handle: str(citation.evidence_id)
         for segment in answer.segments
         for citation in segment.citations
     }
     evidence_ids = tuple(sources[handle] for handle in basis)
-    verification_ids = ()
+    verification_ids: tuple[str, ...] = ()
     if state.status == "achieved" and identifier == state.assessment_id:
         originals = service.runtime.evidence.get_many(
-            p.tenant_id, tuple(EvidenceId(evidence_id) for evidence_id in evidence_ids), p,
+            p.tenant_id,
+            tuple(EvidenceId(evidence_id) for evidence_id in evidence_ids),
+            p,
         )
         verification_ids = tuple(
-            str(original.evidence_id) for original in originals
+            str(original.evidence_id)
+            for original in originals
             if str(original.candidate.source_instance_id).startswith("goal-work-results:")
             and json.loads(original.candidate.content).get("record_role") == "native_verification"
         )
@@ -309,11 +337,18 @@ def read_assignment(
                                 for cite in segment.citations
                             }
                             originals = {
-                                item.evidence_id: item for item in service.runtime.evidence.get_many(
-                                    p.tenant_id, tuple(dict.fromkeys(
-                                        sources[handle] for condition in conditions.values()
-                                        for handle in condition.basis_evidence if handle in sources
-                                    )), p,
+                                item.evidence_id: item
+                                for item in service.runtime.evidence.get_many(
+                                    p.tenant_id,
+                                    tuple(
+                                        dict.fromkeys(
+                                            sources[handle]
+                                            for condition in conditions.values()
+                                            for handle in condition.basis_evidence
+                                            if handle in sources
+                                        )
+                                    ),
+                                    p,
                                 )
                             }
                     except (PermissionError, QuestionAnsweringError):
@@ -325,15 +360,25 @@ def read_assignment(
                 if condition is not None and condition.completion_statement == criterion.statement:
                     status = condition.status
                     if status == "satisfied" and not service.criterion_has_witness(
-                        goal, criterion, tuple(
-                            originals[sources[handle]] for handle in condition.basis_evidence
+                        goal,
+                        criterion,
+                        tuple(
+                            originals[sources[handle]]
+                            for handle in condition.basis_evidence
                             if handle in sources and sources[handle] in originals
                         ),
                     ):
                         status = "blocked"
-                progress.append(AssignmentCriterion(
-                    key=criterion.key, statement=criterion.statement, assessment=status,
-                ))
+                progress.append(
+                    AssignmentCriterion(
+                        key=criterion.key,
+                        statement=criterion.statement,
+                        assessment=cast(
+                            Literal["unreviewed", "satisfied", "unsatisfied", "blocked", "unknown"],
+                            status,
+                        ),
+                    )
+                )
             criteria = tuple(progress)
     run_ids = [run.pursuit_id for run in runs]
     reserved_ids = [run.work_id for run in runs if run.phase == "handoff" and run.work_id]
@@ -361,7 +406,8 @@ def read_assignment(
     first = jobs[0].request.goal_step if jobs else None
     baseline_id = first.assessment_id if first else None
     observation = (
-        None if state.status == "needs_attention"
+        None
+        if state.status == "needs_attention"
         and state.wait_reason == "goal_achievement_evidence_missing"
         else _observation(service, p, state, state.assessment_id)
     )
@@ -376,10 +422,11 @@ def read_assignment(
     blocker = None
     if state.blocked_on_next:
         blocker = AssignmentBlocker(
-            reason=observation.finding if observation is not None else (
-                "No available next step can establish the remaining Goal conditions."
-            ),
-            resolution=state.message or (
+            reason=observation.finding
+            if observation is not None
+            else ("No available next step can establish the remaining Goal conditions."),
+            resolution=state.message
+            or (
                 "Provide a current result for the unresolved Goal conditions, "
                 "or connect a tool that can establish it."
             ),

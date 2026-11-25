@@ -17,10 +17,17 @@ def test_raw_rank_slots_survive_later_identity_filtering(monkeypatch):
 
     def row(owner, score):
         return {
-            "object_id": owner, "effect_id": owner, "candidate_entry_version_id": owner,
-            "candidate_entry_id": owner, "source_time": None, "seeded": False, "named": False,
-            "lexical_rank": score, "dimension_rank": 0,
-            "created_at": datetime(2026, 10, 28, tzinfo=UTC), "access_scope_digest": "scope",
+            "object_id": owner,
+            "effect_id": owner,
+            "candidate_entry_version_id": owner,
+            "candidate_entry_id": owner,
+            "source_time": None,
+            "seeded": False,
+            "named": False,
+            "lexical_rank": score,
+            "dimension_rank": 0,
+            "created_at": datetime(2026, 10, 28, tzinfo=UTC),
+            "access_scope_digest": "scope",
             "question_ordinal": 0,
         }
 
@@ -39,7 +46,11 @@ def test_raw_rank_slots_survive_later_identity_filtering(monkeypatch):
 
 
 def test_raw_lexical_extension_reads_only_new_seed_owners_and_new_questions(
-    connection_factory, evidence_ledger, object_registry, tenant, monkeypatch,
+    connection_factory,
+    evidence_ledger,
+    object_registry,
+    tenant,
+    monkeypatch,
 ):
     owners = population(connection_factory, evidence_ledger, object_registry, tenant)
     viewer = principal(tenant)
@@ -62,8 +73,13 @@ def test_raw_lexical_extension_reads_only_new_seed_owners_and_new_questions(
     monkeypatch.setattr(states, "_lexical_candidate_rows", nominate)
     monkeypatch.setattr(states, "_visible_entry_records_at_snapshot", hydrate)
     first, previous = store._prepare_lexical_search_many(
-        tenant, viewer, snapshot, questions, seed_object_ids=(owners[0].object_id,),
-        max_objects=1, max_entries=1,
+        tenant,
+        viewer,
+        snapshot,
+        questions,
+        seed_object_ids=(owners[0].object_id,),
+        max_objects=1,
+        max_entries=1,
     )
     assert first[0].targets[0].object_id == owners[0].object_id
     assert len(previous.rows) > sum(len(x.discovered_entries) for x in first)
@@ -73,32 +89,63 @@ def test_raw_lexical_extension_reads_only_new_seed_owners_and_new_questions(
     selected = (*questions, "Fjord")
     seeds = (owners[0].object_id, owners[1].object_id)
     reused, extended = store._prepare_lexical_search_many(
-        tenant, viewer, snapshot, selected, seed_object_ids=seeds,
-        max_objects=1, max_entries=1, previous=previous,
+        tenant,
+        viewer,
+        snapshot,
+        selected,
+        seed_object_ids=seeds,
+        max_objects=1,
+        max_entries=1,
+        previous=previous,
     )
     assert nominations == [(questions, (owners[1].object_id,)), (("Fjord",), None)]
     assert supports == []  # The earlier raw nomination already authorized all six entries.
     assert previous == untouched
     fresh, fresh_raw = store._prepare_lexical_search_many(
-        tenant, viewer, snapshot, selected, seed_object_ids=seeds,
-        max_objects=1, max_entries=1,
+        tenant,
+        viewer,
+        snapshot,
+        selected,
+        seed_object_ids=seeds,
+        max_objects=1,
+        max_entries=1,
     )
     assert reused == fresh
     assert extended.rows == fresh_raw.rows
     assert reused[0].targets[0].object_id == owners[1].object_id
     nominations.clear()
     unchanged, _ = store._prepare_lexical_search_many(
-        tenant, viewer, snapshot, selected, seed_object_ids=seeds,
-        max_objects=1, max_entries=1, previous=extended,
+        tenant,
+        viewer,
+        snapshot,
+        selected,
+        seed_object_ids=seeds,
+        max_objects=1,
+        max_entries=1,
+        previous=extended,
     )
     assert unchanged == fresh and nominations == []
     nominations.clear()
     removed, _ = store._prepare_lexical_search_many(
-        tenant, viewer, snapshot, selected, seed_object_ids=(owners[1].object_id,),
-        max_objects=1, max_entries=1, previous=extended,
+        tenant,
+        viewer,
+        snapshot,
+        selected,
+        seed_object_ids=(owners[1].object_id,),
+        max_objects=1,
+        max_entries=1,
+        previous=extended,
     )
     assert nominations == [(selected, None)]
-    assert removed == store._prepare_lexical_search_many(
-        tenant, viewer, snapshot, selected, seed_object_ids=(owners[1].object_id,),
-        max_objects=1, max_entries=1,
-    )[0]
+    assert (
+        removed
+        == store._prepare_lexical_search_many(
+            tenant,
+            viewer,
+            snapshot,
+            selected,
+            seed_object_ids=(owners[1].object_id,),
+            max_objects=1,
+            max_entries=1,
+        )[0]
+    )

@@ -257,7 +257,9 @@ def test_required_support_survives_real_capability_pressure_then_immediate_next_
             async with client(command, environment) as sdk:
                 prepared = None
                 for step in saved["steps"]:
-                    payload = visible_references(current_authored_arguments(step["tool"], step["arguments"]))
+                    payload = visible_references(
+                        current_authored_arguments(step["tool"], step["arguments"])
+                    )
                     if step["tool"] == "select_learning_questions":
                         payload["result"]["seeds"][0]["source_entry_version_ids"] = [
                             v["entry_version_id"] for v in entries

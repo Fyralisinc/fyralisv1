@@ -33,7 +33,8 @@ def test_document_section_wire_success_rejection_and_current_authority():
         ):
             await sdk.initialize()
             assert {tool.name for tool in (await sdk.list_tools()).tools} == {
-                "search_memory", "read_document_sections"
+                "search_memory",
+                "read_document_sections",
             }
             for invalid in (
                 {"evidence": []},

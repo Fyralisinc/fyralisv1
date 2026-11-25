@@ -26,7 +26,10 @@ def test_lifecycle_screen_setup_and_replays(connection_factory):
     assert [row["operation"] for row in results] == ["add", "revise", "close", "reopen"]
     assert len(provider.requests) == 5  # One closed-Goal lookup, no replay model calls.
     assert [str(r.context.snapshot.scope_id) for r in provider.requests] == [
-        "goal-lifecycle-1", "goal-lifecycle-2", "goal-lifecycle-3",
-        "goal-lifecycle-4", "goal-lifecycle-4",
+        "goal-lifecycle-1",
+        "goal-lifecycle-2",
+        "goal-lifecycle-3",
+        "goal-lifecycle-4",
+        "goal-lifecycle-4",
     ]
     assert "step-4-state-history.json" in receipts

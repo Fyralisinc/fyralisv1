@@ -1,4 +1,4 @@
-import { findAskSurface } from '../test/askSurface';
+import { findAskSurface } from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
@@ -73,8 +73,10 @@ async function send(user: ReturnType<typeof userEvent.setup>, text: string) {
   write(text);
   await user.click(screen.getByRole("button", { name: "Send to Fyralis" }));
   const result = await findAskSurface();
-  await within(result).findByText(text, {selector:".conversation-question"});
-  await waitFor(()=>expect(result.querySelector('.conversation-answer')).not.toBeNull());
+  await within(result).findByText(text, { selector: ".conversation-question" });
+  await waitFor(() =>
+    expect(result.querySelector(".conversation-answer")).not.toBeNull(),
+  );
   return result;
 }
 const posts = (fetch: ReturnType<typeof vi.fn>) =>
@@ -100,15 +102,21 @@ it("returns a goal conversation's exact draft and scope after a Home detour, the
   ).toBeNull();
   write("And who is waiting for me — 東京 / مرحبا?");
   await user.click(screen.getByRole("button", { name: "Home" }));
-  await user.click(screen.getByRole("button", { name: /Return to conversation/ }));
-  result=await findAskSurface();
+  await user.click(
+    screen.getByRole("button", { name: /Return to conversation/ }),
+  );
+  result = await findAskSurface();
   await within(result).findByRole("textbox");
   expect(input()).toHaveValue("And who is waiting for me — 東京 / مرحبا?");
-  expect(within(result).getByRole("button",{name:/^← Launch Atlas/})).toBeVisible();
+  expect(
+    within(result).getByRole("button", { name: /^← Launch Atlas/ }),
+  ).toBeVisible();
   fireEvent.keyDown(document, { key: "k", metaKey: true });
   expect(input()).toHaveFocus();
   await user.click(screen.getByRole("button", { name: "Send to Fyralis" }));
-  await within(result).findByText("And who is waiting for me — 東京 / مرحبا?", {selector: ".conversation-question"});
+  await within(result).findByText("And who is waiting for me — 東京 / مرحبا?", {
+    selector: ".conversation-question",
+  });
   expect(posts(fetch)).toHaveLength(2);
   expect(posts(fetch)[1]).toMatchObject({
     goal_id: "atlas",
@@ -131,13 +139,19 @@ it("keeps a company conversation broad and its draft intact after inspecting the
       name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
     }),
   );
-  await user.click(screen.getByRole("button", { name: /Return to conversation/ }));
-  result=await findAskSurface();
+  await user.click(
+    screen.getByRole("button", { name: /Return to conversation/ }),
+  );
+  result = await findAskSurface();
   await within(result).findByRole("textbox");
   expect(input()).toHaveValue("How does this compare across the company?");
-  expect(within(result).getByRole("button",{name:"← Your company"})).toBeVisible();
+  expect(
+    within(result).getByRole("button", { name: "← Your company" }),
+  ).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Send to Fyralis" }));
-  await within(result).findByText("How does this compare across the company?", {selector: ".conversation-question"});
+  await within(result).findByText("How does this compare across the company?", {
+    selector: ".conversation-question",
+  });
   expect(posts(fetch)[1].goal_id).toBeUndefined();
   expect(posts(fetch)[1].goal_version_id).toBeUndefined();
   expect(posts(fetch)[1].thread_id).toBe(posts(fetch)[0].thread_id);
@@ -166,12 +180,28 @@ it("keeps older messages readable without borrowing them into a new question's f
   expect(posts(fetch)[2].thread_id).toBe(posts(fetch)[1].thread_id);
   expect(posts(fetch)[2].thread_id).not.toBe(posts(fetch)[0].thread_id);
   expect(posts(fetch)[2].parent_request_id).toBeTruthy();
-  expect(within(result).queryByText('Atlas route question — previous thread',{selector:'.conversation-question'})).toBeNull();
-  await user.click(screen.getByRole('button',{name:'Company goals'}));
-  await user.click(await screen.findByRole('button',{name:/^Open (?:goal: )?Launch Atlas for enterprise customers$/}));
-  await user.click(screen.getByRole('button',{name:'Conversations'}));
-  await user.click(await screen.findByRole('button',{name:/Atlas route question — previous thread/}));
-  expect(await screen.findByText('Atlas route question — previous thread',{selector:'.conversation-question'})).toBeVisible();
+  expect(
+    within(result).queryByText("Atlas route question — previous thread", {
+      selector: ".conversation-question",
+    }),
+  ).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Company goals" }));
+  await user.click(
+    await screen.findByRole("button", {
+      name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
+    }),
+  );
+  await user.click(screen.getByRole("button", { name: "Conversations" }));
+  await user.click(
+    await screen.findByRole("button", {
+      name: /Atlas route question — previous thread/,
+    }),
+  );
+  expect(
+    await screen.findByText("Atlas route question — previous thread", {
+      selector: ".conversation-question",
+    }),
+  ).toBeVisible();
   expect(posts(fetch)).toHaveLength(3);
 });
 
@@ -194,7 +224,7 @@ it("restores an earlier method's original goal scope after Dismiss and an unrela
     status: "completed",
     mode: "quick_answer",
     query: "Prepare Atlas review",
-    goal_id: 'atlas',
+    goal_id: "atlas",
     answer: "",
     message_receipt: { workflow },
   };
@@ -204,15 +234,24 @@ it("restores an earlier method's original goal scope after Dismiss and an unrela
       headers: { "Content-Type": "application/json" },
     });
   let first = true;
-  let methodThread='';
+  let methodThread = "";
   const { user, fetch } = setup((path, init) => {
-    if(methodThread && String(path)==='/api/ask/threads/'+methodThread) return json({thread_id:methodThread,goal_id:'atlas',title:saved.query,updated_at:'2026-11-10T00:00:00Z',draft:'',draft_revision:0,messages:[saved]});
+    if (methodThread && String(path) === "/api/ask/threads/" + methodThread)
+      return json({
+        thread_id: methodThread,
+        goal_id: "atlas",
+        title: saved.query,
+        updated_at: "2026-11-10T00:00:00Z",
+        draft: "",
+        draft_revision: 0,
+        messages: [saved],
+      });
     if (String(path).startsWith("/api/workflows/authoring/"))
       return json({ workflow });
     if (String(path) === "/api/ask/journey-method-answer") return json(saved);
     if (String(path) === "/api/ask" && init?.method === "POST" && first) {
       first = false;
-      methodThread=JSON.parse(String(init.body)).thread_id;
+      methodThread = JSON.parse(String(init.body)).thread_id;
       return json(saved);
     }
   });
@@ -242,14 +281,16 @@ it("restores an earlier method's original goal scope after Dismiss and an unrela
       screen.getByDisplayValue("Use the Friday cutoff — 東京."),
     ).toHaveFocus(),
   );
-  expect(screen.getByRole("button",{name:/^← Launch Atlas/})).toBeVisible();
+  expect(screen.getByRole("button", { name: /^← Launch Atlas/ })).toBeVisible();
   await send(user, "Who is waiting on this review?");
   expect(posts(fetch)[2].goal_id).toBe("atlas");
   expect(posts(fetch)[2].thread_id).toBe(posts(fetch)[0].thread_id);
   expect(posts(fetch)[2].thread_id).not.toBe(posts(fetch)[1].thread_id);
-  expect(posts(fetch)[2].parent_request_id).toBe('journey-method-answer');
+  expect(posts(fetch)[2].parent_request_id).toBe("journey-method-answer");
   expect(
-    fetch.mock.calls.filter(([path])=>String(path)==='/api/ask/threads/'+methodThread),
+    fetch.mock.calls.filter(
+      ([path]) => String(path) === "/api/ask/threads/" + methodThread,
+    ),
   ).not.toHaveLength(0);
 });
 
@@ -369,17 +410,21 @@ it("announces a newly deferred inline reply in another composer without stealing
     screen.getByRole("button", { name: /Ask about your company/ }),
   );
   const dialog = await findAskSurface();
-  await within(dialog).findByRole('textbox');
+  await within(dialog).findByRole("textbox");
   write("My new topic must stay intact.");
   within(dialog).getByRole("textbox").focus();
   await act(async () => resolve(await preview.fetch(...pending)));
-  await waitFor(()=>expect(dialog.querySelectorAll('.conversation-answer')).toHaveLength(2));
+  await waitFor(() =>
+    expect(dialog.querySelectorAll(".conversation-answer")).toHaveLength(2),
+  );
   expect(within(dialog).getByRole("textbox")).toHaveValue(
     "My new topic must stay intact.",
   );
   expect(within(dialog).getByRole("textbox")).toHaveFocus();
 
-  await screen.findByText("Keep both Atlas requests in view.", {selector: ".conversation-question"});
+  await screen.findByText("Keep both Atlas requests in view.", {
+    selector: ".conversation-question",
+  });
   expect(input()).toHaveValue("My new topic must stay intact.");
   expect(posts(fetch)).toHaveLength(2);
 });

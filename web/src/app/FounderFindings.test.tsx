@@ -1,5 +1,5 @@
-import { getAskReturn } from '../test/askSurface';
-import { findAskSurface } from '../test/askSurface';
+import { getAskReturn } from "../test/askSurface";
+import { findAskSurface } from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   render,
@@ -173,8 +173,12 @@ it("identifies the follow-up question after Explain and retains the explanation 
     }),
   );
   const result = await findAskSurface();
-  await within(result).findByText(/Explain where this goal stands/,{selector:'.conversation-question'});
-  await waitFor(()=>expect(result.querySelector('.conversation-answer')).not.toBeNull());
+  await within(result).findByText(/Explain where this goal stands/, {
+    selector: ".conversation-question",
+  });
+  await waitFor(() =>
+    expect(result.querySelector(".conversation-answer")).not.toBeNull(),
+  );
   const question = "Which allocation is still waiting on me?";
   fireEvent.change(
     await within(result).findByRole("textbox", { name: "Ask Fyralis" }),
@@ -183,8 +187,14 @@ it("identifies the follow-up question after Explain and retains the explanation 
   await user.click(
     within(result).getByRole("button", { name: "Send to Fyralis" }),
   );
-  await within(result).findByText(question,{selector:'.conversation-question'});
-  expect(within(result).getByText(/Explain where this goal stands/,{selector:'.conversation-question'})).toBeVisible();
+  await within(result).findByText(question, {
+    selector: ".conversation-question",
+  });
+  expect(
+    within(result).getByText(/Explain where this goal stands/, {
+      selector: ".conversation-question",
+    }),
+  ).toBeVisible();
   expect(
     fetch.mock.calls.filter(
       ([url, init]) => String(url) === "/api/ask" && init?.method === "POST",
@@ -270,9 +280,7 @@ it("returns a source-scoped Ask to the original source and its exact search", as
     }),
   );
   await user.click(screen.getByText("How we know", { exact: true }));
-  await user.click(
-    screen.getByRole("button", { name: "Read Goal source 1" }),
-  );
+  await user.click(screen.getByRole("button", { name: "Read Goal source 1" }));
   const source = await screen.findByRole("dialog", { name: "Original source" });
   fireEvent.change(
     await within(source).findByRole("searchbox", {
@@ -304,9 +312,7 @@ it("returns a source-scoped Ask to the original source and its exact search", as
   );
   await user.click(screen.getByRole("button", { name: "Send to Fyralis" }));
   await findAskSurface();
-  await user.click(
-    getAskReturn(/^← /),
-  );
+  await user.click(getAskReturn(/^← /));
   const restored = await screen.findByRole("dialog", {
     name: "Original source",
   });
@@ -336,9 +342,7 @@ it("opens a different original without carrying the previous source search or ti
     }),
   );
   await user.click(screen.getByText("How we know", { exact: true }));
-  await user.click(
-    screen.getByRole("button", { name: "Read Goal source 1" }),
-  );
+  await user.click(screen.getByRole("button", { name: "Read Goal source 1" }));
   let source = await screen.findByRole("dialog", { name: "Original source" });
   fireEvent.change(
     await within(source).findByRole("searchbox", {
@@ -349,9 +353,7 @@ it("opens a different original without carrying the previous source search or ti
   await user.click(
     within(source).getByRole("button", { name: "Close source" }),
   );
-  await user.click(
-    screen.getByRole("button", { name: "Read Goal source 2" }),
-  );
+  await user.click(screen.getByRole("button", { name: "Read Goal source 2" }));
   source = await screen.findByRole("dialog", { name: "Original source" });
   expect(
     await within(source).findByRole("heading", { name: "Second original" }),
@@ -367,7 +369,9 @@ it("opens a different original without carrying the previous source search or ti
   await user.click(
     within(source).getByRole("button", { name: "Ask about this source" }),
   );
-  await user.click(screen.getByText("Matching original-source passages", { exact: true }));
+  await user.click(
+    screen.getByText("Matching original-source passages", { exact: true }),
+  );
   expect(screen.getByText("Delivery is not confirmed.")).toBeVisible();
   expect(screen.getByText(/Matching original-source passages/)).toBeVisible();
   expect(screen.queryByText(/Earlier unrelated account/)).toBeNull();

@@ -84,9 +84,7 @@ def _message(*, generation: int = 7) -> RawCaptureMessageV2:
 
 
 def _delivery() -> RawDeliveryV1:
-    return RawDeliveryV1(
-        stream_name="fyralis.v1.raw.jira", partition=2, offset=91, message=b"{}"
-    )
+    return RawDeliveryV1(stream_name="fyralis.v1.raw.jira", partition=2, offset=91, message=b"{}")
 
 
 def _versions() -> ProducerVersionsV1:
@@ -274,9 +272,7 @@ def test_reconciliation_manifest_is_strict_canonical_and_uses_the_raw_normalizer
     with pytest.raises(ValueError, match="canonical"):
         deserialize_jira_reconciliation_request_v1(raw + b" ")
     with pytest.raises(ValueError, match="contract"):
-        deserialize_jira_reconciliation_request_v1(
-            raw[:-1] + b',"unexpected":true}'
-        )
+        deserialize_jira_reconciliation_request_v1(raw[:-1] + b',"unexpected":true}')
 
 
 def test_reconciliation_manifest_crosses_raw_custody_and_normalized_delivery() -> None:
@@ -366,9 +362,7 @@ def test_newer_move_is_emitted_but_same_revision_project_change_conflicts() -> N
             "allowed_project_ids": frozenset({"10001", "10002"}),
             "accepted_project_access": (
                 *_authority().accepted_project_access,
-                _authority().accepted_project_access[0].model_copy(
-                    update={"project_id": "10002"}
-                ),
+                _authority().accepted_project_access[0].model_copy(update={"project_id": "10002"}),
             ),
         }
     )
@@ -416,10 +410,7 @@ def test_planned_move_applies_after_snapshot_without_equal_version_conflict(
     connection_factory,
 ) -> None:
     snapshot = deserialize_normalized_envelope(
-        (
-            ROOT
-            / "tests/connectors/fixtures/jira/acquisition_v1/expected_normalized_page_1.json"
-        )
+        (ROOT / "tests/connectors/fixtures/jira/acquisition_v1/expected_normalized_page_1.json")
         .read_bytes()
         .rstrip(b"\n")
     )
@@ -492,8 +483,7 @@ def test_restrictive_access_and_confirmed_project_removal_are_independent_contro
     envelopes = [deserialize_normalized_envelope(output.payload) for output in plan.outputs]
     assert sum(isinstance(item.root, AccessTransitionEnvelopeV1) for item in envelopes) == 2
     assert (
-        sum(isinstance(item.root, ProjectLifecycleTransitionEnvelopeV1) for item in envelopes)
-        == 1
+        sum(isinstance(item.root, ProjectLifecycleTransitionEnvelopeV1) for item in envelopes) == 1
     )
 
 

@@ -21,9 +21,11 @@ def test_snapshot_floor_keeps_in_progress_writer_and_hides_old_or_private_change
     with runtime.connect() as late:
         writer_xid = late.execute("SELECT txid_current()").fetchone()[0]
         snapshot = PostgresGoalGapStore(runtime.connect).capture_change_snapshot()
-        frozen = saved.model_copy(update={
-            "frozen": saved.frozen.model_copy(update={"change_snapshot": snapshot}),
-        })
+        frozen = saved.model_copy(
+            update={
+                "frozen": saved.frozen.model_copy(update={"change_snapshot": snapshot}),
+            }
+        )
         late_id = insert_change(late, goal, "allocated-before-snapshot-committed-after")
         with runtime.connect() as current:
             assert next_change_ids(current, reader, frozen) == ()
@@ -40,14 +42,16 @@ def test_snapshot_floor_keeps_in_progress_writer_and_hides_old_or_private_change
     with runtime.connect() as current:
         current.execute(
             "UPDATE semantic_runs.goal_gap_changes SET required_compartments=ARRAY['private'] "
-            "WHERE tenant_id=%s AND change_id=%s", (reader.tenant_id, late_id),
+            "WHERE tenant_id=%s AND change_id=%s",
+            (reader.tenant_id, late_id),
         )
     with runtime.connect() as current:
         assert next_change_ids(current, reader, frozen) == ()
     with runtime.connect() as current:
         current.execute(
             "UPDATE semantic_runs.goal_gap_changes SET required_compartments='{}' "
-            "WHERE tenant_id=%s AND change_id=%s", (reader.tenant_id, late_id),
+            "WHERE tenant_id=%s AND change_id=%s",
+            (reader.tenant_id, late_id),
         )
     with runtime.connect() as current:
         assert next_change_ids(current, reader, frozen) == (late_id,)

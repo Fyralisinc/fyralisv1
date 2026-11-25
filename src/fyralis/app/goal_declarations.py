@@ -44,8 +44,8 @@ from fyralis.semantic_loop import (
     AdmissionContext,
     GoalDisposition,
     GoalOperation,
-    GoalSuccessCriterion,
     GoalStoreConflict,
+    GoalSuccessCriterion,
     GoalUpdateCall,
     GoalVersion,
     IssuedEvidence,
@@ -89,7 +89,9 @@ class ReviseGoalRequest(Contract):
     expected_version_id: Annotated[str, Field(min_length=1)]
     desired_state: Annotated[str, Field(min_length=1, max_length=4000)]
     grounded_object_ids: Annotated[tuple[ObjectId, ...], Field(max_length=8)] | None = None
-    success_criteria: Annotated[tuple[GoalSuccessCriterion, ...], Field(min_length=1, max_length=8)] | None = None
+    success_criteria: (
+        Annotated[tuple[GoalSuccessCriterion, ...], Field(min_length=1, max_length=8)] | None
+    ) = None
 
     @model_validator(mode="after")
     def meaningful(self) -> "ReviseGoalRequest":
@@ -343,9 +345,12 @@ class GoalDeclarationService:
             request.desired_state + "\n\nDeclared owner Object: " + str(request.owner_object_id)
         )
         if request.success_criteria:
-            content += "\n\nDeclared success criteria:\n" + TypeAdapter(
-                tuple[GoalSuccessCriterion, ...]
-            ).dump_json(request.success_criteria).decode()
+            content += (
+                "\n\nDeclared success criteria:\n"
+                + TypeAdapter(tuple[GoalSuccessCriterion, ...])
+                .dump_json(request.success_criteria)
+                .decode()
+            )
         if revision_request is not None:
             content += "\nExplicit revision of Goal: " + revision_request.goal_id
             content += "\nPrevious Goal version: " + revision_request.expected_version_id

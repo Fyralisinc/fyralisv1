@@ -110,7 +110,10 @@ def test_inquiry_reuse_keeps_fresh_source_and_changed_record_checks(
                 }
             )
             loop._authorize_learning_contexts(another_snapshot, (first,), completed=True)
-            assert checks.call_count == 3
+            # Completed inquiry support is checked against current authority, not
+            # the historical snapshot timestamp, so this identical predicate reuses
+            # the uninterrupted boundary's check.
+            assert checks.call_count == 2
             if mutation == "changed_inputs":
                 with connection_factory() as c:
                     original = c.execute(

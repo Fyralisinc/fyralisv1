@@ -37,29 +37,46 @@ def test_add_carries_issued_mapping_proof_and_rejects_its_withdrawal():
     handle = RunHandle(kind=HandleKind.EVIDENCE, token="issued-message")
     target = RunHandle(kind=HandleKind.OBJECT, token="issued-atlas")
     principal = PrincipalContext(
-        tenant_id=tenant, principal_id=PrincipalId("operator"),
-        compartments=frozenset(), policy_version=1,
+        tenant_id=tenant,
+        principal_id=PrincipalId("operator"),
+        compartments=frozenset(),
+        policy_version=1,
     )
     context = AdmissionContext(
-        tenant_id=tenant, semantic_run_id=RunId("named-add"), principal=principal,
-        object_registry_version=1, trigger_evidence_handles=(handle,),
-        evidence=(IssuedEvidence(
-            handle=handle, evidence_id=source, bound_object_ids=(owner,),
-            identity_support_evidence_ids=(proof,),
-        ),),
+        tenant_id=tenant,
+        semantic_run_id=RunId("named-add"),
+        principal=principal,
+        object_registry_version=1,
+        trigger_evidence_handles=(handle,),
+        evidence=(
+            IssuedEvidence(
+                handle=handle,
+                evidence_id=source,
+                bound_object_ids=(owner,),
+                identity_support_evidence_ids=(proof,),
+            ),
+        ),
         objects=(IssuedObject(handle=target, object_id=owner, kind=ObjectKind.PROJECT),),
     )
-    snapshot = ObjectLocalStateSnapshot(access_scope_digest="0" * 64, targets=(
-        ObjectLocalStateTarget(object_id=owner, object_version=1),
-    ))
+    snapshot = ObjectLocalStateSnapshot(
+        access_scope_digest="0" * 64,
+        targets=(ObjectLocalStateTarget(object_id=owner, object_version=1),),
+    )
     formation = ObjectLocalStateFormationContext(
-        turn_request_digest="1" * 64, model_evidence_ids=(source,),
+        turn_request_digest="1" * 64,
+        model_evidence_ids=(source,),
         trigger_evidence_ids=(source,),
     )
-    addition = UpdateObjectStateCall(object=target, add=(StateEntryAdd(
-        dimension="delivery owner", statement="Casey owns Atlas delivery (<@U17>).",
-        basis_evidence_handles=(handle,),
-    ),))
+    addition = UpdateObjectStateCall(
+        object=target,
+        add=(
+            StateEntryAdd(
+                dimension="delivery owner",
+                statement="Casey owns Atlas delivery (<@U17>).",
+                basis_evidence_handles=(handle,),
+            ),
+        ),
+    )
 
     class Reader:
         hidden = False
@@ -76,7 +93,7 @@ def test_add_carries_issued_mapping_proof_and_rejects_its_withdrawal():
 
     reader = Reader()
     admission = TrustedAdmission(reader, Grounder())
-    effect, = admission.bind_object_states((addition,), context, snapshot, formation)
+    (effect,) = admission.bind_object_states((addition,), context, snapshot, formation)
     assert effect.entry_mutations[0].basis_evidence_ids == (source, proof)
     assert effect.supporting_evidence_ids == (source, proof)
     # This is an implicit dependency, not a fabricated extra model-visible citation.

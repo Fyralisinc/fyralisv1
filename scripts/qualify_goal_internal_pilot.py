@@ -43,7 +43,9 @@ def campaign_budget(prior_usage=None):
         saved = json.loads(raw)
         defaults = asdict(ConversationUsage())
         old_fields = set(defaults) - {
-            "reported_input_calls", "in_flight_calls", "unknown_input_calls"
+            "reported_input_calls",
+            "in_flight_calls",
+            "unknown_input_calls",
         }
         if not isinstance(saved, dict) or set(saved) not in (old_fields, set(defaults)):
             raise ValueError("Prior usage must contain the exact measured counter fields")

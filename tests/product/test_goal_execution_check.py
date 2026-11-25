@@ -26,9 +26,7 @@ def test_compact_provider_reassessment_closes_from_current_evidence_on_original_
             return original_deliberate(request)
         assert request.remaining_search_rounds == 0
         assert "search_memory" not in {tool.value for tool in request.allowed_tools}
-        source = next(
-            e for e in request.context.visible_evidence if "conversion=26%" in e.content
-        )
+        source = next(e for e in request.context.visible_evidence if "conversion=26%" in e.content)
         basis = [source.handle.token]
         answer = {
             "calls": [
@@ -66,7 +64,9 @@ def test_compact_provider_reassessment_closes_from_current_evidence_on_original_
         unsupported = {**answer["calls"][0], "segments": []}
         with pytest.raises(ValueError, match="only tool and goal_gap"):
             _parse_transport_response(request, json.dumps({"calls": [unsupported]}).encode())
-        response = _parse_transport_response(request, json.dumps(answer).encode(), strict_goal_gap=True)
+        response = _parse_transport_response(
+            request, json.dumps(answer).encode(), strict_goal_gap=True
+        )
         (call,) = response.calls
         assert isinstance(call, AnswerCall)
         assert all(segment.citation_handles == (source.handle,) for segment in call.segments)
@@ -140,7 +140,10 @@ def test_live_basis_stop_names_the_required_read_in_next_on_the_same_assignment(
 
     model.deliberate = capture_next
     recovered = service.replan_pursuit(
-        p, initial.pursuit_id, command_id="refresh-live-basis", expected_version=stopped.version,
+        p,
+        initial.pursuit_id,
+        command_id="refresh-live-basis",
+        expected_version=stopped.version,
     )
     assert recovered.pursuit_id == initial.pursuit_id
     assert recovered.allowance == stopped.allowance

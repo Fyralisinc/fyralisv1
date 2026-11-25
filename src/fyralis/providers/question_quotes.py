@@ -34,22 +34,32 @@ def source_leads(
         entry: i for i, entry in enumerate(request.question_state_entry_version_ids)
     }
     rows = [
-        (entry.entry_version_id, {
-            **({
-                "entry_version_id": entry.entry_version_id,
-                "object": state.object_handle.token,
-                "basis_quality_flags": list(entry.basis_quality_flags),
-                "formation_mode": entry.formation_mode,
-                "lifecycle": entry.lifecycle.value,
-                **({"capability": entry.capability.model_dump(mode="json")}
-                   if entry.capability is not None else {}),
-            } if selected_only else {}),
-            "question": entry.dimension,
-            "excerpt": entry.statement,
-            "original_references": references,
-            "read_original_references": [h for h in references if h in visible],
-            "unread_original_references": [h for h in references if h not in visible],
-        })
+        (
+            entry.entry_version_id,
+            {
+                **(
+                    {
+                        "entry_version_id": entry.entry_version_id,
+                        "object": state.object_handle.token,
+                        "basis_quality_flags": list(entry.basis_quality_flags),
+                        "formation_mode": entry.formation_mode,
+                        "lifecycle": entry.lifecycle.value,
+                        **(
+                            {"capability": entry.capability.model_dump(mode="json")}
+                            if entry.capability is not None
+                            else {}
+                        ),
+                    }
+                    if selected_only
+                    else {}
+                ),
+                "question": entry.dimension,
+                "excerpt": entry.statement,
+                "original_references": references,
+                "read_original_references": [h for h in references if h in visible],
+                "unread_original_references": [h for h in references if h not in visible],
+            },
+        )
         for state in request.object_local_states
         for entry in state.entries
         if not selected_only or not order or entry.entry_version_id in order
@@ -74,14 +84,16 @@ def omit_redundant_lead(lead: dict[str, Any]) -> None:
     lead["excerpt_omitted"] = "Read the listed originals; the learned answer did not fit."
 
 
-def fit_source_leads(
-    leads: list[dict[str, Any]], render: Callable[[], str], budget: int
-) -> None:
+def fit_source_leads(leads: list[dict[str, Any]], render: Callable[[], str], budget: int) -> None:
     """Reuse whole-record omission; preserve every selected question and source pointer."""
-    removable = sorted(enumerate(leads), key=lambda row: (
-        bool(row[1]["unread_original_references"]),
-        not bool(row[1]["read_original_references"]), -row[0],
-    ))
+    removable = sorted(
+        enumerate(leads),
+        key=lambda row: (
+            bool(row[1]["unread_original_references"]),
+            not bool(row[1]["read_original_references"]),
+            -row[0],
+        ),
+    )
     for _, lead in removable:
         if len(render()) <= budget:
             break
@@ -171,13 +183,21 @@ def expand(request: SemanticTurnRequest, response: SemanticTurnResponse) -> Sema
             continue
         segments = []
         for segment in call.segments:
-            if request.question_state_answers and segment.state_entry_version_ids and (
-                not request.question_state_composition
-                or (len(segment.state_entry_version_ids) == 1 and any(
-                    entry.entry_version_id == segment.state_entry_version_ids[0]
-                    and entry.statement == segment.text
-                    for owner in request.object_local_states for entry in owner.entries
-                ))
+            if (
+                request.question_state_answers
+                and segment.state_entry_version_ids
+                and (
+                    not request.question_state_composition
+                    or (
+                        len(segment.state_entry_version_ids) == 1
+                        and any(
+                            entry.entry_version_id == segment.state_entry_version_ids[0]
+                            and entry.statement == segment.text
+                            for owner in request.object_local_states
+                            for entry in owner.entries
+                        )
+                    )
+                )
             ):
                 # Selected State is already canonical text, not authored quote syntax.
                 segments.append(segment)

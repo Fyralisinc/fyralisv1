@@ -92,13 +92,13 @@ class ProductWorkHttpApp:
                 await reply(send, 200, page.model_dump(mode="json"))
                 return
             if method == "GET" and path.startswith("/work/assignments/"):
-                result = await asyncio.to_thread(
+                tool_result = await asyncio.to_thread(
                     read_assignment,
                     self.service.goal_pursuit_service,
                     principal,
                     unquote(path.removeprefix("/work/assignments/")),
                 )
-                await reply(send, 200, result.model_dump(mode="json"))
+                await reply(send, 200, tool_result.model_dump(mode="json"))
                 return
             if path == "/work/context" and method == "GET":
                 if self.context is None:
@@ -162,18 +162,18 @@ class ProductWorkHttpApp:
                     invocation,
                     reconcile=tool_command.reconcile,
                 )
-                await reply(send, 200, {"result": result.model_dump(mode="json")})
+                await reply(send, 200, {"result": tool_result.model_dump(mode="json")})
                 return
             if path == "/work" and method == "GET":
                 query = parse_qs(bytes(scope.get("query_string", b"")).decode())
-                page = await asyncio.to_thread(
+                work_page = await asyncio.to_thread(
                     self.service.list,
                     principal,
                     status=query.get("status", [None])[0],
                     cursor=query.get("cursor", [None])[0],
                     goal_id=query.get("goal_id", [None])[0],
                 )
-                await reply(send, 200, page)
+                await reply(send, 200, work_page)
                 return
             if path == "/work/tools" and method == "GET":
                 tools = await asyncio.to_thread(self.service.runner.dispatcher.discover, principal)
@@ -187,9 +187,14 @@ class ProductWorkHttpApp:
                 preparation: PreparationCommand | PreparationFeedback = (
                     PreparationCommand.model_validate_json(body)
                 )
-                if isinstance(preparation, PreparationCommand) and preparation.context.kind == "goal_completion":
+                if (
+                    isinstance(preparation, PreparationCommand)
+                    and preparation.context.kind == "goal_completion"
+                ):
                     try:
-                        await asyncio.to_thread(self.service.read, principal, preparation.command_id)
+                        await asyncio.to_thread(
+                            self.service.read, principal, preparation.command_id
+                        )
                     except WorkNotFound:
                         await reply(send, 409, {"error": "legacy_goal_recovery_only"})
                         return
@@ -199,21 +204,21 @@ class ProductWorkHttpApp:
                     preparation = await asyncio.to_thread(
                         self.service.prepare_intent_command, principal, preparation
                     )
-                result = (
+                preparation_result = (
                     preparation
                     if isinstance(preparation, PreparationFeedback)
                     else await asyncio.to_thread(
                         self.service.prepare_command, principal, preparation
                     )
                 )
-                if isinstance(result, PreparationFeedback):
+                if isinstance(preparation_result, PreparationFeedback):
                     await reply(
                         send,
-                        422 if result.status == "needs_clarification" else 403,
-                        result.model_dump(mode="json"),
+                        422 if preparation_result.status == "needs_clarification" else 403,
+                        preparation_result.model_dump(mode="json"),
                     )
                 else:
-                    await reply(send, 202, {"work": result.model_dump(mode="json")})
+                    await reply(send, 202, {"work": preparation_result.model_dump(mode="json")})
                 return
             if path == "/work" and method == "POST":
                 body = await ProductAskHttpApp._body(receive)
@@ -234,10 +239,10 @@ class ProductWorkHttpApp:
                         await reply(send, 413, {"error": "request_too_large"})
                         return
                     command = WorkControl.model_validate_json(body)
-                    result = await asyncio.to_thread(
+                    control_result = await asyncio.to_thread(
                         self.service.control_response, principal, work_id, **command.model_dump()
                     )
-                    await reply(send, 200, result.model_dump(mode="json"))
+                    await reply(send, 200, control_result.model_dump(mode="json"))
                     return
                 else:
                     await reply(send, 405, {"error": "method_not_allowed"})

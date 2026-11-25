@@ -1,7 +1,6 @@
 """Product-facing projections built only from public Fyralis application contracts."""
 
 from fyralis.product.ask import ProductAskAction, ProductAskHttpApp, ProductAskRequest
-from fyralis.product.questions import ProductQuestionCoordinator
 from fyralis.product.goals import (
     ProductCompanyContext,
     ProductCompanyProjection,
@@ -25,13 +24,13 @@ from fyralis.product.goals import (
     ProductTrajectoryState,
     ProductWorkstreamEvolution,
 )
+from fyralis.product.questions import ProductQuestionCoordinator
 from fyralis.product.session import ProductBrowserSessionApp
 
 __all__ = [
     "ProductAskAction",
     "ProductAskHttpApp",
     "ProductAskRequest",
-    "ProductQuestionCoordinator",
     "ProductBrowserSessionApp",
     "ProductCompanyContext",
     "ProductCompanyProjection",
@@ -51,6 +50,7 @@ __all__ = [
     "ProductGoalSummary",
     "ProductGoalTrajectory",
     "ProductGoalWorkstream",
+    "ProductQuestionCoordinator",
     "ProductStateChange",
     "ProductTrajectoryState",
     "ProductWorkstreamEvolution",

@@ -3,7 +3,7 @@
 import asyncio
 import json
 from collections.abc import Awaitable, Callable, Mapping
-from typing import Any
+from typing import Any, cast
 
 from pydantic import ValidationError
 
@@ -104,21 +104,24 @@ class DelegationHttpApp:
 
     def _view(self, principal: PrincipalContext, delegation: Any) -> dict[str, Any]:
         assert self._actor is not None
-        return (
+        return cast(
+            dict[str, Any],
             delegation.model_dump(mode="json")
             | {
                 "allowed_actions": self._service.allowed_actions(
                     principal, delegation, actor_object_id=self._actor
                 )
             }
-            | self._service.display_metadata(principal, delegation)
+            | self._service.display_metadata(principal, delegation),
         )
 
     def _payload(self, principal: PrincipalContext, result: Any, action: str) -> dict[str, Any]:
         if action == "list":
-            return result.model_dump(mode="json") | {
-                "items": [self._view(principal, item) for item in result.items]
-            }
+            return cast(
+                dict[str, Any],
+                result.model_dump(mode="json")
+                | {"items": [self._view(principal, item) for item in result.items]},
+            )
         return self._view(principal, result)
 
     @staticmethod

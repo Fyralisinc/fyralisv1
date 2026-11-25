@@ -91,7 +91,8 @@ export function GoalAssessmentHistory({
           <p>{assessment.brief?.position ?? assessment.text}</p>
           {(assessment.brief?.evidence_ids ?? []).map((id, index) => (
             <button key={id} onClick={() => onOpenEvidence(id)}>
-              Earlier source {index + 1} <ProductIcon name="external" size={16} />
+              Earlier source {index + 1}{" "}
+              <ProductIcon name="external" size={16} />
             </button>
           ))}
         </article>

@@ -14,34 +14,52 @@ from tests.support.app_shared_identity_batch import CONFIG
 
 
 def test_committed_source_is_processed_after_goal_closure_without_reopening(
-    scenario, connection_factory,
+    scenario,
+    connection_factory,
 ):
     service, viewer, actor, _ = decision_context(scenario, connection_factory)
     service.commit(
-        viewer, "atlas-approval",
-        DecisionCommitRequest(command_id="choose-before-close", expected_version=1,
-                              chosen_option_id="approve"),
+        viewer,
+        "atlas-approval",
+        DecisionCommitRequest(
+            command_id="choose-before-close", expected_version=1, chosen_option_id="approve"
+        ),
         actor_object_id=actor.object_id,
     )
     original_source = service.committed_updates_for_goal(viewer, "atlas")[0]["evidence_id"]
     tenant, _, sources, _, goals, start, op, _, _, _ = scenario
     start("close-after-feedback", 2)
     closed = goals.apply(
-        tenant, RunId("close-after-feedback"), viewer,
-        (op(goal_id="atlas", operation="close", expected_version=1, status="closed",
-            close_reason="achieved", operation_evidence_ids=(sources[2].evidence_id,),
-            supporting_evidence_ids=(sources[0].evidence_id, sources[2].evidence_id),
-            inherit_prior_support=True),),
+        tenant,
+        RunId("close-after-feedback"),
+        viewer,
+        (
+            op(
+                goal_id="atlas",
+                operation="close",
+                expected_version=1,
+                status="closed",
+                close_reason="achieved",
+                operation_evidence_ids=(sources[2].evidence_id,),
+                supporting_evidence_ids=(sources[0].evidence_id, sources[2].evidence_id),
+                inherit_prior_support=True,
+            ),
+        ),
         expected_publication_sequence=0,
     ).versions[0]
     assert closed.status == "closed"
     model = FeedbackIdentityModel()
     runtime = compose_runtime(
-        connection_factory, ScriptedProvider(()), identity_model=NoModel(), semantic_config=CONFIG,
+        connection_factory,
+        ScriptedProvider(()),
+        identity_model=NoModel(),
+        semantic_config=CONFIG,
     )
     maintenance = GoalFeedbackMaintenance(
-        runtime, SharedIdentityBatchRunner(runtime, model, CONFIG),
-        owner_object_ids=frozenset({closed.owner_object_id}), authorizer=lambda p, g: True,
+        runtime,
+        SharedIdentityBatchRunner(runtime, model, CONFIG),
+        owner_object_ids=frozenset({closed.owner_object_id}),
+        authorizer=lambda p, g: True,
     )
     processed = maintenance.run_once(viewer, goal_ids=("atlas",))
     assert processed.status == "completed", processed

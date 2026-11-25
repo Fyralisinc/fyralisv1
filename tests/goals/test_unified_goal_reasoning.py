@@ -9,6 +9,7 @@ from contextlib import closing
 import psycopg
 import pytest
 from psycopg import sql
+from psycopg.conninfo import make_conninfo
 
 from fyralis.app.goal_reasoning import GoalReasoningSession, goal_update_steps
 from scripts.migrate import apply_migrations
@@ -19,7 +20,8 @@ from tests.support.answer_basis import authored_answer
 @pytest.fixture
 def postgres_database_url(tmp_path):
     name = "fyralis_test_" + uuid.uuid4().hex[:12]
-    with psycopg.connect("postgresql:///postgres", autocommit=True) as connection:
+    admin_dsn = os.environ.get("FYRALIS_TEST_ADMIN_DSN", "postgresql:///postgres")
+    with psycopg.connect(admin_dsn, autocommit=True) as connection:
         connection.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
         oid = connection.execute(
             "SELECT oid FROM pg_database WHERE datname=%s", (name,)
@@ -41,13 +43,13 @@ def postgres_database_url(tmp_path):
             )
             + "\n"
         )
-    dsn = "postgresql:///" + name
+    dsn = make_conninfo(admin_dsn, dbname=name)
     try:
         with psycopg.connect(dsn) as connection:
             apply_migrations(connection)
         yield dsn
     finally:
-        with psycopg.connect("postgresql:///postgres", autocommit=True) as connection:
+        with psycopg.connect(admin_dsn, autocommit=True) as connection:
             assert connection.execute(
                 "SELECT oid FROM pg_database WHERE datname=%s", (name,)
             ).fetchone() == (oid,)
@@ -132,9 +134,17 @@ def test_external_gap_next_and_replay_use_native_publication_without_launching_p
         assert renewed.completed
 
 
-@pytest.mark.parametrize("correct_native_mistake", [
-    False, True, "gap_reference", "next_basis", "citation_reference", "reworded_reference",
-])
+@pytest.mark.parametrize(
+    "correct_native_mistake",
+    [
+        False,
+        True,
+        "gap_reference",
+        "next_basis",
+        "citation_reference",
+        "reworded_reference",
+    ],
+)
 def test_same_provider_session_exposes_native_goal_tools_and_publishes_both(
     maintained,
     correct_native_mistake,
@@ -227,13 +237,15 @@ def test_same_provider_session_exposes_native_goal_tools_and_publishes_both(
                         "submit_goal_reasoning",
                         {"result": authored_answer(value, active_schema)},
                     )
+
                 repeated = await session.call_tool("read_goal_reasoning", {})
                 assert repeated.structured_content["context_delta"] == {}
                 assert repeated.structured_content["record_catalog_delta"] == {}
                 restored = await session.call_tool("read_goal_reasoning", {"view": "restore"})
-                assert restored.structured_content["context_delta"] == first.structured_content[
-                    "context_delta"
-                ]
+                assert (
+                    restored.structured_content["context_delta"]
+                    == first.structured_content["context_delta"]
+                )
                 assert (
                     restored.structured_content["record_catalog_delta"]
                     == first.structured_content["record_catalog_delta"]
@@ -274,11 +286,11 @@ def test_same_provider_session_exposes_native_goal_tools_and_publishes_both(
                         native.turn.current_turn().goal_next_context is not None
                         and not next_snapshot_checked
                     ):
-                        restored = await session.call_tool("read_goal_reasoning", {"view": "restore"})
+                        restored = await session.call_tool(
+                            "read_goal_reasoning", {"view": "restore"}
+                        )
                         again = await session.call_tool("read_goal_reasoning", {"view": "restore"})
-                        active_schema = restored.structured_content[
-                            "response_schema"
-                        ]
+                        active_schema = restored.structured_content["response_schema"]
                         context = restored.structured_content["context_delta"]
                         assert context["goal_next_context"]["replace"]["gap_assessment_id"] == (
                             native.turn.current_turn().goal_next_context.gap_assessment_id
@@ -430,9 +442,11 @@ def test_same_provider_session_exposes_native_goal_tools_and_publishes_both(
                         text = ""
                         while True:
                             page = await session.call_tool(
-                                "read_goal_source", {
-                                    "source": item.handle.token, "continuation": continuation,
-                                }
+                                "read_goal_source",
+                                {
+                                    "source": item.handle.token,
+                                    "continuation": continuation,
+                                },
                             )
                             assert not page.is_error, page
                             body = page.structured_content
@@ -452,7 +466,8 @@ def test_same_provider_session_exposes_native_goal_tools_and_publishes_both(
                             gap = mistaken_output["calls"][0].get("goal_gap")
                             if gap is not None:
                                 if correct_native_mistake in {
-                                    "gap_reference", "reworded_reference"
+                                    "gap_reference",
+                                    "reworded_reference",
                                 }:
                                     gap["conditions"][0]["basis_evidence"] = ["h_653666f5c5c?"]
                                 elif correct_native_mistake == "citation_reference":
@@ -465,14 +480,17 @@ def test_same_provider_session_exposes_native_goal_tools_and_publishes_both(
                                         gap["conditions"][0]["status"] = "in_progress"
                             else:
                                 mistaken_output["calls"][0]["goal_next"]["recommendation"][
-                                    "basis_evidence" if correct_native_mistake == "next_basis"
+                                    "basis_evidence"
+                                    if correct_native_mistake == "next_basis"
                                     else "focus_objects"
                                 ] = [source]
                             before = native.turn.current_turn()
                             rejected = await submit_answer(mistaken_output)
                             assert rejected.structured_content["status"] == "rejected"
                             if gap is not None and correct_native_mistake in {
-                                "gap_reference", "reworded_reference", "citation_reference"
+                                "gap_reference",
+                                "reworded_reference",
+                                "citation_reference",
                             }:
                                 reason = rejected.structured_content["reason"]
                                 issue = rejected.structured_content["reference_issue"]
@@ -495,8 +513,11 @@ def test_same_provider_session_exposes_native_goal_tools_and_publishes_both(
                                 assert "reference_issue" not in rejected.structured_content
                             else:
                                 issue = rejected.structured_content["reference_issue"]
-                                field = ("basis_evidence" if correct_native_mistake == "next_basis"
-                                         else "focus_objects")
+                                field = (
+                                    "basis_evidence"
+                                    if correct_native_mistake == "next_basis"
+                                    else "focus_objects"
+                                )
                                 assert issue["field"] == "goal_next.recommendation." + field
                                 assert issue["kind"] == (
                                     "Evidence" if field == "basis_evidence" else "Object"
@@ -507,17 +528,20 @@ def test_same_provider_session_exposes_native_goal_tools_and_publishes_both(
                                     assert eligible == {
                                         h.token for h in before.model_evidence_handles
                                     }
-                                assert "current named references" in rejected.structured_content[
-                                    "reason"
-                                ]
+                                assert (
+                                    "current named references"
+                                    in rejected.structured_content["reason"]
+                                )
                                 expected_name = (
-                                    "source_created_at" if field == "basis_evidence"
+                                    "source_created_at"
+                                    if field == "basis_evidence"
                                     else "canonical_name"
                                 )
                                 assert expected_name in rejected.structured_content["reason"]
-                                assert output["calls"][0]["goal_next"]["recommendation"][
-                                    field
-                                ][0] in rejected.structured_content["reason"]
+                                assert (
+                                    output["calls"][0]["goal_next"]["recommendation"][field][0]
+                                    in rejected.structured_content["reason"]
+                                )
                             assert native.turn.current_turn() == before
                     if not correct_native_mistake and native.turn.current_turn().allow_goal_gap:
                         import copy
@@ -635,7 +659,9 @@ def test_unified_cycle_keeps_goal_updates_when_research_not_due_and_shares_due_p
                 goal_reasoning.start()
                 goal_reasoning.dispatched = True
                 while goal_reasoning.turn is not None:
-                    goal_reasoning.accept(answer_model.deliberate(goal_reasoning.turn.current_turn()))
+                    goal_reasoning.accept(
+                        answer_model.deliberate(goal_reasoning.turn.current_turn())
+                    )
             return result
 
     model = UnifiedModel()
@@ -843,7 +869,9 @@ def test_goal_source_budget_preserves_newer_original_before_older_intent_support
 
 @pytest.mark.parametrize("stop", ["before_goal", "gap", "next", "completed"])
 def test_completed_research_preserves_goal_failure_then_explicit_reassessment_completes(
-    maintained, instant, stop,
+    maintained,
+    instant,
+    stop,
 ):
     from fyralis.app.goal_reasoning import GoalReasoningCoordinator
     from fyralis.providers.codex_transport import CodexCliTimeout
@@ -856,10 +884,14 @@ def test_completed_research_preserves_goal_failure_then_explicit_reassessment_co
     class Interrupted(PassModel):
         goal_sessions = 0
 
-        def run_learning_pass_with_tools(self, request, select, prepare, *,
-                                         resume_seed_ids=None, goal_reasoning=None):
+        def run_learning_pass_with_tools(
+            self, request, select, prepare, *, resume_seed_ids=None, goal_reasoning=None
+        ):
             super().run_learning_pass_with_tools(
-                request, select, prepare, resume_seed_ids=resume_seed_ids,
+                request,
+                select,
+                prepare,
+                resume_seed_ids=resume_seed_ids,
             )
             if stop != "before_goal":
                 goal_reasoning.start()
@@ -880,14 +912,23 @@ def test_completed_research_preserves_goal_failure_then_explicit_reassessment_co
 
     model = Interrupted()
     loop, frontier, seed = _runtime(
-        app.connect, instant, app.evidence, app.objects, reader.tenant_id, model,
+        app.connect,
+        instant,
+        app.evidence,
+        app.objects,
+        reader.tenant_id,
+        model,
         fallback_owner=True,
     )
     # Preserve the two-question failure/recovery portfolio already claimed under
     # the older admission limit. A new shared pass is separately tested at one.
     loop._claim_frontier(frontier, snapshot=seed.snapshot)
     coordinator = GoalReasoningCoordinator(
-        model, app.answering, app.semantic_loop, app.goal_gaps, app.goal_next,
+        model,
+        app.answering,
+        app.semantic_loop,
+        app.goal_gaps,
+        app.goal_next,
     )
     queued = app.goal_gaps.request_refresh(reader, goal.goal_id, "interrupted-shared-goal")
     session = coordinator.pending(reader, limit=1, goal_ids=(goal.goal_id,))
@@ -941,8 +982,10 @@ def test_completed_research_preserves_goal_failure_then_explicit_reassessment_co
         assert model.goal_sessions == 1 and model.sessions == 1
         current = app.goal_gaps.get(reader, goal.goal_id)
         from fyralis.answering import PostgresGoalGapStore
+
         saved = PostgresGoalGapStore(app.connect).get_assessment(
-            reader, current.current_gap.assessment_id,
+            reader,
+            current.current_gap.assessment_id,
         )
         assert len(saved.released.receipt.request.learning_run_inputs) == 1
         app.answering.reauthorize(reader, saved.released)
@@ -950,7 +993,9 @@ def test_completed_research_preserves_goal_failure_then_explicit_reassessment_co
 
 @pytest.mark.parametrize("stop", ["gap", "next"])
 def test_worker_keeps_completed_research_and_reports_shared_goal_failure(
-    maintained, instant, stop,
+    maintained,
+    instant,
+    stop,
 ):
     from fyralis.app.goal_reasoning import GoalReasoningCoordinator
     from fyralis.app.learning_worker import BackgroundLearningWorker
@@ -964,10 +1009,14 @@ def test_worker_keeps_completed_research_and_reports_shared_goal_failure(
     class Interrupted(PassModel):
         goal_sessions = 0
 
-        def run_learning_pass_with_tools(self, request, select, prepare, *,
-                                         resume_seed_ids=None, goal_reasoning=None):
+        def run_learning_pass_with_tools(
+            self, request, select, prepare, *, resume_seed_ids=None, goal_reasoning=None
+        ):
             super().run_learning_pass_with_tools(
-                request, select, prepare, resume_seed_ids=resume_seed_ids,
+                request,
+                select,
+                prepare,
+                resume_seed_ids=resume_seed_ids,
             )
             goal_reasoning.start()
             goal_reasoning.dispatched = True
@@ -983,18 +1032,31 @@ def test_worker_keeps_completed_research_and_reports_shared_goal_failure(
 
     model = Interrupted()
     loop, _, seed = _runtime(
-        app.connect, instant, app.evidence, app.objects, reader.tenant_id, model,
+        app.connect,
+        instant,
+        app.evidence,
+        app.objects,
+        reader.tenant_id,
+        model,
         fallback_owner=True,
     )
     worker = BackgroundLearningWorker(app.connect, loop, app.retrieval)
     coordinator = GoalReasoningCoordinator(
-        model, app.answering, app.semantic_loop, app.goal_gaps, app.goal_next,
+        model,
+        app.answering,
+        app.semantic_loop,
+        app.goal_gaps,
+        app.goal_next,
     )
     app.goal_gaps.request_refresh(reader, goal.goal_id, "worker-shared-failure")
     _batches(app.connect, reader, 1, 5)
     result = coordinator.run_cycle(
-        worker, reader, fallback_owner_object_id=seed.fallback_owner_object_id,
-        max_passes=1, limit=1, goal_ids=(goal.goal_id,),
+        worker,
+        reader,
+        fallback_owner_object_id=seed.fallback_owner_object_id,
+        max_passes=1,
+        limit=1,
+        goal_ids=(goal.goal_id,),
     )
     assert result["status"] == "needs_attention"
     assert result["error_type"] == "CodexCliTimeout"

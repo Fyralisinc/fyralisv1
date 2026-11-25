@@ -291,8 +291,10 @@ def test_oneoff_can_plan_content_that_work_will_write_after_reading():
 def test_authoring_discloses_exact_reference_type_only_in_the_offered_tool_scope():
     offered = request().tools[0].model_copy(update={"resource_ids": ("17",)})
     reference = WorkflowResourceReference(
-        connection_id=offered.connection_id, reference_kind="project_record",
-        native_id="17", name="Supplier intake",
+        connection_id=offered.connection_id,
+        reference_kind="project_record",
+        native_id="17",
+        name="Supplier intake",
     )
     values = request().model_dump() | {"tools": (offered,), "resource_references": (reference,)}
     authored = WorkflowAuthoringRequest.model_validate(values)

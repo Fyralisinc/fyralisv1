@@ -161,9 +161,12 @@ def test_history_time_bound_hydrates_only_selected_baseline_and_keeps_read_fence
             (str(tenant), str(sources[1].evidence_id)),
         )
     calls.clear()
-    assert store.load_history(
-        tenant, viewer, snapshot, current, before=versions[1].created_at, max_candidates=1
-    ) == ()
+    assert (
+        store.load_history(
+            tenant, viewer, snapshot, current, before=versions[1].created_at, max_candidates=1
+        )
+        == ()
+    )
     assert calls == [("history-stage-2",)]
     with connection_factory() as connection:
         connection.execute(
@@ -172,9 +175,12 @@ def test_history_time_bound_hydrates_only_selected_baseline_and_keeps_read_fence
             (str(tenant), str(sources[1].evidence_id)),
         )
     calls.clear()
-    assert store.load_history(
-        tenant, viewer, snapshot, current, before=versions[1].created_at, max_candidates=1
-    ) == history
+    assert (
+        store.load_history(
+            tenant, viewer, snapshot, current, before=versions[1].created_at, max_candidates=1
+        )
+        == history
+    )
     assert calls == [("history-stage-2",)]
     # Skipping discarded entry hydration must still validate the current State's
     # stored envelope, including its active-entry-set digest.
@@ -201,6 +207,9 @@ def test_history_time_bound_hydrates_only_selected_baseline_and_keeps_read_fence
                 current.state_version,
             ),
         )
-    assert store.load_history(
-        tenant, viewer, snapshot, current, before=versions[1].created_at, max_candidates=1
-    ) == history
+    assert (
+        store.load_history(
+            tenant, viewer, snapshot, current, before=versions[1].created_at, max_candidates=1
+        )
+        == history
+    )

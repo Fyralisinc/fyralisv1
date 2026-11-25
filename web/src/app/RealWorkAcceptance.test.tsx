@@ -1,4 +1,4 @@
-import { findAskSurface, getAskReturn } from '../test/askSurface';
+import { findAskSurface, getAskReturn } from "../test/askSurface";
 import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -133,7 +133,9 @@ it("lets an unassigned viewer draft from an exact open check without making it a
   mount(<GoalBrief {...props} />);
   const user = userEvent.setup();
   const path = screen.getByRole("region", { name: "Path to completion" });
-  expect(within(path).getByText("No input requested from you in this assessment.")).toBeVisible();
+  expect(
+    within(path).getByText("No input requested from you in this assessment."),
+  ).toBeVisible();
   await user.click(
     within(
       screen.getByRole("group", { name: "Goal completion map" }),
@@ -238,11 +240,11 @@ it.each(["bookmark", "pending", "retry"] as const)(
       );
     } else {
       // Ordinary completed bookmarks now open directly; recovery remains explicitly revealed.
+      expect(await findAskSurface()).toBeVisible();
       expect(
-        await findAskSurface(),
-      ).toBeVisible();
-      expect(
-        screen.getByText("What changed at Alpen?",{selector:".conversation-question"}),
+        screen.getByText("What changed at Alpen?", {
+          selector: ".conversation-question",
+        }),
       ).toBeVisible();
     }
     const input = screen.getByRole("textbox", { name: "Ask Fyralis" });
@@ -255,18 +257,23 @@ it.each(["bookmark", "pending", "retry"] as const)(
         name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
       }),
     );
-    await user.click(screen.getByRole("button", { name: /Return to conversation/ }));
-    expect(await screen.findByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(
-      "Which readiness gates still need signoff?",
+    await user.click(
+      screen.getByRole("button", { name: /Return to conversation/ }),
     );
+    expect(
+      await screen.findByRole("textbox", { name: "Ask Fyralis" }),
+    ).toHaveValue("Which readiness gates still need signoff?");
     expect(getAskReturn("← Your company")).toBeVisible();
     expect(
       fetch.mock.calls.filter(
         ([path]) => String(path) === "/api/ask/saved-company-answer",
       ),
     ).not.toHaveLength(0); // Native reauthorization may reread the saved original on return.
-    expect(fetch.mock.calls.some(([url, init]) => init?.method === "POST" && String(url)!=="/api/ask/threads/draft")).toBe(
-      false,
-    );
+    expect(
+      fetch.mock.calls.some(
+        ([url, init]) =>
+          init?.method === "POST" && String(url) !== "/api/ask/threads/draft",
+      ),
+    ).toBe(false);
   },
 );

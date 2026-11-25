@@ -1,4 +1,4 @@
-import { findAskSurface } from '../test/askSurface';
+import { findAskSurface } from "../test/askSurface";
 import { GoalConversationDock } from "../test/GoalConversationDock";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -221,7 +221,11 @@ it("keeps required Goal navigation once with its relationship meaning", async ()
   });
   const toolbar = document.querySelector(".goal-quick-actions")!;
   expect(within(toolbar as HTMLElement).getAllByRole("button")).toHaveLength(1);
-  expect(within(toolbar as HTMLElement).getByRole("button", {name: "Conversations"})).toBeVisible();
+  expect(
+    within(toolbar as HTMLElement).getByRole("button", {
+      name: "Conversations",
+    }),
+  ).toBeVisible();
   expect(related).toHaveAccessibleName(
     "Required for Turn enterprise trials into customers",
   );
@@ -340,14 +344,14 @@ it("shows one foreground Ask answer and returns to the work-request draft", asyn
     "Tell me about Atlas.{Enter}",
   );
   const answer = await findAskSurface();
-  await within(answer).findByText("Tell me about Atlas.", {selector: ".conversation-question"});
+  await within(answer).findByText("Tell me about Atlas.", {
+    selector: ".conversation-question",
+  });
   expect(requests).not.toBeVisible();
-  expect(
-    within(answer).getByRole("button", { name: /^← / }),
-  ).toHaveTextContent("Your company");
-  await user.click(
-    within(answer).getByRole("button", { name: /^← / }),
+  expect(within(answer).getByRole("button", { name: /^← / })).toHaveTextContent(
+    "Your company",
   );
+  await user.click(within(answer).getByRole("button", { name: /^← / }));
   expect(requests).toBeVisible();
   expect(
     screen.getByRole("textbox", { name: "Requested outcome" }),

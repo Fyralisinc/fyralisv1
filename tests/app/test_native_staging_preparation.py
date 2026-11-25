@@ -17,9 +17,11 @@ from tests.support.providers_state_change_review import case
 @pytest.mark.parametrize("bound_context", [False, True])
 def test_native_context_binding_only_eliminates_duplicate_validation_for_exact_view(bound_context):
     request, payload = case("ANC-46 is open.", "ANC-46 is accepted.")
-    changed = request.model_copy(update={
-        "remaining_search_rounds": request.remaining_search_rounds + 1,
-    })
+    changed = request.model_copy(
+        update={
+            "remaining_search_rounds": request.remaining_search_rounds + 1,
+        }
+    )
     current = [request]
     validations = []
 
@@ -41,12 +43,16 @@ def test_changed_truncated_belief_decoding_requires_revalidation_even_for_bound_
     prefix = "olste_current"
 
     def view(suffix):
-        belief = owner.beliefs[0].model_copy(update={
-            "belief": ObjectLocalStateEntryHandle(token=prefix + suffix),
-        })
-        return request.model_copy(update={
-            "objects": (request.objects[0], owner.model_copy(update={"beliefs": (belief,)})),
-        })
+        belief = owner.beliefs[0].model_copy(
+            update={
+                "belief": ObjectLocalStateEntryHandle(token=prefix + suffix),
+            }
+        )
+        return request.model_copy(
+            update={
+                "objects": (request.objects[0], owner.model_copy(update={"beliefs": (belief,)})),
+            }
+        )
 
     before, after = view("1"), view("2")
     current = [before]
@@ -54,7 +60,9 @@ def test_changed_truncated_belief_decoding_requires_revalidation_even_for_bound_
     payload["response"].pop("investigation_assessment")
     belief = payload["response"]["objects"][0]["beliefs"][0]
     belief.update(
-        belief=prefix, stable_question=None, current_answer="ANC-46 is accepted.",
+        belief=prefix,
+        stable_question=None,
+        current_answer="ANC-46 is accepted.",
         basis_evidence_handles=[request.trigger_evidence_handles[0].token],
     )
     validated_beliefs = []
@@ -65,7 +73,9 @@ def test_changed_truncated_belief_decoding_requires_revalidation_even_for_bound_
         return StateValidationFeedback((), validated_context=after)
 
     session = StateReviewSession(
-        lambda: current[0], validator=validate, unique_native_belief_suffix_repair=True,
+        lambda: current[0],
+        validator=validate,
+        unique_native_belief_suffix_repair=True,
     )
     result = session.stage(payload)
     assert result["settled"]
@@ -79,16 +89,22 @@ def test_changed_truncated_belief_decoding_requires_revalidation_even_for_bound_
 
 @pytest.mark.parametrize("canonical_change", [False, True])
 def test_no_identity_stage_amendment_and_publication_share_the_preexisting_read(
-    connection_factory, tenant, monkeypatch, canonical_change,
+    connection_factory,
+    tenant,
+    monkeypatch,
+    canonical_change,
 ):
     app, source_ids, viewer = staged(
-        connection_factory, tenant,
+        connection_factory,
+        tenant,
         (SOURCE, "Project Lantern's delivery milestone moved to August 9."),
         write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
     )
-    assert SharedIdentityBatchRunner(app, AtomicProposalModel(), CONFIG).run(
-        viewer, source_ids[:1]
-    ).acknowledged
+    assert (
+        SharedIdentityBatchRunner(app, AtomicProposalModel(), CONFIG)
+        .run(viewer, source_ids[:1])
+        .acknowledged
+    )
     builds = []
     preview = app.semantic_loop._preview_identity_state
 
@@ -135,7 +151,8 @@ def test_no_identity_stage_amendment_and_publication_share_the_preexisting_read(
                 with connection_factory() as connection:
                     connection.execute(
                         "UPDATE semantic_runs.object_local_state_entry_versions "
-                        "SET statement=statement WHERE tenant_id=%s", (str(tenant),),
+                        "SET statement=statement WHERE tenant_id=%s",
+                        (str(tenant),),
                     )
             invalid = copy.deepcopy(candidate)
             invalid["response"]["objects"][0]["beliefs"][0]["basis_evidence_handles"] = [
@@ -143,9 +160,12 @@ def test_no_identity_stage_amendment_and_publication_share_the_preexisting_read(
             ]
             feedback = options["validate_atomic_joint"](invalid)
             assert feedback["code"] == "joint_response_invalid"
-            assert feedback["targets"] == [{
-                "path": "/response/objects/0/beliefs/0", "kind": "state_belief",
-            }]
+            assert feedback["targets"] == [
+                {
+                    "path": "/response/objects/0/beliefs/0",
+                    "kind": "state_belief",
+                }
+            ]
             assert applications == [], "Draft rejection ran identity writers"
             assert options["validate_atomic_joint"](candidate) is None
             amended = copy.deepcopy(candidate)

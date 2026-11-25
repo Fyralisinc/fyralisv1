@@ -95,7 +95,9 @@ export function ConversationReceipt({
       {pursuit && (
         <GoalPursuitReceipt
           initial={pursuit}
-          outcome={goal?.goal_id === pursuit.goal_id ? goal.desired_state : undefined}
+          outcome={
+            goal?.goal_id === pursuit.goal_id ? goal.desired_state : undefined
+          }
           onRefresh={onRefresh}
           onOpenWork={onOpenWork}
         />
@@ -111,8 +113,21 @@ export function ConversationReceipt({
       )}
       {(current.work ?? current.message_receipt?.work) && (
         <>
-          {onOpenWork && <button onClick={() => onOpenWork((current.work ?? current.message_receipt?.work)!.request.command_id)}>View work</button>}
-          <WorkReceipt initial={(current.work ?? current.message_receipt?.work)!} />
+          {onOpenWork && (
+            <button
+              onClick={() =>
+                onOpenWork(
+                  (current.work ?? current.message_receipt?.work)!.request
+                    .command_id,
+                )
+              }
+            >
+              View work
+            </button>
+          )}
+          <WorkReceipt
+            initial={(current.work ?? current.message_receipt?.work)!}
+          />
         </>
       )}
       {current.message_receipt?.work_proposal && (
@@ -131,7 +146,8 @@ export function ConversationReceipt({
                   className="source-open"
                   onClick={() => onOpenEvidence(report.evidence_id!)}
                 >
-                  Read your saved report <ProductIcon name="external" size={16} />
+                  Read your saved report{" "}
+                  <ProductIcon name="external" size={16} />
                 </button>
               )}
             </p>

@@ -103,8 +103,9 @@ def operator(monkeypatch, tmp_path, *, feedback=(), outcome_failed=0):
 
     def maintain(principal, **kwargs):
         order.append(("goals", principal, kwargs))
-        return GoalGapWorkerResult(outcome_processed=1 if kwargs["maintain_outcomes"] else 0,
-                                   outcome_failed=outcome_failed)
+        return GoalGapWorkerResult(
+            outcome_processed=1 if kwargs["maintain_outcomes"] else 0, outcome_failed=outcome_failed
+        )
 
     def learn(principal, **kwargs):
         order.append(("research", principal, kwargs))
@@ -130,13 +131,25 @@ def operator(monkeypatch, tmp_path, *, feedback=(), outcome_failed=0):
 
     monkeypatch.setenv("FYRALIS_DATABASE_URL", "postgresql:///must-not-connect")
     monkeypatch.setattr(run_current, "compose_runtime", compose)
-    monkeypatch.setattr(run_current, "CodexCliProvider",
-                        lambda config, **kwargs: SimpleNamespace(config=config))
+    monkeypatch.setattr(
+        run_current, "CodexCliProvider", lambda config, **kwargs: SimpleNamespace(config=config)
+    )
     monkeypatch.setattr(run_current, "SharedIdentityBatchRunner", lambda *args: args)
     monkeypatch.setattr(run_current, "GoalFeedbackMaintenance", Feedback)
     monkeypatch.setattr(run_current.time, "sleep", lambda seconds: order.append(("sleep", seconds)))
-    args = ["--tenant", "company", "--principal", "founder", "--gap-owner-object-id", "owner",
-            "--goal-id", "selected", "--authorize-live", "--receipts", str(tmp_path / "receipts")]
+    args = [
+        "--tenant",
+        "company",
+        "--principal",
+        "founder",
+        "--gap-owner-object-id",
+        "owner",
+        "--goal-id",
+        "selected",
+        "--authorize-live",
+        "--receipts",
+        str(tmp_path / "receipts"),
+    ]
     return args, order, configuration, feedback_context
 
 
@@ -158,12 +171,21 @@ def test_feedback_processing_default_denied_and_outcomes_explicit(monkeypatch, t
 def test_feedback_finishes_before_assessment_outcomes_next_and_research(
     monkeypatch, tmp_path, action
 ):
-    args, order, _, context = operator(monkeypatch, tmp_path, feedback=(
-        GoalFeedbackMaintenanceResult(status="completed", processed=1, evidence_ids=("source",)),
-    ))
-    assert run_current.main([
-        action, *args, "--process-feedback", "--outcome-owner-object-id", "owner"
-    ]) == 0
+    args, order, _, context = operator(
+        monkeypatch,
+        tmp_path,
+        feedback=(
+            GoalFeedbackMaintenanceResult(
+                status="completed", processed=1, evidence_ids=("source",)
+            ),
+        ),
+    )
+    assert (
+        run_current.main(
+            [action, *args, "--process-feedback", "--outcome-owner-object-id", "owner"]
+        )
+        == 0
+    )
     assert [item[0] for item in order] == (
         ["feedback", "goals", "research"] if action == "learn" else ["feedback", "goals"]
     )
@@ -183,9 +205,11 @@ def test_feedback_finishes_before_assessment_outcomes_next_and_research(
 def test_pending_failed_or_paused_feedback_prevents_later_stages(
     monkeypatch, tmp_path, action, status, exit_code
 ):
-    args, order, _, _ = operator(monkeypatch, tmp_path, feedback=(
-        GoalFeedbackMaintenanceResult(status=status, pending=True),
-    ))
+    args, order, _, _ = operator(
+        monkeypatch,
+        tmp_path,
+        feedback=(GoalFeedbackMaintenanceResult(status=status, pending=True),),
+    )
     assert run_current.main([action, *args, "--process-feedback"]) == exit_code
     assert [item[0] for item in order] == ["feedback"]
 
@@ -193,17 +217,26 @@ def test_pending_failed_or_paused_feedback_prevents_later_stages(
 @pytest.mark.parametrize("action", ["refresh-gaps", "learn"])
 @pytest.mark.parametrize("pending_stage", ("intake", "scheduling"))
 def test_watch_discovers_later_feedback_and_preserves_per_poll_bound(
-    monkeypatch, tmp_path, action, pending_stage,
+    monkeypatch,
+    tmp_path,
+    action,
+    pending_stage,
 ):
-    args, order, _, _ = operator(monkeypatch, tmp_path, feedback=(
-        GoalFeedbackMaintenanceResult(status="idle"),
-        GoalFeedbackMaintenanceResult(
-            status="pending", processed=int(pending_stage == "intake"),
-            refreshes_requested=int(pending_stage == "scheduling"), pending=True,
+    args, order, _, _ = operator(
+        monkeypatch,
+        tmp_path,
+        feedback=(
+            GoalFeedbackMaintenanceResult(status="idle"),
+            GoalFeedbackMaintenanceResult(
+                status="pending",
+                processed=int(pending_stage == "intake"),
+                refreshes_requested=int(pending_stage == "scheduling"),
+                pending=True,
+            ),
+            GoalFeedbackMaintenanceResult(status="completed", processed=1),
+            GoalFeedbackMaintenanceResult(status="needs_attention", pending=True),
         ),
-        GoalFeedbackMaintenanceResult(status="completed", processed=1),
-        GoalFeedbackMaintenanceResult(status="needs_attention", pending=True),
-    ))
+    )
     assert run_current.main([action, *args, "--process-feedback", "--watch"]) == 1
     kinds = [item[0] for item in order]
     expected = ["feedback", "goals"] + (["research"] if action == "learn" else [])
@@ -222,18 +255,27 @@ def test_outcome_failure_stops_maintenance_before_research(monkeypatch, tmp_path
     assert order[0][2]["maintain_outcomes"] is True
 
 
-@pytest.mark.parametrize("extra", [
-    ["refresh-gaps", "--gap-owner-object-id", "one", "--outcome-owner-object-id", "other"],
-    ["learn", "--gap-owner-object-id", "one", "--outcome-owner-object-id", "other"],
-    ["inspect", "--process-feedback"], ["learn", "--process-feedback"],
-    ["refresh-gaps", "--gap-owner-object-id", "owner", "--process-feedback",
-     "--max-gap-refreshes", "0"],
-])
-def test_feedback_and_outcome_authority_rejected_before_construction(
-    monkeypatch, tmp_path, extra
-):
+@pytest.mark.parametrize(
+    "extra",
+    [
+        ["refresh-gaps", "--gap-owner-object-id", "one", "--outcome-owner-object-id", "other"],
+        ["learn", "--gap-owner-object-id", "one", "--outcome-owner-object-id", "other"],
+        ["inspect", "--process-feedback"],
+        ["learn", "--process-feedback"],
+        [
+            "refresh-gaps",
+            "--gap-owner-object-id",
+            "owner",
+            "--process-feedback",
+            "--max-gap-refreshes",
+            "0",
+        ],
+    ],
+)
+def test_feedback_and_outcome_authority_rejected_before_construction(monkeypatch, tmp_path, extra):
     def forbidden(*args, **kwargs):
         raise AssertionError("No runtime/provider or canonical writes permitted")
+
     monkeypatch.setattr(run_current, "compose_runtime", forbidden)
     monkeypatch.setattr(run_current, "CodexCliProvider", forbidden)
     receipt = tmp_path / "receipts"
@@ -247,8 +289,13 @@ def test_feedback_and_assessment_share_one_dispatch_budget(monkeypatch, tmp_path
     transports, providers = [], []
     schema, response = tmp_path / "schema.json", tmp_path / "response.json"
     schema.write_text("{}")
-    command = ("controlled-provider", "--output-schema", str(schema),
-               "--output-last-message", str(response))
+    command = (
+        "controlled-provider",
+        "--output-schema",
+        str(schema),
+        "--output-last-message",
+        str(response),
+    )
 
     def transport(*args, **kwargs):
         transports.append(args[1])
@@ -268,9 +315,11 @@ def test_feedback_and_assessment_share_one_dispatch_budget(monkeypatch, tmp_path
             with pytest.raises(ConversationAllowanceExceeded):
                 provider.invoke("assessment needs a second physical call")
             return GoalGapWorkerResult(failed=1)
+
         return SimpleNamespace(
             normal_write_capabilities=frozenset(),
-            workflow_lease_duration=timedelta(seconds=30), config=SemanticExecutionConfig(),
+            workflow_lease_duration=timedelta(seconds=30),
+            config=SemanticExecutionConfig(),
             goal_gap_worker=SimpleNamespace(run_once=maintain),
         )
 
@@ -289,11 +338,26 @@ def test_feedback_and_assessment_share_one_dispatch_budget(monkeypatch, tmp_path
     monkeypatch.setattr(run_current, "GoalFeedbackMaintenance", Feedback)
     monkeypatch.setattr(run_current, "_run_process", transport)
     receipt = tmp_path / "receipts"
-    assert run_current.main([
-        "refresh-gaps", "--tenant", "company", "--principal", "founder",
-        "--gap-owner-object-id", "owner", "--process-feedback", "--max-calls", "1",
-        "--authorize-live", "--receipts", str(receipt),
-    ]) == 1
+    assert (
+        run_current.main(
+            [
+                "refresh-gaps",
+                "--tenant",
+                "company",
+                "--principal",
+                "founder",
+                "--gap-owner-object-id",
+                "owner",
+                "--process-feedback",
+                "--max-calls",
+                "1",
+                "--authorize-live",
+                "--receipts",
+                str(receipt),
+            ]
+        )
+        == 1
+    )
     assert len(providers) == len(transports) == 1
     assert json.loads((receipt / "usage.json").read_text())["physical_calls"] == 1
     assert (receipt / "call-0001-request.json").exists()
@@ -321,6 +385,6 @@ def test_explicit_learning_recovery_keeps_cycle_bound_and_reports_progress(
     # resume-learning does not accept maintenance Goal filters.
     args = args[:]
     index = args.index("--goal-id")
-    del args[index:index + 2]
+    del args[index : index + 2]
     assert run_current.main(["resume-learning", *args, "--job-id", "owned-job"]) == code
     assert calls == [("owned-job", {"max_passes": 1})]

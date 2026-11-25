@@ -27,18 +27,32 @@ class NoProvider(ScientificModel):
 
 def test_many_source_pages_use_one_fresh_snapshot_and_membership_check(published_graph):
     loop, _, request, _, originals = published_graph
-    pages = tuple(loop._retrieval.read_source_page(
-        request.tenant_id, request.principal, request.snapshot, f"jira://offline/BATCH-{index}",
-    ) for index, _ in enumerate(originals, 1))
+    pages = tuple(
+        loop._retrieval.read_source_page(
+            request.tenant_id,
+            request.principal,
+            request.snapshot,
+            f"jira://offline/BATCH-{index}",
+        )
+        for index, _ in enumerate(originals, 1)
+    )
     with (
-        patch.object(retrieval_postgres, "_validate_snapshot",
-                     wraps=retrieval_postgres._validate_snapshot) as snapshots,
-        patch.object(EvidenceLedger, "visible_ids", autospec=True,
-                     side_effect=EvidenceLedger.visible_ids) as membership,
+        patch.object(
+            retrieval_postgres, "_validate_snapshot", wraps=retrieval_postgres._validate_snapshot
+        ) as snapshots,
+        patch.object(
+            EvidenceLedger, "visible_ids", autospec=True, side_effect=EvidenceLedger.visible_ids
+        ) as membership,
     ):
-        current = tuple(loop._retrieval.reauthorize_source_pages(
-            request.tenant_id, request.principal, request.snapshot, pages, historical=True,
-        ))
+        current = tuple(
+            loop._retrieval.reauthorize_source_pages(
+                request.tenant_id,
+                request.principal,
+                request.snapshot,
+                pages,
+                historical=True,
+            )
+        )
     assert current == pages
     assert snapshots.call_count == 1
     assert membership.call_count == 1
@@ -49,7 +63,10 @@ def native_graph_with_partial_source_pages(evidence_ledger, tenant, request, mon
     root = "jira://scope/RECURSIVE-88"
     sources = tuple(
         commit_evidence(
-            evidence_ledger, tenant, source="recursive-page-batch", item=str(index),
+            evidence_ledger,
+            tenant,
+            source="recursive-page-batch",
+            item=str(index),
             locator=root if index == 0 else f"{root}/comment/{index:03}",
             content=f"Source record {index}: reported preparation is not verified execution.",
         )
@@ -75,13 +92,15 @@ def native_graph_with_partial_source_pages(evidence_ledger, tenant, request, mon
             return result
 
         def publish(payload):
-            return question.publish_capabilities({
-                **payload,
-                "read_coverage": {
-                    "mode": "bounded",
-                    "limits": ["Only the explicitly read source prefix is reviewed."],
-                },
-            })
+            return question.publish_capabilities(
+                {
+                    **payload,
+                    "read_coverage": {
+                        "mode": "bounded",
+                        "limits": ["Only the explicitly read source prefix is reviewed."],
+                    },
+                }
+            )
 
         return replace(question, search=search, publish_capabilities=publish)
 
@@ -104,7 +123,8 @@ def test_recursive_source_pages_resolve_one_fresh_membership_then_cold_replay(
             loop._retrieval, "_resolve_source_read", wraps=loop._retrieval._resolve_source_read
         ) as resolve,
         patch.object(
-            loop._retrieval, "hydrate_evidence",
+            loop._retrieval,
+            "hydrate_evidence",
             side_effect=AssertionError("Native restore rehydrated an unchanged source page"),
         ),
     ):
@@ -133,7 +153,8 @@ def test_source_page_flush_fault_discards_tentative_authority_then_native_retry_
         checked.add("before-page-flush")
         with (
             patch.object(
-                loop._retrieval, "reauthorize_source_pages",
+                loop._retrieval,
+                "reauthorize_source_pages",
                 side_effect=RuntimeError("page membership check failed"),
             ),
             pytest.raises(RuntimeError, match="page membership check failed"),
@@ -153,13 +174,17 @@ def test_batched_pages_reject_first_changed_page_before_later_offset_then_recove
     context = model.contexts[-1]
     first, second = context.source_read_pages
     changed = first.model_copy(update={"total_records": first.total_records + 1})
-    bad_context = context.model_copy(update={
-        "source_read_pages": (changed, second), "search_rounds": (),
-    })
+    bad_context = context.model_copy(
+        update={
+            "source_read_pages": (changed, second),
+            "search_rounds": (),
+        }
+    )
     with (
         loop.capabilities.authorization_boundary() as checked,
         patch.object(
-            loop._retrieval, "_read_resolved_source_page",
+            loop._retrieval,
+            "_read_resolved_source_page",
             wraps=loop._retrieval._read_resolved_source_page,
         ) as read,
     ):
@@ -176,7 +201,8 @@ def test_batched_pages_reject_first_changed_page_before_later_offset_then_recove
 
 
 def test_uncited_unread_source_member_withdrawal_blocks_native_and_cold_replay_then_restores(
-    native_graph_with_partial_source_pages, connection_factory,
+    native_graph_with_partial_source_pages,
+    connection_factory,
 ):
     (loop, frontier, request, model, _), sources = native_graph_with_partial_source_pages
     context = model.contexts[-1]

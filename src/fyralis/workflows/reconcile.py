@@ -1481,7 +1481,9 @@ class PostgresReconciliationStore:
     ) -> tuple[ReconciliationCoverageInput, ...]:
         """Keep later source intake outside an as-answered conversational snapshot."""
         return self._coverage_inputs(
-            tenant_id, principal, include_recovered_failures=False,
+            tenant_id,
+            principal,
+            include_recovered_failures=False,
             evidence_cutoff_sequence=evidence_cutoff_sequence,
         )
 
@@ -1498,7 +1500,9 @@ class PostgresReconciliationStore:
         self._access_authorities()
         reconciliation = self._reconciliation_coverage(tenant_id, principal)
         assimilation = self._assimilation_coverage(
-            tenant_id, principal, include_recovered_failures=include_recovered_failures,
+            tenant_id,
+            principal,
+            include_recovered_failures=include_recovered_failures,
             evidence_cutoff_sequence=evidence_cutoff_sequence,
         )
         return tuple(
@@ -2627,8 +2631,11 @@ class ReconciliationWorker:
                 trigger_kind=ReconciliationTriggerKind.BINDING_CORRECTION,
                 subject_key=(
                     f"{event.tenant_id}|{binding.evidence_id}|"
-                    + (f"{binding.mention.start}:{binding.mention.end}"
-                       if binding.mention is not None else f"decision:{binding.decision_key}")
+                    + (
+                        f"{binding.mention.start}:{binding.mention.end}"
+                        if binding.mention is not None
+                        else f"decision:{binding.decision_key}"
+                    )
                 ),
                 old_head_evidence_id=None,
                 new_head_evidence_id=None,

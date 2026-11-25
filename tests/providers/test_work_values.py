@@ -47,7 +47,9 @@ def test_native_old_bytes_and_closed_provider_rows_preserve_exact_literal_types(
     )
     assert result.work_values == expected and type(result.work_values["count"]) is int
     assert "work_values" in schema(turn(message))["required"]
-    assert schema(turn(message))["properties"]["work_values"]["items"]["additionalProperties"] is False
+    assert (
+        schema(turn(message))["properties"]["work_values"]["items"]["additionalProperties"] is False
+    )
     for bad in (
         [{"key": "ends_at", "value_json": "NaN"}],
         [{"key": "a", "value_json": "1"}, {"key": "a", "value_json": "2"}],
@@ -87,7 +89,6 @@ def test_actual_responses_request_schema_and_decoder_forward_values_without_cli(
             {
                 "text": "I can prepare that bounded work.",
                 "factual": False,
-
                 "basis": [],
             }
         ],

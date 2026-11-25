@@ -1335,29 +1335,65 @@
 }
 
 /* Goal metadata stays available without competing with the situation. */
-.goal-assessed-context { position: relative; display: inline-block; }
+.goal-assessed-context {
+  position: relative;
+  display: inline-block;
+}
 .app-shell .inspector .goal-cohesion .goal-assessed-heading {
-  display: inline; min-height: 0; padding: 0; border: 0; border-radius: 2px;
-  background: transparent; color: inherit; font: inherit; text-align: start;
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
   cursor: help;
 }
 .goal-assessed-tooltip {
-  position: absolute; z-index: 5; inset-block-start: calc(100% + 8px); inset-inline-start: 0;
-  width: max-content; max-width: min(270px, 80vw); padding: 8px 12px;
-  border-radius: 8px; background: var(--ink); color: var(--surface, #fff);
-  font-size: 13px; font-weight: 400; line-height: 1.5;
+  position: absolute;
+  z-index: 5;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-start: 0;
+  width: max-content;
+  max-width: min(270px, 80vw);
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--surface, #fff);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
 }
-.goal-assessed-tooltip[hidden] { display: none; }
+.goal-assessed-tooltip[hidden] {
+  display: none;
+}
 .app-shell .goal-detail-toolbar .goal-conversation-history {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 44px; min-width: 44px; height: 44px; padding: 0;
-  border: 0; border-radius: 8px; background: transparent; color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
 }
 .app-shell .goal-detail-toolbar .goal-conversation-history:hover {
-  background: var(--surface); color: var(--ink);
+  background: var(--surface);
+  color: var(--ink);
 }
-.app-shell .inspector .goal-cohesion .goal-assessment-details > .goal-supporting-details {
-  margin-block-start: 24px; border: 0; padding: 0;
+.app-shell
+  .inspector
+  .goal-cohesion
+  .goal-assessment-details
+  > .goal-supporting-details {
+  margin-block-start: 24px;
+  border: 0;
+  padding: 0;
 }
 .app-shell .goal-delegate {
   display: flex;

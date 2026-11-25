@@ -208,9 +208,7 @@ def resolve_google_drive_membership_v1(
     successor: GoogleDriveStableRootInventoryV1,
     authority: GoogleDriveInstallationAuthorityV1,
 ) -> GoogleDriveMembershipResolutionV1:
-    value = GoogleDriveChangePlanV1.model_validate(
-        plan.model_dump(mode="python"), strict=True
-    )
+    value = GoogleDriveChangePlanV1.model_validate(plan.model_dump(mode="python"), strict=True)
     old = GoogleDriveStableRootInventoryV1.model_validate(
         prior.model_dump(mode="python"), strict=True
     )
@@ -244,14 +242,10 @@ def resolve_google_drive_membership_v1(
         or new.inventory.authority_digest != authority_digest
         or new.inventory.root_file_id != value.root_file_id
         or successor_stable_digest == prior_stable_digest
-        or any(
-            item.shared_drive_id != selected.shared_drive_id for item in new.inventory.files
-        )
+        or any(item.shared_drive_id != selected.shared_drive_id for item in new.inventory.files)
     ):
         raise ValueError("Google Drive membership successor inventory is not exact")
-    action = next(
-        (item for item in value.actions if item.change_sequence == action_sequence), None
-    )
+    action = next((item for item in value.actions if item.change_sequence == action_sequence), None)
     if (
         action is None
         or action.file_id is None

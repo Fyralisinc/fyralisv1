@@ -122,9 +122,10 @@ def test_bulk_watch_publication_current_saved_replay_and_rollback(
         assert len(watch_inserts(statements[start:])) == 1
         return assessment
 
-    with pytest.raises(RuntimeError, match="after all watch phases"), counted_store(
-        connection_factory
-    ) as (transactional, router, statements):
+    with (
+        pytest.raises(RuntimeError, match="after all watch phases"),
+        counted_store(connection_factory) as (transactional, router, statements),
+    ):
         publish(transactional, router, statements)
         raise RuntimeError("after all watch phases")
     assert watch_rows(connection_factory, lease.view_id) == before
@@ -274,9 +275,7 @@ def test_bulk_watch_invalid_snapshot_or_isolation_rolls_back_then_corrects(
             principal,
             lease.view_id,
             (watch,),
-            change_snapshot=(
-                "not-a-snapshot" if invalid == "snapshot" else frozen.change_snapshot
-            ),
+            change_snapshot=("not-a-snapshot" if invalid == "snapshot" else frozen.change_snapshot),
         )
     assert watch_rows(connection_factory, lease.view_id) == before
     store.add_watches(principal, lease.view_id, (watch,), change_snapshot=frozen.change_snapshot)
@@ -291,10 +290,16 @@ def test_bulk_watch_document_source_keys_preserve_scoped_delivery(gap, connectio
     reader_view = store.ensure_view(principal, goal)
     denied = principal.model_copy(update={"principal_id": PrincipalId("not-document-reader")})
     denied_view = store.ensure_view(denied, goal)
-    document = _ledger(connection_factory, goal.tenant_id).append_document_revision(
-        normalize_document(_occurrence(goal.tenant_id, _entitlement(str(principal.principal_id)))),
-        "watch-document",
-    ).inserted_evidence[0]
+    document = (
+        _ledger(connection_factory, goal.tenant_id)
+        .append_document_revision(
+            normalize_document(
+                _occurrence(goal.tenant_id, _entitlement(str(principal.principal_id)))
+            ),
+            "watch-document",
+        )
+        .inserted_evidence[0]
+    )
     watch = GapWatch(kind="evidence", key=str(document.evidence_id))
     snapshot = store.capture_change_snapshot()
     # Document sections can use distinct native item keys; derive those exact item keys.

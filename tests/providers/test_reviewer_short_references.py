@@ -1,6 +1,5 @@
 """Actual native reviewer short choices; canonical callbacks and receipts remain exact."""
 
-
 import pytest
 
 from fyralis.providers import goal_participation_review as review
@@ -59,10 +58,6 @@ def test_restored_goal_map_is_append_only_exact_and_does_not_rewrite_source_pros
     assert error.value.feedback["path"] == "/gaps/0/goal"
     assert references.display({"goal": "goal:unissued"}) == {"goal": "goal:unissued"}
     assert references.issue({"goal": SECOND}) == {"goal": "R2"}
-
-
-
-
 
 
 def test_cold_review_rebuilds_choices_from_current_context_without_persisting_aliases():

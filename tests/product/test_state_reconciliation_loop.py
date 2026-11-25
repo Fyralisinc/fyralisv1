@@ -51,10 +51,13 @@ CURRENT = {
 
 def state_versions(connect):
     with connect() as connection:
-        return [row[0] for row in connection.execute(
-            "SELECT to_jsonb(t) FROM semantic_runs.object_local_state_entry_versions t "
-            "ORDER BY entry_version_id"
-        ).fetchall()]
+        return [
+            row[0]
+            for row in connection.execute(
+                "SELECT to_jsonb(t) FROM semantic_runs.object_local_state_entry_versions t "
+                "ORDER BY entry_version_id"
+            ).fetchall()
+        ]
 
 
 class ReconcileAuthor(NativeAuthor):
@@ -70,28 +73,50 @@ class ReconcileAuthor(NativeAuthor):
 
         def current(question, answer):
             return {
-                "decision": "current", "current_answer": answer,
+                "decision": "current",
+                "current_answer": answer,
                 "admission_path": "existing_consequence" if question in old else "direct_durable",
                 "consequence": "Changes the maintained release understanding.",
-                "basis_evidence_handles": basis, "contextual_objects": [],
-                **({"belief": old[question].belief.token, "inherit_prior_support": True}
-                   if question in old else {"stable_question": question}),
+                "basis_evidence_handles": basis,
+                "contextual_objects": [],
+                **(
+                    {"belief": old[question].belief.token, "inherit_prior_support": True}
+                    if question in old
+                    else {"stable_question": question}
+                ),
             }
 
-        rows = [current(q, a) for q, a in (CURRENT if old else INITIAL).items()
-                if q != HISTORY or not old]
+        rows = [
+            current(q, a)
+            for q, a in (CURRENT if old else INITIAL).items()
+            if q != HISTORY or not old
+        ]
         removes = []
         if old:
             rows.append({"decision": "unaffected", "belief": old[HISTORY].belief.token})
             # Seed one correctable reference; siblings and State remain unpublished.
-            removes = [{"belief": "olste_not_issued", "disposition": "no_longer_current",
-                        "reason": "Replaced by the complete rollout and recovery questions.",
-                        "basis_evidence_handles": basis}]
+            removes = [
+                {
+                    "belief": "olste_not_issued",
+                    "disposition": "no_longer_current",
+                    "reason": "Replaced by the complete rollout and recovery questions.",
+                    "basis_evidence_handles": basis,
+                }
+            ]
         proposal = {
             "identity_batch": None,
-            "response": {"kind": "finalize", "objects": [{
-                "object": owner.object.token, "beliefs": rows, "remove": removes,
-            }], "open_investigations": [], "investigation_decisions": []},
+            "response": {
+                "kind": "finalize",
+                "objects": [
+                    {
+                        "object": owner.object.token,
+                        "beliefs": rows,
+                        "remove": removes,
+                    }
+                ],
+                "open_investigations": [],
+                "investigation_decisions": [],
+            },
         }
 
         async def publish():
@@ -121,9 +146,11 @@ class ReconcileAuthor(NativeAuthor):
 def test_all_state_authors_reconcile_before_adding_focused_answers():
     for prompt in (
         SEMANTIC_POLICY,
-        *(trusted_instructions(mode, state_only=state_only)
-          for mode in (RunMode.ASSIMILATE, RunMode.RECONCILE)
-          for state_only in (False, True)),
+        *(
+            trusted_instructions(mode, state_only=state_only)
+            for mode in (RunMode.ASSIMILATE, RunMode.RECONCILE)
+            for state_only in (False, True)
+        ),
     ):
         assert "RECONCILE THE ACTIVE ANSWER SET" in prompt
         assert "REVISE the issued entry" in prompt
@@ -134,7 +161,10 @@ def test_all_state_authors_reconcile_before_adding_focused_answers():
 
 
 def test_revise_split_close_preserve_history_and_feed_current_product_after_correction(
-    connection_factory, postgres_database_url, tenant, instant,
+    connection_factory,
+    postgres_database_url,
+    tenant,
+    instant,
 ):
     attempts = []
     stale_version = None
@@ -150,37 +180,64 @@ def test_revise_split_close_preserve_history_and_feed_current_product_after_corr
         else:
             assert wire["protocol_issues"], wire
             segments = [{"state_answer": e["entry_version_id"]} for e in entries]
-        Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps({
-            "calls": [{"tool": "answer", "segments": segments,
-                       "coverage_statement": "Current answers after native reconciliation."}],
-        }))
+        Path(command[command.index("--output-last-message") + 1]).write_text(
+            json.dumps(
+                {
+                    "calls": [
+                        {
+                            "tool": "answer",
+                            "segments": segments,
+                            "coverage_statement": "Current answers after native reconciliation.",
+                        }
+                    ],
+                }
+            )
+        )
         return subprocess.CompletedProcess(command, 0, "", "")
 
     reader = ProductAskCliProvider(CodexCliConfig(), runner=choose)
-    app = compose_runtime(connection_factory, reader, identity_model=NoModel(),
-                          scientific_learning_model=NoModel(), semantic_config=CONFIG,
-                          clock=FrozenClock(instant))
+    app = compose_runtime(
+        connection_factory,
+        reader,
+        identity_model=NoModel(),
+        scientific_learning_model=NoModel(),
+        semantic_config=CONFIG,
+        clock=FrozenClock(instant),
+    )
     viewer = principal(tenant)
     owner = register_object(app.objects, tenant, "ReconcileCo", "reconciliation-company")
-    app.evidence.register_source(SourceDescriptor(
-        tenant_id=tenant, source_instance_id="reconciliation", descriptor_version=1,
-        source_type="report", semantic_role="Attributed operating report",
-        authority_notes="Reported, not independently verified", freshness_notes="Dated report",
-        revision_capability=RevisionCapability.IMMUTABLE_EVENT,
-    ))
+    app.evidence.register_source(
+        SourceDescriptor(
+            tenant_id=tenant,
+            source_instance_id="reconciliation",
+            descriptor_version=1,
+            source_type="report",
+            semantic_role="Attributed operating report",
+            authority_notes="Reported, not independently verified",
+            freshness_notes="Dated report",
+            revision_capability=RevisionCapability.IMMUTABLE_EVENT,
+        )
+    )
     learner = ReconcileAuthor(connection_factory)
     ids = []
     for key, text in (
         ("initial", " ".join(INITIAL.values())),
         ("update", " ".join(CURRENT.values())),
     ):
-        evidence = app.evidence.append_for_identity(EvidenceCandidate(
-            tenant_id=tenant, source_instance_id="reconciliation", source_item_key=key,
-            revision_key="r1", kind=EvidenceKind.MESSAGE, content=text,
-            source_locator="fixture://reconciliation/" + key,
-            attributes=(("native_signal_type", "human_feedback.event.content"),),
-            access=AccessLabel(tenant_id=tenant),
-        ), "reconciliation-" + key).evidence
+        evidence = app.evidence.append_for_identity(
+            EvidenceCandidate(
+                tenant_id=tenant,
+                source_instance_id="reconciliation",
+                source_item_key=key,
+                revision_key="r1",
+                kind=EvidenceKind.MESSAGE,
+                content=text,
+                source_locator="fixture://reconciliation/" + key,
+                attributes=(("native_signal_type", "human_feedback.event.content"),),
+                access=AccessLabel(tenant_id=tenant),
+            ),
+            "reconciliation-" + key,
+        ).evidence
         bind_objects(app.objects, evidence, (owner,), viewer)
         ids.append(evidence.evidence_id)
         result = SharedIdentityBatchRunner(app, learner, CONFIG).run(viewer, (ids[-1],))
@@ -208,10 +265,17 @@ def test_revise_split_close_preserve_history_and_feed_current_product_after_corr
 
     async def ask():
         http = ProductAskHttpApp(app.answering, authenticate=lambda _: viewer)
-        status, body = await request(http, (), "/ask", "POST", {
-            "request_id": "reconciled", "mode": "quick_answer",
-            "question": "What are ReconcileCo's format, operating conditions and drill outcome?",
-        })
+        status, body = await request(
+            http,
+            (),
+            "/ask",
+            "POST",
+            {
+                "request_id": "reconciled",
+                "mode": "quick_answer",
+                "question": "What are ReconcileCo's format, operating conditions and drill outcome?",
+            },
+        )
         if status == 202:
             status, body = await request(http, (), "/ask/" + body["conversation_id"] + "/events")
         assert status == 200 and body["status"] == "completed", body
@@ -225,7 +289,11 @@ def test_revise_split_close_preserve_history_and_feed_current_product_after_corr
     assert replay.acknowledged and replay.replayed and learner.contacts == 2
     assert state_versions(connection_factory) == after
     # Saved answers and all active/historical State survive a separate model-disabled process.
-    cold = subprocess.run([sys.executable, "-c", """
+    cold = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            """
 import asyncio,json,sys,psycopg
 from fyralis.app import compose_runtime
 from fyralis.foundation import PrincipalContext
@@ -243,8 +311,20 @@ async def check():
  status,body=await request(http,(),'/ask/'+v['id'])
  assert status==200 and body['segments']==v['segments']
 asyncio.run(check())
-"""], input=json.dumps({"dsn": postgres_database_url, "state": after,
-                         "principal": viewer.model_dump(mode="json"),
-                         "id": answer["conversation_id"], "segments": answer["segments"]}),
-        capture_output=True, text=True, timeout=40, env=os.environ | {"PYTHONPATH": "src:."})
+""",
+        ],
+        input=json.dumps(
+            {
+                "dsn": postgres_database_url,
+                "state": after,
+                "principal": viewer.model_dump(mode="json"),
+                "id": answer["conversation_id"],
+                "segments": answer["segments"],
+            }
+        ),
+        capture_output=True,
+        text=True,
+        timeout=40,
+        env=os.environ | {"PYTHONPATH": "src:."},
+    )
     assert cold.returncode == 0, cold.stderr

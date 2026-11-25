@@ -1,4 +1,9 @@
-import { findAskSurface, getAskReturn, getAskSurface, queryAskSurface } from '../test/askSurface';
+import {
+  findAskSurface,
+  getAskReturn,
+  getAskSurface,
+  queryAskSurface,
+} from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
@@ -102,9 +107,7 @@ describe("respect the founder's writing and attention", () => {
     await user.click(
       within(dialog).getByRole("button", { name: "Send to Fyralis" }),
     );
-    expect(
-      await findAskSurface(),
-    ).toBeVisible();
+    expect(await findAskSurface()).toBeVisible();
     expect(
       fetch.mock.calls.filter(
         ([url, init]) => String(url) === "/api/ask" && init?.method === "POST",
@@ -112,7 +115,7 @@ describe("respect the founder's writing and attention", () => {
     ).toHaveLength(1);
   });
   it("keeps private writing through same-person session refresh and clears it for another person", async () => {
-    const { user, client,fetch } = setup();
+    const { user, client, fetch } = setup();
     await screen.findByRole("region", { name: "Where things stand" });
     const dialog = await openAsk(user);
     fireEvent.change(within(dialog).getByRole("textbox"), {
@@ -134,12 +137,43 @@ describe("respect the founder's writing and attention", () => {
     expect(screen.getByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(
       "Keep my unfinished thought.",
     );
-    const originalFetch=fetch.getMockImplementation()!;
-    fetch.mockImplementation((url,init)=>{
-      if(String(url)==='/api/session') return Promise.resolve(new Response(JSON.stringify({...current,actor_object_id:'another-person',identity:current.identity ? {...current.identity,actor_object_id:'another-person',principal_id:'another-principal'} : null,session_context:'another-session-context',csrf_token:'different-session'}),{status:200}));
-      if(String(url)==='/api/ask/threads' || String(url).startsWith('/api/ask/threads?')) return Promise.resolve(new Response(JSON.stringify({threads:[],next_cursor:null}),{status:200}));
-      if(String(url).startsWith('/api/ask/threads/')) return Promise.resolve(new Response(JSON.stringify({error:'navigation_denied'}),{status:403}));
-      return originalFetch(url,init);
+    const originalFetch = fetch.getMockImplementation()!;
+    fetch.mockImplementation((url, init) => {
+      if (String(url) === "/api/session")
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              ...current,
+              actor_object_id: "another-person",
+              identity: current.identity
+                ? {
+                    ...current.identity,
+                    actor_object_id: "another-person",
+                    principal_id: "another-principal",
+                  }
+                : null,
+              session_context: "another-session-context",
+              csrf_token: "different-session",
+            }),
+            { status: 200 },
+          ),
+        );
+      if (
+        String(url) === "/api/ask/threads" ||
+        String(url).startsWith("/api/ask/threads?")
+      )
+        return Promise.resolve(
+          new Response(JSON.stringify({ threads: [], next_cursor: null }), {
+            status: 200,
+          }),
+        );
+      if (String(url).startsWith("/api/ask/threads/"))
+        return Promise.resolve(
+          new Response(JSON.stringify({ error: "navigation_denied" }), {
+            status: 403,
+          }),
+        );
+      return originalFetch(url, init);
     });
     act(() =>
       client.setQueryData(["session"], {
@@ -157,7 +191,9 @@ describe("respect the founder's writing and attention", () => {
       }),
     );
     await waitFor(() =>
-      expect(screen.queryByDisplayValue('Keep my unfinished thought.')).toBeNull(),
+      expect(
+        screen.queryByDisplayValue("Keep my unfinished thought."),
+      ).toBeNull(),
     );
   });
   it("preserves a multiline unsent thought when opening contextual Ask from its original source, and protects sign-out", async () => {
@@ -168,10 +204,10 @@ describe("respect the founder's writing and attention", () => {
     fireEvent.change(within(dialog).getByRole("textbox"), {
       target: { value: message },
     });
-    await user.click(
-      getAskReturn(/^← /),
-    );
-    expect(screen.getByRole('button',{name:/Ask Fyralis about/})).toBeVisible();
+    await user.click(getAskReturn(/^← /));
+    expect(
+      screen.getByRole("button", { name: /Ask Fyralis about/ }),
+    ).toBeVisible();
     await user.click(screen.getByText("How we know", { exact: true }));
     await user.click(
       within(
@@ -193,11 +229,17 @@ describe("respect the founder's writing and attention", () => {
       fetch.mock.calls.filter(([url]) => String(url) === "/api/ask"),
     ).toHaveLength(0);
     await user.click(getAskReturn(/^← /));
-    await user.click(screen.getByRole("button",{name:"Close source"}));
-    const originalFetch=fetch.getMockImplementation()!;
-    fetch.mockImplementation((url,init)=>String(url)==='/api/ask/threads/draft' ? Promise.resolve(new Response('{}',{status:503})) : originalFetch(url,init));
-    dialog=await openAsk(user);
-    fireEvent.change(within(dialog).getByRole('textbox'),{target:{value:message+' '}});
+    await user.click(screen.getByRole("button", { name: "Close source" }));
+    const originalFetch = fetch.getMockImplementation()!;
+    fetch.mockImplementation((url, init) =>
+      String(url) === "/api/ask/threads/draft"
+        ? Promise.resolve(new Response("{}", { status: 503 }))
+        : originalFetch(url, init),
+    );
+    dialog = await openAsk(user);
+    fireEvent.change(within(dialog).getByRole("textbox"), {
+      target: { value: message + " " },
+    });
     await user.click(getAskReturn(/^← /));
     await user.click(
       screen.getByText("Account", { selector: ".account-label" }),
@@ -206,7 +248,7 @@ describe("respect the founder's writing and attention", () => {
     expect(screen.getByRole("dialog", { name: "Unsent drafts" })).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Keep working" }));
     dialog = await openAsk(user);
-    expect(within(dialog).getByRole("textbox")).toHaveValue(message+' ');
+    expect(within(dialog).getByRole("textbox")).toHaveValue(message + " ");
   }, 15000); // Composite source, draft and sign-out recovery uses the shared whole-App journey budget.
 
   it("does not erase a newer thought when an older reply arrives", async () => {
@@ -235,11 +277,16 @@ describe("respect the founder's writing and attention", () => {
     });
     await user.click(within(dialog).getByRole("textbox"));
     await act(async () => complete());
-    await waitFor(()=>expect(dialog.querySelector('.conversation-answer')).not.toBeNull());
-    expect(within(dialog).getByRole('textbox')).toHaveFocus();
-    expect(screen.getAllByRole('main',{name:'Ask Fyralis conversation'})).toHaveLength(1);
-    expect(within(dialog).getByRole('textbox')).toHaveValue('My next thought must survive.');
-
+    await waitFor(() =>
+      expect(dialog.querySelector(".conversation-answer")).not.toBeNull(),
+    );
+    expect(within(dialog).getByRole("textbox")).toHaveFocus();
+    expect(
+      screen.getAllByRole("main", { name: "Ask Fyralis conversation" }),
+    ).toHaveLength(1);
+    expect(within(dialog).getByRole("textbox")).toHaveValue(
+      "My next thought must survive.",
+    );
   });
 
   it("lets the founder browse another Goal while a reply finishes, then return deliberately", async () => {
@@ -263,25 +310,23 @@ describe("respect the founder's writing and attention", () => {
       within(dialog).getByRole("button", { name: "Send to Fyralis" }),
     );
     await within(dialog).findByText("Reading the relevant context…");
-    await user.click(
-      getAskReturn(/^← /),
-    );
+    await user.click(getAskReturn(/^← /));
     act(() => useUI.getState().selectGoal("growth"));
     await screen.findByRole("heading", {
       name: "Turn enterprise trials into customers",
     });
     await act(async () => complete());
-    await screen.findByRole("button", {name:/Return to conversation/});
+    await screen.findByRole("button", { name: /Return to conversation/ });
     expect(queryAskSurface()).toBeNull();
     expect(
       screen.getByRole("heading", {
         name: "Turn enterprise trials into customers",
       }),
     ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: /Return to conversation/ }));
-    expect(
-      await findAskSurface(),
-    ).toBeVisible();
+    await user.click(
+      screen.getByRole("button", { name: /Return to conversation/ }),
+    );
+    expect(await findAskSurface()).toBeVisible();
   });
 
   it("recovers an owned pending reply quietly and lets the founder open it", async () => {
@@ -290,9 +335,7 @@ describe("respect the founder's writing and attention", () => {
     await screen.findByRole("complementary", { name: "Your saved answer" });
     expect(screen.queryByRole("main", { name: "Ask result" })).toBeNull();
     await user.click(screen.getByRole("button", { name: /Return to answer/ }));
-    expect(
-      await findAskSurface(),
-    ).toHaveTextContent("Earlier saved reply");
+    expect(await findAskSurface()).toHaveTextContent("Earlier saved reply");
   });
 
   it("keeps pasted writing intact and explains the length limit instead of truncating it", async () => {
@@ -311,10 +354,8 @@ describe("respect the founder's writing and attention", () => {
     expect(
       within(dialog).getByRole("button", { name: "Send to Fyralis" }),
     ).toBeDisabled();
-    await user.click(
-      getAskReturn(/^← /),
-    );
-    const restored=await openAsk(user);
+    await user.click(getAskReturn(/^← /));
+    const restored = await openAsk(user);
     expect(await within(restored).findByRole("textbox")).toHaveValue(long);
     expect(
       within(dialog).getByRole("button", { name: "Send to Fyralis" }),
@@ -327,10 +368,7 @@ describe("respect the founder's writing and attention", () => {
   it("reads saved approaches after goal selection but leaves other workspaces on demand", async () => {
     const { user, fetch } = setup();
     await screen.findByRole("region", { name: "Where things stand" });
-    for (const path of [
-      "/api/delegations",
-      "/api/company/personal-goals",
-    ])
+    for (const path of ["/api/delegations", "/api/company/personal-goals"])
       expect(fetch.mock.calls.some(([url]) => String(url) === path)).toBe(
         false,
       );

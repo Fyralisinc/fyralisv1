@@ -8,8 +8,6 @@ the execution path, not semantic quality, and cannot contact an external model.
 
 from __future__ import annotations
 
-from fyralis.semantic_loop import learning_compat
-
 import gzip
 import hashlib
 import json
@@ -95,6 +93,7 @@ from fyralis.semantic_loop import (
     StateEntryKeep,
     StateEntryRevision,
     UpdateObjectStateCall,
+    learning_compat,
 )
 from fyralis.workflows import (
     AssimilationBatchWorkResult,
@@ -1833,13 +1832,14 @@ class CompanyYearCorpusExecutor:
         event_id = f"automatic-learning-{through_ordinal:08d}"
         started = perf_counter()
         try:
-            frontier = learning_compat.run_frontier_once(loop, 
+            frontier = learning_compat.run_frontier_once(
+                loop,
                 ScientificLearningFrontierRequest(
                     tenant_id=state.tenant_id,
                     learning_run_id=learning_run_id,
                     learning_scope="companyyear-automatic-scientific-v1",
                     principal=principal,
-                )
+                ),
             )
             seed_outcomes: list[JsonValue] = []
             if frontier.seed_ids:

@@ -83,7 +83,10 @@ beforeEach(() => {
     workspace_ids: ["company-files"],
   });
   vi.mocked(workApi.list).mockResolvedValue({ items: [], next_cursor: null });
-  vi.mocked(workApi.assignments).mockResolvedValue({ items: [], next_cursor: null });
+  vi.mocked(workApi.assignments).mockResolvedValue({
+    items: [],
+    next_cursor: null,
+  });
   vi.mocked(workApi.tools).mockResolvedValue({ tools: [] });
   vi.mocked(workApi.index).mockResolvedValue({
     index: {
@@ -337,20 +340,30 @@ it("finishes a slow authorized page while repeated polling intervals pass", asyn
 
 it("keeps loaded work visible across polling when tool discovery is unavailable", async () => {
   vi.useFakeTimers();
-  vi.mocked(workApi.tools).mockRejectedValue(new ApiError(503, "tools unavailable"));
-  vi.mocked(workApi.list).mockImplementation(async (_status, cursor) => cursor
-    ? { items: [frame("older-work")], next_cursor: null }
-    : { items: [frame("recent-work")], next_cursor: "older-page" });
+  vi.mocked(workApi.tools).mockRejectedValue(
+    new ApiError(503, "tools unavailable"),
+  );
+  vi.mocked(workApi.list).mockImplementation(async (_status, cursor) =>
+    cursor
+      ? { items: [frame("older-work")], next_cursor: null }
+      : { items: [frame("recent-work")], next_cursor: "older-page" },
+  );
   render(<WorkHub />);
   await act(async () => {});
-  expect(screen.getByRole("button", { name: "recent-work · waiting" })).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: "recent-work · waiting" }),
+  ).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "More work" }));
   await act(async () => {});
-  expect(screen.getByRole("button", { name: "older-work · waiting" })).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: "older-work · waiting" }),
+  ).toBeVisible();
   await act(async () => {
     vi.advanceTimersByTime(5000);
   });
-  expect(screen.getByRole("button", { name: "older-work · waiting" })).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: "older-work · waiting" }),
+  ).toBeVisible();
 });
 
 it("filters assignment rows and counts the visible work across assignment pages", async () => {
@@ -364,22 +377,32 @@ it("filters assignment rows and counts the visible work across assignment pages"
   } as const;
   vi.mocked(workApi.assignments).mockImplementation(async (_goal, cursor) =>
     cursor
-      ? { items: [{
-          ...base,
-          assignment_id: "goal-pursuit:preparing",
-          pursuit_id: "goal-pursuit:preparing",
-          title: "Prepare the next brief",
-          status: "active",
-          phase: "handoff",
-        }], next_cursor: null }
-      : { items: [{
-          ...base,
-          assignment_id: "goal-pursuit:finished",
-          pursuit_id: "goal-pursuit:finished",
-          title: "Publish the verified PR #19 review brief",
-          status: "achieved",
-          phase: "close",
-        }], next_cursor: "second-page" },
+      ? {
+          items: [
+            {
+              ...base,
+              assignment_id: "goal-pursuit:preparing",
+              pursuit_id: "goal-pursuit:preparing",
+              title: "Prepare the next brief",
+              status: "active",
+              phase: "handoff",
+            },
+          ],
+          next_cursor: null,
+        }
+      : {
+          items: [
+            {
+              ...base,
+              assignment_id: "goal-pursuit:finished",
+              pursuit_id: "goal-pursuit:finished",
+              title: "Publish the verified PR #19 review brief",
+              status: "achieved",
+              phase: "close",
+            },
+          ],
+          next_cursor: "second-page",
+        },
   );
   const completed = (await workApi.assignments()).items[0];
   vi.mocked(workApi.assignment).mockResolvedValue({
@@ -398,18 +421,30 @@ it("filters assignment rows and counts the visible work across assignment pages"
   });
   render(<WorkHub onOpenGoal={vi.fn()} onOpenEvidence={vi.fn()} />);
   await screen.findByRole("button", { name: /Publish the verified PR #19/ });
-  expect(await screen.findByText("The approved brief was published and read back.")).toBeVisible();
+  expect(
+    await screen.findByText("The approved brief was published and read back."),
+  ).toBeVisible();
   expect(screen.getByRole("heading", { name: "Completed" })).toBeVisible();
-  fireEvent.change(screen.getByLabelText("Status"), { target: { value: "queued" } });
-  expect(screen.queryByRole("button", { name: /Publish the verified PR #19/ })).toBeNull();
-  expect(screen.queryByText("The approved brief was published and read back.")).toBeNull();
+  fireEvent.change(screen.getByLabelText("Status"), {
+    target: { value: "queued" },
+  });
+  expect(
+    screen.queryByRole("button", { name: /Publish the verified PR #19/ }),
+  ).toBeNull();
+  expect(
+    screen.queryByText("The approved brief was published and read back."),
+  ).toBeNull();
   expect(screen.queryByText("No work with this status")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "More assignments" }));
   await screen.findByRole("button", { name: /Prepare the next brief/ });
   expect(screen.getByRole("heading", { name: "Your work 1" })).toBeVisible();
-  fireEvent.change(screen.getByLabelText("Status"), { target: { value: "completed" } });
+  fireEvent.change(screen.getByLabelText("Status"), {
+    target: { value: "completed" },
+  });
   await screen.findByRole("button", { name: /Publish the verified PR #19/ });
-  expect(screen.queryByRole("button", { name: /Prepare the next brief/ })).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: /Prepare the next brief/ }),
+  ).toBeNull();
 });
 
 it("starts a new filter page and discards the earlier slow filter response", async () => {
@@ -474,7 +509,12 @@ it("reauthorizes an older selected receipt across first-page polls and clears it
     vi.advanceTimersByTime(5_000);
   });
   expect(api.readWork).toHaveBeenCalledWith("older-private-work");
-  expect(screen.getAllByRole("button", { name: "first-page-work · waiting", hidden: true })).toHaveLength(1);
+  expect(
+    screen.getAllByRole("button", {
+      name: "first-page-work · waiting",
+      hidden: true,
+    }),
+  ).toHaveLength(1);
   expect(
     screen.getByText("Selected native work older-private-work revision 2"),
   ).toBeVisible();

@@ -86,8 +86,11 @@ def _wire(output):
     """Fill the existing strict wire's null branches from the typed fixture."""
     schema = learning_hypothesis_schema()
     raw = output.model_dump(mode="json")
-    result = {name: raw.get(name) for name in schema["properties"]
-              if name in schema["required"] or raw.get(name) is not None}
+    result = {
+        name: raw.get(name)
+        for name in schema["properties"]
+        if name in schema["required"] or raw.get(name) is not None
+    }
     if output.proposal is not None:
         properties = schema["properties"]["proposal"]["anyOf"][0]["properties"]
         result["proposal"] = {name: raw["proposal"].get(name) for name in properties}

@@ -93,6 +93,12 @@ def test_multiline_make_recipes_preserve_direct_nodes_and_directory_roots():
     }
 
 
+def test_make_prerequisites_contribute_their_executable_pytest_coverage():
+    assert pytest_targets(
+        "test-current: test-active\ntest-active:\n\tpytest tests/test_example.py::test_parity\n"
+    )["test-current"] == ["tests/test_example.py::test_parity"]
+
+
 def test_existing_implementation_assertion_and_gate_are_accepted(tmp_path):
     assert check(tmp_path, _case(tmp_path)) == []
 
@@ -145,9 +151,7 @@ def test_renamed_proof_needs_explicit_assertion_and_gate_mapping(tmp_path):
 
 def test_directory_gate_is_valid_but_empty_assertion_mapping_is_not(tmp_path):
     manifest = _case(tmp_path)
-    (tmp_path / "Makefile").write_text(
-        "test-current:\n\tpytest tests\n" + QUALIFY_HOST_RECIPE
-    )
+    (tmp_path / "Makefile").write_text("test-current:\n\tpytest tests\n" + QUALIFY_HOST_RECIPE)
     assert check(tmp_path, manifest) == []
     manifest["guarantees"][0]["tests"][0]["assertions"] = []
     assert any("no substantive assertion" in error for error in check(tmp_path, manifest))
@@ -212,8 +216,7 @@ def test_selecting_a_sibling_node_is_not_proof_of_the_required_behavior(tmp_path
     test = tmp_path / "tests/test_example.py"
     test.write_text(test.read_text() + "\ndef test_sibling():\n    assert True\n")
     (tmp_path / "Makefile").write_text(
-        "test-current:\n\tpytest tests/test_example.py::test_sibling\n"
-        + QUALIFY_HOST_RECIPE
+        "test-current:\n\tpytest tests/test_example.py::test_sibling\n" + QUALIFY_HOST_RECIPE
     )
     assert any("not selected" in error for error in check(tmp_path, manifest))
 
@@ -233,11 +236,13 @@ def test_complete_learning_host_target_cannot_be_removed_or_bypass_failure(tmp_p
     elif fault == "ignored":
         changed = original.replace("\tpython3 scripts/", "\t-python3 scripts/")
     else:
-        changed = original.replace('"$(LEARNING_HOST_RUNTIME)"\n',
-                                   '"$(LEARNING_HOST_RUNTIME)" || true\n')
+        changed = original.replace(
+            '"$(LEARNING_HOST_RUNTIME)"\n', '"$(LEARNING_HOST_RUNTIME)" || true\n'
+        )
     makefile.write_text(changed)
-    assert any("qualification target" in e or "failure-enforcing" in e
-               for e in check(tmp_path, manifest))
+    assert any(
+        "qualification target" in e or "failure-enforcing" in e for e in check(tmp_path, manifest)
+    )
     makefile.write_text(original)
     assert check(tmp_path, manifest) == []
 

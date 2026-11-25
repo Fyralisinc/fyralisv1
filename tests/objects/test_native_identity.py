@@ -281,16 +281,21 @@ def test_public_native_rename_cannot_publish_an_old_private_canonical_label(
             from tests.retrieval.conftest import commit_evidence
 
             shared = commit_evidence(
-                ledger, public.tenant_id, source="public-sharing", item="document",
+                ledger,
+                public.tenant_id,
+                source="public-sharing",
+                item="document",
                 content="document",
             )
             with pytest.raises(EvidenceNotAccessible, match="native identity support exceeds"):
                 registry.bind(
                     BindEvidenceRequest(
-                        tenant_id=public.tenant_id, principal=private,
+                        tenant_id=public.tenant_id,
+                        principal=private,
                         evidence_id=shared.evidence_id,
                         mention=Mention(text="document", start=0, end=8),
-                        source_reference=reference, resolver_version="native-scope-control",
+                        source_reference=reference,
+                        resolver_version="native-scope-control",
                     ),
                     "cannot-broaden-native-proof",
                 )
@@ -330,8 +335,13 @@ def test_public_native_rename_cannot_publish_an_old_private_canonical_label(
                 )
 
                 seed(
-                    connection_factory, ledger, registry, public.tenant_id, projected,
-                    "The receiving reviewer checks the public document.", viewer=public,
+                    connection_factory,
+                    ledger,
+                    registry,
+                    public.tenant_id,
+                    projected,
+                    "The receiving reviewer checks the public document.",
+                    viewer=public,
                 )
                 snap = answer_snapshot(connection_factory, public.tenant_id, public)
                 store = PostgresObjectLocalStateStore(connection_factory)
@@ -356,9 +366,9 @@ def test_public_native_rename_cannot_publish_an_old_private_canonical_label(
                 assert found.targets[0].canonical_name == label
                 assert "Private strategy" not in found.model_dump_json()
                 assert "Private strategy" not in json.dumps(vectors.calls)
-                assert discovery.search(
-                    public.tenant_id, public, snap, "handoff bottleneck"
-                ) == found
+                assert (
+                    discovery.search(public.tenant_id, public, snap, "handoff bottleneck") == found
+                )
                 identities = IdentityService(connection_factory, ledger, registry, NoModel())
                 names = identities.visible_exact_names(public.tenant_id, public)
                 assert "private strategy" not in {name.casefold() for name in names}

@@ -27,11 +27,16 @@ def submission():
     return {
         "complete": False,
         "reviewed_evidence": ["E1"],
-        "gaps": [{
-            "goal_index": 0, "goal": AUDIT, "evidence": "E1",
-            "quote": "Robin requested audit fixes.", "reason": "Retain the bounded audit role.",
-            "pursuit_support": [{"evidence": "E1", "quote": "Robin requested audit fixes."}],
-        }],
+        "gaps": [
+            {
+                "goal_index": 0,
+                "goal": AUDIT,
+                "evidence": "E1",
+                "quote": "Robin requested audit fixes.",
+                "reason": "Retain the bounded audit role.",
+                "pursuit_support": [{"evidence": "E1", "quote": "Robin requested audit fixes."}],
+            }
+        ],
         "observations": [],
     }
 

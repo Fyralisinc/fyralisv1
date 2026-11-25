@@ -1,5 +1,9 @@
-import { getAskReturn } from '../test/askSurface';
-import { findAskSurface, getAskSurface, queryAskSurface } from '../test/askSurface';
+import { getAskReturn } from "../test/askSurface";
+import {
+  findAskSurface,
+  getAskSurface,
+  queryAskSurface,
+} from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -116,13 +120,13 @@ it("opens an explicit saved answer without waiting for Home or issuing another q
   ).toBe(false);
   release();
   expect(await findAskSurface()).toBeVisible();
-  expect(getAskSurface()).toHaveTextContent("Readiness still needs verification.");
+  expect(getAskSurface()).toHaveTextContent(
+    "Readiness still needs verification.",
+  );
   expect(fetch.mock.calls.some(([, init]) => init?.method === "POST")).toBe(
     false,
   );
-  await user.click(
-    getAskReturn(/^← /),
-  );
+  await user.click(getAskReturn(/^← /));
   await waitFor(() =>
     expect(
       fetch.mock.calls.some(([url]) => String(url).includes("personal-goals")),
@@ -145,12 +149,14 @@ it("does not take over a new private thought while its saved answer is opening",
   });
   await user.click(getAskReturn(/^← /));
   release();
-  await screen.findByRole("button", { name: /Return to (conversation|answer)/ });
+  await screen.findByRole("button", {
+    name: /Return to (conversation|answer)/,
+  });
   expect(queryAskSurface()).toBeNull();
   fireEvent.keyDown(document, { key: "k", metaKey: true });
-  expect(await screen.findByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(
-    "Keep this newer thought exactly. 東京",
-  );
+  expect(
+    await screen.findByRole("textbox", { name: "Ask Fyralis" }),
+  ).toHaveValue("Keep this newer thought exactly. 東京");
 });
 it("opens a direct goal through its own read without fetching the company catalog", async () => {
   window.history.replaceState({}, "", "/?view=company&goal=atlas");

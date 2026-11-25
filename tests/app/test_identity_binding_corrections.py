@@ -56,16 +56,20 @@ def understanding(current, names):
                     ),
                 ),
             )
-            for owner in turn.objects if owner.canonical_name in names
+            for owner in turn.objects
+            if owner.canonical_name in names
         )
     )
 
 
 def test_source_qualified_creation_binds_initial_state(connection_factory, tenant):
     app, ids, viewer = staged(
-        connection_factory, tenant,
-        ("Project Lantern has an August 7 delivery milestone. "
-         "Project Lantern will publish the milestone update.",),
+        connection_factory,
+        tenant,
+        (
+            "Project Lantern has an August 7 delivery milestone. "
+            "Project Lantern will publish the milestone update.",
+        ),
     )
 
     class Model:
@@ -74,20 +78,28 @@ def test_source_qualified_creation_binds_initial_state(connection_factory, tenan
         def reconcile_identity_batch(self, request, sources, search, apply, lookup, current, **kw):
             creation = proposal("create", "Project Lantern")
             creation["local_id"] = "S1/N1"
-            accepted = apply(wire([
-                creation,
-                proposal("match", "Project Lantern", target="S1/N1", occurrence=2),
-            ]))
+            accepted = apply(
+                wire(
+                    [
+                        creation,
+                        proposal("match", "Project Lantern", target="S1/N1", occurrence=2),
+                    ]
+                )
+            )
             assert accepted["state_ready"], accepted
             assert set(accepted["local_to_object_ids"]["S1"]) == {"N1"}
-            bound = json.loads(resolve_initial_state(
-                {"response": {
-                    "objects": [{"object": "S1/N1", "beliefs": [], "remove": []}],
-                    "open_investigations": [],
-                }},
-                accepted,
-                current(),
-            ))
+            bound = json.loads(
+                resolve_initial_state(
+                    {
+                        "response": {
+                            "objects": [{"object": "S1/N1", "beliefs": [], "remove": []}],
+                            "open_investigations": [],
+                        }
+                    },
+                    accepted,
+                    current(),
+                )
+            )
             owner = reconciliation_request(current()).objects[0].object.token
             assert bound["response"]["objects"][0]["object"] == owner
             return understanding(current, {"Project Lantern"})
@@ -101,9 +113,12 @@ def test_native_source_correction_is_immutable_idempotent_and_restart_safe(
     connection_factory, tenant, interrupt
 ):
     app, ids, viewer = staged(
-        connection_factory, tenant,
-        ("Project Lantern and Project Beacon are continuing projects. "
-         "Mia from Project Beacon: our delivery milestone is August 7.",),
+        connection_factory,
+        tenant,
+        (
+            "Project Lantern and Project Beacon are continuing projects. "
+            "Mia from Project Beacon: our delivery milestone is August 7.",
+        ),
     )
 
     class Model:
@@ -112,11 +127,15 @@ def test_native_source_correction_is_immutable_idempotent_and_restart_safe(
 
         def reconcile_identity_batch(self, request, sources, search, apply, lookup, current, **kw):
             if not sources[0]["accepted"]:
-                initial = apply(wire([
-                    proposal("create", "Project Lantern"),
-                    proposal("create", "Project Beacon", number=2),
-                    proposal("match", "our", target="N1"),
-                ]))
+                initial = apply(
+                    wire(
+                        [
+                            proposal("create", "Project Lantern"),
+                            proposal("create", "Project Beacon", number=2),
+                            proposal("match", "our", target="N1"),
+                        ]
+                    )
+                )
                 assert initial["state_ready"], initial
                 with connection_factory() as connection:
                     self.original = connection.execute(
@@ -154,7 +173,7 @@ def test_native_source_correction_is_immutable_idempotent_and_restart_safe(
             "SELECT command_id,output_json FROM objects.identity_runs WHERE status='completed'"
         ).fetchall()
         assert len(runs) == 2  # Initial receipt plus one correction, including invalid retry.
-        original = next(output for command, output in runs if ':correction:' not in command)
+        original = next(output for command, output in runs if ":correction:" not in command)
         assert original == model.original
         rows = connection.execute(
             "SELECT o.canonical_name FROM objects.current_evidence_bindings c "
@@ -169,19 +188,24 @@ def test_native_source_correction_is_immutable_idempotent_and_restart_safe(
 def test_native_state_can_keep_seventeen_distinct_owners(connection_factory, tenant):
     names = {f"Project {i}" for i in range(1, 18)}
     app, ids, viewer = staged(
-        connection_factory, tenant,
-        ("All continuing projects have an August 7 delivery milestone: "
-         + ", ".join(sorted(names)) + ".",),
+        connection_factory,
+        tenant,
+        (
+            "All continuing projects have an August 7 delivery milestone: "
+            + ", ".join(sorted(names))
+            + ".",
+        ),
     )
 
     class Model:
         supports_identity_selectors = True
 
         def reconcile_identity_batch(self, request, sources, search, apply, lookup, current, **kw):
-            accepted = apply(wire([
-                proposal("create", name, number=i)
-                for i, name in enumerate(sorted(names), 1)
-            ]))
+            accepted = apply(
+                wire(
+                    [proposal("create", name, number=i) for i, name in enumerate(sorted(names), 1)]
+                )
+            )
             assert accepted["state_ready"], accepted
             output = understanding(current, names)
             assert len(output.objects) == 17
@@ -197,9 +221,12 @@ def test_native_can_discover_new_owner_after_initial_identity_acceptance(
     connection_factory, tenant, interrupt
 ):
     app, ids, viewer = staged(
-        connection_factory, tenant,
-        ("Project Lantern and Project Beacon are continuing projects. "
-         "Project Beacon has an August 7 delivery milestone.",),
+        connection_factory,
+        tenant,
+        (
+            "Project Lantern and Project Beacon are continuing projects. "
+            "Project Beacon has an August 7 delivery milestone.",
+        ),
     )
 
     class Model:
@@ -234,33 +261,43 @@ def test_native_can_discover_new_owner_after_initial_identity_acceptance(
     assert result.acknowledged and runner.run(viewer, ids).replayed
     with connection_factory() as connection:
         assert connection.execute("SELECT count(*) FROM objects.objects").fetchone()[0] == 2
-        assert connection.execute(
-            "SELECT count(*) FROM objects.identity_runs WHERE status='completed'"
-        ).fetchone()[0] == 2
+        assert (
+            connection.execute(
+                "SELECT count(*) FROM objects.identity_runs WHERE status='completed'"
+            ).fetchone()[0]
+            == 2
+        )
 
 
 def test_later_creation_reviews_exact_collision_before_creating(connection_factory, tenant):
     app, ids, viewer = staged(
-        connection_factory, tenant,
-        ("Project Lantern and Project Beacon are continuing projects. "
-         "Project Beacon has an August 7 delivery milestone.",),
+        connection_factory,
+        tenant,
+        (
+            "Project Lantern and Project Beacon are continuing projects. "
+            "Project Beacon has an August 7 delivery milestone.",
+        ),
     )
 
     class Model:
         supports_identity_selectors = True
 
         def reconcile_identity_batch(self, request, sources, search, apply, lookup, current, **kw):
-            initial = apply(wire([
-                proposal("create", "Project Lantern"),
-                proposal("create", "Project Beacon", number=2),
-            ]))
+            initial = apply(
+                wire(
+                    [
+                        proposal("create", "Project Lantern"),
+                        proposal("create", "Project Beacon", number=2),
+                    ]
+                )
+            )
             assert initial["state_ready"], initial
             rejected = apply(wire([proposal("create", "Project Beacon", number=3)]))
             assert rejected["status"] == "rejected" and rejected["candidates"], rejected
             candidate = next(c for c in rejected["candidates"] if c["name"] == "Project Beacon")
-            accepted = apply(wire([
-                proposal("match", "Project Beacon", target=candidate["selector"])
-            ]))
+            accepted = apply(
+                wire([proposal("match", "Project Beacon", target=candidate["selector"])])
+            )
             assert accepted["state_ready"], accepted
             assert set(accepted["local_to_object_ids"]["S1"]) == {"N1", "N2"}
             return understanding(current, {"Project Beacon"})
@@ -273,9 +310,12 @@ def test_later_creation_reviews_exact_collision_before_creating(connection_facto
 
 def test_native_correction_refreshes_an_already_settled_state_draft(connection_factory, tenant):
     app, ids, viewer = staged(
-        connection_factory, tenant,
-        ("Project Lantern and Project Beacon are continuing projects. "
-         "Mia from Project Beacon: our delivery milestone is August 7.",),
+        connection_factory,
+        tenant,
+        (
+            "Project Lantern and Project Beacon are continuing projects. "
+            "Mia from Project Beacon: our delivery milestone is August 7.",
+        ),
     )
 
     class Provider(ScriptedReviewProvider):
@@ -298,11 +338,13 @@ def test_native_correction_refreshes_an_already_settled_state_draft(connection_f
             belief = payload["response"]["objects"][0]["beliefs"][0]
             belief["current_answer"] = "Project Beacon's delivery milestone is August 7."
             belief["basis_evidence_handles"] = [self.initial.trigger_evidence_handles[0].token]
-            payload["identity_batch"] = wire([
-                proposal("create", "Project Lantern"),
-                proposal("create", "Project Beacon", number=2),
-                proposal("match", "our", target="N1"),
-            ]).model_dump(mode="json")
+            payload["identity_batch"] = wire(
+                [
+                    proposal("create", "Project Lantern"),
+                    proposal("create", "Project Beacon", number=2),
+                    proposal("match", "our", target="N1"),
+                ]
+            ).model_dump(mode="json")
             staged_draft = self.scripted_review_tools["stage"](payload)
             assert staged_draft["settled"], staged_draft
             corrected = self.identity_tools["apply"](

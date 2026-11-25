@@ -162,7 +162,11 @@ def _load_corpus(
             )
             while page := candidates.fetchmany(DISCOVERY_PAGE_SIZE):
                 page = visible_identity_rows(
-                    cursor, page, tenant_id, principal, snapshot.evidence_cutoff_sequence,
+                    cursor,
+                    page,
+                    tenant_id,
+                    principal,
+                    snapshot.evidence_cutoff_sequence,
                     alias_field="object_aliases",
                 )
                 visible = _visible_entry_records_at_snapshot(
@@ -181,27 +185,31 @@ def _load_corpus(
                 rows.extend(row for row in page if row["candidate_id"] in visible_by_id)
         visible = tuple(visible_by_id.values())
         # Keep interpretive participants labeled separately from source-grounded identities.
-        ids = sorted({
-            str(x) for entry in visible
-            for x in (*entry.full_support_grounded_object_ids, *entry.contextual_object_ids)
-        })
+        ids = sorted(
+            {
+                str(x)
+                for entry in visible
+                for x in (*entry.full_support_grounded_object_ids, *entry.contextual_object_ids)
+            }
+        )
         cursor.execute(
             "SELECT object_id, canonical_name FROM objects.objects "
             "WHERE tenant_id=%s AND object_id=ANY(%s) AND created_registry_version<=%s",
             (str(tenant_id), ids, snapshot.object_cutoff_version),
         )
-        names = {row["object_id"]: row["canonical_name"] for row in visible_identity_rows(
-            cursor, cursor.fetchall(), tenant_id, principal, snapshot.evidence_cutoff_sequence
-        )}
+        names = {
+            row["object_id"]: row["canonical_name"]
+            for row in visible_identity_rows(
+                cursor, cursor.fetchall(), tenant_id, principal, snapshot.evidence_cutoff_sequence
+            )
+        }
     text_by_id = {}
     for row in rows:
         entry = visible_by_id[row["candidate_id"]]
         participants = ", ".join(
             names[x] for x in entry.full_support_grounded_object_ids if x in names
         )
-        contextual = ", ".join(
-            names[x] for x in entry.contextual_object_ids if x in names
-        )
+        contextual = ", ".join(names[x] for x in entry.contextual_object_ids if x in names)
         text_by_id[entry.entry_version_id] = (
             f"Owner: {row['canonical_name']}\nSource participants: {participants}\n"
             f"Contextual participants: {contextual}\n"
@@ -248,12 +256,18 @@ def _corpus(
     snapshot: RetrievalSnapshot,
 ) -> _DiscoveryCorpus:
     operation = _operation.get()
-    key = (id(connect), json.dumps({
-        "tenant": str(tenant_id),
-        "principal": principal.model_dump(mode="json"),
-        "snapshot": snapshot.model_dump(mode="json"),
-        "model": transport.model_digest,
-    }, sort_keys=True))
+    key = (
+        id(connect),
+        json.dumps(
+            {
+                "tenant": str(tenant_id),
+                "principal": principal.model_dump(mode="json"),
+                "snapshot": snapshot.model_dump(mode="json"),
+                "model": transport.model_digest,
+            },
+            sort_keys=True,
+        ),
+    )
     if operation is not None and key in operation:
         return operation[key]
     value = _load_corpus(connect, transport, tenant_id, principal, snapshot)
@@ -273,9 +287,14 @@ def _authorize_result(
     identities = {item.object_id for item in result.targets} | {
         item.object_id for item in result.context_objects
     }
-    if set(visible_identity_representatives(
-        cursor, tenant_id, principal, tuple(identities), snapshot.object_cutoff_version
-    )) != identities:
+    if (
+        set(
+            visible_identity_representatives(
+                cursor, tenant_id, principal, tuple(identities), snapshot.object_cutoff_version
+            )
+        )
+        != identities
+    ):
         raise ObjectLocalStateConflict("cached State discovery identity unavailable")
     alias_sets = [(item.object_id, item.aliases) for item in result.targets]
     alias_sets.extend((item.object_id, item.aliases) for item in result.context_objects)
@@ -301,9 +320,7 @@ def _authorize_result(
             principal,
             snapshot,
             tuple(
-                dict.fromkeys(
-                    (*hit.entry.full_support_evidence_ids, *hit.neighboring_evidence_ids)
-                )
+                dict.fromkeys((*hit.entry.full_support_evidence_ids, *hit.neighboring_evidence_ids))
             ),
         ):
             raise ObjectLocalStateConflict("cached State discovery support unavailable")
@@ -378,8 +395,9 @@ def discover_state(
         if overlap:
             lexical.append((float(overlap), key))
         if seeds & {
-            ObjectId(row["object_id"]), *entry.full_support_grounded_object_ids,
-            *entry.contextual_object_ids
+            ObjectId(row["object_id"]),
+            *entry.full_support_grounded_object_ids,
+            *entry.contextual_object_ids,
         }:
             structural.append((1.0, key))
     for pathway in (semantic, lexical, structural):
@@ -424,9 +442,12 @@ def discover_state(
         characters += cost
         selected.append(
             DiscoveredStateEntry(
-                object_id=owner, entry=entry, is_current=row["is_current"],
+                object_id=owner,
+                entry=entry,
+                is_current=row["is_current"],
                 semantic_query_digests=(_digest(question),)
-                if row["candidate_id"] in semantic_matches else (),
+                if row["candidate_id"] in semantic_matches
+                else (),
             )
         )
     with connect() as connection, connection.cursor(row_factory=dict_row) as cursor:

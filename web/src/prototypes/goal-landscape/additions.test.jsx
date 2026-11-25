@@ -575,37 +575,73 @@ it("keeps native follow-up, Ask and pending addition writing across source and g
 });
 
 it("preserves supporting children when an existing-goal link is corrected back to a local draft", async () => {
-  const snapshot=saved(); const user=userEvent.setup();
-  const view=render(<GoalLandscapePrototype snapshot={snapshot}/>);
-  await review(user,"A supporting outcome with its own requirements.");
-  await user.click(screen.getByRole("radio",{name:"A supporting goal"}));
-  await user.click(screen.getByRole("button",{name:"Create goal draft"}));
-  await review(user,"Keep this child requirement intact.","Add to this goal draft");
-  await user.click(screen.getByRole("button",{name:"Add requirement"}));
-  await user.click(screen.getByRole("button",{name:/Back to A supporting outcome/}));
-  await user.click(screen.getByRole("button",{name:"Edit addition"}));
-  await user.click(screen.getByRole("button",{name:"Review addition"}));
-  const target=snapshot.goals.find(item=>item.key==="erpc");
-  await user.selectOptions(screen.getByRole("combobox",{name:"Supporting goal"}),target.focus.goal.goal_id);
-  await user.click(screen.getByRole("button",{name:"Save addition"}));
-  expect(screen.getByRole("alert")).toHaveTextContent("Move or remove supporting additions");
-  await user.selectOptions(screen.getByRole("combobox",{name:"Supporting goal"}),"");
-  await user.click(screen.getByRole("button",{name:"Save addition"}));
-  expect(screen.getByRole("button",{name:/Keep this child requirement/})).toBeVisible();
+  const snapshot = saved();
+  const user = userEvent.setup();
+  const view = render(<GoalLandscapePrototype snapshot={snapshot} />);
+  await review(user, "A supporting outcome with its own requirements.");
+  await user.click(screen.getByRole("radio", { name: "A supporting goal" }));
+  await user.click(screen.getByRole("button", { name: "Create goal draft" }));
+  await review(
+    user,
+    "Keep this child requirement intact.",
+    "Add to this goal draft",
+  );
+  await user.click(screen.getByRole("button", { name: "Add requirement" }));
+  await user.click(
+    screen.getByRole("button", { name: /Back to A supporting outcome/ }),
+  );
+  await user.click(screen.getByRole("button", { name: "Edit addition" }));
+  await user.click(screen.getByRole("button", { name: "Review addition" }));
+  const target = snapshot.goals.find((item) => item.key === "erpc");
+  await user.selectOptions(
+    screen.getByRole("combobox", { name: "Supporting goal" }),
+    target.focus.goal.goal_id,
+  );
+  await user.click(screen.getByRole("button", { name: "Save addition" }));
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "Move or remove supporting additions",
+  );
+  await user.selectOptions(
+    screen.getByRole("combobox", { name: "Supporting goal" }),
+    "",
+  );
+  await user.click(screen.getByRole("button", { name: "Save addition" }));
+  expect(
+    screen.getByRole("button", { name: /Keep this child requirement/ }),
+  ).toBeVisible();
   view.unmount();
-  const doc=readAdditions(scope(snapshot)).data;
-  const parent=doc.entries.find(item=>item.kind==="goal");
-  parent.linked_goal_id=target.focus.goal.goal_id;
-  localStorage.setItem(additionsKey(scope(snapshot)),JSON.stringify(doc));
-  render(<GoalLandscapePrototype snapshot={snapshot}/>);
-  await user.click(screen.getByRole("button",{name:/A supporting outcome with/}));
-  expect(screen.getByRole("heading",{name:"Your supporting additions"})).toBeVisible();
-  expect(screen.getByRole("button",{name:/Keep this child requirement/})).toBeVisible();
-  expect(screen.queryByRole("button",{name:"Add to this goal draft"})).toBeNull();
-  await user.click(screen.getByRole("button",{name:"Edit addition"}));
-  await user.click(screen.getByRole("button",{name:"Review addition"}));
-  await user.selectOptions(screen.getByRole("combobox",{name:"Supporting goal"}),"");
-  await user.click(screen.getByRole("button",{name:"Save addition"}));
-  expect(readAdditions(scope(snapshot)).data.entries.find(item=>item.id===parent.id).linked_goal_id).toBeNull();
-  expect(readAdditions(scope(snapshot)).data.entries.find(item=>item.parent_item_id===parent.id).text).toBe("Keep this child requirement intact.");
+  const doc = readAdditions(scope(snapshot)).data;
+  const parent = doc.entries.find((item) => item.kind === "goal");
+  parent.linked_goal_id = target.focus.goal.goal_id;
+  localStorage.setItem(additionsKey(scope(snapshot)), JSON.stringify(doc));
+  render(<GoalLandscapePrototype snapshot={snapshot} />);
+  await user.click(
+    screen.getByRole("button", { name: /A supporting outcome with/ }),
+  );
+  expect(
+    screen.getByRole("heading", { name: "Your supporting additions" }),
+  ).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: /Keep this child requirement/ }),
+  ).toBeVisible();
+  expect(
+    screen.queryByRole("button", { name: "Add to this goal draft" }),
+  ).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Edit addition" }));
+  await user.click(screen.getByRole("button", { name: "Review addition" }));
+  await user.selectOptions(
+    screen.getByRole("combobox", { name: "Supporting goal" }),
+    "",
+  );
+  await user.click(screen.getByRole("button", { name: "Save addition" }));
+  expect(
+    readAdditions(scope(snapshot)).data.entries.find(
+      (item) => item.id === parent.id,
+    ).linked_goal_id,
+  ).toBeNull();
+  expect(
+    readAdditions(scope(snapshot)).data.entries.find(
+      (item) => item.parent_item_id === parent.id,
+    ).text,
+  ).toBe("Keep this child requirement intact.");
 });

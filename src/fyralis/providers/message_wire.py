@@ -14,10 +14,12 @@ from fyralis.semantic_loop import (
 def schema(request: SemanticTurnRequest | None = None) -> dict[str, Any]:
     properties: dict[str, Any] = {
         "report_kind": {
-            "type": "string", "enum": ["none", "update", "correction", "suggestion"],
+            "type": "string",
+            "enum": ["none", "update", "correction", "suggestion"],
         },
         "report_passages": {
-            "type": "array", "maxItems": 4,
+            "type": "array",
+            "maxItems": 4,
             "items": {"type": "string", "minLength": 1, "maxLength": 4000},
         },
         "action": {
@@ -26,75 +28,121 @@ def schema(request: SemanticTurnRequest | None = None) -> dict[str, Any]:
         },
     }
     if request is not None and request.question_work_available:
-        properties.update({
-            "complete_goal": {"type": "boolean"},
-            "work_outcome": {"type": ["string", "null"], "maxLength": 2000},
-            "work_passage": {"type": ["string", "null"], "maxLength": 4000},
-            "work_kind": {
-                "type": ["string", "null"],
-                "enum": [None, "execute", "build_tool", "learn_demonstration", "maintain_outcome"],
-            },
-            "work_values": {
-                "type": "array", "maxItems": 64,
-                "items": {
-                    "type": "object", "additionalProperties": False,
-                    "properties": {
-                        "key": {"type": "string", "minLength": 1, "maxLength": 200},
-                        "value_json": {"type": "string", "maxLength": 64000},
-                    },
-                    "required": ["key", "value_json"],
+        properties.update(
+            {
+                "complete_goal": {"type": "boolean"},
+                "work_outcome": {"type": ["string", "null"], "maxLength": 2000},
+                "work_passage": {"type": ["string", "null"], "maxLength": 4000},
+                "work_kind": {
+                    "type": ["string", "null"],
+                    "enum": [
+                        None,
+                        "execute",
+                        "build_tool",
+                        "learn_demonstration",
+                        "maintain_outcome",
+                    ],
                 },
-            },
-            "work_control": {
-                "type": ["string", "null"], "enum": [None, "cancel", "resume", "reply", "steer"],
-            },
-        })
+                "work_values": {
+                    "type": "array",
+                    "maxItems": 64,
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": False,
+                        "properties": {
+                            "key": {"type": "string", "minLength": 1, "maxLength": 200},
+                            "value_json": {"type": "string", "maxLength": 64000},
+                        },
+                        "required": ["key", "value_json"],
+                    },
+                },
+                "work_control": {
+                    "type": ["string", "null"],
+                    "enum": [None, "cancel", "resume", "reply", "steer"],
+                },
+            }
+        )
         if request.question_work_id is None:
             properties["work_id"] = {
-                "type": ["string", "null"], "minLength": 1, "maxLength": 200,
+                "type": ["string", "null"],
+                "minLength": 1,
+                "maxLength": 200,
             }
     target = request.question_reply_target if request is not None else None
     if target is not None and target.kind == "work":
         properties["work_decision_choice"] = {
-            "type": ["string", "null"], "enum": [None, "approve", "revise"],
+            "type": ["string", "null"],
+            "enum": [None, "approve", "revise"],
         }
     if target is not None and target.kind == "goal_pursuit":
-        properties["goal_reply"] = {"anyOf": [
-            {"type": "null"},
-            {"type": "object", "additionalProperties": False, "properties": {
-                "pursuit_id": {"type": "string", "const": target.record_id},
-                "passage": {"type": "string", "minLength": 1, "maxLength": 2000},
-            }, "required": ["pursuit_id", "passage"]},
-        ]}
+        properties["goal_reply"] = {
+            "anyOf": [
+                {"type": "null"},
+                {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "properties": {
+                        "pursuit_id": {"type": "string", "const": target.record_id},
+                        "passage": {"type": "string", "minLength": 1, "maxLength": 2000},
+                    },
+                    "required": ["pursuit_id", "passage"],
+                },
+            ]
+        }
     choices = _workflow_choices(request) if request is not None else {}
     if choices:
         control: dict[str, Any] = {
             "operation": {
                 "type": "string",
-                "enum": ["answer", "revise_case", "revise_method", "approve_trial", "save_method", "cancel"],
+                "enum": [
+                    "answer",
+                    "revise_case",
+                    "revise_method",
+                    "approve_trial",
+                    "save_method",
+                    "cancel",
+                ],
             },
             "passage": {"type": "string", "minLength": 1, "maxLength": 4000},
         }
         if len(choices) > 1:
             control["binding"] = {"type": "string", "enum": list(choices)}
-        properties["workflow_control"] = {"anyOf": [
-            {"type": "null"},
-            {"type": "object", "additionalProperties": False,
-             "properties": control, "required": list(control)},
-        ]}
+        properties["workflow_control"] = {
+            "anyOf": [
+                {"type": "null"},
+                {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "properties": control,
+                    "required": list(control),
+                },
+            ]
+        }
     return {
-        "type": "object", "additionalProperties": False,
-        "properties": properties, "required": list(properties),
+        "type": "object",
+        "additionalProperties": False,
+        "properties": properties,
+        "required": list(properties),
     }
 
 
 def _workflow_choices(request: SemanticTurnRequest) -> dict[str, Any]:
     scope = request.context.snapshot
     return {
-        "review:" + hashlib.sha256(json.dumps([
-            str(request.context.tenant_id), str(scope.scope_id), scope.access_scope_digest,
-            binding.authoring_id, binding.expected_revision, binding.target_digest,
-        ], separators=(",", ":")).encode()).hexdigest()[:24]: binding
+        "review:"
+        + hashlib.sha256(
+            json.dumps(
+                [
+                    str(request.context.tenant_id),
+                    str(scope.scope_id),
+                    scope.access_scope_digest,
+                    binding.authoring_id,
+                    binding.expected_revision,
+                    binding.target_digest,
+                ],
+                separators=(",", ":"),
+            ).encode()
+        ).hexdigest()[:24]: binding
         for binding in request.question_workflow_controls
     }
 
@@ -104,13 +152,26 @@ def model_context(request: SemanticTurnRequest) -> dict[str, Any]:
     choices = _workflow_choices(request)
     return {
         **({"work_available": True} if request.question_work_available else {}),
-        **({"reply_target": request.question_reply_target.model_dump(
-            mode="json", include={"kind", "record_id", "question"},
-        )} if request.question_reply_target is not None else {}),
-        **({"workflow_control_choices": [
-            {"choice": choice, "description": binding.description}
-            for choice, binding in choices.items()
-        ]} if choices else {}),
+        **(
+            {
+                "reply_target": request.question_reply_target.model_dump(
+                    mode="json",
+                    include={"kind", "record_id", "question"},
+                )
+            }
+            if request.question_reply_target is not None
+            else {}
+        ),
+        **(
+            {
+                "workflow_control_choices": [
+                    {"choice": choice, "description": binding.description}
+                    for choice, binding in choices.items()
+                ]
+            }
+            if choices
+            else {}
+        ),
     }
 
 
@@ -136,7 +197,8 @@ def parse(request: SemanticTurnRequest, value: Any) -> MessageInterpretation | N
             if binding is None:
                 raise ValueError("workflow_control_binding_not_issued")
             value["workflow_control"] = {
-                "operation": control["operation"], "passage": control["passage"],
+                "operation": control["operation"],
+                "passage": control["passage"],
                 "authoring_id": binding.authoring_id,
                 "expected_revision": binding.expected_revision,
                 "target_digest": binding.target_digest,
@@ -168,7 +230,11 @@ def parse(request: SemanticTurnRequest, value: Any) -> MessageInterpretation | N
     result = MessageInterpretation.model_validate_json(json.dumps(value, allow_nan=False))
     if result.goal_reply is not None:
         target = request.question_reply_target
-        if target is None or target.kind != "goal_pursuit" or result.goal_reply.pursuit_id != target.record_id:
+        if (
+            target is None
+            or target.kind != "goal_pursuit"
+            or result.goal_reply.pursuit_id != target.record_id
+        ):
             raise SemanticModelProtocolError(("goal_reply_target_not_issued",))
         if result.goal_reply.passage not in request.question_user_message:
             raise SemanticModelProtocolError(("message_passage_not_verbatim:goal_reply.passage",))
@@ -271,13 +337,20 @@ def guidance(request: SemanticTurnRequest) -> str:
     return (
         GUIDANCE
         + (WORK_GUIDANCE if request.question_work_available else "")
-        + (" For an explicit answer to the issued Goal preparation question, use goal_reply "
-           "with its record_id as pursuit_id and verbatim current answer passage. Otherwise "
-           "choose null. This never resumes a pause or grants authority.\n"
-           if request.question_reply_target and request.question_reply_target.kind == "goal_pursuit" else "")
-        + (" Set work_decision_choice to approve or revise only for the user's explicit current "
-           "decision on the issued Work question. Otherwise choose null. Quoted or historical "
-           "words cannot approve. The host binds the exact question and version.\n"
-           if request.question_reply_target and request.question_reply_target.kind == "work" else "")
+        + (
+            " For an explicit answer to the issued Goal preparation question, use goal_reply "
+            "with its record_id as pursuit_id and verbatim current answer passage. Otherwise "
+            "choose null. This never resumes a pause or grants authority.\n"
+            if request.question_reply_target
+            and request.question_reply_target.kind == "goal_pursuit"
+            else ""
+        )
+        + (
+            " Set work_decision_choice to approve or revise only for the user's explicit current "
+            "decision on the issued Work question. Otherwise choose null. Quoted or historical "
+            "words cannot approve. The host binds the exact question and version.\n"
+            if request.question_reply_target and request.question_reply_target.kind == "work"
+            else ""
+        )
         + (WORKFLOW_GUIDANCE if request.question_workflow_controls else "")
     )

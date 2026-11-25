@@ -360,7 +360,10 @@ def test_goal_loop_settles_inquiry_and_completes_after_unsuccessful_work(
         from fyralis.semantic_loop.types import AnswerSegment
 
         response = deliberate(turn)
-        if response.calls[0].goal_gap is not None and world.config()["enterprise_queue"] == "copper":
+        if (
+            response.calls[0].goal_gap is not None
+            and world.config()["enterprise_queue"] == "copper"
+        ):
             originals = {}
             handles = []
             for evidence in turn.context.visible_evidence:
@@ -452,7 +455,9 @@ def test_goal_loop_settles_inquiry_and_completes_after_unsuccessful_work(
     frames = _host.work.list(p, goal_id=goal.goal_id)["items"]
     assert len(frames) == 2
     for frame in frames:
-        writes = {r["command_id"] for r in frame["results"] if r["tool"]["tool_id"] == case.UPDATE.tool_id}
+        writes = {
+            r["command_id"] for r in frame["results"] if r["tool"]["tool_id"] == case.UPDATE.tool_id
+        }
         assert writes and writes.isdisjoint(frame["completion_commands"])
 
 

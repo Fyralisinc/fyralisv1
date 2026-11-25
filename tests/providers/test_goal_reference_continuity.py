@@ -322,22 +322,30 @@ def two_originals():
     """Independent sources in one current scope; the second needs several pages."""
     port, tools, _ = boundary()
     first = port.value.context.visible_evidence[0]
-    second = first.model_copy(update={
-        "handle": RunHandle(kind=HandleKind.EVIDENCE, token="h_independent_paged_original"),
-        "content": "Independent currently authorized original. " * 1600,
-        "references": (),
-    })
+    second = first.model_copy(
+        update={
+            "handle": RunHandle(kind=HandleKind.EVIDENCE, token="h_independent_paged_original"),
+            "content": "Independent currently authorized original. " * 1600,
+            "references": (),
+        }
+    )
     port.identities[second.handle.token] = EvidenceId("independent-paged-original")
-    port.value = port.value.model_copy(update={
-        "context": port.value.context.model_copy(update={"visible_evidence": (first, second)}),
-        "model_evidence_handles": (first.handle, second.handle),
-    })
+    port.value = port.value.model_copy(
+        update={
+            "context": port.value.context.model_copy(update={"visible_evidence": (first, second)}),
+            "model_evidence_handles": (first.handle, second.handle),
+        }
+    )
     packet = tools["read_goal_reasoning"]({"view": "restore"})
     catalog = {row["handle"]: row for row in packet["record_catalog_delta"]["evidence"]["upsert"]}
     cards = packet["original_sources"]
-    paged = next(card for card in cards if catalog[card["handle"]]["preview"].startswith(
-        "Independent currently authorized original."
-    ))
+    paged = next(
+        card
+        for card in cards
+        if catalog[card["handle"]]["preview"].startswith(
+            "Independent currently authorized original."
+        )
+    )
     unrelated = next(card for card in cards if card["handle"] != paged["handle"])
     return port, tools, packet, unrelated, paged
 

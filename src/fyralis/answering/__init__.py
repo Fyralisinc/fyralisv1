@@ -105,5 +105,5 @@ __all__ = [
     "ReleasedQuestionAnswer",
     "drive_steps",
     "gap_principal_digest",
-    "render_citation"
+    "render_citation",
 ]

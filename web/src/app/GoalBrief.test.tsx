@@ -239,7 +239,9 @@ describe("a generated founder Goal brief", () => {
     expect(screen.getByText("Updating assessment")).toBeVisible();
     expect(screen.getByText(data.gap.brief!.position)).toBeVisible();
     expect(screen.queryByText(/May be out of date/)).not.toBeInTheDocument();
-    await userEvent.setup().click(screen.getByText("How we know", {exact:true}));
+    await userEvent
+      .setup()
+      .click(screen.getByText("How we know", { exact: true }));
     expect(screen.getByText(/This is the last known position/)).toBeVisible();
     expect(screen.queryByText("Update needed")).not.toBeInTheDocument();
   });
@@ -461,9 +463,7 @@ describe("a generated founder Goal brief", () => {
     const reading = screen.getByRole("region", {
       name: "How we know",
     });
-    await user.click(
-      within(reading).getByText("How we know", { exact: true }),
-    );
+    await user.click(within(reading).getByText("How we know", { exact: true }));
     expect(
       within(
         screen.getByRole("region", { name: "Where things stand" }),
@@ -584,9 +584,7 @@ describe("a generated founder Goal brief", () => {
     const reading = screen.getByRole("region", {
       name: "How we know",
     });
-    await user.click(
-      within(reading).getByText("How we know", { exact: true }),
-    );
+    await user.click(within(reading).getByText("How we know", { exact: true }));
     expect(
       within(
         screen.getByRole("region", { name: "Where things stand" }),
@@ -599,7 +597,9 @@ describe("a generated founder Goal brief", () => {
         screen.getByRole("region", { name: "Path to completion" }),
       ).getByRole("button", { name: "Source" }),
     );
-    expect(source).toHaveBeenCalledWith("certificate-source", {claim:data.gap.conditions[0].summary});
+    expect(source).toHaveBeenCalledWith("certificate-source", {
+      claim: data.gap.conditions[0].summary,
+    });
     await user.click(screen.getByRole("button", { name: "Update assessment" }));
     expect(refresh).toHaveBeenCalledOnce();
   });
@@ -719,7 +719,7 @@ describe("a generated founder Goal brief", () => {
     expect(
       within(
         screen.getByRole("region", { name: "Where things stand" }),
-      ).getByRole("button", {name: "Where things stand"}),
+      ).getByRole("button", { name: "Where things stand" }),
     ).toHaveAccessibleDescription(/Last assessed/);
     await user.click(screen.getByText("Connected evidence and State"));
     await user.click(

@@ -58,8 +58,8 @@ class S3ClientConfiguration(Protocol):
 
 
 def create_s3_client(configuration: S3ClientConfiguration) -> Any:
-    import boto3  # type: ignore[import-untyped]
-    from botocore.config import Config  # type: ignore[import-untyped]
+    import boto3  # type: ignore[import-not-found]
+    from botocore.config import Config  # type: ignore[import-not-found]
 
     return boto3.client(
         "s3",

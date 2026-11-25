@@ -43,12 +43,19 @@ def test_finish_conversation_preserves_causal_error_when_fail_throw_also_fails(p
 
 @pytest.mark.parametrize("unsupported_inline", [False, True])
 def test_preflight_failure_survives_terminal_sink_fault_and_replays_without_provider(
-    connection_factory, instant, evidence_ledger, object_registry, memory_ledger, tenant,
-    monkeypatch, unsupported_inline,
+    connection_factory,
+    instant,
+    evidence_ledger,
+    object_registry,
+    memory_ledger,
+    tenant,
+    monkeypatch,
+    unsupported_inline,
 ):
     retrieval = PostgresRetrieval(connection_factory)
-    context, viewer, _ = _seed_assimilation(retrieval, evidence_ledger, object_registry, tenant,
-                                          run_id="preflight-receipt-fault")
+    context, viewer, _ = _seed_assimilation(
+        retrieval, evidence_ledger, object_registry, tenant, run_id="preflight-receipt-fault"
+    )
     code = "inline_search_provider_unsupported" if unsupported_inline else "context_limit"
     primary = SemanticModelPreflightError(code)
 
@@ -65,13 +72,15 @@ def test_preflight_failure_survives_terminal_sink_fault_and_replays_without_prov
     request = _run_request(tenant, viewer, context)
     if unsupported_inline:
         loop._object_state_store = PostgresObjectLocalStateStore(connection_factory)
-        request = request.model_copy(update={
-            "capabilities": frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE}),
-            "config": SemanticExecutionConfig(
-                prompt_version=INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
-                protocol_version=INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
-            ),
-        })
+        request = request.model_copy(
+            update={
+                "capabilities": frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE}),
+                "config": SemanticExecutionConfig(
+                    prompt_version=INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+                    protocol_version=INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+                ),
+            }
+        )
     marker = journal.mark_terminal
 
     def fail_receipt(*args):
@@ -85,8 +94,11 @@ def test_preflight_failure_survives_terminal_sink_fault_and_replays_without_prov
     assert caught.value.error_code == code
     assert any("receipt unavailable" in note for note in caught.value.__notes__)
     with connection_factory() as c:
-        row = c.execute("SELECT semantic_calls,terminal_outcome FROM semantic_runs.runs "
-                        "WHERE semantic_run_id=%s", (str(request.semantic_run_id),)).fetchone()
+        row = c.execute(
+            "SELECT semantic_calls,terminal_outcome FROM semantic_runs.runs "
+            "WHERE semantic_run_id=%s",
+            (str(request.semantic_run_id),),
+        ).fetchone()
         assert row == (0, None)
     monkeypatch.setattr(journal, "mark_terminal", marker)
     with pytest.raises(SemanticModelPreflightError):

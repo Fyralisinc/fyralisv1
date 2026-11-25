@@ -30,7 +30,10 @@ from tests.retrieval.conftest import principal
 
 
 def test_native_execution_choice_corrects_publishes_cold_replays_and_reauthorizes(
-    connection_factory, instant, tmp_path, record_property,
+    connection_factory,
+    instant,
+    tmp_path,
+    record_property,
 ):
     tenant = TenantId("gap-core-" + CASES[0].name)
     _, cap_viewer, execution, definition, work, state = build_binding(
@@ -38,8 +41,11 @@ def test_native_execution_choice_corrects_publishes_cold_replays_and_reauthorize
     )
     model = NextCoreModel()
     app = compose_runtime(
-        connection_factory, model, goal_gap_config=gap_config(),
-        goal_gap_authorizer=lambda p, g: True, goal_graph_reader_authorizer=lambda p, g: True,
+        connection_factory,
+        model,
+        goal_gap_config=gap_config(),
+        goal_gap_authorizer=lambda p, g: True,
+        goal_graph_reader_authorizer=lambda p, g: True,
         goal_next_authorizer=lambda p, g: True,
     )
     seeded, _, _ = seed_gap_case(app, CASES[0])
@@ -48,12 +54,14 @@ def test_native_execution_choice_corrects_publishes_cold_replays_and_reauthorize
     goal = gap.get(reader, seeded.goal_id).goal
     assert cap_viewer == reader
     ref = GoalNextExecutionRef(
-        capability=definition.capability, binding_version=definition.version,
+        capability=definition.capability,
+        binding_version=definition.version,
     )
     next_service._execution_options = lambda p, g: (ref,)
     assessed = gap.refresh(reader, goal.goal_id, "native-selection-gap")
     command = GoalNextResolveRequest(
-        command_id="native-selection-next", expected_goal_version_id=goal.version_id,
+        command_id="native-selection-next",
+        expected_goal_version_id=goal.version_id,
         expected_gap_assessment_id=assessed.assessment_id,
     )
     before_model_calls = len(model.requests)
@@ -70,64 +78,104 @@ def test_native_execution_choice_corrects_publishes_cold_replays_and_reauthorize
             await sdk.initialize()
             packet = (await sdk.call_tool("read_goal_reasoning", {})).structured_content
             view.merge(packet)
-            packet = (await sdk.call_tool("search_goal_reasoning", {
-                "questions": ["Atlas certificate readiness?"],
-            })).structured_content
+            packet = (
+                await sdk.call_tool(
+                    "search_goal_reasoning",
+                    {
+                        "questions": ["Atlas certificate readiness?"],
+                    },
+                )
+            ).structured_content
             assert packet["status"] == "pending", packet
             view.merge(packet)
             context = view.context["goal_next_context"]
             assert "execution_bindings" not in context
-            choice, = context["execution_choices"]
+            (choice,) = context["execution_choices"]
             originals = {}
             for issued in packet["original_sources"]:
                 text, continuation = "", issued["continuation"]
                 while continuation is not None:
-                    page = (await sdk.call_tool("read_goal_source", {
-                        "source": issued["handle"], "continuation": continuation,
-                    })).structured_content
+                    page = (
+                        await sdk.call_tool(
+                            "read_goal_source",
+                            {
+                                "source": issued["handle"],
+                                "continuation": continuation,
+                            },
+                        )
+                    ).structured_content
                     assert page.get("status") != "rejected", page
                     text += page["content"]
                     continuation = page["continuation"]
                 originals[issued["handle"]] = text
-            basis = next(h for h, text in originals.items()
-                         if "cobalt export certificate" in text and "has not been issued" in text)
+            basis = next(
+                h
+                for h, text in originals.items()
+                if "cobalt export certificate" in text and "has not been issued" in text
+            )
             call = {
                 "tool": "answer",
-                "segments": [{
-                    "text": "The certificate remains unissued; its delivery date is unknown.",
-                    "factual": True, "citation_handles": [basis], "state_entry_version_ids": [],
-                }],
+                "segments": [
+                    {
+                        "text": "The certificate remains unissued; its delivery date is unknown.",
+                        "factual": True,
+                        "citation_handles": [basis],
+                        "state_entry_version_ids": [],
+                    }
+                ],
                 "coverage_statement": "The supplied fixture Evidence only.",
-                "goal_next": {"status": "ready", "recommendation": {
-                    "type": "action", "execution": choice["selection"],
-                    "statement": statement,
-                    "intended_effect": "Acquire the permitted operational result.",
-                    "rationale": "The installed fixture route is available.",
-                    "constraints": "Only the fixture resource.",
-                    "subject_handles": [], "state_entry_version_ids": [],
-                    "capability_entry_version_ids": [], "basis_evidence": [basis],
-                    "target_condition_ids": [], "expectation": None,
-                    "no_expectation_reason": "This fixture qualifies operational execution only.",
-                }},
+                "goal_next": {
+                    "status": "ready",
+                    "recommendation": {
+                        "type": "action",
+                        "execution": choice["selection"],
+                        "statement": statement,
+                        "intended_effect": "Acquire the permitted operational result.",
+                        "rationale": "The installed fixture route is available.",
+                        "constraints": "Only the fixture resource.",
+                        "subject_handles": [],
+                        "state_entry_version_ids": [],
+                        "capability_entry_version_ids": [],
+                        "basis_evidence": [basis],
+                        "target_condition_ids": [],
+                        "expectation": None,
+                        "no_expectation_reason": "This fixture qualifies operational execution only.",
+                    },
+                },
             }
             mistaken = copy.deepcopy(call)
             mistaken["goal_next"]["recommendation"]["execution"] = "execution:unissued"
-            denied = (await sdk.call_tool("submit_goal_reasoning", {
-                "result": {"calls": [mistaken]},
-            })).structured_content
+            denied = (
+                await sdk.call_tool(
+                    "submit_goal_reasoning",
+                    {
+                        "result": {"calls": [mistaken]},
+                    },
+                )
+            ).structured_content
             assert denied["status"] == "rejected", denied
             assert "issued execution choice" in json.dumps(denied)
             assert choice["selection"] in json.dumps(denied)
-            completed = (await sdk.call_tool("submit_goal_reasoning", {
-                "result": {"calls": [call]},
-            })).structured_content
+            completed = (
+                await sdk.call_tool(
+                    "submit_goal_reasoning",
+                    {
+                        "result": {"calls": [call]},
+                    },
+                )
+            ).structured_content
             assert completed["status"] == "completed", completed
 
-    with closing(GoalReasoningSession(
-        app.answering, app.semantic_loop, next_service.resolve_steps(reader, goal.goal_id, command),
-    )) as native:
+    with closing(
+        GoalReasoningSession(
+            app.answering,
+            app.semantic_loop,
+            next_service.resolve_steps(reader, goal.goal_id, command),
+        )
+    ) as native:
         with CodexSearchMcpServer(
-            None, goal_reasoning_tools=provider._goal_reasoning_tools(native),
+            None,
+            goal_reasoning_tools=provider._goal_reasoning_tools(native),
         ) as server:
             asyncio.run(actor(server))
         assert native.completed
@@ -142,13 +190,20 @@ def test_native_execution_choice_corrects_publishes_cold_replays_and_reauthorize
         assert conn.execute("SELECT count(*) FROM tool_execution.work").fetchone() == (0,)
 
     instructions = tmp_path / "selection-cold-input.json"
-    instructions.write_text(json.dumps({
-        "database": database, "principal": reader.model_dump(mode="json"),
-        "goal_id": goal.goal_id, "command": command.model_dump(mode="json"),
-        "run_id": first.run_id, "execution": ref.model_dump(mode="json"),
-    }))
+    instructions.write_text(
+        json.dumps(
+            {
+                "database": database,
+                "principal": reader.model_dump(mode="json"),
+                "goal_id": goal.goal_id,
+                "command": command.model_dump(mode="json"),
+                "run_id": first.run_id,
+                "execution": ref.model_dump(mode="json"),
+            }
+        )
+    )
     cold_script = tmp_path / "selection-cold.py"
-    cold_script.write_text('''import json,sys
+    cold_script.write_text("""import json,sys
 import psycopg
 from fyralis.app import compose_runtime
 from fyralis.answering import GoalNextResolveRequest
@@ -173,10 +228,14 @@ assert run.answer.goal_next.recommendation.execution.model_dump(mode='json')==da
 assert fingerprints(connect)==before
 assert SQL_PROOF.get('write_attempts',0)==0
 print(json.dumps({'passed':True,'providers':0,'unchanged_scopes':len(before),'sql':dict(SQL_PROOF)}))
-''')
-    cold = subprocess.run([sys.executable, str(cold_script), str(instructions)],
-                          capture_output=True, text=True, timeout=60,
-                          env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": "src:."})
+""")
+    cold = subprocess.run(
+        [sys.executable, str(cold_script), str(instructions)],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": "src:."},
+    )
     assert cold.returncode == 0, cold.stderr
     record_property("next_selection_cold_replay", cold.stdout.splitlines()[-1])
 
@@ -190,16 +249,26 @@ print(json.dumps({'passed':True,'providers':0,'unchanged_scopes':len(before),'sq
 
     work.authorize_input = authorize_input
     request = frame(
-        command_id="native-selection-work", outcome=statement,
-        goal_id=goal.goal_id, goal_version=goal.version_id, goal_next_run_id=first.run_id,
-        capability_id=ref.capability.capability_id, capability_version=ref.capability.version,
+        command_id="native-selection-work",
+        outcome=statement,
+        goal_id=goal.goal_id,
+        goal_version=goal.version_id,
+        goal_next_run_id=first.run_id,
+        capability_id=ref.capability.capability_id,
+        capability_version=ref.capability.version,
         execution_binding_version=ref.binding_version,
     ).request
+
     def launch(item):
         return next_service.launch_work(
-            reader, goal.goal_id, first.run_id, item,
-            proposal_digest=first.proposal_digest, execution=execution,
+            reader,
+            goal.goal_id,
+            first.run_id,
+            item,
+            proposal_digest=first.proposal_digest,
+            execution=execution,
         )
+
     with pytest.raises(ValueError, match="pin its capability and execution binding"):
         launch(request.model_copy(update={"execution_binding_version": ref.binding_version + 1}))
     execution.authorize = lambda p, b: False

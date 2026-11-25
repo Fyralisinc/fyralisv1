@@ -15,7 +15,9 @@ from tests.retrieval.conftest import bind_objects, commit_evidence, register_obj
 
 
 def test_named_state_lookup_preserves_base_context_and_extends_state_without_owner_reload(
-    connection_factory, tenant, monkeypatch,
+    connection_factory,
+    tenant,
+    monkeypatch,
 ):
     app, request, bootstrap, owner, _, support = _creation_scenario(connection_factory, tenant)
     other = register_object(app.objects, tenant, "Boreal", "lookup-budget-boreal")
@@ -26,15 +28,20 @@ def test_named_state_lookup_preserves_base_context_and_extends_state_without_own
     # The old source said "baseline", which correctly recalls Boreal baseline
     # facts now that assimilation no longer pre-packs only seeded owners.
     trigger = commit_evidence(
-        app.evidence, tenant, source="independent-scope-root", item="incident",
+        app.evidence,
+        tenant,
+        source="independent-scope-root",
+        item="incident",
         content="Atlas incident recovery requires action.",
         attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
     )
     bind_objects(app.objects, trigger, (owner,), request.principal)
     bootstrap = bootstrap.model_copy(update={"trigger_evidence_id": trigger.evidence_id})
-    request = request.model_copy(update={
-        "context": app.retrieval.bootstrap(tenant, request.principal, bootstrap),
-    })
+    request = request.model_copy(
+        update={
+            "context": app.retrieval.bootstrap(tenant, request.principal, bootstrap),
+        }
+    )
     session = session_for(app, request)
     session.runner.identity_selectors = True
     session.runner.sessions = SimpleNamespace(record_lookup=lambda *a: None)
@@ -57,9 +64,9 @@ def test_named_state_lookup_preserves_base_context_and_extends_state_without_own
         raise AssertionError("named State lookup rebuilt the base source packet")
 
     monkeypatch.setattr(app.retrieval, "bootstrap", no_bootstrap)
-    result = session.lookup(IdentityBatchLookup.model_validate_json(
-        '{"sources":[{"source":"S1","names":["Boreal"]}]}'
-    ))
+    result = session.lookup(
+        IdentityBatchLookup.model_validate_json('{"sources":[{"source":"S1","names":["Boreal"]}]}')
+    )
     assert [c["name"] for c in result["sources"][0]["candidates"]] == ["Boreal"]
     refreshed = session.turn()
     assert refreshed.context.budget_report == first.context.budget_report
@@ -71,8 +78,10 @@ def test_named_state_lookup_preserves_base_context_and_extends_state_without_own
     assert previous.state == original
     extended = session._context_preparation[1]
     assert extended.request.context == previous.request.context
-    assert sum(len(t.current.active_entries)
-               for t in extended.state.object_state_snapshot.targets) == 10
+    assert (
+        sum(len(t.current.active_entries) for t in extended.state.object_state_snapshot.targets)
+        == 10
+    )
     with app.database_scope.publication(repeatable_read=True):
         selected = session.request()
         fresh = app.semantic_loop.prepare_identity_context(selected)
@@ -83,15 +92,21 @@ def test_named_state_lookup_preserves_base_context_and_extends_state_without_own
 
 
 def test_search_scope_growth_matches_fresh_and_detects_old_owner_reload(
-    connection_factory, tenant, monkeypatch,
+    connection_factory,
+    tenant,
+    monkeypatch,
 ):
     app, request, bootstrap, owner, _, _ = _creation_scenario(connection_factory, tenant)
     app = replace(
-        app, normal_write_capabilities=app.normal_write_capabilities | {RunCapability.SEARCH},
+        app,
+        normal_write_capabilities=app.normal_write_capabilities | {RunCapability.SEARCH},
     )
     other = register_object(app.objects, tenant, "Boreal", "scope-boreal")
     source = commit_evidence(
-        app.evidence, tenant, source="scope-discovery", item="boreal-protocol",
+        app.evidence,
+        tenant,
+        source="scope-discovery",
+        item="boreal-protocol",
         content="Boreal ceramic inspection protocol requires receiving approval.",
     )
     bind_objects(app.objects, source, (other,), request.principal)
@@ -100,15 +115,20 @@ def test_search_scope_growth_matches_fresh_and_detects_old_owner_reload(
     # The old source said "baseline", which correctly recalls Boreal baseline
     # facts now that assimilation no longer pre-packs only seeded owners.
     trigger = commit_evidence(
-        app.evidence, tenant, source="independent-scope-root", item="incident",
+        app.evidence,
+        tenant,
+        source="independent-scope-root",
+        item="incident",
         content="Atlas incident recovery requires action.",
         attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
     )
     bind_objects(app.objects, trigger, (owner,), request.principal)
     bootstrap = bootstrap.model_copy(update={"trigger_evidence_id": trigger.evidence_id})
-    request = request.model_copy(update={
-        "context": app.retrieval.bootstrap(tenant, request.principal, bootstrap),
-    })
+    request = request.model_copy(
+        update={
+            "context": app.retrieval.bootstrap(tenant, request.principal, bootstrap),
+        }
+    )
     session = session_for(app, request)
     preparations = count_preparations(app.semantic_loop, monkeypatch)
     first = session.turn()
@@ -138,10 +158,16 @@ def test_search_scope_growth_matches_fresh_and_detects_old_owner_reload(
     incremental_work()
     extended = session._context_preparation[1]
     assert {target.object_id for target in extended.state.object_state_snapshot.targets} == {
-        owner.object_id, other.object_id,
+        owner.object_id,
+        other.object_id,
     }
-    assert sum(len(target.current.active_entries)
-               for target in extended.state.object_state_snapshot.targets) == 10
+    assert (
+        sum(
+            len(target.current.active_entries)
+            for target in extended.state.object_state_snapshot.targets
+        )
+        == 10
+    )
     with app.database_scope.publication(repeatable_read=True):
         selected = session.request()
         fresh = app.semantic_loop.prepare_identity_context(selected)
@@ -156,11 +182,14 @@ def test_search_scope_growth_matches_fresh_and_detects_old_owner_reload(
 
         monkeypatch.setattr(app.semantic_loop, "_load_prepared_state_targets", cold)
         loaded.clear()
-        mutation_request = selected.model_copy(update={
-            "retained_state_entry_handles": previous.request.retained_state_entry_handles,
-        })
+        mutation_request = selected.model_copy(
+            update={
+                "retained_state_entry_handles": previous.request.retained_state_entry_handles,
+            }
+        )
         mutation = app.semantic_loop.advance_identity_context(
-            mutation_request, replace(previous, transaction=app.database_scope.publication_token),
+            mutation_request,
+            replace(previous, transaction=app.database_scope.publication_token),
         )
         assert mutation is not None and mutation.turn == fresh.turn
         with pytest.raises(AssertionError, match="prior owner was reloaded"):

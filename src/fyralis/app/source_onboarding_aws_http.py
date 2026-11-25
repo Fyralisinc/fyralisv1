@@ -53,9 +53,7 @@ def aws_cloudformation_template_v1(
                 },
             }
         },
-        "Outputs": {
-            "RoleArn": {"Value": {"Fn::GetAtt": ["FyralisReadOnlyRole", "Arn"]}}
-        },
+        "Outputs": {"RoleArn": {"Value": {"Fn::GetAtt": ["FyralisReadOnlyRole", "Arn"]}}},
     }
     return json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
 
@@ -100,9 +98,7 @@ class AwsSourceOnboardingHttpApp:
                 },
                 body=self._template,
             )
-        return self._common.handle(
-            method, path, headers, body, csrf_token=csrf_token
-        )
+        return self._common.handle(method, path, headers, body, csrf_token=csrf_token)
 
 
 __all__ = ["AwsSourceOnboardingHttpApp", "aws_cloudformation_template_v1"]

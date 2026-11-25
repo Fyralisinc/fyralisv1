@@ -23,12 +23,12 @@ from fyralis_evaluation.goals.gap_cases import gap_config
 from tests.product.test_founder_feedback_loop import ProofRunner
 from tests.providers.test_native_goal_hardening import VisibleView
 from tests.retrieval.conftest import bind_objects, commit_evidence, principal, register_object
+from tests.support.answer_basis import authored_answer
 from tests.support.app_identity_ingestion import NoModel
 from tests.support.app_shared_identity_batch import CONFIG
 from tests.support.goal_ask_correction_loop import CORRECTION, SECRET, UPDATE, protected
 from tests.support.goal_context_pages import collect_context
 from tests.support.native_mcp import client
-from tests.support.answer_basis import authored_answer
 
 
 def _packet(prompt, marker, end=None):
@@ -117,7 +117,6 @@ class WireAuthor(ProductAskCliProvider):
                 "text": "Recorded as your report; processing and reassessment remain.",
                 "factual": False,
                 "basis": [],
-
             }
         else:
             entries = [
@@ -131,7 +130,6 @@ class WireAuthor(ProductAskCliProvider):
                     "text": entry["statement"],
                     "factual": True,
                     "basis": [entry["entry_version_id"]],
-
                 }
             else:
                 originals = [
@@ -159,7 +157,6 @@ class WireAuthor(ProductAskCliProvider):
                     "text": source["content"],
                     "factual": True,
                     "basis": [source["handle"]],
-
                 }
         return {
             "calls": [
@@ -293,7 +290,6 @@ class WireAuthor(ProductAskCliProvider):
                             "text": text,
                             "factual": True,
                             "basis": [basis],
-
                         }
                     ],
                     "coverage_statement": "Reported scope; launch is not established.",
@@ -365,7 +361,9 @@ class WireAuthor(ProductAskCliProvider):
                         },
                     }
                     call["goal_next"]["recommendation"] = await self.choose_next(
-                        sdk, view, call["goal_next"]["recommendation"],
+                        sdk,
+                        view,
+                        call["goal_next"]["recommendation"],
                     )
                 result = (
                     await sdk.call_tool(
@@ -389,7 +387,14 @@ class WireAuthor(ProductAskCliProvider):
 
 
 def environment(
-    connect, tenant, now, *, ledger=None, saved=None, disabled=False, runtime_settings=None,
+    connect,
+    tenant,
+    now,
+    *,
+    ledger=None,
+    saved=None,
+    disabled=False,
+    runtime_settings=None,
 ):
     """Production composition; all authors receive only actual transport packets."""
     viewer = principal(tenant, "private")

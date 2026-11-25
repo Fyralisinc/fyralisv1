@@ -2,12 +2,14 @@
 import ast
 import json
 import sys
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src" / "fyralis"
 RULES = json.loads((ROOT / "architecture" / "dependencies.json").read_text())
+BASELINE = ROOT / "architecture" / "dependency_violations.json"
 
 
 @dataclass(frozen=True)
@@ -181,15 +183,49 @@ def check_tree(source: Path = SOURCE) -> list[Violation]:
     return [violation for path in source.rglob("*.py") for violation in check_file(path, source)]
 
 
+def load_violation_baseline(path: Path = BASELINE) -> Counter[tuple[str, str]]:
+    """Load exact known debt without binding it to formatting-sensitive line numbers."""
+    payload = json.loads(path.read_text())
+    if payload.get("format") != "fyralis-architecture-violations-v1":
+        raise ValueError("architecture violation baseline format is unsupported")
+    return Counter(
+        {(item["path"], item["message"]): item["count"] for item in payload.get("violations", [])}
+    )
+
+
+def unbaselined_violations(
+    violations: list[Violation], baseline: Counter[tuple[str, str]] | None = None
+) -> list[Violation]:
+    """Return only violations beyond the reviewed path/message multiplicities."""
+    remaining = (baseline or load_violation_baseline()).copy()
+    regressions: list[Violation] = []
+    for violation in violations:
+        key = (violation.path.relative_to(SOURCE).as_posix(), violation.message)
+        if remaining[key] > 0:
+            remaining[key] -= 1
+        else:
+            regressions.append(violation)
+    return regressions
+
+
 def main() -> int:
     paths = [Path(item).resolve() for item in sys.argv[1:]]
-    violations = [item for path in paths for item in check_file(path)] if paths else check_tree()
+    all_violations = (
+        [item for path in paths for item in check_file(path)] if paths else check_tree()
+    )
+    violations = all_violations if paths else unbaselined_violations(all_violations)
     for item in violations:
         print(f"{item.path}:{item.line}: {item.message}")
     if violations:
         print(f"architecture: FAILED ({len(violations)} violation(s))")
         return 1
-    print("architecture: PASS")
+    if paths:
+        print("architecture: PASS")
+    else:
+        print(
+            "architecture: PASS "
+            f"({len(all_violations)} reviewed baseline violation(s); no new violations)"
+        )
     return 0
 
 

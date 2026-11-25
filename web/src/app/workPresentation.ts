@@ -20,12 +20,15 @@ export function resultData(
 }
 
 export function workValueAt(data: unknown, pointer: string) {
-  return pointer.split("/").slice(1).reduce<unknown>((value, part) => {
-    const key = part.replaceAll("~1", "/").replaceAll("~0", "~");
-    return value && typeof value === "object"
-      ? (value as Record<string, unknown>)[key]
-      : undefined;
-  }, data);
+  return pointer
+    .split("/")
+    .slice(1)
+    .reduce<unknown>((value, part) => {
+      const key = part.replaceAll("~1", "/").replaceAll("~0", "~");
+      return value && typeof value === "object"
+        ? (value as Record<string, unknown>)[key]
+        : undefined;
+    }, data);
 }
 
 /** Only native returned artifact references; nested request/source objects are not outputs. */
@@ -60,15 +63,27 @@ export function workPlanProgress(work: WorkFrame | undefined) {
   const stepResults = new Map<string, WorkFrame["results"]>();
   const pendingReads = work?.pending_reads ?? [];
   const executing = Boolean(
-    work?.status === "running" && work.phase === "tool_reserved" &&
+    work?.status === "running" &&
+    work.phase === "tool_reserved" &&
     (work.pending || pendingReads.length),
   );
   if (!work || !plan || work.plan_needs_revision)
-    return { plan, current: undefined, running: [], executing, recorded: [], remaining: [], stepResults };
+    return {
+      plan,
+      current: undefined,
+      running: [],
+      executing,
+      recorded: [],
+      remaining: [],
+      stepResults,
+    };
   const steps = plan.steps;
   const runningKeys = new Set(
     executing
-      ? [work.pending?.command_id, ...pendingReads.map((read) => read.command_id)]
+      ? [
+          work.pending?.command_id,
+          ...pendingReads.map((read) => read.command_id),
+        ]
           .filter((command): command is string => Boolean(command))
           .map((command) => work.invocation_steps?.[command])
       : [],
@@ -77,7 +92,7 @@ export function workPlanProgress(work: WorkFrame | undefined) {
   const current =
     work.status === "completed"
       ? undefined
-      : running[0] ?? steps.find((step) => step.key === work.active_step_key);
+      : (running[0] ?? steps.find((step) => step.key === work.active_step_key));
   const invalidated = new Set(work.invalidated_commands ?? []);
   for (const result of work.results) {
     const key = work.invocation_steps?.[result.command_id];
@@ -111,8 +126,21 @@ export function workPlanProgress(work: WorkFrame | undefined) {
   const remaining =
     work.status === "completed"
       ? []
-      : steps.filter((step) => step !== current && !running.includes(step) && !recorded.includes(step));
-  return { plan, current, running, executing, recorded, remaining, stepResults };
+      : steps.filter(
+          (step) =>
+            step !== current &&
+            !running.includes(step) &&
+            !recorded.includes(step),
+        );
+  return {
+    plan,
+    current,
+    running,
+    executing,
+    recorded,
+    remaining,
+    stepResults,
+  };
 }
 
 /** Target/destination roles are issued by native tools; a source read is never called a created file. */
@@ -181,7 +209,8 @@ export function workCase(work: WorkFrame) {
 
 export function verificationResults(work: WorkFrame) {
   const selected = new Set(work.completion_commands ?? []);
-  const verified = work.status === "completed" ? work.verified_checks ?? {} : {};
+  const verified =
+    work.status === "completed" ? (work.verified_checks ?? {}) : {};
   const nativeReceipts = new Set(Object.values(verified));
   const results = currentResults(work).filter(
     (result) =>
@@ -192,7 +221,8 @@ export function verificationResults(work: WorkFrame) {
   return results
     .filter(
       (result, index) =>
-        nativeReceipts.has(result.command_id) || !results
+        nativeReceipts.has(result.command_id) ||
+        !results
           .slice(index + 1)
           .some(
             (later) =>

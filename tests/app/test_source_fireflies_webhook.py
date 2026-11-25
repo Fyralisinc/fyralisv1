@@ -32,9 +32,7 @@ def _configuration(*, enabled: bool = True) -> FirefliesInstallationConfigV1:
         connector_installation_id="fireflies-test",
         installation_generation=3,
         enabled=enabled,
-        credential_reference=EnvironmentSecretReferenceV1(
-            variable_name="FIREFLIES_API_KEY"
-        ),
+        credential_reference=EnvironmentSecretReferenceV1(variable_name="FIREFLIES_API_KEY"),
         webhook_enabled=True,
         webhook_resend_on_change=True,
         webhook_signing_secret_reference=EnvironmentSecretReferenceV1(
@@ -114,11 +112,7 @@ def test_handler_rejects_disabled_or_unsigned_authority_before_custody(
     )
 
     with pytest.raises(ValueError, match="authority"):
-        handler(
-            WebhookIngressRequestV1(
-                path="/webhooks/fireflies", headers={}, body=b"{}"
-            )
-        )
+        handler(WebhookIngressRequestV1(path="/webhooks/fireflies", headers={}, body=b"{}"))
     assert called is False
 
 
@@ -138,9 +132,7 @@ def test_lifecycle_fences_before_and_after_fireflies_custody(
     )
     disconnected = FirefliesWebhookCustodyHandlerV1(
         load_configuration=_configuration,
-        load_lifecycle=lambda _configuration: _lifecycle(
-            SourceConnectionStateV1.DISCONNECTED
-        ),
+        load_lifecycle=lambda _configuration: _lifecycle(SourceConnectionStateV1.DISCONNECTED),
         resolve_signing_secret=lambda: SecretStr("webhook-secret"),
         objects=object(),  # type: ignore[arg-type]
         broker=object(),  # type: ignore[arg-type]

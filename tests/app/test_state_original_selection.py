@@ -14,7 +14,9 @@ def _world(monkeypatch, count=9):
     session.tenant = TenantId("basis-read")
     session.batch_id = "batch"
     session.principal = PrincipalContext(
-        tenant_id=session.tenant, principal_id="reader", policy_version=1,
+        tenant_id=session.tenant,
+        principal_id="reader",
+        policy_version=1,
     )
     session.snapshot = SimpleNamespace(model_dump=lambda **_: {"snapshot": "frozen"})
     session.document_read_evidence_ids = set()
@@ -23,9 +25,13 @@ def _world(monkeypatch, count=9):
     session.retained_state_entry_handles = ["belief"]
     session._prepared_request_inputs = {"original": True}
     session._document_preparation = None
-    control = dict(version="v1",
-                   support=tuple(EvidenceId(f"source_record_{i}") for i in range(count)),
-                   authorized=True, available=True, acquisition_failure=False)
+    control = dict(
+        version="v1",
+        support=tuple(EvidenceId(f"source_record_{i}") for i in range(count)),
+        authorized=True,
+        available=True,
+        acquisition_failure=False,
+    )
     work = dict(turns=0, saves=0, transactions=0)
 
     @contextmanager
@@ -42,20 +48,32 @@ def _world(monkeypatch, count=9):
         if not control["authorized"]:
             raise ValueError("complete State support is no longer visible")
         displayed = SimpleNamespace(
-            entry=SimpleNamespace(token="belief"), entry_version_id=control["version"],
+            entry=SimpleNamespace(token="belief"),
+            entry_version_id=control["version"],
         )
-        current = SimpleNamespace(object_local_states=(SimpleNamespace(
-            entries=(displayed,) if control["available"] else (),
-        ),))
+        current = SimpleNamespace(
+            object_local_states=(
+                SimpleNamespace(
+                    entries=(displayed,) if control["available"] else (),
+                ),
+            )
+        )
         record = SimpleNamespace(
-            handle=displayed.entry, entry_version_id=control["version"],
+            handle=displayed.entry,
+            entry_version_id=control["version"],
             statement="The exact current source-backed answer.",
             full_support_evidence_ids=control["support"],
             corroborating_evidence_ids=(EvidenceId("corroboration-only"),),
         )
-        state = SimpleNamespace(object_state_snapshot=SimpleNamespace(targets=(SimpleNamespace(
-            current=SimpleNamespace(active_entries=(record,)),
-        ),)))
+        state = SimpleNamespace(
+            object_state_snapshot=SimpleNamespace(
+                targets=(
+                    SimpleNamespace(
+                        current=SimpleNamespace(active_entries=(record,)),
+                    ),
+                )
+            )
+        )
         session._context_preparation = ("fresh", SimpleNamespace(state=state))
         session._delivered_turn = current
         return current
@@ -70,17 +88,28 @@ def _world(monkeypatch, count=9):
     session.turn = turn
     session.save_recovery = save
     turn()
-    monkeypatch.setattr(batch, "make_run_handle", lambda _t, _s, kind, value: RunHandle(
-        kind=kind, token="evidence:" + value,
-    ))
+    monkeypatch.setattr(
+        batch,
+        "make_run_handle",
+        lambda _t, _s, kind, value: RunHandle(
+            kind=kind,
+            token="evidence:" + value,
+        ),
+    )
     return session, control, work
 
 
 def _state(session):
-    return (session.document_read_evidence_ids.copy(), session.issued_evidence.copy(),
-            session._context_preparation, session._delivered_turn,
-            session._issued_source_references.copy(), session.retained_state_entry_handles.copy(),
-            session._prepared_request_inputs, session._document_preparation)
+    return (
+        session.document_read_evidence_ids.copy(),
+        session.issued_evidence.copy(),
+        session._context_preparation,
+        session._delivered_turn,
+        session._issued_source_references.copy(),
+        session.retained_state_entry_handles.copy(),
+        session._prepared_request_inputs,
+        session._document_preparation,
+    )
 
 
 @pytest.mark.parametrize("count", [1, 8, 9, 64, 2048])
