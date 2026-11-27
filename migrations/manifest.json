@@ -114,7 +114,9 @@
         "connector_runtime/055_whatsapp_media_ask.sql",
         "connector_runtime/056_whatsapp_operator_repair.sql",
         "connector_runtime/057_erp_provider_attempt_budget.sql",
-        "connector_runtime/058_erp_synthetic_current_authority.sql"
+        "connector_runtime/058_erp_synthetic_current_authority.sql",
+        "connector_runtime/059_sap_b1_current_authority.sql",
+        "connector_runtime/060_sap_b1_capture_condition.sql"
       ]
     },
     {

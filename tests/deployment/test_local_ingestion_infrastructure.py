@@ -23,6 +23,7 @@ SOURCES = (
     "aws",
     "discord",
     "erp_synthetic",
+    "sap_b1",
     "figma",
     "fireflies",
     "github",

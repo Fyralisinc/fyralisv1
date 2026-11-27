@@ -1,0 +1,193 @@
+"""SAP observation snapshots; source history is not inferred from paging or ETags."""
+
+import hashlib
+import json
+from datetime import UTC, datetime
+from decimal import Decimal, DecimalException
+from typing import Final, Literal
+from urllib.parse import quote
+
+from pydantic import Field, model_validator
+
+from fyralis.connectors.sap_b1.types import sap_b1_canonical_json
+from fyralis.evidence import (
+    EvidenceCandidate,
+    EvidenceKind,
+    RevisionCapability,
+    SourceDescriptor,
+    stable_payload_digest,
+)
+from fyralis.foundation import AccessLabel, Contract
+from fyralis.ingestion.api import AdapterRejectionReasonV1, RejectedNormalizedEnvelopeV1
+from fyralis.ingestion.commands import derive_evidence_append_command_v1
+from fyralis.ingestion.types import (
+    AdaptedEvidenceCommandV1,
+    EvidenceSnapshotEnvelopeV1,
+    NormalizedEnvelopeV1,
+    TrustedSourceAuthorityV1,
+)
+
+SAP_NORMALIZER_VERSION: Final = "sap-b1-observation-normalizer-v1"
+SAP_REFERENCE_NAMESPACE: Final = "sap_b1.resource.identity.v1"
+SAP_RELATIONSHIP: Final = "record_belongs_to_sap_b1_resource"
+SAP_RESOURCES: Final[tuple[Literal["Items", "BusinessPartners", "Orders", "Invoices"], ...]] = (
+    "Items",
+    "BusinessPartners",
+    "Orders",
+    "Invoices",
+)
+
+
+def sap_source_prefix(source: str) -> str:
+    """Opaque approved source identity; never derive identity from a CompanyDB name."""
+    return hashlib.sha256(source.encode()).hexdigest()
+
+
+def sap_compartments(source: str) -> frozenset[str]:
+    return frozenset({"sap_b1.source:" + sap_source_prefix(source)})
+
+
+class TrustedSapB1AuthorityV1(Contract):
+    installation: TrustedSourceAuthorityV1
+    authority_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+    required_compartments: frozenset[str] = Field(min_length=1)
+    allowed_resources: tuple[Literal["Items", "BusinessPartners", "Orders", "Invoices"], ...]
+
+    @model_validator(mode="after")
+    def bound(self) -> "TrustedSapB1AuthorityV1":
+        if (
+            self.installation.source_type != "sap_b1"
+            or not self.allowed_resources
+            or len(set(self.allowed_resources)) != len(self.allowed_resources)
+            or self.required_compartments
+            != sap_compartments(str(self.installation.source_instance_id))
+        ):
+            raise ValueError("SAP trusted authority binding differs")
+        return self
+
+
+def adapt_sap_b1_snapshot_v1(
+    envelope: NormalizedEnvelopeV1,
+    *,
+    authority: TrustedSapB1AuthorityV1,
+    active_descriptor: SourceDescriptor,
+) -> AdaptedEvidenceCommandV1 | RejectedNormalizedEnvelopeV1:
+    def reject(reason: AdapterRejectionReasonV1) -> RejectedNormalizedEnvelopeV1:
+        return RejectedNormalizedEnvelopeV1(outcome="rejected", reason=reason)
+
+    trusted = TrustedSapB1AuthorityV1.model_validate(
+        authority.model_dump(mode="python"), strict=True
+    )
+    installation = trusted.installation
+    root = envelope.root
+    if not isinstance(root, EvidenceSnapshotEnvelopeV1):
+        return reject(AdapterRejectionReasonV1.UNSUPPORTED_RECORD_KIND)
+    if not installation.active:
+        return reject(AdapterRejectionReasonV1.INACTIVE_INSTALLATION)
+    if envelope.authority_assertion.model_dump(mode="json") != installation.model_dump(
+        mode="json", exclude={"active"}
+    ):
+        return reject(AdapterRejectionReasonV1.AUTHORITY_ASSERTION_MISMATCH)
+    payload = root.payload
+    if (
+        active_descriptor.tenant_id != installation.tenant_id
+        or active_descriptor.source_instance_id != installation.source_instance_id
+        or active_descriptor.source_type != "sap_b1"
+        or active_descriptor.revision_capability != payload.revision_capability
+    ):
+        return reject(AdapterRejectionReasonV1.SOURCE_DESCRIPTOR_MISMATCH)
+    attrs = dict(payload.attributes)
+    resource = attrs.get("sap_b1_resource")
+    claim = payload.primary_object_claim
+    source_prefix = sap_source_prefix(str(installation.source_instance_id))
+    if (
+        resource not in trusted.allowed_resources
+        or not payload.source_item_key.startswith(f"{source_prefix}/{resource}/")
+        or claim.reference_namespace != SAP_REFERENCE_NAMESPACE
+        or claim.relationship != SAP_RELATIONSHIP
+        or claim.reference_value != f"{source_prefix}/{resource}"
+        or claim.object_kind != "other"
+    ):
+        return reject(AdapterRejectionReasonV1.PRIMARY_OBJECT_CLAIM_MISMATCH)
+    if attrs != {"sap_b1_resource": resource}:
+        return reject(AdapterRejectionReasonV1.NATIVE_SIGNAL_SEMANTICS_MISMATCH)
+    if (
+        payload.access_assertion.tenant_id != installation.tenant_id
+        or payload.access_assertion.required_compartments != trusted.required_compartments
+    ):
+        return reject(AdapterRejectionReasonV1.ACCESS_ASSERTION_MISMATCH)
+    try:
+        record = json.loads(payload.content, parse_float=Decimal)
+        if not isinstance(record, dict):
+            raise ValueError()
+        canonical_content = sap_b1_canonical_json(record)
+        key_name = {
+            "Items": "ItemCode",
+            "BusinessPartners": "CardCode",
+            "Orders": "DocEntry",
+            "Invoices": "DocEntry",
+        }[str(resource)]
+        key = record.get(key_name)
+        if (key_name == "DocEntry" and (type(key) is not int or key < 0)) or (
+            key_name != "DocEntry" and (not isinstance(key, str) or not key)
+        ):
+            raise ValueError()
+        item = f"{source_prefix}/{resource}/{quote(str(key), safe='')}"
+        delta = root.normalized_at - datetime(1970, 1, 1, tzinfo=UTC)
+        observation_order = (delta.days * 86400 + delta.seconds) * 1000000 + delta.microseconds
+        valid = (
+            payload.operation == "upsert_snapshot"
+            and payload.kind == EvidenceKind.DOCUMENT
+            and payload.revision_capability == RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER
+            and payload.predecessor_revision_key is None
+            and payload.source_created_at is None
+            and payload.source_updated_at is None
+            and payload.author_locator is None
+            and payload.content == canonical_content
+            and payload.source_item_key == item
+            and payload.source_locator == "sap-b1://" + item
+            and root.raw_lineage.delivery_id is not None
+            and payload.revision_key
+            == root.raw_lineage.delivery_id
+            + ":"
+            + hashlib.sha256(payload.content.encode()).hexdigest()
+            and payload.revision_order == observation_order
+            and root.raw_lineage.ingress_kind == "sap_b1_poll"
+            and root.raw_lineage.raw_topic == "fyralis.v1.raw.sap_b1"
+            and root.producer_versions.normalizer_version == SAP_NORMALIZER_VERSION
+        )
+    except (ValueError, TypeError, KeyError, RecursionError, DecimalException):
+        valid = False
+    if not valid:
+        return reject(AdapterRejectionReasonV1.NATIVE_SIGNAL_SEMANTICS_MISMATCH)
+    candidate = EvidenceCandidate(
+        tenant_id=installation.tenant_id,
+        source_instance_id=installation.source_instance_id,
+        source_item_key=payload.source_item_key,
+        revision_key=payload.revision_key,
+        predecessor_revision_key=None,
+        revision_order=payload.revision_order,
+        kind=payload.kind,
+        content=payload.content,
+        source_created_at=payload.source_created_at,
+        source_updated_at=payload.source_updated_at,
+        author_locator=payload.author_locator,
+        source_locator=payload.source_locator,
+        access=AccessLabel(
+            tenant_id=installation.tenant_id, required_compartments=trusted.required_compartments
+        ),
+        attributes=payload.attributes,
+    )
+    command = derive_evidence_append_command_v1(installation, candidate)
+    if (
+        envelope.command_domain != command.basis.domain
+        or envelope.command_id_assertion != command.command_id
+    ):
+        return reject(AdapterRejectionReasonV1.COMMAND_ASSERTION_MISMATCH)
+    return AdaptedEvidenceCommandV1(
+        candidate=candidate,
+        candidate_digest=stable_payload_digest(candidate),
+        primary_object_claim=claim,
+        command_id=command.command_id,
+        command_basis_digest=command.command_basis_digest,
+    )

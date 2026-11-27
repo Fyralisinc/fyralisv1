@@ -1,0 +1,4374 @@
+{
+  "FIXTURE_ALPHA": {
+    "Items": [
+      {
+        "ItemCode": "A-001",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 1",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-002",
+        "UpdateDate": "2026-11-26",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "सामग्री"
+        },
+        "ItemName": "Fabricated A item 2",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-003",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 3",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-004",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 4",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-005",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 5",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-006",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 6",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-007",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 7",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-008",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 8",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-009",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 9",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-010",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 10",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-011",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 11",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-012",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 12",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-013",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 13",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-014",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 14",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-015",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 15",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-016",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 16",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-017",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 17",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-018",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 18",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-019",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 19",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-020",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 20",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-021",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 21",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-022",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 22",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-023",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 23",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-024",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 24",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-025",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 25",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-026",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 26",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-027",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 27",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-028",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 28",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-029",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 29",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-030",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 30",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-031",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 31",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "A-032",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated A item 32",
+        "Valid": "tYES"
+      }
+    ],
+    "BusinessPartners": [
+      {
+        "CardCode": "A-001",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 1",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-002",
+        "UpdateDate": "2026-11-26",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "सामग्री"
+        },
+        "CardName": "Fabricated A partner 2",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-003",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 3",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-004",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 4",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-005",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 5",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-006",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 6",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-007",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 7",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-008",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 8",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-009",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 9",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-010",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 10",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-011",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 11",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-012",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 12",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-013",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 13",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-014",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 14",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-015",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 15",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-016",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 16",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-017",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 17",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-018",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 18",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-019",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 19",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-020",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 20",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-021",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 21",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-022",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 22",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-023",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 23",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-024",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 24",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-025",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 25",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-026",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 26",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-027",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 27",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-028",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 28",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-029",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 29",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-030",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 30",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-031",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 31",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "A-032",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated A partner 32",
+        "CardType": "cCustomer"
+      }
+    ],
+    "Orders": [
+      {
+        "DocEntry": 1,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1001,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 12.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 1
+          }
+        ]
+      },
+      {
+        "DocEntry": 2,
+        "UpdateDate": "2026-11-26",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "सामग्री"
+        },
+        "DocNum": 1002,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 25.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 2
+          }
+        ]
+      },
+      {
+        "DocEntry": 3,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1003,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 37.5,
+        "Canceled": "tYES",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 3
+          }
+        ]
+      },
+      {
+        "DocEntry": 4,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1004,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 50.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 4
+          }
+        ]
+      },
+      {
+        "DocEntry": 5,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1005,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 62.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 5
+          }
+        ]
+      },
+      {
+        "DocEntry": 6,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1006,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 75.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 6
+          }
+        ]
+      },
+      {
+        "DocEntry": 7,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1007,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 87.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 7
+          }
+        ]
+      },
+      {
+        "DocEntry": 8,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1008,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 100.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 8
+          }
+        ]
+      },
+      {
+        "DocEntry": 9,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1009,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 112.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 9
+          }
+        ]
+      },
+      {
+        "DocEntry": 10,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1010,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 125.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 10
+          }
+        ]
+      },
+      {
+        "DocEntry": 11,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1011,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 137.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 11
+          }
+        ]
+      },
+      {
+        "DocEntry": 12,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1012,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 150.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 12
+          }
+        ]
+      },
+      {
+        "DocEntry": 13,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1013,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 162.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 13
+          }
+        ]
+      },
+      {
+        "DocEntry": 14,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1014,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 175.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 14
+          }
+        ]
+      },
+      {
+        "DocEntry": 15,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1015,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 187.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 15
+          }
+        ]
+      },
+      {
+        "DocEntry": 16,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1016,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 200.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 16
+          }
+        ]
+      },
+      {
+        "DocEntry": 17,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1017,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 212.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 17
+          }
+        ]
+      },
+      {
+        "DocEntry": 18,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1018,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 225.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 18
+          }
+        ]
+      },
+      {
+        "DocEntry": 19,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1019,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 237.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 19
+          }
+        ]
+      },
+      {
+        "DocEntry": 20,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1020,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 250.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 20
+          }
+        ]
+      },
+      {
+        "DocEntry": 21,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1021,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 262.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 21
+          }
+        ]
+      },
+      {
+        "DocEntry": 22,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1022,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 275.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 22
+          }
+        ]
+      },
+      {
+        "DocEntry": 23,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1023,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 287.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 23
+          }
+        ]
+      },
+      {
+        "DocEntry": 24,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1024,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 300.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 24
+          }
+        ]
+      },
+      {
+        "DocEntry": 25,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1025,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 312.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 25
+          }
+        ]
+      },
+      {
+        "DocEntry": 26,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1026,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 325.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 26
+          }
+        ]
+      },
+      {
+        "DocEntry": 27,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1027,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 337.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 27
+          }
+        ]
+      },
+      {
+        "DocEntry": 28,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1028,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 350.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 28
+          }
+        ]
+      },
+      {
+        "DocEntry": 29,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1029,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 362.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 29
+          }
+        ]
+      },
+      {
+        "DocEntry": 30,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1030,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 375.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 30
+          }
+        ]
+      },
+      {
+        "DocEntry": 31,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1031,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 387.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 31
+          }
+        ]
+      },
+      {
+        "DocEntry": 32,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1032,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 400.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 32
+          }
+        ]
+      }
+    ],
+    "Invoices": [
+      {
+        "DocEntry": 1,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1001,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 12.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 1
+          }
+        ]
+      },
+      {
+        "DocEntry": 2,
+        "UpdateDate": "2026-11-26",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "सामग्री"
+        },
+        "DocNum": 1002,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 25.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 2
+          }
+        ]
+      },
+      {
+        "DocEntry": 3,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1003,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 37.5,
+        "Canceled": "tYES",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 3
+          }
+        ]
+      },
+      {
+        "DocEntry": 4,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1004,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 50.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 4
+          }
+        ]
+      },
+      {
+        "DocEntry": 5,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1005,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 62.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 5
+          }
+        ]
+      },
+      {
+        "DocEntry": 6,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1006,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 75.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 6
+          }
+        ]
+      },
+      {
+        "DocEntry": 7,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1007,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 87.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 7
+          }
+        ]
+      },
+      {
+        "DocEntry": 8,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1008,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 100.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 8
+          }
+        ]
+      },
+      {
+        "DocEntry": 9,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1009,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 112.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 9
+          }
+        ]
+      },
+      {
+        "DocEntry": 10,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1010,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 125.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 10
+          }
+        ]
+      },
+      {
+        "DocEntry": 11,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1011,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 137.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 11
+          }
+        ]
+      },
+      {
+        "DocEntry": 12,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1012,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 150.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 12
+          }
+        ]
+      },
+      {
+        "DocEntry": 13,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1013,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 162.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 13
+          }
+        ]
+      },
+      {
+        "DocEntry": 14,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1014,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 175.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 14
+          }
+        ]
+      },
+      {
+        "DocEntry": 15,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1015,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 187.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 15
+          }
+        ]
+      },
+      {
+        "DocEntry": 16,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1016,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 200.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 16
+          }
+        ]
+      },
+      {
+        "DocEntry": 17,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1017,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 212.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 17
+          }
+        ]
+      },
+      {
+        "DocEntry": 18,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1018,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 225.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 18
+          }
+        ]
+      },
+      {
+        "DocEntry": 19,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1019,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 237.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 19
+          }
+        ]
+      },
+      {
+        "DocEntry": 20,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1020,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 250.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 20
+          }
+        ]
+      },
+      {
+        "DocEntry": 21,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1021,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 262.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 21
+          }
+        ]
+      },
+      {
+        "DocEntry": 22,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1022,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 275.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 22
+          }
+        ]
+      },
+      {
+        "DocEntry": 23,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1023,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 287.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 23
+          }
+        ]
+      },
+      {
+        "DocEntry": 24,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1024,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 300.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 24
+          }
+        ]
+      },
+      {
+        "DocEntry": 25,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1025,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 312.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 25
+          }
+        ]
+      },
+      {
+        "DocEntry": 26,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1026,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 325.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 26
+          }
+        ]
+      },
+      {
+        "DocEntry": 27,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1027,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 337.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 27
+          }
+        ]
+      },
+      {
+        "DocEntry": 28,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1028,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 350.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 28
+          }
+        ]
+      },
+      {
+        "DocEntry": 29,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1029,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 362.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 29
+          }
+        ]
+      },
+      {
+        "DocEntry": 30,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1030,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 375.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 30
+          }
+        ]
+      },
+      {
+        "DocEntry": 31,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1031,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 387.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 31
+          }
+        ]
+      },
+      {
+        "DocEntry": 32,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_ALPHA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1032,
+        "CardCode": "A-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 400.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "A-001",
+            "Quantity": 32
+          }
+        ]
+      }
+    ]
+  },
+  "FIXTURE_BETA": {
+    "Items": [
+      {
+        "ItemCode": "B-001",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 1",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-002",
+        "UpdateDate": "2026-11-26",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "सामग्री"
+        },
+        "ItemName": "Fabricated B item 2",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-003",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 3",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-004",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 4",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-005",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 5",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-006",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 6",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-007",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 7",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-008",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 8",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-009",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 9",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-010",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 10",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-011",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 11",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-012",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 12",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-013",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 13",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-014",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 14",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-015",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 15",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-016",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 16",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-017",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 17",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-018",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 18",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-019",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 19",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-020",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 20",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-021",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 21",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-022",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 22",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-023",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 23",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-024",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 24",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-025",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 25",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-026",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 26",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-027",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 27",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-028",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 28",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-029",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 29",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-030",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 30",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-031",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 31",
+        "Valid": "tYES"
+      },
+      {
+        "ItemCode": "B-032",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "ItemName": "Fabricated B item 32",
+        "Valid": "tYES"
+      }
+    ],
+    "BusinessPartners": [
+      {
+        "CardCode": "B-001",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 1",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-002",
+        "UpdateDate": "2026-11-26",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "सामग्री"
+        },
+        "CardName": "Fabricated B partner 2",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-003",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 3",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-004",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 4",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-005",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 5",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-006",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 6",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-007",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 7",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-008",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 8",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-009",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 9",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-010",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 10",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-011",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 11",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-012",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 12",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-013",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 13",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-014",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 14",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-015",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 15",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-016",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 16",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-017",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 17",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-018",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 18",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-019",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 19",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-020",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 20",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-021",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 21",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-022",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 22",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-023",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 23",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-024",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 24",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-025",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 25",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-026",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 26",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-027",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 27",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-028",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 28",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-029",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 29",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-030",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 30",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-031",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 31",
+        "CardType": "cCustomer"
+      },
+      {
+        "CardCode": "B-032",
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "CardName": "Fabricated B partner 32",
+        "CardType": "cCustomer"
+      }
+    ],
+    "Orders": [
+      {
+        "DocEntry": 1,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1001,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 12.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 1
+          }
+        ]
+      },
+      {
+        "DocEntry": 2,
+        "UpdateDate": "2026-11-26",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "सामग्री"
+        },
+        "DocNum": 1002,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 25.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 2
+          }
+        ]
+      },
+      {
+        "DocEntry": 3,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1003,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 37.5,
+        "Canceled": "tYES",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 3
+          }
+        ]
+      },
+      {
+        "DocEntry": 4,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1004,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 50.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 4
+          }
+        ]
+      },
+      {
+        "DocEntry": 5,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1005,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 62.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 5
+          }
+        ]
+      },
+      {
+        "DocEntry": 6,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1006,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 75.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 6
+          }
+        ]
+      },
+      {
+        "DocEntry": 7,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1007,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 87.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 7
+          }
+        ]
+      },
+      {
+        "DocEntry": 8,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1008,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 100.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 8
+          }
+        ]
+      },
+      {
+        "DocEntry": 9,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1009,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 112.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 9
+          }
+        ]
+      },
+      {
+        "DocEntry": 10,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1010,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 125.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 10
+          }
+        ]
+      },
+      {
+        "DocEntry": 11,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1011,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 137.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 11
+          }
+        ]
+      },
+      {
+        "DocEntry": 12,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1012,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 150.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 12
+          }
+        ]
+      },
+      {
+        "DocEntry": 13,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1013,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 162.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 13
+          }
+        ]
+      },
+      {
+        "DocEntry": 14,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1014,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 175.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 14
+          }
+        ]
+      },
+      {
+        "DocEntry": 15,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1015,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 187.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 15
+          }
+        ]
+      },
+      {
+        "DocEntry": 16,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1016,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 200.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 16
+          }
+        ]
+      },
+      {
+        "DocEntry": 17,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1017,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 212.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 17
+          }
+        ]
+      },
+      {
+        "DocEntry": 18,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1018,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 225.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 18
+          }
+        ]
+      },
+      {
+        "DocEntry": 19,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1019,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 237.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 19
+          }
+        ]
+      },
+      {
+        "DocEntry": 20,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1020,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 250.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 20
+          }
+        ]
+      },
+      {
+        "DocEntry": 21,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1021,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 262.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 21
+          }
+        ]
+      },
+      {
+        "DocEntry": 22,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1022,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 275.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 22
+          }
+        ]
+      },
+      {
+        "DocEntry": 23,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1023,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 287.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 23
+          }
+        ]
+      },
+      {
+        "DocEntry": 24,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1024,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 300.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 24
+          }
+        ]
+      },
+      {
+        "DocEntry": 25,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1025,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 312.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 25
+          }
+        ]
+      },
+      {
+        "DocEntry": 26,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1026,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 325.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 26
+          }
+        ]
+      },
+      {
+        "DocEntry": 27,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1027,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 337.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 27
+          }
+        ]
+      },
+      {
+        "DocEntry": 28,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1028,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 350.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 28
+          }
+        ]
+      },
+      {
+        "DocEntry": 29,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1029,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 362.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 29
+          }
+        ]
+      },
+      {
+        "DocEntry": 30,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1030,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 375.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 30
+          }
+        ]
+      },
+      {
+        "DocEntry": 31,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1031,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 387.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 31
+          }
+        ]
+      },
+      {
+        "DocEntry": 32,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1032,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 400.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 32
+          }
+        ]
+      }
+    ],
+    "Invoices": [
+      {
+        "DocEntry": 1,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1001,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 12.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 1
+          }
+        ]
+      },
+      {
+        "DocEntry": 2,
+        "UpdateDate": "2026-11-26",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "सामग्री"
+        },
+        "DocNum": 1002,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 25.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 2
+          }
+        ]
+      },
+      {
+        "DocEntry": 3,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1003,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 37.5,
+        "Canceled": "tYES",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 3
+          }
+        ]
+      },
+      {
+        "DocEntry": 4,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1004,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 50.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 4
+          }
+        ]
+      },
+      {
+        "DocEntry": 5,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1005,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 62.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 5
+          }
+        ]
+      },
+      {
+        "DocEntry": 6,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1006,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 75.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 6
+          }
+        ]
+      },
+      {
+        "DocEntry": 7,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1007,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 87.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 7
+          }
+        ]
+      },
+      {
+        "DocEntry": 8,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1008,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 100.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 8
+          }
+        ]
+      },
+      {
+        "DocEntry": 9,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1009,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 112.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 9
+          }
+        ]
+      },
+      {
+        "DocEntry": 10,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1010,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 125.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 10
+          }
+        ]
+      },
+      {
+        "DocEntry": 11,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1011,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 137.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 11
+          }
+        ]
+      },
+      {
+        "DocEntry": 12,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1012,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 150.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 12
+          }
+        ]
+      },
+      {
+        "DocEntry": 13,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1013,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 162.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 13
+          }
+        ]
+      },
+      {
+        "DocEntry": 14,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1014,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 175.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 14
+          }
+        ]
+      },
+      {
+        "DocEntry": 15,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1015,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 187.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 15
+          }
+        ]
+      },
+      {
+        "DocEntry": 16,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1016,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 200.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 16
+          }
+        ]
+      },
+      {
+        "DocEntry": 17,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1017,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 212.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 17
+          }
+        ]
+      },
+      {
+        "DocEntry": 18,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1018,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 225.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 18
+          }
+        ]
+      },
+      {
+        "DocEntry": 19,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1019,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 237.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 19
+          }
+        ]
+      },
+      {
+        "DocEntry": 20,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1020,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 250.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 20
+          }
+        ]
+      },
+      {
+        "DocEntry": 21,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1021,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 262.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 21
+          }
+        ]
+      },
+      {
+        "DocEntry": 22,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1022,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 275.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 22
+          }
+        ]
+      },
+      {
+        "DocEntry": 23,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1023,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 287.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 23
+          }
+        ]
+      },
+      {
+        "DocEntry": 24,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1024,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 300.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 24
+          }
+        ]
+      },
+      {
+        "DocEntry": 25,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1025,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 312.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 25
+          }
+        ]
+      },
+      {
+        "DocEntry": 26,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1026,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 325.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 26
+          }
+        ]
+      },
+      {
+        "DocEntry": 27,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1027,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 337.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 27
+          }
+        ]
+      },
+      {
+        "DocEntry": 28,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1028,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 350.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 28
+          }
+        ]
+      },
+      {
+        "DocEntry": 29,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1029,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 362.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 29
+          }
+        ]
+      },
+      {
+        "DocEntry": 30,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1030,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 375.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 30
+          }
+        ]
+      },
+      {
+        "DocEntry": 31,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1031,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 387.5,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 31
+          }
+        ]
+      },
+      {
+        "DocEntry": 32,
+        "UpdateDate": "2026-11-25",
+        "UpdateTime": "09:30:00",
+        "U_FixtureCompany": "FIXTURE_BETA",
+        "U_Custom": {
+          "fabricated": true,
+          "label": "fixture"
+        },
+        "DocNum": 1032,
+        "CardCode": "B-001",
+        "DocDate": "2026-11-25",
+        "DocTotal": 400.0,
+        "Canceled": "tNO",
+        "DocumentLines": [
+          {
+            "LineNum": 0,
+            "ItemCode": "B-001",
+            "Quantity": 32
+          }
+        ]
+      }
+    ]
+  }
+}

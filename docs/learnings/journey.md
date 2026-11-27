@@ -1,5 +1,81 @@
 # Implementation journey
 
+## 2026-11-27 — Preserve the stopped SAP implementation as a checkpoint
+
+Current position: commit the owner-requested SAP simulator work to date on
+feat/sap-b1-erp-plugin, based on qualified core dc4ef60b. Implementation and qualification remain
+stopped; no test run is resumed by the checkpoint. Current full-core cloud capacity still fails
+3.507275s against2s, and final seven-stage SAP qualification remains unexecuted. The requested
+checkpoint includes the implementation, forward migrations, scoped tests, records and preserved
+failed/source-pinned evidence, without promoting live SAP, production or a full qualified state.
+
+Commit review reused matching executed static checks and inspected staged source/document
+whitespace. Raw captured proof whitespace is retained intentionally to preserve exact hashes;
+no original failed receipt is normalized or discarded. See the
+[tracker](../reports/sap-b1-plugin-20261126.md) for checks and remaining gates.
+
+
+## 2026-11-26 — SAP implementation stopped and checkpointed on owner request
+
+Current position: SAP B1 simulator plugin code is in place; final qualification is incomplete.
+The owner stopped work and then requested a checkpoint commit. Agents/tests remain stopped;
+this commit does not authorize resuming qualification or company/provider work.
+
+Requirement→affected path→executed proof→gap: latest full core-v5 passed preceding static/native/
+recovery/semantic stages but failed actual cloud capacity at3.507275s against the unchanged2s
+bound, despite64pages/512durable outcomes and exact replay. Edge capacity/final comparison did
+not execute in that attempt. The narrower candidate2 edge workload passed at1.578350021s with
+708connections/2248SQL after13native correction/context cases; it is not a full-core pass.
+Historical SAP-v1 passed before later source changes; final seven-stage SAP qualification remains
+pending. The active cloud still reads resource and cursor separately; no cloud fix or measured
+full-cloud SQL baseline was completed before the stop. No SAP causality/host-noise claim is made.
+
+Preserved all failed/source-pinned proof, forward059/060, native custody/authority owners and
+existing edge artifact. Removed duplicate edge admission/immutable completion reads with fresh
+fences retained; no further runtime removal or deployment occurred at checkpoint. Real SAP,
+production, SAP edge and sustained reliability remain unverified. See the
+[SAP tracker](../reports/sap-b1-plugin-20261126.md) for exact evidence and remaining gates.
+
+
+## 2026-11-26 — SAP Business One plugin implemented against a strict local simulator
+
+Current position: the first real ERP protocol plugin is implemented as honest `sap_b1`, with
+Service Layer v3/v4 session/paging support for Items, BusinessPartners, Orders and Invoices.
+The owner explicitly resumed provider-specific implementation for a local simulator after the
+qualified core; cloud-hosted first does not authorize live SAP, credentials, paid/model calls,
+write-back, production rollout or paused company work. Named simulator qualification is running;
+no complete-corpus or real SAP qualification is claimed until its executed receipt passes.
+
+Requirement→affected paths→proof: a new source-owned configured CLI binds the existing poll,
+raw-normalizer and evidence-coordinator roles, fresh native acquisition, exact raw V3 custody,
+ordered normalization/control/DLQ, source-specific authority and the same canonical owner.
+The smallest actual HTTPS/TLS-PostgreSQL/S3-KMS/mTLS-Kafka page passed exact1705bytes, one GET,
+three lifecycle contacts and cursor1. Component, native acquisition/correction/authority/migration,
+full32-page/256-record v1/v2, fresh-process replay, configured two-cycle refresh and session-cleanup
+recovery are separate qualification rows. Explicit primary-completion fixtures isolate release
+checks and do not claim a production SAP grounding policy.
+
+Lifecycle accounting: added SAP adapter/normalizer/authority/capability/CLI/replay, independent
+fabricated simulator/fixtures and named qualification. Extracted one shared native ERP completion
+helper used by synthetic and SAP, removing duplicate private synthetic wrappers while retaining
+all native custody/CAS/offset owners. Forward059 extends the existing INVOKER current-authority
+guard;060 retains content-free session cleanup condition on existing raw attempts so successful
+page custody/CAS and required pause survive restart. Preserved synthetic-only correction privileges,
+all historical migrations/receipts and the qualified synthetic edge artifact. No provider registry,
+business landing schema/table, new dependency, model, service or production activation was added.
+
+Preserved failures: migration manifest/hash/BEGIN-marker handoff mistakes, native constructor
+mismatches, malformed exception escaping DLQ, float numeric rounding and Logout masking successful
+bytes. Focused native proof then found shared single/batch ACK still gated only synthetic source;
+the exact two predicates and redundant route source correlation now include SAP. Existing and SAP
+mutation/correction witnesses remain intact. Compatibility is bounded/conditional, with source
+mutation completeness, real versions/engines/hosters, OAuth/webhooks, automatic retry, adversarial
+slow-header wall deadline and SAP edge/production qualification explicitly unverified/unsupported.
+
+The [SAP tracker](../reports/sap-b1-plugin-20261126.md) retains the exact matrix, sources, failures,
+model metadata, executable gates and final lifecycle/git outcome. Actual master is GPT-6.1/high;
+every specialist is GPT-6.1/medium, verified from selected rollout metadata without substitution.
+
 ## 2026-11-25 — Provider-free ERP core qualified on the final native candidate
 
 Current position: `make qualify-erp-core` candidate-v6 passed all20 mandatory ERP-C01–20 rows,

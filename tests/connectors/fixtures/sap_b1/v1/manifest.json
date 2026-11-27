@@ -1,0 +1,425 @@
+{
+  "schema_version": "sap-b1-independent-fixtures-v1",
+  "fabricated_only": true,
+  "records_sha256": "9554589fa0b9b0fb3e16a168f7e5c914ea5372b1e830f4c8262f7ea5f04184b4",
+  "source": "https://help.sap.com/doc/fc2f5477516c404c8bf9ad1315a17238/10.0/en-US/Working_with_SAP_Business_One_Service_Layer.pdf",
+  "source_version": "1.29 (2026-07-27)",
+  "default_pages": {
+    "fixture_alpha-items-v1-page0.json": {
+      "sha256": "a916e914a256d0b45d67ed03f90a01b0a017564436b12cd0807ffd4124d715f8",
+      "length": 1704,
+      "record_count": 8
+    },
+    "fixture_alpha-items-v1-page1.json": {
+      "sha256": "9613ac41626f620919e3ddc7d2a37f0a91ba9174bbe786878542e139d5c29882",
+      "length": 1698,
+      "record_count": 8
+    },
+    "fixture_alpha-items-v1-page2.json": {
+      "sha256": "4a1722891bf33fe01344993dde952e26c68905e1fb978168b4f9800497fd74ba",
+      "length": 1699,
+      "record_count": 8
+    },
+    "fixture_alpha-items-v1-page3.json": {
+      "sha256": "291976c18c305b882ca02b92b1db1cbf39af6169180c072a9648da5130f24cc0",
+      "length": 1643,
+      "record_count": 8
+    },
+    "fixture_alpha-items-v1-page4.json": {
+      "sha256": "99bcfca61a865fe7ac5bb675250de956e8e0fb175d59adac80bb2fb177154a2c",
+      "length": 12,
+      "record_count": 0
+    },
+    "fixture_alpha-items-v2-page0.json": {
+      "sha256": "a69a6e3d4c3411f15f56dfdface7571188f86bb9521dd0145ee6eef997894682",
+      "length": 1705,
+      "record_count": 8
+    },
+    "fixture_alpha-items-v2-page1.json": {
+      "sha256": "1deb1de1a767464f2be4904e806094bfae1a42623b28291e4000b0938d9f85f5",
+      "length": 1699,
+      "record_count": 8
+    },
+    "fixture_alpha-items-v2-page2.json": {
+      "sha256": "fce3f0658b7a9207d06ca50e31b8fb208c1f894bb9117a4d5375c5f964423288",
+      "length": 1700,
+      "record_count": 8
+    },
+    "fixture_alpha-items-v2-page3.json": {
+      "sha256": "291976c18c305b882ca02b92b1db1cbf39af6169180c072a9648da5130f24cc0",
+      "length": 1643,
+      "record_count": 8
+    },
+    "fixture_alpha-items-v2-page4.json": {
+      "sha256": "99bcfca61a865fe7ac5bb675250de956e8e0fb175d59adac80bb2fb177154a2c",
+      "length": 12,
+      "record_count": 0
+    },
+    "fixture_alpha-businesspartners-v1-page0.json": {
+      "sha256": "fcf762238f241fbf53625e33c58f1bf1aae7c39eb3eb8b0e1b5b6af02a1cc178",
+      "length": 1803,
+      "record_count": 8
+    },
+    "fixture_alpha-businesspartners-v1-page1.json": {
+      "sha256": "70eefdf366de905e116e3e49914df3d323444c6fb0f8a96bf2879143983e7b44",
+      "length": 1797,
+      "record_count": 8
+    },
+    "fixture_alpha-businesspartners-v1-page2.json": {
+      "sha256": "fe59e096838fb9120a30d79599eb055f0ac83d1418cbcbe5e505dd8be3b2db20",
+      "length": 1798,
+      "record_count": 8
+    },
+    "fixture_alpha-businesspartners-v1-page3.json": {
+      "sha256": "7212934062bf0dfba7326562da879136c506f636e6925066c3431aa212b5c12e",
+      "length": 1731,
+      "record_count": 8
+    },
+    "fixture_alpha-businesspartners-v1-page4.json": {
+      "sha256": "99bcfca61a865fe7ac5bb675250de956e8e0fb175d59adac80bb2fb177154a2c",
+      "length": 12,
+      "record_count": 0
+    },
+    "fixture_alpha-businesspartners-v2-page0.json": {
+      "sha256": "582360716b75f2fd97297544a915a09afb7afe2960ea7bebd2b1118644c9d13f",
+      "length": 1804,
+      "record_count": 8
+    },
+    "fixture_alpha-businesspartners-v2-page1.json": {
+      "sha256": "1ebb1ed27d45696403bead7ed848795de7b6ada505871691adb5949127fb3860",
+      "length": 1798,
+      "record_count": 8
+    },
+    "fixture_alpha-businesspartners-v2-page2.json": {
+      "sha256": "19c63e711fc79534063d1dc690d949ed49e628d18352498dea3d514de31189b4",
+      "length": 1799,
+      "record_count": 8
+    },
+    "fixture_alpha-businesspartners-v2-page3.json": {
+      "sha256": "7212934062bf0dfba7326562da879136c506f636e6925066c3431aa212b5c12e",
+      "length": 1731,
+      "record_count": 8
+    },
+    "fixture_alpha-businesspartners-v2-page4.json": {
+      "sha256": "99bcfca61a865fe7ac5bb675250de956e8e0fb175d59adac80bb2fb177154a2c",
+      "length": 12,
+      "record_count": 0
+    },
+    "fixture_alpha-orders-v1-page0.json": {
+      "sha256": "e81f779a79ed72715d29659f5831fc13838954e2cc0fafc46f2a4c2f470a0691",
+      "length": 2499,
+      "record_count": 8
+    },
+    "fixture_alpha-orders-v1-page1.json": {
+      "sha256": "7dd43bf2f2779174b31a66c8d25ce6752118b9763bb4df0e8b12f01d529fe748",
+      "length": 2506,
+      "record_count": 8
+    },
+    "fixture_alpha-orders-v1-page2.json": {
+      "sha256": "8dd7a2caa8e4d0e43b2d60074bd71d75fae3cf5e08af94887b07e6c7ea8458a7",
+      "length": 2508,
+      "record_count": 8
+    },
+    "fixture_alpha-orders-v1-page3.json": {
+      "sha256": "08f3809ba55fc60af2ac7aa9fc170fd0620655b4c7d0716834084cad19b9676e",
+      "length": 2451,
+      "record_count": 8
+    },
+    "fixture_alpha-orders-v1-page4.json": {
+      "sha256": "99bcfca61a865fe7ac5bb675250de956e8e0fb175d59adac80bb2fb177154a2c",
+      "length": 12,
+      "record_count": 0
+    },
+    "fixture_alpha-orders-v2-page0.json": {
+      "sha256": "0955372641fc14ad782640db9169cdedd83b4e6ac5d27aacbaf095c2db0a7eb4",
+      "length": 2500,
+      "record_count": 8
+    },
+    "fixture_alpha-orders-v2-page1.json": {
+      "sha256": "e01d15976389f26b1217b6deccb1262ea2ed37413f3140a5f49ef67326305c41",
+      "length": 2507,
+      "record_count": 8
+    },
+    "fixture_alpha-orders-v2-page2.json": {
+      "sha256": "01aff1211f29c9ba9d79bd8259923be0dc940ac64a8f08aebb1d96cb7458e6b9",
+      "length": 2509,
+      "record_count": 8
+    },
+    "fixture_alpha-orders-v2-page3.json": {
+      "sha256": "08f3809ba55fc60af2ac7aa9fc170fd0620655b4c7d0716834084cad19b9676e",
+      "length": 2451,
+      "record_count": 8
+    },
+    "fixture_alpha-orders-v2-page4.json": {
+      "sha256": "99bcfca61a865fe7ac5bb675250de956e8e0fb175d59adac80bb2fb177154a2c",
+      "length": 12,
+      "record_count": 0
+    },
+    "fixture_alpha-invoices-v1-page0.json": {
+      "sha256": "42bac9ae5b9cf3d26a9d6fb63574e0de5f6cf49e22b31793718621bf16eac6c0",
+      "length": 2501,
+      "record_count": 8
+    },
+    "fixture_alpha-invoices-v1-page1.json": {
+      "sha256": "0185b492ec02eaaa8a64eb0f2d63e57adf131326ec681917030bd135cd14162b",
+      "length": 2508,
+      "record_count": 8
+    },
+    "fixture_alpha-invoices-v1-page2.json": {
+      "sha256": "e7eacf92cec9073d2899428591b52d424f4084a8480ed27e405be43a59d107db",
+      "length": 2510,
+      "record_count": 8
+    },
+    "fixture_alpha-invoices-v1-page3.json": {
+      "sha256": "08f3809ba55fc60af2ac7aa9fc170fd0620655b4c7d0716834084cad19b9676e",
+      "length": 2451,
+      "record_count": 8
+    },
+    "fixture_alpha-invoices-v1-page4.json": {
+      "sha256": "99bcfca61a865fe7ac5bb675250de956e8e0fb175d59adac80bb2fb177154a2c",
+      "length": 12,
+      "record_count": 0
+    },
+    "fixture_alpha-invoices-v2-page0.json": {
+      "sha256": "04b680284676a4a34b9b727fea2db0278dfcfc47e05ddae8ea57266458f91744",
+      "length": 2502,
+      "record_count": 8
+    },
+    "fixture_alpha-invoices-v2-page1.json": {
+      "sha256": "022e6cc0605645cff74bed22784a0f7bb9495233b554e565175c90dd85de8928",
+      "length": 2509,
+      "record_count": 8
+    },
+    "fixture_alpha-invoices-v2-page2.json": {
+      "sha256": "8d563fb91bb9481adfc1212712152da2b786a8b7e7324836778b97efa946f007",
+      "length": 2511,
+      "record_count": 8
+    },
+    "fixture_alpha-invoices-v2-page3.json": {
+      "sha256": "08f3809ba55fc60af2ac7aa9fc170fd0620655b4c7d0716834084cad19b9676e",
+      "length": 2451,
+      "record_count": 8
+    },
+    "fixture_alpha-invoices-v2-page4.json": {
+      "sha256": "99bcfca61a865fe7ac5bb675250de956e8e0fb175d59adac80bb2fb177154a2c",
+      "length": 12,
+      "record_count": 0
+    },
+    "fixture_beta-items-v1-page0.json": {
+      "sha256": "bcee31e54ebcb4c9c16f2a7db539c5d420f77f4c80d0e6dead2e01d73239254b",
+      "length": 1696,
+      "record_count": 8
+    },
+    "fixture_beta-items-v1-page1.json": {
+      "sha256": "b40932b63d0661303cb2f7fce0bc102cb565866c840212a9b3a47e37dafc4dbf",
+      "length": 1690,
+      "record_count": 8
+    },
+    "fixture_beta-items-v1-page2.json": {
+      "sha256": "87c3accb81e6813c6841c4300461920cd2f7c3f61eb1581f300cd94529b6eab9",
+      "length": 1691,
+      "record_count": 8
+    },
+    "fixture_beta-items-v1-page3.json": {
+      "sha256": "0b9555e22cc60d243f826f31c30175a82f3d1b93b2ab5dc8c2ec89dd8ebc884d",
+      "length": 1635,
+      "record_count": 8
+    },
+    "fixture_beta-items-v1-page4.json": {
+      "sha256": "99bcfca61a865fe7ac5bb675250de956e8e0fb175d59adac80bb2fb177154a2c",
+      "length": 12,
+      "record_count": 0
+    },
+    "fixture_beta-items-v2-page0.json": {
+      "sha256": "330733b0b991d8abbf2d253acb8b076cb91181a16ecf66a4cbb5be800d0d92c0",
+      "length": 1697,
+      "record_count": 8
+    },
+    "fixture_beta-items-v2-page1.json": {
+      "sha256": "782f9c021e2e7e6e9dba7d86a0f1a264548c90352d3105bd5e721d2b7bf1ad7f",
+      "length": 1691,
+      "record_count": 8
+    },
+    "fixture_beta-items-v2-page2.json": {
+      "sha256": "5dff344efb5be989a648bf3b3b2efb602047aab1ba7f667a654031a07fe9666d",
+      "length": 1692,
+      "record_count": 8
+    },
+    "fixture_beta-items-v2-page3.json": {
+      "sha256": "0b9555e22cc60d243f826f31c30175a82f3d1b93b2ab5dc8c2ec89dd8ebc884d",
+      "length": 1635,
+      "record_count": 8
+    },
+    "fixture_beta-items-v2-page4.json": {
+      "sha256": "99bcfca61a865fe7ac5bb675250de956e8e0fb175d59adac80bb2fb177154a2c",
+      "length": 12,
+      "record_count": 0
+    },
+    "fixture_beta-businesspartners-v1-page0.json": {
+      "sha256": "54384679b90eed954bf8b3e93c2d186f9a365c112caa8b34471bf9ceb63fcf2b",
+      "length": 1795,
+      "record_count": 8
+    },
+    "fixture_beta-businesspartners-v1-page1.json": {
+      "sha256": "da6f55085f53d4a130f931d951f49fa431b1bf26c7f3a80607dd716dd5e1f302",
+      "length": 1789,
+      "record_count": 8
+    },
+    "fixture_beta-businesspartners-v1-page2.json": {
+      "sha256": "d9cc50dab0f2140054902b8899f2d51f02b801bf4276dbd1cd9acdf7350d8ac4",
+      "length": 1790,
+      "record_count": 8
+    },
+    "fixture_beta-businesspartners-v1-page3.json": {
+      "sha256": "5b8eb37d671f855e4ea3566c30c3548e6c30a24f63eec9ec924f06e8dc8277f7",
+      "length": 1723,
+      "record_count": 8
+    },
+    "fixture_beta-businesspartners-v1-page4.json": {
+      "sha256": "99bcfca61a865fe7ac5bb675250de956e8e0fb175d59adac80bb2fb177154a2c",
+      "length": 12,
+      "record_count": 0
+    },
+    "fixture_beta-businesspartners-v2-page0.json": {
+      "sha256": "8a245ac943227007d4107032d36dc01d2b149872e86a629349af40794c6fca84",
+      "length": 1796,
+      "record_count": 8
+    },
+    "fixture_beta-businesspartners-v2-page1.json": {
+      "sha256": "0f619f976c54cbba760fb85b58afddc2f1675745bb99091c9873640f10d6e89f",
+      "length": 1790,
+      "record_count": 8
+    },
+    "fixture_beta-businesspartners-v2-page2.json": {
+      "sha256": "b02c50f6acbedb617eb760c47a2ffbb6c037a207a240c9ec630df4ae6f9c0531",
+      "length": 1791,
+      "record_count": 8
+    },
+    "fixture_beta-businesspartners-v2-page3.json": {
+      "sha256": "5b8eb37d671f855e4ea3566c30c3548e6c30a24f63eec9ec924f06e8dc8277f7",
+      "length": 1723,
+      "record_count": 8
+    },
+    "fixture_beta-businesspartners-v2-page4.json": {
+      "sha256": "99bcfca61a865fe7ac5bb675250de956e8e0fb175d59adac80bb2fb177154a2c",
+      "length": 12,
+      "record_count": 0
+    },
+    "fixture_beta-orders-v1-page0.json": {
+      "sha256": "c36579e26fd1f3fd3300e9a5b3768c9cadfb9bfb116005e764f73983c1a71894",
+      "length": 2491,
+      "record_count": 8
+    },
+    "fixture_beta-orders-v1-page1.json": {
+      "sha256": "ed93949871fa8a52221f6daa22875000de37e5735a4b1ad41e7a287353e75a89",
+      "length": 2498,
+      "record_count": 8
+    },
+    "fixture_beta-orders-v1-page2.json": {
+      "sha256": "554221a7626732c053dbf076c393a70c503977cd565edd1aa154b756b5bcfef4",
+      "length": 2500,
+      "record_count": 8
+    },
+    "fixture_beta-orders-v1-page3.json": {
+      "sha256": "582e2ffcde3cf2c9ae9e565e8a4a3baa53af2691c4101e45e37f349bba267eee",
+      "length": 2443,
+      "record_count": 8
+    },
+    "fixture_beta-orders-v1-page4.json": {
+      "sha256": "99bcfca61a865fe7ac5bb675250de956e8e0fb175d59adac80bb2fb177154a2c",
+      "length": 12,
+      "record_count": 0
+    },
+    "fixture_beta-orders-v2-page0.json": {
+      "sha256": "1e8c3f0a0f8498db6aecbef97cbaa08c8db2b118bd42a90a46fddf2c91f13ec0",
+      "length": 2492,
+      "record_count": 8
+    },
+    "fixture_beta-orders-v2-page1.json": {
+      "sha256": "3fc74d5263f4f7f3e188b7bd0534513e7f5184ec161f1f18d28890a5061f4f0e",
+      "length": 2499,
+      "record_count": 8
+    },
+    "fixture_beta-orders-v2-page2.json": {
+      "sha256": "aacca1b06fb2b339ced3324d45461198e7c3f738195321ffe34230e0c69bc3e2",
+      "length": 2501,
+      "record_count": 8
+    },
+    "fixture_beta-orders-v2-page3.json": {
+      "sha256": "582e2ffcde3cf2c9ae9e565e8a4a3baa53af2691c4101e45e37f349bba267eee",
+      "length": 2443,
+      "record_count": 8
+    },
+    "fixture_beta-orders-v2-page4.json": {
+      "sha256": "99bcfca61a865fe7ac5bb675250de956e8e0fb175d59adac80bb2fb177154a2c",
+      "length": 12,
+      "record_count": 0
+    },
+    "fixture_beta-invoices-v1-page0.json": {
+      "sha256": "2011e3e69716bca8356424b85701ad63e5bba9db29be8ca16a6b783b428e0f34",
+      "length": 2493,
+      "record_count": 8
+    },
+    "fixture_beta-invoices-v1-page1.json": {
+      "sha256": "4f457acc81dbdd70e17ca8616c1232fbd22d4718e574e6ac2b9132bcfe338a90",
+      "length": 2500,
+      "record_count": 8
+    },
+    "fixture_beta-invoices-v1-page2.json": {
+      "sha256": "5dea100e55b9cbabb0bbd67a80ebab1fcf542005dd2e9ed5f6cee7cf78524f0e",
+      "length": 2502,
+      "record_count": 8
+    },
+    "fixture_beta-invoices-v1-page3.json": {
+      "sha256": "582e2ffcde3cf2c9ae9e565e8a4a3baa53af2691c4101e45e37f349bba267eee",
+      "length": 2443,
+      "record_count": 8
+    },
+    "fixture_beta-invoices-v1-page4.json": {
+      "sha256": "99bcfca61a865fe7ac5bb675250de956e8e0fb175d59adac80bb2fb177154a2c",
+      "length": 12,
+      "record_count": 0
+    },
+    "fixture_beta-invoices-v2-page0.json": {
+      "sha256": "63ac6a459dba80149b0198fabe86bca0b3662630fe16fa8f775ee8a835daec11",
+      "length": 2494,
+      "record_count": 8
+    },
+    "fixture_beta-invoices-v2-page1.json": {
+      "sha256": "80da2c8183c84ae09630de6e99953cb493a06877aebe1cac419af6be014d2d0f",
+      "length": 2501,
+      "record_count": 8
+    },
+    "fixture_beta-invoices-v2-page2.json": {
+      "sha256": "6fdcc7dde7e50d05ae813344d5acdf544dd1e3cf38861cd99085d16a993a6655",
+      "length": 2503,
+      "record_count": 8
+    },
+    "fixture_beta-invoices-v2-page3.json": {
+      "sha256": "582e2ffcde3cf2c9ae9e565e8a4a3baa53af2691c4101e45e37f349bba267eee",
+      "length": 2443,
+      "record_count": 8
+    },
+    "fixture_beta-invoices-v2-page4.json": {
+      "sha256": "99bcfca61a865fe7ac5bb675250de956e8e0fb175d59adac80bb2fb177154a2c",
+      "length": 12,
+      "record_count": 0
+    }
+  },
+  "records_per_resource": 32,
+  "page_size": 8,
+  "pages_per_scan": 4,
+  "precision_vector": {
+    "path": "precise-numbers.json",
+    "sha256": "89d49b4acc456cab5411a0dcc2f08ba18a0abf1bf2295b00f2f4f48ce027e398",
+    "length": 347,
+    "fabricated_only": true,
+    "expected_numeric_semantics": {
+      "DocEntry": "9007199254740993",
+      "DocTotal": "12345678901234567890.12345678901234567890",
+      "U_PreciseAmount": "-0.000000000000000000000000000123456789",
+      "U_PreciseInteger": "123456789012345678901234567890",
+      "DocumentLines[0].UnitPrice": "0.10000000000000000001"
+    }
+  }
+}

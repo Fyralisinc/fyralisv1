@@ -42,6 +42,8 @@ FOCUSED = (
     "tests/connectors/test_erp_assignment.py",
     "tests/connectors/test_erp_spool.py",
     "tests/connectors/test_erp_edge.py",
+    "tests/connectors/test_erp_gateway_sql_work.py",
+    "tests/connectors/test_erp_completion_prior.py",
     "tests/connectors/test_erp_private_network.py",
     "tests/connectors/test_erp_synthetic_normalization.py",
     "tests/connectors/test_erp_scheduling_postgres.py",
@@ -589,6 +591,8 @@ def compare_profiles(cloud: dict[str, Any], edge: dict[str, Any], *, kind: str) 
 def route_inventory() -> dict[str, Any]:
     cloud = ROOT / "src/fyralis/connectors/erp_synthetic/acquisition.py"
     gateway = ROOT / "src/fyralis/connectors/erp_synthetic/gateway.py"
+    completion = ROOT / "src/fyralis/connectors/erp/capture.py"
+    sap_cloud = ROOT / "src/fyralis/connectors/sap_b1/acquisition.py"
     poll_role = ROOT / "src/fyralis/app/erp_synthetic_poll_role.py"
 
     def calls(path: Path) -> set[str]:
@@ -599,8 +603,10 @@ def route_inventory() -> dict[str, Any]:
         }
 
     require(
-        {"prepare_capture", "capture_raw_page_v3", "record_custody", "advance_cursor"}
-        <= calls(cloud),
+        "complete_erp_capture_v1" in calls(cloud)
+        and "complete_erp_capture_v1" in calls(sap_cloud)
+        and {"prepare_capture", "capture_raw_page_v3", "record_custody", "advance_cursor"}
+        <= calls(completion),
         "cloud route no longer joins native custody",
     )
     require(
@@ -655,7 +661,7 @@ def route_inventory() -> dict[str, Any]:
     )
     require(result.returncode in (0, 1), "global route inventory failed")
     return {
-        "single_completion_owner": "ErpCloudExecutorV1 public complete/private bound completion -> same native ledger -> capture_raw_page_v3",
+        "single_completion_owner": "ErpCloudExecutorV1 and SapB1CloudExecutorV1 -> complete_erp_capture_v1 -> same native ledger -> capture_raw_page_v3",
         "canonical_owner": "existing EvidenceCoordinatorWorker/ingestion coordinator",
         "reference_paths": sorted(result.stdout.splitlines()),
         "temporary_bridges": [],

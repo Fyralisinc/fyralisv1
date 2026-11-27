@@ -55,6 +55,7 @@ class PrivateErpTopology:
         self.initial_concurrency = initial_concurrency
         self.hold = hold_completions
         self.observe_completions = observe_completions
+        self.observe_sql_work = os.environ.get("FYRALIS_ERP_SQL_WORK_OBSERVATION") == "1"
         self.prefix = "erp-private-" + uuid.uuid4().hex[:10]
         self.network = self.prefix + "-network"
         self.gateway_network = os.environ["FYRALIS_ERP_DOCKER_GATEWAY_NETWORK"]
@@ -146,6 +147,9 @@ class PrivateErpTopology:
                         "private_provider_ip": private_ip,
                         "ready_receipt": "/proof/ready.json",
                         "completion_hold_path": "/proof/hold" if self.hold else None,
+                        "sql_work_observation_path": "/proof/sql-work.jsonl"
+                        if self.observe_sql_work
+                        else None,
                         "completion_observation_path": "/proof/completion-events.jsonl"
                         if self.observe_completions
                         else None,
@@ -350,7 +354,7 @@ class PrivateErpTopology:
         return time.monotonic() - started
 
     def receipt(self):
-        return {
+        receipt = {
             "schema_version": "erp-private-edge-native-v2",
             **self.ready,
             "profile": self.profile,
@@ -365,6 +369,20 @@ class PrivateErpTopology:
             "edge_networks": 2,
             "provider_health": self.provider_health(),
         }
+
+        if self.observe_sql_work:
+            from tests.support.erp_gateway_sql_work import observation_source_hashes
+
+            receipt["native_sql_work_observation"] = {
+                "observer_overhead_included": True,
+                "statement_boundary": "connection/cursor execute; implicit transaction commands excluded",
+                "source_hashes": observation_source_hashes(),
+                "routes": [
+                    json.loads(line)
+                    for line in (self.central_dir / "sql-work.jsonl").read_text().splitlines()
+                ],
+            }
+        return receipt
 
     def __exit__(self, *_):
         with __import__("contextlib").suppress(Exception):

@@ -1250,7 +1250,7 @@ class EvidenceLedger:
                                AND descriptor.descriptor_version=item.source_descriptor_version
                               WHERE item.tenant_id=route_outbox.tenant_id
                                 AND item.evidence_id=route_outbox.evidence_id
-                                AND (descriptor.source_type<>'erp_synthetic'
+                                AND (descriptor.source_type NOT IN ('erp_synthetic','sap_b1')
                                      OR evidence.current_native_source_authority_valid(
                                          route_outbox.tenant_id,route_outbox.evidence_id))
                           )
@@ -1294,7 +1294,7 @@ class EvidenceLedger:
                                AND descriptor.descriptor_version=item.source_descriptor_version
                               WHERE item.tenant_id=route_outbox.tenant_id
                                 AND item.evidence_id=route_outbox.evidence_id
-                                AND (descriptor.source_type<>'erp_synthetic'
+                                AND (descriptor.source_type NOT IN ('erp_synthetic','sap_b1')
                                      OR evidence.current_native_source_authority_valid(
                                          route_outbox.tenant_id,route_outbox.evidence_id))
                           )

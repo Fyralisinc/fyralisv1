@@ -207,13 +207,15 @@ class ErpGatewayMount:
                     >= 2
                 ):
                     raise ValueError("gateway concurrency reached")
-            with guard():
-                pass
             executor.state.reserve_provider_attempt(
                 executor.installation,
                 lease,
                 expected_cursor_version=assignment.cursor_version_before,
                 now=executor.clock(),
+                expected_cursor_before=None
+                if assignment.cursor_version_before == 0
+                else assignment.cursor_before,
+                clock=executor.clock,
             )
             retained = guard()
             retained.__enter__()
@@ -296,6 +298,7 @@ class ErpGatewayMount:
                 cursor_after=completion.cursor_after,
                 cycle_complete=completion.cycle_complete,
                 next_eligible_at=next_at,
+                prior=previous,
             )
             receipt = result.receipt
             with contextlib.suppress(AcquisitionStateConflict):

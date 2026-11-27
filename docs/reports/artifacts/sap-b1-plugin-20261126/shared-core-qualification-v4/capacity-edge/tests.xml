@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="229.054" timestamp="2026-11-26T10:05:46.289733+05:45" hostname="Anton"><testcase classname="tests.e2e.test_erp_synthetic_capacity" name="test_edge_approved_capacity_outage_and_process_restart" time="228.870"><failure message="assert 2.319162761998996 &lt;= 2">tests/e2e/test_erp_synthetic_capacity.py:397: in test_edge_approved_capacity_outage_and_process_restart
+    assert live_delay &lt;= 2
+E   assert 2.319162761998996 &lt;= 2</failure></testcase></testsuite></testsuites>

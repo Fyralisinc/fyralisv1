@@ -2,6 +2,21 @@
 
 ## 2026-11-25 — Defer provider-specific ERP integrations until the core gate passes
 
+Status update2026-11-26 (owner stop/checkpoint): implementation and qualification are paused by
+explicit instruction. Commit work to date without resuming tests. Remaining on an explicit resume:
+measured active-cloud resource/cursor read correction, full core qualification (cloud failure
+3.507275s vs unchanged2s; both capacities/final28-page comparison required), final seven-stage
+current-source SAP qualification and completion review. The narrower edge1.578350021s pass and
+historical SAP-v1 do not close those gates. Preserve all failed evidence; no live/production claim.
+
+
+Status update2026-11-26: explicitly resumed for the owner-selected SAP Business One cloud-first
+plugin against a strict local Service Layer simulator. The current task authorizes implementation,
+including source-specific auth/protocol/normalization and native correction proof; it supersedes
+the old implementation hold only for that scope. Real SAP credentials/calls, live qualification,
+write-back, deployment/production and human-paused runs remain outside authorization. The new
+`docs/plans/sap-b1-erp-plugin-20261126.md` and tracker own the simulator matrix and evidence.
+
 Status update2026-11-25: core prerequisite completed by final qualification-v6: all20 mandatory
 criteria, both64-page/512-record profiles, exact28-page comparison and lifecycle review passed.
 The prepared `docs/plans/erp-provider-integration-handoff-20261125.md` remains a draft for human

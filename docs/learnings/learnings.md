@@ -17106,3 +17106,48 @@ only final candidate-v6 qualified with both complete profiles and exact comparis
 edge1.694838566s). Native duplicate metadata reads were then coalesced at their existing fenced
 owner, with exact DTO equality, work-count and correction controls. No measurement pair establishes
 a whole-operation optimization or production SLO.
+
+
+## 2026-11-26 — Extend every guarded-source consumer and preserve successful bytes on cleanup faults
+
+Adding a fresh SQL source branch and proving direct reads/claims did not prove ACK safety:
+shared single/batch ACK predicates still named only the synthetic source. Inventory and exercise
+all family consumers before release, including ordinary reads, generic/exact claims and atomic ACK,
+with withdrawal before reevaluation, unaffected positives and explicit correction. Preserve
+synthetic-only fabricated retry/reset privileges instead of broadening them by source alias.
+
+A session-cleanup fault after a successful read must not erase the page. Exact custody and required
+operator action need one recoverable native result: persist the content-free condition with the
+prepared attempt and atomically finalize cursor plus pause, then prove resume and replay through
+canonical completion. A memory-only flag loses this requirement on restart. Keep conditional
+installation UPDATE locking before resource/attempt locks, and avoid adding a SAP-only metadata
+read to every unchanged source's hot path.
+
+Independent paging/precision oracles also matter: $top limits total results, while bounded Prefer
+controls server pages; float parsing can alter source monetary/UDF numeric values even when raw
+bytes survive. Use independent32-row/four-page and literal precise-number fixtures. Migration
+inventory/hash/native constructor preflight must run before owned infrastructure, not merely as a
+shell command whose failure still allows the next command to start.
+
+[Failures, executable gates and limits](../reports/sap-b1-plugin-20261126.md).
+
+
+## 2026-11-26 — Vendor database names are not globally unique source identities
+
+Native acquisition can isolate installation rows while canonical items/authorization heads still
+merge if the source namespace uses only a reusable vendor label. SAP CompanyDB may repeat at
+independent endpoints within one tenant. Reuse the approved opaque SourceInstanceId and bind
+endpoint/company through current authority; apply one source-owned prefix to items, locators,
+primary claims and access compartments. Prove same-name/same-key physical sources separately,
+including authorized reads, not only distinct installation leases. Preserve unreleased failed
+identity receipts without keeping a second compatibility architecture.
+
+## 2026-11-26 — A combined read helper does not prove every active producer uses it
+
+The ERP gateway/direct completion paths used the combined leased_resource_position owner, while
+the active cloud process_one still called resource_for_lease plus cursor separately. The current
+full-core cloud profile failed2s at3.507275s despite earlier edge work-count and latency passes.
+Inventory and bind work-count laws to each actual producer/composition path; a helper proof or
+one transport's gate cannot close another producer. The cloud native count baseline/correction
+and full final qualifications were still pending when the owner stopped work. No causal SAP or
+host-noise attribution follows from this inspection, and no unexecuted correction is claimed.

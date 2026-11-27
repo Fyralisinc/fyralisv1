@@ -11,7 +11,9 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Protocol
 
+from fyralis.connectors.erp.capture import complete_erp_capture_v1
 from fyralis.connectors.runtime import (
+    AcquisitionCaptureAttemptV1,
     AcquisitionCaptureResultV1,
     AcquisitionCursorV1,
     AcquisitionInstallationV1,
@@ -23,19 +25,16 @@ from fyralis.connectors.runtime import (
     RawBroker,
     RawCaptureCommandV3,
     RawObjectStore,
-    capture_raw_page_v3,
 )
 from fyralis.connectors.runtime.s3 import RawObjectMissing
 from fyralis.connectors.runtime.types import (
-    RawBrokerReceiptV1,
-    RawObjectReceiptV1,
-    RawObjectReceiptV2,
-    RawObjectReceiptV3,
     raw_object_key_v3,
 )
 
 from .synthetic import SyntheticCorpus, read_page
 from .types import ErpBoundsV1, ErpProviderFailure, ErpRawPageV1, decode_page
+
+_PRIOR_NOT_SUPPLIED = object()
 
 
 def erp_resource_partition_key_v1(command: RawCaptureCommandV3, *, lane: AcquisitionLaneV1) -> str:
@@ -57,40 +56,6 @@ def erp_resource_partition_key_v1(command: RawCaptureCommandV3, *, lane: Acquisi
 
 class ObjectReader(Protocol):
     def read(self, key: str) -> bytes: ...
-
-
-@dataclass
-class _LeasedObjects:
-    objects: RawObjectStore
-    check: Callable[[], None]
-
-    def put_if_absent(
-        self, key: str, content: bytes, content_digest: str
-    ) -> RawObjectReceiptV1 | RawObjectReceiptV2 | RawObjectReceiptV3:
-        self.check()
-        return self.objects.put_if_absent(key, content, content_digest)
-
-
-@dataclass
-class _LeasedBroker:
-    broker: RawBroker
-    check: Callable[[], None]
-
-    def publish_confirmed(
-        self,
-        *,
-        stream_name: str,
-        message_key: str,
-        message: bytes,
-        partition_key: str | None = None,
-    ) -> RawBrokerReceiptV1:
-        self.check()
-        return self.broker.publish_confirmed(
-            stream_name=stream_name,
-            message_key=message_key,
-            message=message,
-            partition_key=partition_key,
-        )
 
 
 @dataclass
@@ -138,6 +103,7 @@ class ErpCloudExecutorV1:
         cursor_after: str,
         cycle_complete: bool,
         next_eligible_at: datetime,
+        prior: object = _PRIOR_NOT_SUPPLIED,
     ) -> AcquisitionCaptureResultV1:
         self._validate_binding()
         if (
@@ -149,12 +115,41 @@ class ErpCloudExecutorV1:
         resource, position = self.state.leased_resource_position(
             self.installation, lease, now=self.clock()
         )
-        try:
-            previous = self.state.capture_attempt(self.installation, command.capture_id)
-        except AcquisitionStateConflict as error:
-            if str(error) != "capture attempt is not prepared":
-                raise
+        previous: AcquisitionCaptureAttemptV1 | None
+        if prior is _PRIOR_NOT_SUPPLIED:
+            try:
+                previous = self.state.capture_attempt(self.installation, command.capture_id)
+            except AcquisitionStateConflict as error:
+                if str(error) != "capture attempt is not prepared":
+                    raise
+                previous = None
+        elif prior is None:
             previous = None
+        elif isinstance(prior, AcquisitionCaptureAttemptV1):
+            expected = (
+                self.installation.tenant_id,
+                self.installation.source_instance_id,
+                self.installation.connector_installation_id,
+                self.installation.installation_generation,
+                command.capture_id,
+                lease.resource_id,
+                lease.lane,
+            )
+            actual = (
+                prior.tenant_id,
+                prior.source_instance_id,
+                prior.connector_installation_id,
+                prior.installation_generation,
+                prior.capture_id,
+                prior.resource_id,
+                prior.lane,
+            )
+            if actual != expected:
+                raise AcquisitionStateConflict("synthetic prior capture scope differs")
+            # Only immutable cursor metadata is consumed; native preparation reloads custody/status.
+            previous = prior
+        else:
+            raise AcquisitionStateConflict("synthetic prior capture metadata differs")
         before = previous.cursor_before if previous is not None else position.cursor_value
         if before is None:
             version = (
@@ -214,34 +209,21 @@ class ErpCloudExecutorV1:
             or cycle_complete != entry["cycle_complete"]
         ):
             raise AcquisitionStateConflict("synthetic completion content or cursor differs")
-        attempt = self.state.prepare_capture(
-            self.installation,
-            lease,
-            resource,
-            command,
-            page_digest=page.raw_digest,
+        return complete_erp_capture_v1(
+            state=self.state,
+            installation=self.installation,
+            lease=lease,
+            resource=resource,
+            command=command,
+            page=page,
             cursor_after=cursor_after,
             cycle_complete=cycle_complete,
             next_eligible_at=next_eligible_at,
-            now=self.clock(),
-        )
-        self._stage("prepared")
-        if attempt.receipt is None:
-            with self.state.guard_leased_io(self.installation, lease, clock=self.clock) as check:
-                receipt = capture_raw_page_v3(
-                    command,
-                    page,
-                    objects=_LeasedObjects(self.objects, check),
-                    broker=_LeasedBroker(self.broker, check),
-                    partition_key=erp_resource_partition_key_v1(command, lane=lease.lane),
-                )
-            self._stage("custody_confirmed")
-            attempt = self.state.record_custody(
-                self.installation, lease, command, receipt, now=self.clock()
-            )
-        self._stage("receipt_persisted")
-        return self.state.advance_cursor(
-            self.installation, lease, command.capture_id, now=self.clock()
+            objects=self.objects,
+            broker=self.broker,
+            partition_key=erp_resource_partition_key_v1(command, lane=lease.lane),
+            clock=self.clock,
+            after_stage=self._stage,
         )
 
     def process_one(self, *, resource_id: str | None = None) -> AcquisitionCaptureResultV1 | None:

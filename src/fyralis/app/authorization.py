@@ -438,7 +438,7 @@ class AuthorizationCoordinator:
                       AND descriptor.source_instance_id=item.source_instance_id
                       AND descriptor.descriptor_version=item.source_descriptor_version
                     WHERE route.tenant_id=auth_head.tenant_id AND route.event_id=auth_head.route_event_id
-                      AND descriptor.source_type='erp_synthetic' AND NOT EXISTS (
+                      AND descriptor.source_type IN ('erp_synthetic','sap_b1') AND NOT EXISTS (
                         SELECT 1 FROM connector_runtime.ingestion_installations runtime
                         JOIN ingestion.normalized_delivery_receipts receipt
                           ON receipt.tenant_id=runtime.tenant_id AND receipt.evidence_id=item.evidence_id
@@ -446,7 +446,7 @@ class AuthorizationCoordinator:
                           AND receipt.validated_authority->>'installation_generation'=runtime.installation_generation::text
                           AND receipt.validated_authority->>'authority_digest'=runtime.authority_digest
                         WHERE runtime.tenant_id=item.tenant_id AND runtime.source_instance_id=item.source_instance_id
-                          AND runtime.source_type='erp_synthetic' AND runtime.enabled AND NOT runtime.paused
+                          AND runtime.source_type=descriptor.source_type AND runtime.enabled AND NOT runtime.paused
                           AND receipt.outcome='EVIDENCE_STORED_PENDING_GROUNDING'
                           AND EXISTS (SELECT 1 FROM connector_runtime.ingestion_resources resource
                             WHERE resource.tenant_id=runtime.tenant_id AND resource.source_instance_id=runtime.source_instance_id
@@ -546,14 +546,14 @@ class AuthorizationCoordinator:
             and witness is None
         ):
             return snapshot, frozenset(), "installation_generation_mismatch"
-        if work["source_type"] == "erp_synthetic":
+        if work["source_type"] in {"erp_synthetic", "sap_b1"}:
             # Synthetic approval starts at the existing acquisition ledger; there is no
             # provider onboarding snapshot. Never let a missing lifecycle JOIN bypass it.
             runtime = cursor.execute(
                 """SELECT installation_generation,authority_digest,enabled,paused
                    FROM connector_runtime.ingestion_installations
                    WHERE tenant_id=%s AND source_instance_id=%s
-                     AND connector_installation_id=%s AND source_type='erp_synthetic'
+                     AND connector_installation_id=%s AND source_type=%s
                      AND EXISTS (SELECT 1 FROM connector_runtime.ingestion_resources resource
                        WHERE resource.tenant_id=ingestion_installations.tenant_id
                          AND resource.source_instance_id=ingestion_installations.source_instance_id
@@ -564,6 +564,7 @@ class AuthorizationCoordinator:
                     tenant,
                     source,
                     work["connector_installation_id"],
+                    work["source_type"],
                     claim["reference_value"].split("/")[-1],
                     claim["reference_value"].split("/")[-1] + ":live",
                     claim["reference_value"].split("/")[-1] + ":backfill",
@@ -579,7 +580,11 @@ class AuthorizationCoordinator:
                 != runtime["authority_digest"]
             ):
                 return snapshot, frozenset(), "synthetic_source_inactive_or_unverified"
-            snapshot["synthetic_authority_digest"] = runtime["authority_digest"]
+            snapshot[
+                "synthetic_authority_digest"
+                if work["source_type"] == "erp_synthetic"
+                else "sap_b1_authority_digest"
+            ] = runtime["authority_digest"]
         native = cursor.execute(
             """SELECT runtime.installation_generation, runtime.authority_digest,
                       runtime.enabled, runtime.paused,

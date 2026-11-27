@@ -1,5 +1,58 @@
 # Decision record
 
+## DEC-20261126-SAP-OPAQUE-SOURCE — CompanyDB labels do not identify a physical source
+
+Status: implemented source correction; final native isolation qualification remains pending.
+Owner stopped work on2026-11-26 and requested a checkpoint commit; no qualification resumption.
+
+Two Service Layer endpoints may use the same CompanyDB within one Fyralis tenant. The native
+acquisition ledger permits different installation IDs under a source, while canonical items and
+authorization heads key tenant/source identity. Therefore forced sap_b1:<CompanyDB> and a
+CompanyDB-derived item/primary prefix are a concrete alias, not a supported isolation boundary.
+
+Reuse the already approved opaque installation.source_instance_id; add no config field, registry,
+namespace/table or endpoint identity inference. Existing authority_digest still binds approved
+root and CompanyDB. Use the full source-ID SHA-256 consistently for source compartments, local item
+prefix, source_locator and resource-primary claim. Retire the unused CompanyDB property on the
+unreleased SAP trusted authority and every active company-derived identity assertion. Keep honest
+source_type sap_b1 and all native permission/custody/generation checks. SQL059 already binds stored
+prefix/current source and needs no change. Independent physical sources need distinct stable IDs.
+
+No deployed SAP data/contract exists to bridge; preserve original candidate-v1 receipts as historical
+evidence rather than maintaining two identity architectures. The required final native case uses
+two HTTPS endpoint roots, the same CompanyDB and same record keys, with distinct approved IDs,
+separate canonical heads/primary references/locators and cross-source authorization denial.
+[Tracker](../reports/sap-b1-plugin-20261126.md).
+
+## DEC-20261126-SAP-B1-SIMULATOR — Honest source-specific protocol on the qualified core
+
+Status: implemented; final current-source qualification pending and owner-stopped.
+Historical v1 passed before later changes; real SAP/deployment remain unqualified.
+
+The owner selected SAP Business One cloud-hosted first and explicitly authorized local Service
+Layer simulator implementation. Use static source-owned SAP composition on the same native ledger,
+raw store, normalizer and sole canonical owner; do not alias SAP to erp_synthetic or invent an ERP
+business model/marketplace. Bound the selected profile to four resource snapshots and server-driven
+v3/v4 paging; $top is a total-query limit and is not the page-size mechanism. Independent static
+fixtures and request parsing must not share client code.
+
+Preserve generic source JSON, including UDFs/cancellation and exact finite Decimal numeric values.
+Local capture time orders observations, not SAP history/ETags; equal/retrograde clocks remain
+conflicts and mutable offset paging cannot establish collection completeness. Later live scans
+require explicit one-shot refresh with the old terminal cursor retained until new page custody/CAS;
+backfill stays complete. No scheduler, changefeed/deletion/access inference or automatic transient
+retry is implied. One durable native logical slot allows at most3 lifecycle contacts; failed slots
+require explicitly corrected successor authority rather than synthetic reset privileges.
+
+Successful GET bytes must survive failed Logout. Retain the content-free condition in existing raw
+attempts via forward060 and atomically record cursor completion plus pause/operator event, with
+proper installation-before-resource lock order. Native resume and existing broker replay must prove
+canonical completion after paused authority denial. Forward059 and shared read/claim/ACK consumers
+must bind current SAP authority, preserving every existing branch and INVOKER rights.
+
+[Plan, lifecycle and claim limits](../plans/sap-b1-erp-plugin-20261126.md);
+[executed proof tracker](../reports/sap-b1-plugin-20261126.md).
+
 ## DEC-20261125-ERP-DURABLE-BOUNDS — Reserve provider attempts at the existing native owner
 
 Status: accepted implementation review; final provider-free qualification remains open.
@@ -18899,3 +18952,19 @@ native-ledger method with identical current-installation SHARE and lease/fence c
 cloud/default-provider reads and every later actual I/O/write fence remain unchanged. Prove native
 2connection/4SELECT→1/2 counts, equal positions and authority/correction before the same full gate.
 No permission snapshot cache, schema, role, provider budget or timestamp redefinition is added.
+
+### 2026-11-26 — Preserve the edge admission bound by removing measured duplicate checks
+
+The SAP integration’s required current-core gate exposed the existing edge2s admission bound
+failing at2.319s. A separate unchanged full64page/512record outage/canonical/replay baseline
+measured2.094s and836native gateway connections/2568SQL; every authorization used three native
+connections because a throwaway guard repeated checks before reservation and a retained guard.
+No source evidence attributes the failure to SAP, and no latency target/workload/budget was changed.
+
+Move the throwaway guard’s exact cursor/lease-expiry/fresh-post-lock duties into the reservation
+transaction’s already locked native rows, before budget mutation. Keep the retained pre-provider
+guard fresh, preserve cloud/default reservation behavior and synthetic correction rights, and bind
+exact operation-wide workcounts to the existing capacity gate. This is an admission cost correction;
+whole-operation walls remain reported, with no whole-ERP optimization or all-bottlenecks claim.
+Native positive/denial/lock-wait correction and the fixed complete gate remain required before
+qualification. Baselines and original full focused witness bodies are preserved as evidence.

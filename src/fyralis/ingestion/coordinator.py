@@ -45,6 +45,7 @@ from fyralis.ingestion.outcomes import (
     NoRouteCompleteV1,
     QuarantinedIngestionDeliveryV1,
 )
+from fyralis.ingestion.sap_b1 import TrustedSapB1AuthorityV1, adapt_sap_b1_snapshot_v1
 from fyralis.ingestion.slack import adapt_slack_snapshot_v1
 from fyralis.ingestion.types import (
     AdaptedEvidenceCommandV1,
@@ -74,6 +75,7 @@ type TrustedCoordinatorAuthorityV1 = (
     | TrustedBoundedSourceAuthorityV1
     | TrustedNativeChatAuthorityV1
     | TrustedErpSyntheticAuthorityV1
+    | TrustedSapB1AuthorityV1
 )
 
 
@@ -206,6 +208,17 @@ class IngestionCoordinator:
             source_type=cast(Any, source_type),
         )
 
+    def coordinate_sap_b1_v1(
+        self,
+        delivery: NormalizedDeliveryV1,
+        *,
+        authority: TrustedSapB1AuthorityV1,
+        active_descriptor: SourceDescriptor,
+    ) -> IngestionDeliveryOutcomeV1:
+        return self._coordinate_v1(
+            delivery, authority=authority, active_descriptor=active_descriptor, source_type="sap_b1"
+        )
+
     def coordinate_erp_synthetic_v1(
         self,
         delivery: NormalizedDeliveryV1,
@@ -228,6 +241,7 @@ class IngestionCoordinator:
         active_descriptor: SourceDescriptor,
         source_type: Literal[
             "erp_synthetic",
+            "sap_b1",
             "jira",
             "github",
             "slack",
@@ -259,7 +273,13 @@ class IngestionCoordinator:
                 raw_lineage=raw_lineage,
                 producer_versions=producer_versions,
             )
-        if source_type == "erp_synthetic":
+        if source_type == "sap_b1":
+            adapted = adapt_sap_b1_snapshot_v1(
+                envelope,
+                authority=cast(TrustedSapB1AuthorityV1, authority),
+                active_descriptor=active_descriptor,
+            )
+        elif source_type == "erp_synthetic":
             adapted = adapt_erp_synthetic_snapshot_v1(
                 envelope,
                 authority=cast(TrustedErpSyntheticAuthorityV1, authority),
@@ -514,7 +534,9 @@ class IngestionCoordinator:
                     **authority.installation.model_dump(mode="json", exclude={"active"}),
                     **(
                         {"authority_digest": authority.authority_digest}
-                        if isinstance(authority, TrustedErpSyntheticAuthorityV1)
+                        if isinstance(
+                            authority, (TrustedErpSyntheticAuthorityV1, TrustedSapB1AuthorityV1)
+                        )
                         else {}
                     ),
                 },

@@ -117,6 +117,15 @@ def main():
                     "erp-synthetic-client-company-b": "synthetic_company_b",
                 },
             )
+            if config.get("sql_work_observation_path"):
+                from tests.support.erp_gateway_sql_work import GatewaySqlWorkObserver
+
+                sql_work = GatewaySqlWorkObserver(
+                    connect, Path(config["sql_work_observation_path"])
+                )
+                state._connect = sql_work.connect
+                for route in ("issue", "authorize", "complete", "failure", "abandon"):
+                    setattr(mount, route, sql_work.route(route, getattr(mount, route)))
             from fyralis.connectors.erp_synthetic.scheduling import ErpSchedulingPolicyV1
 
             mount.failure_handler = ErpSchedulingPolicyV1().failure_handler

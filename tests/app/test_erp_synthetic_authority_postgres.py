@@ -591,8 +591,22 @@ def test_synthetic_guard_forward_migration_preserves_old_body_and_invoker(
     from fyralis.app.migrations import apply_migrations, load_migration_bundle
 
     root = Path(__file__).parents[2] / "migrations"
-    bundle = load_migration_bundle(root)
+    full_bundle = load_migration_bundle(root)
     relative = "connector_runtime/058_erp_synthetic_current_authority.sql"
+    # Preserve this historical migration witness at its exact artifact-order boundary.
+    # Later source branches have their own forward/body-preservation witnesses.
+    bundle = replace(
+        full_bundle,
+        components=tuple(
+            replace(
+                c,
+                migrations=tuple(
+                    p for p in c.migrations if c.name != "connector_runtime" or p <= relative
+                ),
+            )
+            for c in full_bundle.components
+        ),
+    )
     prior = replace(
         bundle,
         components=tuple(

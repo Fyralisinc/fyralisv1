@@ -217,7 +217,7 @@ def test_kafka_configuration_is_strict_and_security_is_fail_closed() -> None:
 
 def test_topic_catalog_is_exact_source_isolated_and_rejects_unknown_values() -> None:
     topics = all_ingestion_topics_v1()
-    assert len(topics) == len(set(topics)) == 75
+    assert len(topics) == len(set(topics)) == 79
     assert {
         ingestion_topic_v1(stage, "erp_synthetic")
         for stage in ("raw", "normalized", "control", "dlq")
@@ -785,7 +785,10 @@ def test_provisioner_waits_for_actual_usable_offsets_despite_ready_metadata(monk
         == all_ingestion_topics_v1()
     )
     assert len(admin.offset_requests) == 3
-    assert len(admin.offset_requests[0]) == 225
+    assert len(admin.offset_requests[0]) == 237
+    assert {(p.topic, p.partition) for p in admin.offset_requests[0]} == {
+        (topic, partition) for topic in all_ingestion_topics_v1() for partition in range(3)
+    }
     assert all(set(request) == set(admin.offset_requests[0]) for request in admin.offset_requests)
     assert admin.timeouts == [1, 0.95, 0.9]
     assert sleeps == [0.05, 0.05] and current[0] == 0.1
@@ -858,18 +861,25 @@ def test_provisioner_rechecks_only_partition_with_observed_leader_error(monkeypa
     offset_readiness_clock(monkeypatch)
     admin = OffsetReadinessAdmin()
     offsets = admin.list_offsets
+    failed_partitions = []
 
     def list_offsets(partitions, **kwargs):
         futures = offsets(partitions, **kwargs)
         if len(admin.offset_requests) == 1:
             failed = Future()
             failed.set_exception(KafkaException(KafkaError(code)))
-            futures[next(iter(futures))] = failed
+            failed_partition = next(iter(futures))
+            failed_partitions.append((failed_partition.topic, failed_partition.partition))
+            futures[failed_partition] = failed
         return futures
 
     admin.list_offsets = list_offsets
     provision_ingestion_topics_v1(_config(), admin=admin)
-    assert [len(request) for request in admin.offset_requests] == [225, 1]
+    assert [len(request) for request in admin.offset_requests] == [237, 1]
+    assert {(p.topic, p.partition) for p in admin.offset_requests[0]} == {
+        (topic, partition) for topic in all_ingestion_topics_v1() for partition in range(3)
+    }
+    assert {(p.topic, p.partition) for p in admin.offset_requests[1]} == set(failed_partitions)
 
 
 @pytest.mark.skipif(
@@ -1165,8 +1175,9 @@ def test_native_tls_provisioner_all_partitions_usable_before_first_single_produc
     try:
         topics = provision_ingestion_topics_v1(configuration, admin=ObservedAdmin())
         provisioned = time.monotonic()
-        assert topics == all_ingestion_topics_v1() and len(topics) == 75
-        assert len(usable) == 225 and set(usable.values()) == {0}
+        assert topics == all_ingestion_topics_v1() and len(topics) == 79
+        assert len(usable) == 237 and set(usable.values()) == {0}
+        assert set(usable) == {(topic, partition) for topic in topics for partition in range(3)}
         proof.update(
             provision_seconds=provisioned - started,
             usable_partitions=len(usable),

@@ -1,0 +1,13 @@
+{
+  "schema_version": "sap-b1-native-page-proof-v1",
+  "status": "passed",
+  "raw_sha256": "a69a6e3d4c3411f15f56dfdface7571188f86bb9521dd0145ee6eef997894682",
+  "raw_length": 1705,
+  "cursor_version": 1,
+  "physical_contacts": 3,
+  "provider_reads": 1,
+  "raw_object_key": "raw/v3/1fbd0efd62d9ce4283ed47e2076fa3ea0b771f2ffb16420d650770a9d83941d3",
+  "source": "sap_b1",
+  "protocol": "v2",
+  "scope": "local-simulator-native-TLS-PostgreSQL-S3-KMS-Kafka"
+}

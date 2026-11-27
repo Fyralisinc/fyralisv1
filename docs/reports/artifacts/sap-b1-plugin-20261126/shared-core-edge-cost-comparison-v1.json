@@ -1,0 +1,51 @@
+{
+  "claim": "open-fixed-2s-not-whole-ERP-optimized",
+  "limits": [
+    "Whole-operation/canonical wall variability is retained; changes are not causally attributed to one patch.",
+    "Both executions fail the fixed2s live target; neither is qualified.",
+    "Route wall/connect/execute sums overlap across threads and do not sum to host wall."
+  ],
+  "profiles": [
+    {
+      "actual_outage_seconds": 30.030651836999823,
+      "aggregate_spool_peak_upper_bound": {
+        "bytes": 19146,
+        "items": 4
+      },
+      "maximum_live_scheduling_seconds": 2.094259966000209,
+      "native_gateway_connections": 836,
+      "native_gateway_explicit_sql": 2568,
+      "normalization_and_canonical_seconds": 162.80717418899985,
+      "operation_seconds": 225.7128705890009,
+      "path": "shared-core-edge-work-baseline-v1/profile.json",
+      "post_outage_spool_drain_seconds": 12.563829855000222,
+      "sha256": "1e43558c1e6be6a734a0f2bc333217933ad5e2ec22e867ceccc0bdc4ef6b6d7c",
+      "startup_unavailable_seconds": 12.697420176000378
+    },
+    {
+      "actual_outage_seconds": 30.034235138999065,
+      "aggregate_spool_peak_upper_bound": {
+        "bytes": 19146,
+        "items": 4
+      },
+      "maximum_live_scheduling_seconds": 2.005056734999016,
+      "native_gateway_connections": 772,
+      "native_gateway_explicit_sql": 2376,
+      "normalization_and_canonical_seconds": 134.0259950769996,
+      "operation_seconds": 191.43378284699975,
+      "path": "shared-core-edge-work-candidate-v1/profile.json",
+      "post_outage_spool_drain_seconds": 11.11514133700075,
+      "sha256": "7daee2c425ac9a76e95d53894a63177a6e80b081f71b991200d97e7a8e8ab753",
+      "startup_unavailable_seconds": 10.677867583000989
+    }
+  ],
+  "same_successful_material": {
+    "canonical_material_digest": true,
+    "durable_outcomes": true,
+    "models_called": true,
+    "raw_input_digest": true,
+    "raw_pages": true,
+    "snapshot_revisions": true
+  },
+  "schema_version": "erp-edge-admission-measured-comparison-v1"
+}

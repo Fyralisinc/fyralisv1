@@ -1414,3 +1414,9 @@ qualify-erp-core:
 	@test -n "$(ERP_CORE_OUTPUT)" || { echo 'Set ERP_CORE_OUTPUT to a new qualification directory'; exit 2; }
 	PYTHONPATH=src:. .venv/bin/python scripts/qualify_erp_core.py \
 	  --output-dir "$(ERP_CORE_OUTPUT)" --runtime-evidence "$(ERP_CORE_RUNTIME_EVIDENCE)"
+
+.PHONY: qualify-sap-b1
+SAP_B1_OUTPUT ?=
+qualify-sap-b1:
+	@test -n "$(SAP_B1_OUTPUT)" || { echo 'Set SAP_B1_OUTPUT to a new qualification directory'; exit 2; }
+	PYTHONPATH=src:. .venv/bin/python scripts/qualify_sap_b1.py --output-dir "$(SAP_B1_OUTPUT)"

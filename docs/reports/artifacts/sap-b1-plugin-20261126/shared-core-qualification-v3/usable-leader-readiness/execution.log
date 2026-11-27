@@ -1,0 +1,41 @@
+{"claim": "synthetic-local-infrastructure-only", "edge_client_certificates_rejected_by_kafka": ["a", "b"], "images": {"kafka": "apache/kafka@sha256:836cafdad9f4825880d7cf1d5a21202915ae2527bd0ef1c3600c526ed7814d1f", "postgres": "pgvector/pgvector:0.8.6-pg16-bookworm@sha256:eac621400b7b7ff52493883e41e930e3d104695fea5b68cc0c42370cf7880067", "s3": "rustfs/rustfs@sha256:ed9210d6411d77ffceb70d94b964a3cb7d225983368bc25bebe01e995293dcc2"}, "isolated_gateway_network": true, "kafka_client_certificate_required": true, "kafka_port": 45733, "kafka_tls_version": "TLSv1.3", "kafka_untrusted_certificate_rejected": true, "postgres_port": 46059, "postgres_transport": "native-TLS-verify-full", "s3_encryption": "aws:kms", "s3_port": 42793, "s3_roundtrip_bytes": 44, "s3_roundtrip_sha256": "5b8973ffa309fcefa48b1365b6bc67bcccd9fbb924cc038150040bb397320deb", "s3_stored_plaintext_absent": true, "s3_transport": "native-https-verified", "s3_untrusted_certificate_rejected": true, "schema_version": "erp-native-tls-infrastructure-v1"}
+.FF.........FFF                                                          [100%]
+=================================== FAILURES ===================================
+__ test_provisioner_waits_for_actual_usable_offsets_despite_ready_metadata[6] __
+tests/connectors/test_kafka_runtime.py:788: in test_provisioner_waits_for_actual_usable_offsets_despite_ready_metadata
+    assert len(admin.offset_requests[0]) == 225
+E   assert 237 == 225
+E    +  where 237 = len({TopicPartition{topic=fyralis.v1.control.ashby,partition=0,offset=-1001,leader_epoch=None,error=None}: <confluent_kafk...set=-1001,leader_epoch=None,error=None}: <confluent_kafka.admin._listoffsets.LatestSpec object at 0x73f727eef6e0>, ...})
+_ test_provisioner_waits_for_actual_usable_offsets_despite_ready_metadata[75] __
+tests/connectors/test_kafka_runtime.py:788: in test_provisioner_waits_for_actual_usable_offsets_despite_ready_metadata
+    assert len(admin.offset_requests[0]) == 225
+E   assert 237 == 225
+E    +  where 237 = len({TopicPartition{topic=fyralis.v1.control.ashby,partition=0,offset=-1001,leader_epoch=None,error=None}: <confluent_kafk...set=-1001,leader_epoch=None,error=None}: <confluent_kafka.admin._listoffsets.LatestSpec object at 0x73f727eef6e0>, ...})
+____ test_provisioner_rechecks_only_partition_with_observed_leader_error[6] ____
+tests/connectors/test_kafka_runtime.py:872: in test_provisioner_rechecks_only_partition_with_observed_leader_error
+    assert [len(request) for request in admin.offset_requests] == [225, 1]
+E   assert [237, 1] == [225, 1]
+E     
+E     At index 0 diff: 237 != 225
+E     Use -v to get more diff
+___ test_provisioner_rechecks_only_partition_with_observed_leader_error[75] ____
+tests/connectors/test_kafka_runtime.py:872: in test_provisioner_rechecks_only_partition_with_observed_leader_error
+    assert [len(request) for request in admin.offset_requests] == [225, 1]
+E   assert [237, 1] == [225, 1]
+E     
+E     At index 0 diff: 237 != 225
+E     Use -v to get more diff
+_ test_native_tls_provisioner_all_partitions_usable_before_first_single_produce _
+tests/connectors/test_kafka_runtime.py:1169: in test_native_tls_provisioner_all_partitions_usable_before_first_single_produce
+    assert len(usable) == 225 and set(usable.values()) == {0}
+E   AssertionError: assert (237 == 225)
+E    +  where 237 = len({('fyralis.v1.control.ashby', 0): 0, ('fyralis.v1.control.ashby', 1): 0, ('fyralis.v1.control.ashby', 2): 0, ('fyralis.v1.control.aws', 0): 0, ...})
+- generated xml file: /home/prajwal-adhikari/Desktop/work/fyralisv1/docs/reports/artifacts/sap-b1-plugin-20261126/shared-core-qualification-v3/usable-leader-readiness/tests.xml -
+=========================== short test summary info ============================
+FAILED tests/connectors/test_kafka_runtime.py::test_provisioner_waits_for_actual_usable_offsets_despite_ready_metadata[6]
+FAILED tests/connectors/test_kafka_runtime.py::test_provisioner_waits_for_actual_usable_offsets_despite_ready_metadata[75]
+FAILED tests/connectors/test_kafka_runtime.py::test_provisioner_rechecks_only_partition_with_observed_leader_error[6]
+FAILED tests/connectors/test_kafka_runtime.py::test_provisioner_rechecks_only_partition_with_observed_leader_error[75]
+FAILED tests/connectors/test_kafka_runtime.py::test_native_tls_provisioner_all_partitions_usable_before_first_single_produce
+5 failed, 10 passed in 4.93s
+

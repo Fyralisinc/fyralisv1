@@ -1,0 +1,106 @@
+--- executed-baseline/src/fyralis/connectors/runtime/acquisition.py
++++ candidate/src/fyralis/connectors/runtime/acquisition.py
+@@ -38,6 +38,7 @@
+ PositiveInteger = Annotated[int, Field(ge=1)]
+ NonNegativeInteger = Annotated[int, Field(ge=0)]
+ CursorValue = Annotated[str, Field(min_length=1, max_length=4096)]
++_CURSOR_NOT_SUPPLIED = object()
+ 
+ 
+ class AcquisitionStateError(Exception):
+@@ -731,11 +732,40 @@
+         *,
+         expected_cursor_version: int,
+         now: datetime,
++        expected_cursor_before: object = _CURSOR_NOT_SUPPLIED,
++        clock: Callable[[], datetime] | None = None,
+     ) -> int:
+         """Durably reserve at most three synthetic provider reads for this exact cursor."""
++        guarded_assignment = expected_cursor_before is not _CURSOR_NOT_SUPPLIED
++        if guarded_assignment != (clock is not None) or (
++            guarded_assignment
++            and expected_cursor_before is not None
++            and not isinstance(expected_cursor_before, str)
++        ):
++            raise ValueError("assignment cursor and clock must be supplied together")
+         self._require_erp_budget_installation(installation)
+         _require_aware(now, "provider attempt clock")
+         _validate_authority(installation, lease)
++
++        def check_assignment(current: dict[str, Any], row: dict[str, Any]) -> datetime:
++            assert clock is not None
++            fresh = clock()
++            _require_aware(fresh, "provider assignment clock")
++            # Installation SHARE and resource UPDATE locks already exclude authority/lease edits.
++            if not bool(current["enabled"]):
++                raise AcquisitionStateConflict("installation is disabled")
++            if bool(current["paused"]):
++                raise AcquisitionStateConflict("installation is paused")
++            until = current["rate_limited_until"]
++            if until is not None and until > fresh:
++                raise AcquisitionStateConflict("installation is rate limited")
++            self._assert_lease_row(row, lease, now=fresh)
++            if row["lease_expires_at"] != lease.expires_at:
++                raise AcquisitionStateConflict("guard lease expiry differs from native state")
++            if row["cursor_value"] != expected_cursor_before:
++                raise AcquisitionStateConflict("guard cursor differs from native state")
++            return fresh
++
+         exhausted = False
+         count = 0
+         with (
+@@ -743,9 +773,14 @@
+             connection.transaction(),
+             connection.cursor(row_factory=dict_row) as cursor,
+         ):
+-            self._current_installation(cursor, installation, now=now, require_ready=True)
++            current = self._current_installation(
++                cursor, installation, now=now, require_ready=not guarded_assignment
++            )
+             row = self._lease_row(cursor, lease, for_update=True)
+-            self._assert_lease_row(row, lease, now=now)
++            if guarded_assignment:
++                now = check_assignment(current, row)
++            else:
++                self._assert_lease_row(row, lease, now=now)
+             if int(row["cursor_version"]) != expected_cursor_version or row["cycle_complete"]:
+                 raise AcquisitionStateConflict("synthetic provider attempt cursor changed")
+             count = int(row["provider_attempts_for_cursor"])
+@@ -774,11 +809,14 @@
+                     "AND source_instance_id=%s AND connector_installation_id=%s FOR UPDATE",
+                     _installation_key(installation),
+                 )
+-                self._current_installation(
+-                    cursor, installation, now=now, require_ready=True, lock=False
++                current = self._current_installation(
++                    cursor, installation, now=now, require_ready=not guarded_assignment, lock=False
+                 )
+                 row = self._lease_row(cursor, lease, for_update=True)
+-                self._assert_lease_row(row, lease, now=now)
++                if guarded_assignment:
++                    now = check_assignment(current, row)
++                else:
++                    self._assert_lease_row(row, lease, now=now)
+                 if (
+                     int(row["cursor_version"]) != expected_cursor_version
+                     or row["cycle_complete"]
+--- executed-baseline/src/fyralis/connectors/erp_synthetic/gateway.py
++++ candidate/src/fyralis/connectors/erp_synthetic/gateway.py
+@@ -207,13 +207,15 @@
+                     >= 2
+                 ):
+                     raise ValueError("gateway concurrency reached")
+-            with guard():
+-                pass
+             executor.state.reserve_provider_attempt(
+                 executor.installation,
+                 lease,
+                 expected_cursor_version=assignment.cursor_version_before,
+                 now=executor.clock(),
++                expected_cursor_before=None
++                if assignment.cursor_version_before == 0
++                else assignment.cursor_before,
++                clock=executor.clock,
+             )
+             retained = guard()
+             retained.__enter__()

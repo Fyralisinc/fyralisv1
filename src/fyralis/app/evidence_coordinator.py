@@ -45,6 +45,7 @@ from fyralis.ingestion import (
     normalized_wire_digest,
 )
 from fyralis.ingestion.erp_synthetic import TrustedErpSyntheticAuthorityV1
+from fyralis.ingestion.sap_b1 import TrustedSapB1AuthorityV1
 
 ConnectionFactory = Callable[[], Connection[Any]]
 type TrustedAuthorityV1 = (
@@ -55,6 +56,7 @@ type TrustedAuthorityV1 = (
     | TrustedBoundedSourceAuthorityV1
     | TrustedNativeChatAuthorityV1
     | TrustedErpSyntheticAuthorityV1
+    | TrustedSapB1AuthorityV1
 )
 
 
@@ -475,6 +477,20 @@ def _validate_control(payload: bytes, *, source: str) -> str:
             raise ValueError("invalid redrive control") from error
         if audit.raw_stream_name != ingestion_topic_v1("raw", source):
             raise ValueError("redrive control source does not match its topic")
+        return schema
+    if source == "sap_b1":
+        if (
+            set(value) != {"schema_version", "reason", "capture_id", "raw_digest"}
+            or schema != "sap-b1-control-v1"
+            or value.get("reason") != "empty_page"
+            or type(value.get("capture_id")) is not str
+            or len(value["capture_id"]) != 32
+            or not set(value["capture_id"]) <= set("0123456789abcdef")
+            or type(value.get("raw_digest")) is not str
+            or len(value["raw_digest"]) != 64
+            or not set(value["raw_digest"]) <= set("0123456789abcdef")
+        ):
+            raise ValueError("invalid SAP control record")
         return schema
     if source == "erp_synthetic":
         from fyralis.connectors.erp_synthetic.normalization import ErpNormalizationControlV1

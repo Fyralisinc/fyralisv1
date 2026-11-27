@@ -178,8 +178,9 @@ def test_cloud_approved_capacity_profile(connection_factory):
 
 
 def test_edge_approved_capacity_outage_and_process_restart(
-    connection_factory, postgres_database_url, tmp_path
+    connection_factory, postgres_database_url, tmp_path, monkeypatch
 ):
+    monkeypatch.setenv("FYRALIS_ERP_SQL_WORK_OBSERVATION", "1")
     started = time.monotonic()
     wall_started = datetime.now(UTC)
     installations = register(connection_factory, profile="capacity", now=wall_started)
@@ -394,4 +395,40 @@ def test_edge_approved_capacity_outage_and_process_restart(
             operation_boundary="owned private role setup/resource admission through 30s outage, same-artifact restart, raw ACK/spool drain, and every durable canonical outcome plus exact raw replay",
         )
         write_profile(proof)
+        # Counts are observed at the native owner across the entire retained operation,
+        # including the two completed upload retries after outage/restart.
+        from collections import Counter
+
+        work = proof["topology"]["native_sql_work_observation"]
+        rows = work["routes"]
+        assert work["observer_overhead_included"]
+        assert Counter(row["route"] for row in rows) == {
+            "issue": 64,
+            "authorize": 64,
+            "complete": 66,
+        }
+        assert all(row["status"] == "returned" for row in rows)
+        assert Counter(
+            (row["connections"], sum(row["statements"].values()))
+            for row in rows
+            if row["route"] == "issue"
+        ) == {(2, 6): 64}
+        assert all(
+            row["connections"] == 2
+            and row["statements"]
+            == {
+                "SELECT:ingestion_installations": 3,
+                "SELECT:ingestion_resources": 2,
+                "UPDATE:ingestion_resources": 1,
+            }
+            for row in rows
+            if row["route"] == "authorize"
+        )
+        assert Counter(
+            (row["connections"], sum(row["statements"].values()))
+            for row in rows
+            if row["route"] == "complete"
+        ) == {(7, 23): 64, (2, 4): 2}
+        assert sum(row["connections"] for row in rows) == 708
+        assert sum(sum(row["statements"].values()) for row in rows) == 2248
         assert live_delay <= 2
