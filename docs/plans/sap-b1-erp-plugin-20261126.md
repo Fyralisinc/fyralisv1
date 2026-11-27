@@ -30,6 +30,46 @@ command after inspection. No compatibility/dual path is introduced and no histor
 deleted. Evidence remains EVIDENCE_STORED_PENDING_GROUNDING; no grounding/release fixture is added
 to make the retained display appear production-ready.
 
+### 2026-11-27 — Native grounding and simulator-to-app completion
+
+The owner now authorizes deterministic SAP grounding, fresh native authorization and normal
+application Evidence reads over the retained simulator records. No Think run of any kind is
+permitted, including provider-free semantic execution. Models, embeddings, paid calls, source
+refetch solely to ground existing records, paused/company runs, real SAP, write-back, deployment
+and production remain excluded. Shared-core2s work remains deferred at the preserved3.507275s
+failure; do not run or change that gate.
+
+Violated requirement: canonical custody alone leaves SAP records unusable because the SAP
+capability omits its grounding policy and the exact worker has no SAP claim contract. Complete
+through the genuine existing workers; a manual readiness/primary-decision fixture is not proof.
+
+| Affected boundary | Current producer/consumer and required treatment |
+|---|---|
+| claim issuance/decoding | `ingestion/sap_b1.py` and SAP normalizer already issue source-hash/resource collection claims; preserve exact raw/source identities and validate full claim, item prefix, generation and current native resource before grounding |
+| policy issuance/recovery | `ingestion/sap_b1.py` owns `sap-b1-resource-v1`; both the coordinator default map and explicit SAP capability issue it; source-owned exact untouched-pending policy replan records existing redrive audit, preserving original canonical/custody receipts |
+| approved context | `ObjectRegistry.register`/source-reference public API registers only approved collection contexts, kindother; no fabricated per-record customer/order domain schema, direct registry SQL or seeded primary decisions |
+| deterministic worker | `app/grounding.py` uses existing leases, attempts, exact resolution, binding and completion; SAP source helper validates fresh native approval and supplies real registration before resolution |
+| authorization/publication | `AuthorizationCoordinator` alone evaluates current authority into READY_FOR_THINK or ACCESS_PARKED; SQL059 direct read/release fences remain authoritative and unchanged |
+| app consumer | retained demo command uses `ToolDispatcher` + registered `fyralis.evidence.read` with explicitly issued Evidence IDs and local approved principal; endpoint is usable source Evidence plus eligible unconsumed handoff, without semantic workers |
+| restart/proof | new bounded native proof exercises denial, explicit correction, native grounding, fresh app read and cold replay; original128 records are grounded without re-fetch or manual readiness updates |
+
+Lifecycle: add only SAP source grounding helpers, scoped tests, a named source-pinned no-Think
+qualification script and versioned receipts. Modify SAP policy composition, exact worker SAP
+dispatch, retained demo commands and operator documentation. Supersede only the active SAP
+unconfigured policy; exact old pending rows need an explicit audited native replan. Retire/delete
+no historical migrations, raw bytes, failed receipts or user inspection data. Preserve legacy
+release-isolation fixtures as isolated historical controls, never as this task's positive witness.
+No schema, migration, dependency, configuration flag, provider registry, UI, canonical writer or
+service framework changes are planned. No compatibility/dual-read path is introduced. The current
+retained demo remains the user's consumer and explicit `stop` owns its eventual retirement.
+
+Acceptance is source policy + genuine worker completion + fresh authorization + all128 retained
+issued native app reads, unchanged IDs/raw lineage, no Think execution and bounded cold/idempotent
+repeat. Denial/correction must cover wrong/unissued reads, current authority/resource/generation,
+policy/claim mismatch and unresolved/ambiguous references where the existing API admits them.
+Claims remain separated: component, local native simulator/app integration, live provider,
+deployment and production. The last three remain unverified.
+
 ## Requirement and active inventory
 
 Missing requirement: an honestly identified SAP protocol plugin must use existing native owners;

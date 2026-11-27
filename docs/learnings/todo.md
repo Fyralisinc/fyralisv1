@@ -2,6 +2,17 @@
 
 ## 2026-11-25 — Defer provider-specific ERP integrations until the core gate passes
 
+Completion update2026-11-27 (separate grounding authorization): source policy and native
+simulator-to-app original reads are now qualified. The original128 retained records were explicitly
+replanned by the audited owner, grounded by the ordinary worker and freshly authorized, with no
+manual readiness or primary seeds. All128 first/cold app reads match, original custody hashes/IDs
+stay unchanged, and128eligible routes remain unconsumed with0Think/model runs. Current inspection
+retention and explicit stop ownership continue. Continuous managed onboarding, employee permissions,
+real SAP/edge/deployment/production and semantic-quality qualification remain outside this completed
+local boundary. Core scheduling/read optimization and capacity reruns remain explicitly deferred;
+latest3.507275s still fails the unchanged2s target. No paid allowance or human-paused run was resumed.
+
+
 Status update2026-11-27: the owner explicitly resumes SAP B1 simulator qualification and a
 retained local fabricated run for database inspection. Defer the active-cloud scheduling/read
 optimization and all core capacity reruns for now; the core capacity gate remains incomplete

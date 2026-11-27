@@ -45,7 +45,11 @@ from fyralis.ingestion.outcomes import (
     NoRouteCompleteV1,
     QuarantinedIngestionDeliveryV1,
 )
-from fyralis.ingestion.sap_b1 import TrustedSapB1AuthorityV1, adapt_sap_b1_snapshot_v1
+from fyralis.ingestion.sap_b1 import (
+    SAP_GROUNDING_POLICY,
+    TrustedSapB1AuthorityV1,
+    adapt_sap_b1_snapshot_v1,
+)
 from fyralis.ingestion.slack import adapt_slack_snapshot_v1
 from fyralis.ingestion.types import (
     AdaptedEvidenceCommandV1,
@@ -60,6 +64,7 @@ from fyralis.ingestion.wire import deserialize_normalized_envelope, normalized_w
 
 ConnectionFactory = Callable[[], Connection[Any]]
 _GROUNDING_POLICIES = {
+    "sap_b1": SAP_GROUNDING_POLICY,
     "jira": "jira-project-v1",
     "github": "github-repository-v1",
     "slack": "slack-channel-v1",

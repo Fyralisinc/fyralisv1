@@ -18,7 +18,7 @@ import subprocess
 import sys
 import time
 from contextlib import ExitStack, contextmanager
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
@@ -294,6 +294,211 @@ def demo_bindings(root: Path):
     }
 
 
+def demo_principal(installation):
+    from fyralis.foundation import PrincipalContext, PrincipalId
+    from fyralis.ingestion.sap_b1 import sap_compartments
+
+    return PrincipalContext(
+        tenant_id=installation.tenant_id,
+        principal_id=PrincipalId("sap-demo-local-service-reader"),
+        compartments=sap_compartments(str(installation.source_instance_id)),
+        policy_version=1,
+    )
+
+
+def grounding_inventory(connect, installation):
+    """Read existing issued work only; writes belong to the native owners below."""
+    with connect() as connection:
+        return connection.execute(
+            "SELECT grounding_work_id, evidence_id, current_state, "
+            "source_grounding_policy_version FROM ingestion.grounding_readiness_work "
+            "WHERE tenant_id=%s AND source_instance_id=%s ORDER BY grounding_work_id LIMIT 129",
+            (installation.tenant_id, installation.source_instance_id),
+        ).fetchall()
+
+
+def handoff_inventory(connect, installation):
+    """Observe native publication custody without claiming or consuming any route."""
+    with connect() as connection:
+        routes = connection.execute(
+            "SELECT route.status, count(*), sum(route.attempts) "
+            "FROM evidence.route_outbox route JOIN evidence.items item "
+            "ON item.tenant_id=route.tenant_id AND item.evidence_id=route.evidence_id "
+            "WHERE item.tenant_id=%s AND item.source_instance_id=%s "
+            "GROUP BY route.status ORDER BY route.status",
+            (installation.tenant_id, installation.source_instance_id),
+        ).fetchall()
+        runs = connection.execute(
+            "SELECT count(*) FROM semantic_runs.runs WHERE tenant_id=%s",
+            (installation.tenant_id,),
+        ).fetchone()[0]
+    return {
+        "routes": [
+            {"status": status, "count": count, "attempts": attempts}
+            for status, count, attempts in routes
+        ],
+        "tenant_semantic_runs": runs,
+    }
+
+
+def ground_existing(connect, installation, *, clock=None):
+    """Explicitly correct untouched legacy work, then ground and authorize; never execute."""
+    from dataclasses import asdict
+
+    from fyralis.app.authorization import AuthorizationCoordinator
+    from fyralis.app.grounding import ExactGroundingWorker
+    from fyralis.app.sap_b1_grounding import replan_unattempted_sap_b1_grounding_policy
+    from fyralis.evidence import EvidenceLedger
+    from fyralis.foundation import SystemClock
+
+    clock = clock or SystemClock()
+    before = handoff_inventory(connect, installation)
+    rows = grounding_inventory(connect, installation)
+    if not rows or len(rows) > 128:
+        raise ValueError("ground requires 1..128 existing scoped records")
+    legacy = tuple(row[0] for row in rows if row[3] == "sap_b1-unconfigured-v1")
+    replanned = ()
+    if legacy:
+        replanned = replan_unattempted_sap_b1_grounding_policy(
+            connect,
+            tenant_id=str(installation.tenant_id),
+            source_instance_id=str(installation.source_instance_id),
+            work_ids=legacy,
+            requested_by="sap-demo-local-operator",
+            reason="Explicit owner-authorized SAP resource grounding of retained evidence",
+            now=clock.now(),
+        )
+    worker = ExactGroundingWorker(
+        connect,
+        EvidenceLedger(connect, clock=clock),
+        clock=clock,
+        max_workers=1,
+        tenant_id=installation.tenant_id,
+        source_instance_id=installation.source_instance_id,
+    )
+    batches = []
+    # Fixed finite bound; existing completed work is replayed only by authorization.
+    for _ in range(8):
+        batch = worker.run_batch(
+            worker_id="sap-demo-exact-grounding",
+            limit=16,
+            lease_until=clock.now() + timedelta(minutes=2),
+        )
+        batches.append(asdict(batch))
+        if batch.identity_parked or batch.quarantined or batch.retryable_failure:
+            raise RuntimeError("grounding requires explicit correction; native work retained")
+        if batch.claimed < 16:
+            break
+    principal = demo_principal(installation)
+    authorization = AuthorizationCoordinator(connect, clock=clock)
+    decisions = []
+    for work_id, _, state, _ in grounding_inventory(connect, installation):
+        if state not in {
+            "GROUNDING_COMPLETE_PENDING_AUTHORIZATION",
+            "ACCESS_PARKED",
+            "READY_FOR_THINK",
+        }:
+            raise RuntimeError("existing work did not complete native grounding")
+        decision = authorization.evaluate(
+            tenant_id=installation.tenant_id, grounding_work_id=work_id, principal=principal
+        )
+        if decision.decision != "READY_FOR_THINK":
+            raise RuntimeError("native authorization requires explicit correction")
+        decisions.append(decision.model_dump(mode="json"))
+    after = handoff_inventory(connect, installation)
+    if after["tenant_semantic_runs"] != before["tenant_semantic_runs"]:
+        raise RuntimeError("unexpected semantic run change; native custody retained")
+    return {
+        "claim": "native-grounding-and-authorized-handoff-only-no-Think",
+        "replanned_work_ids": list(replanned),
+        "batches": batches,
+        "decisions": decisions,
+        "principal": principal.model_dump(mode="json"),
+        "outbox_consumed": False,
+        "observed_handoff": after,
+    }
+
+
+def app_dispatcher(connect, installation, *, issued_ids, clock=None):
+    """Use the same native original-read tool as the app, with a local service grant."""
+    from fyralis.app.tool_bindings import evidence_tool
+    from fyralis.evidence import EvidenceLedger
+    from fyralis.foundation import SystemClock
+    from fyralis.tools import ToolConnection, ToolDispatcher, ToolGrant
+
+    clock = clock or SystemClock()
+    principal = demo_principal(installation)
+    binding = evidence_tool(
+        EvidenceLedger(connect, clock=clock),
+        connection_id="sap-demo-native",
+        issued_ids=frozenset(issued_ids),
+    )
+    connection = ToolConnection(
+        connection_id="sap-demo-native",
+        tenant_id=principal.tenant_id,
+        provider="fyralis",
+        actor_id=str(principal.principal_id),
+        generation=1,
+    )
+    grant = ToolGrant(
+        grant_id="sap-demo-local-read",
+        issuer_id="sap-demo-local-operator",
+        tenant_id=principal.tenant_id,
+        principal_id=principal.principal_id,
+        tool=binding.ref,
+        connection_id=connection.connection_id,
+        connection_generation=1,
+        effect="read",
+        resource_ids=frozenset(str(item) for item in issued_ids),
+        valid_until=clock.now() + timedelta(minutes=2),
+    )
+    dispatcher = ToolDispatcher(
+        connections=lambda _: connection,
+        grants=lambda p, t: grant,
+        clock=clock,
+    )
+    dispatcher.register(binding)
+    return dispatcher, binding.ref, principal
+
+
+def read_existing_app(connect, installation, *, clock=None):
+    """Cold, bounded native app reads; return exact original IDs/content to the operator."""
+    from fyralis.app.tool_bindings import EvidenceReadOutput
+    from fyralis.foundation import EvidenceId
+    from fyralis.tools import ToolInvocation
+
+    rows = grounding_inventory(connect, installation)
+    if not rows or len(rows) > 128:
+        raise ValueError("app requires 1..128 existing issued records")
+    ids = tuple(EvidenceId(row[1]) for row in rows)
+    dispatcher, ref, principal = app_dispatcher(connect, installation, issued_ids=ids, clock=clock)
+    originals = []
+    for evidence_id in ids:
+        result = dispatcher.invoke(
+            principal,
+            ToolInvocation(
+                command_id="sap-demo-read-" + str(evidence_id),
+                tool=ref,
+                arguments_json=json.dumps({"resource_id": str(evidence_id)}),
+            ),
+        )
+        if result.status != "completed":
+            raise RuntimeError("native app read unavailable; ground/authorize or correct access")
+        originals.append(
+            EvidenceReadOutput.model_validate_json(result.data_json).evidence.model_dump(
+                mode="json"
+            )
+        )
+    return {
+        "claim": "native-app-original-read-no-Think",
+        "tool": ref.model_dump(mode="json"),
+        "principal": principal.model_dump(mode="json"),
+        "originals": originals,
+        "outbox_consumed": False,
+        "observed_handoff": handoff_inventory(connect, installation),
+    }
+
+
 def supervisor(root: Path) -> int:
     os.umask(0o077)
     import ssl
@@ -476,7 +681,9 @@ def wait_state(root: Path, expected: set[str], timeout: float) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("start", "run", "status", "sql", "stop", "_supervise"))
+    parser.add_argument(
+        "action", choices=("start", "run", "ground", "app", "status", "sql", "stop", "_supervise")
+    )
     parser.add_argument("--name", required=True)
     parser.add_argument(
         "--query", help="one read-only SQL statement; default is native boundary counts"
@@ -520,6 +727,20 @@ def main() -> int:
         write_json(root / "status.json", status)
         write_json(root / "stop.request", {})
         result = wait_state(root, {"stopped"}, 60)
+    elif args.action in {"ground", "app"}:
+        import psycopg
+
+        if load(root / "status.json")["state"] != "complete":
+            raise ValueError("ground/app require completed retained acquisition")
+        private = load(root / "private.json")
+        installation, _ = demo_bindings(root)
+
+        def connect():
+            return psycopg.connect(private["database_dsn"])
+
+        operation = ground_existing if args.action == "ground" else read_existing_app
+        result = operation(connect, installation)
+        write_json(root / (args.action + "-proof.json"), result)
     elif args.action == "sql":
         result = inspect_sql(
             load(root / "private.json"),

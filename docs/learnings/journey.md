@@ -1,5 +1,32 @@
 # Implementation journey
 
+## 2026-11-27 — SAP grounding completes the retained simulator-to-app boundary
+
+Current position: the source-owned `sap-b1-resource-v1` policy, approved collection registration,
+ordinary exact grounding worker and separate fresh AuthorizationCoordinator now make all128 original
+retained SAP records usable through the actual `fyralis.evidence.read` application tool. No record
+was manually marked ready. The existing database/source/raw lineage and all four immutable table
+hashes remain unchanged. Current work is READY_FOR_THINK; original delivery receipts honestly retain
+their arrival-time PENDING_GROUNDING outcome. Eligibility does not execute Think: all128 outbox rows
+remain pending with0attempts,0published; semantic runs/attempts/searches and usage/budget counts stay0.
+
+Requirement→paths→proof→gap: shared coordinator defaults and explicit SAP capability issue one policy;
+the source helper validates accepted custody/current generation/digest/resource and uses public
+ObjectRegistry APIs, with fresh finalization fencing. Explicit audited replan corrects untouched
+historical work; native denial/correction, actual encrypted raw replay through new publications and
+cold-process app reads pass. Current source-pinned grounding-qualification-v2 passed102component/
+13native cases, no failures/errors/skips, complete137.090s; all3575pins and actual GPT-6.1
+High/Medium/Medium contexts match. All128 first/cold app reads are equal; repeated grounding claims0.
+
+Preserved v1 failure: the cold child lacked authentication because the reported native DSN omitted
+its effective password. A protected0600 explicit-auth bundle corrected that actual process boundary.
+Both ephemeral proof topologies retired; the original three-container/one-network inspection run
+remains the user's current consumer, with explicit demo stop owning eventual cleanup. No full copy,
+schema/migration, new role/flag/dependency/UI/service or canonical writer was added. The separate
+managed-onboarding, employeeSSO, real SAP/edge/deployment/production and semantic-quality claims remain
+unqualified. The owner-deferred2s core gate stays open at3.507275s; no capacity or Think run occurred.
+[Current implementation, receipts and limits](../reports/sap-b1-plugin-20261126.md).
+
 ## 2026-11-27 — Resume SAP simulator qualification and durable local inspection
 
 Current position: the owner-resumed SAP B1 simulator qualification is complete on the current
@@ -38804,3 +38831,12 @@ SQL content and lineage. Failed v1 custody evidence and checked retirement recei
 only the current inspection topology is retained. Core cloud capacity stays incomplete at3.507275s
 against the unchanged2s target, with optimization/reruns explicitly deferred. No live SAP, model,
 write-back, deployment or production qualification was introduced.
+
+## 2026-11-27 — Close native SAP grounding and app-read implementation
+
+Added source-owned policy/default wiring, approved collection-context registration, audited exact
+old-policy replan and ordinary worker finalization fences. Native app first/cold reads prove the
+retained128 original records usable, without manual readiness or any Think execution. Preserve
+failed cold-auth proof and historical protocol receipts; both temporary owned proof topologies
+retired, current user inspection database retained. Exact scope and remaining2s/live/deployment gaps
+are recorded in the [SAP tracker](../reports/sap-b1-plugin-20261126.md).

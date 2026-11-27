@@ -115,6 +115,52 @@ one bounded scan of FIXTURE_ALPHA: Items, BusinessPartners, Orders and Invoices,
 eight records each. It invokes the configured SAP poll CLI and the existing raw/evidence workers.
 There is no real SAP connection, automatic refresh, model call, grounding or route release.
 
+### Deterministic grounding and normal app reads
+
+The later2026-11-27 authorization adds explicit `ground` and `app` operations over the same
+retained records. Keep all Think execution disabled. `ground` corrects untouched historical
+`sap_b1-unconfigured-v1` work through the source owner's audited replan, registers only approved
+collection contexts through ObjectRegistry's public API, and runs the ordinary exact worker.
+The separate AuthorizationCoordinator evaluates fresh authority. It can establish
+`READY_FOR_THINK` handoff eligibility; no Think run or semantic worker executes and the retained
+outbox remains unconsumed. Grounding never manually sets readiness or seeds primary decisions.
+
+```sh
+PYTHONPATH=src:. .venv/bin/python deploy/local/erp-core/sap_b1_demo.py ground --name sap-b1-inspection-v2
+PYTHONPATH=src:. .venv/bin/python deploy/local/erp-core/sap_b1_demo.py app --name sap-b1-inspection-v2
+```
+
+Each command opens a fresh process against existing private state. Neither command re-fetches SAP
+or restarts the topology. The bounded operation covers at most128 existing issued records; an exact
+repeat claims no new grounding work. `app` invokes the registered native `fyralis.evidence.read`
+tool through ToolDispatcher with explicitly issued Evidence IDs and a local service-principal
+read grant. It returns original canonical content after the existing fresh authorization fence.
+This proves an application's native source-read boundary, not employee SSO, SAP employee-specific
+permissions, a new frontend or semantic interpretation. Preserve the original immutable raw,
+normalized-delivery receipts, Evidence IDs and source heads.
+
+Wrong/unissued reads and withdrawn native authority receive rejection with feedback. Correct the
+approved scope/authority through its native owner before retrying. Paused, stale-generation,
+disabled-resource or malformed primary work must not be forced ready. A parked/faulted grounding
+item needs its explicit existing worker redrive after the underlying condition is corrected;
+the demo does not automatically redrive faults or resume paused sources.
+
+The separate focused acceptance command is:
+
+```sh
+PYTHONPATH=src:. .venv/bin/python scripts/qualify_sap_b1_grounding.py \
+  --output-dir docs/reports/artifacts/sap-b1-plugin-20261126/new-grounding-candidate
+```
+
+Its new destination must not exist. It checks current migration inventory, source pins and actual
+v3 High/Medium/Medium agent metadata, then runs only affected components and serial native
+grounding/app cases in the existing encrypted harness. Native proof includes denied/corrected
+reads, fresh claim/ACK rejection, actual raw replay after grounding, unchanged original IDs/lineage
+and a new interpreter's app read. Fixture-only handoff ACK proves publication fencing without
+executing Think; the user's retained records remain pending in the outbox. No core capacity test,
+paid/model/embedding call, semantic Assimilation/Reconciliation run or production operation is
+part of this command. The unchanged2s requirement remains deferred at3.507275s.
+
 ```sh
 PYTHONPATH=src:. .venv/bin/python deploy/local/erp-core/sap_b1_demo.py start --name sap-b1-inspection
 PYTHONPATH=src:. .venv/bin/python deploy/local/erp-core/sap_b1_demo.py run --name sap-b1-inspection

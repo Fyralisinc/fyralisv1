@@ -1,5 +1,29 @@
 # Decision record
 
+## DEC-20261127-SAP-NATIVE-GROUNDING — Approved collection context precedes app handoff
+
+Status: implemented and qualified through current local native simulator/app boundaries.
+
+Keep the existing source-hash/resource primary claim: each record belongs to an explicitly approved
+SAP collection, not an invented customer/order domain Object. Own `sap-b1-resource-v1` in the source
+contract and issue it from both shared coordinator defaults and explicit SAP capability. The exact
+worker validates accepted custody, current installation generation/digest and resource, holds native
+SHARE fences during public ObjectRegistry registration, and repeats fresh fencing before successful
+grounding finalization. AuthorizationCoordinator alone grants current readiness; SQL059 read/claim/
+ACK fences remain unchanged. Exact source-reference uniqueness makes wrong-kind catalog conflict a
+refusal, not permission to fabricate an ambiguous duplicate or replace the existing Object.
+
+Correct only exact untouched historical unconfigured work through an audited owner replan; never
+seed primary decisions or mark rows ready. Repeat current-policy replan is a no-op after current
+custody validation. Keep original raw/Evidence IDs and immutable arrival-time delivery outcomes.
+The bounded `ground`/`app` commands compose existing owners over the user's retained database;
+`fyralis.evidence.read` is the actual issued app-read boundary under a local service grant.
+READY_FOR_THINK is eligible unconsumed handoff, not Think execution. No semantic/model run,
+continuous managed onboarding, UI, employeeSSO or deployment claim follows. No schema/migration,
+flag/role/dependency/service or compatibility bridge is added. Existing explicit stop retains cleanup
+ownership after inspection; shared-core2s optimization remains owner-deferred.
+[Native proof and lifecycle](../reports/sap-b1-plugin-20261126.md).
+
 ## DEC-20261127-SAP-RETAINED-INSPECTION — Reuse the native harness for a local inspection run
 
 Status: implemented and natively verified for the owner's fabricated SAP simulator inspection.

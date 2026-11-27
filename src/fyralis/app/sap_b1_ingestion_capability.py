@@ -21,7 +21,11 @@ from fyralis.connectors.sap_b1.types import SapB1ConfigV1
 from fyralis.evidence import EvidenceLedger, SourceDescriptor
 from fyralis.ingestion.coordinator import IngestionCoordinator
 from fyralis.ingestion.outcomes import IngestionDeliveryOutcomeV1, NormalizedDeliveryV1
-from fyralis.ingestion.sap_b1 import SAP_NORMALIZER_VERSION, TrustedSapB1AuthorityV1
+from fyralis.ingestion.sap_b1 import (
+    SAP_GROUNDING_POLICY,
+    SAP_NORMALIZER_VERSION,
+    TrustedSapB1AuthorityV1,
+)
 from fyralis.ingestion.types import AuthorityAssertionV1, NormalizedEnvelopeV1
 
 
@@ -65,6 +69,7 @@ def sap_b1_evidence_registration_v1(
         EvidenceLedger(connect),
         clock=clock,
         accepted_normalizer_version=SAP_NORMALIZER_VERSION,
+        source_grounding_policy_version=SAP_GROUNDING_POLICY,
     )
     descriptors = EvidenceLedger(authority_connect)
 

@@ -1,5 +1,23 @@
 # Engineering learnings
 
+## 2026-11-27 — Prove policy issuance and useful native completion separately from custody
+
+The earlier GitHub default-policy incident recurred for SAP: a capable source-specific coordinator
+could store honest Evidence while its shared default and exact worker lacked the source policy.
+Inventory both public defaults and explicit composition roots. Bind the same source-owned policy to
+both, preserve unrelated provider defaults with a focused assertion, and prove real public catalog
+registration → ordinary worker attempts → fresh authorization → actual issued application reads.
+A completed-primary fixture is useful for isolating release fences but cannot prove that new records
+become usable. Correct existing untouched work through an audited exact owner replan; preserve
+arrival-time delivery outcomes instead of relabelling historical custody to look ready.
+
+A successful warm read also does not prove restart: libpq's reported DSN omits effective passwords,
+so a deliberately isolated child can lose authentication. Carry required native connection material
+only in a protected0600 bundle, assert it exists before dispatch, and prove the actual fresh process.
+Keep no-Think acceptance concrete: original custody hashes/IDs, same app originals, zero new worker
+claims on repeat, eligible yet unconsumed outbox and unchanged zero semantic/usage counters.
+[Executed failure, correction and current proof](../reports/sap-b1-plugin-20261126.md).
+
 ## LRN-20261123-CI-RATCHETS — A green bootstrap must expose inherited debt
 
 Turning on a previously non-runnable canonical workflow can reveal failures that predate the CI

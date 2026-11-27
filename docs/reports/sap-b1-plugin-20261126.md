@@ -1,9 +1,10 @@
 # SAP Business One simulator plugin implementation
 
 Date: 2026-11-26; completion scope resumed2026-11-27 from checkpoint c5fc14d2985d73ef89c2cb4b1a39f3fb2b446674.
-Current status: the current seven-stage SAP simulator qualification passed, and a completed
-fabricated database-inspection run remains available locally. This is SAP-local native functional
-qualification; the shared-core capacity gate remains incomplete.
+Current status: deterministic SAP grounding and the simulator-to-native-app read flow are
+qualified on the current candidate. All128 retained original records are natively grounded,
+freshly authorized and readable through the actual app tool. The earlier seven-stage protocol
+qualification remains historical matched-source evidence; shared-core capacity stays incomplete.
 The latest full `qualify-erp-core` attempt, shared-core-qualification-v5, failed cloud capacity:
 3.507275s live scheduling exceeds the unchanged2s bound. It retained64pages/512durable outcomes
 and exact replay. All preceding stages passed; edge capacity and final comparisons did not run.
@@ -15,6 +16,97 @@ The owner explicitly deferred the shared-core scheduling/read optimization and c
 the core gate remains incomplete and its2s target is unchanged. SAP-local completion is a separate
 claim, including an owned retained simulator topology for direct PostgreSQL inspection.
 [Plan and initial lifecycle](../plans/sap-b1-erp-plugin-20261126.md).
+
+## 2026-11-27 — Native grounding and simulator-to-app completion: passed
+
+The owner explicitly authorized this continuation and prohibited **every Think run**, including
+provider-free semantic execution. The completed boundary is source custody → deterministic exact
+collection grounding → separate fresh authorization → issued native application original reads
+and eligible **unconsumed** handoff. No model/embedding/paid call, semantic Assimilation or
+Reconciliation execution, source re-fetch, real SAP, write-back or deployment occurred.
+
+| Requirement → affected paths | Executed proof → limit |
+|---|---|
+| One SAP policy issuer → `ingestion/sap_b1.py`, coordinator defaults and explicit SAP capability | `sap-b1-resource-v1` is source-owned and issued by both public coordinator defaults and the active capability; scoped assertions preserve GitHub/Jira/Discord/unsupported defaults. New native capability deliveries ground successfully. |
+| Real approved contexts → `app/sap_b1_grounding.py`, ObjectRegistry public API, exact worker | Exact source-hash/resource/item/claim/access and accepted durable custody bind current installation generation/digest and enabled resource. Native SHARE fences surround public collection registration and repeat at successful finalization. All four resources use `kind=other` collection contexts, without invented per-record business entities. |
+| Existing mistaken policy → exact owner replan + ordinary leases/attempts | Native old-policy issuance is rejected under wrong source/stale generation/disabled resource, then explicit correction replans the same IDs and real worker completes. Replan changes only untouched pending policy plus existing redrive audit; exact current-policy repeat is a no-op. No completed-primary/readiness seeds. |
+| Fresh grounding/release containment → worker and unchanged SQL059 owners | Paused/generation/resource/relationship faults deny grounding; native pause/resume and explicit resource approval plus native redrive complete corrected work. A pause between registration and finalization denies primary-decision publication, then native recovery succeeds. Wrong-kind exact source identity conflicts through the public registry; duplicate exact references are unique, not ambiguous candidates. Generation rollback is synthetic fault restoration, not qualified successor-generation recovery. |
+| Actual app consumer → demo `ground`/`app`, ToolDispatcher `fyralis.evidence.read` | Issued original reads succeed; wrong tenant/compartment/unissued reads reject with feedback and corrected original read succeeds. Native pause rejects read/claim/single+batch ACK before Python reevaluation; explicit native resume permits corrected read and isolated handoff-only ACK. No semantic worker runs. This is a local service principal, not employee SSO or provider employee-permission qualification. |
+| Native replay and cold boundary → actual TLS simulator/S3-KMS/Kafka/PostgreSQL | One v2 page/eight records grounds and becomes readable. Original encrypted raw replays through new normalized publications and the resumed canonical consumer:16 delivery receipts retain the original8 IDs/heads/receipt coordinates and lineage, with only3 original SAP contacts. A separate interpreter returns identical app originals. Scoped PostgreSQL inputs cover the v1-shaped source path. |
+
+The named current command `scripts/qualify_sap_b1_grounding.py` passed at
+[grounding-qualification-v2](artifacts/sap-b1-plugin-20261126/grounding-qualification-v2/qualification.json):
+3575 exact current source pins;102 component and13 native cases, zero failures/errors/skips;
+137.090455129s complete wall including serial setup and retirement. This is a functional gate,
+not a latency/SLO claim. `make consolidation-check`, scoped Ruff and scoped source/document
+whitespace checks passed. No unrelated application, Learning/model or core capacity suites ran.
+
+Preserved failed v1:12 native cases and actual TLS grounding/app/raw replay passed, but the cold
+child could not authenticate because libpq's reported DSN omits the effective password and the
+child correctly inherited no credential environment. The corrected mode0600 private bundle carries
+effective authentication explicitly, rejects missing authentication before dispatch and passes the
+actual cold process. The
+[original failure](artifacts/sap-b1-plugin-20261126/grounding-qualification-v1/qualification.json),
+JUnit and content-free logs remain. No credential enters public proof. Both owned ephemeral proof
+topologies retired through the existing exact-OID/client/catalog and label-owned cleanup boundaries.
+
+### The owner's retained128 original records are now usable
+
+The existing `sap-b1-inspection-v2` database `sap_b1_demo_bbee3a0fac33`/OID16384 remains alive at
+port53749 with its original TLS supervisor and source. Fresh commands performed128 audited policy
+replans,128 genuine worker attempts,128 resolved primary decisions and128 separate authorizations.
+Only four approved collection Objects were registered. All128 current work rows are
+`READY_FOR_THINK`, while the original immutable delivery outcomes correctly remain
+`EVIDENCE_STORED_PENDING_GROUNDING`: those outcomes describe custody at arrival, not current readiness.
+
+Both fresh-process app calls returned all128 original records,32/resource, through the registered
+native tool with exact output equality. Repeat grounding claims0 work and preserves route IDs.
+Whole-table hashes for128 Evidence,128 source heads,128 normalized receipts and16 raw attempts,
+plus all original IDs, are byte-equal to the before snapshot. Fresh native release predicates find
+128 eligible handoffs, but actual outbox state is128pending,0attempts,0published. Semantic
+runs/attempts/searches and allowance/usage/budget counts remain0. No record was manually marked ready.
+Root independently invoked the actual public app CLI in a fresh process and recomputed all four
+live immutable table hashes; all128 originals, current readiness and zero semantic/usage counters
+matched. No outbox route was consumed by that independent audit.
+
+Proof: [before](artifacts/sap-b1-plugin-20261126/retained-grounding-v1/before.json),
+[real grounding](artifacts/sap-b1-plugin-20261126/retained-grounding-v1/ground-first.json),
+[zero-claim repeat](artifacts/sap-b1-plugin-20261126/retained-grounding-v1/ground-repeat.json),
+[actual app originals](artifacts/sap-b1-plugin-20261126/retained-grounding-v1/app-first.json),
+[cold app originals](artifacts/sap-b1-plugin-20261126/retained-grounding-v1/app-cold.json),
+[verified after state](artifacts/sap-b1-plugin-20261126/retained-grounding-v1/after.json).
+
+Exactly the existing three owned containers and one network remain for current user app/SQL
+inspection; its catalog contains only postgres and the retained demo,0 clients at the closeout
+snapshot. No full database copy was created. Both new completed proof topologies are absent;
+free space9,118,076,928bytes at the
+[retention closeout](artifacts/sap-b1-plugin-20261126/retained-grounding-v1/retention.json).
+The existing explicit `stop` remains cleanup owner after inspection; it was not invoked on this run.
+
+### Actual current team and lifecycle
+
+The [v3 selected metadata](artifacts/sap-b1-plugin-20261126/agent-runtime-selection-v3.json) binds
+master `01a21b72-1828-7103-9c86-b4ec75d34ae8` to GPT-6.1/high,
+grounding specialist `01a21b72-f917-73c2-82fe-bb246450c3c6` to GPT-6.1/medium and
+app specialist `01a21b73-26ee-72f2-80aa-e384144fbb4a` to GPT-6.1/medium. Master and root independently
+verified actual session_meta IDs/paths and every complete model/effort context; no substitution.
+Historical v1/v2 manifests and protocol receipts remain unchanged.
+
+Added source grounding helpers, scoped component/native/cold witnesses, focused qualification and
+versioned receipts. Modified only source policy issuance, existing exact worker SAP dispatch/fence,
+retained operator commands and documentation. Superseded active unconfigured SAP issuance; retained
+historical old rows receive explicit audit/replan. Removed no historical evidence or migrations.
+No schema/migration, dependency, runtime flag, role/release-policy, raw/normalized contract, UI,
+service framework or second canonical writer was added. Existing release-isolation fixtures remain
+historical controls and are not this completion's positive witness. There is no compatibility
+bridge or postponed temporary cleanup.
+
+Remaining gaps: no Think execution or semantic-quality claim, continuous managed SAP onboarding,
+SAP employee permissions, real SAP/engines/hosters, SAP edge, deployment least privilege, production
+or sustained reliability qualification. The same explicit SAP approval and bounded local command
+path is qualified; ManagedSourcePreThinkWorker's separate managed-onboarding path stays unchanged.
+The owner-deferred core2s gate remains open at3.507275s, without rerun, target change or optimization
+claim. No other paused run or allowance was resumed.
 
 ## Authorization, base and actual models
 
@@ -121,12 +213,12 @@ receipts and actual active-client refusal→close→retry/catalog-absence proof:
 Earlier strict-JSON incidents were consulted; the focused local demo gate now checks that same
 failure family rather than weakening contract strictness.
 
-## 2026-11-27 current seven-stage qualification: passed
+## 2026-11-27 earlier seven-stage protocol qualification: passed
 
 `make qualify-sap-b1 SAP_B1_OUTPUT=docs/reports/artifacts/sap-b1-plugin-20261126/qualification-v2`
 with the explicit current v2 runtime manifest exited0. Whole command wall time was581.631128778s,
-including serial isolated setup and cleanup. The final3569 source pins exactly match the current
-candidate, including SAP plan/runbook/demo files, and actual runtime metadata still matches all
+including serial isolated setup and cleanup. The final3569 source pins matched the then-current
+47aaca8c candidate, including SAP plan/runbook/demo files, and actual runtime metadata matched all
 three approved sessions. Runtime manifest SHA is
 `67d1cdedc5a81b7df4275d6e27bba87b6203d51971073d3991ba980bfc89f297`.
 

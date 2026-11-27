@@ -27,6 +27,7 @@ from fyralis.ingestion.types import (
     TrustedSourceAuthorityV1,
 )
 
+SAP_GROUNDING_POLICY: Final = "sap-b1-resource-v1"
 SAP_NORMALIZER_VERSION: Final = "sap-b1-observation-normalizer-v1"
 SAP_REFERENCE_NAMESPACE: Final = "sap_b1.resource.identity.v1"
 SAP_RELATIONSHIP: Final = "record_belongs_to_sap_b1_resource"
