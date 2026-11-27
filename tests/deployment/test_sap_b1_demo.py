@@ -146,3 +146,137 @@ def test_native_jsonb_custody_timestamp_roundtrip_keeps_exact_receipt():
     payload = json.loads(expected.model_dump_json())
     assert isinstance(payload["captured_at"], str)
     assert demo.custody_receipt_from_json(payload) == expected
+
+
+def test_cold_private_runtime_carries_native_s3_authentication(tmp_path):
+    import os
+    import subprocess
+    import sys
+
+    aws = {
+        "AWS_ACCESS_KEY_ID": "fabricated-access",
+        "AWS_SECRET_ACCESS_KEY": "fabricated-secret",
+        "AWS_DEFAULT_REGION": "us-east-1",
+        "AWS_EC2_METADATA_DISABLED": "true",
+        "AWS_CA_BUNDLE": "/fabricated/ca.pem",
+    }
+    environment = demo.sync_runtime_environment(
+        {
+            **aws,
+            "FYRALIS_ERP_RAW_BUCKET": "fabricated",
+            "PGSSLMODE": "verify-full",
+            "UNRELATED": "omit",
+        }
+    )
+    assert "UNRELATED" not in environment
+    bundle = tmp_path / "runtime-environment.json"
+    demo.write_json(bundle, environment)
+    assert stat.S_IMODE(bundle.stat().st_mode) == 0o600
+    script = (
+        "import json,os,sys;"
+        "b=json.load(open(sys.argv[1]));os.environ.update(b);"
+        "assert all(os.environ[k]==v for k,v in b.items());"
+        "assert os.environ['FYRALIS_THINK_ENABLED']=='false';"
+        "assert os.environ['FYRALIS_ROUTE_RELEASE_ENABLED']=='false';"
+        "print('cold-native-environment-complete')"
+    )
+    child = subprocess.run(
+        [sys.executable, "-c", script, str(bundle)],
+        env={"PATH": os.environ["PATH"]},
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    assert child.returncode == 0 and child.stdout.strip() == "cold-native-environment-complete"
+    assert environment.items() >= aws.items()
+
+
+def test_foreground_failure_replaces_stale_success_and_explicit_rerun_completes(
+    tmp_path, monkeypatch, capsys
+):
+    import sys
+    from contextlib import nullcontext
+
+    from fyralis.app.sap_b1_sync import SapB1SyncCycleResultV1
+
+    root = tmp_path / "fixture"
+    root.mkdir()
+    monkeypatch.setattr(demo, "BASE", tmp_path)
+    demo.write_json(root / "status.json", {"state": "ready"})
+    demo.write_json(root / "private.json", {"database_dsn": "never-connected"})
+    demo.write_json(
+        root / "runtime-environment.json",
+        {
+            "FYRALIS_THINK_ENABLED": "false",
+            "FYRALIS_ROUTE_RELEASE_ENABLED": "false",
+            "FYRALIS_ERP_TLS_CA": "/fabricated/ca.pem",
+        },
+    )
+    demo.write_json(root / "sync-proof.json", {"state": "cycle_complete", "cycles": 99})
+    installation = SimpleNamespace(tenant_id="tenant", source_instance_id="source")
+    monkeypatch.setattr(
+        demo, "demo_bindings", lambda _: (installation, {("tenant", "source"): (object(),)})
+    )
+    monkeypatch.setattr(demo, "native_pipeline", lambda *args, **kwargs: nullcontext(object()))
+    monkeypatch.setattr(
+        "fyralis.connectors.runtime.S3RawObjectStore", lambda _: nullcontext(object())
+    )
+    monkeypatch.setattr(
+        "fyralis.connectors.runtime.KafkaConfirmedPublisher",
+        lambda _: SimpleNamespace(close=lambda: None),
+    )
+    monkeypatch.setattr("fyralis.connectors.runtime.PostgresAcquisitionState", lambda _: object())
+    monkeypatch.setattr(
+        "fyralis.connectors.sap_b1.acquisition.SapB1CloudExecutorV1", lambda **kwargs: object()
+    )
+    monkeypatch.setattr("tests.support.erp_synthetic.kafka_config", lambda: object())
+    monkeypatch.setattr("tests.support.erp_synthetic.s3_config", lambda: object())
+    monkeypatch.setattr("ssl.create_default_context", lambda **kwargs: None)
+    failed = True
+
+    class Runner:
+        def __init__(self, **kwargs):
+            pass
+
+        def run_cycle(self):
+            if failed:
+                raise RuntimeError("private provider response must not escape")
+            return SapB1SyncCycleResultV1(1, ("Items",), False)
+
+    monkeypatch.setattr("fyralis.app.sap_b1_sync.SapB1SyncRunnerV1", Runner)
+    monkeypatch.setattr(sys, "argv", [str(PATH), "sync", "--name", "fixture", "--cycles", "1"])
+    assert demo.main() == 1
+    output = json.loads(capsys.readouterr().out)
+    assert output["state"] == "action_required" and output["error_type"] == "RuntimeError"
+    assert "explicitly rerun" in output["next_action"]
+    assert "private provider response" not in json.dumps(output)
+    assert demo.load(root / "sync-proof.json")["state"] == "action_required"
+    assert stat.S_IMODE((root / "sync.lock").stat().st_mode) == 0o600
+    failed = False
+    assert demo.main() == 0
+    assert json.loads(capsys.readouterr().out)["state"] == "complete"
+    assert demo.load(root / "sync-proof.json")["state"] == "cycle_complete"
+
+
+def test_rejected_concurrent_sync_preserves_active_owner_receipt(tmp_path, monkeypatch):
+    import fcntl
+
+    root = tmp_path / "fixture"
+    root.mkdir()
+    demo.write_json(
+        root / "runtime-environment.json",
+        {
+            "FYRALIS_THINK_ENABLED": "false",
+            "FYRALIS_ROUTE_RELEASE_ENABLED": "false",
+        },
+    )
+    demo.write_json(root / "private.json", {"database_dsn": "never-connected"})
+    owner = {"state": "cycle_complete", "cycles": 7}
+    demo.write_json(root / "sync-proof.json", owner)
+    installation = SimpleNamespace(tenant_id="tenant", source_instance_id="source")
+    monkeypatch.setattr(demo, "demo_bindings", lambda _: (installation, {("tenant", "source"): ()}))
+    with (root / "sync.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        result = demo.run_sync(root, cycles=1)
+    assert result["state"] == "action_required"
+    assert demo.load(root / "sync-proof.json") == owner

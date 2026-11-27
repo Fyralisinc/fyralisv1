@@ -1,9 +1,10 @@
 # SAP Business One simulator plugin implementation
 
 Date: 2026-11-26; completion scope resumed2026-11-27 from checkpoint c5fc14d2985d73ef89c2cb4b1a39f3fb2b446674.
-Current status: deterministic SAP grounding and the simulator-to-native-app read flow are
-qualified on the current candidate. All128 retained original records are natively grounded,
-freshly authorized and readable through the actual app tool. The earlier seven-stage protocol
+Current status: explicit continuous local SAP snapshot synchronization, automatic native grounding /
+fresh authorization and current-head app reads are qualified by current v3 and a fresh bounded
+retained public profile. Its129current heads are usable automatically, with386immutable observations;
+the original128inspection records and their custody remain unchanged. The earlier seven-stage protocol
 qualification remains historical matched-source evidence; shared-core capacity stays incomplete.
 The latest full `qualify-erp-core` attempt, shared-core-qualification-v5, failed cloud capacity:
 3.507275s live scheduling exceeds the unchanged2s bound. It retained64pages/512durable outcomes
@@ -16,6 +17,161 @@ The owner explicitly deferred the shared-core scheduling/read optimization and c
 the core gate remains incomplete and its2s target is unchanged. SAP-local completion is a separate
 claim, including an owned retained simulator topology for direct PostgreSQL inspection.
 [Plan and initial lifecycle](../plans/sap-b1-erp-plugin-20261126.md).
+
+## 2026-11-27 — Continuous local synchronization
+
+The owner separately authorizes explicit foreground repeated simulator snapshots and automatic
+native grounding/authorization, while prohibiting every Think execution, including provider-free
+semantic execution. Real SAP, models/embeddings/paid calls, write-back, production and other paused
+runs remain excluded. The2s core gate remains open at3.507275s; no optimization or capacity rerun.
+
+| Requirement | Active affected paths | Current proof boundary |
+|---|---|---|
+| Bounded repeated scans | `app/sap_b1_sync.py`, SAP executor and native cycle_page_count | One scan/resource/cycle, unfinished checkpoint resume, terminal live refresh, completed backfill idle.64pages/scan and256/cycle; durable provider allowances unchanged. Native66terminal-capture/fresh-process65th-page witnesses are separate from TLS mutation proof. |
+| Automatic usefulness | native raw/canonical workers, demo exact drain/ground_pending, ordinary ExactGroundingWorker and AuthorizationCoordinator | Each latest exact page's expected records/control must have durable canonical receipts; transient KafkaNone is not success. Current-policy pending work alone is processed, with current-head readiness checked; no manual readiness, legacy replan or implicit fault redrive. |
+| Native application read | demo ToolDispatcher issued `fyralis.evidence.read` | Keyset pages of at most128current heads, independent of accumulated immutable observation history. Fresh SQL059 authority remains enforced. |
+| Restart and correction | stable retained-name Kafka groups, acquisition receipt/CAS, canonical-before-ground recovery | Native consumers close/reopen at phase boundaries; original exact captured bytes/IDs are retained. Pause/fault is actionable and requires explicit existing native correction; no allowance reset or automatic resume. |
+| Operator lifecycle | existing native harness supervisor plus foreground `sync` and controlled fixture-only `mutate` | Private mode0600 state outside Git; finite `--cycles` or Ctrl-C/SIGTERM; latest bounded receipt/counters. Original inspection topology remains alive unchanged. Explicit `stop` checks clients/OID/catalog and owns retirement. |
+
+Lifecycle: added only cycle composition, focused serial qualifier/tests, controlled fixture mutation
+and v4 provenance. Modified native scan-bound selection, retained operator wiring/private config,
+automatic pending grounding and paged head reads. No schema, migration, role/release policy,
+dependency, UI, flags, service framework, second canonical writer or changed raw/normalized wire.
+Removed the lifetime64cursor guard; preserved64per-scan bounds, exact replay, original receipts,
+historical v1-v3 artifacts and the explicit legacy `ground` correction path. No temporary bridge or
+new unattended scheduler exists; no full database copy is needed.
+
+New scans intentionally preserve observation revisions even for unchanged content; this is not
+semantic deduplication. Exact capture replay remains idempotent. Mutable offset snapshots make no
+delta, deletion, point-in-time completeness or provider-history promise. Outstanding semantic routes
+remain durably pending with zero attempts when Think is disabled; they are neither purged nor ACKed.
+
+The current named command is `scripts/qualify_sap_b1_sync.py`, with exact source pins and actual
+[v4 team metadata](artifacts/sap-b1-plugin-20261126/agent-runtime-selection-v4.json): master
+01a21b9d-e702-73f0-b3f5-ae2e36fea407 high, runtime01a21b9f-2ff1-7e81-96e8-c34cdbf72d4e medium,
+proof01a21b9f-60d7-7d03-9b6c-051f4849b30b medium, all actual gpt-6.1-sol contexts checked by
+master and root. Historical manifests and receipts remain unchanged. The command runs only scoped
+components, SAP native acquisition and continuous TLS mutation/app proof, never semantic suites.
+
+Preserved engineering failures/corrections: initial default local PostgreSQL setup rejected the
+missing local role before any native assertion ran; qualification uses the existing authorized TLS
+harness instead. A qualification mechanics test initially expected the wrong status literal, fixed
+without weakening the gate. Frozen review found the first foreground private environment omitted
+existing S3 AWS credentials/CA: native harness tests inherit these, so they cannot establish an
+isolated public CLI boundary. The exact protected five-variable export and actual clean-process CLI
+proof are required before public continuous handoff is qualified.
+
+The first [sync qualification](artifacts/sap-b1-plugin-20261126/sync-qualification-v1/qualification.json)
+failed481.592883828s after94component passes and17native acquisition passes. The TLS test completed
+129head cold recovery, then its proof read `original.content` instead of actual
+`original.candidate.content`. This is a proof-schema error, not a claimed runtime/correction pass;
+all failed traces and receipts remain and the owned topology retired. The second candidate corrects
+that assertion, covers the existing empty-page control consumer, and retains bulk application reads
+at the explicit completion/recovery boundaries while grounding every page through the active worker.
+No source page workload, provider allowance or runtime policy was relaxed.
+
+The [second sync qualification](artifacts/sap-b1-plugin-20261126/sync-qualification-v2/qualification.json)
+passed97component and18native cases with3580matching pins in420.950139241s. Its43observed TLS
+captures,322Evidence/129heads,323durable outcomes including empty control, fresh pause/correction
+and exact replay are valid finite evidence. Review then found two actual long-lived collectors:
+RecordedConsumer/NativeSapTrace in foreground composition and simulator.contacts in the retained
+supervisor. That finite pass did not qualify indefinite collector retention. Preserve the
+[exact six affected v2 source files and diff](artifacts/sap-b1-plugin-20261126/sync-v2-source-custody/manifest.json).
+
+The final candidate selects plain native consumers/workers in `sync` and forbids both observer
+constructors in an added real native page/update/read/raw-lineage positive. Finite observed proof
+mode remains deliberate. Retained simulator history is capped256 with a monotonic total/ordinal;
+actual HTTPS overflow/default-preservation witnesses cover the cap. Native consumer pending maps
+are already bounded and committed entries removed; topic/partition sets are fixed. Publisher
+outcomes, grounding batches/decisions and app originals are bounded per call; the loop stores only
+latest receipt/counters. Sessions remain capped8 and operator fixture replacement512records/64KiB.
+This closes the two evidenced histories; it is not whole-process or sustained memory qualification.
+
+The first [finite public profile](artifacts/sap-b1-plugin-20261126/retained-sync-v1/after.json)
+used clean child environments and one foreground two-cycle process. Acknowledged fixture update/add
+between automatic cycles produced129app-readable current heads; a fresh process completed an
+unchanged third cycle. It retained50captures/386immutable observations,386genuine grounding attempts/
+resolved primary/READY authorization receipts and386pending routes with0attempts. Exactly129current
+heads are READY;257superseded observations correctly remain ACCESS_PARKED. The external assertion
+that all historical work stays READY was mistaken, corrected read-only without altering native
+readiness. First128Evidence,16attempt and128canonical-receipt subset hashes remained equal.
+
+That observed supervisor is superseded and
+[retired](artifacts/sap-b1-plugin-20261126/retained-sync-v1/retirement.json); the original inspection DB
+remains intact. One optional extra v1coordinate export failed because it guessed cursor_after_value;
+a combined shell continued to authorized stop. Existing compact receipts above were already saved,
+but the optional full50/386coordinate export was not. Preserve the
+[explicit gap](artifacts/sap-b1-plugin-20261126/retained-sync-v1/optional-custody-export-failure.json);
+do not reconstruct or claim that missing custody. Final retained export uses actual native schema
+and separate success-checked read-only export/verification calls, and keeps its database alive.
+
+### Final current native gate and bounded public handoff: passed
+
+[Sync qualification-v3](artifacts/sap-b1-plugin-20261126/sync-qualification-v3/qualification.json)
+passed141component/18native cases, zero failures/errors/skips, all3580current source pins and actual
+v4High/Medium/Medium contexts. Complete functional wall449.225430588s includes serial setup/cleanup;
+this is not latency optimization or an SLO. All three disposable qualification topologies retired.
+Eight observed phases retain43raw deliveries/322Evidence+one control and zero observation errors;
+the added actual plain native page preserves those assertions and reaches44GETs,323Evidence,
+129heads and one control. Collector construction is forbidden in that positive. Component HTTPS
+cap overflow/default preservation and native66capture/65th-page restart controls passed.
+
+The [fresh bounded public profile](artifacts/sap-b1-plugin-20261126/retained-sync-v2/after.json)
+keeps `sap-b1-sync-inspection-v2`, database `sap_b1_demo_a5bd25411d41`, OID16384, port58291,
+supervisor1899534, owner `fyralis-erp-proof-27df88dbc928`. It was created fresh from migrations,
+not copied from the original or company data. Protected runtime state carries native effective
+PostgreSQL/S3 authentication; every public command used only PATH/PYTHONPATH inheritance.
+One foreground two-cycle command ACKed an independent fixture update/add before its next cycle;
+that same process discovered both automatically. A separate process completed an unchanged cycle.
+No `ground` command, manual ready mark, policy replan, fault redrive or provider allowance reset.
+The foreground exited; only the inspection infrastructure supervisor remains.
+
+Actual final result:50captures/386canonical receipts/386immutable observations,129current heads
+(Items33 and32each other resource),386genuine grounding attempts/resolved primary/READY authorization
+receipts,4collection Objects and0redrives. Current heads are129READY;257superseded observations
+remain natively ACCESS_PARKED. All386routes are pending with0attempts/0published; three semantic
+and five usage/budget counters remain0. No provider HTTP contact count is inferred from50captures.
+First128Evidence,16attempts and128receipt subset hashes remain exactly equal; current source heads
+correctly advance. Exact [native custody export](artifacts/sap-b1-plugin-20261126/retained-sync-v2/custody.json)
+and [separate read-only verification](artifacts/sap-b1-plugin-20261126/retained-sync-v2/custody-verification.json)
+passed before handoff; the database remains alive.
+
+The [root independent audit](artifacts/sap-b1-plugin-20261126/retained-sync-v2/root-independent-audit.json)
+read and SHA-verified all50actual encrypted-store raw objects, validated all386canonical rows against
+exact raw records/broker coordinates, and read all129current originals through two fresh public app
+processes. Both changed/new item names, fresh readiness, native worker/authorization custody,
+zero semantic/usage/outbox consumption and all three first-subset hashes matched. Root also recomputed
+all four immutable whole-table hashes on the separate original128inspection DB; all remain equal.
+Current source/runtime pins match the v3 receipt. No provider refetch or Think run occurred.
+
+The bounded retained name already exists: use `status`, `app` and foreground `sync` directly with
+`--name sap-b1-sync-inspection-v2`; use `start` only with a different fresh name. For example,
+`PYTHONPATH=src:. .venv/bin/python deploy/local/erp-core/sap_b1_demo.py sync --name sap-b1-sync-inspection-v2`
+runs until Ctrl-C/SIGTERM; add `--cycles 1` for one bounded scan. No foreground sync is left running
+at closeout. `app` returns128heads plus its next-page cursor for the129th record. After inspection,
+close external SQL clients and use the existing explicit `stop` for the exact named topology.
+
+Removed now: lifetime64cursor guard, per-delivery proof histories from foreground runtime, uncapped
+retained fixture contacts, and superseded owned finite inspection-v1 topology. Preserved deliberately:
+finite observed proof mode, native owners/fences/budgets, parked historical work, original inspection,
+all failed receipts, six exact v2 source files and v1-v4 provenance. Original and final bounded
+inspection have current user consumers; explicit `stop` owns their eventual native retirement.
+No migration/schema, role, dependency, UI, release policy, second writer, temporary compatibility
+bridge or new unattended scheduler. The2s core failure remains3.507275s with work/reruns deferred.
+
+[Retention closeout](artifacts/sap-b1-plugin-20261126/retained-sync-v2/retention.json) records exactly
+six containers/two networks for the original and final current inspection consumers, their exact
+native OIDs/catalogs and explicit stop ownership, zero foreground sync processes, all completed proof
+resources retired and8,922,771,456free bytes at the snapshot. A scoped
+[public-artifact privacy check](artifacts/sap-b1-plugin-20261126/retained-sync-v2/privacy-check.json)
+found no matches for ten actual native DB/S3 private values across75new public artifact files and
+no private-key PEM. Credentials remain in protected operator state outside Git. Scoped Ruff/format,
+`make consolidation-check` and source/document whitespace review passed; no unrelated application,
+frontend, semantic/model or core capacity suite ran.
+
+Remaining gaps are sustained operation, managed SAP onboarding, employee permission mapping, real
+SAP/engines/hosters, SAP edge, deployment least privilege, semantic quality and production. No local
+passing count closes those claims or the deferred core performance requirement.
 
 ## 2026-11-27 — Native grounding and simulator-to-app completion: passed
 
@@ -315,8 +471,9 @@ These document protocol behavior; the simulator does not certify a real release 
   and pauses further reads only after its durable cursor CAS. Actual expiry before custody still
   denies preparation; those bytes/session may require explicit correction and reread. Operator
   cleanup contacts are separate from native page contacts.
-- At most8records/65536raw bytes per page; one page per assignment and64cursor positions per
-  resource/generation. Public config is bounded64KiB; mounted credential16KiB, regular non-symlink
+- At most8records/65536raw bytes per page; one page per assignment and64pages per scan.
+  The original64lifetime cursor-position guard is superseded by native per-cycle counting in the
+  continuous slice; provider attempt budgets remain unchanged. Public config is bounded64KiB; mounted credential16KiB, regular non-symlink
   mode0600. Socket/body contact timeouts are2s; adversarial slow HTTP headers do not have a strict
   total-wall deadline and are outside qualification.
 - Full generic source record JSON is preserved as snapshot text; Decimal emits exact finite JSON
@@ -326,7 +483,8 @@ These document protocol behavior; the simulator does not certify a real release 
   are not silently made reliable. Cancellation is retained source content, not deletion/retraction.
 - Later live refresh is explicit --refresh, one-shot per invocation, retaining the old terminal
   cursor until the new page's custody/CAS; normal completed polls idle. Backfill remains terminal.
-  No continuous-sync scheduler or source-history guarantee is claimed.
+  The explicit foreground continuous command now composes repeated bounded scans; no unattended
+  scheduler or source-history guarantee is claimed.
 - OAuth/OIDC/SSO, metadata discovery, batch, SQLQueries/DI/direct DB, write-back, compressed payloads,
   attachment/UDO resources and webhook/EventNotification integration are unsupported in this plugin.
   SAP may have documented version-gated capabilities; unsupported here does not mean absent in SAP.
@@ -522,8 +680,10 @@ never changed. Source review and actual owner counts are separate from executed 
 
 Selected backfill semantics are bounded native snapshot acquisition, not historical range queries.
 The native executor proves completed backfill idles and cannot refresh; SAP historical range
-filtering/continuous synchronization is not implemented. The configured CLI native proof covers
-live scan plus explicit later refresh; mixed live/backfill selection is not qualified by that case.
+filtering is not implemented. At that checkpoint continuous synchronization was also absent;
+the later continuous slice above supersedes only that limitation through explicit local cycles.
+The earlier configured CLI native proof covers live scan plus explicit later refresh; mixed
+live/backfill selection is not qualified by that case.
 
 ## 2026-11-26 — Owner-stopped checkpoint
 

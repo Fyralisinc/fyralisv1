@@ -70,6 +70,51 @@ policy/claim mismatch and unresolved/ambiguous references where the existing API
 Claims remain separated: component, local native simulator/app integration, live provider,
 deployment and production. The last three remain unverified.
 
+### 2026-11-27 — Authorized continuous local simulator synchronization
+
+The owner authorizes explicit foreground continuous snapshot cycles against the local simulator,
+including automatic ordinary grounding and fresh authorization after durable canonical delivery.
+No Think (including provider-free semantic execution), model/embedding/paid call, real SAP,
+write-back or production activation. The core capacity failure remains3.507275s against unchanged2s;
+optimization and reruns stay deferred.
+
+Requirement: source changes must become native application-readable automatically, without manual
+ready marks or an operator invoking `ground` for each cycle. Reuse full snapshots and existing
+observation revisions; unchanged new scans remain new observations, while exact capture replay stays
+idempotent. No delta, deletion, immutable snapshot or source-history guarantee is added.
+
+Affected inventory: native SAP executor lease/reservation/custody/CAS and existing per-cycle page
+count; stable raw/canonical consumer groups and durable offsets; shared SAP policy issuance and
+ordinary exact grounding worker; AuthorizationCoordinator and fresh SQL059 reads; issued native
+ToolDispatcher reads; retained simulator operator start/sync/stop commands and private state.
+Existing lifetime cursor-version64 guard incorrectly stops later scans: replace only that bound
+with the native cycle_page_count owner, preserving64pages per scan and provider budgets.
+
+Lifecycle: add a small bounded cycle composition and current source/runtime-pinned no-Think sync
+qualification; modify retained demo foreground orchestration and bounded pending/current-head reads.
+Add versioned v4 runtime evidence and new receipts, preserving every v1-v3 receipt and original
+inspection topology. No schema, migration, role, dependency, flag, UI, framework, alternate writer,
+semantic worker or permanent background scheduler. No obsolete wire contract or compatibility path.
+The original supervisor stays alive unchanged; a fresh explicit demo can host the new sync command.
+Explicit `stop` owns any newly retained topology, after client/OID checks; disposable proof topologies
+retain automatic harness cleanup. No full database copy is needed.
+
+Acceptance: TLS simulator update/add -> exact raw/normalization/canonical -> ordinary grounding/fresh
+native authorization -> actual application reads; unchanged rescan and exact replay controls; stable
+consumer restart mid-scan and after canonical-before-ground; more than64 cumulative pages while
+per-scan64 remains enforced; pause/fault denial and explicit correction without allowance resets or
+automatic legacy replan/redrive. All semantic executions and outbox consumption must remain zero.
+Provider-free local native passage is separate from real SAP, deployment and production claims.
+
+The bounded-state review found finite proof observers retained every delivery in the foreground
+composition and the retained simulator retained every contact. Remove both from the unbounded
+operator path: plain native consumers/workers there, optional capped simulator contact history256
+with monotonic counters, preserving finite observed qualification mode. Extend the same scoped gate
+with observer-constructor tripwires, a real native plain-page positive and actual TLS cap overflow.
+Preserve v1/v2 receipts and the exact affected v2 source bytes. The finite observed inspection-v1 is
+superseded and retired after compact proof; retain a fresh bounded supervisor inspection-v2 instead.
+No cache framework, memory benchmark, core latency work or schema is added.
+
 ## Requirement and active inventory
 
 Missing requirement: an honestly identified SAP protocol plugin must use existing native owners;

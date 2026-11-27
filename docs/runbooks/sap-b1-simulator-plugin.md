@@ -51,7 +51,8 @@ PYTHONPATH=src .venv/bin/python -m fyralis.app.sap_b1_runtime \
 and idles at terminal state. It never automatically starts another snapshot cycle. A later
 explicit `--refresh` starts the first selected completed live resource once per invocation,
 retaining the old checkpoint until new page custody/CAS. It cannot restart completed backfill.
-There is no continuous-sync scheduler or SAP delta/history/deletion guarantee.
+That role loop has no scheduler or SAP delta/history/deletion guarantee. The explicit local demo
+`sync` command below composes repeated scans and automatic native grounding.
 
 The two downstream roles use the same public config and their existing central transports; they
 receive neither mounted SAP credentials nor provider CA/network access:
@@ -101,6 +102,79 @@ qualification claim. The owner deferred core scheduling optimization and capacit
 the core remains incomplete at3.507275s against the unchanged2s target. SAP-local qualification is
 reported separately. A local simulator pass cannot be promoted to live SAP, deployment, production
 or SAP edge qualification.
+
+## Explicit continuous local synchronization
+
+Create a fresh named topology for this runtime. The older `sap-b1-inspection-v2` supervisor remains
+alive with its original immutable receipts; it cannot load new commands into its running process.
+The fresh topology uses the same native TLS harness, without a database copy or new service.
+
+```sh
+PYTHONPATH=src:. .venv/bin/python deploy/local/erp-core/sap_b1_demo.py start --name sap-b1-sync-inspection-v2
+PYTHONPATH=src:. .venv/bin/python deploy/local/erp-core/sap_b1_demo.py sync --name sap-b1-sync-inspection-v2 --cycles 1 --interval-seconds 5
+PYTHONPATH=src:. .venv/bin/python deploy/local/erp-core/sap_b1_demo.py app --name sap-b1-sync-inspection-v2
+```
+
+Omit `--cycles` to poll in the foreground until Ctrl-C/SIGTERM. Each scan has at most64pages per
+approved resource, at most256pages per cycle and at most8records/page. Repeated cycles retain native
+provider budgets and checkpoints; a lifetime cursor-version count does not stop future scans.
+The foreground path uses plain native consumers/workers: finite qualification's RecordedConsumer
+and NativeSapTrace histories are not constructed. The retained simulator keeps only its latest256
+content-free contacts with a separate monotonic total/ordinal; sessions are capped at8 and fixture
+replacement remains bounded512records/64KiB per resource. Durable observation/outbox history remains
+in native storage and is not purged when Think is disabled. This bounds the identified in-memory
+collectors; it is not sustained-operation or whole-process memory qualification.
+One foreground process holds the local sync lock. It retains only the latest bounded receipt and
+cumulative counters in protected private state. No polling process is detached by `sync`.
+The infrastructure supervisor stays alive for inspection; `stop` below owns its retirement.
+Protected state includes the existing PostgreSQL and S3 effective authentication/CA material needed
+by a clean foreground process; no shell credential inheritance is required. A failed invocation
+replaces the latest sync receipt with content-free `action_required`, returns nonzero and exposes
+the explicit correction/rerun action under `status`. It preserves native cursors, budgets and bytes;
+a successful explicit rerun replaces that condition. Provider error payloads are not printed.
+
+Each captured page crosses exact raw custody, confirmed normalization and durable canonical receipt
+before ordinary exact grounding and fresh AuthorizationCoordinator evaluation. A transient empty
+Kafka poll is not completion: the drain awaits the latest exact raw page's expected durable records
+(or empty-page control), with a finite60s wait and finite delivery counts. Resource affinity preserves
+order. Startup drains the stable retained-name consumer groups and pending grounding first, so a
+process stop between acquisition, canonical commit and grounding retains recoverable native work.
+No manual ready mark, legacy policy replan, fault redrive, allowance reset, semantic worker or outbox
+claim/ACK occurs. A parked/faulted current head fails with an action-required condition. Correct it
+through the existing native owner before explicitly rerunning; pause never resumes automatically.
+
+New scans preserve the existing observation semantics: unchanged source content can create a new
+observation revision. Exact capture replay stays idempotent. Full mutable offset scans do not prove
+source history, deletion, delta completeness or point-in-time snapshots. Fresh application reads
+still enforce current native authority. `app` returns at most128current source heads and
+`next_after_evidence_id`; pass it with `--after-evidence-id` to read the next page. Historical custody
+remains native and is not loaded in full by the app helper.
+
+To change this fabricated simulator deliberately between scans, prepare a JSON array containing
+replacement resource records (at most512 and64KiB), preserving each resource's native key. Then:
+
+```sh
+PYTHONPATH=src:. .venv/bin/python deploy/local/erp-core/sap_b1_demo.py mutate --name sap-b1-sync-inspection-v2 --resource Items --records-file /absolute/path/fabricated-items.json
+PYTHONPATH=src:. .venv/bin/python deploy/local/erp-core/sap_b1_demo.py sync --name sap-b1-sync-inspection-v2 --cycles 1
+```
+
+This mutates only the independent loopback fixture; it is not SAP write-back. Automatic grounding
+makes the changed/new source heads readable by `app`, without a separate `ground` call. Keep source
+mutation outside an active scan. After inspection, stop foreground sync with Ctrl-C, close external
+SQL clients, then run `stop --name sap-b1-sync-inspection-v2`; exact OID/client/catalog checks apply.
+
+The named current source/runtime-pinned qualification is:
+
+```sh
+PYTHONPATH=src:. .venv/bin/python scripts/qualify_sap_b1_sync.py --output-dir docs/reports/artifacts/sap-b1-plugin-20261126/new-sync-candidate
+```
+
+It uses the actual v4 GPT-6.1 high/medium/medium rollout contexts, migration preflight and serial
+native TLS harness. It covers changed/new records, unchanged observations, exact replay, cold stable
+consumer recovery, automatic grounding, paged native application reads, explicit pause/correction,
+more than64cumulative pages and per-scan64restart enforcement. No Think/model/embedding/paid/live SAP
+or core capacity command runs. The2s core gate remains open at3.507275s, with reruns deferred.
+Local simulator passage does not qualify real SAP, deployment, sustained operation or production.
 
 ## Retained local simulator and database inspection
 

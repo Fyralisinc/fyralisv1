@@ -320,6 +320,29 @@ def test_login_read_logout_reuses_one_tls_connection_and_revokes_session(tls_con
         assert [r["operation"] for r in service.contacts] == ["Login", "Items", "Logout"]
 
 
+@pytest.mark.parametrize("max_contacts", [None, 4])
+def test_contact_history_bound_preserves_total_and_monotonic_ordinals(tls_contexts, max_contacts):
+    server, client = tls_contexts
+    options = {} if max_contacts is None else {"max_contacts": max_contacts}
+    with SapB1Simulator(server, **options) as service:
+        for _ in range(3):
+            assert complete_page(
+                service, client, "Items?$orderby=ItemCode"
+            ) == service.expected_page(COMPANIES[0], "Items")
+        assert service.contact_count == 9 and service.active_sessions == 0
+        assert type(service.contacts) is list
+        expected = [
+            {
+                "ordinal": index + 1,
+                "method": ("POST", "GET", "POST")[index % 3],
+                "operation": ("Login", "Items", "Logout")[index % 3],
+                "status": (200, 200, 204)[index % 3],
+            }
+            for index in range(9)
+        ]
+        assert service.contacts == (expected if max_contacts is None else expected[-4:])
+
+
 def test_finite_session_limit_requires_cleanup_then_allows_explicit_correction(tls_contexts):
     server, client = tls_contexts
     with SapB1Simulator(server, session_limit=1) as service:

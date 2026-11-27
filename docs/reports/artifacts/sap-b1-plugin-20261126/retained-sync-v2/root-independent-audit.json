@@ -1,0 +1,91 @@
+{
+  "all_observation_raw_memberships_verified": 386,
+  "all_raw_object_sha256_verified": 50,
+  "allowance_usage_counts": {
+    "connector_runtime.whatsapp_gateway_sent_provider_ids": 0,
+    "connector_runtime.whatsapp_media_allowance_grants": 0,
+    "connector_runtime.whatsapp_media_allowances": 0,
+    "tool_execution.provider_event_inbox": 0,
+    "workflow_assimilation.company_call_budgets": 0
+  },
+  "audited_at_utc": "2026-11-27T07:06:20.893033+00:00",
+  "changed_and_added_original_content_verified": true,
+  "contact_history_limit": 256,
+  "core_capacity_gate": "deferred-unchanged-2s-latest-failure-3.507275s",
+  "current_heads_read": 129,
+  "current_work_states": {
+    "ACCESS_PARKED": 257,
+    "READY_FOR_THINK": 129
+  },
+  "database": "sap_b1_demo_a5bd25411d41",
+  "database_oid": 16384,
+  "first_custody_subset_hashes": {
+    "evidence_items": "42782af2ad5c4d408fc15e8c839c0b696c29b170a4b3822910bbe18ad3e9599f",
+    "normalized_receipts": "754568835fafc8b7a04d185914049049938af1c47fd041574a76bf4952a27333",
+    "raw_attempts": "6b4c0ef1dfe3df007de64e1a4250b709fabb222267a84279396eef05cf59ce14"
+  },
+  "historical_observations_retained": 386,
+  "name": "sap-b1-sync-inspection-v2",
+  "native_app_cli_fresh_processes": 2,
+  "native_ready_authorizations_verified": 386,
+  "native_worker_attempts_verified": 386,
+  "original_128_inspection_all4_hashes_unchanged": true,
+  "post_app_semantic_usage_and_handoff_unchanged": true,
+  "published_routes": 0,
+  "redrives": 0,
+  "resources": {
+    "BusinessPartners": 32,
+    "Invoices": 32,
+    "Items": 33,
+    "Orders": 32
+  },
+  "route_attempts": 0,
+  "routes_pending": 386,
+  "samples": {
+    "BusinessPartners": {
+      "capture_id": "51752ddea24e01dc38607af5f9ee2e05",
+      "evidence_id": "ev_0d1ddc71a3969691428b5a72c30ba361",
+      "raw_offset": 18,
+      "raw_partition": 0,
+      "raw_sha256": "19c63e711fc79534063d1dc690d949ed49e628d18352498dea3d514de31189b4",
+      "raw_topic": "fyralis.v1.raw.sap_b1",
+      "source_item_key": "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-023"
+    },
+    "Invoices": {
+      "capture_id": "abcbd59a6e192576edc0a893c2407bfe",
+      "evidence_id": "ev_0215e2c3c4c7723f28cce01e7d735377",
+      "raw_offset": 9,
+      "raw_partition": 1,
+      "raw_sha256": "022e6cc0605645cff74bed22784a0f7bb9495233b554e565175c90dd85de8928",
+      "raw_topic": "fyralis.v1.raw.sap_b1",
+      "source_item_key": "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/11"
+    },
+    "Items": {
+      "capture_id": "118e63eda9d1f0a22e2c6eb764bf580c",
+      "evidence_id": "ev_0052d6f8c44db1c33897a33b80f14f56",
+      "raw_offset": 12,
+      "raw_partition": 2,
+      "raw_sha256": "4722adb1873205dec90531185b6dc1e40e8077125fe138ffcec75d13841ad199",
+      "raw_topic": "fyralis.v1.raw.sap_b1",
+      "source_item_key": "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-031"
+    },
+    "Orders": {
+      "capture_id": "ffb6abb8dd36e4b2b52e23909a724598",
+      "evidence_id": "ev_22e87d486250e8557e10f5360bac295c",
+      "raw_offset": 22,
+      "raw_partition": 0,
+      "raw_sha256": "01aff1211f29c9ba9d79bd8259923be0dc940ac64a8f08aebb1d96cb7458e6b9",
+      "raw_topic": "fyralis.v1.raw.sap_b1",
+      "source_item_key": "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/20"
+    }
+  },
+  "schema_version": "sap-b1-sync-root-independent-audit-v1",
+  "semantic_counts": {
+    "attempts": 0,
+    "runs": 0,
+    "searches": 0
+  },
+  "source_pins_verified": 3580,
+  "status": "passed-local-native-original-reads-and-exact-custody-no-Think",
+  "think_runs_executed": 0
+}

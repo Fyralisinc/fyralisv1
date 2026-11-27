@@ -88,6 +88,7 @@ class SapB1Simulator:
 
     Set ``fault`` before a request, then clear it for explicit correction. Contacts
     retain only method, known operation, status and ordinal, never payload/cookies.
+    Optional ``max_contacts`` bounds retained history; ``contact_count`` stays cumulative.
     """
 
     def __init__(
@@ -100,6 +101,7 @@ class SapB1Simulator:
         timeout_seconds: float = 2.2,
         session_limit: int = 8,
         logout_failure: bool = False,
+        max_contacts: int | None = None,
     ):
         if not re.fullmatch(r"(?:/[A-Za-z0-9_-]+)*/b1s/v[12]", service_path):
             raise ValueError("invalid Service Layer path")
@@ -107,6 +109,8 @@ class SapB1Simulator:
             raise ValueError("unknown simulator fault")
         if not 1 <= session_limit <= 64:
             raise ValueError("invalid finite session limit")
+        if max_contacts is not None and max_contacts < 1:
+            raise ValueError("invalid contact history limit")
         self.session_limit = session_limit
         self._session_sequence = 0
         self.ssl_context = ssl_context
@@ -116,6 +120,9 @@ class SapB1Simulator:
         self.route_cookie = route_cookie
         self.timeout_seconds = timeout_seconds
         self.contacts: list[dict] = []
+        self.contact_count = 0
+        self.max_contacts = max_contacts
+        self._contact_lock = threading.Lock()
         self._sessions: dict[str, str] = {}
         self._server = None
         self._thread = None
@@ -133,6 +140,20 @@ class SapB1Simulator:
 
     def records(self, company_db: str, resource: str) -> list[dict]:
         return copy.deepcopy(self._records[company_db][resource])
+
+    def replace_records(self, company_db: str, resource: str, records: list[dict]) -> None:
+        """Explicit local fixture mutation between bounded scans; never a SAP write API."""
+        if company_db not in COMPANIES or resource not in RESOURCE_KEYS:
+            raise ValueError("unknown fabricated resource")
+        key = RESOURCE_KEYS[resource]
+        if any(key not in row for row in records):
+            raise ValueError("fabricated records require their resource key")
+        if len({row[key] for row in records}) != len(records):
+            raise ValueError("duplicate fabricated resource key")
+        json.dumps(records, allow_nan=False)
+        self._records[company_db][resource] = copy.deepcopy(
+            sorted(records, key=lambda row: row[key])
+        )
 
     def expected_page(
         self,
@@ -160,14 +181,18 @@ class SapB1Simulator:
                 pass
 
             def reply(self, status, body=b"", headers=()):
-                owner.contacts.append(
-                    {
-                        "ordinal": len(owner.contacts) + 1,
-                        "method": self.command,
-                        "operation": self.operation,
-                        "status": status,
-                    }
-                )
+                with owner._contact_lock:
+                    owner.contact_count += 1
+                    owner.contacts.append(
+                        {
+                            "ordinal": owner.contact_count,
+                            "method": self.command,
+                            "operation": self.operation,
+                            "status": status,
+                        }
+                    )
+                    if owner.max_contacts is not None:
+                        del owner.contacts[: -owner.max_contacts]
                 self.send_response(status)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
                 self.send_header("Content-Length", str(len(body)))

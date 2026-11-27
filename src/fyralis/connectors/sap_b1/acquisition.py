@@ -104,7 +104,7 @@ class SapB1CloudExecutorV1:
             resource, position = self.state.leased_resource_position(
                 self.installation, lease, now=self.clock()
             )
-            if position.cursor_version >= 64:
+            if self.state.cycle_page_count(self.installation, resource) >= 64:
                 raise AcquisitionStateConflict(
                     "SAP snapshot page limit64: approve a narrower resource scan"
                 )

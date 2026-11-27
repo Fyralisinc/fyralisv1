@@ -1,5 +1,35 @@
 # Engineering learnings
 
+## 2026-11-27 — Repeated operations need per-cycle bounds and durable completion gates
+
+A lifetime cursor-version guard that bounded an initial SAP scan silently becomes a future sync
+stop. Reuse the native completed-cycle history to count only the current scan, and prove both more
+than64cumulative captures and a65th page refusal after restart. Keep failed-read allowance accounting
+at its durable owner; changing a scan bound must not reset or broaden provider attempts.
+
+An empty Kafka poll is a transport observation, not downstream completion. Await exact custody's
+expected native canonical records/control before declaring automatic usability, then prove actual
+ordinary grounding, fresh authority and issued application reads. Restart the real stable-group
+consumers at capture/canonical/grounding boundaries; a new runner around warm consumers is not a
+cold consumer proof. Page current source heads independently from lifetime observation history and
+retain semantic outbox rows unconsumed when Think is prohibited.
+
+The effective-authentication lesson recurred beyond PostgreSQL: a native harness can pass while a
+cold foreground S3 client lacks ambient AWS credentials/CA. Carry the existing exact required keys
+in protected state, prove a clean child, then execute the real public command without inherited
+credentials. Failed foreground receipts must replace stale success, while a rejected concurrent
+caller cannot overwrite the lock owner's receipt. Cover both explicit corrected rerun and held-lock
+rejection; never log provider exception payloads to make the feedback more detailed.
+
+A finite harness's RecordedConsumer/NativeSapTrace arrays and a simulator's contact list become
+runtime leaks when their lifetime becomes an explicit continuous loop. Inventory every long-lived
+callback/cache owner before promotion. Use plain native workers in the foreground, keep observations
+only in finite proof mode, and cap retained fixture contacts with monotonic counters. Constructor
+tripwires plus an actual plain native update/read and HTTPS cap overflow prove this specific family;
+passing finite traces alone does not. Current-head readiness also differs from historical
+observation readiness: preserve superseded native parked work instead of relabelling all history.
+[Executed proof and limits](../reports/sap-b1-plugin-20261126.md).
+
 ## 2026-11-27 — Prove policy issuance and useful native completion separately from custody
 
 The earlier GitHub default-policy incident recurred for SAP: a capable source-specific coordinator

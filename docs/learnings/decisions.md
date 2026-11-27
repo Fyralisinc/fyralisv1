@@ -1,5 +1,40 @@
 # Decision record
 
+## DEC-20261127-SAP-CONTINUOUS-SNAPSHOTS — Explicit cycles retain native ownership
+
+Status: implemented; current local native qualification recorded in the SAP tracker.
+
+Use an explicit foreground local simulator command that composes the existing acquisition,
+raw-normalization/canonical, exact grounding and fresh authorization owners. Each resource gets
+one bounded scan per cycle; unfinished native cursors resume and completed live cursors refresh,
+while completed backfill stays idle. Keep64pages per scan using existing durable cycle_page_count,
+not lifetime cursor_version. No new scheduler, checkpoint registry, schema or writer is needed.
+Preserve observation revisions on unchanged later scans; exact capture replay stays idempotent.
+No delta/deletion/source-history completeness follows from mutable offset snapshots.
+
+Keep stable native consumer groups across process restarts. A transient empty Kafka poll is not
+completion: await exact latest resource-page custody's expected canonical records/control within
+finite delivery/time bounds, then run the ordinary worker and AuthorizationCoordinator automatically.
+Only pending current-policy work enters this path; legacy replan and parked/faulted redrive remain
+explicit native operator actions. Current-head application reads use issued IDs and pagination,
+leaving original immutable history and unconsumed semantic outbox intact.
+
+Continuous composition uses plain native consumers/workers. Keep RecordedConsumer/NativeSapTrace
+only in finite proof mode; forbid their construction in a real native plain-page positive. The
+retained simulator caps its contact list256 while preserving a monotonic total/ordinal, with actual
+HTTPS overflow/default-preservation proof. Native SDK queues/session/resource collections retain
+their existing finite bounds; no new cache or memory benchmark framework is introduced. Preserve
+v2's exact affected source bytes and finite receipts. Supersede/retire the observed inspection-v1
+supervisor and retain fresh bounded inspection-v2; do not hot-promote an old in-memory class by editing
+its source file. Current heads alone are usable: superseded native parked observations stay parked.
+
+The old inspection supervisor stays alive unchanged; a fresh named simulator topology carries the
+new commands and protected runtime state. Foreground Ctrl-C/SIGTERM stops polling; explicit demo
+stop retains database OID/client/catalog cleanup ownership after inspection. No Think of any kind,
+model/embedding/paid/live SAP/write-back/production or core capacity work is authorized. The2s core
+gate remains open at3.507275s with optimization/reruns deferred.
+[Exact evidence and remaining gaps](../reports/sap-b1-plugin-20261126.md).
+
 ## DEC-20261127-SAP-NATIVE-GROUNDING — Approved collection context precedes app handoff
 
 Status: implemented and qualified through current local native simulator/app boundaries.

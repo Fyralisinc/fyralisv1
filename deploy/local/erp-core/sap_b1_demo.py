@@ -48,6 +48,27 @@ def write_json(path: Path, value: object) -> None:
     temporary.replace(path)
 
 
+def sync_runtime_environment(environment):
+    """Carry the native transports' effective authentication into a cold foreground process."""
+    aws_keys = (
+        "AWS_ACCESS_KEY_ID",
+        "AWS_SECRET_ACCESS_KEY",
+        "AWS_DEFAULT_REGION",
+        "AWS_EC2_METADATA_DISABLED",
+        "AWS_CA_BUNDLE",
+    )
+    return {
+        **{
+            key: value
+            for key, value in environment.items()
+            if key.startswith(("FYRALIS_ERP_", "PGSSL"))
+        },
+        **{key: environment[key] for key in aws_keys},
+        "FYRALIS_THINK_ENABLED": "false",
+        "FYRALIS_ROUTE_RELEASE_ENABLED": "false",
+    }
+
+
 def load(path: Path) -> dict:
     from fyralis.app.sap_b1_runtime import _read_bounded_json
 
@@ -120,8 +141,8 @@ def inspect_sql(private: dict, statement: str) -> dict:
 
 
 @contextmanager
-def native_pipeline(connect, installation, bindings, objects, publisher, group):
-    """Bind the current native workers with a real clock and no grounding completion."""
+def native_pipeline(connect, installation, bindings, objects, publisher, group, *, observe=True):
+    """Bind native workers; finite qualification can retain explicit delivery observations."""
     from types import SimpleNamespace
 
     from fyralis.app.sap_b1_ingestion_capability import sap_b1_broker_for_delivery_v1
@@ -147,9 +168,9 @@ def native_pipeline(connect, installation, bindings, objects, publisher, group):
             accepted_stages=("normalized", "control"),
         )
         stack.callback(canonical.close)
-        trace = NativeSapTrace(connect, group)
-        raw_recorded = RecordedConsumer(raw)
-        canonical_recorded = RecordedConsumer(canonical)
+        trace = NativeSapTrace(connect, group) if observe else None
+        raw_recorded = RecordedConsumer(raw) if observe else raw
+        canonical_recorded = RecordedConsumer(canonical) if observe else canonical
         raw_worker = build_sap_b1_raw_worker_v1(
             bindings=bindings,
             consumer=raw_recorded,
@@ -170,14 +191,19 @@ def native_pipeline(connect, installation, bindings, objects, publisher, group):
         status = "complete"
         try:
             yield SimpleNamespace(
-                raw_worker=trace.wrap_raw_worker(raw_worker, raw_recorded),
-                canonical_worker=trace.wrap_canonical_worker(canonical_worker, canonical_recorded),
+                raw_worker=trace.wrap_raw_worker(raw_worker, raw_recorded) if trace else raw_worker,
+                canonical_worker=(
+                    trace.wrap_canonical_worker(canonical_worker, canonical_recorded)
+                    if trace
+                    else canonical_worker
+                ),
             )
         except BaseException:
             status = "failed"
             raise
         finally:
-            trace.persist(status)
+            if trace is not None:
+                trace.persist(status)
 
 
 def run_scan(root: Path, service, private: dict) -> dict:
@@ -419,6 +445,86 @@ def ground_existing(connect, installation, *, clock=None):
     }
 
 
+def ground_pending(connect, installation, *, clock=None, max_batches=128):
+    """Bound normal native work; legacy replans and fault redrives stay operator-only."""
+    from dataclasses import asdict
+
+    from fyralis.app.authorization import AuthorizationCoordinator
+    from fyralis.app.grounding import ExactGroundingWorker
+    from fyralis.evidence import EvidenceLedger
+    from fyralis.foundation import SystemClock
+
+    if not 1 <= max_batches <= 128:
+        raise ValueError("grounding batch bound must be1..128")
+    clock = clock or SystemClock()
+    with connect() as connection:
+        legacy = connection.execute(
+            "SELECT 1 FROM ingestion.grounding_readiness_work "
+            "WHERE tenant_id=%s AND source_instance_id=%s "
+            "AND source_grounding_policy_version <> 'sap-b1-resource-v1' LIMIT 1",
+            (installation.tenant_id, installation.source_instance_id),
+        ).fetchone()
+    if legacy:
+        raise RuntimeError("legacy policy requires explicit operator ground correction")
+    worker = ExactGroundingWorker(
+        connect,
+        EvidenceLedger(connect, clock=clock),
+        clock=clock,
+        max_workers=1,
+        tenant_id=installation.tenant_id,
+        source_instance_id=installation.source_instance_id,
+    )
+    batches = []
+    for _ in range(max_batches):
+        batch = worker.run_batch(
+            worker_id="sap-demo-sync-grounding",
+            limit=16,
+            lease_until=clock.now() + timedelta(minutes=2),
+        )
+        batches.append(asdict(batch))
+        if batch.identity_parked or batch.quarantined or batch.retryable_failure:
+            raise RuntimeError("grounding requires explicit correction; native work retained")
+        if batch.claimed < 16:
+            break
+    else:
+        raise RuntimeError("grounding batch bound reached; resume retained native work")
+    authorization = AuthorizationCoordinator(connect, clock=clock)
+    principal = demo_principal(installation)
+    decisions = []
+    with connect() as connection:
+        rows = connection.execute(
+            "SELECT grounding_work_id FROM ingestion.grounding_readiness_work "
+            "WHERE tenant_id=%s AND source_instance_id=%s "
+            "AND current_state='GROUNDING_COMPLETE_PENDING_AUTHORIZATION' "
+            "ORDER BY grounding_work_id LIMIT 2049",
+            (installation.tenant_id, installation.source_instance_id),
+        ).fetchall()
+    if len(rows) > 2048:
+        raise RuntimeError("authorization batch bound reached; resume retained native work")
+    for (work_id,) in rows:
+        decision = authorization.evaluate(
+            tenant_id=installation.tenant_id,
+            grounding_work_id=work_id,
+            principal=principal,
+        )
+        if decision.decision != "READY_FOR_THINK":
+            raise RuntimeError("native authorization requires explicit correction")
+        decisions.append(decision.model_dump(mode="json"))
+    with connect() as connection:
+        unavailable = connection.execute(
+            "SELECT 1 FROM evidence.source_items head "
+            "LEFT JOIN ingestion.grounding_readiness_work work "
+            "ON work.tenant_id=head.tenant_id AND work.evidence_id=head.current_head_evidence_id "
+            "WHERE head.tenant_id=%s AND head.source_instance_id=%s "
+            "AND head.current_head_evidence_id IS NOT NULL "
+            "AND (work.current_state IS NULL OR work.current_state <> 'READY_FOR_THINK') LIMIT 1",
+            (installation.tenant_id, installation.source_instance_id),
+        ).fetchone()
+    if unavailable:
+        raise RuntimeError("current source head requires explicit grounding/access correction")
+    return {"batches": batches, "decisions": decisions, "outbox_consumed": False}
+
+
 def app_dispatcher(connect, installation, *, issued_ids, clock=None):
     """Use the same native original-read tool as the app, with a local service grant."""
     from fyralis.app.tool_bindings import evidence_tool
@@ -461,16 +567,23 @@ def app_dispatcher(connect, installation, *, issued_ids, clock=None):
     return dispatcher, binding.ref, principal
 
 
-def read_existing_app(connect, installation, *, clock=None):
+def read_existing_app(connect, installation, *, clock=None, after_evidence_id="", limit=128):
     """Cold, bounded native app reads; return exact original IDs/content to the operator."""
     from fyralis.app.tool_bindings import EvidenceReadOutput
     from fyralis.foundation import EvidenceId
     from fyralis.tools import ToolInvocation
 
-    rows = grounding_inventory(connect, installation)
-    if not rows or len(rows) > 128:
-        raise ValueError("app requires 1..128 existing issued records")
-    ids = tuple(EvidenceId(row[1]) for row in rows)
+    if not 1 <= limit <= 128:
+        raise ValueError("app page limit must be1..128")
+    with connect() as connection:
+        rows = connection.execute(
+            "SELECT current_head_evidence_id FROM evidence.source_items "
+            "WHERE tenant_id=%s AND source_instance_id=%s "
+            "AND current_head_evidence_id > %s ORDER BY current_head_evidence_id LIMIT %s",
+            (installation.tenant_id, installation.source_instance_id, after_evidence_id, limit + 1),
+        ).fetchall()
+    more = len(rows) > limit
+    ids = tuple(EvidenceId(row[0]) for row in rows[:limit])
     dispatcher, ref, principal = app_dispatcher(connect, installation, issued_ids=ids, clock=clock)
     originals = []
     for evidence_id in ids:
@@ -494,8 +607,266 @@ def read_existing_app(connect, installation, *, clock=None):
         "tool": ref.model_dump(mode="json"),
         "principal": principal.model_dump(mode="json"),
         "originals": originals,
+        "next_after_evidence_id": str(ids[-1]) if more else None,
         "outbox_consumed": False,
         "observed_handoff": handoff_inventory(connect, installation),
+    }
+
+
+def drain_sync_deliveries(pipeline, connect, installation, objects):
+    """Await exact latest native page receipts, never equate an empty poll with completion.
+
+    Ordered resource affinity means the latest page's canonical completion also fences
+    its earlier pages. At most four approved resources and eight records/page are read.
+    """
+    import hashlib
+
+    from fyralis.connectors.sap_b1.normalization import canonical
+
+    with connect() as connection:
+        rows = connection.execute(
+            "SELECT DISTINCT ON (resource_id, lane) capture_id, receipt_payload "
+            "FROM connector_runtime.raw_capture_attempts "
+            "WHERE tenant_id=%s AND source_instance_id=%s "
+            "AND connector_installation_id=%s AND installation_generation=%s "
+            "AND receipt_payload IS NOT NULL "
+            "ORDER BY resource_id, lane, cursor_version_before DESC LIMIT 9",
+            (
+                installation.tenant_id,
+                installation.source_instance_id,
+                installation.connector_installation_id,
+                installation.installation_generation,
+            ),
+        ).fetchall()
+    if len(rows) > 8:
+        raise RuntimeError("native sync resource drain bound exceeded")
+    targets = []
+    for capture_id, payload in rows:
+        receipt = custody_receipt_from_json(payload)
+        raw = objects.read(receipt.object_receipt.object_key)
+        if hashlib.sha256(raw).hexdigest() != receipt.page_digest:
+            raise RuntimeError("native sync raw receipt integrity differs")
+        count = len(json.loads(raw)["value"])
+        if count > 8:
+            raise RuntimeError("native sync page record bound exceeded")
+        control_digest = hashlib.sha256(
+            canonical(
+                {
+                    "schema_version": "sap-b1-control-v1",
+                    "reason": "empty_page",
+                    "capture_id": capture_id,
+                    "raw_digest": receipt.page_digest,
+                }
+            )
+        ).hexdigest()
+        targets.append((receipt.object_receipt.object_key, count, control_digest))
+    counts = {"raw": 0, "canonical": 0}
+    deadline = time.monotonic() + 60
+    while True:
+        for name, worker, limit in (
+            ("raw", pipeline.raw_worker, 256),
+            ("canonical", pipeline.canonical_worker, 2048),
+        ):
+            if counts[name] >= limit:
+                raise RuntimeError("native delivery drain bound reached; resume retained offsets")
+            result = worker.process_one()
+            if result is not None:
+                counts[name] += 1
+                if name == "raw" and result.outcome not in {"normalized", "control"}:
+                    raise RuntimeError(
+                        "raw normalization requires explicit correction; receipt retained"
+                    )
+                if name == "canonical" and result.outcome not in {
+                    "EVIDENCE_STORED_PENDING_GROUNDING",
+                    "CONTROL_COMPLETE",
+                }:
+                    raise RuntimeError(
+                        "native delivery requires explicit correction; receipt retained"
+                    )
+        complete = True
+        with connect() as connection:
+            for key, expected, control_digest in targets:
+                if expected:
+                    actual = connection.execute(
+                        "SELECT count(DISTINCT evidence_id) FROM ingestion.normalized_delivery_receipts "
+                        "WHERE tenant_id=%s "
+                        "AND raw_lineage->>'raw_object_key'=%s "
+                        "AND outcome='EVIDENCE_STORED_PENDING_GROUNDING'",
+                        (installation.tenant_id, key),
+                    ).fetchone()[0]
+                    complete = complete and actual == expected
+                else:
+                    complete = (
+                        complete
+                        and connection.execute(
+                            "SELECT 1 FROM ingestion.pipeline_delivery_receipts "
+                            "WHERE payload_digest=%s AND outcome='CONTROL_COMPLETE' LIMIT 1",
+                            (control_digest,),
+                        ).fetchone()
+                        is not None
+                    )
+        if complete:
+            return counts
+        if time.monotonic() >= deadline:
+            raise RuntimeError("native delivery deadline reached; resume retained offsets")
+
+
+def run_sync(root, *, cycles=None, interval_seconds=5.0):
+    """Explicit foreground sync; SIGINT/SIGTERM stop without touching native checkpoints."""
+    import fcntl
+    import signal
+    import ssl
+
+    import psycopg
+
+    from fyralis.app.sap_b1_runtime import _read_bounded_json
+    from fyralis.app.sap_b1_sync import SapB1SyncRunnerV1
+    from fyralis.connectors.runtime import (
+        KafkaConfirmedPublisher,
+        PostgresAcquisitionState,
+        S3RawObjectStore,
+    )
+    from fyralis.connectors.sap_b1.acquisition import SapB1CloudExecutorV1
+    from fyralis.connectors.sap_b1.types import SapB1CredentialsV1
+    from tests.support.erp_synthetic import kafka_config, s3_config
+
+    if cycles is not None and cycles < 1:
+        raise ValueError("sync cycles must be positive")
+    if not 0 <= interval_seconds <= 3600:
+        raise ValueError("sync interval must be0..3600 seconds")
+    environment_path = root / "runtime-environment.json"
+    if not environment_path.exists():
+        raise ValueError(
+            "sync requires a fresh demo supervisor; original inspection stays unchanged"
+        )
+    environment = load(environment_path)
+    # Reject semantic settings before constructing any transport or database dependency.
+    if any(
+        str(environment.get(key, "false")).lower() != "false"
+        for key in ("FYRALIS_THINK_ENABLED", "FYRALIS_ROUTE_RELEASE_ENABLED")
+    ):
+        raise ValueError("sync requires Think and route release disabled")
+    os.environ.update(environment)
+    private = load(root / "private.json")
+    installation, bindings = demo_bindings(root)
+    configs = bindings[(str(installation.tenant_id), str(installation.source_instance_id))]
+    stopped = False
+
+    def stop(signum, frame):
+        nonlocal stopped
+        stopped = True
+
+    previous = {number: signal.signal(number, stop) for number in (signal.SIGINT, signal.SIGTERM)}
+    count = 0
+    pages = 0
+    latest = None
+    owns_lock = False
+    try:
+        with (root / "sync.lock").open("a") as lock:
+            (root / "sync.lock").chmod(0o600)
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                owns_lock = True
+            except BlockingIOError:
+                raise RuntimeError("another foreground sync owns this demo") from None
+
+            def connect():
+                return psycopg.connect(private["database_dsn"])
+
+            def resolve(reference):
+                value = _read_bounded_json(
+                    str(root / "credentials.json"), limit=16384, private=True
+                )
+                if value["credential_reference"] != reference:
+                    raise ValueError("SAP mounted credential binding differs")
+                return SapB1CredentialsV1(value["CompanyDB"], value["UserName"], value["Password"])
+
+            with ExitStack() as stack:
+                objects = stack.enter_context(S3RawObjectStore(s3_config()))
+                publisher = KafkaConfirmedPublisher(kafka_config())
+                stack.callback(publisher.close)
+                pipeline = stack.enter_context(
+                    native_pipeline(
+                        connect,
+                        installation,
+                        bindings,
+                        objects,
+                        publisher,
+                        "retained-" + root.name,
+                        observe=False,
+                    )
+                )
+                executors = tuple(
+                    SapB1CloudExecutorV1(
+                        state=PostgresAcquisitionState(connect),
+                        installation=installation,
+                        config=config,
+                        resolve_credential=resolve,
+                        objects=objects,
+                        reader=objects,
+                        broker=publisher,
+                        clock=lambda: datetime.now(UTC),
+                        provider_ssl_context=ssl.create_default_context(
+                            cafile=environment["FYRALIS_ERP_TLS_CA"]
+                        ),
+                    )
+                    for config in configs
+                )
+                runner = SapB1SyncRunnerV1(
+                    executors=executors,
+                    deliver_pending=lambda: drain_sync_deliveries(
+                        pipeline, connect, installation, objects
+                    ),
+                    ground_and_authorize=lambda: ground_pending(connect, installation),
+                    shutdown_requested=lambda: stopped,
+                )
+                while not stopped and (cycles is None or count < cycles):
+                    from dataclasses import asdict
+
+                    result = runner.run_cycle()
+                    count += 1
+                    pages += result.pages
+                    latest = asdict(result)
+                    write_json(
+                        root / "sync-proof.json",
+                        {
+                            "state": "stopped" if stopped else "cycle_complete",
+                            "cycles": count,
+                            "pages": pages,
+                            "latest_cycle": latest,
+                            "outbox_consumed": False,
+                            "think_execution": False,
+                        },
+                    )
+                    if cycles is not None and count >= cycles:
+                        break
+                    deadline = time.monotonic() + interval_seconds
+                    while not stopped and time.monotonic() < deadline:
+                        time.sleep(min(0.1, max(0, deadline - time.monotonic())))
+    except Exception as error:
+        failure = {
+            "state": "action_required",
+            "cycles": count,
+            "pages": pages,
+            "latest_cycle": latest,
+            "error_type": type(error).__name__,
+            "next_action": "Correct native source authority, credentials or grounding; explicitly rerun sync. Native checkpoints and provider budgets are retained.",
+            "outbox_consumed": False,
+            "think_execution": False,
+        }
+        if owns_lock:
+            write_json(root / "sync-proof.json", failure)
+        return failure
+    finally:
+        for number, handler in previous.items():
+            signal.signal(number, handler)
+    return {
+        "state": "stopped" if stopped else "complete",
+        "cycles": count,
+        "pages": pages,
+        "latest_cycle": latest,
+        "outbox_consumed": False,
+        "think_execution": False,
     }
 
 
@@ -535,6 +906,7 @@ def supervisor(root: Path) -> int:
     with ExitStack() as stack:
         environment, infrastructure = stack.enter_context(module.infrastructure())
         os.environ.update(environment)
+        write_json(root / "runtime-environment.json", sync_runtime_environment(environment))
         database = "sap_b1_demo_" + secrets.token_hex(6)
         admin_dsn = environment["FYRALIS_TEST_ADMIN_DSN"]
         with psycopg.connect(admin_dsn, autocommit=True) as admin:
@@ -577,7 +949,9 @@ def supervisor(root: Path) -> int:
             environment["FYRALIS_ERP_TLS_SERVER_CERTIFICATE"],
             environment["FYRALIS_ERP_TLS_SERVER_KEY"],
         )
-        service = stack.enter_context(SapB1Simulator(server, service_path="/proxy/b1s/v2"))
+        service = stack.enter_context(
+            SapB1Simulator(server, service_path="/proxy/b1s/v2", max_contacts=256)
+        )
         configs = tuple(
             SapB1ConfigV1(service_root=service.service_root, company_db="FIXTURE_ALPHA", resource=r)
             for r in RESOURCES
@@ -626,6 +1000,7 @@ def supervisor(root: Path) -> int:
                 "-gateway"
             ),
             tls_lifetime_days=2,
+            contact_history_limit=256,
             service_root=service.service_root,
             source_instance_id=str(installation.source_instance_id),
             resources=list(RESOURCES),
@@ -638,6 +1013,24 @@ def supervisor(root: Path) -> int:
         )
         write_json(root / "status.json", status)
         while True:
+            if (root / "mutation.request").exists():
+                request = load(root / "mutation.request")
+                (root / "mutation.request").unlink()
+                try:
+                    if request["resource"] not in RESOURCES:
+                        raise ValueError("unapproved fabricated resource")
+                    service.replace_records(
+                        "FIXTURE_ALPHA", request["resource"], request["records"]
+                    )
+                    mutation = {
+                        "state": "mutated",
+                        "resource": request["resource"],
+                        "records": len(request["records"]),
+                        "real_sap_write": False,
+                    }
+                except Exception as error:
+                    mutation = {"state": "mutation_failed", "error_type": type(error).__name__}
+                write_json(root / "mutation-proof.json", mutation)
             if (root / "run.request").exists() and status["state"] == "ready":
                 (root / "run.request").unlink()
                 status.update(state="running")
@@ -682,7 +1075,19 @@ def wait_state(root: Path, expected: set[str], timeout: float) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "action", choices=("start", "run", "ground", "app", "status", "sql", "stop", "_supervise")
+        "action",
+        choices=(
+            "start",
+            "run",
+            "sync",
+            "mutate",
+            "ground",
+            "app",
+            "status",
+            "sql",
+            "stop",
+            "_supervise",
+        ),
     )
     parser.add_argument("--name", required=True)
     parser.add_argument(
@@ -690,6 +1095,16 @@ def main() -> int:
     )
     parser.add_argument(
         "--lineage", action="store_true", help="show actual typed durable lineage IDs"
+    )
+    parser.add_argument(
+        "--cycles", type=int, help="finite foreground sync cycles; default until Ctrl-C"
+    )
+    parser.add_argument("--interval-seconds", type=float, default=5.0)
+    parser.add_argument("--after-evidence-id", default="", help="next native app page cursor")
+    parser.add_argument("--limit", type=int, default=128, help="native app page size1..128")
+    parser.add_argument("--resource", choices=RESOURCES, default="Items")
+    parser.add_argument(
+        "--records-file", type=Path, help="fabricated local simulator replacement JSON array"
     )
     args = parser.parse_args()
     root = state_directory(args.name)
@@ -721,6 +1136,26 @@ def main() -> int:
             raise ValueError("run requires fresh ready demo; no implicit refresh or retry")
         write_json(root / "run.request", {})
         result = wait_state(root, {"complete", "failed"}, 300)
+    elif args.action == "mutate":
+        from fyralis.app.sap_b1_runtime import _read_bounded_json
+
+        if args.records_file is None or not (root / "runtime-environment.json").exists():
+            raise ValueError("mutation requires a fresh local demo and fabricated records file")
+        records = _read_bounded_json(str(args.records_file), limit=65536)
+        if not isinstance(records, list) or not 0 <= len(records) <= 512:
+            raise ValueError("fabricated replacement requires0..512 records")
+        (root / "mutation-proof.json").unlink(missing_ok=True)
+        write_json(root / "mutation.request", {"resource": args.resource, "records": records})
+        deadline = time.monotonic() + 10
+        while not (root / "mutation-proof.json").exists():
+            if time.monotonic() >= deadline:
+                raise RuntimeError("local mutation wait exceeded; private request retained")
+            time.sleep(0.1)
+        result = load(root / "mutation-proof.json")
+    elif args.action == "sync":
+        if load(root / "status.json")["state"] not in {"ready", "complete"}:
+            raise ValueError("sync requires a ready retained topology")
+        result = run_sync(root, cycles=args.cycles, interval_seconds=args.interval_seconds)
     elif args.action == "stop":
         status = load(root / "status.json")
         status.pop("stop_refused", None)
@@ -730,8 +1165,8 @@ def main() -> int:
     elif args.action in {"ground", "app"}:
         import psycopg
 
-        if load(root / "status.json")["state"] != "complete":
-            raise ValueError("ground/app require completed retained acquisition")
+        if load(root / "status.json")["state"] not in {"ready", "complete"}:
+            raise ValueError("ground/app require a ready retained topology")
         private = load(root / "private.json")
         installation, _ = demo_bindings(root)
 
@@ -739,7 +1174,15 @@ def main() -> int:
             return psycopg.connect(private["database_dsn"])
 
         operation = ground_existing if args.action == "ground" else read_existing_app
-        result = operation(connect, installation)
+        result = operation(
+            connect,
+            installation,
+            **(
+                {"after_evidence_id": args.after_evidence_id, "limit": args.limit}
+                if args.action == "app"
+                else {}
+            ),
+        )
         write_json(root / (args.action + "-proof.json"), result)
     elif args.action == "sql":
         result = inspect_sql(
@@ -748,9 +1191,12 @@ def main() -> int:
         )
     else:
         result = load(root / "status.json")
+        if (root / "sync-proof.json").exists():
+            result["sync"] = load(root / "sync-proof.json")
     print(json.dumps(result, indent=2, sort_keys=True, default=str))
     return int(
-        result.get("state") in {"failed", "startup_failed"} or result.get("stop_refused", False)
+        result.get("state") in {"failed", "startup_failed", "mutation_failed", "action_required"}
+        or result.get("stop_refused", False)
     )
 
 

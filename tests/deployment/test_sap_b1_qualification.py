@@ -37,7 +37,7 @@ def test_native_setup_resource_has_explicit_live_lane():
     assert resource.lane == AcquisitionLaneV1.LIVE
 
 
-@pytest.fixture(params=["v1", "v2", "v3"])
+@pytest.fixture(params=["v1", "v2", "v3", "v4"])
 def runtime_evidence(tmp_path, request):
     import json
 

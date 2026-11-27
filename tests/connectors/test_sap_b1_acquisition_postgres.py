@@ -7,7 +7,11 @@ are counted separately from the durable native logical read slot.
 from __future__ import annotations
 
 import hashlib
+import json
+import os
 import ssl
+import subprocess
+import sys
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
@@ -330,6 +334,86 @@ def test_completed_backfill_cannot_refresh_or_contact_provider(native: Native) -
         native.executor().process_one(resource_id="Items:backfill", start_new_cycle=True)
     assert native.calls == ["credential", "provider"] and native.slot() == 0
     assert native.state.cursor(native.installation, native.resource) == before
+
+
+def test_live_scans_have_independent_page_bounds_beyond_64_lifetime_pages(native: Native) -> None:
+    """A fresh executor/state must not confuse durable lifetime version with scan size."""
+    native.raw = (FIXTURE_ROOT / "fixture_alpha-items-v1-page3.json").read_bytes()
+    captures: set[str] = set()
+    for index in range(66):
+        result = native.executor().process_one(resource_id="Items:live", start_new_cycle=index > 0)
+        assert result is not None and result.cursor.cycle_complete
+        captures.add(result.attempt.capture_id)
+        assert native.state.cycle_page_count(native.installation, native.resource) == 0
+    assert native.cursor_version() == 66 and len(captures) == 66
+    assert native.objects.write_count == native.broker.publish_count == 66
+    assert native.slot() == 0 and native.calls.count("provider") == 66
+
+
+def test_scan_page_65_is_denied_after_native_restart_and_fresh_process(
+    native: Native, postgres_database_url: str
+) -> None:
+    """The durable per-scan counter denies contact65 without resetting the slot."""
+    native.raw = (FIXTURE_ROOT / "fixture_alpha-items-v1-page3.json").read_bytes()
+    first = native.executor().process_one(resource_id="Items:live")
+    assert first is not None and first.cursor.cycle_complete
+    native.raw = (FIXTURE_ROOT / "fixture_alpha-items-v1-page0.json").read_bytes()
+    for index in range(64):
+        result = native.executor().process_one(resource_id="Items:live", start_new_cycle=index == 0)
+        assert result is not None and not result.cursor.cycle_complete
+    assert native.state.cycle_page_count(native.installation, native.resource) == 64
+    with pytest.raises(AcquisitionStateConflict, match="snapshot page limit64"):
+        native.executor().process_one(resource_id="Items:live")
+    payload = json.dumps(
+        {
+            "installation": native.installation.model_dump(mode="json"),
+            "config": native.config.model_dump(mode="json"),
+            "now": NOW.isoformat(),
+            "dsn": postgres_database_url,
+        }
+    )
+    program = """
+import json, sys
+from datetime import datetime
+import psycopg
+from fyralis.connectors.runtime import (
+    AcquisitionInstallationV1, AcquisitionStateConflict, InMemoryRawBroker,
+    InMemoryRawObjectStore, PostgresAcquisitionState,
+)
+from fyralis.connectors.sap_b1.acquisition import SapB1CloudExecutorV1
+from fyralis.connectors.sap_b1.types import SapB1ConfigV1
+data = json.loads(sys.stdin.read())
+def forbidden(reference):
+    raise AssertionError('page65 reached credentials')
+objects = InMemoryRawObjectStore()
+executor = SapB1CloudExecutorV1(
+    state=PostgresAcquisitionState(lambda: psycopg.connect(data['dsn'])),
+    installation=AcquisitionInstallationV1.model_validate(data['installation']),
+    config=SapB1ConfigV1.model_validate(data['config']),
+    resolve_credential=forbidden, objects=objects, reader=objects,
+    broker=InMemoryRawBroker(), clock=lambda: datetime.fromisoformat(data['now']),
+)
+try:
+    executor.process_one(resource_id='Items:live')
+except AcquisitionStateConflict as error:
+    assert 'snapshot page limit64' in str(error)
+else:
+    raise AssertionError('page65 admitted')
+print('durable scan limit preserved')
+"""
+    child = subprocess.run(
+        [sys.executable, "-c", program],
+        input=payload,
+        text=True,
+        capture_output=True,
+        check=True,
+        timeout=30,
+        env={**os.environ, "PYTHONPATH": "src:."},
+    )
+    assert child.stdout.strip() == "durable scan limit preserved"
+    assert native.cursor_version() == 65 and native.slot() == 0
+    assert native.calls.count("provider") == 65
+    assert native.objects.write_count == native.broker.publish_count == 65
 
 
 def test_cleanup_condition_survives_object_replay_commits_then_pauses_until_explicit_correction(

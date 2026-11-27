@@ -21,6 +21,11 @@ RUNTIME_EVIDENCE = (
     ROOT / "docs/reports/artifacts/sap-b1-plugin-20261126/agent-runtime-selection.json"
 )
 EXPECTED_TEAMS = {
+    "sap-b1-agent-runtime-evidence-v4": {
+        "/root/sap_b1_sync_master": "high",
+        "/root/sap_b1_sync_master/sap_sync_runtime": "medium",
+        "/root/sap_b1_sync_master/sap_sync_proof": "medium",
+    },
     "sap-b1-agent-runtime-evidence-v3": {
         "/root/sap_b1_grounding_master": "high",
         "/root/sap_b1_grounding_master/sap_grounding_owner": "medium",

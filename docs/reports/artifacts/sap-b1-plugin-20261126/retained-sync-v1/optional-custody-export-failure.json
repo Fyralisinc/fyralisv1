@@ -1,0 +1,9 @@
+{
+  "corrective_guardrail": "Separate dependent steps and inspect each success before retirement; final bounded custody uses actual native JSON metadata",
+  "error_type": "UndefinedColumn",
+  "existing_compact_receipts_saved_before_retirement": true,
+  "missing_column": "cursor_after_value",
+  "optional_full_coordinate_export_saved": false,
+  "retirement_authorized": true,
+  "sequencing_error": "shell continued after failed optional export"
+}

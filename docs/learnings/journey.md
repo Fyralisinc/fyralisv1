@@ -1,5 +1,41 @@
 # Implementation journey
 
+## 2026-11-27 — Continuous local SAP synchronization reaches usable application heads
+
+Current position: explicit foreground SAP simulator snapshot cycles now complete native acquisition,
+exact raw/normalization/canonical custody, ordinary exact grounding and fresh authorization without
+manual ready marks or a per-cycle `ground` command. Current source-pinned sync-qualification-v3
+passed141component/18native cases (0failures/errors/skips), all3580pins and actual GPT-6.1
+High/Medium/Medium contexts. Complete functional wall449.225430588s is not a latency/SLO claim.
+Native proof preserves observed recovery and adds an actual plain-worker update/read/raw-lineage
+positive, collector-constructor tripwires,66cumulative native captures, restart-safe64per-scan bound,
+explicit pause/correction and empty control. No Think, model/embedding/paid/live SAP or capacity run.
+
+A fresh bounded supervisor `sap-b1-sync-inspection-v2` remains for current user app/SQL inspection:
+50exact captures,386immutable observations,129current usable heads (Items33; other resources32each),
+386genuine worker/primary/READY-authorization receipts,4collection Objects,0redrives. One clean
+foreground two-cycle process discovered an acknowledged fixture update/add between automatic cycles;
+a fresh process completed an unchanged observation cycle. All routes remain pending/0attempts;
+semantic and usage counters stay0. Superseded257observations correctly remain ACCESS_PARKED;
+only129current heads are READY. Root independently verified all50actual raw object hashes,
+386canonical/raw memberships,129native app originals and first-custody subset hashes.
+
+The final foreground path uses plain native consumers; finite RecordedConsumer/NativeSapTrace
+histories are absent there. Retained fixture contact history is capped256 with monotonic counters;
+actual HTTPS overflow/default compatibility passed. These are specific bounded-state corrections,
+not whole-process/sustained memory qualification. Preserve failed v1, finite v2 and exact affected
+v2 source bytes. Superseded observed inspection-v1 is retired; an optional extra coordinate export
+failed before that authorized retirement and was not saved, as explicitly recorded. Final bounded
+custody export and separate read-only verification both passed; this database stays alive.
+
+The original `sap-b1-inspection-v2` and all four128-row/16-attempt immutable baseline hashes remain
+unchanged. Both retained topologies have current inspection consumers and explicit native `stop`
+ownership; all three disposable qualification topologies retired. No existing/company database was
+copied. No schema/migration, role, dependency, flag, UI, alternative writer or unattended scheduler.
+Core2s remains incomplete at3.507275s; optimization/reruns remain owner-deferred. Real SAP,
+managed onboarding, employee permissions, semantic quality, deployment and production stay unverified.
+[Current proof, lifecycle, failures and limits](../reports/sap-b1-plugin-20261126.md).
+
 ## 2026-11-27 — SAP grounding completes the retained simulator-to-app boundary
 
 Current position: the source-owned `sap-b1-resource-v1` policy, approved collection registration,
@@ -38840,3 +38876,15 @@ retained128 original records usable, without manual readiness or any Think execu
 failed cold-auth proof and historical protocol receipts; both temporary owned proof topologies
 retired, current user inspection database retained. Exact scope and remaining2s/live/deployment gaps
 are recorded in the [SAP tracker](../reports/sap-b1-plugin-20261126.md).
+
+
+## 2026-11-27 — Qualify bounded automatic SAP cycles and preserve original custody
+
+Implemented the explicit cycle composition, native per-scan bound, automatic pending grounding /
+fresh authorization and paginated current-head application reads. Current v3 and fresh bounded
+public profile passed; root independently audited all50raw/386canonical/129current heads and the
+unchanged original128baseline. Preserved the initial proof-schema failure, missing cold S3 export,
+empty-control consumer correction, two actual lifetime collector fixes, mistaken historical-ready
+assertion and optional superseded-v1 coordinate-export gap. Three disposable proof topologies and
+superseded finite inspection-v1 retired; original inspection and final bounded inspection remain
+current user consumers. No Think/model/paid/live SAP, core capacity rerun or production claim.
