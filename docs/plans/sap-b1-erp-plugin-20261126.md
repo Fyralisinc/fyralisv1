@@ -9,6 +9,27 @@ Base: clean qualified core dc4ef60b8e32acf24cc885440ae0d86d28cd9d78, feat/erp-in
 new feat/sap-b1-erp-plugin. Explicit dependency base deviates from historical trunk convention;
 no consolidation, merge, rebase, push or PR.
 
+### 2026-11-27 authorized completion scope
+
+Resume from checkpoint c5fc14d2985d73ef89c2cb4b1a39f3fb2b446674. Complete the current seven-stage
+SAP simulator gate, then retain one named local fabricated simulator topology and its native
+PostgreSQL evidence for the owner's inspection. Leave cloud scheduling/read optimization and core
+capacity reruns deferred; the core gate is incomplete at3.507275s against the unchanged2s target.
+SAP-local passage does not close that shared-core prerequisite or imply real SAP/production passage.
+
+Affected proof/lifecycle paths: adapt qualification runtime provenance to this actual authorized
+team, preserving historical metadata and rejecting mismatched session/model/effort. Add one local
+supervisor around the existing native TLS harness, with bounded configured SAP acquisition and the
+existing raw/normalization/canonical owners. Preserve qualification's default automatic cleanup.
+The retained run adds no schema, migration, runtime contract, role, dependency, service framework,
+UI or alternative writer. Its private mode0600 runtime state stays outside Git; public receipts
+contain fabricated identifiers, counts and hashes only. Explicit stop owns exact database OID,
+active-client checks, catalog absence and label-bound topology retirement. The retained topology's
+current consumer is the owner's database inspection; cleanup belongs to that same local demo
+command after inspection. No compatibility/dual path is introduced and no historical receipt is
+deleted. Evidence remains EVIDENCE_STORED_PENDING_GROUNDING; no grounding/release fixture is added
+to make the retained display appear production-ready.
+
 ## Requirement and active inventory
 
 Missing requirement: an honestly identified SAP protocol plugin must use existing native owners;

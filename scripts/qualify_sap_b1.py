@@ -17,6 +17,21 @@ from scripts.check_release import check_migration_hash_lock
 from scripts.qualify_erp_core import hash_inventory, monitored_files, read_junit, safe_text
 
 ROOT = Path(__file__).resolve().parents[1]
+RUNTIME_EVIDENCE = (
+    ROOT / "docs/reports/artifacts/sap-b1-plugin-20261126/agent-runtime-selection.json"
+)
+EXPECTED_TEAMS = {
+    "sap-b1-agent-runtime-evidence-v1": {
+        "/root/sap_b1_orchestrator": "high",
+        "/root/sap_b1_orchestrator/sap_protocol": "medium",
+        "/root/sap_b1_orchestrator/sap_simulator": "medium",
+    },
+    "sap-b1-agent-runtime-evidence-v2": {
+        "/root/sap_b1_qualification_master": "high",
+        "/root/sap_b1_qualification_master/sap_retained_demo": "medium",
+        "/root/sap_b1_qualification_master/sap_qualification_provenance": "medium",
+    },
+}
 
 
 def preflight(root: Path = ROOT) -> dict[str, str]:
@@ -35,44 +50,66 @@ def preflight(root: Path = ROOT) -> dict[str, str]:
     }
 
 
-def runtime_facts() -> list[dict[str, str]]:
-    evidence = ROOT / "docs/reports/artifacts/sap-b1-plugin-20261126/agent-runtime-selection.json"
-    declared = json.loads(evidence.read_bytes())["sessions"]
-    expected = {
-        "/root/sap_b1_orchestrator": "high",
-        "/root/sap_b1_orchestrator/sap_protocol": "medium",
-        "/root/sap_b1_orchestrator/sap_simulator": "medium",
-    }
+def runtime_facts(evidence: Path = RUNTIME_EVIDENCE) -> list[dict[str, str]]:
+    manifest = json.loads(evidence.read_bytes())
+    expected = EXPECTED_TEAMS.get(manifest.get("schema_version"))
+    declared = manifest["sessions"]
+    if expected is None or len(declared) != len(expected):
+        raise ValueError("required SAP agent runtime missing or duplicated")
     facts = []
+    seen_sessions: set[str] = set()
+    seen_agents: set[str] = set()
+    seen_rollouts: set[Path] = set()
     for row in declared:
+        rollout = Path(row["rollout_path"]).resolve()
+        agent = row["agent_path"]
+        if (
+            agent not in expected
+            or agent in seen_agents
+            or row["session_id"] in seen_sessions
+            or rollout in seen_rollouts
+            or row["model"] != "gpt-6.1-sol"
+            or row["effort"] != expected[agent]
+        ):
+            raise ValueError("actual SAP agent runtime differs from approved model/effort")
+        seen_agents.add(agent)
+        seen_sessions.add(row["session_id"])
+        seen_rollouts.add(rollout)
         actual_agent = None
+        actual_session = None
+        metadata_count = 0
         contexts = []
-        for line in Path(row["rollout_path"]).read_text().splitlines():
-            try:
-                item = json.loads(line)
-            except json.JSONDecodeError:
+        # Active agents append to their rollouts; inspect every complete JSONL record.
+        for line in rollout.read_text().splitlines(keepends=True):
+            if not line.endswith("\n"):
                 continue
+            item = json.loads(line)
             if item.get("type") == "session_meta":
+                metadata_count += 1
                 payload = item["payload"]
+                actual_session = payload.get("id")
                 source = payload.get("source")
                 nested = (
                     source.get("subagent", {}).get("thread_spawn", {}).get("agent_path")
                     if isinstance(source, dict)
                     else None
                 )
+                if payload.get("agent_path") and nested and payload["agent_path"] != nested:
+                    raise ValueError("actual SAP agent runtime has conflicting agent paths")
                 actual_agent = payload.get("agent_path") or nested
             elif item.get("type") == "turn_context":
                 contexts.append({k: item["payload"].get(k) for k in ("model", "effort")})
         if (
-            actual_agent != row["agent_path"]
-            or actual_agent not in expected
+            metadata_count != 1
+            or actual_session != row["session_id"]
+            or actual_agent != agent
             or not contexts
-            or any(
-                c != {"model": "gpt-6.1-sol", "effort": expected[actual_agent]} for c in contexts
-            )
+            or any(c != {"model": "gpt-6.1-sol", "effort": expected[agent]} for c in contexts)
         ):
             raise ValueError("actual SAP agent runtime differs from approved model/effort")
-        facts.append({k: row[k] for k in ("session_id", "agent_path", "model", "effort")})
+        facts.append(
+            {k: row[k] for k in ("session_id", "agent_path", "model", "effort", "rollout_path")}
+        )
     if {r["agent_path"] for r in facts} != set(expected):
         raise ValueError("required SAP agent runtime missing")
     return sorted(facts, key=lambda r: r["agent_path"])
@@ -81,6 +118,10 @@ def runtime_facts() -> list[dict[str, str]]:
 def source_pins() -> dict[str, str]:
     extra = [p for p in (ROOT / "tests/connectors/fixtures/sap_b1/v1").rglob("*") if p.is_file()]
     extra += [ROOT / "migrations/manifest.json", ROOT / "deploy/local/ingestion/topics.txt"]
+    extra += [
+        ROOT / "docs/plans/sap-b1-erp-plugin-20261126.md",
+        ROOT / "docs/runbooks/sap-b1-simulator-plugin.md",
+    ]
     return hash_inventory(monitored_files() + extra)
 
 
@@ -88,6 +129,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--preflight-only", action="store_true")
+    parser.add_argument("--runtime-evidence", type=Path, default=RUNTIME_EVIDENCE)
     options = parser.parse_args()
     options.output_dir.mkdir(parents=True, exist_ok=False)
     result: dict[str, Any] = {
@@ -98,7 +140,10 @@ def main() -> int:
     start = time.monotonic()
     try:
         result["preflight"] = preflight()
-        result["runtime"] = runtime_facts()
+        runtime = runtime_facts(options.runtime_evidence)
+        result["runtime"] = runtime
+        runtime_evidence_digest = hashlib.sha256(options.runtime_evidence.read_bytes()).hexdigest()
+        result["runtime_evidence_sha256"] = runtime_evidence_digest
         pins = source_pins()
         result["source_pins"] = pins
         if options.preflight_only:
@@ -116,6 +161,7 @@ def main() -> int:
                     "tests/connectors/test_sap_b1_simulator.py",
                     "tests/connectors/test_sap_b1_normalization.py",
                     "tests/deployment/test_sap_b1_qualification.py",
+                    "tests/deployment/test_sap_b1_demo.py",
                     "tests/deployment/test_sap_b1_runtime.py",
                     "--tb=short",
                     "-x",
@@ -185,6 +231,12 @@ def main() -> int:
                 )
             )
         for name, args in stages:
+            if (
+                hashlib.sha256(options.runtime_evidence.read_bytes()).hexdigest()
+                != runtime_evidence_digest
+                or runtime_facts(options.runtime_evidence) != runtime
+            ):
+                raise ValueError("SAP runtime evidence changed during qualification")
             # The full bundle and lock must remain valid at each native creation boundary.
             if name != "components":
                 preflight()
@@ -245,7 +297,12 @@ def main() -> int:
                 result["stages"][-1]["native_trace_counts"] = actual_counts
         if source_pins() != pins:
             raise ValueError("SAP source changed during qualification")
-        result["runtime"] = runtime_facts()
+        if (
+            hashlib.sha256(options.runtime_evidence.read_bytes()).hexdigest()
+            != runtime_evidence_digest
+            or runtime_facts(options.runtime_evidence) != runtime
+        ):
+            raise ValueError("SAP runtime evidence changed during qualification")
         result["status"] = "passed-local-simulator-native-only"
         return 0
     finally:

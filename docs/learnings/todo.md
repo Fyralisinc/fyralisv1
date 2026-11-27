@@ -2,6 +2,20 @@
 
 ## 2026-11-25 — Defer provider-specific ERP integrations until the core gate passes
 
+Status update2026-11-27: the owner explicitly resumes SAP B1 simulator qualification and a
+retained local fabricated run for database inspection. Defer the active-cloud scheduling/read
+optimization and all core capacity reruns for now; the core capacity gate remains incomplete
+against its unchanged2s target. The latest3.507275s failure and all prior evidence remain intact.
+This scope permits neither paid/model/live SAP calls nor resumption of other human-paused work.
+
+Completion update2026-11-27: current seven-stage `qualify-sap-b1` passed with exact source/runtime
+pins; retained `sap-b1-inspection-v2` provides16 raw pages/128 pending-grounding native Evidence
+records and actual SQL lineage. Only its named owned DB/topology is retained for the current
+inspection consumer. Explicit demo `stop` owns cleanup after inspection, with exact OID/client/
+catalog checks; no unattended cleanup is authorized. Shared-core capacity remains incomplete at
+3.507275s against2s and its optimization/reruns remain deferred. Real SAP/engines/hosters, SAP edge,
+deployment/production and production grounding/release remain unqualified; no new live scope.
+
 Status update2026-11-26 (owner stop/checkpoint): implementation and qualification are paused by
 explicit instruction. Commit work to date without resuming tests. Remaining on an explicit resume:
 measured active-cloud resource/cursor read correction, full core qualification (cloud failure

@@ -17151,3 +17151,19 @@ Inventory and bind work-count laws to each actual producer/composition path; a h
 one transport's gate cannot close another producer. The cloud native count baseline/correction
 and full final qualifications were still pending when the owner stopped work. No causal SAP or
 host-noise attribution follows from this inspection, and no unexecuted correction is claimed.
+
+## 2026-11-27 — Inspection tools must use the native JSON and tenant-read boundaries
+
+The earlier strict-saved-JSON lessons recurred in the new retained SAP demo: validating a
+PostgreSQL JSONB receipt as Python rejected its JSON timestamp before the first canonical record.
+Preserve that1raw/0canonical failed run and decode through the native model's JSON path, without
+manual datetime coercion or weakened strictness. The local demo now has an executable captured_at
+JSON roundtrip witness, beside the existing native qualification rather than relying on prose.
+
+A SELECT-only inspection principal also needs the approved tenant session context to see rows
+under existing RLS. Set that context inside the existing read-only transaction; retain actual
+write/multistatement rejection and successful scoped reads. Compare named count boundaries rather
+than relying on unordered UNION ALL row positions. An open inspection client must block database
+and topology retirement; closing it enables an explicit exact-OID retry with catalog-absence proof.
+These are local inspection/custody guarantees, not deployment least privilege or production
+grounding. [Failures and correction receipts](../reports/sap-b1-plugin-20261126.md).

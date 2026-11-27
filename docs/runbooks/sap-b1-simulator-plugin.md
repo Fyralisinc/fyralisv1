@@ -90,9 +90,63 @@ TLS PostgreSQL, S3-KMS and Kafka.
 make qualify-sap-b1 SAP_B1_OUTPUT=docs/reports/artifacts/sap-b1-plugin-20261126/new-candidate
 ```
 
-The destination must not exist. The command checks migration inventory/hash lock and actual selected
-model metadata before creating owned infrastructure, pins sources, rejects skips and runs serial
+The destination must not exist. The named target defaults to the current team's versioned
+`agent-runtime-selection-v2.json`; `SAP_B1_RUNTIME_EVIDENCE` can explicitly select that manifest.
+The command checks migration inventory/hash lock and actual selected session IDs, agent paths and
+every complete model/effort context before creating owned infrastructure, pins sources, rejects skips and runs serial
 isolated complete workloads. It records stage and whole-operation walls including setup/cleanup;
 no production SLO or optimization claim follows. Changed shared acquisition/canonical paths also
-require the current `make qualify-erp-core` candidate gate with its unchanged bounds. A local
-simulator pass cannot be promoted to live SAP, deployment, production or SAP edge qualification.
+require the current `make qualify-erp-core` candidate gate with its unchanged bounds for a shared-core
+qualification claim. The owner deferred core scheduling optimization and capacity reruns on2026-11-27:
+the core remains incomplete at3.507275s against the unchanged2s target. SAP-local qualification is
+reported separately. A local simulator pass cannot be promoted to live SAP, deployment, production
+or SAP edge qualification.
+
+## Retained local simulator and database inspection
+
+The2026-11-27 handoff already has a completed retained run named `sap-b1-inspection-v2`.
+Use `status`, `sql`, or `stop` below with that name to inspect or retire it. Use a fresh name
+with `start`/`run` only when deliberately creating another local run; existing names are refused.
+
+Run these commands from the repository with its existing virtual environment. Docker must be
+available. `start` returns once the private detached supervisor has prepared the existing native
+TLS PostgreSQL, S3-KMS and mTLS Kafka harness and the fabricated HTTPS simulator. `run` performs
+one bounded scan of FIXTURE_ALPHA: Items, BusinessPartners, Orders and Invoices, four pages of
+eight records each. It invokes the configured SAP poll CLI and the existing raw/evidence workers.
+There is no real SAP connection, automatic refresh, model call, grounding or route release.
+
+```sh
+PYTHONPATH=src:. .venv/bin/python deploy/local/erp-core/sap_b1_demo.py start --name sap-b1-inspection
+PYTHONPATH=src:. .venv/bin/python deploy/local/erp-core/sap_b1_demo.py run --name sap-b1-inspection
+PYTHONPATH=src:. .venv/bin/python deploy/local/erp-core/sap_b1_demo.py status --name sap-b1-inspection
+PYTHONPATH=src:. .venv/bin/python deploy/local/erp-core/sap_b1_demo.py sql --name sap-b1-inspection
+PYTHONPATH=src:. .venv/bin/python deploy/local/erp-core/sap_b1_demo.py sql --name sap-b1-inspection --lineage
+```
+
+Successful native completion leaves16 completed capture attempts,128 Evidence items,128 source
+heads and128 `EVIDENCE_STORED_PENDING_GROUNDING` durable delivery receipts. The lineage query shows
+actual Evidence IDs, source keys, normalized broker coordinates/digests and exact raw lineage.
+`sql --query 'SELECT ...'` accepts one prepared statement using a SELECT-only inspection principal
+in a read-only transaction; results are capped at256 rows and a10s server statement timeout.
+The status output identifies the database, local ports, simulator endpoint and approved source.
+The configured API-shaped profile is v2; it does not certify a HANA/SQL engine or SAP patch.
+
+Private runtime state is under `~/.local/state/fyralis/sap-b1-demo/<name>` with directories0700
+and files0600, outside Git. Keep credentials, TLS private keys and `private.json` private. The safe
+status and SQL commands resolve the connection without displaying passwords. `proof.json` holds
+fabricated public identifiers, native receipts, counts and lineage; `trace` retains the
+content-free exact boundary trace. A name is never overwritten, and a complete run cannot silently
+spend another read cycle. Certificates are intentionally valid for two days; this is a local
+inspection topology, not an unattended deployment or restart service.
+
+The current inspection consumer owns retention. After inspection, explicitly retire that exact run:
+
+```sh
+PYTHONPATH=src:. .venv/bin/python deploy/local/erp-core/sap_b1_demo.py stop --name sap-b1-inspection
+```
+
+Stop rechecks the recorded database OID and all active clients immediately before DROP, never
+disconnects a client, verifies catalog absence, and exits the original harness context to retire
+only its label-owned containers/network. An identity mismatch or active client refuses cleanup
+and keeps the topology available. Close the inspection connection and retry stop. Compact receipts
+survive; no source database copy, unrelated database or historical qualification receipt is deleted.

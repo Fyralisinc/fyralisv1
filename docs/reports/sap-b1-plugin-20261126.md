@@ -1,14 +1,19 @@
 # SAP Business One simulator plugin implementation
 
-Date: 2026-11-26. Current status: STOPPED at the owner's request; checkpoint requested.
-The SAP plugin is implemented, but final current-source qualification is incomplete.
+Date: 2026-11-26; completion scope resumed2026-11-27 from checkpoint c5fc14d2985d73ef89c2cb4b1a39f3fb2b446674.
+Current status: the current seven-stage SAP simulator qualification passed, and a completed
+fabricated database-inspection run remains available locally. This is SAP-local native functional
+qualification; the shared-core capacity gate remains incomplete.
 The latest full `qualify-erp-core` attempt, shared-core-qualification-v5, failed cloud capacity:
 3.507275s live scheduling exceeds the unchanged2s bound. It retained64pages/512durable outcomes
 and exact replay. All preceding stages passed; edge capacity and final comparisons did not run.
 The narrower candidate2 edge workload passed at1.578350021s with708connections/2248SQL;
-that is not a current full-core pass. Final seven-stage SAP qualification has not run.
+that is not a current full-core pass. Final seven-stage SAP qualification-v2 passed on2026-11-27.
 Earlier SAP qualification-v1 passed before the contact-fence, opaque-source and trace changes;
 it remains historical evidence. No real SAP or production qualification is claimed.
+The owner explicitly deferred the shared-core scheduling/read optimization and capacity reruns;
+the core gate remains incomplete and its2s target is unchanged. SAP-local completion is a separate
+claim, including an owned retained simulator topology for direct PostgreSQL inspection.
 [Plan and initial lifecycle](../plans/sap-b1-erp-plugin-20261126.md).
 
 ## Authorization, base and actual models
@@ -25,6 +30,8 @@ push or PR is performed.
 
 Actual selected rollout metadata, rather than spawn arguments, identifies:
 
+The following table is the historical implementation team; its receipts remain unchanged.
+
 | Agent | Actual session | Model / effort |
 |---|---|---|
 | Master /root/sap_b1_orchestrator | 01a215be-b172-76b1-b600-547c7147330e | gpt-6.1-sol / high |
@@ -36,6 +43,142 @@ complete turn_context and rejects another model/effort or missing metadata; it s
 safe metadata and source pins. A stale historical pending master initially occupied a slot; it did
 no SAP work, returned an administrative final and retired before the second specialist spawned.
 There was no model substitution.
+
+The resumed qualification/inspection team is separately identified by
+[`agent-runtime-selection-v2.json`](artifacts/sap-b1-plugin-20261126/agent-runtime-selection-v2.json).
+Master and root independently inspected the actual session metadata and every complete runtime
+context, rather than treating requested spawn settings as executed proof:
+
+| Current agent | Actual session | Model / effort |
+|---|---|---|
+| Master /root/sap_b1_qualification_master | 01a21b29-cdeb-7193-97a6-ec2a4c6dfd42 | gpt-6.1-sol / high |
+| Retained native demo specialist | 01a21b2a-f0b6-7092-98df-aff860183422 | gpt-6.1-sol / medium |
+| Qualification provenance specialist | 01a21b2b-253a-71d1-a400-1fc61430c85d | gpt-6.1-sol / medium |
+
+The named target selects this current manifest by default. Validation binds each exact actual
+session ID/agent path and all complete model/effort contexts, rejects missing/duplicate/conflicting
+metadata, and rechecks the immutable manifest and safe runtime facts at stage boundaries. It
+ignores only an append-in-progress final JSONL record. Historical team support is retained for
+historical receipt verification; old evidence is not relabelled as current execution.
+
+The Makefile change modifies only the existing SAP target's selected metadata argument/default.
+Reviewed every preceding byte/recipe and all142 affected source/setup files against checkpoint
+c5fc14d:168 witnesses across14 guarantees remain exact, including full test bodies, parameters and
+named setup inputs. Only the Makefile input hashes/review pointers changed in the preservation
+manifest. `make consolidation-check` passed; no unrelated Learning/model behavior suite ran.
+See the [versioned input review](artifacts/sap-b1-plugin-20261126/consolidation-runtime-provenance-review-v2.json).
+
+## 2026-11-27 retained simulator: executed database inspection
+
+The local run `sap-b1-inspection-v2` is complete and deliberately retained for the owner's current
+inspection. Its database is `sap_b1_demo_bbee3a0fac33` (OID16384) on local PostgreSQL port53749,
+under isolated topology owner `fyralis-erp-proof-7f7449577375`. The HTTPS simulator remains at
+`https://127.0.0.1:38919/proxy/b1s/v2`; its source is `sap-demo-source`. The detached supervisor is
+PID134500. These are fabricated local identifiers, not real SAP credentials or tenant data.
+
+| Requirement → affected path | Executed proof → remaining limit |
+|---|---|
+| Usable bounded simulator → new local supervisor around unchanged `run.py` | `start` returned ready; configured public SAP poll CLI acquired four resources×four pages×eight records,48 total physical contacts and zero retained sessions. Existing raw/evidence builders used the actual current clock. No framework, new deployable service, application runtime/schema/migration/release-policy change or database copy. |
+| Exact durable evidence → native acquisition/raw custody/normalization/canonical owners | All16 raw objects were byte-equal to independent simulator pages; all128 canonical contents matched fabricated records. Native trace observed16 raw deliveries,128 normalized publications,128 canonical deliveries,128 durable commits and128 stored Evidence rows. |
+| Inspectable DB → SELECT-only prepared read wrapper | Actual scoped SQL returned16 completed attempts,128 Evidence items,128 source heads and128 durable PENDING_GROUNDING receipts; four resource groups each had32 rows. All128 lineage rows carried Evidence IDs, broker coordinates/digests and raw lineage. Root independently read counts, real fabricated content and a matching raw→canonical lineage row. |
+| Safe local operation → private state and explicit cleanup | Private files are0600 outside Git, directories0700. Actual SQL mutation rejected `ReadOnlySqlTransaction`, multiple statements rejected `SyntaxError`, and implicit second run was refused with unchanged counts. Actual open-client retirement refusal and closed-client exact-OID/catalog-absence success were proved on the two superseded owned topologies. |
+
+Example independently read lineage: Evidence `ev_51c89507cbb3f11a3773a9746bb3a12e`, normalized
+partition2/offset0, raw capture `5707fd5568b37ad5aaf2938ace1ce06c`, raw partition2/offset0 and
+object `raw/v3/01853effe1fa99faa6ff1c5a031f5a20aae4b170bff15c5456a1d327b6d7d9c7` with raw SHA
+`a69a6e3d4c3411f15f56dfdface7571188f86bb9521dd0145ee6eef997894682`. The durable outcome is
+`EVIDENCE_STORED_PENDING_GROUNDING`. No completed-primary fixture, model grounding or route release
+was fabricated for this inspection path. Local admin canonical/authority connections are not
+deployment least-privilege qualification.
+
+Lifecycle precision: the local empty cluster adds one `sap_demo_reader` nonsuperuser with USAGE
+and SELECT on the existing three inspection schemas. This is fixture-local inspection authority;
+the plan's no-role-change statement concerns deployable application roles/release policy, which
+remain unchanged. No RLS bypass, application writer or production grant was added. The role is
+retired with its exact owned cluster when inspection ends.
+
+Use the [runbook](../runbooks/sap-b1-simulator-plugin.md) for `status`, `sql`, `sql --lineage`,
+fresh-name `start`/`run` and explicit `stop`. Current retention consumer: the owner's DB inspection;
+cleanup owner: the same local demo's explicit stop command. Only this final named topology is kept.
+Certificates last two days; there is no unattended scheduler/restart service. Current bounded
+fabricated operation is separate from live SAP, SAP edge, HANA/SQL certification and production.
+
+Proof: [retained receipt](artifacts/sap-b1-plugin-20261126/retained-demo-v2/receipt.json),
+[full native custody and SQL lineage](artifacts/sap-b1-plugin-20261126/retained-demo-v2/proof.json),
+[content-free boundary trace](artifacts/sap-b1-plugin-20261126/retained-demo-v2/trace.json).
+At handoff preparation, free space was9,227,808,768bytes; final catalog/free-space verification is
+recorded separately at closeout.
+
+Preserved failed approach: the first acquired v1 page was durable but strict Python validation of
+its JSONB receipt rejected the JSON timestamp before normalization (actual1raw/0canonical).
+The corrected decoder uses native JSON mode, with an executable timestamp roundtrip witness.
+The SELECT-only reader also requires the existing fixed approved tenant context under RLS; no RLS
+bypass or privilege widening was added. Named count comparison now avoids unordered SQL row
+positions. The failed topology and startup-only predecessor were retired only after compact
+receipts and actual active-client refusal→close→retry/catalog-absence proof:
+[v1 failure and correction](artifacts/sap-b1-plugin-20261126/retained-demo-failure-v1.json),
+[startup retirement](artifacts/sap-b1-plugin-20261126/retained-demo-startup-retirement-v1.json).
+Earlier strict-JSON incidents were consulted; the focused local demo gate now checks that same
+failure family rather than weakening contract strictness.
+
+## 2026-11-27 current seven-stage qualification: passed
+
+`make qualify-sap-b1 SAP_B1_OUTPUT=docs/reports/artifacts/sap-b1-plugin-20261126/qualification-v2`
+with the explicit current v2 runtime manifest exited0. Whole command wall time was581.631128778s,
+including serial isolated setup and cleanup. The final3569 source pins exactly match the current
+candidate, including SAP plan/runbook/demo files, and actual runtime metadata still matches all
+three approved sessions. Runtime manifest SHA is
+`67d1cdedc5a81b7df4275d6e27bba87b6203d51971073d3991ba980bfc89f297`.
+
+| Stage / affected requirement | Observed successful native proof |
+|---|---|
+| Components / selected protocol and operator boundaries | Exact paging/Decimal/closed-session/continuation controls, configured role boundaries, actual-team metadata tamper rejection and local demo JSON/read/cleanup checks passed. |
+| Native / SAP current authority, correction, recovery and migrations | Fresh reads/claims/single+batch ACK, unaffected positives, immutable-object recovery/conflict, durable one-slot correction, paused-cleanup recovery, forward059/060 and three actual contact-expiry boundaries passed. |
+| Collections v1 | Two fabricated companies×four resources:32 pages→256 native durable canonical snapshots;96 lifecycle contacts, zero sessions; cold-process raw replay byte-equal. Complete trace observed32 raw/256 normalized/256 canonical/256 durable/256 stored. |
+| Collections v2 | Same32-page/256-record native result and cold replay; canonical material digest matches v1. Complete trace has the same observed boundary counts. |
+| Configured refresh | Actual CLI explicit two-cycle update and terminal idle behavior:8 raw/64 normalized/64 canonical/64 durable/64 stored. No implicit extra read or budget reset. |
+| Cleanup recovery | Actual Logout fault→retained page/cursor+pause→canonical quarantine, explicit cleanup/native resume→original raw-broker replay→canonical continuation. First trace1 raw/8 durable quarantine/zero stored; corrected trace2 raw/16 normalized/16 durable/16 stored. No provider refetch for retained bytes. |
+| Source isolation | Two TLS endpoint roots with the same CompanyDB and item keys, distinct approved opaque source IDs:2 raw→16 normalized/canonical/durable/stored, separate heads/locators/primary references and actual cross-source read denial with positive own-source reads. Completed-primary setup remains an explicit authority fixture. |
+
+Every trace is complete with zero observation errors. All seven JUnit files have zero failures,
+errors or skips (219 executed cases are diagnostic inventory, not the acceptance substitute).
+All six native infrastructure receipts record child exit0 and exact owned-resource retirement.
+The single retained demo was idle during the serial active workloads; no core capacity benchmark
+or competing company-scale measurement ran. Matching executed source checks were reused:
+scoped Ruff/format and qualifier-only typing passed; scoped source/document whitespace passed.
+
+Proof: [final qualification](artifacts/sap-b1-plugin-20261126/qualification-v2/qualification.json)
+with per-stage JUnit/logs, full source pins, migration digest, actual runtime facts and content-free
+native traces. Both collection material digests equal
+`58cbd4bff9ebafd6b1637f3faa9bedc10cecf5bd0b7dc8da197d048f1dd5bc0f`.
+This does not qualify real SAP/engines/hosters, SAP edge, deployment least privilege, production
+grounding/release, sustained reliability or a whole-operation latency target. The known shared
+core cloud3.507275s failure against2s remains open and its optimization/reruns stay owner-deferred.
+
+### Final custody and lifecycle closeout
+
+Root independently recomputed every current source pin and actual model context, parsed all seven
+JUnit files and native traces, and reread the retained database through the public SQL helper.
+Final catalog verification found only the current owned demo database plus PostgreSQL's standard
+catalogs, with no external clients held. The two superseded database names are absent, their
+original clusters are retired, and exactly the current owner's three native containers remain.
+All six qualification topologies were retired. Final free space was9,147,367,424bytes.
+See [completion custody](artifacts/sap-b1-plugin-20261126/completion-custody-v2.json) for exact
+source/runtime equality, catalog, current-use ownership and content-free secret-review result.
+
+Removed now: two superseded owned local demo databases/topologies and six disposable qualification
+topologies, after compact evidence and checked retirement. Preserved: failed v1/raw receipts,
+all historical migrations and qualification bundles, original core failure/target, current shared
+runtime code and the single named inspection consumer. No application runtime path or contract was
+superseded in this completion slice; historical metadata validation remains deliberately available
+while the current named target selects the new actual team. Remaining cleanup is only the explicit
+stop of `sap-b1-inspection-v2` after owner inspection. Real SAP/production/SAP-edge qualification and
+core capacity remain open; no compatibility-removal project or new deployment work was introduced.
+
+Records updated meaningfully: journey current position plus dated completion; decisions actual
+opaque-source qualification and local retention authority; TODO current SAP completion plus the
+explicit unchanged core hold; learnings the recurring strict-JSON/tenant-inspection executable
+guardrails. No application tests beyond the scoped SAP gate ran. No push or PR was requested.
 
 ## Current implementation and lifecycle
 
@@ -150,7 +293,7 @@ full test/parameter/setup/raise/assertion body. Only additive Makefile and migra
 hash/review pointers changed after exact base comparisons. Both receipts survive; post060
 `make consolidation-check` passed. No unrelated Learning/model suite ran.
 
-## Executed qualification-v1 and current final gates
+## Historical qualification-v1 and then-open final gates
 
 Named qualifier exit0:573.759658562s whole command, including serial setup/cleanup. v1 and v2
 collections each passed32pages/256canonical snapshots/96 lifecycle contacts/zero sessions plus
@@ -174,7 +317,7 @@ evidence/postgres.py's two necessary ACK predicates. A scoped full-witness/input
 only that one hash after proving every legacy predicate truth value and untouched body/setup.
 No Learning/model suite is authorized or needed for this source-specific addition.
 
-## Remaining qualification and cleanup
+## Historical remaining qualification and cleanup at checkpoint
 
 The full changed shared core gate, final exact SAP qualification-v2,
 

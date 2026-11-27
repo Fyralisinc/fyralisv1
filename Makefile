@@ -1417,6 +1417,7 @@ qualify-erp-core:
 
 .PHONY: qualify-sap-b1
 SAP_B1_OUTPUT ?=
+SAP_B1_RUNTIME_EVIDENCE ?= docs/reports/artifacts/sap-b1-plugin-20261126/agent-runtime-selection-v2.json
 qualify-sap-b1:
 	@test -n "$(SAP_B1_OUTPUT)" || { echo 'Set SAP_B1_OUTPUT to a new qualification directory'; exit 2; }
-	PYTHONPATH=src:. .venv/bin/python scripts/qualify_sap_b1.py --output-dir "$(SAP_B1_OUTPUT)"
+	PYTHONPATH=src:. .venv/bin/python scripts/qualify_sap_b1.py --output-dir "$(SAP_B1_OUTPUT)" --runtime-evidence "$(SAP_B1_RUNTIME_EVIDENCE)"

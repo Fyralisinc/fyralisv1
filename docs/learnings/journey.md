@@ -1,5 +1,40 @@
 # Implementation journey
 
+## 2026-11-27 — Resume SAP simulator qualification and durable local inspection
+
+Current position: the owner-resumed SAP B1 simulator qualification is complete on the current
+candidate from checkpoint c5fc14d, feat/sap-b1-erp-plugin. All seven SAP-local stages passed with
+exact final source/runtime pins. The completed `sap-b1-inspection-v2` simulator remains alive for
+the owner's PostgreSQL inspection:16 exact raw pages,128 native Evidence/source heads/durable
+PENDING_GROUNDING receipts,32 records per selected resource. Root independently read actual
+fabricated content and raw→normalized→canonical lineage through the safe SQL helper.
+The core scheduling/read optimization and capacity reruns are now explicitly deferred; its latest
+3.507275s cloud result still fails the unchanged2s requirement. No real SAP, model/paid call,
+write-back, production operation or other human-paused run is resumed.
+
+The completion slice adapts actual team provenance and reuses the existing native TLS harness in
+one owned retained local supervisor. It adds no canonical schema/writer or deployment framework.
+Configured SAP polling, immutable raw custody, normalization and canonical receipts completed
+before database evidence was offered for inspection; PENDING_GROUNDING remains an honest outcome.
+Historical failed receipts and qualification-v1 are preserved. The
+[plan](../plans/sap-b1-erp-plugin-20261126.md) records affected paths and explicit cleanup ownership.
+
+Requirement→paths→proof→gap: current `make qualify-sap-b1` passed seven serial stages in581.631s,
+including native per-contact expiry/corrected successor, fresh read/claim/ACK authority, both
+32-page/256-record v1/v2 cold-replay workloads, configured refresh, retained-page cleanup/native
+resume/broker replay and two-endpoint same-CompanyDB opaque-source isolation. All six disposable
+topologies were retired; only named owned database `sap_b1_demo_bbee3a0fac33` (OID16384, port53749)
+and its existing TLS harness remain for current user inspection. Explicit `stop` owns retirement;
+real SAP, production, deployment least privilege, grounding/release and SAP edge remain unverified.
+
+Preserved failed local v1: strict JSONB receipt decoding stopped after1raw/0canonical. A native
+JSON-mode roundtrip gate, fixed approved tenant context under RLS and named count checks corrected
+the inspection path. Actual read-only/multistatement refusals and active-client stop refusal→close→
+exact-OID/catalog-absence proof passed before superseded owned topologies were retired. No full
+database copy, application runtime/schema/migration/release-policy change or UI was added. One
+fixture-local SELECT-only reader belongs to the retained cluster. See the
+[current report and exact receipts](../reports/sap-b1-plugin-20261126.md).
+
 ## 2026-11-27 — Preserve the stopped SAP implementation as a checkpoint
 
 Current position: commit the owner-requested SAP simulator work to date on
@@ -38758,3 +38793,14 @@ Immutable source inputs and the five dated project records are captured on the n
 ## 2026-11-20 — Verify the packaged manufacturing handover
 
 The signed operator and reviewer completed the corrected Ask, scoped Goal delegation, exact approval, independent readback and cold reopen on the R2 artifact. The simulated Jira account recorded one write. The synthetic database was retired. Real-account activation stays on hold. [Packaged proof](../reports/pilot-consolidation-20261120.md)
+
+## 2026-11-27 — Complete SAP-local qualification and retain native inspection evidence
+
+The resumed current SAP candidate passed all seven serial named stages with exact source/runtime
+pins, native correction/recovery and same-name endpoint isolation. The existing configured SAP
+polling/native canonical path produced16 exact raw pages and128 fabricated pending-grounding
+Evidence records in the retained `sap-b1-inspection-v2` database. Root independently verified real
+SQL content and lineage. Failed v1 custody evidence and checked retirement receipts remain intact;
+only the current inspection topology is retained. Core cloud capacity stays incomplete at3.507275s
+against the unchanged2s target, with optimization/reruns explicitly deferred. No live SAP, model,
+write-back, deployment or production qualification was introduced.

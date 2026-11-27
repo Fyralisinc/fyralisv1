@@ -1,9 +1,33 @@
 # Decision record
 
+## DEC-20261127-SAP-RETAINED-INSPECTION — Reuse the native harness for a local inspection run
+
+Status: implemented and natively verified for the owner's fabricated SAP simulator inspection.
+
+Keep qualification's disposable native TLS topology and add one local supervisor that holds the
+same infrastructure context open after bounded configured SAP acquisition and native canonical
+completion. Retain only its named owned database/topology for the current inspection consumer;
+do not introduce a new service framework, landing schema, writer, UI or full database copy.
+Private mode0600 runtime state remains outside Git, and a safe SQL command reads the existing
+acquisition, raw and canonical ledgers without exposing credentials. Explicit stop checks the
+owned database OID and active clients, confirms catalog absence, and retires the exact owned
+topology. Preserve fabricated evidence as PENDING_GROUNDING rather than adding a completed-primary
+fixture to this human inspection path.
+
+The empty owned cluster has one local `sap_demo_reader` nonsuperuser with SELECT/USAGE on existing
+schemas and a fixed approved tenant context inside each read-only transaction. Existing RLS and
+all deployable application roles/release policy remain unchanged. Native SQL write/multistatement
+rejection and positive128-row lineage inspection passed. Retain only `sap-b1-inspection-v2` for
+current owner inspection; the two superseded owned topologies are retired with compact receipts.
+
+The owner separately deferred shared-core scheduling optimization/capacity reruns. Keep the
+core gate incomplete against the existing2s bound; a SAP-local pass does not close it.
+[Plan and lifecycle](../plans/sap-b1-erp-plugin-20261126.md).
+
 ## DEC-20261126-SAP-OPAQUE-SOURCE — CompanyDB labels do not identify a physical source
 
-Status: implemented source correction; final native isolation qualification remains pending.
-Owner stopped work on2026-11-26 and requested a checkpoint commit; no qualification resumption.
+Status: implemented source correction; current native isolation qualification-v2 passed2026-11-27.
+The2026-11-26 owner stop/checkpoint is historical; the owner explicitly resumed SAP-local work.
 
 Two Service Layer endpoints may use the same CompanyDB within one Fyralis tenant. The native
 acquisition ledger permits different installation IDs under a source, while canonical items and
@@ -26,8 +50,9 @@ separate canonical heads/primary references/locators and cross-source authorizat
 
 ## DEC-20261126-SAP-B1-SIMULATOR — Honest source-specific protocol on the qualified core
 
-Status: implemented; final current-source qualification pending and owner-stopped.
-Historical v1 passed before later changes; real SAP/deployment remain unqualified.
+Status: implemented; final current-source SAP-local qualification-v2 passed2026-11-27.
+Historical v1 remains separate; shared-core capacity is incomplete and real SAP/deployment remain
+unqualified.
 
 The owner selected SAP Business One cloud-hosted first and explicitly authorized local Service
 Layer simulator implementation. Use static source-owned SAP composition on the same native ledger,
