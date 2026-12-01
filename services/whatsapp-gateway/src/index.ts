@@ -144,6 +144,9 @@ class WhatsAppGateway {
 
   async start(): Promise<void> {
     this.#auth = await DurableAuthState.open(this.config, this.#custody);
+    this.#leaseTimer = setInterval(() => void this.#renewLease(),
+      Math.max(1_000, Math.floor(this.config.leaseSeconds * 1_000 / 3)));
+    this.#leaseTimer.unref();
     this.#sentProviderIds = await this.#custody.sentProviderIds();
     const ambiguous = await this.#custody.recoverAmbiguousAcknowledgements();
     if (ambiguous) logger.error({ ambiguous_count: ambiguous }, "outbound sends require reconciliation");
@@ -181,9 +184,6 @@ class WhatsAppGateway {
       void this.#drainAcknowledgements();
     }, 1_000);
     this.#workTimer.unref();
-    this.#leaseTimer = setInterval(() => void this.#renewLease(),
-      Math.max(1_000, Math.floor(this.config.leaseSeconds * 1_000 / 3)));
-    this.#leaseTimer.unref();
     await this.#drainInbound();
     await this.#drainAcknowledgements();
     logger.info({ inbound_topic: INBOUND_TOPIC, control_topic: ACK_TOPIC },

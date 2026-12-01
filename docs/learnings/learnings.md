@@ -1,5 +1,12 @@
 # Engineering learnings
 
+## LRN-20261201-PAIRING-LEASE — Renew ownership across human waits
+
+A first successful connection cannot be a prerequisite for renewing the lease that authorizes
+pairing itself. Start renewal immediately after durable acquisition, before network and human waits;
+clear it through the existing stop owner. Test the preconnection interval beyond the original lease
+and through QR rotation. A rendered QR and passing reconnect tests do not prove pairing availability.
+
 ## LRN-20261201-VOICE-REQUEST — Machine coverage is not an intent signal
 
 The local speech reader marks every nonempty transcript limited to disclose unverified names,

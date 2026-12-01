@@ -1,5 +1,27 @@
 # Implementation journey
 
+## 2026-12-01 — Pairing keeps its ownership lease alive before first connection
+
+Current position: the WhatsApp gateway now starts its existing sole-owner heartbeat immediately
+after durable auth acquisition, before Kafka setup and the first-connection wait. Previously the
+30-second lease expired during QR scanning; the next 60-second QR refresh failed its ownership
+fence and stopped the edge. The private self-chat transcription setup exposed this failure.
+
+Requirement -> affected paths -> proof: start/auth lease acquisition, existing renewSession SQL,
+QR publication ownership fence, activation wait and stop/clearInterval. Moved the one existing timer;
+no second renewal path, new schema, dependency, config or changed retry/authority policy. TypeScript
+build and 14 focused contract/delivery/disconnect checks pass. The current local unpaired runtime
+checks renewal beyond the original expiry and the subsequent provider QR refresh; protected receipts
+are in ~/.local/state/fyralis/whatsapp-self-voice-20261201/. Pairing completion and a user's actual
+voice transcription reply remain pending. No Ask, Think or visual-model calls are enabled.
+
+Preserved the first failed grant/edge logs; reauthorized the expired unpaired grant through native
+resume for the same generation. The stale bundled provider protocol has an explicitly recorded
+private upstream version pin; it is not a repository dependency upgrade. Operator owns removal when
+a verified library/default works without the pin. No historical migration/evidence removed, no
+compatibility layer added by this timer fix. Decisions and todo need no new material choice or
+agreed deferral; learnings records the shared startup-lease lesson.
+
 ## 2026-12-01 — Native WhatsApp mic notes route to intelligent Ask
 
 Current position: in restricted bot mode, native audioMessage.ptt=true is preserved as an optional

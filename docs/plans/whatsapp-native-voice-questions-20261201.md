@@ -27,3 +27,10 @@ or paused-run continuation is implied.
 Verification and remaining limits are recorded in the dated journey entry. Component/scripted
 native mechanics do not prove speech fidelity, intelligent live answer quality or actual provider
 voice delivery. Original source and failed proof history remain in the conversation/tool receipts.
+
+## Pairing correction discovered during self-chat activation
+
+The existing heartbeat was wired after firstConnection, allowing its own lease to expire during
+QR scanning. Move that same timer immediately after auth acquisition; preserve SQL ownership fences
+and stop cleanup. No contract/schema/config change or temporary runtime path. Native local proof
+must cross the original lease and next QR refresh; actual device linking remains a separate gate.
