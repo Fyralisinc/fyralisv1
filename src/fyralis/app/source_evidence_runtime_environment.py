@@ -223,6 +223,24 @@ def compose_environment_native_evidence_role_process(
         ) -> Any:
             if assertion.tenant_id != runtime.tenant_id:
                 raise PermissionError("native authority belongs to another tenant")
+            # A reconnect replaces the acquisition head while old normalized records can
+            # remain queued. Only a proven newer head permits terminal authority denial;
+            # missing/current/future authority still goes through the typed native loader.
+            with authority_connect() as connection:
+                head = connection.execute(
+                    """SELECT installation_generation
+                       FROM connector_runtime.ingestion_installations
+                       WHERE tenant_id=%s AND source_instance_id=%s
+                         AND connector_installation_id=%s AND source_type=%s""",
+                    (
+                        assertion.tenant_id,
+                        assertion.source_instance_id,
+                        assertion.connector_installation_id,
+                        assertion.source_type,
+                    ),
+                ).fetchone()
+            if head is not None and head[0] > assertion.installation_generation:
+                raise PermissionError("native authority generation was superseded")
             return loader(assertion)
 
         capabilities.append(

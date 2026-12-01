@@ -39,6 +39,7 @@ from fyralis.code_index.scip import (
 from fyralis.code_index.selection import (
     CODE_FILE_SELECTION_POLICY_DIGEST_V1,
     MULTI_LANGUAGE_CODE_FILE_SELECTION_POLICY_DIGEST_V1,
+    CodeInventoryEntryV1,
     inventory_repository_v1,
 )
 from fyralis.code_index.tree_sitter import (
@@ -126,6 +127,10 @@ class CodeIndexBuildInterrupted(RuntimeError):
     pass
 
 
+class CodeIndexBuildYielded(RuntimeError):
+    """Checkpointed background work yields to a queued lexical index."""
+
+
 class CodeIndexGenerationSuperseded(RuntimeError):
     pass
 
@@ -194,9 +199,51 @@ def _analysis_from_json(value: object) -> StructuralAnalysisV1:
 
 
 def _canonical_digest(value: object) -> str:
-    return hashlib.sha256(
-        json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode()
-    ).hexdigest()
+    # Preserve canonical bytes without retaining a repository-sized string and byte copy.
+    digest = hashlib.sha256()
+    encoder = json.JSONEncoder(ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+    for fragment in encoder.iterencode(value):
+        digest.update(fragment.encode("utf-8"))
+    return digest.hexdigest()
+
+
+def _canonical_graph_digest(
+    *,
+    identity: CodeIndexGenerationIdentityV1,
+    inventory: tuple[CodeInventoryEntryV1, ...],
+    analyses: dict[str, StructuralAnalysisV1],
+    scip: dict[str, object] | None,
+    dependencies: dict[str, object] | None,
+) -> str:
+    # Match the existing sorted canonical object exactly, projecting one file at a
+    # time. Streaming an already-materialized graph still retains a second graph.
+    digest = hashlib.sha256()
+    encoder = json.JSONEncoder(ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+
+    def value(item: object) -> None:
+        for fragment in encoder.iterencode(item):
+            digest.update(fragment.encode("utf-8"))
+
+    digest.update(b'{"analyses":{')
+    for index, path in enumerate(sorted(analyses)):
+        if index:
+            digest.update(b",")
+        value(path)
+        digest.update(b":")
+        value(_analysis_json(analyses[path]))
+    digest.update(b'},"dependencies":')
+    value(dependencies)
+    digest.update(b',"files":[')
+    for index, entry in enumerate(inventory):
+        if index:
+            digest.update(b",")
+        value(entry.file.model_dump(mode="json"))
+    digest.update(b'],"identity":')
+    value(identity.model_dump(mode="json"))
+    digest.update(b',"scip":')
+    value(scip)
+    digest.update(b"}")
+    return digest.hexdigest()
 
 
 def _vector_literal(vector: tuple[float, ...]) -> str:
@@ -472,27 +519,35 @@ class CodeIndexServiceV1:
         analyses: dict[str, StructuralAnalysisV1] = {}
         reused = 0
         analyzed = 0
+        cached: dict[tuple[str, str], StructuralAnalysisV1] = {}
         with self._connect() as connection:
             selected = [item for item in inventory if not item.file.excluded]
             digests = [item.file.blob_digest for item in selected]
-            cached_rows = connection.execute(
-                """
+            # Decode incrementally: retaining the complete JSON result alongside its
+            # typed graph and the local embedding model exceeds the worker budget.
+            with connection.cursor(name="code_blob_analysis_cache") as cursor:
+                cursor.itersize = 16
+                cursor.execute(
+                    """
                 SELECT blob_digest, source_path, analysis
                 FROM retrieval.code_blob_analyses
                 WHERE tenant_id = %s
                   AND analyzer_policy_digest = %s
                   AND blob_digest = ANY(%s::text[])
-                """,
-                (str(identity.tenant_id), analyzer_policy_digest, digests),
-            ).fetchall()
-        cached = {(str(row[0]), str(row[1])): _analysis_from_json(row[2]) for row in cached_rows}
+                    """,
+                    (str(identity.tenant_id), analyzer_policy_digest, digests),
+                )
+                for index, row in enumerate(cursor):
+                    if index % cursor.itersize == 0:
+                        check_continue()
+                    cached[(str(row[0]), str(row[1]))] = _analysis_from_json(row[2])
         cache_writes: dict[tuple[str, str], StructuralAnalysisV1] = {}
         for entry in inventory:
             if entry.file.excluded:
                 continue
             check_continue()
             assert entry.content is not None
-            existing = cached.get((entry.file.blob_digest, entry.file.path))
+            existing = cached.pop((entry.file.blob_digest, entry.file.path), None)
             if existing is None:
                 assert entry.file.language is not None
                 analysis = (
@@ -508,11 +563,7 @@ class CodeIndexServiceV1:
                 analysis = rebind_structural_analysis_v1(existing, generation_id)
                 reused += 1
             analyses[entry.file.path] = analysis
-        graph_value: dict[str, object] = {
-            "identity": identity.model_dump(mode="json"),
-            "files": [item.file.model_dump(mode="json") for item in inventory],
-            "analyses": {path: _analysis_json(analyses[path]) for path in sorted(analyses)},
-        }
+        del cached
         errors = tuple(
             sorted(
                 {
@@ -565,7 +616,7 @@ class CodeIndexServiceV1:
         scip_edges = () if scip_import is None else scip_import.edges
         dependency_edges = () if dependency_analysis is None else dependency_analysis.edges
         edges = (*structural_edges, *scip_edges, *dependency_edges)
-        graph_value["scip"] = (
+        scip_value: dict[str, object] | None = (
             None
             if scip_import is None
             else {
@@ -574,7 +625,7 @@ class CodeIndexServiceV1:
                 "edges": [item.model_dump(mode="json") for item in scip_import.edges],
             }
         )
-        graph_value["dependencies"] = (
+        dependency_value: dict[str, object] | None = (
             None
             if dependency_analysis is None
             else {
@@ -587,7 +638,13 @@ class CodeIndexServiceV1:
                 "edges": [item.model_dump(mode="json") for item in dependency_analysis.edges],
             }
         )
-        graph_digest = _canonical_digest(graph_value)
+        graph_digest = _canonical_graph_digest(
+            identity=identity,
+            inventory=inventory,
+            analyses=analyses,
+            scip=scip_value,
+            dependencies=dependency_value,
+        )
         embedding_inputs = (
             {
                 derive_code_embedding_input_digest_v1(
@@ -598,12 +655,12 @@ class CodeIndexServiceV1:
             if embedding_enabled
             else {}
         )
-        cached_embeddings: dict[str, tuple[float, ...]] = {}
+        cached_embeddings: set[str] = set()
         if embedding_enabled and embedding_inputs:
             with self._connect() as connection:
                 rows = connection.execute(
                     """
-                    SELECT input_digest, embedding::text
+                    SELECT input_digest
                     FROM retrieval.code_embedding_cache
                     WHERE tenant_id = %s AND embedding_model_digest = %s
                       AND input_digest = ANY(%s::text[])
@@ -614,10 +671,7 @@ class CodeIndexServiceV1:
                         list(embedding_inputs),
                     ),
                 ).fetchall()
-            cached_embeddings = {
-                str(row[0]): tuple(float(value) for value in json.loads(str(row[1])))
-                for row in rows
-            }
+            cached_embeddings = {str(row[0]) for row in rows}
         embedding_digest_by_chunk = tuple(
             derive_code_embedding_input_digest_v1(chunk) for chunk in chunks
         )
@@ -628,7 +682,7 @@ class CodeIndexServiceV1:
         if embedding_progress is not None:
             embedding_progress(len(chunks), reused_embedding_chunks, reused_embedding_chunks)
         missing_digests = tuple(sorted(set(embedding_inputs) - set(cached_embeddings)))
-        new_embeddings: dict[str, tuple[float, ...]] = {}
+        new_embeddings: set[str] = set()
         completed_embedding_chunks = reused_embedding_chunks
         if missing_digests:
             assert embedding_model is not None
@@ -644,7 +698,7 @@ class CodeIndexServiceV1:
                     model_digest=identity.embedding_model_digest,
                     values=batch_embeddings,
                 )
-                new_embeddings.update(batch_embeddings)
+                new_embeddings.update(batch_digests)
                 completed_embedding_chunks += sum(
                     chunks_by_embedding_digest[digest] for digest in batch_digests
                 )
@@ -653,7 +707,7 @@ class CodeIndexServiceV1:
                         len(chunks), reused_embedding_chunks, completed_embedding_chunks
                     )
                 check_continue()
-        all_embeddings = {**cached_embeddings, **new_embeddings}
+        all_embeddings = cached_embeddings | new_embeddings
         receipt = CodeIndexBuildReceiptV1(
             generation_id=generation_id,
             status=(
@@ -812,9 +866,6 @@ class CodeIndexServiceV1:
                     str(identity.tenant_id),
                     identity.embedding_model_digest,
                     chunks,
-                    new_embeddings,
-                    all_embeddings,
-                    now,
                 )
             if fault is not None:
                 fault("after_stage")
@@ -877,6 +928,80 @@ class CodeIndexServiceV1:
                     (str(identity.tenant_id), generation_id),
                 )
         return receipt
+
+    def restore_default_generation(
+        self,
+        identity: CodeIndexGenerationIdentityV1,
+        *,
+        authority: CodeIndexAuthorityV1,
+        expected_current_generation_id: str,
+    ) -> None:
+        """Repoint a freshly witnessed branch revert to its immutable completed graph."""
+        identity = _validated_identity(identity)
+        authority = _validated_authority(authority)
+        _assert_build_authority(identity, authority)
+        if identity.branch_role != "default":
+            raise ValueError("only reviewed default generations can restore a Repository head")
+        generation_id = derive_code_index_generation_id_v1(identity)
+        with self._connect() as c, c.transaction():
+            c.execute(
+                "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
+                (
+                    f"fyralis-code-index-v1:{identity.tenant_id}:"
+                    f"{identity.source_instance_id}:{identity.provider_repository_id}",
+                ),
+            )
+            head = c.execute(
+                """SELECT current_generation_id FROM retrieval.code_repository_heads
+                WHERE tenant_id=%s AND source_instance_id=%s AND provider_repository_id=%s
+                  AND connector_installation_id=%s AND installation_generation=%s AND visible
+                FOR UPDATE""",
+                (
+                    identity.tenant_id,
+                    identity.source_instance_id,
+                    identity.provider_repository_id,
+                    authority.connector_installation_id,
+                    identity.installation_generation,
+                ),
+            ).fetchone()
+            if head is None or head[0] != expected_current_generation_id:
+                raise CodeIndexGenerationSuperseded("Repository head changed before branch restore")
+            row = c.execute(
+                """SELECT identity,status,connector_installation_id
+                FROM retrieval.code_index_generations
+                WHERE tenant_id=%s AND generation_id=%s FOR UPDATE""",
+                (identity.tenant_id, generation_id),
+            ).fetchone()
+            if (
+                row is None
+                or row[1] not in {"retired", "current", "ready"}
+                or row[2] != authority.connector_installation_id
+                or CodeIndexGenerationIdentityV1.model_validate_json(json.dumps(row[0])) != identity
+            ):
+                raise PermissionError("branch restore requires an exact completed authorized graph")
+            now = self._clock.now()
+            c.execute(
+                """UPDATE retrieval.code_index_generations SET status='retired'
+                WHERE tenant_id=%s AND source_instance_id=%s AND provider_repository_id=%s
+                  AND status='current'""",
+                (identity.tenant_id, identity.source_instance_id, identity.provider_repository_id),
+            )
+            c.execute(
+                """UPDATE retrieval.code_index_generations SET status='current',promoted_at=%s
+                WHERE tenant_id=%s AND generation_id=%s""",
+                (now, identity.tenant_id, generation_id),
+            )
+            c.execute(
+                """UPDATE retrieval.code_repository_heads SET current_generation_id=%s,updated_at=%s
+                WHERE tenant_id=%s AND source_instance_id=%s AND provider_repository_id=%s""",
+                (
+                    generation_id,
+                    now,
+                    identity.tenant_id,
+                    identity.source_instance_id,
+                    identity.provider_repository_id,
+                ),
+            )
 
     def promote_default_generations(
         self,
@@ -1133,7 +1258,7 @@ class CodeIndexServiceV1:
             INSERT INTO retrieval.code_embedding_cache (
                 tenant_id, embedding_model_digest, input_digest,
                 dimensions, embedding, created_at
-            ) VALUES (%s, %s, %s, %s, %s::vector, %s)
+            ) VALUES (%s, %s, %s, %s, %s::public.vector, %s)
             ON CONFLICT (tenant_id, embedding_model_digest, input_digest) DO NOTHING
             """,
             [
@@ -1173,33 +1298,40 @@ class CodeIndexServiceV1:
         tenant_id: str,
         model_digest: str,
         chunks: tuple[CodeChunkV1, ...],
-        new_embeddings: dict[str, tuple[float, ...]],
-        all_embeddings: dict[str, tuple[float, ...]],
-        now: object,
     ) -> None:
-        CodeIndexServiceV1._insert_embedding_cache(
-            connection, tenant_id, model_digest, new_embeddings, now
-        )
+        # Every model batch is already checkpointed. Copy vectors inside PostgreSQL
+        # instead of retaining the repository's entire vector matrix in Python.
         connection.cursor().executemany(
             """
             INSERT INTO retrieval.code_chunk_embeddings (
                 tenant_id, generation_id, chunk_id, embedding_model_digest,
                 input_digest, embedding
-            ) VALUES (%s, %s, %s, %s, %s, %s::vector)
+            ) SELECT %s, %s, %s, %s, cache.input_digest, cache.embedding
+              FROM retrieval.code_embedding_cache cache
+              WHERE cache.tenant_id=%s AND cache.embedding_model_digest=%s
+                AND cache.input_digest=%s
             """,
-            [
+            (
                 (
                     tenant_id,
                     chunk.generation_id,
                     chunk.chunk_id,
                     model_digest,
-                    input_digest,
-                    _vector_literal(all_embeddings[input_digest]),
+                    tenant_id,
+                    model_digest,
+                    derive_code_embedding_input_digest_v1(chunk),
                 )
                 for chunk in chunks
-                for input_digest in (derive_code_embedding_input_digest_v1(chunk),)
-            ],
+            ),
         )
+        if chunks:
+            count = connection.execute(
+                """SELECT count(*) FROM retrieval.code_chunk_embeddings
+                WHERE tenant_id=%s AND generation_id=%s AND embedding_model_digest=%s""",
+                (tenant_id, chunks[0].generation_id, model_digest),
+            ).fetchone()
+            if count is None or count[0] != len(chunks):
+                raise CodeIndexIntegrityError("code vector cache did not cover every chunk")
 
     @staticmethod
     def _insert_references(
@@ -1604,99 +1736,92 @@ class CodeIndexServiceV1:
         exclude_paths: tuple[str, ...],
         authority: CodeIndexAuthorityV1,
     ) -> None:
+        scope = (
+            str(authority.tenant_id),
+            str(authority.source_instance_id),
+            authority.connector_installation_id,
+            authority.installation_generation,
+            provider_repository_id,
+            generation_id,
+            repository_commit_sha,
+        )
         snapshot = connection.execute(
-            """SELECT generation.identity->>'branch_role', overlay.changed_paths
-                   FROM retrieval.code_index_generations generation
-                   LEFT JOIN retrieval.code_pull_overlays overlay
-                     ON overlay.tenant_id=generation.tenant_id
-                    AND overlay.head_generation_id=generation.generation_id AND overlay.active
-                   WHERE generation.tenant_id=%s AND generation.source_instance_id=%s
-                     AND generation.connector_installation_id=%s
-                     AND generation.installation_generation=%s
-                     AND generation.provider_repository_id=%s
-                     AND generation.generation_id=%s AND generation.repository_commit_sha=%s
-                     AND (
-                       (generation.status='current'
-                        AND generation.identity->>'branch_role'='default'
-                        AND EXISTS (
-                          SELECT 1 FROM retrieval.code_repository_heads head
-                          WHERE head.tenant_id=generation.tenant_id
-                            AND head.source_instance_id=generation.source_instance_id
-                            AND head.provider_repository_id=generation.provider_repository_id
-                            AND head.current_generation_id=generation.generation_id
-                            AND head.connector_installation_id=%s
-                            AND head.installation_generation=%s AND head.visible))
-                       OR
-                       (generation.status='ready'
-                        AND generation.identity->>'branch_role'='pull_request_head_overlay'
-                        AND overlay.connector_installation_id=%s
-                        AND overlay.installation_generation=%s
-                        AND EXISTS (
-                          SELECT 1 FROM retrieval.code_repository_heads head
-                          WHERE head.tenant_id=overlay.tenant_id
-                            AND head.source_instance_id=overlay.source_instance_id
-                            AND head.provider_repository_id=overlay.provider_repository_id
-                            AND head.current_generation_id=overlay.base_generation_id
-                            AND head.connector_installation_id=%s
-                            AND head.installation_generation=%s AND head.visible)))""",
-            (
-                str(authority.tenant_id),
-                str(authority.source_instance_id),
-                authority.connector_installation_id,
-                authority.installation_generation,
-                provider_repository_id,
-                generation_id,
-                repository_commit_sha,
-                authority.connector_installation_id,
-                authority.installation_generation,
-                authority.connector_installation_id,
-                authority.installation_generation,
-                authority.connector_installation_id,
-                authority.installation_generation,
-            ),
+            """SELECT identity->>'branch_role',status FROM retrieval.code_index_generations
+               WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s
+                 AND installation_generation=%s AND provider_repository_id=%s
+                 AND generation_id=%s AND repository_commit_sha=%s""",
+            scope,
         ).fetchone()
         if snapshot is None:
             raise PermissionError("explicit code snapshot is not authorized")
-        role = str(snapshot[0])
-        registered_paths = () if snapshot[1] is None else tuple(snapshot[1])
-        if role == "default":
+        role, status = snapshot
+        if role == "default" and status == "current":
             if include_paths:
                 raise PermissionError("default snapshot cannot use overlay include paths")
             locked = connection.execute(
                 """SELECT 1 FROM retrieval.code_repository_heads
-                       WHERE tenant_id=%s AND source_instance_id=%s
-                         AND provider_repository_id=%s AND current_generation_id=%s
-                         AND connector_installation_id=%s AND installation_generation=%s
-                         AND visible FOR SHARE""",
-                (
-                    str(authority.tenant_id),
-                    str(authority.source_instance_id),
-                    provider_repository_id,
-                    generation_id,
-                    authority.connector_installation_id,
-                    authority.installation_generation,
-                ),
+                   WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s
+                     AND installation_generation=%s AND provider_repository_id=%s
+                     AND current_generation_id=%s AND visible FOR SHARE""",
+                scope[:-1],
             ).fetchone()
-        elif (
-            not include_paths or exclude_paths or not set(include_paths).issubset(registered_paths)
-        ):
-            raise PermissionError("overlay snapshot paths exceed active registration")
-        else:
+        elif role == "pull_request_base" and status == "ready":
+            if include_paths:
+                raise PermissionError("pull base cannot use overlay include paths")
             locked = connection.execute(
-                """SELECT 1 FROM retrieval.code_pull_overlays
-                       WHERE tenant_id=%s AND source_instance_id=%s
-                         AND provider_repository_id=%s AND head_generation_id=%s
-                         AND connector_installation_id=%s AND installation_generation=%s
-                         AND active FOR SHARE""",
-                (
-                    str(authority.tenant_id),
-                    str(authority.source_instance_id),
-                    provider_repository_id,
-                    generation_id,
-                    authority.connector_installation_id,
-                    authority.installation_generation,
-                ),
+                """SELECT 1 FROM retrieval.code_pull_overlays overlay
+                   JOIN retrieval.code_index_generations head
+                     ON head.tenant_id=overlay.tenant_id
+                    AND head.generation_id=overlay.head_generation_id
+                    AND head.source_instance_id=overlay.source_instance_id
+                    AND head.connector_installation_id=overlay.connector_installation_id
+                    AND head.installation_generation=overlay.installation_generation
+                    AND head.provider_repository_id=overlay.provider_repository_id
+                    AND head.repository_commit_sha=overlay.head_commit_sha
+                    AND head.identity->>'branch_role'='pull_request_head_overlay'
+                    AND head.status='ready'
+                   WHERE overlay.tenant_id=%s AND overlay.source_instance_id=%s
+                     AND overlay.connector_installation_id=%s AND overlay.installation_generation=%s
+                     AND overlay.provider_repository_id=%s AND overlay.base_generation_id=%s
+                     AND overlay.base_commit_sha=%s AND overlay.active
+                   FOR SHARE OF overlay""",
+                scope,
             ).fetchone()
+        elif role == "pull_request_head_overlay" and status == "ready":
+            overlay = connection.execute(
+                """SELECT overlay.changed_paths FROM retrieval.code_pull_overlays overlay
+                   JOIN retrieval.code_index_generations base
+                     ON base.tenant_id=overlay.tenant_id
+                    AND base.generation_id=overlay.base_generation_id
+                    AND base.source_instance_id=overlay.source_instance_id
+                    AND base.connector_installation_id=overlay.connector_installation_id
+                    AND base.installation_generation=overlay.installation_generation
+                    AND base.provider_repository_id=overlay.provider_repository_id
+                    AND base.repository_commit_sha=overlay.base_commit_sha
+                   WHERE overlay.tenant_id=%s AND overlay.source_instance_id=%s
+                     AND overlay.connector_installation_id=%s AND overlay.installation_generation=%s
+                     AND overlay.provider_repository_id=%s AND overlay.head_generation_id=%s
+                     AND overlay.head_commit_sha=%s AND overlay.active
+                     AND ((base.status='ready'
+                           AND base.identity->>'branch_role'='pull_request_base') OR
+                          (base.status='current' AND base.identity->>'branch_role'='default'
+                           AND EXISTS (SELECT 1 FROM retrieval.code_repository_heads h
+                             WHERE h.tenant_id=base.tenant_id
+                               AND h.source_instance_id=base.source_instance_id
+                               AND h.connector_installation_id=base.connector_installation_id
+                               AND h.installation_generation=base.installation_generation
+                               AND h.provider_repository_id=base.provider_repository_id
+                               AND h.current_generation_id=base.generation_id AND h.visible)))
+                   FOR SHARE OF overlay""",
+                scope,
+            ).fetchone()
+            if overlay is None:
+                raise PermissionError("explicit code snapshot is not authorized")
+            if not include_paths or exclude_paths or not set(include_paths).issubset(overlay[0]):
+                raise PermissionError("overlay snapshot paths exceed active registration")
+            locked = overlay
+        else:
+            locked = None
         if locked is None:
             raise PermissionError("explicit code snapshot is not authorized")
 
@@ -2418,7 +2543,7 @@ class CodeIndexServiceV1:
         with self._connect() as connection:
             rows = connection.execute(
                 """
-                WITH query_vector AS (SELECT %s::vector(768) AS embedding)
+                WITH query_vector AS (SELECT %s::public.vector(768) AS embedding)
                 SELECT generation.generation_id, generation.provider_repository_id,
                        generation.repository_commit_sha, chunk.path,
                        chunk.start_line, chunk.end_line, left(chunk.text, 20000), chunk.chunk_id
@@ -2443,7 +2568,7 @@ class CodeIndexServiceV1:
                   AND generation.identity ->> 'embedding_model_digest' = %s
                   AND (generation.identity ->> 'embedding_dimensions')::integer = %s
                   AND candidate.embedding_model_digest = %s
-                ORDER BY candidate.embedding <=> query_vector.embedding,
+                ORDER BY candidate.embedding OPERATOR(public.<=>) query_vector.embedding,
                          chunk.path, chunk.start_line, chunk.chunk_id
                 LIMIT %s
                 """,
@@ -2564,7 +2689,7 @@ class CodeIndexServiceV1:
                 authority=authority,
             )
             rows = connection.execute(
-                """WITH query_vector AS (SELECT %s::vector(768) AS embedding)
+                """WITH query_vector AS (SELECT %s::public.vector(768) AS embedding)
                    SELECT chunk.path, chunk.start_line, chunk.end_line,
                           left(chunk.text, 20000), chunk.chunk_id
                    FROM retrieval.code_index_generations generation
@@ -2584,7 +2709,7 @@ class CodeIndexServiceV1:
                      AND candidate.embedding_model_digest=%s
                      AND (%s::text[] = '{}'::text[] OR chunk.path=ANY(%s::text[]))
                      AND NOT (chunk.path=ANY(%s::text[]))
-                   ORDER BY candidate.embedding <=> query_vector.embedding,
+                   ORDER BY candidate.embedding OPERATOR(public.<=>) query_vector.embedding,
                             chunk.path, chunk.start_line, chunk.chunk_id
                    LIMIT %s""",
                 (

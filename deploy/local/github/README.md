@@ -1,5 +1,44 @@
 # Local GitHub Kubernetes qualification
 
+Current code qualification (2026-11-20): `code-cloud-v3` is enabled at the unchanged2GiB/2CPU,
+ten-request/five-second limits after representative model recovery passed. All seven Deployments
+are ready. Exact real snapshot indexing completed:4,776 files,56,735 chunks,15,347 symbols,213,015
+edges. Two oversized exclusions remain explicit. Unchanged-head refresh uses three new metadata
+reads and reuses the completed graph. `FYRALIS_CODE_EMBEDDING_MODEL_ROOT` selects the verified local
+Jina bundle at `/opt/fyralis/models/jina-code`; this development image includes the seven pinned
+files and exact optional runtime versions. No runtime model download or remote inference occurs.
+
+Vector backfill runs automatically under the reviewed active authority. It reuses durable cache
+batches after native lease expiry or shutdown; lexical remains visible until complete vectors
+promote. Full56,735-chunk vectors and current real PR overlays are not complete at this snapshot.
+Keep this machine/cluster running for local backfill. Lexical work has queue priority; background
+model checkpoints permit bounded acquisition but yield before snapshot sealing, so two large
+graph/custody allocations cannot coexist in the callback. A captured snapshot triggers yield
+before its lexical job exists. Exact PR bases now use full non-promoting base snapshots in the same
+durable queue, scoped immutable-object reuse and exact active relationship checks. Live acquisition
+and final model completion remain open until their real receipts pass. These tags are unsigned
+qualification artifacts. The exact code-index policy now requires public schema USAGE for pgvector,
+never CREATE, with qualified type/operator SQL. Apply the updated pinned policy on deployment;
+do not grant administrator rights to make embeddings work.
+
+Local code snapshot bucket/database/nonowner credential-projection restore passed independently of
+older collaboration restore. Protected backups are operator evidence; isolated restore resources
+were removed. Current-state restore does not prove stale-backup revoked-authority safety or cloud
+IAM/KMS/offsite recovery. The existing authenticated UI now shows code capture/job/graph/vector availability counts at
+`https://localhost:8794/sources/github`; local sessions require the unchanged original operator
+bootstrap after a rollout. Never copy credentials into this runbook. Code progress is metadata,
+not a guessed vector completion percentage. The ready-pod forward supervisor replaces the old
+raw port-forward; the obsolete quick-tunnel origin is no longer the operator origin. Provider
+App/webhook settings were not changed. Production least privilege for that UI is still unqualified: its historical
+local DB credential is administrative; the new metadata-only source role is separately tested.
+The whole-wheel image now packages the verified model/dependencies and the native cloud Helm profile.
+The patched release image now passes the actual scan with0 High/Critical and4 Medium matches under
+unchanged policy. Signed publisher/deployment verification is wired; the first clean-tag OIDC/GHCR run
+and actual cloud qualification remain open. See `docs/reports/github-release-security-20261120.md`. The earlier report and receipts
+remain historical evidence.
+Earlier dated current-position paragraphs below are historical snapshots, not today’s state.
+
+
 Current verified-recovery qualification (2026-11-14): **generation 2 is healthy again**. The
 earlier dated entries below are historical qualification snapshots. Use the 227-migration bundle; forward
 `retrieval/011_github_code_coverage.sql` adds only excluded-file metadata/constraints. Existing exact
@@ -441,3 +480,65 @@ Install only for `fyralisv1`, verify, select that repository and run the bounded
 approval/activation so successor authority and old-generation fencing can be inspected. Do not delete
 the old registration or reset local state. Fresh provider authorization requires the administrator's
 browser; no credential values need to be supplied in chat.
+
+### Host reboot recovery for the original GitHub qualification transports
+
+The original GitHub database and Kafka containers retain qualification data in their existing
+Docker volumes. They now use `unless-stopped`; manually stopping them still requires an explicit
+start. Do not substitute another broker/database or recreate their volumes. Inspect/start only:
+
+```bash
+docker start fyralis-github-reconnect-proof fyralis-github-live-kafka
+docker inspect --format '{{.Name}} {{.HostConfig.RestartPolicy.Name}}' \
+  fyralis-github-reconnect-proof fyralis-github-live-kafka
+```
+
+After a host restart, inspect kube-proxy and CoreDNS before diagnosing provider authorization. If
+kube-proxy logs `failed complete: too many open files` while its descriptor limit is high, inspect
+`/proc/sys/fs/inotify/max_user_instances`. The 2026-11-21 recovery required the operator to run:
+
+```bash
+sudo sysctl -w fs.inotify.max_user_instances=1024
+```
+
+This is a temporary host kernel setting; it is not persisted by the repository or the running
+qualification helper. Recheck it after another host reboot. Once the corrected value is visible
+inside the kind node, let the failed proxy retry or replace its failed pod, then replace unsynced
+CoreDNS pods through their existing controllers if necessary. Verify all are Ready and that the
+code pod resolves both `api.github.com` and `kubernetes.default.svc`. Do not change nameservers,
+provider credentials, connection generations or ingestion budgets to bypass a cluster DNS fault.
+
+The 2026-11-21 continuation restored the code worker to the governing 2-CPU / default 2-thread
+profile at the unchanged 2-GiB memory limit after the temporary qualification was interrupted.
+A restored resource profile is not full embedding completion. Preserve the interrupted qualifier's
+launch/log/partial receipts before restarting its bounded one-shot check against the saved targets.
+The helper is not supervised across host reboot; inspect its success/failure receipt and native
+job/capture/vector state. Existing source sessions may require operator login after a pod restart,
+but provider installation/reconnect is not required merely because the host restarted.
+
+### Docker address drift after reboot
+
+Docker can assign different `kind` network IPs after restart even when containers/volumes are
+retained. Do not reconnect a provider or clear ingestion state to correct this. The existing
+`scripts/recover_local_onboarding_transport.py` now also supports `fyralis-github` and
+`local-qualification`, besides the fresh Jira/Slack labs. It inspects only each namespace's named
+Docker dependencies, corrects database host/Kafka-proxy IP/S3 endpoint fields in the existing runtime
+Secrets, and restarts affected `env`/`envFrom` consumers, including init containers. Credential
+values, source state and transport policy remain intact. Use a new private receipt path on each run:
+
+```bash
+.venv/bin/python scripts/recover_local_onboarding_transport.py \
+  --namespace fyralis-github \
+  --kubectl /home/sarthak/.local/share/fyralis-qualification/bin/kubectl \
+  --kubeconfig /home/sarthak/.local/share/fyralis-qualification/kubeconfig \
+  --receipt /absolute/private/new-recovery-receipt.json --apply
+```
+
+The original shared `local-qualification` namespace additionally needs its existing
+`fyralis-onboarding-live-postgres` container running. Its retained broker is
+`fyralis-github-live-kafka`, shared with the GitHub lab, as recorded by the original
+`collaboration-20261115/project_runtime.py`; it is not the older Docker Compose broker.
+Preserve all volumes and the original broker cluster identity. A second recovery run must report
+no changed fields or restarts. This corrects current addresses; it does not pin Docker IP allocation
+or persist the host inotify sysctl. Check both again after reboot, then prove native job progress,
+current authority and actual transport delivery before claiming recovery complete.

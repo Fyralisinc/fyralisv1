@@ -83,12 +83,26 @@ def test_registry_activates_and_replays_only_an_exact_ready_overlay(
         assert connection.execute(
             "SELECT active, count(*) FROM retrieval.code_pull_overlays GROUP BY active"
         ).fetchall() == [(False, 1)]
+    # Fresh source/canonical witnesses may reopen this immutable graph with renewed bindings.
+    reopened = overlay.model_copy(
+        update={
+            "evidence_ids": (EvidenceId("ev_pr_94_reopened"),),
+            "relationship_digest": "8" * 64,
+            "capture_digest": "9" * 64,
+        }
+    )
+    assert registry.register(reopened, authority=_authority()) == reopened
+    assert registry.active_overlays(_authority()) == (reopened,)
+    with pytest.raises(ValueError):
+        registry.register(reopened.model_copy(update={"pull_number": 95}), authority=_authority())
 
 
+@pytest.mark.parametrize("detached_base", [False, True])
 def test_explicit_snapshot_reader_is_path_bounded_and_denies_retired_overlay(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
     tmp_path: Path,
+    detached_base: bool,
 ) -> None:
     default_root = tmp_path / "default"
     _repository(default_root)
@@ -100,9 +114,15 @@ def test_explicit_snapshot_reader_is_path_bounded_and_denies_retired_overlay(
     )
     service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
     embedding_model = _EmbeddingModel()
+    if detached_base:
+        current_root = tmp_path / "current-default"
+        _repository(current_root, changed=True)
+        service.build(current_root, identity=_identity("d" * 40), authority=_authority())
     base = service.build(
         default_root,
-        identity=_identity(embedding=True),
+        identity=_identity(embedding=True).model_copy(
+            update={"branch_role": "pull_request_base" if detached_base else "default"}
+        ),
         authority=_authority(),
         embedding_model=embedding_model,
     )
@@ -134,7 +154,30 @@ def test_explicit_snapshot_reader_is_path_bounded_and_denies_retired_overlay(
         changed_paths=("src/retry.py",),
     )
     registry = GitHubPullOverlayRegistryV1(connection_factory, clock=FrozenClock(instant))
+    if detached_base:
+        with connection_factory() as c:
+            assert c.execute(
+                "SELECT g.repository_commit_sha FROM retrieval.code_repository_heads h "
+                "JOIN retrieval.code_index_generations g ON g.generation_id=h.current_generation_id"
+            ).fetchone() == ("d" * 40,)
+        with pytest.raises(PermissionError):
+            service.search_lexical_snapshot(
+                "obsolete_marker",
+                generation_id=base.generation_id,
+                provider_repository_id=501,
+                repository_commit_sha="a" * 40,
+                include_paths=(),
+                exclude_paths=(),
+                authority=_authority(),
+                limit=5,
+            )
     registry.register(overlay, authority=_authority())
+    if detached_base:
+        witnesses = registry.active_pull_base_identities(_authority())
+        assert len(witnesses) == 1 and witnesses[0].branch_role == "pull_request_base"
+        assert witnesses[0].repository_commit_sha == "a" * 40
+        assert registry.active_pull_base_identities(_authority(generation=4)) == ()
+
     reader = GitHubPostgresSnapshotReaderV1(
         service,
         authority_reader=_authority,
@@ -372,6 +415,18 @@ def test_explicit_snapshot_reader_is_path_bounded_and_denies_retired_overlay(
     next_root = tmp_path / "next-default"
     _repository(next_root, changed=True)
     current = service.build(next_root, identity=_identity("c" * 40), authority=_authority())
+    if detached_base:
+        assert reader.search_lexical_snapshot(
+            "changed_marker",
+            generation_id=head.generation_id,
+            provider_repository_id=501,
+            repository_commit_sha="b" * 40,
+            include_paths=("src/retry.py",),
+            exclude_paths=(),
+            limit=5,
+        )
+        assert registry.reconcile(_authority(), open_pulls=()) == 1
+
     with pytest.raises(PermissionError, match="authorized"):
         reader.search_lexical_snapshot(
             "changed_marker",
@@ -405,7 +460,8 @@ def test_explicit_snapshot_reader_is_path_bounded_and_denies_retired_overlay(
             exclude_paths=(),
             limit=5,
         )
-    assert registry.reconcile(_authority(), open_pulls=()) == 1
+    assert registry.reconcile(_authority(), open_pulls=()) == int(not detached_base)
+    assert registry.active_pull_base_identities(_authority()) == ()
     with pytest.raises(PermissionError, match="authorized"):
         reader.search_lexical_snapshot(
             "changed_marker",

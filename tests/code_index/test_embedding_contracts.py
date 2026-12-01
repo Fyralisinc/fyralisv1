@@ -70,3 +70,51 @@ def test_pinned_model_loader_rejects_changed_artifact_before_loading_runtime(
 
     with pytest.raises(ValueError, match="digest mismatch"):
         PinnedJinaCodeEmbedderV1(tmp_path)
+
+
+@pytest.mark.parametrize("threads", [0, 1, 3, 8, True, "4"])
+def test_model_rejects_unqualified_thread_profile_before_loading(tmp_path, threads):
+    with pytest.raises(ValueError, match="qualified 2 or 4"):
+        PinnedJinaCodeEmbedderV1(tmp_path, intra_op_threads=threads)
+
+
+@pytest.mark.parametrize("threads", [2, 4])
+def test_qualified_thread_profile_changes_only_execution_options(tmp_path, monkeypatch, threads):
+    from types import SimpleNamespace
+
+    from fyralis.code_index import embedding
+
+    for relative in PINNED_JINA_CODE_MODEL_FILES_V1:
+        p = tmp_path / relative
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(b"fixture")
+    monkeypatch.setattr(
+        embedding,
+        "_file_sha256",
+        lambda p: PINNED_JINA_CODE_MODEL_FILES_V1[p.relative_to(tmp_path).as_posix()],
+    )
+    captured = {}
+
+    def session(path, *, sess_options, providers):
+        captured.update(path=path, options=sess_options, providers=providers)
+        return SimpleNamespace(
+            get_inputs=lambda: [SimpleNamespace(name=x) for x in ["input_ids", "attention_mask"]],
+            get_outputs=lambda: [SimpleNamespace(name="last_hidden_state")],
+        )
+
+    versions = {"numpy": "2.5.3", "onnxruntime": "1.22.1", "tokenizers": "0.22.0"}
+    monkeypatch.setattr(embedding.importlib.metadata, "version", versions.__getitem__)
+    tokenizer = SimpleNamespace(
+        enable_truncation=lambda **kwargs: None, enable_padding=lambda **kwargs: None
+    )
+    modules = {
+        "numpy": SimpleNamespace(),
+        "onnxruntime": SimpleNamespace(SessionOptions=SimpleNamespace, InferenceSession=session),
+        "tokenizers": SimpleNamespace(Tokenizer=SimpleNamespace(from_file=lambda _: tokenizer)),
+    }
+    monkeypatch.setattr(embedding.importlib, "import_module", modules.__getitem__)
+    model = PinnedJinaCodeEmbedderV1(tmp_path, intra_op_threads=threads)
+    assert model.model_digest == JINA_CODE_MODEL_DIGEST_V1 and model.dimensions == 768
+    assert captured["options"].intra_op_num_threads == threads
+    assert captured["options"].inter_op_num_threads == 1
+    assert captured["providers"] == ["CPUExecutionProvider"]

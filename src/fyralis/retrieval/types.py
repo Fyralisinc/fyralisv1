@@ -20,7 +20,10 @@ from fyralis.foundation import (
 from fyralis.objects import ResolutionKind
 
 NonEmpty = Annotated[str, Field(min_length=1)]
-SOURCE_REFERENCE_PATTERN = r"^(?:[a-z][a-z0-9+.-]*://[^\s<>]+|[A-Z][A-Z0-9]+-\d+)$(?![\s\S])"
+SOURCE_REFERENCE_PATTERN = (
+    r"^(?:[a-z][a-z0-9+.-]*://[^\s<>]+|[A-Z][A-Z0-9]+-\d+|"
+    r"jira:issue:[^:\s<>]+(?::comment:[^:\s<>]+)?)$(?![\s\S])"
+)
 SourceReference = Annotated[
     str,
     Field(

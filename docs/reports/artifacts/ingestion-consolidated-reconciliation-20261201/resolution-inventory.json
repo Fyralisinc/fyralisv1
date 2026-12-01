@@ -1,0 +1,64 @@
+{
+  "resolved_hunks": [
+    {
+      "path": "docs/learnings/journey.md",
+      "hunks": [
+        {
+          "ours_sha256": "142debeca4ad33a064fb6df21ac2190964e1e54101a127a1c152fe491deacb5c",
+          "theirs_sha256": "2fbacb26041e427f0fa05491f35fef20600e8277ff42b670853edfc22dc4e880"
+        }
+      ]
+    },
+    {
+      "path": "docs/learnings/decisions.md",
+      "hunks": [
+        {
+          "ours_sha256": "5f817f50c41607e7056d525afcc35db9d59c5eb7e4ae37dea8083dbd03f033bf",
+          "theirs_sha256": "bcdc0189ec991783fb5e1ab9cef69960b8772f72a39c430fb2c40d9e47479c85"
+        }
+      ]
+    },
+    {
+      "path": "docs/learnings/todo.md",
+      "hunks": [
+        {
+          "ours_sha256": "20c223866ac5a87550a48e7a66e1f0d5361d1a8d2cd0527803901a0980959346",
+          "theirs_sha256": "1316a18d56318e02bac4be1ee3815b674cb14c1495e093368138dd1183495b29"
+        }
+      ]
+    },
+    {
+      "path": "docs/learnings/learnings.md",
+      "hunks": [
+        {
+          "ours_sha256": "3cb80756adec4f22d733353f025fd0eb211546ae782138937468a9fa7f890f06",
+          "theirs_sha256": "f44b811320c8e780d622f61830e7b0aea977a118bac39f14c5b0ac7d886f390f"
+        }
+      ]
+    },
+    {
+      "path": "src/fyralis/app/database_access.py",
+      "hunks": [
+        {
+          "ours_sha256": "4882c7c027ba80defebb367565e0ae772c6d6782485fd9f7f9c249a470cdee50",
+          "theirs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "ours_sha256": "20075ebfeb780aa3fa3955f1288c42c505baa055d20f79f6bf52fb2337f0c032",
+          "theirs_sha256": "b15740d46eee1aae88dbcbc6085d1d8e0d04860427cf1565eff31663009cfc99"
+        },
+        {
+          "ours_sha256": "be5fb5915a7aa2a7eeb2ee958c07b239b5d0ac6fe53bee52df51be05eccdf56c",
+          "theirs_sha256": "f792efaa35a2a1cb27c021be0fbf7b2befb74d3a0050f7d52bdb7e0a24347964"
+        }
+      ]
+    }
+  ],
+  "manifest_scalar_conflicts": {
+    "count": 248,
+    "fields": [
+      "fixture_files.sha256"
+    ],
+    "resolution": "Reviewed Makefile release recipes and AST-preserved native retrieval; updated exact combined fixture bytes. No test body, parameter, required ID or assertion removed."
+  }
+}

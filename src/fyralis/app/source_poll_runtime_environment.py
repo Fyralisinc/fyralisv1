@@ -33,6 +33,7 @@ from fyralis.app.google_drive_native_current_authority import (
 from fyralis.app.google_gmail_current_authority import load_current_gmail_configuration_v1
 from fyralis.app.grafana_authority import load_current_grafana_configuration_v1
 from fyralis.app.hr_source_authority import load_current_hr_configuration_v1
+from fyralis.app.jira_byoc_client import JiraBrokerOAuthCoordinatorV1
 from fyralis.app.jira_installation_authority import PostgresJiraInstallationAuthorityStore
 from fyralis.app.jira_publisher_app import JiraPublisherAppStoreV1
 from fyralis.app.miro_app_credentials import (
@@ -751,7 +752,7 @@ def compose_environment_source_poll_role_process(
             providers.append(google_bindings)
         if jira is not None:
             client_secret = ""
-            if jira.publisher_app is None:
+            if jira.publisher_app is None and jira.byoc_broker is None:
                 client_secret = environment.get(
                     jira.oauth_client_secret_reference.variable_name
                 ) or _required(environment, "FYRALIS_SOURCE_CREDENTIAL")
@@ -813,16 +814,40 @@ def compose_environment_source_poll_role_process(
                         patch_secret=None,
                     )
                 )
-                oauth = JiraOAuthCoordinatorV1(
-                    public_base_url=runtime_config.origin,
-                    client_id=selected.oauth_client_id,
-                    resolve_client_secret=lambda: client_secret,
-                    app_credentials=None if publisher_app is None else publisher_app.load,
-                    states=store.oauth_state_store(
-                        source_key="jira",
-                        connector_installation_id=selected.connector_installation_id,
-                        installation_generation=selected.installation_generation,
-                    ),
+                oauth = (
+                    JiraBrokerOAuthCoordinatorV1(
+                        configuration=selected.byoc_broker,
+                        credential=lambda: (
+                            environment.get(
+                                selected.byoc_broker.credential_reference.variable_name, ""
+                            )
+                            if selected.byoc_broker
+                            else ""
+                        ),
+                        tenant_id=runtime_config.tenant_id,
+                        connector_id=selected.connector_installation_id,
+                        generation=selected.installation_generation,
+                        origin=runtime_config.origin,
+                        states=store.oauth_state_store(
+                            source_key="jira",
+                            connector_installation_id=selected.connector_installation_id,
+                            installation_generation=selected.installation_generation,
+                        ),
+                        clock=clock,
+                    )
+                    if selected.byoc_broker is not None
+                    else JiraOAuthCoordinatorV1(
+                        public_base_url=runtime_config.origin,
+                        client_id=selected.oauth_client_id,
+                        resolve_client_secret=lambda: client_secret,
+                        app_credentials=None if publisher_app is None else publisher_app.load,
+                        states=store.oauth_state_store(
+                            source_key="jira",
+                            connector_installation_id=selected.connector_installation_id,
+                            installation_generation=selected.installation_generation,
+                        ),
+                        clock=clock,
+                    )
                 )
                 lifecycle = store.load(
                     connector_installation_id=selected.connector_installation_id,

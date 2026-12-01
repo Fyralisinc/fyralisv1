@@ -91,6 +91,7 @@ def compose_local_role_process(
             shutdown_requested=lifecycle.shutdown_requested,
             idle_wait=lifecycle.idle_wait,
             readiness=lambda: True,
+            readiness_probe=readiness_probe,
         )
     if role is RuntimeRole.IDENTITY_REPAIR_REDRIVE:
         return compose_managed_prethink_role_process(

@@ -26,6 +26,272 @@ repository suite as the explicit `test-all` target. A green `current` therefore 
 against the reviewed consolidated baseline, not that historical architecture debt, known frontend
 failures, prototype qualification, live-model quality or production operation is complete.
 
+## 2026-11-23 — Use the consolidated trunk as ingestion PR base
+
+The user selected codex/fyralisv1-consolidated, not the earlier direct pilot donor, as the PR base.
+It contains the previous ingestion tip as ancestry, reducing current conflicts to11. Retain the
+older unresolved integration worktree as evidence; reconcile only the current ingestion delta
+against the consolidated target. Preserve independent product/retrieval/authority/packaging and
+historical migration behaviors; no wholesale donor replacement. PR readiness is not source/full
+embedding completeness. Keep2CPU/Think-off and no cloud/domain work.
+
+## 2026-11-23 — Default-only embedding completion after reviewed PR closure
+
+Real provider closure of qualification PR1/2/3/12/19 correctly withdraws their live code overlays.
+The user explicitly chose finish the default branch and prove closed-PR retirement. Preserve the
+original full-campaign targets/proofs as incomplete; do not reopen PRs, rewrite history or bypass
+currentness to finish obsolete targets. Cancel only the retired queued jobs through native audited
+controls, preserving custody/attempts. No general automatic cancellation behavior is added here.
+
+Default completion requires actual complete generation/input/vector audits plus a real managed
+restart and repeated native reads at2CPU/2GiB, with closed-PR denial and source flags still current.
+A separate default-only receipt must not assert that all old PR embeddings finished. Think/model
+search/cloud/domain/employee-ACL deferrals remain unchanged.
+
+
+## 2026-11-23 — Repair native Jira reads without rewriting canonical locators
+
+Preserve native jira:issue:ID[:comment:ID] and existing URL-style stored locators as supported read
+contracts. Correct the common exact reader using native issue-key attributes and the source-bound
+comment prefix; keep all tenant/current-authority/frozen-view predicates and reject ambiguous keys.
+Do not mutate historical Evidence, add a migration or create another locator writer. This is an
+input-contract correction shared by direct reads, shorthand and issued source pages. Native tests
+must use current adapters, canonical owners and actual grounding before retrieval assertions.
+No optional semantic backend, model quality or Think completeness follows from exact read proof.
+
+
+## 2026-11-23 — CEO-only internal product; ingestion includes retrieval preparation
+
+The first Fyralis-company product audience is the CEO, with access to all approved ingested data.
+Employee-specific account linking/ACL remains deferred. This does not weaken operator login,
+tenant isolation, provider authority, explicit selection, secret custody or revoked-generation
+fencing. Provider administrator authority is not universal data access.
+
+Complete locally testable ingestion and source-dependent retrieval features first, including
+GitHub exact default/PR code tree/index/full embeddings and existing selected-source retrieval
+contracts. Think/model-issued search/answers/briefs follow separately; actual cloud/domain
+provisioning and target qualification follow once available. No new generic graph/vector owner is
+implied. Preserve existing canonical owners and source scope limits. Distinguish local engineering
+completion from externally blocked live-provider/cloud proof and final CEO product readiness.
+
+
+## 2026-11-21 — Exact approved image-retention exception executed
+
+The user explicitly approved only managed-code-v10 through v15 and v18 through v22 for actual
+disk-full recovery. Rechecked workload/container references and image IDs, retained metadata,
+removed exact tags without force, and preserved all current/rollback images and volumes. This
+closes that eleven-tag exception only; the broader signed-release parity retirement gate remains.
+Recover evidenced FAILED jobs with current-authority/exact-target checks and native RETRY, not
+a generic OSError whitelist or SQL state edits. Keep original failed attempts and empty receipts.
+
+## 2026-11-21 — Preserve original proof when local capacity interrupts aggregates
+
+Treat protected native/component receipts and narrative history as the reconstruction source for
+the consolidated report. After observed ENOSPC truncated the aggregate, rebuild atomically and
+record that its exact previous bytes are unavailable. Qualification JSON writes use temp/fsync/
+replace, preserving the last valid receipt on failure. This changes local proof writing, not
+canonical ingestion or model policy. Rebuildable Docker build-cache cleanup is distinct from
+retiring historical debug images; the latter remains pending an explicit user exception to the
+earlier signed-release parity cleanup gate. Keep active/rollback images and source volumes.
+
+## 2026-11-21 — Requeue only an expired unchanged code-index owner
+
+When a suspended code process returns after lease expiry, never renew or publish with its expired
+lease. Atomically requeue only RUNNING with the same tenant/job/owner/attempt and expired timestamp,
+retaining FAILED/lease_expired for that attempt. The next native claim rechecks current source
+authority and expected head and reuses exact cached inputs. Preserve cancellation, successor-owner
+fencing, revoked-source and moved-head rejection. Do not add lease_lost to a generic retry whitelist
+or automatically resume FAILED/CANCELLED work. Recover the one pre-fix FAILED job only with an
+explicit native RETRY after verifying its current authority and exact lexical head. The successful
+clock-expiry/cached-resume proof is provider-free; the actual recorded host suspend is not repeated
+as a disruptive test. Deployment remains a single owner at 2 CPUs / 2 GiB with Think disabled.
+
+## 2026-11-20 — Bounded, explicitly approved local inference profile
+
+The user approved a temporary 4-CPU / 4-intra-op-thread profile for the single GitHub code owner.
+Keep memory at 2 GiB, inter-op threads at one, one input per inference, exact pinned model/input
+identity, source request/cadence limits and Think/release disabled. The native optional setting accepts
+only 2 or 4; all existing callers and the governing deployment retain the 2-thread / 2-CPU default.
+Qualify output equivalence and resident-workload recovery before drawing throughput conclusions.
+Use a private temporary deployment overlay; no production resource baseline or model-policy change.
+Root/ingestion maintainers own restoring 2 CPUs and removing the temporary environment setting after
+this capture/vector qualification or on a failed profile gate. No concurrent second model owner.
+
+Continuation: implement the cleanup gate as a protected, bounded one-shot local qualification
+process. Require sealed reviewed captures and complete promoted default/base/head rows, audit exact
+input/cache/graph counts, prove nonowner current/old-generation reads, then patch only CPU/thread
+fields and repeat reads after restart. Preserve the qualified image and source state. Cache reuse
+counts toward complete publication only when actual generation rows cover every chunk. A filtered
+base view may legitimately be empty. This is qualification tooling, not a new runtime worker.
+
+## 2026-11-20 — Apply named function grants exactly; preserve canonical authority checks
+
+The existing policy already names `evidence.current_native_source_authority_valid` for code-index.
+Keep that policy/digest and fix application/inspection to honor the qualified function name before
+schema/wildcard rules, including schema USAGE. Reconcile missing approved SELECTs in the live lab
+credential, not a new security-definer wrapper, administrator runtime or weakened authority check.
+Canonical issuance stays under its owner; code gets only its declared reads/derived writes. Named
+EXECUTE and unrelated-function denial must be checked independently against PostgreSQL, then revoke,
+inspection failure, reapply and a successful native PR/base flow must all pass. Provisioning/inspection
+changes do not require restarting an already-running worker whose effective grants are corrected.
+
+
+## 2026-11-20 — Sign immutable image and manifest; verify at deployment boundary
+
+Keep the existing High/Critical policy and issuer/tag-workflow identity. Patch approved current image
+and package pins rather than allowlisting findings. The actual new scan passes0 High/Critical and
+reports4 Medium matches within unchanged policy. Policy/manifest formats remain unchanged; old
+vulnerable pins are deliberately rejected by current validation, while historical receipts remain.
+
+The tag-only GitHub release workflow qualifies a clean candidate, checks loaded/pushed OCI digests,
+signs both image digest and detached manifest, then verifies both before publication receipt. Both
+publisher and consumer validate the full manifest and bound artifacts. Deployment CLI requires real
+crypto verification before rendering/migration output; provider-free template functions remain tests.
+Never mutate a pending candidate status into a trusted signed assertion. No signing secrets enter
+BYOC runtime. Genuine positive keyless publication needs the approved clean-tag OIDC job; local
+mocked command orchestration and an unsigned working image cannot satisfy it.
+
+
+## 2026-11-20 — Exact PR base graphs and offline code release profile
+
+A PR base is an explicit `pull_request_base` identity in the existing code graph/queue, READY only.
+It never becomes repository current. Full base acquisition pins the provider-observed PR head/base,
+repository and current installation generation; immutable tree/blob reuse requires the same scoped
+Git object and verified raw custody. Mutable provider witnesses are fetched again. Registry and
+explicit readers require the exact active head/base relationship and current authority; default
+reads retain their current-head semantics. A base SHA differing from default is supported without
+reauthorization or a second index architecture. Migration012 extends existing constraints/indexes;
+historical SQL, queue states, failed attempts and identities remain unchanged.
+
+Unchanged PR refresh may reuse a completed capture only with its exact persisted relationship
+context and fresh provider metadata. During local inference, reuse the configured acquisition
+budget at the existing cadence; do not seal snapshots or recursively run indexing in the callback.
+The image embeds seven hash-pinned model files and locked code/embedding/ingestion dependencies.
+Runtime downloads and remote inference remain absent. The code-only Helm profile uses the native
+CLI, private in-process probes, a nonowner database role with hostname-verified TLS and mounted CA,
+projected App key, scoped custody credentials, explicit egress and one unchanged2Gi/2CPU owner.
+Only a new caller-owned workspace child is chmod0700 after setgid inheritance; unsafe existing
+paths remain rejected. Other role profiles, provider grants and Think/release gates are preserved.
+
+Release checks must reject vulnerable or dirty/unsigned candidates. The first real scan rejected
+23 High/Critical findings in the existing pinned base/runtime dependencies. This is internal
+release remediation, not an external provider approval and not permission to waive the policy.
+
+
+## DEC-20261120-BACKGROUND-CODE — Lexical first and cooperative acquisition
+
+Observed long real vector execution held a real PR job and branch inventory behind one scheduler
+tick. Managed captures now publish lexical first, then upgrade visible default/active PR graphs.
+Use the existing queue, one process and unchanged2GiB/2CPU budget: native lexical claim priority,
+checkpointed vector yield, at most one acquisition step per five seconds during model work, and no
+recursive index execution. Existing authority checks also renew the index lease through provider/
+custody retries. Generic worker FIFO remains supported. Superseded background retry is allowed only
+against its exact verified current lexical head, never for a human cancellation. No schema/thread. Snapshot materialization/sealing and model-upgrade sealing run only on the
+ordinary tick after a model yield, never while its full graph is resident. A captured acquisition
+requests yield before a lexical job exists; provider acquisition and small metadata checks remain
+bounded inside the callback.
+
+The UI reads graph/job/capture metadata under exact tenant/installation generation, including early
+capture without any job; no percentage is inferred. Source-runtime receives five metadata SELECT
+entries, plus SELECT/INSERT (not UPDATE/DELETE) for the native GitHub typed-authority producer.
+Actual nonowner register/read-after-restart and denied rewrite/body/job mutation prove that policy;
+the legacy local UI administrator login is not that proof. Local operator origin uses localhost8794,
+not a dead quick tunnel; provider App settings and deferred public ingress remain unchanged.
+
+
+## DEC-20261120-GITHUB-CODE-CLOSURE — Reuse exact graphs and bound local inference
+
+Managed unchanged-head inventory must still witness fresh repository/branch/open-PR metadata, but
+may reuse only an exact current visible completed index under the same scope/generation/coverage
+policy. Branch reverts restore an immutable completed graph through expected-head CAS. Managed PR
+identities include pull identity, base/head/path/workspace context; fresh base/head changes retire
+old bindings, and exact reopened graphs may renew only currently verified canonical bindings. The
+optional absent context preserves old/default identity serialization; no alternate registry/queue.
+
+Embedding remains the existing checksum-pinned local Jina model, loaded once per role process, with
+no runtime download or remote inference. Model execution uses one input and two intra-op/one inter-op
+threads; durable service batches remain eight. Artifacts/runtime/model identity and immutable cache
+keys are preserved; checkpointed vectors are not rewritten. Actual grouping-independence and bounded
+resource/restart proof are required before worker resumption. SQL explicitly qualifies public.vector
+and its operator. Exact code-role policy allows public USAGE through its existing search-path policy,
+not CREATE; applied nonowner write/read/denial is the gate, not superuser-only tests. No schema change.
+
+
+## DEC-20261120-JIRA-MANAGED-QA — Isolate publisher QA; scope native service trust
+
+User explicitly chose a separate resource-level QA publisher app to preserve the previous Jira
+connection. Provider callback belongs to the Fyralis service at127.0.0.1:8793; browser return to
+enrolled BYOC remains127.0.0.1:8791. Do not migrate/reset the earlier app/grant. Resource-level real
+consent and one-site native custody passed; no production distribution inference.
+
+Optional broker CA path is absolute and client-scoped, preserving certificate/hostname validation;
+no global TLS bypass/environment override. Managed service owns publisher/encryption/TLS keys and
+private encrypted RWO state, while BYOC onboarding/poll receive only enrollment credential/public
+CA and later access leases. Shared-profile model changes require every parser image to understand
+the new contract before restart, even when only two roles use its authorization settings. Other
+seven readers receive image-only changes and no enrollment capability. Current rollout/proof is
+local single-writer Kubernetes, not production public/cloud/HA approval.
+
+## DEC-20261119-JIRA-BYOC-CORE — Authorization service owns code exchange and refresh
+
+Accepted/implemented locally after explicit user authorization. Separate Fyralis-operated Jira
+control plane keeps publisher secret and refresh grants; BYOC gets strict access-only leases and
+acquires content directly. Enroll exact deployment/tenant/connector/callback with a high-entropy
+managed deployment credential stored server-side as a digest; do not accept caller-selected tenancy
+or return URLs. Pin identity across restarts. One provider account belongs to one deployment for
+this pilot; conflicting consent fences ambiguity rather than sharing credentials across tenants.
+
+Prove in-memory core before adding minimal private encrypted SQLite/HTTP, then native wiring.
+Commit pending before provider side effects; unknown exchange/refresh or failed durable publication
+requires explicit reauthorization, never blind refresh-token reuse. Known revisions recover saved
+successors without duplicate rotation. Current-state cold restart is supported; restored older
+backups must be fenced and reauthorized. Broker retirement cannot instantly invalidate already
+issued provider bearers. Explicit new service transport errors release native refresh leases;
+credential/authority failures remain fenced. Retain native custody's existing explicit reconnect
+policy for local Secret publication failures rather than claiming universal automatic recovery.
+
+Broker profiles forbid publisher settings/direct fallback, hide publisher forms and require fresh
+consent in reviewed successor generations. Existing direct QA profiles/readers are preserved until
+explicit migration and active-consumer inventory closes their removal gate, owned by source
+integration. No main migrations, canonical/queue, employee-auth or Think change. Local proof is
+not authorization to deploy public infrastructure or claim real provider/cloud qualification;
+those gates remain documented. Centrally held refresh authority is disclosed as part of BYOC.
+
+
+## DEC-20261119-BYOC-JIRA-BOUNDARY — Confirmed deployment requirement; authorization design pending
+
+The user confirmed that the design partner deployment is BYOC. Fyralis's Jira publisher Client
+secret must not be placed in customer-controlled deployment Secrets or entered by partner admins.
+Existing direct publisher-credential exchange/refresh remains local QA evidence, not qualification
+of the production BYOC authorization model. Atlassian requires the Client secret for refresh as
+well as initial exchange, so moving only the browser callback does not satisfy this boundary.
+
+Proposed, not implementation-approved: Fyralis-hosted OAuth exchange/refresh service retains the
+publisher secret and encrypted refresh grants, authenticates each enrolled BYOC deployment and
+issues its linked grant's short-lived access credentials. Jira content is acquired directly by
+BYOC workers. This retains provider-access authority centrally and must be disclosed/reviewed;
+no claim of wholly customer-contained credential control follows. Broker contracts, tenancy,
+refresh ownership/recovery, handoff, versioned native credential wiring, operational qualification
+and provider distribution remain open. No new broker, schema or background subsystem is authorized
+by this explanatory discussion; scope/design must be agreed before implementation.
+
+
+## DEC-20261119-LOCAL-RECOVERY — Preserve authority while recovering transports and stale queues
+
+Use a named-lab infrastructure-only address reconciler after Docker restarts, preserving account
+identity/passwords, provider Secrets, Kafka loopback policy and durable state. This is an explicit
+local resume operation, not production service discovery. Pre-Think is bound to the approved
+identity-repair-redrive principal; no extra grants to source-runtime. Emit the principal map in
+fresh profiles so SELECT1 readiness cannot hide that ownership mismatch again.
+
+For native GitHub/Jira/Slack Evidence, an exact newer acquisition head proves an older queued
+assertion superseded. Use the existing durable authority-denial quarantine/offset path before the
+typed loader; retain loader failures for missing/current/future authority. Do not turn unknown
+authority or transport failure into terminal success. Shared tests plus actual backlog/restart
+prove containment and current delivery separately. Fresh Slack acceptance uses independent data
+stores and127.0.0.2 cookies, never a reset/copy of existing grants.
+
+
 ## DEC-20261123-REPOSITORY-GOVERNANCE — One documented workflow with staged enforcement
 
 Status: accepted; written policy is active and automated enforcement is explicitly deferred.

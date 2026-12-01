@@ -220,3 +220,42 @@ def test_v2_request_rejects_duplicate_handles_and_questions() -> None:
                 ),
             )
         )
+
+
+def test_exact_detached_base_witness_selects_pr_without_replacing_default():
+    from fyralis.code_index import derive_code_index_generation_id_v1
+    from tests.code_index.test_postgres_runtime import _identity
+
+    base = _identity("9" * 40).model_copy(
+        update={"branch_role": "pull_request_base", "installation_generation": 7}
+    )
+    overlay = _overlay(base_commit="9" * 40).model_copy(
+        update={"base_generation_id": derive_code_index_generation_id_v1(base)}
+    )
+    selector = GitHubPullOverlaySelectorV1(
+        github_authority_reader=_github_authority,
+        code_authority_reader=_code_authority,
+        principal=_principal(501),
+        evidence_repository_ids={EvidenceId("ev_pr_94"): 501, EvidenceId("ev_default"): 501},
+        default_compositions=(_base(),),
+        overlays=(overlay,),
+        pull_base_identities=(base,),
+    )
+    assert (
+        selector.select(_request("PR base", "ev_pr_94")).selections[0].base_repository_commit_sha
+        == "9" * 40
+    )
+    assert (
+        selector.select(_request("default", "ev_default")).selections[0].repository_commit_sha
+        == "1" * 40
+    )
+    with pytest.raises(ValueError, match="base snapshot"):
+        GitHubPullOverlaySelectorV1(
+            github_authority_reader=_github_authority,
+            code_authority_reader=_code_authority,
+            principal=_principal(501),
+            evidence_repository_ids={EvidenceId("ev_pr_94"): 501},
+            default_compositions=(_base(),),
+            overlays=(overlay,),
+            pull_base_identities=(base.model_copy(update={"installation_generation": 6}),),
+        )

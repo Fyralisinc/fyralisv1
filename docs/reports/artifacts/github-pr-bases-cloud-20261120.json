@@ -1,0 +1,149 @@
+{
+  "recorded_at": "2026-11-20T12:04:43.185018+00:00",
+  "scope": "GitHub exact PR bases, native code release packaging and embedding verification",
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "employee_access": "deferred",
+  "public_domain": "deferred",
+  "existing_installations_and_lifecycle_unchanged": true,
+  "changed_deployments": [
+    [
+      "fyralis-github",
+      "github-code"
+    ],
+    [
+      "fyralis-github",
+      "github-onboarding"
+    ]
+  ],
+  "github_ready_deployments": 7,
+  "migration": {
+    "before": 227,
+    "after": 228,
+    "added": [
+      "retrieval/012_github_pull_bases.sql"
+    ]
+  },
+  "fresh_full_migration_count": 246,
+  "full_migration_proof": "fresh nonowner PostgreSQL apply/replay; v5 archive migration bytes match v3 exactly",
+  "image": {
+    "digest": "sha256:07c22ad1f2b604f06cae728df09e53fcffbe9ade28465e8477c3795a023c2055",
+    "working_tree_dirty": true,
+    "signed_release": false,
+    "role_commands_proved": true,
+    "offline_model_smoke": true,
+    "model_files_verified": 7,
+    "source_parity": {
+      "checked_python_modules": 794,
+      "working_source_matches_deployed_wheel": true,
+      "signed_release": false
+    }
+  },
+  "proof_receipts": {
+    "exact_base_core": "exact-base-core-corrected.xml",
+    "affected_native_runtime": "exact-base-affected-runtime.xml",
+    "final_reader_and_workspace": "exact-base-final-targeted.xml",
+    "health_tls": "code-health-tls-corrected.xml",
+    "cloud_wiring": "code-cloud-wiring-qualified.xml",
+    "dependent_chart_contracts": "code-chart-dependent-contracts-corrected.xml",
+    "entrypoint": "code-entrypoint-qualified.xml",
+    "model_staging": "code-model-package-core.xml",
+    "source_and_migration_lock": "code-release-source-gates.xml"
+  },
+  "embedding": {
+    "recorded_at": "2026-11-20T12:04:42.400889+00:00",
+    "generation_id": "gix_v1_df9501c657adc727d05577e4e08a8cb685371732c29cb9d3f46b5a3161c89675",
+    "chunk_count": 56735,
+    "unique_inputs": 56735,
+    "cached_inputs": 14592,
+    "chunks_covered_by_cache": 14592,
+    "generation_embedding_rows": 0,
+    "completion_claim": false
+  },
+  "live": {
+    "base_acquisitions": [
+      [
+        3,
+        true,
+        "acquiring",
+        1
+      ]
+    ],
+    "active_overlay_count": 0,
+    "cached_vectors": 14592,
+    "full_default_embeddings_complete": false,
+    "full_live_pr_bases_complete": false
+  },
+  "release_scan": {
+    "sbom": "passed",
+    "gate": "rejected",
+    "blocking_high_critical_ids": 23,
+    "affected_packages": [
+      "Azure Linux OS/Python base",
+      "PyJWT 2.13.0",
+      "pypdf 6.21.3"
+    ],
+    "report_sha256": "32bf51d58c817c5ffaeb482c5f4d90e9f300606bfa7298c17586b265691a95ec",
+    "qualified_image_digest": "sha256:07c22ad1f2b604f06cae728df09e53fcffbe9ade28465e8477c3795a023c2055"
+  },
+  "remaining_internal": [
+    "complete actual PR bases and canonical-linked active overlays",
+    "complete full model generation and exact chunk/vector promotion",
+    "remediate vulnerability findings and rescan",
+    "clean-source publisher workflow/signing",
+    "nonowner cloud source-UI composition"
+  ],
+  "target_deployment_gates": [
+    "database TLS/CA",
+    "scoped IAM/KMS and egress gateway",
+    "load/monitoring/backup/stale-authority restore"
+  ],
+  "qualification_root": "/home/sarthak/fyralis-live-qualification/github-completion-20261120",
+  "native_recovery": {
+    "at": "2026-11-20T12:03:06.478723+00:00",
+    "recent_attempts": [
+      [
+        20,
+        "RUNNING",
+        null
+      ],
+      [
+        19,
+        "FAILED",
+        "lexical_priority"
+      ],
+      [
+        18,
+        "FAILED",
+        "worker_shutdown"
+      ],
+      [
+        17,
+        "FAILED",
+        "lexical_priority"
+      ],
+      [
+        16,
+        "FAILED",
+        "lexical_priority"
+      ]
+    ],
+    "current_roles": [
+      [
+        "default",
+        "current"
+      ]
+    ],
+    "pod_restart_count": 0,
+    "resources": {
+      "memory.current": "1899646976\n",
+      "memory.peak": "1907130368\n",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    "resource_limits": {
+      "cpu": "2",
+      "memory": "2Gi"
+    },
+    "think_enabled": false
+  }
+}

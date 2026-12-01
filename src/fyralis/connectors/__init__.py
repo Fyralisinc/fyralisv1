@@ -1471,6 +1471,7 @@ __all__ += ["replay_fireflies_documents_v1"]
 
 from fyralis.connectors.github import (  # noqa: E402
     GitHubAcquisitionError,
+    GitHubAcquisitionUnavailable,
     GitHubGovernedAcquisitionWorker,
     GitHubInstallationTokenV1,
     GitHubResourceClientV1,
@@ -1483,6 +1484,7 @@ from fyralis.connectors.github import (  # noqa: E402
 
 __all__ += [
     "GitHubAcquisitionError",
+    "GitHubAcquisitionUnavailable",
     "GitHubGovernedAcquisitionWorker",
     "GitHubInstallationTokenV1",
     "GitHubResourceClientV1",

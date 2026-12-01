@@ -6,6 +6,7 @@
 {{- $projectionActive := and (eq $role "document-projection") $.Values.roles.documentProjection.enabled (gt (int $.Values.roles.documentProjection.replicas) 0) }}
 {{- $routesActive := and (eq $role "document-routes") $.Values.roles.documentRoutes.enabled (gt (int $.Values.roles.documentRoutes.replicas) 0) }}
 {{- $aggregateActive := and (eq $role "notion-aggregate") $.Values.roles.notionAggregate.enabled (gt (int $.Values.roles.notionAggregate.replicas) 0) }}
+{{- $codeActive := and (eq $role "code-index") $.Values.roles.codeIndex.enabled $.Values.gates.sourceIntake (gt (int $.Values.roles.codeIndex.replicas) 0) }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -35,7 +36,7 @@ spec:
   {{- else }}
   ingress: []
   {{- end }}
-  {{- if or $webhookActive $pollActive $normalizerActive $projectionActive $routesActive $aggregateActive }}
+  {{- if or $webhookActive $pollActive $normalizerActive $projectionActive $routesActive $aggregateActive $codeActive }}
   egress:
     - to:
         - namespaceSelector:
@@ -44,6 +45,17 @@ spec:
       ports:
         - {protocol: UDP, port: 53}
         - {protocol: TCP, port: 53}
+    {{- if $codeActive }}
+    {{- range $target := list $.Values.roles.codeIndex.runtime.databaseNetwork $.Values.roles.codeIndex.runtime.providerNetwork $.Values.roles.codeIndex.runtime.rawCustodyNetwork }}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $target.namespace | quote }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ $target.podLabel | quote }}
+    {{- end }}
+    {{- end }}
     {{- if $pollActive }}
     {{- range $target := list $.Values.roles.pollBackfill.runtime.databaseNetwork $.Values.roles.pollBackfill.runtime.providerNetwork $.Values.roles.pollBackfill.runtime.rawTransportNetwork $.Values.roles.pollBackfill.runtime.rawCustodyNetwork }}
     - to:

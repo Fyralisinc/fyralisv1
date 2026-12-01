@@ -87119,7 +87119,8 @@
       "branch_role": {
         "enum": [
           "default",
-          "pull_request_head_overlay"
+          "pull_request_head_overlay",
+          "pull_request_base"
         ],
         "title": "Branch Role",
         "type": "string"
@@ -87177,6 +87178,19 @@
         "minimum": 1,
         "title": "Provider Repository Id",
         "type": "integer"
+      },
+      "pull_context_digest": {
+        "anyOf": [
+          {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Pull Context Digest"
       },
       "repository_commit_sha": {
         "pattern": "^[a-f0-9]{40}$",
@@ -87245,7 +87259,8 @@
           "branch_role": {
             "enum": [
               "default",
-              "pull_request_head_overlay"
+              "pull_request_head_overlay",
+              "pull_request_base"
             ],
             "title": "Branch Role",
             "type": "string"
@@ -87303,6 +87318,19 @@
             "minimum": 1,
             "title": "Provider Repository Id",
             "type": "integer"
+          },
+          "pull_context_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pull Context Digest"
           },
           "repository_commit_sha": {
             "pattern": "^[a-f0-9]{40}$",
@@ -179318,7 +179346,7 @@
           "description": "An exact locator URI from delivered source metadata, or a supported uppercase issue key (at least two characters before the hyphen, then digits). Business labels and unknown addresses belong in questions: omit source_reads for discovery, then use a returned source_locator. Never invent a locator.",
           "maxLength": 1000,
           "minLength": 1,
-          "pattern": "^(?:[a-z][a-z0-9+.-]*://[^\\s<>]+|[A-Z][A-Z0-9]+-\\d+)$(?![\\s\\S])",
+          "pattern": "^(?:[a-z][a-z0-9+.-]*://[^\\s<>]+|[A-Z][A-Z0-9]+-\\d+|jira:issue:[^:\\s<>]+(?::comment:[^:\\s<>]+)?)$(?![\\s\\S])",
           "type": "string"
         },
         "maxItems": 3,
@@ -180747,7 +180775,7 @@
               "description": "An exact locator URI from delivered source metadata, or a supported uppercase issue key (at least two characters before the hyphen, then digits). Business labels and unknown addresses belong in questions: omit source_reads for discovery, then use a returned source_locator. Never invent a locator.",
               "maxLength": 1000,
               "minLength": 1,
-              "pattern": "^(?:[a-z][a-z0-9+.-]*://[^\\s<>]+|[A-Z][A-Z0-9]+-\\d+)$(?![\\s\\S])",
+              "pattern": "^(?:[a-z][a-z0-9+.-]*://[^\\s<>]+|[A-Z][A-Z0-9]+-\\d+|jira:issue:[^:\\s<>]+(?::comment:[^:\\s<>]+)?)$(?![\\s\\S])",
               "type": "string"
             },
             "maxItems": 3,
@@ -211767,7 +211795,7 @@
               "description": "An exact locator URI from delivered source metadata, or a supported uppercase issue key (at least two characters before the hyphen, then digits). Business labels and unknown addresses belong in questions: omit source_reads for discovery, then use a returned source_locator. Never invent a locator.",
               "maxLength": 1000,
               "minLength": 1,
-              "pattern": "^(?:[a-z][a-z0-9+.-]*://[^\\s<>]+|[A-Z][A-Z0-9]+-\\d+)$(?![\\s\\S])",
+              "pattern": "^(?:[a-z][a-z0-9+.-]*://[^\\s<>]+|[A-Z][A-Z0-9]+-\\d+|jira:issue:[^:\\s<>]+(?::comment:[^:\\s<>]+)?)$(?![\\s\\S])",
               "type": "string"
             },
             "maxItems": 3,
@@ -215984,7 +216012,7 @@
               "description": "An exact locator URI from delivered source metadata, or a supported uppercase issue key (at least two characters before the hyphen, then digits). Business labels and unknown addresses belong in questions: omit source_reads for discovery, then use a returned source_locator. Never invent a locator.",
               "maxLength": 1000,
               "minLength": 1,
-              "pattern": "^(?:[a-z][a-z0-9+.-]*://[^\\s<>]+|[A-Z][A-Z0-9]+-\\d+)$(?![\\s\\S])",
+              "pattern": "^(?:[a-z][a-z0-9+.-]*://[^\\s<>]+|[A-Z][A-Z0-9]+-\\d+|jira:issue:[^:\\s<>]+(?::comment:[^:\\s<>]+)?)$(?![\\s\\S])",
               "type": "string"
             },
             "maxItems": 3,
@@ -218364,7 +218392,7 @@
               "description": "An exact locator URI from delivered source metadata, or a supported uppercase issue key (at least two characters before the hyphen, then digits). Business labels and unknown addresses belong in questions: omit source_reads for discovery, then use a returned source_locator. Never invent a locator.",
               "maxLength": 1000,
               "minLength": 1,
-              "pattern": "^(?:[a-z][a-z0-9+.-]*://[^\\s<>]+|[A-Z][A-Z0-9]+-\\d+)$(?![\\s\\S])",
+              "pattern": "^(?:[a-z][a-z0-9+.-]*://[^\\s<>]+|[A-Z][A-Z0-9]+-\\d+|jira:issue:[^:\\s<>]+(?::comment:[^:\\s<>]+)?)$(?![\\s\\S])",
               "type": "string"
             },
             "maxItems": 3,
@@ -227462,7 +227490,7 @@
               "description": "An exact locator URI from delivered source metadata, or a supported uppercase issue key (at least two characters before the hyphen, then digits). Business labels and unknown addresses belong in questions: omit source_reads for discovery, then use a returned source_locator. Never invent a locator.",
               "maxLength": 1000,
               "minLength": 1,
-              "pattern": "^(?:[a-z][a-z0-9+.-]*://[^\\s<>]+|[A-Z][A-Z0-9]+-\\d+)$(?![\\s\\S])",
+              "pattern": "^(?:[a-z][a-z0-9+.-]*://[^\\s<>]+|[A-Z][A-Z0-9]+-\\d+|jira:issue:[^:\\s<>]+(?::comment:[^:\\s<>]+)?)$(?![\\s\\S])",
               "type": "string"
             },
             "maxItems": 3,
@@ -240346,7 +240374,7 @@
               "description": "An exact locator URI from delivered source metadata, or a supported uppercase issue key (at least two characters before the hyphen, then digits). Business labels and unknown addresses belong in questions: omit source_reads for discovery, then use a returned source_locator. Never invent a locator.",
               "maxLength": 1000,
               "minLength": 1,
-              "pattern": "^(?:[a-z][a-z0-9+.-]*://[^\\s<>]+|[A-Z][A-Z0-9]+-\\d+)$(?![\\s\\S])",
+              "pattern": "^(?:[a-z][a-z0-9+.-]*://[^\\s<>]+|[A-Z][A-Z0-9]+-\\d+|jira:issue:[^:\\s<>]+(?::comment:[^:\\s<>]+)?)$(?![\\s\\S])",
               "type": "string"
             },
             "maxItems": 3,

@@ -6,6 +6,7 @@ import psycopg
 from psycopg.conninfo import make_conninfo
 from psycopg.pq import PGconn, Ping
 
+from fyralis.app.source_oauth_credential_manager import SourceOAuthCredentialRefreshTransientError
 from fyralis.connectors.github.errors import GitHubAcquisitionUnavailable
 from fyralis.connectors.http import SourceHttpUnavailable
 from fyralis.connectors.jira.errors import JiraAcquisitionUnavailable
@@ -22,6 +23,7 @@ def retryable_source_transport_failure(
     if isinstance(
         error,
         (
+            SourceOAuthCredentialRefreshTransientError,
             KafkaTransportUnavailable,
             RawObjectStoreUnavailable,
             SourceHttpUnavailable,

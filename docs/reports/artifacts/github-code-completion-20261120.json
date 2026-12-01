@@ -1,0 +1,2648 @@
+{
+  "recorded_at": "2026-11-21T15:02:47.379066+00:00",
+  "scope": "GitHub capture/index/native authorization/full-vector qualification; model-issued search deferred",
+  "overall_completion_claim": false,
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "employee_access": "deferred",
+  "public_domain": "deferred",
+  "qualification_root": "/home/sarthak/fyralis-live-qualification/github-code-completion-20261120",
+  "isolation": {
+    "at": "2026-11-20T14:30:17.979082+00:00",
+    "desired_deployment_specs_unchanged": true,
+    "installations_lifecycle_and_flags_unchanged": true,
+    "lab_migrations": 228,
+    "github_ready_deployments": 7,
+    "think_enabled": false,
+    "route_release_enabled": false,
+    "source_secret_values_changed": false,
+    "existing_transport_containers_restored": true,
+    "endpoint_patches": 0
+  },
+  "grant_reconciliation": {
+    "approved_policy_digest": "94e47d9a405311e547b3df99509e10144e08ee8e1ec729022b3f876892657d04",
+    "principal": "code-index",
+    "granted_select_only": [
+      "connector_runtime.notion_installation_authorities",
+      "connector_runtime.notion_single_operator_authorizations",
+      "evidence.evidence_authorization_heads",
+      "objects.current_evidence_bindings",
+      "objects.evidence_binding_decisions",
+      "objects.evidence_binding_objects",
+      "objects.object_source_refs",
+      "objects.objects"
+    ],
+    "all_approved_table_privileges_present": true,
+    "role_safety_preserved": true,
+    "provider_credentials_or_lifecycle_changed": false,
+    "canonical_writes_or_schema_create_granted": false,
+    "policy_definition_changed": false
+  },
+  "grant_engine": {
+    "named_function_application_inspection_and_schema_usage": "corrected",
+    "policy_definition_or_digest_changed": false,
+    "independent_postgresql_execute_and_other_function_denial": "passed",
+    "revoke_inspect_reapply_correction": "passed"
+  },
+  "native_retry": [
+    {
+      "job_id": "cix_v1_f64b7f5500f4328d05effd79cd93576d6c2d740b6a42bb596068f6ac1899bf44",
+      "role": "pull_request_head_overlay",
+      "embedding": true,
+      "retry_state": "QUEUED"
+    }
+  ],
+  "live_overlay_reads": [
+    {
+      "pull": 1,
+      "base_differs_from_current_default": true,
+      "base_hits": 3,
+      "head_hits": 3,
+      "canonical_count": 1,
+      "canonical_current_valid": true,
+      "old_generation_denied": true,
+      "branch_head_unchanged": true
+    },
+    {
+      "pull": 2,
+      "base_differs_from_current_default": true,
+      "base_hits": 3,
+      "head_hits": 2,
+      "canonical_count": 1,
+      "canonical_current_valid": true,
+      "old_generation_denied": true,
+      "branch_head_unchanged": true
+    },
+    {
+      "pull": 3,
+      "base_differs_from_current_default": true,
+      "base_hits": 3,
+      "head_hits": 2,
+      "canonical_count": 1,
+      "canonical_current_valid": true,
+      "old_generation_denied": true,
+      "branch_head_unchanged": true
+    },
+    {
+      "pull": 12,
+      "base_differs_from_current_default": true,
+      "base_hits": 3,
+      "head_hits": 2,
+      "canonical_count": 1,
+      "canonical_current_valid": true,
+      "old_generation_denied": true,
+      "branch_head_unchanged": true
+    },
+    {
+      "pull": 19,
+      "base_differs_from_current_default": true,
+      "base_hits": 3,
+      "head_hits": 3,
+      "canonical_count": 1,
+      "canonical_current_valid": true,
+      "old_generation_denied": true,
+      "branch_head_unchanged": true
+    }
+  ],
+  "pr_bases": [
+    {
+      "pull": 1,
+      "state": "enqueued",
+      "completed_steps": 829,
+      "total_steps": 829,
+      "coverage": {
+        "policy_digest": "3ec332d8b35c790c2e7fc13d099da20922b4d7d1e8ba40bd4298f69c829d8489",
+        "acquired_files": 729,
+        "excluded_files": 2,
+        "inventory_bytes": 13996786,
+        "inventory_files": 731,
+        "content_complete_for_repository": false
+      },
+      "job_state": "COMPLETE",
+      "graph_status": "ready",
+      "chunks": 9874,
+      "vectors_complete": false
+    },
+    {
+      "pull": 2,
+      "state": "enqueued",
+      "completed_steps": 835,
+      "total_steps": 835,
+      "coverage": {
+        "policy_digest": "3ec332d8b35c790c2e7fc13d099da20922b4d7d1e8ba40bd4298f69c829d8489",
+        "acquired_files": 733,
+        "excluded_files": 1,
+        "inventory_bytes": 14860306,
+        "inventory_files": 734,
+        "content_complete_for_repository": false
+      },
+      "job_state": "COMPLETE",
+      "graph_status": "ready",
+      "chunks": 11129,
+      "vectors_complete": false
+    },
+    {
+      "pull": 3,
+      "state": "enqueued",
+      "completed_steps": 2665,
+      "total_steps": 2665,
+      "coverage": {
+        "policy_digest": "3ec332d8b35c790c2e7fc13d099da20922b4d7d1e8ba40bd4298f69c829d8489",
+        "acquired_files": 2603,
+        "excluded_files": 19,
+        "inventory_bytes": 215526990,
+        "inventory_files": 2622,
+        "content_complete_for_repository": false
+      },
+      "job_state": "COMPLETE",
+      "graph_status": "ready",
+      "chunks": 33667,
+      "vectors_complete": false
+    },
+    {
+      "pull": 12,
+      "state": "enqueued",
+      "completed_steps": 7004,
+      "total_steps": 7004,
+      "coverage": {
+        "policy_digest": "3ec332d8b35c790c2e7fc13d099da20922b4d7d1e8ba40bd4298f69c829d8489",
+        "acquired_files": 7016,
+        "excluded_files": 6,
+        "inventory_bytes": 131490220,
+        "inventory_files": 7022,
+        "content_complete_for_repository": false
+      },
+      "job_state": "COMPLETE",
+      "graph_status": "ready",
+      "chunks": 79177,
+      "vectors_complete": false
+    },
+    {
+      "pull": 19,
+      "state": "enqueued",
+      "completed_steps": 6984,
+      "total_steps": 6984,
+      "coverage": {
+        "policy_digest": "3ec332d8b35c790c2e7fc13d099da20922b4d7d1e8ba40bd4298f69c829d8489",
+        "acquired_files": 6993,
+        "excluded_files": 7,
+        "inventory_bytes": 131164396,
+        "inventory_files": 7000,
+        "content_complete_for_repository": false
+      },
+      "job_state": "COMPLETE",
+      "graph_status": "ready",
+      "chunks": 77990,
+      "vectors_complete": false
+    }
+  ],
+  "default_embedding": {
+    "recorded_at": "2026-11-21T14:54:16.321304+00:00",
+    "generation_id": "gix_v1_df9501c657adc727d05577e4e08a8cb685371732c29cb9d3f46b5a3161c89675",
+    "chunk_count": 56735,
+    "unique_inputs": 56735,
+    "cached_inputs": 32064,
+    "chunks_covered_by_cache": 32064,
+    "generation_embedding_rows": 0,
+    "completion_claim": false
+  },
+  "artifact_source_parity": {
+    "current_python_modules_match": 794,
+    "migration_bytes_unchanged": true,
+    "signed_release": false,
+    "running_worker_restart_required": false,
+    "changed_function_consumers": "grant provisioning and inspection only"
+  },
+  "temporary_profile": {
+    "recorded_at": "2026-11-20T14:52:25.006892+00:00",
+    "user_approved": true,
+    "cpu_limit": 4,
+    "memory_limit": "2Gi",
+    "intra_op_threads": 4,
+    "inter_op_threads": 1,
+    "single_input_execution": true,
+    "single_model_owner": true,
+    "model_or_source_budgets_changed": false,
+    "component_tests_passed": 14,
+    "lint_and_scoped_types": "passed",
+    "sampled_real_inputs": 12,
+    "sampled_vector_max_abs_difference": 0.0,
+    "sampled_inference_speedup": 1.2247090436928219,
+    "sampled_speedup_is_not_full_pipeline_claim": true,
+    "live_samples": 9,
+    "live_seconds": 365.976671,
+    "live_cached_vectors_added": 168,
+    "live_capture_steps_added": 165,
+    "live_memory_peak_bytes": 1862127616,
+    "restarts": 0,
+    "oom_kills": 0,
+    "bounded_live_profile_passed": true,
+    "full_corpus_embedding_completion": false,
+    "governing_baseline_cpu": 2,
+    "cleanup_owner": "root / ingestion maintainers",
+    "cleanup_gate": "restore governing 2 CPU / default 2 threads after existing capture/vector qualification or immediately on profile failure",
+    "cleanup_manifest": "restore-governing-2cpu.yaml",
+    "overlay": {
+      "base_digest": "sha256:93930a612561a4cbd5892c7ff6e6a4ee4698ec48f42e827dce94c2845fcabb4c",
+      "files": {
+        "src/fyralis/code_index/embedding.py": "c0a7e30b8bc3e4bc8ce7e26e7651f057030dbfcdf8b2c83dc9f1624a50cdc993",
+        "src/fyralis/app/github_code_runtime.py": "5ab7fc0b157a44fafb7ba93c8d4d9ab7cf8d5512545119c8418acd421b2da13a"
+      },
+      "qualification_only": true,
+      "overlay_image": "fyralis-github-qualification:code-4cpu-v1",
+      "overlay_digest": "sha256:b04a3d6fb39dabf3fa3e27b59d013f76172933a6f14e35dce7522ed5e32e9cfc",
+      "source_budget_changed": false,
+      "memory_limit": "2Gi",
+      "production_resource_defaults_changed": false,
+      "restoration_gate": "after existing capture/vector qualification or profile failure",
+      "cleanup_owner": "root / ingestion maintainers"
+    },
+    "isolation": {
+      "at": "2026-11-20T14:46:50.603591+00:00",
+      "only_approved_code_image_cpu_thread_changes": true,
+      "other_deployment_fields_and_namespaces_unchanged": true,
+      "source_lifecycle_flags_unchanged": true,
+      "github_roles": [
+        {
+          "name": "github-code",
+          "ready": true
+        },
+        {
+          "name": "github-evidence",
+          "ready": true
+        },
+        {
+          "name": "github-onboarding",
+          "ready": true
+        },
+        {
+          "name": "github-poll",
+          "ready": true
+        },
+        {
+          "name": "github-prethink",
+          "ready": true
+        },
+        {
+          "name": "github-raw",
+          "ready": true
+        },
+        {
+          "name": "github-webhook",
+          "ready": true
+        }
+      ],
+      "memory_limit": "2Gi",
+      "think_enabled": false,
+      "route_release_enabled": false
+    }
+  },
+  "completion_execution": {
+    "recorded_at": "2026-11-20T15:29:48.528129+00:00",
+    "scope": "one-shot local complete publication/read proof and approved profile restoration",
+    "state": "running_pending_full_native_backfill",
+    "component_checks_passed": 5,
+    "provider_free_native_auditor": "passed with synthetic fixture vectors; not live-model qualification",
+    "actual_pending_capture_and_model_gate": "refuses restoration",
+    "restoration_server_dry_run": {
+      "server_dry_run_passed": true,
+      "only_cpu_and_thread_override_would_change": true,
+      "image_memory_requests_flags_replicas_preserved": true,
+      "live_deployment_unchanged": true,
+      "cpu_still": "4"
+    },
+    "actual_cpu_restoration_complete": false,
+    "all_promoted_input_keys_and_cached_vectors_required": true,
+    "new_and_reused_embedding_counts_partition_checked": true,
+    "legitimate_empty_base_views_supported": true,
+    "after_restart_native_read_and_old_generation_denial_required": true,
+    "no_source_job_or_authority_retries": true,
+    "single_model_owner": true,
+    "observation_limit_hours": 24,
+    "host_reboot_supervised": false,
+    "completion_receipt": "full-code-qualification-complete.json",
+    "failure_receipt": "completion-finisher-failed.json",
+    "launch_receipt": "completion-finisher-launch.json",
+    "isolation": {
+      "at": "2026-11-20T15:28:13.470553+00:00",
+      "existing_source_lifecycle_and_flags_preserved": true,
+      "other_deployment_fields_and_namespaces_preserved": true,
+      "only_previous_approved_code_image_cpu_thread_delta": true,
+      "github_roles": [
+        {
+          "name": "github-code",
+          "ready": true
+        },
+        {
+          "name": "github-evidence",
+          "ready": true
+        },
+        {
+          "name": "github-onboarding",
+          "ready": true
+        },
+        {
+          "name": "github-poll",
+          "ready": true
+        },
+        {
+          "name": "github-prethink",
+          "ready": true
+        },
+        {
+          "name": "github-raw",
+          "ready": true
+        },
+        {
+          "name": "github-webhook",
+          "ready": true
+        }
+      ],
+      "one_shot_qualifier_running": true,
+      "think_enabled": false,
+      "route_release_enabled": false,
+      "cpu_restoration_pending": true,
+      "runtime_application_changes_this_turn": false
+    },
+    "latest_observed_at": "2026-11-20T15:29:35.503950+00:00",
+    "latest_pending_conditions": [
+      "default:model",
+      "PR1:head:model",
+      "PR1:base:model",
+      "PR2:head:model",
+      "PR2:base:model",
+      "PR3:head:missing",
+      "PR3:base:missing",
+      "PR12:head:missing",
+      "PR12:base:missing",
+      "PR19:head:missing",
+      "PR19:base:missing",
+      "PR3:capture",
+      "PR12:capture",
+      "PR19:capture"
+    ],
+    "overall_completion_claim": false
+  },
+  "native_one_hour_continuation": {
+    "at": "2026-11-20T15:49:58.870656+00:00",
+    "worker_started_at": "2026-11-20T14:45:13+00:00",
+    "same_pod_restarts": 0,
+    "committed_code_steps_after_one_hour": 318,
+    "latest_committed_step": "2026-11-20T15:49:56.023431+00:00",
+    "native_credential_getter_runs_before_each_acquisition_tick": true,
+    "credential_refresh_guard": "mint when expiry is within 30 seconds",
+    "provider_token_values_or_expiry_receipt_inspected": false,
+    "claim": "continued native acquisition beyond one hour; not an independent token-rotation receipt",
+    "think_enabled": false
+  },
+  "pr3_live_handoff": {
+    "at": "2026-11-20T16:11:06.712418+00:00",
+    "pull": 3,
+    "capture_steps": 2665,
+    "capture_complete_under_reviewed_policy": true,
+    "coverage": {
+      "policy_digest": "3ec332d8b35c790c2e7fc13d099da20922b4d7d1e8ba40bd4298f69c829d8489",
+      "acquired_files": 2603,
+      "excluded_files": 19,
+      "inventory_bytes": 215526990,
+      "inventory_files": 2622,
+      "content_complete_for_repository": false
+    },
+    "lexical_job_state": "COMPLETE",
+    "graph_status": "ready",
+    "graph_counts": {
+      "chunk_count": 33667,
+      "symbol_count": 7632,
+      "edge_count": 121223
+    },
+    "embedding_complete": false,
+    "default_model_yield_attempt": 28,
+    "yield_reason": "lexical_priority",
+    "default_model_resumed_attempt": 29,
+    "cached_vectors_at_yield": 23592,
+    "cached_vectors_after_resume": 23720,
+    "same_pod_restarts": 0,
+    "memory_peak_bytes": 2087374848,
+    "oom_kills": 0,
+    "default_commit_preserved": true,
+    "unregistered_base_read_denied": true,
+    "active_pr_overlays": [
+      1,
+      2
+    ],
+    "pr3_overlay_requires_queued_head_model": true,
+    "full_embedding_or_corpus_qualification_complete": false,
+    "think_enabled": false
+  },
+  "post_handoff_memory": {
+    "at": "2026-11-20T16:17:40.942344+00:00",
+    "current_bytes": 1973800960,
+    "peak_bytes": 2087374848,
+    "limit_bytes": 2147483648,
+    "events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+    "current_anonymous_bytes": 1762775040,
+    "current_file_bytes": 182829056,
+    "current_inactive_file_bytes": 174452736,
+    "current_kernel_bytes": 27492352,
+    "peak_breakdown_not_observed": true,
+    "interpretation": "current file/anonymous breakdown is not a measurement of breakdown at peak; full-matrix/cloud resource qualification remains open"
+  },
+  "recovery_20261121": {
+    "at": "2026-11-21T05:44:26.766017+00:00",
+    "scope": "host restart recovery; interrupted temporary profile cleanup; resumed native checkpoints",
+    "host_shutdown_observed": true,
+    "previous_qualifier_partial_receipts_archived": true,
+    "no_overnight_completion_claim": true,
+    "original_transports": {
+      "at": "2026-11-21T05:32:54.861642+00:00",
+      "same_containers_volumes_addresses": true,
+      "restart_policy_changed_only": true,
+      "actual_future_host_reboot_not_tested": true,
+      "containers": [
+        {
+          "name": "fyralis-github-reconnect-proof",
+          "running": true,
+          "restart_policy": {
+            "Name": "unless-stopped",
+            "MaximumRetryCount": 0
+          },
+          "kind_ip": "172.21.0.10",
+          "volumes": [
+            {
+              "name": "0591b4617eb264ddaa3c374787e6aaf77e3cb2d1582aa4c42c739abcbdc0d487",
+              "destination": "/var/lib/postgresql/data"
+            }
+          ]
+        },
+        {
+          "name": "fyralis-github-live-kafka",
+          "running": true,
+          "restart_policy": {
+            "Name": "unless-stopped",
+            "MaximumRetryCount": 0
+          },
+          "kind_ip": "172.21.0.11",
+          "volumes": [
+            {
+              "name": "54e63fa56c3dd74ff5fa7f28b7019197fdf600f954d7e605d35f52b3f28403ea",
+              "destination": "/etc/kafka/secrets"
+            },
+            {
+              "name": "2aa64f135005cae63570454e0d338359b97c2f1766384fe36a2bdc1c1c9e87bf",
+              "destination": "/mnt/shared/config"
+            },
+            {
+              "name": "c527f7bb6b1365e37e621e8976e802adce20429bbd87e5ab277a67bc138d1ce8",
+              "destination": "/var/lib/kafka/data"
+            }
+          ]
+        }
+      ]
+    },
+    "restored_baseline": {
+      "at": "2026-11-21T05:41:21.571194+00:00",
+      "code_cpu": 2,
+      "inference_threads": 2,
+      "thread_override_removed": true,
+      "memory_limit": "2Gi",
+      "single_code_owner": true,
+      "all_seven_github_roles_ready": true,
+      "existing_provider_lifecycle_flags_unchanged": true,
+      "other_application_deployment_fields_and_namespaces_unchanged": true,
+      "same_qualified_development_image_preserved": true,
+      "infra_pods": [
+        {
+          "name": "coredns-7d764666f9-8jz2l",
+          "ready": true
+        },
+        {
+          "name": "coredns-7d764666f9-d96wv",
+          "ready": true
+        },
+        {
+          "name": "kube-proxy-kv6g4",
+          "ready": true
+        }
+      ],
+      "host_inotify_instances": 1024,
+      "setting_persisted_across_reboot": false,
+      "native_model_job": {
+        "state": "RUNNING",
+        "attempt": 30,
+        "failure_code": null
+      },
+      "think_enabled": false,
+      "route_release_enabled": false,
+      "full_embedding_completion": false
+    },
+    "network_fault": {
+      "at": "2026-11-21T05:38:37.068003+00:00",
+      "proxy_failure_log": "E1121 05:33:37.281159       1 run.go:72] \"command failed\" err=\"failed complete: too many open files\"",
+      "proxy_file_descriptor_limit": 1048576,
+      "host_inotify_max_user_instances": 128,
+      "host_inotify_max_user_watches": 65536,
+      "core_dns_ready": [
+        {
+          "pod": "coredns-7d764666f9-42kv8",
+          "ready": false
+        },
+        {
+          "pod": "coredns-7d764666f9-mcthh",
+          "ready": false
+        }
+      ],
+      "code_pod_dns_probe": {
+        "github": "gaierror",
+        "kubernetes_service": "gaierror",
+        "github_https": "URLError"
+      },
+      "host_unauthenticated_github_probe": {
+        "reachable": true,
+        "status": 403,
+        "public_rate_limit_exhausted": true,
+        "authenticated_app_rate_limit_not_tested": true
+      },
+      "sudo_noninteractive": "requires user password",
+      "requested_host_correction": "sudo sysctl -w fs.inotify.max_user_instances=1024",
+      "source_model_or_memory_budget_changed": false,
+      "code_cpu": 2,
+      "think_enabled": false
+    },
+    "network_correction": {
+      "user_applied_inotify_instances": 1024,
+      "proxy_and_coredns_ready": true,
+      "pod_github_and_kubernetes_dns_passed": true,
+      "persistent_host_setting_created": false,
+      "future_reboot_qualification": false
+    },
+    "helper_correction": "same-authority latest observed PR metadata revalidates immutable saved targets during routine refresh",
+    "scoped_checks_passed": 5,
+    "native_nonowner_reads": [
+      {
+        "pull": 1,
+        "base_differs_from_current_default": true,
+        "base_hits": 3,
+        "head_hits": 3,
+        "canonical_count": 1,
+        "canonical_current_valid": true,
+        "old_generation_denied": true,
+        "branch_head_unchanged": true
+      },
+      {
+        "pull": 2,
+        "base_differs_from_current_default": true,
+        "base_hits": 3,
+        "head_hits": 2,
+        "canonical_count": 1,
+        "canonical_current_valid": true,
+        "old_generation_denied": true,
+        "branch_head_unchanged": true
+      }
+    ],
+    "post_recovery_progress": {
+      "at": "2026-11-21T05:44:09.849894+00:00",
+      "cached_vectors": 24928,
+      "cache_before": 24872,
+      "default_job_attempt": 30,
+      "capture_steps": [
+        {
+          "pull_number": 1,
+          "done": 829,
+          "total": 829
+        },
+        {
+          "pull_number": 2,
+          "done": 835,
+          "total": 835
+        },
+        {
+          "pull_number": 3,
+          "done": 2665,
+          "total": 2665
+        },
+        {
+          "pull_number": 12,
+          "done": 3330,
+          "total": 7004
+        },
+        {
+          "pull_number": 19,
+          "done": 3310,
+          "total": 6984
+        }
+      ]
+    },
+    "single_qualifier_running": true,
+    "full_corpus_completion": false,
+    "cpu_cleanup_complete": true,
+    "think_enabled": false,
+    "route_release_enabled": false
+  },
+  "baseline_progress_check_20261121": {
+    "at": "2026-11-21T05:46:17.867876+00:00",
+    "code_cpu": 2,
+    "inference_threads": 2,
+    "memory_limit": "2Gi",
+    "restarts": 0,
+    "oom_kills": 0,
+    "memory_peak_bytes": 1859321856,
+    "single_code_owner": true,
+    "cached_vectors": 25032,
+    "bases": [
+      {
+        "pull": 1,
+        "state": "enqueued",
+        "steps": 829,
+        "total": 829
+      },
+      {
+        "pull": 2,
+        "state": "enqueued",
+        "steps": 835,
+        "total": 835
+      },
+      {
+        "pull": 3,
+        "state": "enqueued",
+        "steps": 2665,
+        "total": 2665
+      },
+      {
+        "pull": 12,
+        "state": "acquiring",
+        "steps": 3381,
+        "total": 7004
+      },
+      {
+        "pull": 19,
+        "state": "acquiring",
+        "steps": 3370,
+        "total": 6984
+      }
+    ],
+    "active_jobs": [
+      [
+        "default",
+        "RUNNING",
+        null,
+        30
+      ]
+    ],
+    "all_seven_github_roles_ready": true,
+    "source_lifecycle_generations_flags_unchanged": true,
+    "think_enabled": false,
+    "route_release_enabled": false,
+    "qualifier_running": true,
+    "full_completion_claim": false,
+    "new_runtime_or_operational_changes": false
+  },
+  "continuation_check_20261121": {
+    "at": "2026-11-21T06:32:55.442127+00:00",
+    "cpu": 2,
+    "threads": 2,
+    "memory_limit": "2Gi",
+    "memory_peak_bytes": 1886564352,
+    "oom_kills": 0,
+    "pod_restarts": 0,
+    "native_cache_rows": 27424,
+    "cache_rows_at_previous_check": 25032,
+    "both_base_captures_advancing": true,
+    "capture_checkpoint_sample": [
+      {
+        "pull_number": 1,
+        "status": "enqueued",
+        "coverage": {
+          "policy_digest": "3ec332d8b35c790c2e7fc13d099da20922b4d7d1e8ba40bd4298f69c829d8489",
+          "acquired_files": 729,
+          "excluded_files": 2,
+          "inventory_bytes": 13996786,
+          "inventory_files": 731,
+          "content_complete_for_repository": false
+        },
+        "done": 829,
+        "total": 829
+      },
+      {
+        "pull_number": 2,
+        "status": "enqueued",
+        "coverage": {
+          "policy_digest": "3ec332d8b35c790c2e7fc13d099da20922b4d7d1e8ba40bd4298f69c829d8489",
+          "acquired_files": 733,
+          "excluded_files": 1,
+          "inventory_bytes": 14860306,
+          "inventory_files": 734,
+          "content_complete_for_repository": false
+        },
+        "done": 835,
+        "total": 835
+      },
+      {
+        "pull_number": 3,
+        "status": "enqueued",
+        "coverage": {
+          "policy_digest": "3ec332d8b35c790c2e7fc13d099da20922b4d7d1e8ba40bd4298f69c829d8489",
+          "acquired_files": 2603,
+          "excluded_files": 19,
+          "inventory_bytes": 215526990,
+          "inventory_files": 2622,
+          "content_complete_for_repository": false
+        },
+        "done": 2665,
+        "total": 2665
+      },
+      {
+        "pull_number": 12,
+        "status": "acquiring",
+        "coverage": null,
+        "done": 4670,
+        "total": 7004
+      },
+      {
+        "pull_number": 19,
+        "status": "acquiring",
+        "coverage": null,
+        "done": 4660,
+        "total": 6984
+      }
+    ],
+    "jobs_by_state": [
+      [
+        "COMPLETE",
+        8
+      ],
+      [
+        "QUEUED",
+        3
+      ],
+      [
+        "RUNNING",
+        1
+      ]
+    ],
+    "source_lifecycle_flags_preserved": true,
+    "qualifier_running_with_tested_source": true,
+    "think_enabled": false,
+    "route_release_enabled": false,
+    "full_completion_claim": false,
+    "model_driven_search_qualification": "deferred until pre-Think completion; no model search calls in this check",
+    "runtime_changes": false
+  },
+  "latest_capture_watch": {
+    "at": "2026-11-21T06:50:26.550559+00:00",
+    "cached_vectors": 28160,
+    "pending": [
+      "default:model",
+      "PR1:head:model",
+      "PR1:base:model",
+      "PR2:head:model",
+      "PR2:base:model",
+      "PR3:head:missing",
+      "PR3:base:missing",
+      "PR12:head:missing",
+      "PR12:base:missing",
+      "PR19:head:missing",
+      "PR19:base:missing",
+      "PR12:capture",
+      "PR19:capture"
+    ],
+    "captures": [
+      {
+        "pull_number": 1,
+        "status": "enqueued",
+        "coverage": {
+          "policy_digest": "3ec332d8b35c790c2e7fc13d099da20922b4d7d1e8ba40bd4298f69c829d8489",
+          "acquired_files": 729,
+          "excluded_files": 2,
+          "inventory_bytes": 13996786,
+          "inventory_files": 731,
+          "content_complete_for_repository": false
+        },
+        "done": 829,
+        "total": 829
+      },
+      {
+        "pull_number": 2,
+        "status": "enqueued",
+        "coverage": {
+          "policy_digest": "3ec332d8b35c790c2e7fc13d099da20922b4d7d1e8ba40bd4298f69c829d8489",
+          "acquired_files": 733,
+          "excluded_files": 1,
+          "inventory_bytes": 14860306,
+          "inventory_files": 734,
+          "content_complete_for_repository": false
+        },
+        "done": 835,
+        "total": 835
+      },
+      {
+        "pull_number": 3,
+        "status": "enqueued",
+        "coverage": {
+          "policy_digest": "3ec332d8b35c790c2e7fc13d099da20922b4d7d1e8ba40bd4298f69c829d8489",
+          "acquired_files": 2603,
+          "excluded_files": 19,
+          "inventory_bytes": 215526990,
+          "inventory_files": 2622,
+          "content_complete_for_repository": false
+        },
+        "done": 2665,
+        "total": 2665
+      },
+      {
+        "pull_number": 12,
+        "status": "acquiring",
+        "coverage": null,
+        "done": 5050,
+        "total": 7004
+      },
+      {
+        "pull_number": 19,
+        "status": "acquiring",
+        "coverage": null,
+        "done": 5040,
+        "total": 6984
+      }
+    ],
+    "completion_claim": false,
+    "checked_at": "2026-11-21T06:51:03.138903+00:00",
+    "cpu": 2,
+    "threads": 2,
+    "memory_limit": "2Gi",
+    "source_flags_preserved": true,
+    "think_enabled": false,
+    "qualifier_running": true,
+    "memory_peak_bytes": 1886564352,
+    "new_runtime_changes": false
+  },
+  "large_base_qualification_20261121": {
+    "at": "2026-11-21T08:30:10.777020+00:00",
+    "requirement": "complete captured PR bases within unchanged2CPU/2GiB and preserve native authority/publication",
+    "original_failure": "OOMKilled137 on large base handoff",
+    "root_cause": "repository-wide dumped analysis graph duplicated resident typed graph",
+    "correction": "incremental per-file canonical graph projection; exact canonical identity preserved",
+    "tests_passed": {
+      "graph-projection-core.xml": 7,
+      "native-core.xml": 8
+    },
+    "native_large_base_job_exit": 0,
+    "same_process_two_base_ticks_complete": true,
+    "native_gate_peak_cgroup_bytes": 2147598336,
+    "nominal_limit_bytes": 2147483648,
+    "peak_near_limit_no_capacity_headroom_claim": true,
+    "bases": [
+      {
+        "pull": 12,
+        "job_state": "COMPLETE",
+        "graph_status": "ready",
+        "counts": {
+          "chunk_count": 79177,
+          "symbol_count": 28481,
+          "edge_count": 319736
+        },
+        "capture_coverage": {
+          "policy_digest": "3ec332d8b35c790c2e7fc13d099da20922b4d7d1e8ba40bd4298f69c829d8489",
+          "acquired_files": 7016,
+          "excluded_files": 6,
+          "inventory_bytes": 131490220,
+          "inventory_files": 7022,
+          "content_complete_for_repository": false
+        },
+        "vectors_complete": false
+      },
+      {
+        "pull": 19,
+        "job_state": "COMPLETE",
+        "graph_status": "ready",
+        "counts": {
+          "chunk_count": 77990,
+          "symbol_count": 27724,
+          "edge_count": 313523
+        },
+        "capture_coverage": {
+          "policy_digest": "3ec332d8b35c790c2e7fc13d099da20922b4d7d1e8ba40bd4298f69c829d8489",
+          "acquired_files": 6993,
+          "excluded_files": 7,
+          "inventory_bytes": 131164396,
+          "inventory_files": 7000,
+          "content_complete_for_repository": false
+        },
+        "vectors_complete": false
+      }
+    ],
+    "active_native_read_proofs": [
+      {
+        "pull": 1,
+        "base_differs_from_current_default": true,
+        "base_hits": 3,
+        "head_hits": 3,
+        "canonical_count": 1,
+        "canonical_current_valid": true,
+        "old_generation_denied": true,
+        "branch_head_unchanged": true
+      },
+      {
+        "pull": 2,
+        "base_differs_from_current_default": true,
+        "base_hits": 3,
+        "head_hits": 2,
+        "canonical_count": 1,
+        "canonical_current_valid": true,
+        "old_generation_denied": true,
+        "branch_head_unchanged": true
+      },
+      {
+        "pull": 12,
+        "base_differs_from_current_default": true,
+        "base_hits": 1,
+        "head_hits": 2,
+        "canonical_count": 1,
+        "canonical_current_valid": true,
+        "old_generation_denied": true,
+        "branch_head_unchanged": true
+      },
+      {
+        "pull": 19,
+        "base_differs_from_current_default": true,
+        "base_hits": 1,
+        "head_hits": 3,
+        "canonical_count": 1,
+        "canonical_current_valid": true,
+        "old_generation_denied": true,
+        "branch_head_unchanged": true
+      }
+    ],
+    "deployment": {
+      "cpu": 2,
+      "threads": 2,
+      "memory_limit": "2Gi",
+      "single_owner": true,
+      "image": "fyralis-github-qualification:code-large-graph-v1",
+      "all_seven_roles_ready": true
+    },
+    "source_lifecycle_flags_and_other_deployment_specs_preserved": true,
+    "think_enabled": false,
+    "route_release_enabled": false,
+    "model_search_qualification": "deferred",
+    "native_gate_archived_and_deleted": true,
+    "full_vector_publication_complete": false,
+    "remaining": "full default/base/head vectors and PR3 head/model handoff",
+    "signed_or_cloud_release_claim": false,
+    "managed_resume": {
+      "at": "2026-11-21T08:33:22.874493+00:00",
+      "cached_vectors_before_repair": 31816,
+      "cached_vectors_after_resume": 31856,
+      "default_model_job_state": "RUNNING",
+      "default_model_attempt": 31,
+      "same_managed_pod_restarts": 0,
+      "memory_peak_bytes": 2014367744,
+      "oom_kills": 0,
+      "cpu": 2,
+      "threads": 2,
+      "memory_limit": "2Gi",
+      "think_enabled": false,
+      "route_release_enabled": false,
+      "full_embedding_publication": false,
+      "source_connections_preserved": true
+    }
+  },
+  "lease_recovery_20261121": {
+    "at": "2026-11-21T14:50:22.479669+00:00",
+    "requirement": "expired unchanged owner must return to claim queue without bypassing publication/cancellation/authority fencing",
+    "observed_incident": "host suspend from approximately08:33UTC to14:36UTC; same pod, no OOM/restart",
+    "correction": "atomic matching RUNNING owner+attempt+expired lease transition to QUEUED; failed lease_expired attempt retained; no expired lease renewal",
+    "provider_free_native_cases_passed": 8,
+    "positive_native_resume_uses_cache_without_repeating_model_inputs": true,
+    "cancel_revoke_successor_head_change_controls": "passed",
+    "original_failed_job_native_retry": {
+      "at": "2026-11-21T14:47:07.966415+00:00",
+      "job_id": "cix_v1_2930c7bd26f1b5a073c9070613248842f6b88401c6e87795559e7442c9d21889",
+      "old_failure": "lease_lost",
+      "current_authority_and_exact_lexical_head_verified": true,
+      "native_control": "RETRY",
+      "state": "QUEUED",
+      "source_lifecycle_or_queue_sql_edits": false,
+      "checkpoints_preserved": true
+    },
+    "live_automatic_suspend_recovery_repeated": false,
+    "deployment": {
+      "image": "fyralis-github-qualification:code-lease-recovery-v1",
+      "cpu": 2,
+      "threads": 2,
+      "memory_limit": "2Gi",
+      "all_seven_github_roles_ready": true
+    },
+    "source_lifecycle_and_other_deployment_specs_preserved": true,
+    "current_jobs": [
+      [
+        "default",
+        "RUNNING",
+        32,
+        null
+      ]
+    ],
+    "pr3_head": {
+      "at": "2026-11-21T14:49:01.000347+00:00",
+      "scope": "PR3 exact head only; full default/base corpus remains pending",
+      "head_model_complete": true,
+      "head_chunks": 2,
+      "head_vector_rows": 2,
+      "active_canonical_overlay": true,
+      "native_read_proof": [
+        {
+          "target": "PR3:head",
+          "generation_id": "gix_v1_35d420a8d85c199016c32feca17c0cd18240c02bb8d2b2dfb81eff4a76a44aed",
+          "all_chunk_inputs_audited": 2,
+          "published_vector_rows": 2,
+          "eligible_view_chunks": 2,
+          "lexical_hits": 2,
+          "real_cached_vector_semantic_hits": 2,
+          "old_generation_denied_before_embedding": true,
+          "fresh_query_model_invocation": false
+        }
+      ],
+      "fresh_model_or_search_code_call": false,
+      "model_search_code_qualification": "deferred",
+      "full_corpus_complete": false,
+      "think_enabled": false
+    },
+    "model_search_code_qualification": "deferred",
+    "think_enabled": false,
+    "route_release_enabled": false,
+    "full_vector_publication_complete": false,
+    "schema_migration_model_budget_changes": false,
+    "unsigned_development_overlay": true,
+    "managed_resume": {
+      "at": "2026-11-21T14:51:48.563137+00:00",
+      "cache_before_rollout": 32482,
+      "cache_after_default_retry": 32498,
+      "native_default_model_attempt": 32,
+      "memory_peak_bytes": 1836257280,
+      "oom_kills": 0,
+      "cpu": 2,
+      "threads": 2,
+      "think_enabled": false,
+      "full_vector_publication": false
+    }
+  },
+  "current_execution_profile": {
+    "cpu": 2,
+    "intra_op_threads": 2,
+    "inter_op_threads": 1,
+    "memory_limit": "2Gi",
+    "temporary_cpu_override_retired": true,
+    "image": "fyralis-github-qualification:code-lease-recovery-v1",
+    "qualification_complete": false
+  },
+  "remaining": [
+    "recover native DiskFull/OSError jobs after disk capacity correction",
+    "full exact default/base/head vector publication and restart/read proof",
+    "clean signed-release/target-cloud gates; no claim from development overlays"
+  ],
+  "aggregate_write_recovery": {
+    "disk_full_truncated_old_aggregate": true,
+    "exact_old_aggregate_bytes_recoverable": false,
+    "empty_failed_write_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reconstructed_from_original_protected_receipts": true,
+    "underlying_receipts_and_historical_narratives_preserved": true,
+    "replacement_written_atomically": true,
+    "receipt_hashes": {
+      "final-isolation.json": "b225bbfcbbd1a86cd0b01e40e01d9bfc51f83d70a8e9a0931772c25b4f00e141",
+      "code-grant-reconciliation.json": "931f0e9c3b2696307f2021c62b59d4ef59b8222ca51165c6b6f33ed7708538fd",
+      "corrected-native-job-retry.json": "1ec93588781bc472f9f8123243f1e077ba872e2d69b0c6fd928437d6670b07f9",
+      "live-nonowner-overlay-reads.json": "52bed148cdefe3ea17d45220c589393c4634936dbcfcc664bdcfc0867500ea32",
+      "live-base-coverage.json": "258282a64db4bbba9e1ac57d4c19a5ed6f82d679b49a909a9685dfc665bad800",
+      "code-model-coverage-latest.json": "849536638033df7a8b960fc6d8766cfc44e88104c7189e7be74130b03cb28088",
+      "new-artifact-parity.json": "3075870f3bccba737a132c7bddc23350ebd9309cbed8ec5cfdd248e1c6f70033",
+      "thread-profile-qualification.json": "e018265228f93f4cc9d3ddafa9f32d9d65c34533e97871c5b6180c60eb38ea3d",
+      "completion-execution-qualification.json": "5b0128df885621342c6e5255ce2bdade46dbc082146f9a165de942959a138c1c",
+      "native-one-hour-continuation.json": "dd420f37c27c142476721dc02c924674d5d2adecda81b5b0eaf54aa84ab71cbc",
+      "pr3-live-handoff.json": "64cc5b83fc065dc0da411b023885d7cf2ff28195cb044cb318866f9ad6e1d69b",
+      "pr3-memory-after-resume.json": "93699d3286d2464047bb9a4938fb451f9e43df7ff7ae708ded98db99ae8e7859",
+      "recovery-20261121/qualification-recovery.json": "e3a9b6aeaeac66ca1a6c25f0f22fed955fd14c5038b70d479f9a6cbe8d55ef10",
+      "baseline-progress-20261121.json": "4f16878471533de106f94b4aafa6965fd8862f8f1a1e30c37849ef9599b818ee",
+      "continuation-20261121/read-only-live-check.json": "7d22ac75b5d5d632f87014650753bf85e99c7564a8a0251de7a55806b05a9d17",
+      "continuation-20261121/capture-watch-latest.json": "5d1440034c4c3d3c1055cccc4d9b1b77053754019b0594146040206643363ad6",
+      "large-bases-20261121/large-base-qualification.json": "7c272e1f6257e1a8a06bb0db45e309fed00b8ca5b92a43d6731f4f1d054ced8e",
+      "lease-recovery-20261121/lease-recovery-qualification.json": "f2e252207232a7bf354320a251b34726d9beddb3c085b194b9952ce682ab4010"
+    }
+  },
+  "proof_files": [
+    "final-isolation.json",
+    "code-grant-reconciliation.json",
+    "corrected-native-job-retry.json",
+    "live-nonowner-overlay-reads.json",
+    "live-base-coverage.json",
+    "code-model-coverage-latest.json",
+    "new-artifact-parity.json",
+    "thread-profile-qualification.json",
+    "completion-execution-qualification.json",
+    "native-one-hour-continuation.json",
+    "pr3-live-handoff.json",
+    "pr3-memory-after-resume.json",
+    "recovery-20261121/qualification-recovery.json",
+    "baseline-progress-20261121.json",
+    "continuation-20261121/read-only-live-check.json",
+    "continuation-20261121/capture-watch-latest.json",
+    "large-bases-20261121/large-base-qualification.json",
+    "lease-recovery-20261121/lease-recovery-qualification.json",
+    "nonowner-canonical-base.xml",
+    "nonowner-canonical-base-failed-function-grant.xml",
+    "function-policy-correction-final.xml",
+    "thread-native-wiring.xml",
+    "large-bases-20261121/graph-projection-core.xml",
+    "large-bases-20261121/native-core.xml",
+    "lease-recovery-20261121/native-core.xml",
+    "lease-recovery-20261121/pr3-head-qualification.json",
+    "lease-recovery-20261121/verified-native-retry.json",
+    "lease-recovery-20261121/disk-full-recovery-pending.json",
+    "lease-recovery-20261121/proposed-obsolete-image-cleanup.json",
+    "lease-recovery-20261121/aggregate-recovery.json",
+    "lease-recovery-20261121/atomic-receipt-core.xml"
+  ],
+  "disk_capacity_incident": {
+    "at": "2026-11-21T14:59:43.286188+00:00",
+    "full_filesystem_observed": true,
+    "cache_cleanup_only_completed": true,
+    "unused_build_cache_reclaimed_reported_bytes": 1849200000,
+    "free_bytes_after_cache_cleanup": 1723523072,
+    "default_job_failure": "DiskFull",
+    "other_head_job_failure": "OSError",
+    "historical_image_cleanup_pending_user_exception": true,
+    "source_volumes_or_receipts_removed": false,
+    "aggregate_json_interrupted_and_reconstructed": true,
+    "full_completion_claim": false
+  },
+  "proposed_image_cleanup": {
+    "at": "2026-11-21T14:58:06.414468+00:00",
+    "approval_required": true,
+    "candidate_images": [
+      {
+        "tag": "fyralis-github-qualification:managed-code-v22",
+        "image_id": "sha256:e6cafcd714bfd757dcf3cd00419f549994395dcb3055105f7f8dc83a1a750a29",
+        "size_bytes": 324661249,
+        "used_by_kubernetes_or_any_docker_container": false
+      },
+      {
+        "tag": "fyralis-github-qualification:managed-code-v21",
+        "image_id": "sha256:d138e2d03973d91056af4df46f4e91cf37f6dfd79198a3333c7f477583dc623d",
+        "size_bytes": 324599633,
+        "used_by_kubernetes_or_any_docker_container": false
+      },
+      {
+        "tag": "fyralis-github-qualification:managed-code-v20",
+        "image_id": "sha256:1baabb84daaa7ee9241941f6793171e20e0fa7e234b63ed22def1653fc234028",
+        "size_bytes": 324538083,
+        "used_by_kubernetes_or_any_docker_container": false
+      },
+      {
+        "tag": "fyralis-github-qualification:managed-code-v19",
+        "image_id": "sha256:a142e33d15c9c997ed00d2e12cf6c793357c8a140a28ea212514db3bf457d723",
+        "size_bytes": 324476893,
+        "used_by_kubernetes_or_any_docker_container": false
+      },
+      {
+        "tag": "fyralis-github-qualification:managed-code-v18",
+        "image_id": "sha256:59e0c7a967c30eb448e65ba5afc8e08e1c1d4373dd2aa7150f5a4528c0ac9ac2",
+        "size_bytes": 324415706,
+        "used_by_kubernetes_or_any_docker_container": false
+      },
+      {
+        "tag": "fyralis-github-qualification:managed-code-v15",
+        "image_id": "sha256:2834ab2b55565a02854442b8613acb04b2e8d7d672260338b6f2a1fed3de2e67",
+        "size_bytes": 324350404,
+        "used_by_kubernetes_or_any_docker_container": false
+      },
+      {
+        "tag": "fyralis-github-qualification:managed-code-v14",
+        "image_id": "sha256:903562d9b6ecf14cec9e2d4cca1b744d441f94311c3b8c195e815943e7ca9802",
+        "size_bytes": 324295165,
+        "used_by_kubernetes_or_any_docker_container": false
+      },
+      {
+        "tag": "fyralis-github-qualification:managed-code-v13",
+        "image_id": "sha256:1164f32e9a56a09ca49ad6d8a3ab8158d9beeaf5afe68d52fb1845d7ef6c1611",
+        "size_bytes": 324242083,
+        "used_by_kubernetes_or_any_docker_container": false
+      },
+      {
+        "tag": "fyralis-github-qualification:managed-code-v12",
+        "image_id": "sha256:7f77773247231e06c75ee5e512260a3b382177e2952bb49e15583ed28392d1ae",
+        "size_bytes": 324184808,
+        "used_by_kubernetes_or_any_docker_container": false
+      },
+      {
+        "tag": "fyralis-github-qualification:managed-code-v11",
+        "image_id": "sha256:18eb5efba8debe81d85ff87496c696ac3ce1614d22c0ee519c3fa4ca1173a59b",
+        "size_bytes": 324132214,
+        "used_by_kubernetes_or_any_docker_container": false
+      },
+      {
+        "tag": "fyralis-github-qualification:managed-code-v10",
+        "image_id": "sha256:8e4db6d594bfb0a21da3816f8f16e8beba2b80bf596ca24ded0a8c682b5f28fc",
+        "size_bytes": 324089867,
+        "used_by_kubernetes_or_any_docker_container": false
+      }
+    ],
+    "preserve": [
+      "all current Kubernetes/Docker referenced images",
+      "code-lease-recovery-v1",
+      "code-large-graph-v1",
+      "code-4cpu-v1",
+      "code-cloud-v3",
+      "all volumes",
+      "all source files and receipts"
+    ],
+    "scope": "exact listed obsolete managed-code-v10..v22 tags only, host Docker and local kind image cache",
+    "previous_cleanup_gate": "clean signed release parity; requesting explicit one-time exception for actual disk-full recovery"
+  },
+  "current_qualification_status": {
+    "worker_deployment_running": true,
+    "qualifier_running": false,
+    "default_job_failed": "DiskFull",
+    "affected_head_job_failed": "OSError",
+    "approval_for_exact_obsolete_image_cleanup": "pending",
+    "remaining_disk_free_bytes": 2287738880,
+    "full_embedding_complete": false,
+    "cpu": 2,
+    "think_enabled": false,
+    "model_search_code": "deferred"
+  },
+  "approved_storage_recovery": {
+    "at": "2026-11-21T15:11:09.402783+00:00",
+    "cleanup": {
+      "at": "2026-11-21T15:04:58.155187+00:00",
+      "explicit_user_approval": true,
+      "listed_tag_count": 11,
+      "free_bytes_before": 2282213376,
+      "free_bytes_after": 3085094912,
+      "free_bytes_gained": 802881536,
+      "only_exact_approved_tags_removed": true,
+      "current_and_rollback_images_preserved": true,
+      "no_volumes_containers_source_or_receipts_deleted": true,
+      "results": [
+        {
+          "tag": "fyralis-github-qualification:managed-code-v22",
+          "kind_exit": 0,
+          "kind_output": "Deleted: docker.io/library/fyralis-github-qualification:managed-code-v22\n",
+          "docker_exit": 0,
+          "docker_output": "Untagged: fyralis-github-qualification:managed-code-v22\nDeleted: sha256:e6cafcd714bfd757dcf3cd00419f549994395dcb3055105f7f8dc83a1a750a29\n"
+        },
+        {
+          "tag": "fyralis-github-qualification:managed-code-v21",
+          "kind_exit": 0,
+          "kind_output": "Deleted: docker.io/library/fyralis-github-qualification:managed-code-v21\n",
+          "docker_exit": 0,
+          "docker_output": "Untagged: fyralis-github-qualification:managed-code-v21\nDeleted: sha256:d138e2d03973d91056af4df46f4e91cf37f6dfd79198a3333c7f477583dc623d\n"
+        },
+        {
+          "tag": "fyralis-github-qualification:managed-code-v20",
+          "kind_exit": 1,
+          "kind_output": "no such image docker.io/library/fyralis-github-qualification:managed-code-v20\n",
+          "docker_exit": 0,
+          "docker_output": "Untagged: fyralis-github-qualification:managed-code-v20\nDeleted: sha256:1baabb84daaa7ee9241941f6793171e20e0fa7e234b63ed22def1653fc234028\n"
+        },
+        {
+          "tag": "fyralis-github-qualification:managed-code-v19",
+          "kind_exit": 1,
+          "kind_output": "no such image docker.io/library/fyralis-github-qualification:managed-code-v19\n",
+          "docker_exit": 0,
+          "docker_output": "Untagged: fyralis-github-qualification:managed-code-v19\nDeleted: sha256:a142e33d15c9c997ed00d2e12cf6c793357c8a140a28ea212514db3bf457d723\n"
+        },
+        {
+          "tag": "fyralis-github-qualification:managed-code-v18",
+          "kind_exit": 0,
+          "kind_output": "Deleted: docker.io/library/fyralis-github-qualification:managed-code-v18\n",
+          "docker_exit": 0,
+          "docker_output": "Untagged: fyralis-github-qualification:managed-code-v18\nDeleted: sha256:59e0c7a967c30eb448e65ba5afc8e08e1c1d4373dd2aa7150f5a4528c0ac9ac2\n"
+        },
+        {
+          "tag": "fyralis-github-qualification:managed-code-v15",
+          "kind_exit": 0,
+          "kind_output": "Deleted: docker.io/library/fyralis-github-qualification:managed-code-v15\n",
+          "docker_exit": 0,
+          "docker_output": "Untagged: fyralis-github-qualification:managed-code-v15\nDeleted: sha256:2834ab2b55565a02854442b8613acb04b2e8d7d672260338b6f2a1fed3de2e67\n"
+        },
+        {
+          "tag": "fyralis-github-qualification:managed-code-v14",
+          "kind_exit": 1,
+          "kind_output": "no such image docker.io/library/fyralis-github-qualification:managed-code-v14\n",
+          "docker_exit": 0,
+          "docker_output": "Untagged: fyralis-github-qualification:managed-code-v14\nDeleted: sha256:903562d9b6ecf14cec9e2d4cca1b744d441f94311c3b8c195e815943e7ca9802\n"
+        },
+        {
+          "tag": "fyralis-github-qualification:managed-code-v13",
+          "kind_exit": 0,
+          "kind_output": "Deleted: docker.io/library/fyralis-github-qualification:managed-code-v13\n",
+          "docker_exit": 0,
+          "docker_output": "Untagged: fyralis-github-qualification:managed-code-v13\nDeleted: sha256:1164f32e9a56a09ca49ad6d8a3ab8158d9beeaf5afe68d52fb1845d7ef6c1611\n"
+        },
+        {
+          "tag": "fyralis-github-qualification:managed-code-v12",
+          "kind_exit": 0,
+          "kind_output": "Deleted: docker.io/library/fyralis-github-qualification:managed-code-v12\n",
+          "docker_exit": 0,
+          "docker_output": "Untagged: fyralis-github-qualification:managed-code-v12\nDeleted: sha256:7f77773247231e06c75ee5e512260a3b382177e2952bb49e15583ed28392d1ae\n"
+        },
+        {
+          "tag": "fyralis-github-qualification:managed-code-v11",
+          "kind_exit": 0,
+          "kind_output": "Deleted: docker.io/library/fyralis-github-qualification:managed-code-v11\n",
+          "docker_exit": 0,
+          "docker_output": "Untagged: fyralis-github-qualification:managed-code-v11\nDeleted: sha256:18eb5efba8debe81d85ff87496c696ac3ce1614d22c0ee519c3fa4ca1173a59b\n"
+        },
+        {
+          "tag": "fyralis-github-qualification:managed-code-v10",
+          "kind_exit": 0,
+          "kind_output": "Deleted: docker.io/library/fyralis-github-qualification:managed-code-v10\n",
+          "docker_exit": 0,
+          "docker_output": "Untagged: fyralis-github-qualification:managed-code-v10\nDeleted: sha256:8e4db6d594bfb0a21da3816f8f16e8beba2b80bf596ca24ded0a8c682b5f28fc\n"
+        }
+      ]
+    },
+    "native_retries": {
+      "at": "2026-11-21T15:09:06.770679+00:00",
+      "jobs": [
+        {
+          "job_id": "cix_v1_2930c7bd26f1b5a073c9070613248842f6b88401c6e87795559e7442c9d21889",
+          "old_failure": "DiskFull",
+          "native_control": "RETRY",
+          "state": "QUEUED",
+          "note": "already requeued by preceding partial control run after exact head proof"
+        },
+        {
+          "job_id": "cix_v1_8bf91c80f3f77bfb4207a9a26ffff556317279787342e97d6a98371110172a2e",
+          "old_failure": "OSError",
+          "old_attempt": 3,
+          "exact_current_authority_and_target_verified": true,
+          "native_control": "RETRY",
+          "state": "QUEUED"
+        }
+      ],
+      "historical_attempts_and_checkpoints_preserved": true,
+      "no_direct_queue_or_source_lifecycle_sql_edits": true,
+      "blanket_error_retry_added": false
+    },
+    "cpu": 2,
+    "memory": "2Gi",
+    "think_enabled": false,
+    "route_release_enabled": false,
+    "source_flags": {
+      "lifecycle": [
+        [
+          "github-local",
+          1,
+          "disconnected"
+        ],
+        [
+          "github-local",
+          2,
+          "healthy"
+        ]
+      ],
+      "installations": [
+        [
+          "github-local",
+          2,
+          true,
+          false
+        ]
+      ]
+    },
+    "full_embedding_completion": false,
+    "current_free_bytes": 3187269632,
+    "post_restart_proof": {
+      "at": "2026-11-21T15:12:12.720399+00:00",
+      "native_overlay_reads": [
+        {
+          "pull": 1,
+          "base_differs_from_current_default": true,
+          "base_hits": 3,
+          "head_hits": 3,
+          "canonical_count": 1,
+          "canonical_current_valid": true,
+          "old_generation_denied": true,
+          "branch_head_unchanged": true
+        },
+        {
+          "pull": 2,
+          "base_differs_from_current_default": true,
+          "base_hits": 3,
+          "head_hits": 2,
+          "canonical_count": 1,
+          "canonical_current_valid": true,
+          "old_generation_denied": true,
+          "branch_head_unchanged": true
+        },
+        {
+          "pull": 3,
+          "base_differs_from_current_default": true,
+          "base_hits": 3,
+          "head_hits": 2,
+          "canonical_count": 1,
+          "canonical_current_valid": true,
+          "old_generation_denied": true,
+          "branch_head_unchanged": true
+        },
+        {
+          "pull": 12,
+          "base_differs_from_current_default": true,
+          "base_hits": 3,
+          "head_hits": 2,
+          "canonical_count": 1,
+          "canonical_current_valid": true,
+          "old_generation_denied": true,
+          "branch_head_unchanged": true
+        },
+        {
+          "pull": 19,
+          "base_differs_from_current_default": true,
+          "base_hits": 3,
+          "head_hits": 3,
+          "canonical_count": 1,
+          "canonical_current_valid": true,
+          "old_generation_denied": true,
+          "branch_head_unchanged": true
+        }
+      ],
+      "model_coverage": {
+        "recorded_at": "2026-11-21T15:11:50.046962+00:00",
+        "generation_id": "gix_v1_df9501c657adc727d05577e4e08a8cb685371732c29cb9d3f46b5a3161c89675",
+        "chunk_count": 56735,
+        "unique_inputs": 56735,
+        "cached_inputs": 32072,
+        "chunks_covered_by_cache": 32072,
+        "generation_embedding_rows": 0,
+        "completion_claim": false
+      },
+      "qualifier_status": {
+        "at": "2026-11-21T15:11:48.753546+00:00",
+        "cached_vectors": 33482,
+        "pending": [
+          "default:model",
+          "PR1:head:model",
+          "PR1:base:model",
+          "PR2:head:model",
+          "PR2:base:model",
+          "PR3:base:model",
+          "PR12:head:model",
+          "PR12:base:model",
+          "PR19:head:model",
+          "PR19:base:model"
+        ],
+        "captures": [
+          {
+            "pull_number": 1,
+            "status": "enqueued",
+            "coverage": {
+              "policy_digest": "3ec332d8b35c790c2e7fc13d099da20922b4d7d1e8ba40bd4298f69c829d8489",
+              "acquired_files": 729,
+              "excluded_files": 2,
+              "inventory_bytes": 13996786,
+              "inventory_files": 731,
+              "content_complete_for_repository": false
+            },
+            "done": 829,
+            "total": 829
+          },
+          {
+            "pull_number": 2,
+            "status": "enqueued",
+            "coverage": {
+              "policy_digest": "3ec332d8b35c790c2e7fc13d099da20922b4d7d1e8ba40bd4298f69c829d8489",
+              "acquired_files": 733,
+              "excluded_files": 1,
+              "inventory_bytes": 14860306,
+              "inventory_files": 734,
+              "content_complete_for_repository": false
+            },
+            "done": 835,
+            "total": 835
+          },
+          {
+            "pull_number": 3,
+            "status": "enqueued",
+            "coverage": {
+              "policy_digest": "3ec332d8b35c790c2e7fc13d099da20922b4d7d1e8ba40bd4298f69c829d8489",
+              "acquired_files": 2603,
+              "excluded_files": 19,
+              "inventory_bytes": 215526990,
+              "inventory_files": 2622,
+              "content_complete_for_repository": false
+            },
+            "done": 2665,
+            "total": 2665
+          },
+          {
+            "pull_number": 12,
+            "status": "enqueued",
+            "coverage": {
+              "policy_digest": "3ec332d8b35c790c2e7fc13d099da20922b4d7d1e8ba40bd4298f69c829d8489",
+              "acquired_files": 7016,
+              "excluded_files": 6,
+              "inventory_bytes": 131490220,
+              "inventory_files": 7022,
+              "content_complete_for_repository": false
+            },
+            "done": 7004,
+            "total": 7004
+          },
+          {
+            "pull_number": 19,
+            "status": "enqueued",
+            "coverage": {
+              "policy_digest": "3ec332d8b35c790c2e7fc13d099da20922b4d7d1e8ba40bd4298f69c829d8489",
+              "acquired_files": 6993,
+              "excluded_files": 7,
+              "inventory_bytes": 131164396,
+              "inventory_files": 7000,
+              "content_complete_for_repository": false
+            },
+            "done": 6984,
+            "total": 6984
+          }
+        ],
+        "completion_claim": false
+      },
+      "memory": {
+        "memory.current": "1498898432\n",
+        "memory.peak": "1504870400\n",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+      },
+      "completion_claim": false
+    }
+  },
+  "sustained_embedding_recovery_20261121": {
+    "at": "2026-11-21T15:15:29.834096+00:00",
+    "before": {
+      "at": "2026-11-21T15:14:43.997558+00:00",
+      "cached_vectors": 33562,
+      "jobs": [
+        [
+          "cix_v1_2930c7bd26f1b5a073c9070613248842f6b88401c6e87795559e7442c9d21889",
+          "default",
+          "RUNNING",
+          33,
+          null,
+          "2026-11-21 15:14:41.301991+00:00",
+          "2026-11-21 15:19:41.284406+00:00"
+        ],
+        [
+          "cix_v1_8bf91c80f3f77bfb4207a9a26ffff556317279787342e97d6a98371110172a2e",
+          "pull_request_head_overlay",
+          "QUEUED",
+          3,
+          null,
+          "2026-11-21 15:09:06.759886+00:00",
+          null
+        ],
+        [
+          "cix_v1_94d58c957ac3c4c603b92ad97a6ed4dc7b9dfa29230d2c2947be9793fa34601c",
+          "pull_request_head_overlay",
+          "QUEUED",
+          1,
+          "worker_shutdown",
+          "2026-11-21 15:10:02.786505+00:00",
+          null
+        ],
+        [
+          "cix_v1_cf61855704dcf8198407e02139f7c7be342688c972e19c5f8d29111698e6659b",
+          "pull_request_head_overlay",
+          "QUEUED",
+          0,
+          null,
+          "2026-11-21 14:37:00.756581+00:00",
+          null
+        ]
+      ],
+      "pending": [
+        "default:model",
+        "PR1:head:model",
+        "PR1:base:model",
+        "PR2:head:model",
+        "PR2:base:model",
+        "PR3:base:model",
+        "PR12:head:model",
+        "PR12:base:model",
+        "PR19:head:model",
+        "PR19:base:model"
+      ],
+      "free_bytes": 3191767040,
+      "memory": {
+        "memory.current": "1749749760\n",
+        "memory.peak": "1749950464\n",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+      }
+    },
+    "after": {
+      "at": "2026-11-21T15:15:29.834096+00:00",
+      "cached_vectors": 33602,
+      "jobs": [
+        [
+          "cix_v1_2930c7bd26f1b5a073c9070613248842f6b88401c6e87795559e7442c9d21889",
+          "default",
+          "RUNNING",
+          33,
+          null,
+          "2026-11-21 15:15:25.551979+00:00",
+          "2026-11-21 15:20:25.534394+00:00"
+        ],
+        [
+          "cix_v1_8bf91c80f3f77bfb4207a9a26ffff556317279787342e97d6a98371110172a2e",
+          "pull_request_head_overlay",
+          "QUEUED",
+          3,
+          null,
+          "2026-11-21 15:09:06.759886+00:00",
+          null
+        ],
+        [
+          "cix_v1_94d58c957ac3c4c603b92ad97a6ed4dc7b9dfa29230d2c2947be9793fa34601c",
+          "pull_request_head_overlay",
+          "QUEUED",
+          1,
+          "worker_shutdown",
+          "2026-11-21 15:10:02.786505+00:00",
+          null
+        ],
+        [
+          "cix_v1_cf61855704dcf8198407e02139f7c7be342688c972e19c5f8d29111698e6659b",
+          "pull_request_head_overlay",
+          "QUEUED",
+          0,
+          null,
+          "2026-11-21 14:37:00.756581+00:00",
+          null
+        ]
+      ],
+      "pending": [
+        "default:model",
+        "PR1:head:model",
+        "PR1:base:model",
+        "PR2:head:model",
+        "PR2:base:model",
+        "PR3:base:model",
+        "PR12:head:model",
+        "PR12:base:model",
+        "PR19:head:model",
+        "PR19:base:model"
+      ],
+      "free_bytes": 3190960128,
+      "memory": {
+        "memory.current": "1759260672\n",
+        "memory.peak": "1759727616\n",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+      }
+    },
+    "new_cached_vectors": 40,
+    "source_flags_preserved": true,
+    "cpu": 2,
+    "think_enabled": false,
+    "model_search_invoked": false,
+    "full_completion_claim": false
+  },
+  "local_recovery_20261123": {
+    "at": "2026-11-23T06:14:34.615891+00:00",
+    "cpu": 2,
+    "memory": "2Gi",
+    "think_enabled": false,
+    "route_release_enabled": false,
+    "source_flags_preserved": true,
+    "models_or_provider_grants_changed": false,
+    "cached_vectors": 36962,
+    "pending": [
+      "default:model",
+      "PR1:head:model",
+      "PR1:base:model",
+      "PR2:head:model",
+      "PR2:base:model",
+      "PR3:base:model",
+      "PR12:head:model",
+      "PR12:base:model",
+      "PR19:head:model",
+      "PR19:base:model"
+    ],
+    "full_completion_claim": false,
+    "jobs": [
+      [
+        "default",
+        "RUNNING",
+        34,
+        null
+      ]
+    ],
+    "deployments": {
+      "fyralis-fresh-onboarding/collaboration-document-projection": {
+        "desired": 1,
+        "ready": 1
+      },
+      "fyralis-fresh-onboarding/collaboration-document-routes": {
+        "desired": 1,
+        "ready": 1
+      },
+      "fyralis-fresh-onboarding/collaboration-evidence": {
+        "desired": 1,
+        "ready": 1
+      },
+      "fyralis-fresh-onboarding/collaboration-notion-aggregate": {
+        "desired": 1,
+        "ready": 1
+      },
+      "fyralis-fresh-onboarding/collaboration-onboarding": {
+        "desired": 1,
+        "ready": 1
+      },
+      "fyralis-fresh-onboarding/collaboration-poll": {
+        "desired": 1,
+        "ready": 1
+      },
+      "fyralis-fresh-onboarding/collaboration-prethink": {
+        "desired": 1,
+        "ready": 1
+      },
+      "fyralis-fresh-onboarding/collaboration-raw": {
+        "desired": 1,
+        "ready": 1
+      },
+      "fyralis-fresh-onboarding/collaboration-webhook": {
+        "desired": 1,
+        "ready": 1
+      },
+      "fyralis-github/github-code": {
+        "desired": 1,
+        "ready": 1
+      },
+      "fyralis-github/github-evidence": {
+        "desired": 1,
+        "ready": 1
+      },
+      "fyralis-github/github-onboarding": {
+        "desired": 1,
+        "ready": 1
+      },
+      "fyralis-github/github-poll": {
+        "desired": 1,
+        "ready": 1
+      },
+      "fyralis-github/github-prethink": {
+        "desired": 1,
+        "ready": 1
+      },
+      "fyralis-github/github-raw": {
+        "desired": 1,
+        "ready": 1
+      },
+      "fyralis-github/github-webhook": {
+        "desired": 1,
+        "ready": 1
+      },
+      "fyralis-slack-onboarding/collaboration-document-routes": {
+        "desired": 1,
+        "ready": 1
+      },
+      "fyralis-slack-onboarding/collaboration-evidence": {
+        "desired": 1,
+        "ready": 1
+      },
+      "fyralis-slack-onboarding/collaboration-notion-aggregate": {
+        "desired": 1,
+        "ready": 1
+      },
+      "fyralis-slack-onboarding/collaboration-onboarding": {
+        "desired": 1,
+        "ready": 1
+      },
+      "fyralis-slack-onboarding/collaboration-poll": {
+        "desired": 1,
+        "ready": 1
+      },
+      "fyralis-slack-onboarding/collaboration-prethink": {
+        "desired": 1,
+        "ready": 1
+      },
+      "fyralis-slack-onboarding/collaboration-raw": {
+        "desired": 1,
+        "ready": 1
+      },
+      "fyralis-slack-onboarding/collaboration-webhook": {
+        "desired": 1,
+        "ready": 1
+      },
+      "local-qualification/collaboration-document-projection": {
+        "desired": 1,
+        "ready": 1
+      },
+      "local-qualification/collaboration-document-routes": {
+        "desired": 1,
+        "ready": 1
+      },
+      "local-qualification/collaboration-evidence": {
+        "desired": 1,
+        "ready": 1
+      },
+      "local-qualification/collaboration-notion-aggregate": {
+        "desired": 1,
+        "ready": 1
+      },
+      "local-qualification/collaboration-onboarding": {
+        "desired": 1,
+        "ready": 1
+      },
+      "local-qualification/collaboration-poll": {
+        "desired": 1,
+        "ready": 1
+      },
+      "local-qualification/collaboration-prethink": {
+        "desired": 1,
+        "ready": 1
+      },
+      "local-qualification/collaboration-raw": {
+        "desired": 1,
+        "ready": 1
+      },
+      "local-qualification/collaboration-webhook": {
+        "desired": 1,
+        "ready": 1
+      }
+    },
+    "native_overlay_reads": [
+      {
+        "pull": 1,
+        "base_differs_from_current_default": true,
+        "base_hits": 3,
+        "head_hits": 3,
+        "canonical_count": 1,
+        "canonical_current_valid": true,
+        "old_generation_denied": true,
+        "branch_head_unchanged": true
+      },
+      {
+        "pull": 2,
+        "base_differs_from_current_default": true,
+        "base_hits": 3,
+        "head_hits": 2,
+        "canonical_count": 1,
+        "canonical_current_valid": true,
+        "old_generation_denied": true,
+        "branch_head_unchanged": true
+      },
+      {
+        "pull": 3,
+        "base_differs_from_current_default": true,
+        "base_hits": 3,
+        "head_hits": 2,
+        "canonical_count": 1,
+        "canonical_current_valid": true,
+        "old_generation_denied": true,
+        "branch_head_unchanged": true
+      },
+      {
+        "pull": 12,
+        "base_differs_from_current_default": true,
+        "base_hits": 1,
+        "head_hits": 2,
+        "canonical_count": 1,
+        "canonical_current_valid": true,
+        "old_generation_denied": true,
+        "branch_head_unchanged": true
+      },
+      {
+        "pull": 19,
+        "base_differs_from_current_default": true,
+        "base_hits": 1,
+        "head_hits": 3,
+        "canonical_count": 1,
+        "canonical_current_valid": true,
+        "old_generation_denied": true,
+        "branch_head_unchanged": true
+      }
+    ],
+    "transport_recovery_checks": 5,
+    "signed_cloud_qualification": false,
+    "inotify_setting_persistent": false,
+    "initial_stationary_observations_did_not_pass_progress_gate": true,
+    "removed": "only temporary extra kind attachment of unused Compose broker; no data/images/volumes removed",
+    "progress": {
+      "at": "2026-11-23T06:13:45.799456+00:00",
+      "before": {
+        "at": "2026-11-23T06:12:59.539283+00:00",
+        "cached_vectors": 36890,
+        "jobs": [
+          [
+            "cix_v1_2930c7bd26f1b5a073c9070613248842f6b88401c6e87795559e7442c9d21889",
+            "default",
+            "RUNNING",
+            34,
+            null,
+            "2026-11-23 06:12:59.520668+00:00",
+            "2026-11-23 06:17:59.464169+00:00"
+          ],
+          [
+            "cix_v1_8bf91c80f3f77bfb4207a9a26ffff556317279787342e97d6a98371110172a2e",
+            "pull_request_head_overlay",
+            "QUEUED",
+            3,
+            null,
+            "2026-11-21 15:09:06.759886+00:00",
+            null
+          ],
+          [
+            "cix_v1_94d58c957ac3c4c603b92ad97a6ed4dc7b9dfa29230d2c2947be9793fa34601c",
+            "pull_request_head_overlay",
+            "QUEUED",
+            1,
+            "worker_shutdown",
+            "2026-11-21 15:10:02.786505+00:00",
+            null
+          ],
+          [
+            "cix_v1_cf61855704dcf8198407e02139f7c7be342688c972e19c5f8d29111698e6659b",
+            "pull_request_head_overlay",
+            "QUEUED",
+            0,
+            null,
+            "2026-11-21 14:37:00.756581+00:00",
+            null
+          ]
+        ],
+        "pending": [
+          "default:model",
+          "PR1:head:model",
+          "PR1:base:model",
+          "PR2:head:model",
+          "PR2:base:model",
+          "PR3:base:model",
+          "PR12:head:model",
+          "PR12:base:model",
+          "PR19:head:model",
+          "PR19:base:model"
+        ],
+        "free_bytes": 2342060032,
+        "memory": {
+          "memory.current": "1874264064\n",
+          "memory.peak": "1874874368\n",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+        }
+      },
+      "after": {
+        "at": "2026-11-23T06:13:45.799456+00:00",
+        "cached_vectors": 36922,
+        "jobs": [
+          [
+            "cix_v1_2930c7bd26f1b5a073c9070613248842f6b88401c6e87795559e7442c9d21889",
+            "default",
+            "RUNNING",
+            34,
+            null,
+            "2026-11-23 06:13:42.943058+00:00",
+            "2026-11-23 06:18:42.886559+00:00"
+          ],
+          [
+            "cix_v1_8bf91c80f3f77bfb4207a9a26ffff556317279787342e97d6a98371110172a2e",
+            "pull_request_head_overlay",
+            "QUEUED",
+            3,
+            null,
+            "2026-11-21 15:09:06.759886+00:00",
+            null
+          ],
+          [
+            "cix_v1_94d58c957ac3c4c603b92ad97a6ed4dc7b9dfa29230d2c2947be9793fa34601c",
+            "pull_request_head_overlay",
+            "QUEUED",
+            1,
+            "worker_shutdown",
+            "2026-11-21 15:10:02.786505+00:00",
+            null
+          ],
+          [
+            "cix_v1_cf61855704dcf8198407e02139f7c7be342688c972e19c5f8d29111698e6659b",
+            "pull_request_head_overlay",
+            "QUEUED",
+            0,
+            null,
+            "2026-11-21 14:37:00.756581+00:00",
+            null
+          ]
+        ],
+        "pending": [
+          "default:model",
+          "PR1:head:model",
+          "PR1:base:model",
+          "PR2:head:model",
+          "PR2:base:model",
+          "PR3:base:model",
+          "PR12:head:model",
+          "PR12:base:model",
+          "PR19:head:model",
+          "PR19:base:model"
+        ],
+        "free_bytes": 2788777984,
+        "memory": {
+          "memory.current": "1893974016\n",
+          "memory.peak": "1894436864\n",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+        }
+      },
+      "new_cached_vectors": 32,
+      "source_flags_preserved": true,
+      "cpu": 2,
+      "think_enabled": false,
+      "model_search_invoked": false,
+      "full_completion_claim": false
+    }
+  },
+  "selected_source_retrieval_closure_20261123": {
+    "at": "2026-11-23T06:28:23.022813+00:00",
+    "requirement": "Native selected-source canonical content must reconstruct through exact current retrieval without changing stored locators or authorization",
+    "changed_runtime": [
+      "src/fyralis/retrieval/postgres.py"
+    ],
+    "native_adapters": [
+      "jira issues/comments + managed grounding",
+      "slack root/reply + managed grounding",
+      "notion page + database row + document projection",
+      "Google Drive Doc + document projection"
+    ],
+    "proofs": {
+      "jira-native-original-red.xml": {
+        "sha256": "feff91989f53f35d9b8622fb02438f75c6e2752787acf323a86536c326461b39",
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "adapter-core.xml": {
+        "sha256": "1ad807f2356eb6e5bf76ad011b8440d756cdba43726f0003ffc5dc2fae9503d4",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "reader-guards.xml": {
+        "sha256": "4972d655c28513354370b9ef9972a606c54829659f73634b1af6f10030d2d631",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "jira-issuance.xml": {
+        "sha256": "a2aa0affafb2d38ba927ff8c299f32d7f948c5d0fb2652c516f14eb13021a5e5",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "notion-row.xml": {
+        "sha256": "17a2d1a1a469f785f0aac610dacb9f78de2ccca5136bd6d1ad359b02f9655a99",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "current_profile": {
+      "cpu": 2,
+      "memory": "2Gi",
+      "think_enabled": false,
+      "route_release_enabled": false
+    },
+    "github": {
+      "cached_vectors": 37506,
+      "pending": [
+        "default:model",
+        "PR1:head:model",
+        "PR1:base:model",
+        "PR2:head:model",
+        "PR2:base:model",
+        "PR3:base:model",
+        "PR12:head:model",
+        "PR12:base:model",
+        "PR19:head:model",
+        "PR19:base:model"
+      ],
+      "jobs": [
+        [
+          "default",
+          "RUNNING",
+          34,
+          null
+        ]
+      ],
+      "full_completion_claim": false,
+      "source_flags_preserved": true
+    },
+    "native_local_proof": true,
+    "new_live_provider_calls": 0,
+    "model_issued_search_calls": 0,
+    "source_provider_credentials_changed": false,
+    "schema_migrations_or_public_schema_changed": false,
+    "remaining": [
+      "Full GitHub embeddings/promotion/input audits and final restart proof",
+      "Actual Google account/Drive qualification",
+      "Real public event delivery and final coherent release/cloud/CEO-Think qualification",
+      "Optional semantic candidate backend and model recall are not qualified by source-page reconstruction"
+    ]
+  },
+  "embedding_observation_20261123": {
+    "at": "2026-11-23T06:34:34.209083+00:00",
+    "scheduling": {
+      "at": "2026-11-23T06:32:09.844831+00:00",
+      "cache": 37666,
+      "targets": [
+        {
+          "target": "default",
+          "chunks": 56735,
+          "model_generation_id": "gix_v1_aa4f9f79145406ef7abb88ba07be075cd24accf6b5f0ab77e21445b4681bdf7d",
+          "job": [
+            "RUNNING",
+            null,
+            34
+          ],
+          "upgrade_eligible_current_capture": true,
+          "publication_complete": false
+        },
+        {
+          "target": "PR1:base",
+          "chunks": 9874,
+          "model_generation_id": "gix_v1_9815b3cd609af700b02d37cf861ebbd742d6bde597ca8ef8da462581c65f8ec8",
+          "job": null,
+          "upgrade_eligible_current_capture": true,
+          "publication_complete": false
+        },
+        {
+          "target": "PR1:head",
+          "chunks": 2120,
+          "model_generation_id": "gix_v1_58f99f82c3fc53387c6be23527338135ac4e4d565126699d07122b60aaf739bb",
+          "job": [
+            "QUEUED",
+            null,
+            3
+          ],
+          "upgrade_eligible_current_capture": true,
+          "publication_complete": false
+        },
+        {
+          "target": "PR2:base",
+          "chunks": 11129,
+          "model_generation_id": "gix_v1_1762ad88893e93c4f5a02bb5b3a7972c41278d2db62f254f4234364797d29c72",
+          "job": null,
+          "upgrade_eligible_current_capture": true,
+          "publication_complete": false
+        },
+        {
+          "target": "PR2:head",
+          "chunks": 2992,
+          "model_generation_id": "gix_v1_919f423c2c01716a73c8db597257adcfa8b3d5483080a18ae2ed374b61f46375",
+          "job": [
+            "QUEUED",
+            "worker_shutdown",
+            1
+          ],
+          "upgrade_eligible_current_capture": true,
+          "publication_complete": false
+        },
+        {
+          "target": "PR3:base",
+          "chunks": 33667,
+          "model_generation_id": "gix_v1_dc67bbbb38cdd5c48260dece0e9a64dfd59abb94165e36e43ab64917e88f7835",
+          "job": null,
+          "upgrade_eligible_current_capture": true,
+          "publication_complete": false
+        },
+        {
+          "target": "PR3:head",
+          "chunks": 2,
+          "model_generation_id": "gix_v1_35d420a8d85c199016c32feca17c0cd18240c02bb8d2b2dfb81eff4a76a44aed",
+          "job": [
+            "COMPLETE",
+            null,
+            2
+          ],
+          "upgrade_eligible_current_capture": false,
+          "publication_complete": true
+        },
+        {
+          "target": "PR12:base",
+          "chunks": 79177,
+          "model_generation_id": "gix_v1_4ff5c40fb100176715f40bfb1bf6e4a5a0a48c765c34090d89b1f5a15c138353",
+          "job": null,
+          "upgrade_eligible_current_capture": true,
+          "publication_complete": false
+        },
+        {
+          "target": "PR12:head",
+          "chunks": 1619,
+          "model_generation_id": "gix_v1_f6035c1959730b998164ef994e51f1aaed461958de191e3c9a9597e27fc51c56",
+          "job": null,
+          "upgrade_eligible_current_capture": true,
+          "publication_complete": false
+        },
+        {
+          "target": "PR19:base",
+          "chunks": 77990,
+          "model_generation_id": "gix_v1_15e16a9c5ed74d1e991f00a923106fdfbf8ce38575c158db5415bdefde3c6944",
+          "job": null,
+          "upgrade_eligible_current_capture": true,
+          "publication_complete": false
+        },
+        {
+          "target": "PR19:head",
+          "chunks": 1362,
+          "model_generation_id": "gix_v1_1bb5e4172449b7814c8dfee4984cbf90e9bbcfb3961f77dc3f18bef9953ddf96",
+          "job": [
+            "QUEUED",
+            null,
+            0
+          ],
+          "upgrade_eligible_current_capture": true,
+          "publication_complete": false
+        }
+      ],
+      "pending_publications": [
+        "default:model",
+        "PR1:head:model",
+        "PR1:base:model",
+        "PR2:head:model",
+        "PR2:base:model",
+        "PR3:base:model",
+        "PR12:head:model",
+        "PR12:base:model",
+        "PR19:head:model",
+        "PR19:base:model"
+      ],
+      "source_flags_preserved": true,
+      "cpu": 2,
+      "think_enabled": false,
+      "observation_only": true,
+      "full_completion_claim": false
+    },
+    "bounded_progress": {
+      "at": "2026-11-23T06:33:28.773623+00:00",
+      "before": {
+        "at": "2026-11-23T06:32:42.018391+00:00",
+        "cached_vectors": 37682,
+        "jobs": [
+          [
+            "cix_v1_2930c7bd26f1b5a073c9070613248842f6b88401c6e87795559e7442c9d21889",
+            "default",
+            "RUNNING",
+            34,
+            null,
+            "2026-11-23 06:32:32.919573+00:00",
+            "2026-11-23 06:37:32.863074+00:00"
+          ],
+          [
+            "cix_v1_8bf91c80f3f77bfb4207a9a26ffff556317279787342e97d6a98371110172a2e",
+            "pull_request_head_overlay",
+            "QUEUED",
+            3,
+            null,
+            "2026-11-21 15:09:06.759886+00:00",
+            null
+          ],
+          [
+            "cix_v1_94d58c957ac3c4c603b92ad97a6ed4dc7b9dfa29230d2c2947be9793fa34601c",
+            "pull_request_head_overlay",
+            "QUEUED",
+            1,
+            "worker_shutdown",
+            "2026-11-21 15:10:02.786505+00:00",
+            null
+          ],
+          [
+            "cix_v1_cf61855704dcf8198407e02139f7c7be342688c972e19c5f8d29111698e6659b",
+            "pull_request_head_overlay",
+            "QUEUED",
+            0,
+            null,
+            "2026-11-21 14:37:00.756581+00:00",
+            null
+          ]
+        ],
+        "pending": [
+          "default:model",
+          "PR1:head:model",
+          "PR1:base:model",
+          "PR2:head:model",
+          "PR2:base:model",
+          "PR3:base:model",
+          "PR12:head:model",
+          "PR12:base:model",
+          "PR19:head:model",
+          "PR19:base:model"
+        ],
+        "free_bytes": 3462565888,
+        "memory": {
+          "memory.current": "1984978944\n",
+          "memory.peak": "1989242880\n",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+        }
+      },
+      "after": {
+        "at": "2026-11-23T06:33:28.773623+00:00",
+        "cached_vectors": 37714,
+        "jobs": [
+          [
+            "cix_v1_2930c7bd26f1b5a073c9070613248842f6b88401c6e87795559e7442c9d21889",
+            "default",
+            "RUNNING",
+            34,
+            null,
+            "2026-11-23 06:33:24.381396+00:00",
+            "2026-11-23 06:38:24.324897+00:00"
+          ],
+          [
+            "cix_v1_8bf91c80f3f77bfb4207a9a26ffff556317279787342e97d6a98371110172a2e",
+            "pull_request_head_overlay",
+            "QUEUED",
+            3,
+            null,
+            "2026-11-21 15:09:06.759886+00:00",
+            null
+          ],
+          [
+            "cix_v1_94d58c957ac3c4c603b92ad97a6ed4dc7b9dfa29230d2c2947be9793fa34601c",
+            "pull_request_head_overlay",
+            "QUEUED",
+            1,
+            "worker_shutdown",
+            "2026-11-21 15:10:02.786505+00:00",
+            null
+          ],
+          [
+            "cix_v1_cf61855704dcf8198407e02139f7c7be342688c972e19c5f8d29111698e6659b",
+            "pull_request_head_overlay",
+            "QUEUED",
+            0,
+            null,
+            "2026-11-21 14:37:00.756581+00:00",
+            null
+          ]
+        ],
+        "pending": [
+          "default:model",
+          "PR1:head:model",
+          "PR1:base:model",
+          "PR2:head:model",
+          "PR2:base:model",
+          "PR3:base:model",
+          "PR12:head:model",
+          "PR12:base:model",
+          "PR19:head:model",
+          "PR19:base:model"
+        ],
+        "free_bytes": 3815141376,
+        "memory": {
+          "memory.current": "1978552320\n",
+          "memory.peak": "1989242880\n",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+        }
+      },
+      "new_cached_vectors": 32,
+      "source_flags_preserved": true,
+      "cpu": 2,
+      "think_enabled": false,
+      "model_search_invoked": false,
+      "full_completion_claim": false
+    },
+    "default_input_coverage": {
+      "recorded_at": "2026-11-23T06:31:32.315109+00:00",
+      "generation_id": "gix_v1_df9501c657adc727d05577e4e08a8cb685371732c29cb9d3f46b5a3161c89675",
+      "chunk_count": 56735,
+      "unique_inputs": 56735,
+      "cached_inputs": 36232,
+      "chunks_covered_by_cache": 36232,
+      "generation_embedding_rows": 0,
+      "completion_claim": false
+    },
+    "runtime_changes": false,
+    "source_connection_or_secret_changes": false,
+    "cloud_or_domain_work": false,
+    "full_completion_claim": false,
+    "fresh_component_test_runs": 0,
+    "test_scope_reason": "No executable runtime changes or new failure; reuse existing recovery/publication/fencing tests and execute native read-only scheduling/progress gates."
+  },
+  "reviewed_default_and_retired_pr_scope_20261123": {
+    "at": "2026-11-23T06:51:32.662979+00:00",
+    "user_reviewed_scope": {
+      "at": "2026-11-23T06:47:24.864470+00:00",
+      "user_choice": "finish_default_and_prove_closed_pr_retirement",
+      "default_commit": "e376cb59abce8a81739a0f30899e61be0169cc9b",
+      "source_flags": {
+        "lifecycle": [
+          [
+            "github-local",
+            1,
+            "disconnected"
+          ],
+          [
+            "github-local",
+            2,
+            "healthy"
+          ]
+        ],
+        "installations": [
+          [
+            "github-local",
+            2,
+            true,
+            false
+          ]
+        ]
+      },
+      "closed_pulls": [
+        1,
+        2,
+        3,
+        12,
+        19
+      ],
+      "prior_target_file_sha256": "316b6150e26bad5f53ea0a5ddd0c7e3ea103e4ded859d4b1db7e182a20501aa6",
+      "prior_campaign_incomplete_not_passed": true
+    },
+    "provider_closures": {
+      "at": "2026-11-23T06:49:40.442892+00:00",
+      "verified_via": "connected GitHub get_pr_info read-only calls",
+      "repository": "Fyralisinc/fyralisv1",
+      "pulls": [
+        {
+          "number": 1,
+          "state": "closed",
+          "closed_at": "2026-11-23T06:36:59Z"
+        },
+        {
+          "number": 2,
+          "state": "closed",
+          "closed_at": "2026-11-23T06:36:56Z"
+        },
+        {
+          "number": 3,
+          "state": "closed",
+          "closed_at": "2026-11-23T06:36:52Z"
+        },
+        {
+          "number": 12,
+          "state": "closed",
+          "closed_at": "2026-11-23T06:36:49Z"
+        },
+        {
+          "number": 19,
+          "state": "closed",
+          "closed_at": "2026-11-23T06:36:46Z"
+        }
+      ],
+      "provider_mutations": false
+    },
+    "retirement": {
+      "at": "2026-11-23T06:45:54.925859+00:00",
+      "closed_pulls": [
+        1,
+        2,
+        3,
+        12,
+        19
+      ],
+      "complete_provider_inventory_absence_verified": true,
+      "native_controls": [
+        {
+          "job_id": "cix_v1_cf61855704dcf8198407e02139f7c7be342688c972e19c5f8d29111698e6659b",
+          "before": "QUEUED",
+          "after": "CANCELLED",
+          "native_control": "CANCEL"
+        },
+        {
+          "job_id": "cix_v1_94d58c957ac3c4c603b92ad97a6ed4dc7b9dfa29230d2c2947be9793fa34601c",
+          "before": "QUEUED",
+          "after": "CANCELLED",
+          "native_control": "CANCEL"
+        },
+        {
+          "job_id": "cix_v1_8bf91c80f3f77bfb4207a9a26ffff556317279787342e97d6a98371110172a2e",
+          "before": "QUEUED",
+          "after": "CANCELLED",
+          "native_control": "CANCEL"
+        }
+      ],
+      "retired_reads": [
+        {
+          "pull": 12,
+          "side": "base",
+          "generation_id": "gix_v1_611612c2a7b230ebde0833cce7b8d42902a84d54d43d2bd438fb8938f1d9fd04",
+          "lexical_and_semantic_denied_before_inference": true
+        },
+        {
+          "pull": 12,
+          "side": "head",
+          "generation_id": "gix_v1_ae3bfb71edafd203b080d9aaf67b3a7a8c9b4e0e9f6a6b6bf441ffe4aabfeefb",
+          "lexical_and_semantic_denied_before_inference": true
+        },
+        {
+          "pull": 3,
+          "side": "base",
+          "generation_id": "gix_v1_2aa63439b013f55ade6f72761965c0310f37a1b5bc6819a094a0af530dd43338",
+          "lexical_and_semantic_denied_before_inference": true
+        },
+        {
+          "pull": 3,
+          "side": "head",
+          "generation_id": "gix_v1_35d420a8d85c199016c32feca17c0cd18240c02bb8d2b2dfb81eff4a76a44aed",
+          "lexical_and_semantic_denied_before_inference": true
+        },
+        {
+          "pull": 1,
+          "side": "base",
+          "generation_id": "gix_v1_66a78037b1e0d9d779f5140e56fbdded0d64184f05dfb283e82b6aa620b4235a",
+          "lexical_and_semantic_denied_before_inference": true
+        },
+        {
+          "pull": 1,
+          "side": "head",
+          "generation_id": "gix_v1_ff744c2cc29ad35f955a579f0aa2cc0bedf787ef4d633f1b554d55ce31a21325",
+          "lexical_and_semantic_denied_before_inference": true
+        },
+        {
+          "pull": 3,
+          "side": "base",
+          "generation_id": "gix_v1_2aa63439b013f55ade6f72761965c0310f37a1b5bc6819a094a0af530dd43338",
+          "lexical_and_semantic_denied_before_inference": true
+        },
+        {
+          "pull": 3,
+          "side": "head",
+          "generation_id": "gix_v1_ad56c17dd6888323fc6408345c3a8c305620eb1340248663788b580ce42aa0df",
+          "lexical_and_semantic_denied_before_inference": true
+        },
+        {
+          "pull": 19,
+          "side": "base",
+          "generation_id": "gix_v1_d8fde489ab2d2ed1571128ca3233835bc40d664e9186708a6ec8a755ddb0677b",
+          "lexical_and_semantic_denied_before_inference": true
+        },
+        {
+          "pull": 19,
+          "side": "head",
+          "generation_id": "gix_v1_a74b9a823eea397b729a4b4b035d3c2789433d52439dd5ee0611d86cbbd5e3f2",
+          "lexical_and_semantic_denied_before_inference": true
+        },
+        {
+          "pull": 2,
+          "side": "base",
+          "generation_id": "gix_v1_0181a90cfd347432eedde69b9a37cf8396fdab3cb52a474cacb5556ecf299813",
+          "lexical_and_semantic_denied_before_inference": true
+        },
+        {
+          "pull": 2,
+          "side": "head",
+          "generation_id": "gix_v1_1d1758fd17d3c857c600895dd60dc88836d838b00fc4d5720ef1abe636c1779f",
+          "lexical_and_semantic_denied_before_inference": true
+        }
+      ],
+      "source_flags_preserved": true,
+      "raw_custody_generations_and_attempt_history_preserved": true,
+      "provider_mutations": false,
+      "cpu": 2,
+      "think_enabled": false
+    },
+    "default_status": {
+      "at": "2026-11-23T06:51:03.932534+00:00",
+      "cached_vectors": 38490,
+      "pending": [
+        "default:model"
+      ],
+      "retirement_denied_views": 12,
+      "scope": "default_and_closed_pr_retirement",
+      "completion_claim": false
+    },
+    "default_input_coverage": {
+      "recorded_at": "2026-11-23T06:49:28.009550+00:00",
+      "generation_id": "gix_v1_df9501c657adc727d05577e4e08a8cb685371732c29cb9d3f46b5a3161c89675",
+      "chunk_count": 56735,
+      "unique_inputs": 56735,
+      "cached_inputs": 37008,
+      "chunks_covered_by_cache": 37008,
+      "generation_embedding_rows": 0,
+      "completion_claim": false
+    },
+    "checker_launch": {
+      "at": "2026-11-23T06:49:21.457502+00:00",
+      "pid": 893576,
+      "scope": "user-reviewed default + retired PR denial",
+      "helper_sha256": "b7f2dc3cdd61a7845f26fce4018df58bf2244f602fe7a8afd58e734143138d52",
+      "maximum_observation_hours": 24,
+      "new_model_owner_or_budget_change": false,
+      "worker_stopped": false,
+      "actual_restart_only_after_complete_publication": true,
+      "validated_helper_controls": 4,
+      "source_flags_rechecked_after_final_audit": true,
+      "old_launch_preserved": "initial-default-finisher-launch.json"
+    },
+    "checker_control_cases": 4,
+    "old_five_pr_campaign_complete": false,
+    "default_completion_claim": false,
+    "post_complete_managed_restart_not_yet_executed": true,
+    "cpu": 2,
+    "think_enabled": false,
+    "cloud_domain_work": false,
+    "application_schema_policy_or_image_changes": false
+  }
+}

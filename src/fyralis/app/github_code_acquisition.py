@@ -13,6 +13,7 @@ import unicodedata
 import uuid
 from collections.abc import Callable, Mapping
 from dataclasses import replace
+from datetime import timedelta
 from pathlib import Path, PurePosixPath
 from typing import Any, Protocol
 from urllib.parse import quote
@@ -142,7 +143,13 @@ class DurableGitHubCodeAcquirer:
         )
 
     def schedule(
-        self, repository_id: int, *, pull_number: int = 0, expected_head_sha: str | None = None
+        self,
+        repository_id: int,
+        *,
+        pull_number: int = 0,
+        expected_head_sha: str | None = None,
+        pull_base: bool = False,
+        expected_base_sha: str | None = None,
     ) -> str:
         a = self._authority()
         if repository_id not in a.allowed_repository_ids or pull_number < 0:
@@ -151,6 +158,12 @@ class DurableGitHubCodeAcquirer:
             raise PermissionError("PR contents require approved pull-request access")
         if expected_head_sha is not None:
             _sha(expected_head_sha)
+        if pull_base:
+            if not pull_number or expected_head_sha is None or expected_base_sha is None:
+                raise ValueError("PR base requires an exact observed pull head and base")
+            _sha(expected_base_sha)
+        elif expected_base_sha is not None:
+            raise ValueError("expected base belongs only to a PR base capture")
         now = self.clock.now()
         with self.connect() as c, c.cursor(row_factory=dict_row) as cur:
             # Serialize scheduling and handoff per source/repository, without an expiring
@@ -158,7 +171,8 @@ class DurableGitHubCodeAcquirer:
             c.execute(
                 "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
                 (
-                    f"github-code:{a.tenant_id}:{a.source_instance_id}:{repository_id}:{pull_number}",
+                    f"github-code:{a.tenant_id}:{a.source_instance_id}:{repository_id}:"
+                    f"{pull_number}:{pull_base}",
                 ),
             )
             self._authority()  # A predecessor waiting for this lock cannot retire a successor.
@@ -166,7 +180,7 @@ class DurableGitHubCodeAcquirer:
                 """SELECT * FROM retrieval.github_code_acquisitions
                    WHERE tenant_id=%s AND source_instance_id=%s AND repository_id=%s
                      AND pull_number=%s AND connector_installation_id=%s
-                     AND installation_generation=%s
+                     AND installation_generation=%s AND pull_base=%s
                    ORDER BY created_at DESC,
                      CASE status WHEN 'acquiring' THEN 0 WHEN 'captured' THEN 0
                        WHEN 'failed' THEN 1 WHEN 'enqueued' THEN 2 ELSE 3 END,
@@ -178,13 +192,17 @@ class DurableGitHubCodeAcquirer:
                     pull_number,
                     a.connector_installation_id,
                     a.installation_generation,
+                    pull_base,
                 ),
             ).fetchone()
             head_changed = bool(
                 active
                 and pull_number
                 and expected_head_sha is not None
-                and active["metadata"].get("expected_head_sha") != expected_head_sha
+                and (
+                    active["metadata"].get("expected_head_sha") != expected_head_sha
+                    or active["metadata"].get("expected_base_sha") != expected_base_sha
+                )
             )
             if (
                 active
@@ -197,30 +215,92 @@ class DurableGitHubCodeAcquirer:
                     return str(active["acquisition_id"])
                 if active["index_job_id"]:
                     state = c.execute(
-                        "SELECT state FROM retrieval.code_index_jobs WHERE tenant_id=%s AND "
+                        "SELECT state,generation_identity->>'embedding_model_digest' "
+                        "FROM retrieval.code_index_jobs WHERE tenant_id=%s AND "
                         "job_id=%s",
                         (a.tenant_id, active["index_job_id"]),
                     ).fetchone()
                     if state is None or state[0] != "COMPLETE":
-                        return str(active["acquisition_id"])
+                        if (
+                            pull_base
+                            or state is None
+                            or state[0] not in {"QUEUED", "RUNNING"}
+                            or state[1] is None
+                        ):
+                            return str(active["acquisition_id"])
+                        # A vector upgrade must not stop branch/open-PR discovery while its
+                        # exact completed lexical snapshot remains available.
+                        visible = c.execute(
+                            """SELECT 1 FROM retrieval.code_repository_heads h
+                            JOIN retrieval.code_index_generations g ON g.tenant_id=h.tenant_id
+                              AND g.generation_id=h.current_generation_id
+                            WHERE h.tenant_id=%s AND h.source_instance_id=%s
+                              AND h.connector_installation_id=%s AND h.installation_generation=%s
+                              AND h.provider_repository_id=%s AND h.visible
+                              AND g.repository_commit_sha=%s""",
+                            (
+                                a.tenant_id,
+                                a.source_instance_id,
+                                a.connector_installation_id,
+                                a.installation_generation,
+                                repository_id,
+                                active["metadata"].get("commit_sha"),
+                            ),
+                        ).fetchone()
+                        if pull_number:
+                            visible = c.execute(
+                                """SELECT 1 FROM retrieval.code_pull_overlays o
+                                   JOIN retrieval.code_index_generations g
+                                     ON g.tenant_id=o.tenant_id
+                                     AND g.generation_id=o.head_generation_id
+                                   WHERE o.tenant_id=%s AND o.source_instance_id=%s
+                                     AND o.connector_installation_id=%s
+                                     AND o.installation_generation=%s
+                                     AND o.provider_repository_id=%s AND o.pull_number=%s
+                                     AND o.head_commit_sha=%s AND o.base_commit_sha=%s
+                                     AND o.active AND g.status='ready'""",
+                                (
+                                    a.tenant_id,
+                                    a.source_instance_id,
+                                    a.connector_installation_id,
+                                    a.installation_generation,
+                                    repository_id,
+                                    pull_number,
+                                    active["metadata"].get("commit_sha"),
+                                    active["metadata"].get("base_sha"),
+                                ),
+                            ).fetchone()
+                        if visible is None:
+                            return str(active["acquisition_id"])
             c.execute(
                 """UPDATE retrieval.github_code_acquisitions SET status='superseded',updated_at=%s
                    WHERE tenant_id=%s AND source_instance_id=%s AND repository_id=%s AND
-                   pull_number=%s
+                   pull_number=%s AND pull_base=%s AND connector_installation_id=%s
+                     AND installation_generation=%s
                      AND status IN ('acquiring','captured','enqueued')""",
-                (now, a.tenant_id, a.source_instance_id, repository_id, pull_number),
+                (
+                    now,
+                    a.tenant_id,
+                    a.source_instance_id,
+                    repository_id,
+                    pull_number,
+                    pull_base,
+                    a.connector_installation_id,
+                    a.installation_generation,
+                ),
             )
             acquisition_id = uuid.uuid4().hex
             metadata = {
                 "expected_head_sha": expected_head_sha,
+                "expected_base_sha": expected_base_sha,
                 "coverage_policy_digest": COVERAGE_POLICY_DIGEST,
             }
             cur.execute(
                 """INSERT INTO retrieval.github_code_acquisitions
                    (tenant_id,acquisition_id,source_instance_id,connector_installation_id,
-                    installation_generation,repository_id,pull_number,status,metadata,
+                    installation_generation,repository_id,pull_number,pull_base,status,metadata,
                     created_at,updated_at,next_eligible_at)
-                   VALUES (%s,%s,%s,%s,%s,%s,%s,'acquiring',%s,%s,%s,%s) RETURNING *""",
+                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,'acquiring',%s,%s,%s,%s) RETURNING *""",
                 (
                     a.tenant_id,
                     acquisition_id,
@@ -229,6 +309,7 @@ class DurableGitHubCodeAcquirer:
                     a.installation_generation,
                     repository_id,
                     pull_number,
+                    pull_base,
                     Jsonb(metadata),
                     now,
                     now,
@@ -291,6 +372,23 @@ class DurableGitHubCodeAcquirer:
                 (a.tenant_id, acquisition_id),
             ).fetchone()
             if task is None:
+                reused_job = row["metadata"].get("reuse_index_job_id")
+                if reused_job is not None:
+                    # Fresh repository/branch/open-PR responses are custodied, but the exact
+                    # current snapshot already has a complete index. Do not reacquire bodies.
+                    c.execute(
+                        """UPDATE retrieval.github_code_acquisitions SET status='enqueued',
+                        index_job_id=%s,updated_at=%s,next_eligible_at=%s
+                        WHERE tenant_id=%s AND acquisition_id=%s""",
+                        (
+                            reused_job,
+                            self.clock.now(),
+                            self.clock.now() + timedelta(minutes=5),
+                            a.tenant_id,
+                            acquisition_id,
+                        ),
+                    )
+                    return False
                 count = c.execute(
                     "SELECT count(*) FILTER (WHERE exclusion_reason IS NULL),count(*),"
                     "coalesce(sum(byte_size),0) FROM retrieval.github_code_files "
@@ -318,7 +416,9 @@ class DurableGitHubCodeAcquirer:
                                     "inventory_bytes": int(count[2]),
                                     "acquired_files": count[0],
                                     "excluded_files": count[1] - count[0],
-                                    "content_complete_for_repository": not row["pull_number"]
+                                    "content_complete_for_repository": (
+                                        not row["pull_number"] or row["pull_base"]
+                                    )
                                     and count[0] == count[1],
                                 }
                             }
@@ -348,9 +448,14 @@ class DurableGitHubCodeAcquirer:
                 raw = self.objects.read(key)
                 value = raw if task["kind"] == "blob" else _closed_json(raw)
             except KeyError:
-                raw, value = client.get(
-                    task["path"], task["query"], raw_blob=task["kind"] == "blob"
-                )
+                reused = self._reuse_base_git_object(c, row, task)
+                if reused is None:
+                    raw, value = client.get(
+                        task["path"], task["query"], raw_blob=task["kind"] == "blob"
+                    )
+                else:
+                    raw = reused
+                    value = raw if task["kind"] == "blob" else _closed_json(raw)
                 digest = hashlib.sha256(raw).hexdigest()
                 receipt = self.objects.put_if_absent(key, raw, digest)
                 if receipt.object_key != key or receipt.content_digest != digest:
@@ -380,6 +485,43 @@ class DurableGitHubCodeAcquirer:
             )
             self.fault("before_checkpoint_commit")
         return True
+
+    def _reuse_base_git_object(
+        self,
+        c: Connection[Any],
+        row: dict[str, Any],
+        task: dict[str, Any],
+    ) -> bytes | None:
+        # Only immutable Git objects under the same current installation authority.
+        # Mutable repository/pull/commit witnesses still require fresh provider reads.
+        if not row["pull_base"] or task["kind"] not in {"tree", "blob"}:
+            return None
+        prior = c.execute(
+            """SELECT r.object_key,r.content_digest FROM retrieval.github_code_requests r
+               JOIN retrieval.github_code_acquisitions a USING(tenant_id,acquisition_id)
+               WHERE a.tenant_id=%s AND a.source_instance_id=%s
+                 AND a.connector_installation_id=%s AND a.installation_generation=%s
+                 AND a.repository_id=%s AND r.path=%s AND r.kind=%s
+                 AND r.completed_at IS NOT NULL ORDER BY r.completed_at DESC LIMIT 1""",
+            (
+                row["tenant_id"],
+                row["source_instance_id"],
+                row["connector_installation_id"],
+                row["installation_generation"],
+                row["repository_id"],
+                task["path"],
+                task["kind"],
+            ),
+        ).fetchone()
+        if prior is None:
+            return None
+        try:
+            raw = self.objects.read(prior[0])
+        except KeyError:
+            return None
+        if hashlib.sha256(raw).hexdigest() != prior[1]:
+            raise GitHubAcquisitionConflict("reused Git object custody digest changed")
+        return raw  # _consume independently verifies the exact Git SHA and blob size.
 
     def _consume(
         self,
@@ -436,13 +578,52 @@ class DurableGitHubCodeAcquirer:
             metadata["tree_sha"] = _sha(
                 _object(_object(commit.get("commit"), "commit").get("tree"), "tree").get("sha")
             )
-            self._task(
-                c,
-                row,
-                "tree",
-                f"{prefix}/git/trees/{metadata['tree_sha']}",
-                context={"directory": ""},
-            )
+            reused = None
+            if not row["pull_number"]:
+                reused = c.execute(
+                    """SELECT job.job_id,prior.metadata
+                    FROM retrieval.github_code_acquisitions prior
+                    JOIN retrieval.code_index_jobs job ON job.tenant_id=prior.tenant_id
+                      AND job.source_instance_id=prior.source_instance_id
+                      AND job.connector_installation_id=prior.connector_installation_id
+                      AND job.installation_generation=prior.installation_generation
+                      AND job.provider_repository_id=prior.repository_id
+                      AND job.repository_commit_sha=prior.metadata->>'commit_sha'
+                      AND job.branch_role='default' AND job.state='COMPLETE'
+                    JOIN retrieval.code_repository_heads head ON head.tenant_id=job.tenant_id
+                      AND head.current_generation_id=job.generation_id AND head.visible
+                    WHERE prior.tenant_id=%s AND prior.source_instance_id=%s
+                      AND prior.connector_installation_id=%s AND prior.installation_generation=%s
+                      AND prior.repository_id=%s AND prior.pull_number=0
+                      AND prior.acquisition_id<>%s
+                      AND prior.metadata->>'commit_sha'=%s AND prior.metadata->>'tree_sha'=%s
+                      AND prior.metadata->>'coverage_policy_digest'=%s
+                    ORDER BY prior.created_at DESC LIMIT 1""",
+                    (
+                        row["tenant_id"],
+                        row["source_instance_id"],
+                        row["connector_installation_id"],
+                        row["installation_generation"],
+                        row["repository_id"],
+                        row["acquisition_id"],
+                        metadata["commit_sha"],
+                        metadata["tree_sha"],
+                        metadata.get("coverage_policy_digest"),
+                    ),
+                ).fetchone()
+            if reused is not None:
+                metadata["reuse_index_job_id"] = reused[0]
+                for name in ("coverage", "capture_digest", "workspace_tree_digest"):
+                    if name in reused[1]:
+                        metadata[name] = reused[1][name]
+            else:
+                self._task(
+                    c,
+                    row,
+                    "tree",
+                    f"{prefix}/git/trees/{metadata['tree_sha']}",
+                    context={"directory": ""},
+                )
         elif kind in {"pull", "verify_pull"}:
             if obj.get("number") != row["pull_number"]:
                 raise GitHubAcquisitionConflict("code pull identity changed")
@@ -452,13 +633,20 @@ class DurableGitHubCodeAcquirer:
                 raise GitHubAcquisitionError("code pull state is malformed")
             head = _object(obj.get("head"), "pull head")
             base = _object(obj.get("base"), "pull base")
+            if _object(base.get("repo"), "pull base repository").get("id") != row["repository_id"]:
+                raise GitHubAcquisitionConflict("pull base repository changed identity")
             head_sha, base_sha = _sha(head.get("sha")), _sha(base.get("sha"))
             if kind == "verify_pull":
-                if head_sha != metadata["commit_sha"] or base_sha != metadata["base_sha"]:
+                if (
+                    head_sha != metadata.get("pull_head_sha", metadata["commit_sha"])
+                    or base_sha != metadata["base_sha"]
+                ):
                     raise GitHubCodeRevisionSuperseded("pull changed during exact code capture")
             else:
                 if metadata.get("expected_head_sha") not in {None, head_sha}:
                     raise GitHubCodeRevisionSuperseded("scheduled pull head was superseded")
+                if row["pull_base"] and metadata["expected_base_sha"] != base_sha:
+                    raise GitHubCodeRevisionSuperseded("scheduled pull base was superseded")
                 if (
                     _object(head.get("repo"), "pull head repository").get("id")
                     != row["repository_id"]
@@ -470,24 +658,79 @@ class DurableGitHubCodeAcquirer:
                 if type(changed_count) is not int or not 0 <= changed_count <= 3000:
                     raise GitHubAcquisitionError("pull changed-file count exceeds supported bounds")
                 metadata.update(
-                    commit_sha=head_sha,
+                    commit_sha=base_sha if row["pull_base"] else head_sha,
+                    pull_head_sha=head_sha,
                     base_sha=base_sha,
                     pull_id=_positive_integer(obj.get("id"), "pull ID"),
                     changed_paths=[],
                     changed_files_seen=[],
                     changed_file_count=changed_count,
                 )
+                if not row["pull_base"]:
+                    prior = c.execute(
+                        """SELECT j.job_id,a.metadata FROM retrieval.github_code_acquisitions a
+                           JOIN retrieval.code_index_jobs j ON j.tenant_id=a.tenant_id
+                             AND j.source_instance_id=a.source_instance_id
+                             AND j.connector_installation_id=a.connector_installation_id
+                             AND j.installation_generation=a.installation_generation
+                             AND j.provider_repository_id=a.repository_id AND j.state='COMPLETE'
+                             AND j.branch_role='pull_request_head_overlay'
+                             AND j.repository_commit_sha=a.metadata->>'commit_sha'
+                             AND j.generation_identity->>'pull_context_digest'
+                                 =a.metadata->>'pull_context_digest'
+                           WHERE a.tenant_id=%s AND a.source_instance_id=%s
+                             AND a.connector_installation_id=%s AND a.installation_generation=%s
+                             AND a.repository_id=%s AND a.pull_number=%s AND NOT a.pull_base
+                             AND a.acquisition_id<>%s AND a.metadata->>'commit_sha'=%s
+                             AND a.metadata->>'base_sha'=%s AND a.metadata->>'pull_id'=%s
+                             AND a.metadata->>'changed_file_count'=%s
+                             AND a.metadata->>'coverage_policy_digest'=%s
+                           ORDER BY (j.generation_identity->>'embedding_model_digest' IS NOT NULL)
+                             DESC,a.created_at DESC LIMIT 1""",
+                        (
+                            row["tenant_id"],
+                            row["source_instance_id"],
+                            row["connector_installation_id"],
+                            row["installation_generation"],
+                            row["repository_id"],
+                            row["pull_number"],
+                            row["acquisition_id"],
+                            head_sha,
+                            base_sha,
+                            str(metadata["pull_id"]),
+                            str(changed_count),
+                            metadata.get("coverage_policy_digest"),
+                        ),
+                    ).fetchone()
+                    if prior is not None:
+                        metadata["reuse_index_job_id"] = prior[0]
+                        for name in (
+                            "coverage",
+                            "capture_digest",
+                            "workspace_tree_digest",
+                            "tree_sha",
+                            "changed_paths",
+                            "changed_files_seen",
+                            "pull_context_digest",
+                        ):
+                            metadata[name] = prior[1][name]
+                        return
                 # GitHub's commit endpoint supplies the exact tree of the pinned PR head.
-                self._task(
-                    c, row, "branch", f"{prefix}/commits/{head_sha}", context={"pull_commit": True}
-                )
                 self._task(
                     c,
                     row,
-                    "pull_files",
-                    f"{prefix}/pulls/{row['pull_number']}/files",
-                    query={"per_page": 100, "page": 1},
+                    "branch",
+                    f"{prefix}/commits/{metadata['commit_sha']}",
+                    context={"pull_commit": True},
                 )
+                if not row["pull_base"]:
+                    self._task(
+                        c,
+                        row,
+                        "pull_files",
+                        f"{prefix}/pulls/{row['pull_number']}/files",
+                        query={"per_page": 100, "page": 1},
+                    )
         elif kind == "open_pulls":
             if not isinstance(value, list):
                 raise GitHubAcquisitionError("open pull inventory is malformed")
@@ -559,8 +802,12 @@ class DurableGitHubCodeAcquirer:
                 if "/" in name:
                     raise GitHubAcquisitionError("nonrecursive tree returned nested path")
                 path = f"{directory}/{name}" if directory else name
-                if row["pull_number"] and not any(
-                    p == path or p.startswith(path + "/") for p in metadata["changed_paths"]
+                if (
+                    row["pull_number"]
+                    and not row["pull_base"]
+                    and not any(
+                        p == path or p.startswith(path + "/") for p in metadata["changed_paths"]
+                    )
                 ):
                     continue
                 sha = _sha(item.get("sha"))
@@ -674,6 +921,8 @@ class DurableGitHubCodeAcquirer:
             row["repository_id"],
             pull_number=row["pull_number"],
             expected_head_sha=metadata.get("expected_head_sha"),
+            pull_base=row["pull_base"],
+            expected_base_sha=metadata.get("expected_base_sha"),
         )
 
     def materialize(

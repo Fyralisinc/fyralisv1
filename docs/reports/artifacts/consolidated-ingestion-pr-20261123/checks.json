@@ -1,0 +1,50 @@
+[
+  {
+    "receipt": "retrieval.xml",
+    "tests": 43,
+    "failures": 0,
+    "skipped": 0,
+    "failed_cases": []
+  },
+  {
+    "receipt": "release-auth-corrected.xml",
+    "tests": 123,
+    "failures": 1,
+    "skipped": 0,
+    "failed_cases": [
+      "test_fresh_wheel_runs_outside_the_checkout"
+    ]
+  },
+  {
+    "receipt": "packaging-recovery.xml",
+    "tests": 14,
+    "failures": 1,
+    "skipped": 0,
+    "failed_cases": [
+      "test_fresh_wheel_runs_outside_the_checkout"
+    ]
+  },
+  {
+    "receipt": "packaging-role-final.xml",
+    "tests": 30,
+    "failures": 1,
+    "skipped": 0,
+    "failed_cases": [
+      "test_fresh_wheel_runs_outside_the_checkout"
+    ]
+  },
+  {
+    "receipt": "db-authority-final.xml",
+    "tests": 3,
+    "failures": 0,
+    "skipped": 0,
+    "failed_cases": []
+  },
+  {
+    "receipt": "installed-wheel-final.xml",
+    "tests": 1,
+    "failures": 0,
+    "skipped": 0,
+    "failed_cases": []
+  }
+]

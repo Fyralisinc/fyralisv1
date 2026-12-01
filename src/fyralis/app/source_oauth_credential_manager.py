@@ -27,6 +27,10 @@ class SourceOAuthTokenRotator(Protocol):
     def refresh(self, token_bundle: SecretStr) -> SecretStr: ...
 
 
+class SourceOAuthCredentialRefreshTransientError(ConnectionError):
+    """A retryable credential-service outage; do not retire the active grant."""
+
+
 class SourceOAuthCredentialRefreshError(RuntimeError):
     """A rotating credential is pending or needs administrator reconnect."""
 
@@ -107,6 +111,8 @@ class SourceOAuthCredentialManagerV1:
                 expected_refresh_owner=self._worker_id,
             )
             return SourceRuntimeCredentialV1(secret=self._access_token(successor))
+        except SourceOAuthCredentialRefreshTransientError:
+            raise
         except Exception as error:
             with suppress(SourceCredentialVersionError):
                 self._versions.require_reconnect(active.credential_version, now=now)

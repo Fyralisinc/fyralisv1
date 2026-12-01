@@ -25,7 +25,7 @@ DATABASE_ROLE_NAMES = (
     "code-index",
     "source-runtime",
 )
-_EXPECTED_POLICY_DIGEST = "d9a7a9f457ac8fa9b0c9af4769e5f214cee1bfdeb3a8699d299ce0195821c51e"
+_EXPECTED_POLICY_DIGEST = "34adee96b78d0f8d548de93a1e4f795a2778b232b7c16a1e4543f1821d9f5706"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -546,7 +546,7 @@ def _specified_principal_policy() -> dict[str, object]:
         },
         "sequences": {},
         "functions": {"evidence.current_native_source_authority_valid": ["EXECUTE"]},
-        "search_path": ["pg_catalog"],
+        "search_path": ["pg_catalog", "public"],
     }
     policies["source-runtime"] = {
         "database": ["CONNECT"],
@@ -632,6 +632,18 @@ def _specified_principal_policy() -> dict[str, object]:
         "INSERT",
         "UPDATE",
     ]
+    source_runtime["table_overrides"]["connector_runtime.github_installation_authorities"] = [
+        "SELECT",
+        "INSERT",
+    ]
+    for table in (
+        "code_index_jobs",
+        "code_index_generations",
+        "code_repository_heads",
+        "github_code_acquisitions",
+        "github_code_requests",
+    ):
+        source_runtime["table_overrides"][f"retrieval.{table}"] = ["SELECT"]
     return policies
 
 

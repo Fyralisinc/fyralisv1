@@ -21,7 +21,7 @@ from fyralis.code_index import (
     CodeIndexServiceV1,
     derive_code_index_generation_id_v1,
 )
-from fyralis.code_index.service import CodeEmbeddingModelV1
+from fyralis.code_index.service import CodeEmbeddingModelV1, CodeIndexBuildYielded
 from fyralis.foundation import Clock, Contract, SystemClock, TenantId
 
 ConnectionFactory = Callable[[], Connection[Any]]
@@ -75,6 +75,10 @@ class CodeIndexWorker:
         embedding_model: CodeEmbeddingModelV1 | None = None,
         source_instance_id: str | None = None,
         shutdown_requested: Callable[[], bool] | None = None,
+        prefer_lexical_jobs: bool = False,
+        between_embedding_batches: (
+            Callable[[CodeIndexGenerationIdentityV1, Callable[[], bool]], bool] | None
+        ) = None,
         clock: Clock | None = None,
     ) -> None:
         self._connect = connect
@@ -84,6 +88,8 @@ class CodeIndexWorker:
         self._embedding_model = embedding_model
         self._source_instance_id = source_instance_id
         self._shutdown_requested = shutdown_requested or (lambda: False)
+        self._prefer_lexical_jobs = prefer_lexical_jobs
+        self._between_embedding_batches = between_embedding_batches
         self._clock = clock or SystemClock()
 
     def enqueue(
@@ -223,9 +229,17 @@ class CodeIndexWorker:
                     state='QUEUED'
                     OR (state IN ('RUNNING','CANCEL_REQUESTED') AND lease_expires_at <= %s)
                 )
-                ORDER BY requested_at, job_id FOR UPDATE SKIP LOCKED LIMIT 1
+                ORDER BY CASE WHEN %s AND
+                    generation_identity->>'embedding_model_digest' IS NOT NULL THEN 1 ELSE 0 END,
+                    requested_at, job_id FOR UPDATE SKIP LOCKED LIMIT 1
                 """,
-                (str(tenant_id), self._source_instance_id, self._source_instance_id, now),
+                (
+                    str(tenant_id),
+                    self._source_instance_id,
+                    self._source_instance_id,
+                    now,
+                    self._prefer_lexical_jobs,
+                ),
             )
             row = cursor.fetchone()
             if row is None:
@@ -324,9 +338,39 @@ class CodeIndexWorker:
                 raise PermissionError("code-index connector installation changed after enqueue")
             return authority
 
+        def assert_expected_head() -> None:
+            if identity.branch_role == "default":
+                with self._connect() as connection:
+                    head = connection.execute(
+                        """SELECT current_generation_id FROM retrieval.code_repository_heads
+                        WHERE tenant_id=%s AND source_instance_id=%s
+                          AND provider_repository_id=%s""",
+                        (
+                            job.tenant_id,
+                            str(identity.source_instance_id),
+                            identity.provider_repository_id,
+                        ),
+                    ).fetchone()
+                current = None if head is None else head[0]
+                if current not in (row["expected_current_generation_id"], job.generation_id):
+                    raise CodeIndexGenerationSuperseded("default head changed before indexing")
+
+        def embedding_progress(total: int, reused: int, completed: int) -> None:
+            del total, reused, completed
+            if not continue_requested():
+                raise CodeIndexBuildInterrupted("code-index lease changed between batches")
+            if self._between_embedding_batches is not None and self._between_embedding_batches(
+                identity, continue_requested
+            ):
+                raise CodeIndexBuildYielded("queued lexical work takes priority")
+            assert_expected_head()
+            if not continue_requested():
+                raise CodeIndexBuildInterrupted("code-index lease changed during acquisition")
+
         try:
             current_authority = authority_reader()
             self._assert_authority(identity, current_authority)
+            assert_expected_head()
             root = self._snapshot_resolver.resolve(snapshot)
             self._service.build(
                 root,
@@ -338,12 +382,20 @@ class CodeIndexWorker:
                 authority_reader=authority_reader,
                 continue_requested=continue_requested,
                 expected_current_generation_id=row["expected_current_generation_id"],
+                embedding_progress=(
+                    embedding_progress
+                    if self._between_embedding_batches is not None
+                    and identity.embedding_model_digest is not None
+                    else None
+                ),
             )
         except CodeIndexGenerationSuperseded:
             return self._finish(job, worker_id, "SUPERSEDED", None)
+        except CodeIndexBuildYielded:
+            return self._requeue(job, worker_id, reason="lexical_priority")
         except CodeIndexBuildInterrupted:
             if self._shutdown_requested():
-                return self._requeue_shutdown(job, worker_id)
+                return self._requeue(job, worker_id, reason="worker_shutdown")
             return self._finish_interrupted(job, worker_id)
         except PermissionError:
             current = self._authority_reader(identity.tenant_id, str(identity.source_instance_id))
@@ -353,22 +405,22 @@ class CodeIndexWorker:
             return self._finish(job, worker_id, "FAILED", type(error).__name__)
         return self._finish(job, worker_id, "COMPLETE", None)
 
-    def _requeue_shutdown(self, job: CodeIndexJob, worker_id: str) -> CodeIndexJob:
+    def _requeue(self, job: CodeIndexJob, worker_id: str, *, reason: str) -> CodeIndexJob:
         now = self._clock.now()
         with self._connect() as c, c.cursor(row_factory=dict_row) as cursor:
             row = cursor.execute(
                 """UPDATE retrieval.code_index_jobs SET state='QUEUED',lease_owner=NULL,
-                   lease_expires_at=NULL,last_failure_code='worker_shutdown',updated_at=%s
+                   lease_expires_at=NULL,last_failure_code=%s,updated_at=%s
                    WHERE tenant_id=%s AND job_id=%s AND state='RUNNING' AND lease_owner=%s
                      AND attempt_number=%s AND lease_expires_at>%s RETURNING *""",
-                (now, job.tenant_id, job.job_id, worker_id, job.attempt_number, now),
+                (reason, now, job.tenant_id, job.job_id, worker_id, job.attempt_number, now),
             ).fetchone()
             if row is not None:
                 c.execute(
                     """UPDATE retrieval.code_index_attempts SET state='FAILED',
-                    failure_code='worker_shutdown',completed_at=%s
+                    failure_code=%s,completed_at=%s
                     WHERE tenant_id=%s AND job_id=%s AND attempt_number=%s AND state='RUNNING'""",
-                    (now, job.tenant_id, job.job_id, job.attempt_number),
+                    (reason, now, job.tenant_id, job.job_id, job.attempt_number),
                 )
                 return self._job(row)
         # A cancellation or another owner still controls the existing terminal path.
@@ -447,22 +499,64 @@ class CodeIndexWorker:
             raise RuntimeError("failed to cancel code-index job")
         return self._job(row)
 
-    def retry(self, tenant_id: TenantId, job_id: str, *, requested_by: str) -> CodeIndexJob:
+    def retry(
+        self,
+        tenant_id: TenantId,
+        job_id: str,
+        *,
+        requested_by: str,
+        verified_lexical_head: str | None = None,
+    ) -> CodeIndexJob:
         if not requested_by.strip():
             raise ValueError("code-index retry requester cannot be blank")
         now = self._clock.now()
+        if verified_lexical_head is not None:
+            saved = self._load(str(tenant_id), job_id)
+            identity = CodeIndexGenerationIdentityV1.model_validate(
+                saved["generation_identity"], strict=True
+            )
+            self._assert_authority(
+                identity,
+                self._authority_reader(identity.tenant_id, str(identity.source_instance_id)),
+            )
+            lexical = identity.model_copy(
+                update={"embedding_model_digest": None, "embedding_dimensions": None}
+            )
+            if (
+                identity.branch_role != "default"
+                or identity.embedding_model_digest is None
+                or derive_code_index_generation_id_v1(lexical) != verified_lexical_head
+                or saved["expected_current_generation_id"] != verified_lexical_head
+            ):
+                raise PermissionError("background retry requires its exact verified lexical head")
         with (
             self._connect() as connection,
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
+            if verified_lexical_head is not None:
+                head = cursor.execute(
+                    """SELECT 1 FROM retrieval.code_repository_heads
+                    WHERE tenant_id=%s AND source_instance_id=%s AND provider_repository_id=%s
+                      AND current_generation_id=%s AND visible FOR UPDATE""",
+                    (
+                        str(tenant_id),
+                        str(identity.source_instance_id),
+                        identity.provider_repository_id,
+                        verified_lexical_head,
+                    ),
+                ).fetchone()
+                if head is None:
+                    raise PermissionError("verified lexical head is no longer current")
             cursor.execute(
                 """UPDATE retrieval.code_index_jobs
                    SET state='QUEUED', lease_owner=NULL, lease_expires_at=NULL,
                        last_failure_code=NULL, completed_at=NULL, updated_at=%s
-                   WHERE tenant_id=%s AND job_id=%s AND state IN ('FAILED','CANCELLED')
+                   WHERE tenant_id=%s AND job_id=%s AND (
+                     (%s::text IS NULL AND state IN ('FAILED','CANCELLED')) OR
+                     (%s::text IS NOT NULL AND state='SUPERSEDED'))
                    RETURNING *""",
-                (now, str(tenant_id), job_id),
+                (now, str(tenant_id), job_id, verified_lexical_head, verified_lexical_head),
             )
             row = cursor.fetchone()
             if row is None:
@@ -485,6 +579,29 @@ class CodeIndexWorker:
         return CodeIndexHealth(str(tenant_id), *(int(value) for value in row))
 
     def _finish_interrupted(self, job: CodeIndexJob, worker_id: str) -> CodeIndexJob:
+        now = self._clock.now()
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            # A suspended process may return after its own lease expired. Requeue
+            # only that unchanged attempt; never renew its lease or touch a successor.
+            cursor.execute(
+                """UPDATE retrieval.code_index_jobs
+                   SET state='QUEUED', lease_owner=NULL, lease_expires_at=NULL,
+                       last_failure_code='lease_expired', completed_at=NULL, updated_at=%s
+                   WHERE tenant_id=%s AND job_id=%s AND state='RUNNING'
+                     AND lease_owner=%s AND attempt_number=%s AND lease_expires_at<=%s
+                   RETURNING *""",
+                (now, job.tenant_id, job.job_id, worker_id, job.attempt_number, now),
+            )
+            requeued = cursor.fetchone()
+            if requeued is not None:
+                cursor.execute(
+                    """UPDATE retrieval.code_index_attempts
+                       SET state='FAILED', failure_code='lease_expired', completed_at=%s
+                       WHERE tenant_id=%s AND job_id=%s AND attempt_number=%s
+                         AND state='RUNNING'""",
+                    (now, job.tenant_id, job.job_id, job.attempt_number),
+                )
+                return self._job(requeued)
         row = self._load(job.tenant_id, job.job_id)
         if row["state"] == "CANCEL_REQUESTED":
             return self._finish(job, worker_id, "CANCELLED", None, allow_cancel=True)

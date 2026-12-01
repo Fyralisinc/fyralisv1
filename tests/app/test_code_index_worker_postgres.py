@@ -406,3 +406,284 @@ def test_source_scoped_worker_does_not_claim_or_enqueue_another_source(
         ).state
         == "COMPLETE"
     )
+
+
+def test_background_vectors_checkpoint_yield_to_lexical_and_resume_without_duplicate_model_work(
+    connection_factory, instant, tmp_path
+):
+    from tests.code_index.test_postgres_runtime import _EmbeddingModel
+
+    model = _EmbeddingModel()
+    tenant = TenantId("tenant-code-worker")
+    root = tmp_path / "vector-source"
+    digest = _repository(root, "background_checkpoint")
+    pr = tmp_path / "pr-source"
+    pr_digest = _repository(pr, "new_live_revision")
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+    original = _identity("a" * 40)
+    first = service.build(root, identity=original, authority=_authority())
+    snapshots = _Snapshots({"custody/vector": root, "custody/pr": pr})
+
+    def pending_lexical(identity, _keep_alive):
+        with connection_factory() as c:
+            return (
+                c.execute(
+                    "SELECT 1 FROM retrieval.code_index_jobs WHERE state='QUEUED' "
+                    "AND generation_identity->>'embedding_model_digest' IS NULL"
+                ).fetchone()
+                is not None
+            )
+
+    worker = CodeIndexWorker(
+        connection_factory,
+        service,
+        snapshot_resolver=snapshots,
+        authority_reader=lambda _tenant, _source: _authority(),
+        embedding_model=model,
+        prefer_lexical_jobs=True,
+        between_embedding_batches=pending_lexical,
+        clock=FrozenClock(instant),
+    )
+    vector = worker.enqueue(
+        original.model_copy(
+            update={
+                "embedding_model_digest": model.model_digest,
+                "embedding_dimensions": model.dimensions,
+            }
+        ),
+        snapshot=CodeIndexSnapshotV1(custody_key="custody/vector", custody_digest=digest),
+    )
+    encode = model.embed
+    added = []
+
+    def encode_then_queue(texts):
+        result = encode(texts)
+        if not added:
+            worker._clock._instant += timedelta(seconds=1)
+            added.append(
+                worker.enqueue(
+                    _identity("b" * 40).model_copy(
+                        update={"branch_role": "pull_request_head_overlay"}
+                    ),
+                    snapshot=CodeIndexSnapshotV1(
+                        custody_key="custody/pr", custody_digest=pr_digest
+                    ),
+                )
+            )
+        return result
+
+    model.embed = encode_then_queue
+    yielded = worker.run_one(
+        tenant, worker_id="background", lease_until=instant + timedelta(minutes=5)
+    )
+    assert yielded.job_id == vector.job_id and yielded.state == "QUEUED"
+    assert yielded.last_failure_code == "lexical_priority"
+    with connection_factory() as c:
+        assert c.execute("SELECT count(*) FROM retrieval.code_embedding_cache").fetchone() == (1,)
+        assert c.execute(
+            "SELECT current_generation_id FROM retrieval.code_repository_heads"
+        ).fetchone() == (first.generation_id,)
+    lexical = worker.run_one(
+        tenant, worker_id="lexical", lease_until=instant + timedelta(minutes=5)
+    )
+    assert lexical.job_id == added[0].job_id and lexical.state == "COMPLETE"
+    calls = len(model.inputs)
+    resumed = worker.run_one(
+        tenant, worker_id="resumed", lease_until=instant + timedelta(minutes=5)
+    )
+    assert resumed.job_id == vector.job_id and resumed.state == "COMPLETE"
+    assert len(model.inputs) == calls
+
+
+def test_superseded_background_upgrade_resumes_only_after_exact_verified_head_revert(
+    connection_factory, instant, tmp_path
+):
+    from tests.code_index.test_postgres_runtime import _EmbeddingModel
+
+    model = _EmbeddingModel()
+    root = tmp_path / "original"
+    digest = _repository(root, "original_head")
+    other = tmp_path / "successor"
+    other_digest = _repository(other, "successor_head")
+    identity = _identity("a" * 40)
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+    original = service.build(root, identity=identity, authority=_authority())
+    snapshots = _Snapshots({"custody/vector-a": root, "custody/vector-b": other})
+    worker = CodeIndexWorker(
+        connection_factory,
+        service,
+        snapshot_resolver=snapshots,
+        authority_reader=lambda _tenant, _source: _authority(),
+        embedding_model=model,
+        prefer_lexical_jobs=True,
+        clock=FrozenClock(instant),
+    )
+    vector = worker.enqueue(
+        identity.model_copy(
+            update={
+                "embedding_model_digest": model.model_digest,
+                "embedding_dimensions": model.dimensions,
+            }
+        ),
+        snapshot=CodeIndexSnapshotV1(custody_key="custody/vector-a", custody_digest=digest),
+    )
+    successor = service.build(other, identity=_identity("b" * 40), authority=_authority())
+    old = worker.run_one(
+        identity.tenant_id, worker_id="old", lease_until=instant + timedelta(minutes=5)
+    )
+    assert old.state == "SUPERSEDED" and not snapshots.calls and not model.inputs
+    with pytest.raises(PermissionError, match="no longer current"):
+        worker.retry(
+            identity.tenant_id,
+            vector.job_id,
+            requested_by="managed-test",
+            verified_lexical_head=original.generation_id,
+        )
+    service.restore_default_generation(
+        identity, authority=_authority(), expected_current_generation_id=successor.generation_id
+    )
+    queued = worker.retry(
+        identity.tenant_id,
+        vector.job_id,
+        requested_by="managed-test",
+        verified_lexical_head=original.generation_id,
+    )
+    assert queued.state == "QUEUED"
+    completed = worker.run_one(
+        identity.tenant_id, worker_id="revert", lease_until=instant + timedelta(minutes=5)
+    )
+    assert completed.state == "COMPLETE" and model.inputs
+    service.restore_default_generation(
+        _identity("b" * 40),
+        authority=_authority(),
+        expected_current_generation_id=completed.generation_id,
+    )
+    cancelled = worker.enqueue(
+        _identity("b" * 40).model_copy(
+            update={
+                "embedding_model_digest": model.model_digest,
+                "embedding_dimensions": model.dimensions,
+            }
+        ),
+        snapshot=CodeIndexSnapshotV1(custody_key="custody/vector-b", custody_digest=other_digest),
+    )
+    worker.request_cancel(identity.tenant_id, cancelled.job_id, requested_by="human-cancel")
+    with pytest.raises(ValueError):
+        worker.retry(
+            identity.tenant_id,
+            cancelled.job_id,
+            requested_by="managed-test",
+            verified_lexical_head=successor.generation_id,
+        )
+
+
+@pytest.mark.parametrize("intervention", ["resume", "cancel", "revoke", "successor"])
+def test_same_owner_expiry_preserves_checkpoints_and_recovers_without_bypassing_fences(
+    connection_factory, instant, tmp_path, intervention
+):
+    from tests.code_index.test_postgres_runtime import _EmbeddingModel
+
+    tenant = TenantId("tenant-code-worker")
+    root = tmp_path / "suspend-source"
+    digest = _repository(root, "suspend_checkpoint")
+    clock = FrozenClock(instant)
+    service = CodeIndexServiceV1(connection_factory, clock=clock)
+    identity = _identity("a" * 40)
+    lexical = service.build(root, identity=identity, authority=_authority())
+    authority = [_authority()]
+    model = _EmbeddingModel()
+    snapshots = _Snapshots({"custody/suspend": root})
+    worker = CodeIndexWorker(
+        connection_factory,
+        service,
+        snapshot_resolver=snapshots,
+        authority_reader=lambda _t, _s: authority[0],
+        embedding_model=model,
+        clock=clock,
+    )
+    vector = worker.enqueue(
+        identity.model_copy(
+            update={
+                "embedding_model_digest": model.model_digest,
+                "embedding_dimensions": model.dimensions,
+            }
+        ),
+        snapshot=CodeIndexSnapshotV1(custody_key="custody/suspend", custody_digest=digest),
+    )
+    original = model.embed
+    interrupted = []
+
+    def suspend_after_inference(texts):
+        result = original(texts)
+        if not interrupted:
+            interrupted.append(True)
+            clock._instant += timedelta(minutes=6)
+            if intervention == "cancel":
+                worker.request_cancel(tenant, vector.job_id, requested_by="operator")
+            elif intervention == "revoke":
+                authority[0] = _authority(active=False)
+            elif intervention == "successor":
+                claimed = worker.claim_one(
+                    tenant, worker_id="successor", lease_until=clock.now() + timedelta(minutes=5)
+                )
+                assert claimed and claimed.attempt_number == 2
+        return result
+
+    model.embed = suspend_after_inference
+    if intervention == "successor":
+        with pytest.raises(RuntimeError, match="lease was lost"):
+            worker.run_one(
+                tenant, worker_id="suspended", lease_until=instant + timedelta(minutes=5)
+            )
+        with connection_factory() as c:
+            assert c.execute(
+                "SELECT state,lease_owner,attempt_number FROM retrieval.code_index_jobs "
+                "WHERE job_id=%s",
+                (vector.job_id,),
+            ).fetchone() == ("RUNNING", "successor", 2)
+        return
+    interrupted_job = worker.run_one(
+        tenant, worker_id="suspended", lease_until=instant + timedelta(minutes=5)
+    )
+    with connection_factory() as c:
+        assert c.execute("SELECT count(*) FROM retrieval.code_embedding_cache").fetchone() == (1,)
+        assert c.execute(
+            "SELECT current_generation_id FROM retrieval.code_repository_heads"
+        ).fetchone() == (lexical.generation_id,)
+    if intervention == "cancel":
+        assert interrupted_job.state == "CANCELLED"
+        assert (
+            worker.run_one(
+                tenant, worker_id="later", lease_until=clock.now() + timedelta(minutes=5)
+            )
+            is None
+        )
+        return
+    assert (
+        interrupted_job.state == "QUEUED" and interrupted_job.last_failure_code == "lease_expired"
+    )
+    with connection_factory() as c:
+        assert c.execute(
+            "SELECT state,failure_code FROM retrieval.code_index_attempts "
+            "WHERE job_id=%s AND attempt_number=1",
+            (vector.job_id,),
+        ).fetchone() == ("FAILED", "lease_expired")
+    calls = len(model.inputs)
+    resumed = worker.run_one(
+        tenant, worker_id="resumed", lease_until=clock.now() + timedelta(minutes=5)
+    )
+    assert len(model.inputs) == calls
+    assert resumed.state == ("FAILED" if intervention == "revoke" else "COMPLETE")
+    if intervention == "revoke":
+        assert resumed.last_failure_code == "authority_denied"
+        assert (
+            worker.run_one(
+                tenant, worker_id="no-retry", lease_until=clock.now() + timedelta(minutes=5)
+            )
+            is None
+        )
+    with connection_factory() as c:
+        head = c.execute(
+            "SELECT current_generation_id FROM retrieval.code_repository_heads"
+        ).fetchone()[0]
+        assert head == (lexical.generation_id if intervention == "revoke" else vector.generation_id)

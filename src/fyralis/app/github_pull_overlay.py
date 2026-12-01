@@ -10,7 +10,11 @@ from fyralis.app.github_repository_composition import (
     GitHubMultiRepositoryCompositionReceiptV1,
     GitHubRepositoryCompositionReceiptV1,
 )
-from fyralis.code_index import CodeIndexAuthorityV1
+from fyralis.code_index import (
+    CodeIndexAuthorityV1,
+    CodeIndexGenerationIdentityV1,
+    derive_code_index_generation_id_v1,
+)
 from fyralis.foundation import Contract, EvidenceId, PrincipalContext, TenantId, can_read
 from fyralis.ingestion import TrustedGitHubAuthorityV1
 from fyralis.semantic_loop import InlineCodeSearchRequestV2
@@ -132,6 +136,7 @@ class GitHubPullOverlaySelectorV1:
         default_compositions: tuple[GitHubRepositoryCompositionReceiptV1, ...]
         | GitHubMultiRepositoryCompositionReceiptV1,
         overlays: tuple[GitHubPullCodeOverlayV1, ...],
+        pull_base_identities: tuple[CodeIndexGenerationIdentityV1, ...] = (),
     ) -> None:
         if isinstance(default_compositions, GitHubMultiRepositoryCompositionReceiptV1):
             multi = GitHubMultiRepositoryCompositionReceiptV1.model_validate(
@@ -176,6 +181,14 @@ class GitHubPullOverlaySelectorV1:
         ):
             raise ValueError("issued Evidence must map to a registered default Repository")
         overlay_by_evidence: dict[EvidenceId, GitHubPullCodeOverlayV1] = {}
+        pull_bases = {}
+        for supplied in pull_base_identities:
+            identity = CodeIndexGenerationIdentityV1.model_validate(
+                supplied.model_dump(mode="python"), strict=True
+            )
+            if identity.branch_role != "pull_request_base":
+                raise ValueError("pull base witness must identify an exact PR base snapshot")
+            pull_bases[derive_code_index_generation_id_v1(identity)] = identity
         for supplied_overlay in overlays:
             overlay = GitHubPullCodeOverlayV1.model_validate(
                 supplied_overlay.model_dump(mode="python"), strict=True
@@ -191,11 +204,25 @@ class GitHubPullOverlaySelectorV1:
                 raise ValueError(
                     "GitHub pull overlay authority does not match its default snapshot"
                 )
-            if (
-                overlay.base_commit_sha != base.repository_commit_sha
-                or overlay.base_generation_id != base.code_generation_id
+            if (overlay.base_commit_sha, overlay.base_generation_id) != (
+                base.repository_commit_sha,
+                base.code_generation_id,
             ):
-                raise ValueError("GitHub pull overlay does not match its exact base snapshot")
+                witness = pull_bases.get(overlay.base_generation_id)
+                if witness is None or (
+                    witness.tenant_id,
+                    witness.source_instance_id,
+                    witness.installation_generation,
+                    witness.provider_repository_id,
+                    witness.repository_commit_sha,
+                ) != (
+                    overlay.tenant_id,
+                    overlay.source_instance_id,
+                    overlay.installation_generation,
+                    overlay.provider_repository_id,
+                    overlay.base_commit_sha,
+                ):
+                    raise ValueError("GitHub pull overlay does not match its exact base snapshot")
             for evidence_id in overlay.evidence_ids:
                 if evidence_map.get(evidence_id) != overlay.provider_repository_id:
                     raise ValueError("GitHub pull overlay Evidence does not match its Repository")

@@ -1,0 +1,22 @@
+{
+  "generation": 2,
+  "state": "healthy",
+  "same_reviewed_scope": true,
+  "encrypted_state_preserved_across_service_restart": true,
+  "poll_restart_recovered": true,
+  "old_native_refresh_rejected": true,
+  "old_broker_generation_rejected": true,
+  "stale_activation_rejected": true,
+  "old_trusted_authority_read_rejected": true,
+  "predecessor_captures_and_checkpoints_frozen": true,
+  "historical_artifacts_preserved": true,
+  "other_connections_preserved": true,
+  "ready_workloads": 10,
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "new_old_generation_publication_attempted": false,
+  "production_cloud_qualified": false,
+  "managed_post_restart_live_tick": true,
+  "generation2_live_cursor_before": 1,
+  "generation2_live_cursor_after": 2
+}

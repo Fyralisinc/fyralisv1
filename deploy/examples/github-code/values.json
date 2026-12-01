@@ -1,0 +1,27 @@
+{
+  "gates": {"sourceIntake": true, "routeRelease": false, "think": false},
+  "roles": {
+    "codeIndex": {
+      "enabled": true,
+      "replicas": 1,
+      "runtime": {
+        "sourceOnboardingConfigMapName": "fyralis-source-onboarding",
+        "sourceOnboardingConfigMapKey": "source-onboarding.json",
+        "appSecretName": "fyralis-github-app",
+        "appSecretKey": "private-key.pem",
+        "databaseTrustConfigMapName": "fyralis-database-trust",
+        "rawS3Bucket": "replace-partner-raw",
+        "codeS3Bucket": "replace-partner-code",
+        "rawS3Region": "us-east-1",
+        "rawS3EndpointUrl": "",
+        "rawS3ServerSideEncryption": "AES256",
+        "rawS3KmsKeyId": "",
+        "requestsPerTick": 10,
+        "egressProxyUrl": "http://egress.fyralis-network.svc:3128",
+        "databaseNetwork": {"namespace": "database", "podLabel": "postgres"},
+        "providerNetwork": {"namespace": "fyralis-network", "podLabel": "egress"},
+        "rawCustodyNetwork": {"namespace": "fyralis-network", "podLabel": "egress"}
+      }
+    }
+  }
+}
