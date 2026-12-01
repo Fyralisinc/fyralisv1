@@ -14,7 +14,7 @@ import makeWASocket, {
 import { Kafka, logLevel, type Consumer, type Producer } from "kafkajs";
 import pino from "pino";
 
-import { isAdmittedDirectMessage, resolvedPhoneSender } from "./admission.js";
+import { isAdmittedDirectMessage, resolvedPhoneSender, selfChatSender } from "./admission.js";
 import { bindDurableCredentialUpdates, DurableAuthState } from "./auth-state.js";
 import { loadConfig, type GatewayConfig } from "./config.js";
 import { deliverControl } from "./control-delivery.js";
@@ -322,10 +322,13 @@ class WhatsAppGateway {
     const content = normalizeMessageContent(message.message);
     if (!content || !classify(content as unknown as Record<string, unknown>)) return null;
     const chatJid = jidNormalizedUser(message.key.remoteJid);
-    const senderJid = resolvedPhoneSender(message.key)
-      ?? jidNormalizedUser(message.key.participant ?? message.key.remoteJid);
     const pairedJid = socket.user?.id ? jidNormalizedUser(socket.user.id) : null;
     if (!pairedJid) throw new Error("paired WhatsApp identity is unavailable");
+    const senderJid = this.config.mode === "self-chat"
+      ? selfChatSender(message.key, pairedJid, socket.user?.lid)
+      : resolvedPhoneSender(message.key)
+        ?? jidNormalizedUser(message.key.participant ?? message.key.remoteJid);
+    if (!senderJid) return null;
     const received = numberValue(message.messageTimestamp);
     return {
       schema_version: "whatsapp-gateway-inbound-v1",

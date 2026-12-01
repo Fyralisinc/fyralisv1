@@ -1,5 +1,12 @@
 # Engineering learnings
 
+## LRN-20261201-SELF-LID — Self-chat routes are not sender identities
+
+For authenticated fromMe self-chat, bind sender to the paired phone identity only after checking
+remoteJid against the paired phone or authenticated me.lid. Retain the LID as reply route. Using an
+opaque route as sender breaks downstream provenance; treating every fromMe chat as self-chat also
+admits outgoing messages to other people. Cover both alias success and foreign-route denial.
+
 ## LRN-20261201-PAIRING-LEASE — Renew ownership across human waits
 
 A first successful connection cannot be a prerequisite for renewing the lease that authorizes

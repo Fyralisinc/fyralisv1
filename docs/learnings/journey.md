@@ -1,5 +1,27 @@
 # Implementation journey
 
+## 2026-12-01 — Self-chat LID sender binds to authenticated paired account
+
+Current position: real self-chat audio arrived from the requested paired account through a LID
+route. The edge had used that route as sender identity, causing the strict Python provenance check
+to reject it. Preserve that rejected raw event and do not replay or overwrite its custody.
+
+Requirement -> paths -> proof: paired socket identity/LID, baseInbound producer at admission and
+hydration, deterministic event identity/digest, Python strict provenance decoder and core custody.
+Self-chat now accepts only fromMe routes matching the authenticated paired phone or paired LID,
+sets sender to paired phone, and retains the original reply route. Other direct outgoing chats,
+foreign/missing LID aliases, external messages and sent gateway replies remain denied. Existing
+company/bot routing stays intact. Build and focused admission/contract/delivery checks pass; a
+read-only encrypted auth check confirms the original route exactly matches authenticated me.lid
+and the paired digest matches the user's requested number. Restart restores that encrypted session.
+The original voice event remains rejected; successful resend/transcription/delivery awaits a new
+user event. Ask/Think counts remain zero and disabled.
+
+Lifecycle: modified the existing admission helper and sole baseInbound producer; added focused
+positive/negative alias assertions. No migration/schema/config/dependency, new authority source,
+identity inference or compatibility layer. Removed no historical evidence. Decisions/todo have no
+new material choice or agreed deferral. Learnings extends the authenticated alias lesson.
+
 ## 2026-12-01 — Pairing keeps its ownership lease alive before first connection
 
 Current position: the WhatsApp gateway now starts its existing sole-owner heartbeat immediately

@@ -28,3 +28,14 @@ export function isAdmittedDirectMessage(
   if (!sender) return false;
   return allowedUsers.has(normalizeUser(sender.split("@")[0] ?? ""));
 }
+
+// The self-chat route must match an authenticated account alias, not any fromMe chat.
+export function selfChatSender(
+  key: WAMessageKey, pairedJid: string, pairedLid?: string,
+): string | null {
+  if (!key.fromMe || !key.remoteJid) return null;
+  const chat = jidNormalizedUser(key.remoteJid);
+  const paired = jidNormalizedUser(pairedJid);
+  if (chat === paired || (pairedLid && chat === jidNormalizedUser(pairedLid))) return paired;
+  return null;
+}
