@@ -15,7 +15,8 @@
         "evidence/009_explicit_reassessment_routes.sql",
         "evidence/010_current_document_visibility.sql",
         "evidence/009_document_revision_attributes.sql",
-        "evidence/010_slack_thread_projection.sql"
+        "evidence/010_slack_thread_projection.sql",
+        "evidence/011_github_work_references.sql"
       ]
     },
     {

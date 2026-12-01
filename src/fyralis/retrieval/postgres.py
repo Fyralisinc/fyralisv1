@@ -68,6 +68,7 @@ from fyralis.retrieval.fusion import (
     merge_round_robin,
     relevant_by_need,
 )
+from fyralis.retrieval.linked_references import read_linked_work_originals
 from fyralis.retrieval.query import (
     COMPILER_VERSION,
     ActorLexiconEntry,
@@ -1012,6 +1013,11 @@ class PostgresRetrieval:
             exact_sources, unavailable_source_questions = _exact_source_reads(
                 cursor, tenant_id, principal, request, source_scopes=source_scopes
             )
+            exact_sources.update(read_linked_work_originals(
+                cursor, tenant_id, principal, request,
+                tuple(question for question in request.questions
+                      if question not in exact_sources and question not in unavailable_source_questions),
+            ))
             frames = compile_questions(
                 request.questions,
                 request.anchors,

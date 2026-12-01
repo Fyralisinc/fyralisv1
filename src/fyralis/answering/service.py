@@ -124,6 +124,15 @@ def _product_source_references(request: QuestionRequest) -> tuple[str, ...]:
     return source_references(state_retrieval_question(request.question))
 
 
+def _product_linked_work_question(request: QuestionRequest) -> str | None:
+    from fyralis.retrieval.linked_references import linked_work_references
+
+    question = request.user_message or request.question
+    if request.config.product_question and len(question) <= 1_000 and linked_work_references(question):
+        return question
+    return None
+
+
 @dataclass(frozen=True)
 class CurrentInputAccess:
     principal: PrincipalContext
@@ -268,6 +277,7 @@ class QuestionAnsweringService:
             request.state_candidate_version_ids
             or self._question_index is None
             or _product_source_references(request)
+            or _product_linked_work_question(request)
             or recent_company_question(request.question)
         ):
             return request
@@ -347,14 +357,18 @@ class QuestionAnsweringService:
                 state_retrieval_question,
             )
 
+            reference_question = _product_linked_work_question(request)
             source_reads = (
-                _product_source_references(request) if request.config.product_question else ()
+                _product_source_references(request)
+                if request.config.product_question and reference_question is None
+                else ()
             )
             state_candidate_version_ids = request.state_candidate_version_ids
             state_first = bool(
                 request.config.product_question
                 and (
                     source_reads
+                    or reference_question
                     or request.state_candidate_version_ids
                     or request.goal_id is not None
                     or recent_company_question(request.question)
@@ -367,10 +381,10 @@ class QuestionAnsweringService:
                 if state_first or request.goal_id is not None
                 else self._bootstrapper.bootstrap(request.tenant_id, request.principal, bootstrap)
             )
-            if source_reads:
+            if source_reads or reference_question:
                 try:
                     source_request = SearchRequest(
-                        questions=("Read the explicitly requested source originals.",),
+                        questions=(reference_question or "Read the explicitly requested source originals.",),
                         source_reads=source_reads,
                         snapshot=context.snapshot,
                         anchors=SearchAnchorSet(mode=BootstrapMode.ANSWER),
@@ -392,7 +406,7 @@ class QuestionAnsweringService:
                         .results
                     )
                 except RetrievalNotFound as error:
-                    if explicit_source_read(request.question):
+                    if reference_question or explicit_source_read(request.question):
                         raise QuestionNotAnswered(str(error)) from error
                     # An incidental ticket/incident ID may not have its own captured record.
                     # Preserve the authorized State nomination and ordinary semantic search.
@@ -400,7 +414,7 @@ class QuestionAnsweringService:
                     found = context
                 except RetrievalHandleError as error:
                     raise QuestionNotAnswered(str(error)) from error
-                if source_reads:
+                if source_reads or reference_question:
                     state_candidate_version_ids = ()
                 if (
                     len(source_reads) == 1

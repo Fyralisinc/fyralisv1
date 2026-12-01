@@ -12930,7 +12930,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -12990,7 +12990,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -17739,7 +17739,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -21006,7 +21006,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -21050,7 +21050,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -21291,7 +21291,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -21335,7 +21335,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -21571,7 +21571,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -21615,7 +21615,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -21856,7 +21856,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -21900,7 +21900,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -22151,7 +22151,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -22195,7 +22195,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -22436,7 +22436,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -22480,7 +22480,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -22721,7 +22721,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -22765,7 +22765,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -23002,7 +23002,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -23046,7 +23046,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -23283,7 +23283,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -23327,7 +23327,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -23586,7 +23586,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -23630,7 +23630,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -23883,7 +23883,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -23927,7 +23927,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -24169,7 +24169,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -24213,7 +24213,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -24450,7 +24450,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -24494,7 +24494,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -24730,7 +24730,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -24774,7 +24774,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -25027,7 +25027,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -25071,7 +25071,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -25307,7 +25307,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -25351,7 +25351,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -25591,7 +25591,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -25635,7 +25635,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -25884,7 +25884,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -25928,7 +25928,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -26168,7 +26168,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -26212,7 +26212,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -26459,7 +26459,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -26503,7 +26503,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -26750,7 +26750,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -26794,7 +26794,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -27040,7 +27040,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -27084,7 +27084,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -27327,7 +27327,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -27371,7 +27371,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -27608,7 +27608,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -27652,7 +27652,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -27889,7 +27889,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -27933,7 +27933,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -28182,7 +28182,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -28226,7 +28226,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -28465,7 +28465,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -28509,7 +28509,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -28743,7 +28743,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -28787,7 +28787,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -29046,7 +29046,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -29090,7 +29090,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -29336,7 +29336,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -29380,7 +29380,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -29624,7 +29624,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -29668,7 +29668,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -29914,7 +29914,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -29958,7 +29958,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -30198,7 +30198,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -30242,7 +30242,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -30480,7 +30480,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -30524,7 +30524,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -30761,7 +30761,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -30805,7 +30805,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -31073,7 +31073,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -31117,7 +31117,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -31358,7 +31358,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -31402,7 +31402,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -31652,7 +31652,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -31696,7 +31696,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -31933,7 +31933,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -31977,7 +31977,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -32217,7 +32217,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -32261,7 +32261,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -32499,7 +32499,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -32543,7 +32543,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -32794,7 +32794,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -32838,7 +32838,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -33221,7 +33221,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -33344,7 +33344,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -33469,7 +33469,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -33590,7 +33590,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -33715,7 +33715,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -33836,7 +33836,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -33957,7 +33957,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -34080,7 +34080,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -34202,7 +34202,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -34341,7 +34341,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -34531,7 +34531,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -34559,7 +34559,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -34636,7 +34636,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -34664,7 +34664,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -34742,7 +34742,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -34770,7 +34770,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -34845,7 +34845,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -34873,7 +34873,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -34950,7 +34950,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -34978,7 +34978,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -35053,7 +35053,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -35081,7 +35081,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -35160,7 +35160,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -35188,7 +35188,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -35265,7 +35265,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -35293,7 +35293,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -35373,7 +35373,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -35401,7 +35401,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -35521,7 +35521,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -35549,7 +35549,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -37197,7 +37197,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -37291,7 +37291,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -39448,7 +39448,7 @@
             },
             {
               "path": "migrations/manifest.json",
-              "sha256": "5b95cfdb3b98ef03bdfab0777aeccd8d2984a9e0153455f14456b1839cc10d39",
+              "sha256": "7cbd5a3c56a98a699dcdf45ad74f34936881b87837c1004b8eec9c8790e8d618",
               "review": "artifacts/pilot-parallel-qualification-20261101/preservation-review.json"
             },
             {
@@ -40093,7 +40093,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -40187,7 +40187,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -40280,7 +40280,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -40374,7 +40374,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -40464,7 +40464,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -40555,7 +40555,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -40646,7 +40646,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -40735,7 +40735,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -40826,7 +40826,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -40918,7 +40918,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -41011,7 +41011,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -41109,7 +41109,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -41198,7 +41198,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -41288,7 +41288,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -41377,7 +41377,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -41469,7 +41469,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -41564,7 +41564,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -41657,7 +41657,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -41759,7 +41759,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -41859,7 +41859,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -41971,7 +41971,7 @@
             },
             {
               "path": "src/fyralis/answering/service.py",
-              "sha256": "13d544b2686cc2ef2748fac761e91e50b87c01fdb7409664230c8eacd36f7ec7",
+              "sha256": "3990ba2b33acbb5dce4e4f22a97d2cbcb9c0f8bf8634290217e312cae50e2aad",
               "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
             },
             {
@@ -42587,7 +42587,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -42629,7 +42629,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -42661,7 +42661,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -42700,7 +42700,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -42742,7 +42742,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -43186,7 +43186,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -43267,7 +43267,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -43346,7 +43346,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -47330,7 +47330,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -47374,7 +47374,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -47419,7 +47419,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -47464,7 +47464,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -47508,7 +47508,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -47552,7 +47552,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -47596,7 +47596,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -47642,7 +47642,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -47685,7 +47685,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -47729,7 +47729,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -47772,7 +47772,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -47816,7 +47816,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -47871,7 +47871,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -47918,7 +47918,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -47958,7 +47958,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -47998,7 +47998,7 @@
             },
             {
               "path": "src/fyralis/retrieval/postgres.py",
-              "sha256": "6def92f6d59e92b9abc8182ac8cafefca504ef067213fd731362d9c4b126aa30",
+              "sha256": "633981b3243bdb004e115929f308d4ad0ce5e7a3ddff7717e79e16bd17e015b4",
               "review": "artifacts/learning-source-read-contract-20261112/preservation-review.json"
             },
             {
@@ -49748,12 +49748,12 @@
           "target": "tests/deployment/test_migration_bundle.py::test_source_migration_bundle_matches_the_immutable_hash_lock",
           "gate": "test-pilot-source-onboarding",
           "assertions": [
-            "bundle.migration_count == 276",
+            "bundle.migration_count == len(locked) - 1",
             "bundle.origin == 'explicit'",
             "locked == bundle.file_digests",
             "set(locked) == {'manifest.json', *bundle.migration_paths}"
           ],
-          "body_sha256": "03a7186968271ec3aea62545c73f0c85bdb54920d56fe11cbbecbfcc9b9dce82",
+          "body_sha256": "9b79a88c01c05e18ce0b344f20b0a853aa3b8eb907ba08cfefe7d3f184b2a01c",
           "review": "docs/reports/artifacts/pilot-consolidation-20261120/preservation.json"
         },
         {
@@ -49778,13 +49778,13 @@
           "gate": "test-pilot-source-onboarding",
           "assertions": [
             "version.stdout.strip() == '0.1.0'",
-            "'\"migration_count\":276' in inspection.stdout",
+            "json.loads(inspection.stdout)[\"migration_count\"] == expected_count",
             "'\"origin\":\"package\"' in inspection.stdout",
             "'\"version\":\"0.1.0\"' in release.stdout",
-            "'\"migration_count\":276' in release.stdout",
+            "json.loads(release.stdout)[\"migration_count\"] == expected_count",
             "imported.stdout.strip() == '0.1.0'"
           ],
-          "body_sha256": "1886152b120a04875a3ca8ab214a8d16cf6da6641f841bd9bcba24dd9e1765f8",
+          "body_sha256": "35544076252b89ac371a2ff4ea186832016cc7d417a9f33d7f9deded91c3160f",
           "review": "docs/reports/artifacts/pilot-consolidation-20261120/preservation.json"
         }
       ]
