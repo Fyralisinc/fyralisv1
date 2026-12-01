@@ -36,6 +36,7 @@ def test_execution_check_only_discloses_lookups_for_visible_originals():
     from fyralis.providers.codex_cli import _provider_payload
     from fyralis.retrieval.types import make_run_handle
     from fyralis.semantic_loop.goal_assessment import GoalAssessmentContext, GoalAssessmentSource
+    from fyralis.semantic_loop.goals import GoalSuccessCriterion, GoalWorkReadProof
     from fyralis.tools import ToolInvocation, ToolRef
 
     turn = request()
@@ -46,8 +47,19 @@ def test_execution_check_only_discloses_lookups_for_visible_originals():
         command_id="lookup", tool=ToolRef(tool_id="records.read", version=1),
         arguments_json='{"id":"saved-id","cursor":null}',
     )
+    proof = GoalWorkReadProof(
+        read_tool_id="records.read", read_tool_version=1,
+        connection_id="records", resource_id="saved-id", fields={"/complete": True},
+    )
     assessment = GoalAssessmentContext(
         pursuit_id="pursuit", goal_id="goal", goal_version="v1", execution_check=True,
+        success_criteria=(
+            GoalSuccessCriterion(key="record", statement="Record the current title.", work_proof=proof),
+            GoalSuccessCriterion(
+                key="revision", statement="Verify the title's current revision.", work_proof=proof,
+                requires_current_state=True,
+            ),
+        ),
         sources=(
             GoalAssessmentSource(evidence_id=EvidenceId("intent"), role="goal_intent"),
             GoalAssessmentSource(evidence_id=identifier, role="observation", verified_lookup=lookup),
@@ -83,6 +95,12 @@ def test_execution_check_only_discloses_lookups_for_visible_originals():
     assert '"verified_work_lookups":[' in prompt
     assert '"id":"saved-id","cursor":null' in prompt
     assert "hidden-id" not in prompt
+    assert "only for a criterion with requires_current_state=true" in prompt
+    assert "A null resource revision does not by itself invalidate that read." in prompt
+    assert "an original marked execution_record is not an eligible witness" in prompt
+    criteria = assessment.model_dump(mode="json")["success_criteria"]
+    assert "requires_current_state" not in criteria[0]
+    assert criteria[1]["requires_current_state"] is True
 
 
 def metadata():

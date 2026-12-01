@@ -46,6 +46,7 @@ export type AssignmentDetail = {
   }[];
   jobs: WorkFrame[];
   active_work_id: string | null;
+  handoff_step?: string;
   decision_id: string | null;
   baseline: AssignmentObservation | null;
   observation: AssignmentObservation | null;

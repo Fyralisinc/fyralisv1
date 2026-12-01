@@ -5,6 +5,9 @@ from dataclasses import asdict, dataclass
 from threading import Lock
 
 
+SETTLED_NATIVE_CLI_DELIVERY_LOSS = "SettledNativeCliDeliveryLoss"
+
+
 def atomic_contact_minimum(stage: str, *, goals: bool, correction: bool = False) -> int:
     """Author-only intake; explicit correction retains one further author contact."""
     return 2 if correction and stage == "atomic-joint-batch" else 1
@@ -153,6 +156,7 @@ class ConversationBudget:
         self._calls, self._bytes, self._tokens = calls, input_bytes, input_tokens
         self._lock = Lock()
         self._pending: dict[int, _Invocation] = {}
+        self._retained_interruption = False
         self._transport_ordinals: dict[str, int] = {}
         # Host-visible context work is diagnostic, never substituted for backend tokens.
         self._contexts: dict[int, int] = {}
@@ -170,7 +174,7 @@ class ConversationBudget:
             - (usage.unknown_input_calls + len(self._pending))
         )
         if (
-            usage.unknown_input_calls
+            usage.unknown_input_calls > int(self._retained_interruption)
             or uncovered > 0
             or usage.in_flight_calls != len(self._pending)
             or usage.reported_input_calls > usage.physical_calls
@@ -247,6 +251,23 @@ class ConversationBudget:
                     "required workflow and optional correction contacts are separate. "
                     "No contact dispatched; preserve charges and obtain an explicit handoff."
                 )
+
+    def retain_interrupted_call(self, reservation: int) -> None:
+        """Keep one verified lost response charged, with its full input reservation held."""
+        with self._lock:
+            usage = self.usage
+            if (
+                self._retained_interruption or usage.in_flight_calls or self._pending
+                or usage.unknown_input_calls != 1
+                or usage.physical_calls != usage.reported_input_calls + 1
+                or not 0 < reservation == usage.reserved_input_tokens
+            ):
+                raise ValueError("Interrupted contact does not match the allowance")
+            self._retained_interruption = True
+            reason = self._hold()
+            if reason:
+                self._retained_interruption = False
+                self._refuse(reason)
 
     def begin_call(self, prompt: str, schema: bytes, *, input_token_reservation: int = 0, media_input_bytes: int = 0) -> int:
         if type(input_token_reservation) is not int or input_token_reservation < 0:

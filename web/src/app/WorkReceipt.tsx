@@ -9,6 +9,7 @@ import {
 import { api, ApiError } from "../api/client";
 import type { SavedWorkReply, WorkFrame } from "../model";
 import { useGoalDraft } from "./GoalDrafts";
+import { SavedReplyLabel } from "./WorkReplyLabel";
 import {
   artifactName,
   workArtifacts,
@@ -38,6 +39,8 @@ export function WorkReceipt({
   assignmentStep = false,
   showPlan = true,
   decisionAction,
+  titleInHeading = false,
+  active: visible = true,
 }: {
   initial: WorkFrame;
   compact?: boolean;
@@ -48,6 +51,8 @@ export function WorkReceipt({
   assignmentStep?: boolean;
   showPlan?: boolean;
   decisionAction?: ReactNode;
+  titleInHeading?: boolean;
+  active?: boolean;
 }) {
   const [work, setWork] = useState(initial);
   const [savedReply, setSavedReply] = useState<{
@@ -83,6 +88,8 @@ export function WorkReceipt({
   const [refreshing, setRefreshing] = useState(false);
   const [readRetry, setReadRetry] = useState(0);
   const latestWork = useRef(initial);
+  const replyHeading = useRef<HTMLHeadingElement>(null);
+  const replySender = useRef<HTMLElement | null>(null);
   const explicitReadRetry = useRef(false);
   const acceptFrame = useCallback((incoming: WorkFrame) => {
     const accepted = newestFrame(latestWork.current, incoming);
@@ -94,7 +101,7 @@ export function WorkReceipt({
     acceptFrame(initial);
   }, [initial, acceptFrame]);
   useEffect(() => {
-    if (readOnly) return;
+    if (readOnly || !visible) return;
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const refresh = async () => {
@@ -144,6 +151,7 @@ export function WorkReceipt({
     readRetry,
     acceptFrame,
     readOnly,
+    visible,
   ]);
   const control = async (
     kind: "cancel" | "resume" | "reply" | "steer" | "reconcile",
@@ -169,6 +177,9 @@ export function WorkReceipt({
             : {}),
         };
     if (!command) return;
+    const sender = titleInHeading && document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
     controlInFlight.current = true;
     setDraft((current) => ({ ...current, pending: command }));
     setBusy(true);
@@ -193,6 +204,7 @@ export function WorkReceipt({
           acknowledgement.committed_version === command.expected_version + 1 &&
           acknowledgement.committed_version <= accepted.version
         ) {
+          if (sender && document.activeElement === sender) replySender.current = sender;
           setSavedReply((previous) => previous?.workId === acknowledgement.work_id &&
             previous.reply.committed_version > acknowledgement.committed_version
             ? previous
@@ -240,6 +252,15 @@ export function WorkReceipt({
   const reply = readState === "current" && savedReply?.workId === work.request.command_id
     && savedReply.reply.committed_version <= work.version ? savedReply.reply : null;
   const owner = reply && !work.wait ? replyOwner(work.status) : null;
+  useEffect(() => {
+    const sender = replySender.current;
+    if (!owner || !sender || !replyHeading.current) return;
+    replySender.current = null;
+    if (visible && (document.activeElement === sender ||
+        (!sender.isConnected && document.activeElement === document.body))) {
+      replyHeading.current.focus({ preventScroll: true });
+    }
+  }, [owner, visible]);
   const canReply =
     work.status === "waiting" &&
     work.wait?.reason === "human_decision" &&
@@ -465,18 +486,29 @@ export function WorkReceipt({
       )}
       {!assignmentStep && (
         <>
-          <p className="work-receipt-title">
-            <strong>{workTitle(work)}</strong>
-          </p>
-          <p className="work-case">{workCase(work)}</p>
-          <p className="work-status" data-status={work.status} role="status">
-            {work.status.replaceAll("_", " ")}
-          </p>
+          {!titleInHeading && (
+            <>
+              <p className="work-receipt-title">
+                <strong>{workTitle(work)}</strong>
+              </p>
+              <p className="work-case">{workCase(work)}</p>
+            </>
+          )}
+          {(!titleInHeading || (!owner && !canReply)) && (
+            <p className="work-status" data-status={work.status} role="status">
+              {work.status === "queued" && titleInHeading
+                ? "Queued for Fyralis"
+                : work.status.replaceAll("_", " ")}
+            </p>
+          )}
         </>
       )}
       {reply && owner && (
-        <section aria-label="Reply receipt">
-          <p role="status"><strong>Reply saved</strong> · {owner}</p>
+        <section className="work-reply-handoff" aria-label="Reply receipt">
+          <div role="status">
+            <SavedReplyLabel />
+            <h2 ref={replyHeading} tabIndex={-1}>{owner}</h2>
+          </div>
           <blockquote>{reply.message}</blockquote>
         </section>
       )}
@@ -490,6 +522,12 @@ export function WorkReceipt({
         <p>{activeStep.action}</p>
       )}
       {controls}
+      {titleInHeading && (
+        <details className="work-reference">
+          <summary>Case reference</summary>
+          <p>{workCase(work)}</p>
+        </details>
+      )}
       {direction && (
         <p role="status">
           Direction saved for this step.{" "}

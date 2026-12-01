@@ -78,6 +78,7 @@ def _question():
         reject=Mock(),
         outcome=lambda: None,
         trigger_entry_version_ids=(),
+        publish_capabilities=Mock(),
     )
 
 

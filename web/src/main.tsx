@@ -7,6 +7,7 @@ import "./design/tokens.css";
 import "./design/app.css";
 import "./design/workspace.css";
 import "./design/decision-review.css";
+import "./design/workspace-reading.css";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 15_000, retry: 1 } },

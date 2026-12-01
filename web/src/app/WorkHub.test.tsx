@@ -11,6 +11,7 @@ import { api, ApiError } from "../api/client";
 import type { WorkFrame } from "../model";
 import { fileBase64, workApi, type ArtifactRef } from "../api/work";
 import { WorkHub } from "./WorkHub";
+import { useUI } from "../state/ui";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
@@ -76,6 +77,8 @@ const current = { ...report, logical_revision: 7 };
 const uploaded = { ...report, logical_revision: 8, sha256: "b".repeat(64) };
 
 beforeEach(() => {
+  window.history.replaceState({}, "", "/?view=work");
+  useUI.setState({ workResource: undefined, selectedWorkId: undefined });
   vi.resetAllMocks();
   vi.mocked(workApi.context).mockResolvedValue({
     actor_object_id: "preparer",
@@ -110,17 +113,40 @@ const chooseFile = () =>
     },
   });
 
+async function openResource(name: string) {
+  if (!screen.queryByRole("navigation", { name: "Work resources" }))
+    fireEvent.click(await screen.findByRole("link", { name: "Work resources" }));
+  fireEvent.click(await screen.findByRole("link", { name }));
+}
+
+function startRecording() {
+  const summary = screen.getByText("Import a walkthrough", { exact: true });
+  if (!summary.closest("details")!.open) fireEvent.click(summary);
+  fireEvent.click(screen.getByRole("button", { name: "Start teaching" }));
+}
+
+it("keeps resources out of the Work queue until the viewer opens them", async () => {
+  render(<WorkHub />);
+  await screen.findByText("Start with an outcome");
+  expect(screen.queryByRole("region", { name: "Work files" })).toBeNull();
+  expect(workApi.index).not.toHaveBeenCalled();
+  expect(workApi.tools).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("link", { name: "Work resources" }));
+  expect(await screen.findByText(/frozen-measurements.json · revision 1/)).toBeVisible();
+  expect(workApi.tools).not.toHaveBeenCalled();
+});
+
 it("keeps indexed sources unselected and captures an explicit upload with its exact retry", async () => {
   vi.mocked(workApi.upload).mockRejectedValueOnce(
     new TypeError("Transport interrupted"),
   );
   render(<WorkHub />);
+  await openResource("Files");
   await screen.findByText(/frozen-measurements.json · revision 1/);
   expect(workApi.index).toHaveBeenCalledWith("company-files", 0);
-  fireEvent.click(
-    screen.getByText("Teach Fyralis or import a walkthrough", { exact: true }),
-  );
-  fireEvent.click(screen.getByRole("button", { name: "Start teaching" }));
+  await openResource("Teach a method");
+  startRecording();
+  await openResource("Files");
   chooseFile();
   await screen.findByText("Transport interrupted");
   const original = vi.mocked(workApi.upload).mock.calls[0][0];
@@ -131,6 +157,7 @@ it("keeps indexed sources unselected and captures an explicit upload with its ex
   await screen.findByText("File saved with its native receipt.");
   expect(workApi.head).toHaveBeenCalledTimes(1);
   expect(vi.mocked(workApi.upload).mock.calls[1][0]).toEqual(original);
+  await openResource("Teach a method");
   fireEvent.click(screen.getByRole("button", { name: "Stop recording" }));
   const newlyUploaded = await screen.findByRole("checkbox", {
     name: "Include supplier-report.csv, revision 8",
@@ -173,6 +200,7 @@ it("drops cached files and blocks a delayed upload after an authority denial", a
     }),
   );
   render(<WorkHub />);
+  await openResource("Files");
   await screen.findByText(/frozen-measurements.json · revision 1/);
   chooseFile();
   await waitFor(() => expect(workApi.head).toHaveBeenCalledTimes(1));
@@ -198,6 +226,7 @@ it("does not issue an upload after its component unmounts during a head read", a
     }),
   );
   const view = render(<WorkHub />);
+  await openResource("Files");
   await screen.findByLabelText(/Upload original file/);
   chooseFile();
   await waitFor(() => expect(workApi.head).toHaveBeenCalledTimes(1));
@@ -219,12 +248,13 @@ const frame = (id: string): WorkFrame => ({
 });
 
 async function denyAndRestoreFiles() {
+  await openResource("Files");
   vi.mocked(workApi.index).mockRejectedValueOnce(
     new ApiError(403, "artifact_denied"),
   );
   fireEvent.click(screen.getByRole("button", { name: "Refresh files" }));
   await screen.findByText("artifact_denied");
-  fireEvent.click(screen.getByRole("button", { name: "Refresh work" }));
+  fireEvent.click(screen.getByRole("button", { name: "Retry reading work" }));
   await screen.findByText(/frozen-measurements.json · revision 1/);
 }
 
@@ -243,6 +273,7 @@ it("does not let an old upload response release a newer operation's busy state",
       }),
     );
   render(<WorkHub />);
+  await openResource("Files");
   await screen.findByText(/frozen-measurements.json · revision 1/);
   chooseFile();
   await waitFor(() => expect(workApi.upload).toHaveBeenCalledTimes(1));
@@ -250,12 +281,12 @@ it("does not let an old upload response release a newer operation's busy state",
   chooseFile();
   await waitFor(() => expect(workApi.upload).toHaveBeenCalledTimes(2));
   await act(async () => oldUpload({ artifact: uploaded }));
-  expect(screen.getByRole("button", { name: "Refresh work" })).toBeDisabled();
+  expect(screen.getByLabelText(/Upload original file/)).toBeDisabled();
   expect(
     screen.queryByText("File saved with its native receipt."),
   ).not.toBeInTheDocument();
   await act(async () => newUpload({ artifact: uploaded }));
-  expect(screen.getByRole("button", { name: "Refresh work" })).toBeEnabled();
+  expect(screen.getByLabelText(/Upload original file/)).toBeEnabled();
   await screen.findByText("File saved with its native receipt.");
 });
 
@@ -275,17 +306,13 @@ it("does not mix a late stopped-work trace into a new recording after access rec
   fireEvent.click(
     await screen.findByRole("button", { name: "old-work · waiting" }),
   );
-  fireEvent.click(
-    screen.getByText("Teach Fyralis or import a walkthrough", { exact: true }),
-  );
-  fireEvent.click(screen.getByRole("button", { name: "Start teaching" }));
+  await openResource("Teach a method");
+  startRecording();
   fireEvent.click(screen.getByRole("button", { name: "Stop recording" }));
   await waitFor(() => expect(api.readWork).toHaveBeenCalledWith("old-work"));
   await denyAndRestoreFiles();
-  fireEvent.click(
-    screen.getByText("Teach Fyralis or import a walkthrough", { exact: true }),
-  );
-  fireEvent.click(screen.getByRole("button", { name: "Start teaching" }));
+  await openResource("Teach a method");
+  startRecording();
   await act(async () =>
     oldRead({
       work: {
@@ -344,7 +371,7 @@ it("keeps loaded work visible across polling when tool discovery is unavailable"
   render(<WorkHub />);
   await act(async () => {});
   expect(screen.getByRole("button", { name: "recent-work · waiting" })).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: "More work" }));
+  fireEvent.click(screen.getByRole("button", { name: "Show more work" }));
   await act(async () => {});
   expect(screen.getByRole("button", { name: "older-work · waiting" })).toBeVisible();
   await act(async () => {
@@ -400,14 +427,14 @@ it("filters assignment rows and counts the visible work across assignment pages"
   await screen.findByRole("button", { name: /Publish the verified PR #19/ });
   expect(await screen.findByText("The approved brief was published and read back.")).toBeVisible();
   expect(screen.getByRole("heading", { name: "Completed" })).toBeVisible();
-  fireEvent.change(screen.getByLabelText("Status"), { target: { value: "queued" } });
+  fireEvent.change(screen.getByRole("combobox", { name: "Status" }), { target: { value: "queued" } });
   expect(screen.queryByRole("button", { name: /Publish the verified PR #19/ })).toBeNull();
   expect(screen.queryByText("The approved brief was published and read back.")).toBeNull();
   expect(screen.queryByText("No work with this status")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "More assignments" }));
+  fireEvent.click(screen.getByRole("button", { name: "Show more work" }));
   await screen.findByRole("button", { name: /Prepare the next brief/ });
-  expect(screen.getByRole("heading", { name: "Your work 1" })).toBeVisible();
-  fireEvent.change(screen.getByLabelText("Status"), { target: { value: "completed" } });
+  expect(within(screen.getByRole("region", { name: "Your work" })).getAllByRole("listitem")).toHaveLength(1);
+  fireEvent.change(screen.getByRole("combobox", { name: "Status" }), { target: { value: "completed" } });
   await screen.findByRole("button", { name: /Publish the verified PR #19/ });
   expect(screen.queryByRole("button", { name: /Prepare the next brief/ })).toBeNull();
 });
@@ -426,7 +453,7 @@ it("starts a new filter page and discards the earlier slow filter response", asy
     });
   render(<WorkHub />);
   await waitFor(() => expect(workApi.list).toHaveBeenCalledTimes(1));
-  fireEvent.change(screen.getByLabelText("Status"), {
+  fireEvent.change(screen.getByRole("combobox", { name: "Status" }), {
     target: { value: "waiting" },
   });
   await screen.findByRole("button", { name: "current-filter-work · waiting" });
@@ -458,12 +485,10 @@ it("reauthorizes an older selected receipt across first-page polls and clears it
   fireEvent.click(
     screen.getByRole("button", { name: "first-page-work · waiting" }),
   );
-  fireEvent.click(screen.getByText(/Switch work/));
-  fireEvent.click(screen.getByRole("button", { name: "More work" }));
+  fireEvent.click(screen.getByRole("button", { name: /All work/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Show more work" }));
   await act(async () => {});
-  expect(
-    screen.getByText("Selected native work first-page-work revision 2"),
-  ).toBeVisible();
+  expect(screen.getByRole("button", { name: "first-page-work · waiting" })).toBeVisible();
   fireEvent.click(
     screen.getByRole("button", { name: "older-private-work · waiting" }),
   );
@@ -474,7 +499,7 @@ it("reauthorizes an older selected receipt across first-page polls and clears it
     vi.advanceTimersByTime(5_000);
   });
   expect(api.readWork).toHaveBeenCalledWith("older-private-work");
-  expect(screen.getAllByRole("button", { name: "first-page-work · waiting", hidden: true })).toHaveLength(1);
+  expect(screen.queryByRole("button", { name: "first-page-work · waiting" })).not.toBeInTheDocument();
   expect(
     screen.getByText("Selected native work older-private-work revision 2"),
   ).toBeVisible();
@@ -535,10 +560,10 @@ it("keeps argument feedback beside its form across polling and completes explici
   });
   render(<WorkHub />);
   await act(async () => {});
-  fireEvent.click(
-    screen.getByText("Advanced tools & comparisons", { exact: true }),
-  );
-  fireEvent.click(screen.getByText("Available tools and qualified functions"));
+  fireEvent.click(screen.getByRole("link", { name: "Work resources" }));
+  await act(async () => {});
+  fireEvent.click(screen.getByRole("link", { name: "Run a tool" }));
+  await act(async () => { await vi.advanceTimersByTimeAsync(1); });
   fireEvent.change(screen.getByLabelText("Operation"), {
     target: { value: "artifact.list@1" },
   });
@@ -549,7 +574,7 @@ it("keeps argument feedback beside its form across polling and completes explici
     screen.getByRole("button", { name: "Run permitted operation" }),
   );
   const alert = screen.getByRole("alert");
-  const toolSection = alert.closest("details")!;
+  const toolSection = alert.closest("section")!;
   expect(toolSection).toHaveClass("work-tools");
   expect(alert).toHaveTextContent("Use an argument object.");
   await act(async () => {
@@ -662,7 +687,8 @@ it("keeps a selected job's created files separate from its sources and other wor
   fireEvent.click(
     await screen.findByRole("button", { name: "selected-case · waiting" }),
   );
-  const files = screen.getByRole("region", { name: "Work files" });
+  await openResource("Files");
+  const files = await screen.findByRole("region", { name: "Work files" });
   expect(
     within(files).getByText("selected-output.csv · revision 3"),
   ).toBeVisible();

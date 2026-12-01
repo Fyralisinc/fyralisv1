@@ -116,6 +116,7 @@ class ToolBinding:
     # An eligibility callback can validate identity alone. Only opt in here when
     # it also verifies the current authoritative source value of the saved output.
     authoritative_output_currentness: bool = False
+    argument_correction: str | None = None
 
     def __post_init__(self) -> None:
         if self.authoritative_output_currentness and (
@@ -228,7 +229,8 @@ class ToolDispatcher:
             )
         except (ValidationError, TypeError, ValueError) as error:
             raise ToolRejected(
-                "argument_type_invalid", "Correct the tool arguments to match its schema."
+                "argument_type_invalid",
+                binding.argument_correction or "Correct the tool arguments to match its schema.",
             ) from error
 
     def has_saved_action(self, principal: PrincipalContext, command_id: str) -> bool:

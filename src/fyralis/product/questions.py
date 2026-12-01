@@ -7,7 +7,12 @@ from typing import Any, Literal, cast
 
 from fyralis.answering import GroundedAnswer, QuestionAnsweringService, QuestionRequest
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext, RunId
-from fyralis.semantic_loop import HumanReplyTarget, SemanticExecutionConfig, WorkflowControlBinding
+from fyralis.semantic_loop import (
+    AssignmentQuestionContext,
+    HumanReplyTarget,
+    SemanticExecutionConfig,
+    WorkflowControlBinding,
+)
 
 
 _PRODUCT_ASK_PROMPT = "product-ask-v37-source-wording"
@@ -45,6 +50,7 @@ class ProductQuestionCoordinator:
         message_workflow_controls: tuple[WorkflowControlBinding, ...] = (),
         message_context: str | None = None,
         message_work_id: str | None = None,
+        message_assignment_context: AssignmentQuestionContext | None = None,
         message_goal_version_id: str | None = None,
         actor_context: str | None = None,
         actor_object_id: ObjectId | None = None,
@@ -70,6 +76,7 @@ class ProductQuestionCoordinator:
             ),
             message_context=message_context,
             message_work_id=message_work_id,
+            message_assignment_context=message_assignment_context,
             message_goal_version_id=message_goal_version_id,
             actor_context=actor_context,
             actor_object_id=actor_object_id,

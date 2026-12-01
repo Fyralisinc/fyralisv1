@@ -46,9 +46,10 @@ from tests.product.test_browser_product_e2e import invoke
 from tests.product.test_unified_ask import ask, request
 from tests.retrieval.conftest import register_object
 from tests.support import pilot_cli_journey as wire
+from tests.support.draft_edit_choices import assess_fixture_support
 from tests.support.native_mcp import client
 from tests.support.simulated_founder_sources import CORPUS, FOUNDER, NOW, TENANT, digest, ingest
-from tests.system.test_connected_company_flow import ConnectedAuthor
+from tests.system.test_connected_company_flow import LEARNED_QUESTION, RESOLUTION, ConnectedAuthor
 
 ROOT = Path(__file__).resolve().parents[2]
 PROFILE = {
@@ -215,22 +216,21 @@ class ControlledAuthor(ConnectedAuthor):
                         + " establish?"
                     )
                 beliefs.append(belief)
-            staged = (
-                await sdk.call_tool(
-                    "stage_state_changes",
-                    {
-                        "submission": {
-                            "identity_batch": None,
-                            "response": {
-                                "kind": "finalize",
-                                "objects": [{"object": owner, "beliefs": beliefs, "remove": []}],
-                                "open_investigations": [],
-                                "investigation_decisions": [],
-                            },
-                        }
-                    },
-                )
-            ).structured_content
+            response = await sdk.call_tool(
+                "stage_state_changes",
+                {
+                    "submission": {
+                        "identity_batch": None,
+                        "response": {
+                            "kind": "finalize",
+                            "objects": [{"object": owner, "beliefs": beliefs, "remove": []}],
+                            "open_investigations": [],
+                            "investigation_decisions": [],
+                        },
+                    }
+                },
+            )
+            staged = (await assess_fixture_support(sdk, response)).structured_content
             assert staged.get("settled"), staged
             self.phases.append({"kind": "source", "trigger_count": len(trigger), "result": staged})
             return {"result": {"done": True}}

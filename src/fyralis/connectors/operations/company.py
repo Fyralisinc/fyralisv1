@@ -7,7 +7,7 @@ from http.client import RemoteDisconnected
 from typing import Annotated, Literal, cast
 from urllib.parse import quote
 
-from pydantic import Field, model_validator
+from pydantic import ConfigDict, Field, model_validator
 
 from fyralis.connectors.http import (
     SourceAccessOrExistenceUnknown,
@@ -72,7 +72,43 @@ class IssuePageInput(IssueInput):
     start_at: Annotated[int, Field(ge=0, le=1_000_000)] = 0
 
 
+_JIRA_COMMENT_READ_CORRECTION = (
+    "For a page of comments, omit both comment_id and expected_text. To verify one saved "
+    "comment, supply both its native ID and the exact text, and omit the page offset."
+)
+
+
+def _jira_comment_read_modes(schema: dict[str, object]) -> None:
+    properties = cast(dict[str, object], schema["properties"])
+    schema["description"] = _JIRA_COMMENT_READ_CORRECTION
+    schema["oneOf"] = [
+        {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                **properties,
+                "comment_id": {"type": "null"},
+                "expected_text": {"type": "null"},
+            },
+            "required": ["resource_id"],
+        },
+        {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                **properties,
+                "comment_id": {"type": "string"},
+                "expected_text": {"type": "string"},
+                "start_at": {"type": "integer", "const": 0},
+            },
+            "required": ["resource_id", "comment_id", "expected_text"],
+        },
+    ]
+
+
 class JiraCommentsReadInput(IssuePageInput):
+    model_config = ConfigDict(json_schema_extra=_jira_comment_read_modes)
+
     comment_id: Annotated[
         str, Field(pattern=r"^[0-9]{1,30}$", description="Native ID returned by the comment write.")
     ] | None = None
@@ -411,15 +447,14 @@ def jira_bindings(
         ),
         ToolBinding(
             ToolRef(tool_id="jira.comments.read", version=1),
-            "Read issue comments with Jira's checked issue ID and key. Supply comment_id and "
-            "expected_text to read one saved comment and verify an exact match. Only an exact "
-            "match returns verified=true.",
+            _JIRA_COMMENT_READ_CORRECTION,
             "read",
             connection_id,
             JiraCommentsReadInput,
             JiraCommentsReadRecord,
             _resolver(connection_id, labels, write=False),
             with_source_read_feedback(page),
+            argument_correction=_JIRA_COMMENT_READ_CORRECTION,
         ),
         ToolBinding(
             ToolRef(tool_id="jira.history.read", version=1),

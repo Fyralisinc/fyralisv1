@@ -276,13 +276,19 @@ def test_actual_gateway_counts_each_http_contact_before_upstream(
     monkeypatch.setattr(http.client, "HTTPSConnection", http.client.HTTPConnection)
     gateway = ModelGateway(allowance, upstream=(f"127.0.0.1:{upstream.server_port}", "/v1"))
     statuses = []
+    payload = {
+        "model": "synthetic",
+        "text": {"format": {"type": "json_schema", "schema": {
+            "type": "object", "properties": {}, "required": [], "additionalProperties": False,
+        }}},
+    }
     try:
         for _ in range(3):
             client = http.client.HTTPConnection("127.0.0.1", gateway.server.server_port)
             client.request(
                 "POST",
                 "/work_A/v1/responses",
-                json.dumps({"model": "synthetic"}),
+                json.dumps(payload),
                 {"Content-Type": "application/json"},
             )
             response = client.getresponse()

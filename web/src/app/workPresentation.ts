@@ -223,6 +223,7 @@ export function verificationResults(work: WorkFrame) {
             ? [{ label: check.description, passed: true }]
             : [];
         }
+        if (check.equals_json === null || check.pointer === null) return [];
         try {
           const expected: unknown = JSON.parse(check.equals_json);
           if (expected !== null && typeof expected === "object") return [];

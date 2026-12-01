@@ -1,8 +1,10 @@
 """A finite pursuit must not truncate a newly admitted contact to a few seconds."""
 
+import json
 from datetime import UTC, datetime, timedelta
 from subprocess import CompletedProcess
 from types import SimpleNamespace
+from unittest.mock import Mock
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -14,7 +16,7 @@ from fyralis.providers.pursuit_dispatch import (
     PursuitGatewayAllowance,
     pursuit_dispatch,
 )
-from fyralis.providers.qualified_transport import QualifiedPursuitTransport
+from fyralis.providers.qualified_transport import ModelGateway, QualifiedPursuitTransport
 
 
 def allowance(seconds, *, proof=lambda: None):
@@ -112,6 +114,82 @@ def test_qualified_runner_preserves_typed_denial_from_gateway_reservation(tmp_pa
     assert "pursuit_deadline" in next(receipts.glob("*/transport.json")).read_text()
 
 
+@pytest.mark.parametrize(
+    "defect", [None, "implicit_object", "unclosed_object", "optional_property"]
+)
+def test_generated_jira_work_schema_is_checked_at_model_egress(monkeypatch, defect):
+    from fyralis.connectors.operations.company import JiraCommentsReadInput
+    from fyralis.execution import CompletionCheck
+    from fyralis.execution.context import build_work_context
+    from fyralis.providers.work import _work_schema
+    from fyralis.tools import ToolDescription, ToolRef
+    from tests.execution.test_runner import frame
+
+    tool = ToolDescription(
+        tool=ToolRef(tool_id="jira.comments.read", version=1),
+        description="Read a page of comments or independently verify a saved comment.",
+        effect="read",
+        connection_id="jira",
+        input_schema_json=json.dumps(JiraCommentsReadInput.model_json_schema()),
+        output_schema_json="{}",
+        resource_ids=("100",),
+    )
+    check = CompletionCheck(
+        key="confirm", description="Confirm comment", tool=tool.tool,
+        pointer="/verified", equals_json="true",
+    )
+    schema = _work_schema(
+        build_work_context(frame=frame(tools=(tool.tool,), checks=(check,)), tools=(tool,))
+    )
+    choices = schema["properties"]["decision"]["anyOf"]
+    invoke = next(choice for choice in choices if "invocation" in choice["properties"])
+    arguments = invoke["properties"]["invocation"]["properties"]["arguments"]
+    branch = arguments["anyOf"][0]
+    if defect == "implicit_object":
+        branch.pop("type")
+        branch.pop("additionalProperties")
+    elif defect == "unclosed_object":
+        branch.pop("additionalProperties")
+    elif defect == "optional_property":
+        branch["required"].remove("start_at")
+    payload = {
+        "model": "synthetic",
+        "text": {
+            "format": {"type": "json_schema", "name": "codex_output_schema", "schema": schema}
+        },
+    }
+    make, reserved, settled, host = allowance(600)
+    response = b'{"usage":{"input_tokens":1,"output_tokens":2},"output":[{"type":"message"}]}'
+    upstream = Mock(sock=None)
+    upstream.getresponse.return_value = Mock(status=200)
+    upstream.getresponse.return_value.getheaders.return_value = []
+    upstream.getresponse.return_value.read1.side_effect = [response, b""]
+    open_upstream = Mock(return_value=upstream)
+    monkeypatch.setattr(
+        "fyralis.providers.qualified_transport.http.client.HTTPSConnection", open_upstream
+    )
+    gateway = ModelGateway(make())
+    try:
+        request = Request(gateway.url + "/work_A/v1/responses", data=json.dumps(payload).encode())
+        if defect:
+            with pytest.raises(HTTPError) as denied:
+                urlopen(request, timeout=3)
+            assert denied.value.code == 403
+            assert gateway.denial and "arguments.anyOf[0]" in str(gateway.denial)
+            assert reserved == settled == host == []
+            open_upstream.assert_not_called()
+        else:
+            with urlopen(request, timeout=3) as result:
+                assert result.read() == response
+            assert gateway.denial is None
+            open_upstream.assert_called_once()
+            assert len(reserved) == len(settled) == len(host) == 1
+            assert settled[0][1]["known"] is True
+            assert json.loads(upstream.request.call_args.kwargs["body"]) == payload
+    finally:
+        gateway.close()
+
+
 @pytest.mark.parametrize("structured", [True, False])
 def test_model_tool_policy_is_enforced_on_physical_request(tmp_path, monkeypatch, structured):
     import http.client
@@ -176,3 +254,22 @@ def test_model_tool_policy_is_enforced_on_physical_request(tmp_path, monkeypatch
     expected = {**payload, "tools": [], "tool_choice": "none"} if structured else payload
     assert received == metered == [expected]
     assert len(settlements) == 1 and settlements[0]["known"]
+
+
+def test_structured_contact_limit_applies_when_the_transport_enters_scope():
+    from fyralis.providers.pursuit_dispatch import current_dispatch, one_provider_contact
+
+    reservations = []
+    scope = PursuitDispatch(
+        "synthetic", lambda *args: reservations.append(args), lambda *_: None,
+        lambda: None, False, lambda: None,
+    )
+    with one_provider_contact(), pursuit_dispatch(scope):
+        admitted = current_dispatch()
+        assert admitted is not None and not admitted.allow_model_tools
+        admitted.reserve("first", "model")
+        with pytest.raises(PursuitDispatchDenied) as denied:
+            admitted.reserve("second", "model")
+    assert denied.value.reason == "model_limit"
+    assert reservations == [("first", "model")]
+    assert current_dispatch() is None

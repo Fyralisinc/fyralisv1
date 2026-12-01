@@ -266,15 +266,19 @@ class ProductConversation:
                 or interpretation.work_passage not in request.user_message
             ):
                 raise ValueError("Work proposals require a verbatim current instruction")
-            if explicit is None and not _work_requested(
-                request.user_message,
-                interpretation.work_passage,
-                complete_goal=interpretation.complete_goal,
-            ):
-                return {
-                    **result,
-                    "action_message": "Give a direct instruction for the work you want to start.",
-                }
+            if explicit is None:
+                requested = (
+                    _goal_delegation_requested(
+                        request.user_message, interpretation.work_passage
+                    )
+                    if interpretation.complete_goal and request.goal_id is not None
+                    else _work_requested(request.user_message, interpretation.work_passage)
+                )
+                if not requested:
+                    return {
+                        **result,
+                        "action_message": "Give a direct instruction for the work you want to start.",
+                    }
             result["work_proposal"] = {
                 "outcome": interpretation.work_outcome,
                 "kind": interpretation.work_kind,
@@ -583,7 +587,47 @@ def _decision_requested(choice: str, work_id: str, passage: str) -> bool:
     return re.match(r"^(?:please\s+)?(?:i\s+)?" + verbs + r"\b", text.strip(), re.I) is not None
 
 
-def _work_requested(message: str, passage: str, *, complete_goal: bool = False) -> bool:
+def _goal_delegation_requested(message: str, passage: str) -> bool:
+    """The typed interpretation supplies intent. Check its current authored passage."""
+
+    text, directive = message.lstrip(), passage.lstrip()
+    offset = text.find(directive)
+    if offset < 0:
+        return False
+    preceding = text[:offset].rstrip()
+    if preceding and not preceding.endswith((".", "!", "?")):
+        return False
+    if directive.startswith(('"', "'", "“", "‘", "\x60", ">")) or any(
+        quote.start() <= offset < quote.end()
+        for quote in re.finditer(
+            r'"[^"]*"|“[^”]*”|‘[^’]*’|(?<!\w)\'[^\'\n]*\'(?!\w)|'
+            r'\x60[^\x60]*\x60|^[ \t]*>[^\n]*',
+            text, re.M,
+        )
+    ):
+        return False
+    non_directive = (
+        r"^(?:please\s+)?(?:if|unless|imagine|suppose|hypothetically|"
+        r"never|do\s+not|don['’]t|hold\s+off|"
+        r"i\s+(?:do\s+not|don['’]t)\s+(?:want|need)\s+you\s+to)\b"
+    )
+    information_request = (
+        r"^(?:(?:can|could|would|will)\s+you\s+)?(?:please\s+)?"
+        r"(?:explain|tell\s+me|describe|summarize|outline)\b"
+    )
+    information_question = directive.rstrip().endswith("?") and re.match(
+        r"^(?:what|how|why|where|when|which|who|whether|is|are|has|have|do|does|did|should)\b",
+        directive, re.I,
+    )
+    return not (
+        re.match(non_directive, text, re.I)
+        or re.match(non_directive, directive, re.I)
+        or re.match(information_request, directive, re.I)
+        or information_question
+    )
+
+
+def _work_requested(message: str, passage: str) -> bool:
     """Conservative issuance check; copied source words are not a current directive."""
     if not message.lstrip().startswith(passage) or passage.lstrip().startswith(
         ('"', "'", "`", ">")
@@ -597,8 +641,6 @@ def _work_requested(message: str, passage: str, *, complete_goal: bool = False) 
         r"ask|help|get|update|review|"
         r"check|investigate)"
     )
-    if complete_goal:
-        verbs = r"(?:complete|finish|achieve|pursue|execute|go|take|get|do)"
     return re.match(r"^" + polite + preference + verbs + r"\b", passage.lstrip(), re.I) is not None
 
 

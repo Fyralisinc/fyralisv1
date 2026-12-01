@@ -939,9 +939,25 @@ class WorkRunner:
                 )
                 write_connection = self.dispatcher.write_connection(principal, invocation.tool)
             except (ToolRejected, PermissionError, ValueError) as error:
+                feedback = "Correct the typed step input: " + str(error)
+                if isinstance(error, ToolRejected) and error.feedback.code in {
+                    "argument_type_invalid", "producer_query_changed",
+                }:
+                    attempted = decision.invocation
+                    fingerprint = hashlib.sha256(canonical_json([
+                        decision.step_key, attempted.tool.model_dump(mode="json"),
+                        attempted.arguments_json, error.feedback.code,
+                    ]).encode()).hexdigest()[:16]
+                    feedback += " Rejected input " + fingerprint + "."
+                    if frame.messages and frame.messages[-1] == feedback:
+                        return frame.model_copy(update={
+                            "phase": "idle",
+                            "status": "needs_attention",
+                            "messages": (*frame.messages, "The same rejected input was repeated. " + feedback),
+                        })
                 return frame.model_copy(update={
                     "phase": "idle",
-                    "messages": (*frame.messages, "Correct the typed step input: " + str(error)),
+                    "messages": (*frame.messages, feedback),
                 })
             if invocation.tool not in {t.tool for t in self._catalog(principal, frame)}:
                 changes["messages"] = (*frame.messages, "Discover a permitted work tool.")

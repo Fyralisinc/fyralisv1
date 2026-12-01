@@ -189,12 +189,22 @@ def test_atomic_wire_requires_passage_and_contextual_fields() -> None:
     assert "contextual_objects" in belief["properties"]
 
 
-def test_atomic_provider_stages_in_one_native_author_turn() -> None:
+@pytest.mark.parametrize("search_rounds", [0, 1])
+def test_atomic_provider_stages_in_one_native_author_turn(search_rounds) -> None:
     fixture = _issued_fixture()
+    turn = fixture.turn.model_copy(update={
+        "remaining_search_rounds": search_rounds,
+        "allowed_tools": tuple(
+            tool for tool in fixture.turn.allowed_tools
+            if search_rounds or tool is not SemanticToolName.SEARCH_MEMORY
+        ),
+    })
     calls = []
 
     def runner(command, prompt, workspace, timeout, environment, abort=None):
         calls.append((command, prompt))
+        assert "mcp_servers.fyralis_search.tool_timeout_sec=96.0" in command
+        assert timeout == (216 if search_rounds else 120)
         assert "A Done ticket does not settle a wider pursuit" in prompt
         assert "missing raw test logs do not undo the source's reported scoped completion" in prompt
         assert "the original passage must attribute a consequential role" in prompt
@@ -218,7 +228,7 @@ def test_atomic_provider_stages_in_one_native_author_turn() -> None:
         belief.pop("inherit_prior_support")
         belief["contextual_objects"] = []
         submission = reference_choices(
-            reconciliation_request(fixture.turn, identity_pending=True)
+            reconciliation_request(turn, identity_pending=True)
         ).display(submission)
         jsonschema.validate(submission, visible_schema)
 
@@ -238,11 +248,11 @@ def test_atomic_provider_stages_in_one_native_author_turn() -> None:
 
     provider = CodexCliProvider(CodexCliConfig(), tool_runner=runner)
     result = provider.propose_atomic_joint_batch(
-        fixture.turn,
+        turn,
         [{"source": "S1", "passages": [{"handle": "S1/P1", "start": 0, "end": 20}]}],
         fixture.search,
         lambda _: {},
-        lambda: fixture.turn,
+        lambda: turn,
         validate_atomic_joint=lambda value: None,
     )
     assert result["identity_batch"] is None
@@ -250,6 +260,7 @@ def test_atomic_provider_stages_in_one_native_author_turn() -> None:
     command, prompt = calls[0]
     enabled = next(part for part in command if "enabled_tools=" in part)
     assert "lookup_objects" in enabled
+    assert ("search_memory" in enabled) is bool(search_rounds)
     assert "apply_identity_decisions" not in enabled + prompt
     assert "stage_state_changes" in enabled and "amend_state_changes" in enabled
     assert "identity_sources=" in prompt
@@ -315,7 +326,7 @@ def test_atomic_corrector_exposes_the_selected_goal_replacement_schema() -> None
             "\nPROPOSAL_TARGET_REVIEW_JSON_END"
         )[0])
         assert packet["state_discovery_omissions"] == list(turn.state_discovery_omissions)
-        assert "current_beliefs may be a keyed delta" in prompt
+        assert "only changed current_beliefs entries" in prompt
         visible_schema = json.loads(
             prompt.split("NATIVE_STAGE_SUBMISSION_SCHEMA_JSON_BEGIN\n")[1].split(
                 "\nNATIVE_STAGE_SUBMISSION_SCHEMA_JSON_END"
@@ -371,7 +382,7 @@ def test_atomic_corrector_exposes_the_selected_goal_replacement_schema() -> None
     "historical", [False, "full-wire", "direct-defaults"],
     ids=["current-wire", "saved-full-wire", "saved-direct-defaults"],
 )
-def test_atomic_saved_checkpoint_recovers_through_native_read_and_empty_amendment(
+def test_atomic_saved_checkpoint_is_automatically_delivered_and_revalidated(
     corrector, historical
 ):
     shared = _issued_fixture()
@@ -387,6 +398,8 @@ def test_atomic_saved_checkpoint_recovers_through_native_read_and_empty_amendmen
     belief = submission["response"]["objects"][0]["beliefs"][0]
     belief.pop("belief")
     belief.pop("inherit_prior_support")
+    if not corrector and not historical:
+        belief["current_answer"] += " Preserve the complete draft across restart." * 715
     # A new author still uses the strict current tool. Historical bytes enter
     # only through the existing saved-draft or selected-correction readers.
     submission["response"].pop("no_change_evidence_handles", None)
@@ -436,7 +449,7 @@ def test_atomic_saved_checkpoint_recovers_through_native_read_and_empty_amendmen
         )
 
     def lost_terminal(command, prompt, workspace, timeout, environment, abort=None):
-        assert "NATIVE DRAFT RECOVERY" not in prompt
+        assert ("NATIVE DRAFT RECOVERY" in prompt) is corrector
         choices = reference_choices(reconciliation_request(shared.turn, identity_pending=True))
 
         async def stage():
@@ -461,6 +474,7 @@ def test_atomic_saved_checkpoint_recovers_through_native_read_and_empty_amendmen
     with pytest.raises(CodexCliTimeout):
         invoke(lost_terminal)
     saved = copy.deepcopy(checkpoints[-1])
+    assert saved == checkpoints[-1]
     if historical and not corrector:
         from fyralis.providers.state_review_session import StateReviewSession
 
@@ -484,41 +498,57 @@ def test_atomic_saved_checkpoint_recovers_through_native_read_and_empty_amendmen
 
     with pytest.raises(ValueError, match="not issued in this conversation"):
         invoke(premature_terminal, saved)
-    assert len(validations) == before
-    operations = []
+    # The old digest cannot acknowledge the draft, even though reopening now
+    # revalidates it automatically before the author receives the full packet.
+    assert len(validations) > before
+    before = len(validations)
 
     def recover(command, prompt, workspace, timeout, environment, abort=None):
-        assert "NATIVE DRAFT RECOVERY" in prompt
-        assert "read_state_draft(query:{})" in prompt
-        assert "updates:[] is permitted" in prompt
+        packet = json.loads(
+            prompt.split("NATIVE DRAFT RECOVERY JSON BEGIN\n")[1].split(
+                "\nNATIVE DRAFT RECOVERY JSON END"
+            )[0]
+        )
         choices = reference_choices(reconciliation_request(shared.turn, identity_pending=True))
+        assert choices.decode(packet["submission"]) == saved["payload"]
+        if not corrector:
+            assert "BELIEF_RECONCILIATION_REQUEST_JSON_BEGIN" not in prompt
+            checks = packet.get("source_support_checks", [])
+            if checks:
+                allowed = json.loads(prompt.split("ALLOWED_ORIGINALS_BY_CHECK\n", 1)[1].splitlines()[0])
+                originals = json.loads(prompt.split("ISSUED_SOURCE_ORIGINALS\n", 1)[1].splitlines()[0])
+                issued = {row["handle"] for row in originals}
+                assert issued == {row["evidence"] for row in packet["source_support_originals"]}
+                assert all(row["content"] for row in originals)
+                assert allowed == {
+                    row["target"]: sorted(set(row["basis_evidence_handles"]) & issued)
+                    for row in checks
+                }
+                assert all(allowed.values())
+        if historical and not corrector:
+            # Old drafts lacked the current source support decisions. Recovery
+            # must deliver the whole draft with the current unmet requirements.
+            assert packet["feedback"]["settled"] is False
+            assert packet["requires_validation"]
 
-        async def finish():
-            async with client(command, environment) as sdk:
-                operations.append("read")
-                read = await sdk.call_tool("read_state_draft", {"query": {}})
-                pending = read.structured_content
-                assert choices.decode(pending["submission"]) == saved["payload"]
-                assert pending["requires_validation"]
-                operations.append("amend")
-                receipt = await assess_fixture_support(sdk, await sdk.call_tool(
-                    "amend_state_changes",
-                    {
-                        "amendment": {
-                            "updates": [],
-                        }
-                    },
-                ))
-                assert receipt.structured_content["settled"], receipt
-                return {"result": {"done": True}}
+            async def correct():
+                async with client(command, environment) as sdk:
+                    receipt = await assess_fixture_support(sdk, await sdk.call_tool(
+                        "amend_state_changes", {"amendment": {"updates": []}}
+                    ))
+                    assert receipt.structured_content["settled"], receipt
 
+            asyncio.run(correct())
+        else:
+            assert packet["settled"] is True
+        if not corrector and not historical:
+            assert len(json.dumps(packet).encode()) > 31_000
         Path(command[command.index("--output-last-message") + 1]).write_text(
-            json.dumps(asyncio.run(finish()))
+            json.dumps({"result": {"done": True}})
         )
         return subprocess.CompletedProcess(command, 0, "", "")
 
     result = invoke(recover, saved)
-    assert operations == ["read", "amend"]
     assert len(validations) > before
     from fyralis.providers.native_joint_wire import expand
 
@@ -1278,3 +1308,68 @@ def test_core_participation_packet_keeps_people_and_all_referenced_goal_owners()
     assert len(inputs["evidence"]) == len(request.evidence)
     assert len(inputs["current_goals"]) == len(request.goals)
     assert request.model_dump_json() == before
+
+
+@pytest.mark.parametrize("known_usage", [True, False])
+def test_atomic_author_recovers_saved_search_before_staging(known_usage):
+    fixture = _issued_fixture()
+    fixture.scenario = "match"
+    launches = []
+
+    def run(command, prompt, workspace, timeout, environment, abort=None):
+        launches.append(prompt)
+
+        async def interact():
+            async with client(command, environment) as sdk:
+                enabled = next(part for part in command if "enabled_tools=" in part)
+                assert "search_memory" not in enabled
+                assert "checkpoint milestone was previously August 1" in prompt
+                assert "NATIVE DRAFT RECOVERY JSON BEGIN" not in prompt
+                submission = {"identity_batch": None, **final()}
+                submission["response"].pop("no_change_evidence_handles")
+                submission["response"].pop("investigation_assessment")
+                belief = submission["response"]["objects"][0]["beliefs"][0]
+                belief.pop("belief")
+                belief.pop("inherit_prior_support")
+                belief["contextual_objects"] = []
+                choices = reference_choices(reconciliation_request(fixture.turn, identity_pending=True))
+                receipt = await assess_fixture_support(sdk, await sdk.call_tool(
+                    "stage_state_changes", {"submission": choices.display(submission)}
+                ))
+                assert receipt.structured_content.get("settled"), receipt
+
+
+        if len(launches) == 1:
+            # Raise outside the SDK context so transport receives the original typed timeout.
+            async def search():
+                async with client(command, environment) as sdk:
+                    result = await sdk.call_tool(
+                        "search_memory", {"questions": ["Find Lantern's release register"]},
+                    )
+                    assert not result.is_error
+            asyncio.run(search())
+            failure = CodexCliTimeout("Author timed out before staging")
+            failure.usage_settled = known_usage
+            raise failure
+        asyncio.run(interact())
+        Path(command[command.index("--output-last-message") + 1]).write_text(
+            json.dumps({"result": {"done": True}})
+        )
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    provider = CodexCliProvider(CodexCliConfig(), tool_runner=run)
+
+    def invoke():
+        return provider.propose_atomic_joint_batch(
+            fixture.turn, [{"source": "S1", "passages": []}], fixture.search,
+            lambda _: {}, lambda: fixture.turn, validate_atomic_joint=lambda _: None,
+        )
+
+    if known_usage:
+        assert invoke()["response"]["kind"] == "finalize"
+        assert len(launches) == 2
+    else:
+        with pytest.raises(CodexCliTimeout):
+            invoke()
+        assert len(launches) == 1
+    assert fixture.searches == [("Find Lantern's release register",)]

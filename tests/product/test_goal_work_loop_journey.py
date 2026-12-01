@@ -1946,3 +1946,42 @@ def test_partial_intervention_is_observed_before_replanning(goal_company, tmp_pa
     assert any(
         json.loads(e.candidate.content).get("kind") == "native_work_retirement" for e in originals
     )
+
+
+def test_resume_after_declined_next_reassesses_without_replaying_consumed_attempt(
+    goal_company, tmp_path,
+):
+    from fyralis.semantic_loop import GoalNextAnswer
+
+    _, _, principal, _, service, initial, model, effects = install_world(goal_company, tmp_path)
+    assessed = service.advance_pursuit(principal, initial.pursuit_id)
+    assert (assessed.status, assessed.phase) == ("active", "select")
+    # Seed the reassessment entry point after the earlier intervention was cleared.
+    with service.pursuits.claim(principal, assessed.pursuit_id) as token:
+        service.pursuits.change(
+            principal, assessed.pursuit_id, token, "ready-to-reassess", "fixture",
+            {"phase": "reassess"},
+        )
+    assessed = service.advance_pursuit(principal, assessed.pursuit_id)
+    assert (assessed.status, assessed.phase) == ("active", "select")
+    model.recommendation = lambda *args: GoalNextAnswer(status="insufficient_context")
+    stopped = service.advance_pursuit(principal, initial.pursuit_id)
+    assert (stopped.status, stopped.phase, stopped.wait_reason) == (
+        "needs_attention", "reassess", "no_supported_next",
+    )
+    consumed = f"{stopped.pursuit_id}:{stopped.cycle}:reassess:{stopped.attempt}"
+    prior_receipt = service.pursuits.receipt(principal, stopped.pursuit_id, consumed, "assessed")
+    assert prior_receipt is not None
+    saved_effects = effects.read_bytes()
+    resumed = service.control_pursuit(
+        principal, stopped.pursuit_id, command_id="resume-after-declined-next",
+        expected_version=stopped.version, kind="resume",
+    )
+    assert resumed.attempt == stopped.attempt + 1 and resumed.allowance == stopped.allowance
+    completed = service.advance_pursuit(principal, resumed.pursuit_id)
+    assert (completed.status, completed.phase) == ("active", "select"), completed.message
+    fresh = f"{completed.pursuit_id}:{completed.cycle}:reassess:{resumed.attempt}"
+    assert fresh != consumed
+    assert service.pursuits.receipt(principal, completed.pursuit_id, fresh, "assessed") is not None
+    assert service.pursuits.receipt(principal, stopped.pursuit_id, consumed, "assessed") == prior_receipt
+    assert effects.read_bytes() == saved_effects

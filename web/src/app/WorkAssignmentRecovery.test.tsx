@@ -953,3 +953,37 @@ it("separates a saved change from its pending independent check when tool detail
   expect(remaining.queryByText(detail.baseline!.finding)).toBeNull();
   expect(screen.queryByRole("region", { name: "Verified result" })).toBeNull();
 });
+
+it("names the saved step and who needs to act when the host blocks a handoff", async () => {
+  const id = "goal-pursuit:host-blocked";
+  const detail: AssignmentDetail = {
+    assignment: {
+      assignment_id: id, pursuit_id: id, goal_id: "goal", goal_version: "v1",
+      title: "Check the issue for the release", instruction: "See this through.",
+      version: 4, status: "needs_attention", phase: "handoff",
+      wait_reason: "WorkConflict", current_goal: true,
+    },
+    earlier_runs: [], jobs: [], active_work_id: null, decision_id: null,
+    baseline: null, observation: null, history_limited: false,
+    handoff_step: "Read Jira issue 100 and record its current title and status.",
+    blocker: {
+      reason: "Your workspace administrator needs to authorize this step.",
+      resolution: "No action is needed from you.",
+    },
+  };
+  vi.mocked(useDecision).mockReturnValue({} as ReturnType<typeof useDecision>);
+  vi.spyOn(workApi, "assignment").mockResolvedValue(detail);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <GoalDraftProvider>
+        <WorkAssignment id={id} onOpenGoal={vi.fn()} onOpenEvidence={vi.fn()} />
+      </GoalDraftProvider>
+    </QueryClientProvider>,
+  );
+  const current = within(await screen.findByRole("region", { name: "Current step" }));
+  expect(current.getByRole("heading", { name: detail.handoff_step })).toBeVisible();
+  expect(current.getByRole("status")).toHaveTextContent("Blocked");
+  expect(current.getByText(detail.blocker!.reason)).toBeVisible();
+  expect(current.getByText(detail.blocker!.resolution)).toBeVisible();
+  expect(current.queryByRole("button")).toBeNull();
+});

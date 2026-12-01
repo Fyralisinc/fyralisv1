@@ -8,7 +8,7 @@ from fyralis.evidence import EvidenceCandidate, EvidenceKind, EvidenceLedger, Re
 from fyralis.foundation import AccessLabel, RunId, SourceInstanceId
 from fyralis.retrieval import RetrievalHandleError
 from fyralis.semantic_loop import (
-    AnswerCall, AnswerSegment, SemanticExecutionConfig, SemanticTurnResponse,
+    AnswerCall, AnswerSegment, MessageInterpretation, SemanticExecutionConfig, SemanticTurnResponse,
 )
 from tests.retrieval.conftest import commit_evidence, principal
 
@@ -211,3 +211,58 @@ def test_product_ask_delivers_the_slack_original_linking_to_a_pull_request(
     )
     assert replay.answer.replayed and model.calls == 1
     assert replay.answer.segments == released.answer.segments
+
+
+def test_followup_retrieves_current_source_and_keeps_history_for_the_answer(
+    connection_factory, tenant, monkeypatch,
+):
+    from fyralis.semantic_loop.question_intent import NATIVE_CONVERSATION_HISTORY
+
+    evidence = commit_evidence(
+        EvidenceLedger(connection_factory), tenant, source="staging", item="fee",
+        content="Slack channel: platform\n\nIn staging, the MIN_PROTOCOL_FEE is 3 credits.",
+    )
+    question = "In the platform Slack channel, what was MIN_PROTOCOL_FEE in staging? Cite the message."
+    history = (
+        NATIVE_CONVERSATION_HISTORY + "authorized dialogue):\n"
+        "Founder: What held up the mobile release candidate?\n"
+        "Assistant (earlier interpretation, not company evidence): The mobile release needed review."
+    )
+
+    class Provider:
+        calls = 0
+
+        def deliberate(self, turn):
+            self.calls += 1
+            assert turn.context.trigger.question == question + history
+            assert turn.question_user_message == question
+            original, = [row for row in turn.context.visible_evidence
+                         if row.content == evidence.candidate.content]
+            return SemanticTurnResponse(calls=(AnswerCall(
+                segments=(AnswerSegment(text="3 credits.", factual=True,
+                                        citation_handles=(original.handle,)),),
+                coverage_statement="The staging Slack report.",
+                message_interpretation=MessageInterpretation(),
+            ),))
+
+    model = Provider()
+    app = compose_runtime(connection_factory, model)
+    queries = []
+    bootstrap = app.retrieval.bootstrap
+
+    def capture(tenant_id, viewer, native_request, **kwargs):
+        queries.append(native_request.question)
+        return bootstrap(tenant_id, viewer, native_request, **kwargs)
+
+    monkeypatch.setattr(app.retrieval, "bootstrap", capture)
+    viewer = principal(tenant)
+    request = QuestionRequest(
+        tenant_id=tenant, principal=viewer, question_run_id=RunId("followup-current-source"),
+        question=question + history, user_message=question,
+        config=SemanticExecutionConfig(product_question=True, max_search_rounds=0),
+    )
+    answer = app.answering.ask_with_receipt(request)
+    assert queries == [question]
+    assert model.calls == 1 and answer.answer.searches == 0
+    assert answer.answer.segments[0].citations[0].evidence_id == evidence.evidence_id
+    app.answering.reauthorize(viewer, answer)

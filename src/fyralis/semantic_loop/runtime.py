@@ -2733,6 +2733,7 @@ class SemanticLoop:
             ),
             question_work_available=request.question_work_available,
             question_work_id=request.question_work_id,
+            question_assignment_context=request.question_assignment_context,
             question_workflow_controls=request.question_workflow_controls,
             capability_context=request.capability_context,
             question_state_entry_version_ids=(

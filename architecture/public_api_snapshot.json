@@ -1,6 +1,106 @@
 {
   "fyralis.answering.goal_gap_types.GapAssessment": {
     "$defs": {
+      "AssignmentQuestionContext": {
+        "additionalProperties": false,
+        "description": "Authorized saved status for a read-only question about a Work assignment.",
+        "properties": {
+          "assignment_id": {
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "blocker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Blocker"
+          },
+          "current_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Current Step"
+          },
+          "goal_id": {
+            "title": "Goal Id",
+            "type": "string"
+          },
+          "next_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Next Action"
+          },
+          "phase": {
+            "title": "Phase",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "wait_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Wait Reason"
+          },
+          "waiting_for": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Waiting For"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "goal_id",
+          "title",
+          "status",
+          "phase",
+          "version"
+        ],
+        "title": "AssignmentQuestionContext",
+        "type": "object"
+      },
       "BootstrapMode": {
         "enum": [
           "assimilation",
@@ -5308,6 +5408,34 @@
             "title": "Learning Run Inputs",
             "type": "array"
           },
+          "message_assignment": {
+            "anyOf": [
+              {
+                "enum": [
+                  "work",
+                  "pursue_goal",
+                  "assess_goal"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Message Assignment"
+          },
+          "message_assignment_context": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AssignmentQuestionContext"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "message_context": {
             "anyOf": [
               {
@@ -6540,6 +6668,106 @@
   },
   "fyralis.answering.goal_gap_types.GapFrozenRequest": {
     "$defs": {
+      "AssignmentQuestionContext": {
+        "additionalProperties": false,
+        "description": "Authorized saved status for a read-only question about a Work assignment.",
+        "properties": {
+          "assignment_id": {
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "blocker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Blocker"
+          },
+          "current_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Current Step"
+          },
+          "goal_id": {
+            "title": "Goal Id",
+            "type": "string"
+          },
+          "next_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Next Action"
+          },
+          "phase": {
+            "title": "Phase",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "wait_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Wait Reason"
+          },
+          "waiting_for": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Waiting For"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "goal_id",
+          "title",
+          "status",
+          "phase",
+          "version"
+        ],
+        "title": "AssignmentQuestionContext",
+        "type": "object"
+      },
       "BootstrapMode": {
         "enum": [
           "assimilation",
@@ -9801,6 +10029,34 @@
             "title": "Learning Run Inputs",
             "type": "array"
           },
+          "message_assignment": {
+            "anyOf": [
+              {
+                "enum": [
+                  "work",
+                  "pursue_goal",
+                  "assess_goal"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Message Assignment"
+          },
+          "message_assignment_context": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AssignmentQuestionContext"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "message_context": {
             "anyOf": [
               {
@@ -10704,6 +10960,106 @@
   },
   "fyralis.answering.goal_gap_types.GapHistoryPage": {
     "$defs": {
+      "AssignmentQuestionContext": {
+        "additionalProperties": false,
+        "description": "Authorized saved status for a read-only question about a Work assignment.",
+        "properties": {
+          "assignment_id": {
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "blocker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Blocker"
+          },
+          "current_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Current Step"
+          },
+          "goal_id": {
+            "title": "Goal Id",
+            "type": "string"
+          },
+          "next_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Next Action"
+          },
+          "phase": {
+            "title": "Phase",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "wait_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Wait Reason"
+          },
+          "waiting_for": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Waiting For"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "goal_id",
+          "title",
+          "status",
+          "phase",
+          "version"
+        ],
+        "title": "AssignmentQuestionContext",
+        "type": "object"
+      },
       "BootstrapMode": {
         "enum": [
           "assimilation",
@@ -16120,6 +16476,34 @@
             "title": "Learning Run Inputs",
             "type": "array"
           },
+          "message_assignment": {
+            "anyOf": [
+              {
+                "enum": [
+                  "work",
+                  "pursue_goal",
+                  "assess_goal"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Message Assignment"
+          },
+          "message_assignment_context": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AssignmentQuestionContext"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "message_context": {
             "anyOf": [
               {
@@ -17322,6 +17706,106 @@
   },
   "fyralis.answering.goal_gap_types.GapRefresh": {
     "$defs": {
+      "AssignmentQuestionContext": {
+        "additionalProperties": false,
+        "description": "Authorized saved status for a read-only question about a Work assignment.",
+        "properties": {
+          "assignment_id": {
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "blocker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Blocker"
+          },
+          "current_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Current Step"
+          },
+          "goal_id": {
+            "title": "Goal Id",
+            "type": "string"
+          },
+          "next_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Next Action"
+          },
+          "phase": {
+            "title": "Phase",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "wait_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Wait Reason"
+          },
+          "waiting_for": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Waiting For"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "goal_id",
+          "title",
+          "status",
+          "phase",
+          "version"
+        ],
+        "title": "AssignmentQuestionContext",
+        "type": "object"
+      },
       "BootstrapMode": {
         "enum": [
           "assimilation",
@@ -20637,6 +21121,34 @@
             "title": "Learning Run Inputs",
             "type": "array"
           },
+          "message_assignment": {
+            "anyOf": [
+              {
+                "enum": [
+                  "work",
+                  "pursue_goal",
+                  "assess_goal"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Message Assignment"
+          },
+          "message_assignment_context": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AssignmentQuestionContext"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "message_context": {
             "anyOf": [
               {
@@ -21710,6 +22222,106 @@
   },
   "fyralis.answering.goal_next_types.FrozenGoalNext": {
     "$defs": {
+      "AssignmentQuestionContext": {
+        "additionalProperties": false,
+        "description": "Authorized saved status for a read-only question about a Work assignment.",
+        "properties": {
+          "assignment_id": {
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "blocker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Blocker"
+          },
+          "current_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Current Step"
+          },
+          "goal_id": {
+            "title": "Goal Id",
+            "type": "string"
+          },
+          "next_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Next Action"
+          },
+          "phase": {
+            "title": "Phase",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "wait_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Wait Reason"
+          },
+          "waiting_for": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Waiting For"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "goal_id",
+          "title",
+          "status",
+          "phase",
+          "version"
+        ],
+        "title": "AssignmentQuestionContext",
+        "type": "object"
+      },
       "BootstrapMode": {
         "enum": [
           "assimilation",
@@ -27168,6 +27780,34 @@
             "title": "Learning Run Inputs",
             "type": "array"
           },
+          "message_assignment": {
+            "anyOf": [
+              {
+                "enum": [
+                  "work",
+                  "pursue_goal",
+                  "assess_goal"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Message Assignment"
+          },
+          "message_assignment_context": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AssignmentQuestionContext"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "message_context": {
             "anyOf": [
               {
@@ -30962,6 +31602,106 @@
   },
   "fyralis.answering.goal_next_types.ReleasedGoalNext": {
     "$defs": {
+      "AssignmentQuestionContext": {
+        "additionalProperties": false,
+        "description": "Authorized saved status for a read-only question about a Work assignment.",
+        "properties": {
+          "assignment_id": {
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "blocker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Blocker"
+          },
+          "current_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Current Step"
+          },
+          "goal_id": {
+            "title": "Goal Id",
+            "type": "string"
+          },
+          "next_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Next Action"
+          },
+          "phase": {
+            "title": "Phase",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "wait_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Wait Reason"
+          },
+          "waiting_for": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Waiting For"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "goal_id",
+          "title",
+          "status",
+          "phase",
+          "version"
+        ],
+        "title": "AssignmentQuestionContext",
+        "type": "object"
+      },
       "BootstrapMode": {
         "enum": [
           "assimilation",
@@ -36454,6 +37194,34 @@
             "title": "Learning Run Inputs",
             "type": "array"
           },
+          "message_assignment": {
+            "anyOf": [
+              {
+                "enum": [
+                  "work",
+                  "pursue_goal",
+                  "assess_goal"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Message Assignment"
+          },
+          "message_assignment_context": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AssignmentQuestionContext"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "message_context": {
             "anyOf": [
               {
@@ -37594,6 +38362,106 @@
   },
   "fyralis.answering.goal_outcome_types.FrozenGoalOutcome": {
     "$defs": {
+      "AssignmentQuestionContext": {
+        "additionalProperties": false,
+        "description": "Authorized saved status for a read-only question about a Work assignment.",
+        "properties": {
+          "assignment_id": {
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "blocker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Blocker"
+          },
+          "current_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Current Step"
+          },
+          "goal_id": {
+            "title": "Goal Id",
+            "type": "string"
+          },
+          "next_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Next Action"
+          },
+          "phase": {
+            "title": "Phase",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "wait_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Wait Reason"
+          },
+          "waiting_for": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Waiting For"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "goal_id",
+          "title",
+          "status",
+          "phase",
+          "version"
+        ],
+        "title": "AssignmentQuestionContext",
+        "type": "object"
+      },
       "BootstrapMode": {
         "enum": [
           "assimilation",
@@ -40892,6 +41760,34 @@
             },
             "title": "Learning Run Inputs",
             "type": "array"
+          },
+          "message_assignment": {
+            "anyOf": [
+              {
+                "enum": [
+                  "work",
+                  "pursue_goal",
+                  "assess_goal"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Message Assignment"
+          },
+          "message_assignment_context": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AssignmentQuestionContext"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "message_context": {
             "anyOf": [
@@ -50919,6 +51815,106 @@
   },
   "fyralis.answering.types.QuestionReleaseReceipt": {
     "$defs": {
+      "AssignmentQuestionContext": {
+        "additionalProperties": false,
+        "description": "Authorized saved status for a read-only question about a Work assignment.",
+        "properties": {
+          "assignment_id": {
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "blocker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Blocker"
+          },
+          "current_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Current Step"
+          },
+          "goal_id": {
+            "title": "Goal Id",
+            "type": "string"
+          },
+          "next_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Next Action"
+          },
+          "phase": {
+            "title": "Phase",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "wait_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Wait Reason"
+          },
+          "waiting_for": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Waiting For"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "goal_id",
+          "title",
+          "status",
+          "phase",
+          "version"
+        ],
+        "title": "AssignmentQuestionContext",
+        "type": "object"
+      },
       "BootstrapMode": {
         "enum": [
           "assimilation",
@@ -54525,6 +55521,34 @@
             "title": "Learning Run Inputs",
             "type": "array"
           },
+          "message_assignment": {
+            "anyOf": [
+              {
+                "enum": [
+                  "work",
+                  "pursue_goal",
+                  "assess_goal"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Message Assignment"
+          },
+          "message_assignment_context": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AssignmentQuestionContext"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "message_context": {
             "anyOf": [
               {
@@ -55487,6 +56511,106 @@
   },
   "fyralis.answering.types.QuestionRequest": {
     "$defs": {
+      "AssignmentQuestionContext": {
+        "additionalProperties": false,
+        "description": "Authorized saved status for a read-only question about a Work assignment.",
+        "properties": {
+          "assignment_id": {
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "blocker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Blocker"
+          },
+          "current_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Current Step"
+          },
+          "goal_id": {
+            "title": "Goal Id",
+            "type": "string"
+          },
+          "next_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Next Action"
+          },
+          "phase": {
+            "title": "Phase",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "wait_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Wait Reason"
+          },
+          "waiting_for": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Waiting For"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "goal_id",
+          "title",
+          "status",
+          "phase",
+          "version"
+        ],
+        "title": "AssignmentQuestionContext",
+        "type": "object"
+      },
       "BootstrapMode": {
         "enum": [
           "assimilation",
@@ -59433,6 +60557,34 @@
         "title": "Learning Run Inputs",
         "type": "array"
       },
+      "message_assignment": {
+        "anyOf": [
+          {
+            "enum": [
+              "work",
+              "pursue_goal",
+              "assess_goal"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Message Assignment"
+      },
+      "message_assignment_context": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/AssignmentQuestionContext"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
       "message_context": {
         "anyOf": [
           {
@@ -59922,6 +61074,106 @@
   },
   "fyralis.answering.types.ReleasedQuestionAnswer": {
     "$defs": {
+      "AssignmentQuestionContext": {
+        "additionalProperties": false,
+        "description": "Authorized saved status for a read-only question about a Work assignment.",
+        "properties": {
+          "assignment_id": {
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "blocker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Blocker"
+          },
+          "current_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Current Step"
+          },
+          "goal_id": {
+            "title": "Goal Id",
+            "type": "string"
+          },
+          "next_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Next Action"
+          },
+          "phase": {
+            "title": "Phase",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "wait_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Wait Reason"
+          },
+          "waiting_for": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Waiting For"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "goal_id",
+          "title",
+          "status",
+          "phase",
+          "version"
+        ],
+        "title": "AssignmentQuestionContext",
+        "type": "object"
+      },
       "BootstrapMode": {
         "enum": [
           "assimilation",
@@ -65228,6 +66480,34 @@
             },
             "title": "Learning Run Inputs",
             "type": "array"
+          },
+          "message_assignment": {
+            "anyOf": [
+              {
+                "enum": [
+                  "work",
+                  "pursue_goal",
+                  "assess_goal"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Message Assignment"
+          },
+          "message_assignment_context": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AssignmentQuestionContext"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "message_context": {
             "anyOf": [
@@ -213716,6 +214996,11 @@
             ],
             "default": null
           },
+          "keep_inquiry_open": {
+            "default": false,
+            "title": "Keep Inquiry Open",
+            "type": "boolean"
+          },
           "proposal": {
             "anyOf": [
               {
@@ -218375,6 +219660,11 @@
           }
         ],
         "default": null
+      },
+      "keep_inquiry_open": {
+        "default": false,
+        "title": "Keep Inquiry Open",
+        "type": "boolean"
       },
       "proposal": {
         "anyOf": [
@@ -230943,6 +232233,103 @@
       "factual"
     ]
   },
+  "fyralis.semantic_loop.types.AssignmentQuestionContext": {
+    "additionalProperties": false,
+    "properties": {
+      "assignment_id": {
+        "title": "Assignment Id",
+        "type": "string"
+      },
+      "blocker": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Blocker"
+      },
+      "current_step": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Current Step"
+      },
+      "goal_id": {
+        "title": "Goal Id",
+        "type": "string"
+      },
+      "next_action": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Next Action"
+      },
+      "phase": {
+        "title": "Phase",
+        "type": "string"
+      },
+      "status": {
+        "title": "Status",
+        "type": "string"
+      },
+      "title": {
+        "title": "Title",
+        "type": "string"
+      },
+      "version": {
+        "title": "Version",
+        "type": "integer"
+      },
+      "wait_reason": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Wait Reason"
+      },
+      "waiting_for": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Waiting For"
+      }
+    },
+    "required": [
+      "assignment_id",
+      "goal_id",
+      "title",
+      "status",
+      "phase",
+      "version"
+    ]
+  },
   "fyralis.semantic_loop.types.ContinueInvestigationCall": {
     "$defs": {
       "HandleKind": {
@@ -242437,6 +243824,106 @@
   },
   "fyralis.semantic_loop.types.SemanticRunRequest": {
     "$defs": {
+      "AssignmentQuestionContext": {
+        "additionalProperties": false,
+        "description": "Authorized saved status for a read-only question about a Work assignment.",
+        "properties": {
+          "assignment_id": {
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "blocker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Blocker"
+          },
+          "current_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Current Step"
+          },
+          "goal_id": {
+            "title": "Goal Id",
+            "type": "string"
+          },
+          "next_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Next Action"
+          },
+          "phase": {
+            "title": "Phase",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "wait_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Wait Reason"
+          },
+          "waiting_for": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Waiting For"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "goal_id",
+          "title",
+          "status",
+          "phase",
+          "version"
+        ],
+        "title": "AssignmentQuestionContext",
+        "type": "object"
+      },
       "BootstrapMode": {
         "enum": [
           "assimilation",
@@ -247001,6 +248488,17 @@
         "default": null,
         "title": "Question Actor Object Id"
       },
+      "question_assignment_context": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/AssignmentQuestionContext"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
       "question_reply_target": {
         "anyOf": [
           {
@@ -248064,6 +249562,106 @@
           "missing_citation_handles"
         ],
         "title": "AnswerSupportRepair",
+        "type": "object"
+      },
+      "AssignmentQuestionContext": {
+        "additionalProperties": false,
+        "description": "Authorized saved status for a read-only question about a Work assignment.",
+        "properties": {
+          "assignment_id": {
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "blocker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Blocker"
+          },
+          "current_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Current Step"
+          },
+          "goal_id": {
+            "title": "Goal Id",
+            "type": "string"
+          },
+          "next_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Next Action"
+          },
+          "phase": {
+            "title": "Phase",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "wait_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Wait Reason"
+          },
+          "waiting_for": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Waiting For"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "goal_id",
+          "title",
+          "status",
+          "phase",
+          "version"
+        ],
+        "title": "AssignmentQuestionContext",
         "type": "object"
       },
       "BootstrapMode": {
@@ -255285,6 +256883,17 @@
         "anyOf": [
           {
             "$ref": "#/$defs/PursuitAllowanceView"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "question_assignment_context": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/AssignmentQuestionContext"
           },
           {
             "type": "null"

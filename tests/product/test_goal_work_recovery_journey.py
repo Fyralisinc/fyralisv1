@@ -716,7 +716,7 @@ class BrowserRoutes:
         assert code == status, (code, response)
         return response
 
-    def ask(self, goal, *, message=ASK, request_id="recover-on-original-work-link", timeout=30):
+    def ask(self, goal=None, *, work_id=None, message=ASK, request_id="recover-on-original-work-link", timeout=30):
         async def run():
             code, _, body = await self.send(
                 "POST",
@@ -724,8 +724,8 @@ class BrowserRoutes:
                 {
                     "question": message,
                     "message_text": message,
-                    "goal_id": goal.goal_id,
-                    "goal_version_id": goal.version_id,
+                    **({"goal_id": goal.goal_id, "goal_version_id": goal.version_id} if goal else {}),
+                    **({"work_id": work_id} if work_id else {}),
                     "request_id": request_id,
                 },
             )
@@ -1239,6 +1239,49 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
                     p,
                 )
                 assert any(result["command_id"] in source.candidate.content for source in originals)
+            if exact_verification == "product-resume":
+                from fyralis.providers import CodexCliConfig
+                from fyralis.providers.product_ask_cli import ProductAskCliProvider, parse_product_response
+
+                provider = ProductAskCliProvider(CodexCliConfig())
+                turns = []
+
+                def answer_readback(turn):
+                    turns.append(turn)
+                    _, issued = provider._prepare_question(turn)
+                    catalog = provider.render_payload(issued)["record_catalog"]
+                    source = next(
+                        (item for item in catalog["evidence"] if result["command_id"] in item["content"]),
+                        None,
+                    )
+                    assert source is not None, "The original Work readback must reach the issued Ask input"
+                    assert COMMENT in source["content"]
+                    return parse_product_response(issued, json.dumps({"calls": [{
+                        "tool": "answer",
+                        "segments": [{
+                            "claim": COMMENT, "factual": True, "basis": [source["handle"]],
+                            "conditions": [], "uncertainty": [],
+                        }],
+                        "coverage_statement": "Exact saved Jira verification.",
+                    }]}))
+
+                contacts = tuple(simulator["calls"])
+                with monkeypatch.context() as scope:
+                    from types import SimpleNamespace
+
+                    scope.setattr(runtime.semantic_loop, "_model", SimpleNamespace(deliberate=answer_readback))
+                    reply = employee.ask(work_id=identifier, message="What did the independent Jira readback verify?",
+                                         request_id="ask-about-verified-jira-readback")
+                    reopened = BrowserRoutes(runtime, policies[0], tmp_path).request(
+                        "GET", "/api/ask/" + reply["conversation_id"],
+                    )
+                assert reply["status"] == "completed" and reply["message_work_id"] == identifier
+                assert reply["segments"] == reopened["segments"]
+                segment, = reply["segments"]
+                assert segment["text"] == COMMENT
+                citation, = segment["citations"]
+                assert citation["evidence_id"] in completed["observation"]["verification_evidence_ids"]
+                assert len(turns) == 1 and tuple(simulator["calls"]) == contacts
             (tmp_path / "native-verification-proof.json").write_text(json.dumps({
                 "original_path": path, "url_query": query, "goal": goal.goal_id,
                 "assignment": identifier, "approval": decision_id,

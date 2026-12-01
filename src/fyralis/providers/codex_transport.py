@@ -18,6 +18,8 @@ from uuid import UUID, uuid4
 
 from jsonschema import Draft202012Validator
 
+from fyralis.foundation.pursuit_allowance import PursuitDispatchDenied
+
 _REASONING_EFFORTS = frozenset({"low", "medium", "high", "xhigh"})
 
 
@@ -27,10 +29,15 @@ class NativeStageTerminal(Event):
     """Completion signal shared with a transport that independently meters its requests."""
 
     metered = False
+    prepare_contact: Callable[[tuple[str, ...], str], tuple[tuple[str, ...], str]] | None = None
 
 
 native_stage_terminal: ContextVar[NativeStageTerminal | None] = ContextVar(
     "native_stage_terminal", default=None
+)
+
+native_assimilation_recovery: ContextVar[bool] = ContextVar(
+    "native_assimilation_recovery", default=False
 )
 
 
@@ -83,6 +90,22 @@ class CodexCliTimeout(CodexCliProviderError):
     ) -> None:
         super().__init__(message, failure_category=failure_category)
         self.diagnostics = diagnostics or {}
+        self.usage_settled = False
+
+
+class CodexCliDeliveryInterrupted(CodexCliProviderError):
+    """The qualified gateway settled a response after its CLI stopped receiving it."""
+
+    failure_category = "transport_settled_delivery_interrupted"
+    usage_settled = True
+
+
+class CodexCliInputReservation(PursuitDispatchDenied):
+    """A metered host rejected oversized input before contact while allowance remains."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message, reason="model_limit")
+        self.usage_settled = False
 
 
 class CodexCliExecutionError(CodexCliProviderError):

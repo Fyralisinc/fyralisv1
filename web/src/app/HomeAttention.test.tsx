@@ -366,23 +366,23 @@ describe("Home makes supported intervention directly available", () => {
     }));
     render(<PersonalGoalHome data={data} {...handlers()} />);
     const region = screen.getByRole("region", {
-      name: "Needs you",
+      name: "Also needs you",
     });
-    expect(within(region).getAllByRole("article")).toHaveLength(3);
+    expect(screen.getAllByRole("article")).toHaveLength(3);
     await userEvent.setup().click(
       screen.getByRole("button", {
         name: "Show 3 more",
       }),
     );
-    expect(within(region).getAllByRole("article")).toHaveLength(6);
+    expect(screen.getAllByRole("article")).toHaveLength(6);
     await waitFor(() =>
       expect(
-        within(region).getAllByRole("button", { name: /^Open / })[3],
+        within(region).getAllByRole("button", { name: /^Open / })[2],
       ).toHaveFocus(),
     );
     await userEvent
       .setup()
       .click(screen.getByRole("button", { name: "Show 2 more" }));
-    expect(within(region).getAllByRole("article")).toHaveLength(8);
+    expect(screen.getAllByRole("article")).toHaveLength(8);
   });
 });

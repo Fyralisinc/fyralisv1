@@ -76,6 +76,24 @@ def source_references(question: str) -> tuple[str, ...]:
     return references if len(references) <= 3 else ()
 
 
+
+def linked_source_question(question: str) -> str | None:
+    """Resolve the company record that links to a URL mentioned by the asker."""
+    raw = _raw_question(question)
+    match = re.search(
+        r"\b(?:(slack)\s+)?(messages?|notes?|records?|documents?|issues?)\b"
+        r"[^.!?\n]{0,160}?\b(?:links?(?:\s+to)?|references?|cites?)\s+<?"
+        r"(https?://[^\s<>\"`\])]+)",
+        raw,
+        re.I,
+    )
+    if match is None:
+        return None
+    reference = match.group(3).rstrip(".,;")
+    kind = "messages" if match.group(1) else "sources"
+    return f"{kind} linking to <{reference}>"
+
+
 def explicit_source_read(question: str) -> bool:
     """Preserve strict original reads; an incidental identifier is only a lookup hint."""
     raw = _raw_question(question).strip()

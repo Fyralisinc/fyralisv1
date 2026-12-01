@@ -13,6 +13,7 @@ from fyralis.foundation import (
 )
 from fyralis.retrieval import BootstrapRequest, ReconciliationCoverageInput, RetrievalSnapshot
 from fyralis.semantic_loop import (
+    AssignmentQuestionContext,
     CapabilityView,
     GoalFeedbackContext,
     GoalGapAnswerDetails,
@@ -106,6 +107,9 @@ class QuestionRequest(Contract):
     message_work_id: str | None = Field(
         default=None, min_length=1, max_length=200, exclude_if=lambda v: v is None
     )
+    message_assignment_context: AssignmentQuestionContext | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     message_work_available: bool = Field(default=False, exclude_if=lambda v: not v)
     message_workflow_controls: tuple[WorkflowControlBinding, ...] = Field(
         default=(), exclude_if=lambda v: not v
@@ -131,6 +135,14 @@ class QuestionRequest(Contract):
 
     @model_validator(mode="after")
     def coherent_request(self) -> "QuestionRequest":
+        assignment = self.message_assignment_context
+        if assignment is not None and (
+            assignment.assignment_id != self.message_work_id
+            or self.user_message is not None
+            or self.message_work_available
+            or (self.goal_id is not None and assignment.goal_id != self.goal_id)
+        ):
+            raise ValueError("Assignment context requires its exact read-only scope")
         if self.required_evidence_ids and (
             self.goal_id is None or not set(self.required_evidence_ids) <= set(self.context_evidence_ids)
         ):

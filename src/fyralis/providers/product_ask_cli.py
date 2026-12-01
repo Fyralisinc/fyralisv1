@@ -13,6 +13,7 @@ from pydantic import ValidationError
 from fyralis.providers import goal_gap_wire, goal_next_wire, question_quotes
 from fyralis.providers.codex_cli import (
     CodexCliProvider,
+    _ASSIGNMENT_QUESTION_GUIDANCE,
     _parse_transport_response,
     _provider_payload,
     _strict_output_schema,
@@ -413,7 +414,7 @@ class ProductAskCliProvider(CodexCliProvider):
                     "remaining_search_rounds", "search_limits", "protocol_issues",
                     "repair_scope", "repair_instructions", "question_state_selection_truncated",
                     "goal_saved_context", "goal_saved_context_policy",
-                    "verified_work_lookups",
+                    "verified_work_lookups", "selected_assignment",
                 )
                 if key in payload
             }
@@ -599,6 +600,8 @@ class ProductAskCliProvider(CodexCliProvider):
             + original_policy
             + quote_guidance
         )
+        if request.question_assignment_context is not None:
+            prefix += _ASSIGNMENT_QUESTION_GUIDANCE
         prefix += "\nQUESTION_RECORDS_JSON\n"
         suffix = "" if typed_guidance or request.question_state_composition else (
             "\nFINAL ANSWER CHECK: Answer the current message, not every supplied record. "

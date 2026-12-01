@@ -17,6 +17,7 @@ from fyralis.semantic_loop import (
     LearningHypothesisRequest,
     LearningInvestigationContext,
     LearningOwnerCandidate,
+    LearningSourceReference,
     LearningStateEntryVersion,
     LearningTrajectory,
     SearchResultBundle,
@@ -31,6 +32,7 @@ LEARNING_DELIVERY_TOOLS = frozenset(
         "read_learning_material",
         "read_learning_history",
         "read_learning_source",
+        "read_learning_evidence",
         "search_state_history",
         "finish_learning_explanation",
         "submit_learning_result",
@@ -39,6 +41,21 @@ LEARNING_DELIVERY_TOOLS = frozenset(
         "lookup_investigations",
     }
 )
+
+
+class LearningHistoryReadTarget(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    entry_version_id: str
+    continuation: str | None = None
+    max_pages: int = Field(default=1, ge=1, le=3)
+
+
+class LearningSourceReadTarget(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    source_locator: LearningSourceReference
+    scope: Literal["item", "conversation"] = "item"
+    continuation: str | None = None
+    max_pages: int = Field(default=1, ge=1, le=3)
 
 
 def selected_learning_references(value: object) -> tuple[tuple[str, ...], tuple[str, ...]]:
@@ -136,13 +153,17 @@ def material_page_units(packet: dict[str, Any], limit: int) -> list[dict[str, An
         "capability_need",
         "human_need",
         "remaining_new_investigations",
+        "working_explanation",
         "submission_schema",
+        "reads",
         "capability_publication_schema",
         "capability_choices",
         "target",
         "inquiry",
         "selected_entries",
         "selected_source_pages",
+        "history_read_receipts",
+        "source_read_progress",
         "reused_source_locators",
     )
     ordered = {key: packet[key] for key in first if key in packet}

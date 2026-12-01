@@ -9,6 +9,7 @@ import {
 import { afterEach, expect, it, vi } from "vitest";
 import nativeEnvelope from "../api/fixtures/native-improvement.json";
 import { workApi } from "../api/work";
+import { useUI } from "../state/ui";
 import { WorkHub } from "./WorkHub";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -94,16 +95,25 @@ function setup(envelope: unknown = nativeEnvelope) {
     },
   };
 }
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  useUI.setState({ workResource: undefined, selectedWorkId: undefined });
+  window.history.replaceState({}, "", "/");
+});
+async function openComparison() {
+  if (screen.queryByLabelText("Installed comparison")) return;
+  const destination = await screen.findByRole("link", {
+    name: /^(Work resources|Compare methods)$/,
+  });
+  if (destination.textContent?.includes("Work resources")) {
+    fireEvent.click(destination);
+    fireEvent.click(await screen.findByRole("link", { name: "Compare methods" }));
+  } else {
+    fireEvent.click(destination);
+  }
+}
 async function readComparison() {
-  const advanced = (
-    await screen.findByText("Advanced tools & comparisons", { exact: true })
-  ).closest("details")!;
-  if (!advanced.open) fireEvent.click(advanced.querySelector("summary")!);
-  const panel = (
-    await screen.findByText("Compare methods and results", { exact: true })
-  ).closest("details")!;
-  if (!panel.open) fireEvent.click(panel.querySelector("summary")!);
+  await openComparison();
   const input = await screen.findByLabelText("Installed comparison");
   fireEvent.change(input, { target: { value: evaluation } });
   fireEvent.click(screen.getByRole("button", { name: "Read comparison" }));
@@ -126,9 +136,9 @@ it("renders the native observed result, metrics and an authorized exact source r
   render(<WorkHub />);
   await readComparison();
   await screen.findByText(/observed on cases · Native matched measurements/);
-  expect(
-    screen.getByText(nativeEnvelope.improvement.metrics_json),
-  ).toBeVisible();
+  expect(screen.getByRole("table", { name: /Recorded across/ })).toBeVisible();
+  fireEvent.click(screen.getByText("Recorded measurements"));
+  expect(screen.getByText(nativeEnvelope.improvement.metrics_json)).toBeVisible();
   expect(screen.getByText(nativeEnvelope.improvement.limit)).toBeVisible();
   expect(screen.getByText("5 native source receipts.")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Read source adoption" }));
@@ -177,7 +187,7 @@ it("clears denied source details and succeeds after explicit authorized reading 
     screen.queryByRole("region", { name: "Comparison source" }),
   ).not.toBeInTheDocument();
   host.delaySource(Promise.resolve(json(sourceBody)));
-  fireEvent.click(screen.getByRole("button", { name: "Refresh work" }));
+  fireEvent.click(screen.getByRole("button", { name: "Retry reading work" }));
   await readComparison();
   await screen.findByText(/observed on cases · Native matched measurements/);
   fireEvent.click(screen.getByRole("button", { name: "Read source adoption" }));
@@ -226,12 +236,14 @@ it("discards late comparison and source reads after authority is cleared and ano
     }),
   );
   fireEvent.click(screen.getByRole("button", { name: "Read source adoption" }));
+  fireEvent.click(screen.getByRole("link", { name: "Files" }));
+  await screen.findByRole("button", { name: "Refresh files" });
   host.deny();
   fireEvent.click(screen.getByRole("button", { name: "Refresh files" }));
   await screen.findByText("artifact_denied");
   host.restoreOtherActor();
-  fireEvent.click(screen.getByRole("button", { name: "Refresh work" }));
-  await screen.findByLabelText("Installed comparison");
+  fireEvent.click(screen.getByRole("button", { name: "Retry reading work" }));
+  await openComparison();
   await act(async () => finishSource(json(sourceBody)));
   expect(screen.queryByText(sourceBody.content)).not.toBeInTheDocument();
   expect(screen.queryByText(/observed on cases/)).not.toBeInTheDocument();
@@ -247,16 +259,15 @@ it("discards late comparison and source reads after authority is cleared and ano
       screen.getByRole("button", { name: "Read comparison" }),
     ).toBeDisabled(),
   );
+  fireEvent.click(screen.getByRole("link", { name: "Files" }));
+  await screen.findByRole("button", { name: "Refresh files" });
   host.deny();
   fireEvent.click(screen.getByRole("button", { name: "Refresh files" }));
   await screen.findByText("artifact_denied");
   host.restoreOtherActor();
-  fireEvent.click(screen.getByRole("button", { name: "Refresh work" }));
-  await screen.findByLabelText("Installed comparison");
+  fireEvent.click(screen.getByRole("button", { name: "Retry reading work" }));
+  await openComparison();
   await act(async () => finishComparison(json(nativeEnvelope)));
   expect(screen.queryByText(/observed on cases/)).not.toBeInTheDocument();
-  fireEvent.click(
-    screen.getByText("Compare methods and results", { exact: true }),
-  );
   expect(screen.getByRole("button", { name: "Read comparison" })).toBeEnabled();
 });

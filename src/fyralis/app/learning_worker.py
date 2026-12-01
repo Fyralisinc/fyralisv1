@@ -115,9 +115,12 @@ class BackgroundLearningWorker:
         max_passes: int | None = None,
         goal_reasoning: Any = None,
         hold_on_failure: bool = False,
+        recover_truncated_stream: Callable[[tuple[str, ...]], dict[str, object] | None] | None = None,
     ) -> dict[str, Any]:
         if max_passes is not None and not 1 <= max_passes <= 16:
             raise ValueError("Learning passes per cycle must be between 1 and 16")
+        if recover_truncated_stream is not None and (goal_reasoning is not None or max_passes != 1):
+            raise ValueError("Truncated stream recovery requires one standalone Learning pass")
         scope = state_access_scope_digest(principal)
         digest = workflow_digest(principal)
         with self._worker_lock(principal) as acquired:
@@ -130,7 +133,8 @@ class BackgroundLearningWorker:
                 except Exception as error:
                     review = {"status": "failed", "error": type(error).__name__}
             job = self._claim(
-                principal, scope, digest, fallback_owner_object_id, hold_on_failure=hold_on_failure
+                principal, scope, digest, fallback_owner_object_id,
+                hold_on_failure=hold_on_failure or recover_truncated_stream is not None,
             )
             if job is not None and not self._profile_matches(job):
                 return {
@@ -155,10 +159,19 @@ class BackgroundLearningWorker:
                             goal_reasoning=goal_reasoning,
                             record_failure=False,
                         )
+                        if resumed["status"] == "failed" and recover_truncated_stream is not None:
+                            failed = self._scoped_job(principal, job["job_id"], include_history=False)
+                            recovered = self._resume_truncated_stream(principal, failed, recover_truncated_stream)
+                            if recovered is not None:
+                                resumed = recovered
                         if review is not None:
                             resumed["goal_review"] = review
                         return resumed
             if job is not None and job["status"] not in {"running", "completed"}:
+                if recover_truncated_stream is not None:
+                    recovered = self._resume_truncated_stream(principal, job, recover_truncated_stream)
+                    if recovered is not None:
+                        return recovered
                 return {
                     "status": job["status"],
                     "job_id": job["job_id"],
@@ -171,6 +184,11 @@ class BackgroundLearningWorker:
                     principal, job, max_passes=max_passes, goal_reasoning=goal_reasoning
                 )
             )
+            if result["status"] == "failed" and job is not None and recover_truncated_stream is not None:
+                failed = self._scoped_job(principal, job["job_id"], include_history=False)
+                recovered = self._resume_truncated_stream(principal, failed, recover_truncated_stream)
+                if recovered is not None:
+                    result = recovered
             if review is not None:
                 result["goal_review"] = review
             return result
@@ -265,6 +283,90 @@ class BackgroundLearningWorker:
                 "WHERE tenant_id=%s AND learning_run_id=%s",
                 (job["tenant_id"], passes[-1]["learning_run_id"]),
             ).fetchone()
+
+    def _resume_truncated_stream(
+        self,
+        principal: PrincipalContext,
+        job: dict[str, Any],
+        prepare_retry: Callable[[tuple[str, ...]], dict[str, object] | None],
+    ) -> dict[str, Any] | None:
+        """Checkpoint unsubmitted research under the worker lease before opening another contact."""
+        if job["status"] != "failed":
+            return None
+        result = read_learning_result(job["result"])
+        if result.get("error_type") not in {"CodexCliExecutionError", "CodexCliTimeout"}:
+            return None
+        passes = result.get("passes", ())
+        if not passes:
+            return None
+        pass_id = RunId(passes[-1]["learning_run_id"])
+        native = self._last_pass_state(job)
+        if not native or (
+            native[0] != "inflight"
+            and not (native[0] == "budget_paused" and
+                     (native[1] or {}).get("reason") == "truncated_provider_stream")
+        ):
+            return None
+        with self._connect() as connection:
+            frontier = connection.execute(
+                "SELECT terminal_outcome FROM semantic_runs.learning_batches "
+                "WHERE tenant_id=%s AND learning_run_id=%s AND status='completed'",
+                (str(principal.tenant_id), str(pass_id)),
+            ).fetchone()
+            rows = connection.execute(
+                "SELECT s.seed_id,s.status,c.issued_context,c.issued_digest,"
+                "a.status,a.response_digest,a.response_json "
+                "FROM semantic_runs.learning_seeds s "
+                "LEFT JOIN semantic_runs.learning_conversations c USING (tenant_id,seed_id) "
+                "LEFT JOIN semantic_runs.attempts a ON a.tenant_id=c.tenant_id "
+                "AND a.semantic_run_id=c.seed_id AND a.attempt_number=c.attempt_number "
+                "WHERE s.tenant_id=%s AND s.learning_run_id=%s ORDER BY s.seed_ordinal",
+                (str(principal.tenant_id), str(pass_id)),
+            ).fetchall()
+        selected = tuple(row[0] for row in rows)
+        pending = [row for row in rows if row[1] != "completed"]
+        if (
+            not frontier or not frontier[0] or tuple(frontier[0]["seed_ids"]) != selected
+            or not pending or any(
+                status != "testing" or not context or not digest or attempt != "inflight"
+                or response_digest is not None or response is not None
+                for _, status, context, digest, attempt, response_digest, response in pending
+            )
+        ):
+            return None
+        questions = tuple(row[2]["hypothesis"] for row in pending)
+        receipt = prepare_retry(questions)
+        if receipt is None:
+            return None
+        control = {"tool": "verified_truncated_stream", "arguments": receipt}
+        if native[0] == "inflight":
+            scope = {
+                "tenant_id": principal.tenant_id, "principal": principal, "learning_scope": LEARNING_SCOPE,
+                "observed_through_sequence": job["observed_through_sequence"],
+            }
+            bounds = {
+                key: value for key, value in (
+                    ("min_meaningful_transitions", self.min_transitions),
+                    ("max_meaningful_transitions", self.max_transitions),
+                ) if value is not None
+            }
+            frontier_request = ScientificLearningFrontierRequest(
+                **scope, learning_run_id=pass_id, **bounds,
+            )
+            seed_request = ScientificLearningSeedRequest(
+                **scope, snapshot=RetrievalSnapshot.model_validate_json(json.dumps(job["snapshot"])),
+                fallback_owner_object_id=(
+                    ObjectId(job["fallback_owner_object_id"]) if job["fallback_owner_object_id"] else None
+                ),
+            )
+            self._loop._checkpoint_native_budget(frontier_request, selected, control)
+            self._loop._finish_native_pass(frontier_request, seed_request, replayed=True)
+        elif native[1]["pending_tool"] != control:
+            raise ValueError("Truncated Learning receipt differs from the saved checkpoint")
+        return self._resume_locked(
+            principal, job, self._inspect_job(principal, job), max_passes=1,
+            goal_reasoning=None, record_failure=True,
+        )
 
     def _resume_failed_locked(
         self,

@@ -463,6 +463,22 @@ class GoalReplyProposal(Contract):
     passage: Annotated[str, Field(min_length=1, max_length=2000)]
 
 
+class AssignmentQuestionContext(Contract):
+    """Authorized saved status for a read-only question about a Work assignment."""
+
+    assignment_id: str
+    goal_id: str
+    title: str
+    status: str
+    phase: str
+    version: int
+    wait_reason: str | None = None
+    current_step: str | None = None
+    blocker: str | None = None
+    next_action: str | None = None
+    waiting_for: str | None = None
+
+
 class MessageInterpretation(Contract):
     """A proposed interpretation of the current user message, never write authority."""
 
@@ -1108,6 +1124,9 @@ class SemanticTurnRequest(Contract):
     question_reply_target: HumanReplyTarget | None = Field(default=None, exclude_if=lambda v: v is None)
     question_work_available: bool = Field(default=False, exclude_if=lambda v: not v)
     question_work_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    question_assignment_context: AssignmentQuestionContext | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     question_workflow_controls: tuple[WorkflowControlBinding, ...] = Field(
         default=(), exclude_if=lambda v: not v
     )
@@ -1741,6 +1760,9 @@ class SemanticRunRequest(Contract):
     question_reply_target: HumanReplyTarget | None = Field(default=None, exclude_if=lambda v: v is None)
     question_work_available: bool = Field(default=False, exclude_if=lambda v: not v)
     question_work_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    question_assignment_context: AssignmentQuestionContext | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     question_workflow_controls: tuple[WorkflowControlBinding, ...] = Field(
         default=(), exclude_if=lambda v: not v
     )

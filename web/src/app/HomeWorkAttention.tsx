@@ -5,6 +5,8 @@ import { operationApi } from "../api/capabilityRequests";
 import { ForwardIcon } from "./GoalVisuals";
 import { useAssignments } from "./WorkAssignment";
 import { replyOwner, shortWorkTitle } from "./workPresentation";
+import { workResourceHref } from "../state/ui";
+import { SavedReplyLabel } from "./WorkReplyLabel";
 
 export type DeliveryAttentionTarget = { providerId: string; requestId: string };
 export function HomeWorkAttention({
@@ -25,20 +27,6 @@ export function HomeWorkAttention({
   onCountChange?: (count: number) => void;
 }) {
   const [visible, setVisible] = useState(3);
-  const showReply = active && workAvailable && !!actor;
-  const latest = useQuery({
-    queryKey: ["work-attention", actor, "last-reply"],
-    queryFn: workApi.latestReply,
-    enabled: showReply,
-    refetchOnMount: "always",
-    refetchInterval: showReply ? 15000 : false,
-    gcTime: 0,
-    retry: false,
-  });
-  const handoff = showReply && latest.isSuccess && latest.isFetchedAfterMount
-    ? latest.data.handoff
-    : null;
-  const owner = handoff && replyOwner(handoff.status);
   const assignments = useAssignments(active && workAvailable && !!actor);
   const interrupted = assignments.isError || !workAvailable || !actor
     ? []
@@ -131,22 +119,6 @@ export function HomeWorkAttention({
       className="home-operational-attention"
       aria-label="Work needing your input"
     >
-      {handoff && owner && handoff.last_reply.committed_version <= handoff.current_version && (
-        <article className="home-action-card home-attention-goal" aria-label="Saved Work reply">
-          <button
-            className="home-goal-entry"
-            data-home-goal-entry
-            onClick={() => onOpenWork(handoff.pursuit_id ?? handoff.work_id)}
-          >
-            <span className="home-goal-entry-copy">
-              <strong>{shortWorkTitle(handoff.outcome)}</strong>
-              <span className="home-attention-reason">{owner}</span>
-              <small>Reply saved</small>
-            </span>
-            <span className="home-goal-open">Open work <ForwardIcon /></span>
-          </button>
-        </article>
-      )}
       {(count > 0 || pending || failed || !actor || limited) && (
         <h2>Work needing your input</h2>
       )}
@@ -267,5 +239,39 @@ export function HomeWorkAttention({
         </button>
       )}
     </section>
+  );
+}
+
+export function HomeReplyHandoff({ actor, onOpenWork }: {
+  actor: string;
+  onOpenWork: (id: string) => void;
+}) {
+  const latest = useQuery({
+    queryKey: ["work-attention", actor, "last-reply"],
+    queryFn: workApi.latestReply,
+    refetchOnMount: "always",
+    refetchInterval: 15000,
+    gcTime: 0,
+    retry: false,
+  });
+  const handoff = latest.isSuccess && latest.isFetchedAfterMount
+    ? latest.data.handoff
+    : null;
+  const owner = handoff && replyOwner(handoff.status);
+  if (!handoff || !owner || handoff.last_reply.committed_version > handoff.current_version) return null;
+  const workId = handoff.pursuit_id ?? handoff.work_id;
+  return (
+    <a className="home-reply-handoff" href={workResourceHref(undefined, workId)}
+      onClick={(event) => {
+        if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        onOpenWork(workId);
+      }}
+    >
+      <SavedReplyLabel />
+      <span className="home-reply-subject">{shortWorkTitle(handoff.outcome)}</span>
+      <span className="home-reply-owner">{owner}</span>
+      <ForwardIcon />
+    </a>
   );
 }

@@ -4,6 +4,7 @@ from unittest.mock import Mock
 
 import pytest
 
+from fyralis.app.learning_receipts import read_learning_result
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import FrozenClock
 from fyralis.objects import ObjectRegistry
@@ -76,10 +77,12 @@ def test_committed_native_pass_advances_despite_physical_timeout_and_cold_replay
     assert result["passes"][-1]["contact_failure"]["error"] == "Original completed contact deadline"
     assert model.sessions == 1
     with connection_factory() as c:
-        stored = c.execute(
+        receipt = c.execute(
             "SELECT result FROM semantic_runs.background_learning_jobs WHERE job_id=%s",
             (result["job_id"],),
         ).fetchone()[0]
+        assert receipt["result_format"] == "pass_receipts"
+        stored = read_learning_result(receipt)
         assert stored == result
     replay = loop.run_pass_with_tools(*worker.requests)
     assert replay.replayed and model.sessions == 1
@@ -153,3 +156,119 @@ def test_changed_profile_cannot_automatically_resume_an_ordinary_checkpoint(buil
     assert worker.run_once(request.principal, hold_on_failure=True)["status"] == "settings_mismatch"
     assert worker._scoped_job(request.principal, paused["job_id"]) == before
     assert model.sessions == 1
+
+
+@pytest.mark.parametrize("restart", [False, True])
+@pytest.mark.parametrize("failure", ["IncompleteRead", "TimeoutError"])
+def test_truncated_learning_stream_retries_same_question_with_original_charge(
+    build, tmp_path, restart, failure,
+):
+    import json
+    from datetime import UTC, datetime, timedelta
+    from types import SimpleNamespace
+
+    from fyralis.providers.codex_transport import CodexCliConfig, CodexCliExecutionError
+    from fyralis.providers.pursuit_dispatch import PursuitDispatch, PursuitGatewayAllowance
+    from scripts.serve_company_preview import AskCalls
+
+    directory = tmp_path / "calls"
+    calls = AskCalls(directory, calls=2)
+    calls.configure_pursuits(CodexCliConfig(model="synthetic"), lambda: None)
+
+    def contact(question, *, truncated):
+        scope = PursuitDispatch(
+            "native-learning", lambda *_: None, lambda *_, **__: None,
+            lambda: SimpleNamespace(deadline=datetime.now(UTC) + timedelta(minutes=10)),
+            False, lambda: None,
+        )
+        stage = directory / "pursuit-http" / ("failed" if truncated else "retry")
+        stage.mkdir(parents=True)
+        gateway = PursuitGatewayAllowance(
+            scope, model="synthetic", record_response=lambda key, raw: (stage / (key+".body")).write_bytes(raw),
+            host_reserve=calls.reserve_http, host_finish=calls.finish_http,
+        )
+        prompt = "HOST LEARNING INPUT\n" + json.dumps({"question": question})
+        raw = json.dumps({
+            "store": False, "stream": True, "tools": [], "tool_choice": "none",
+            "input": [{"role": "user", "content": prompt}],
+        }).encode()
+        key = gateway.reserve("ask", True, raw)
+        response = {"id": "resp-first", "status": "in_progress"}
+        event = "response.created"
+        if not truncated:
+            event = "response.completed"
+            response = {"id": "resp-retry", "status": "completed",
+                        "usage": {"input_tokens": 3, "output_tokens": 4}}
+        body = ("data: " + json.dumps({"type": event, "response": response}) + "\n\n").encode()
+        gateway.finish(key, True, body, 200, failure if truncated else None)
+        (stage / "prompt.txt").write_text(prompt)
+        (stage / "transport.json").write_text(json.dumps({"closed": True, "events": gateway.events}))
+
+    class TruncatedModel(PassModel):
+        def preflight_stage(self, stage):
+            calls.stage_preflight(stage)
+
+        def run_learning_pass_with_tools(self, request, select, prepare, *, resume_seed_ids=None):
+            self.sessions += 1
+            if resume_seed_ids is None:
+                self.ids = select(self.discover_learning(request))
+                first = prepare(self.ids[0])
+                self.write = False
+                outcome = self.test_learning_hypothesis(first.current())
+                first.explain(outcome.reason)
+                first.submit(outcome)
+                second = prepare(self.ids[1])
+                contact(second.current().hypothesis, truncated=True)
+                if failure == "TimeoutError":
+                    raise CodexCliTimeout("Codex CLI exceeded the 10.9s deadline")
+                raise CodexCliExecutionError("CLI lost its stream")
+            assert resume_seed_ids == self.ids[1:]
+            second = prepare(resume_seed_ids[0])
+            with pytest.raises(PermissionError, match="only the pending questions"):
+                calls.reserve_http(b'{"input":"foreign work"}')
+            assert calls.budget.snapshot()["physical_calls"] == 1
+            contact(second.current().hypothesis, truncated=False)
+            self.write = False
+            outcome = self.test_learning_hypothesis(second.current())
+            second.explain(outcome.reason)
+            second.submit(outcome)
+
+    model = TruncatedModel()
+    worker, loop, request = build(model)
+    original = {}
+
+    def permit(questions):
+        inspection = worker.inspect_job(request.principal, worker.requests[0].learning_run_id)
+        original["outcome"] = inspection["result"]["seed_outcomes"][0]
+        original["usage"] = calls.budget.snapshot()
+        assert original["usage"]["unknown_input_calls"] == original["usage"]["physical_calls"] == 1
+        original["receipt"] = (directory / "call-0001-failure.json").read_bytes()
+        assert calls.prepare_learning_stream_retry(("foreign question",)) is None
+        return calls.prepare_learning_stream_retry(questions)
+
+    try:
+        if restart:
+            first = worker.run_once(request.principal, max_passes=1, hold_on_failure=True)
+            assert first["status"] == "failed"
+            assert worker.run_once(request.principal, max_passes=1, hold_on_failure=True)["status"] == "failed"
+            calls.close()
+            calls = AskCalls(directory, calls=2, resume=True)
+            calls.configure_pursuits(CodexCliConfig(model="synthetic"), lambda: None)
+        result = worker.run_once(
+            request.principal, max_passes=1, hold_on_failure=True,
+            recover_truncated_stream=permit,
+        )
+        assert result["status"] in {"running", "completed"}
+        assert result["job_id"] == worker.requests[0].learning_run_id
+        assert result["seed_outcomes"][0] == original["outcome"] and len(result["seed_outcomes"]) == 2
+        assert result["processed_through_sequence"] > 0 and model.sessions == 2
+        assert (directory/"call-0001-failure.json").read_bytes() == original["receipt"]
+        final = calls.budget.snapshot()
+        assert final["physical_calls"] == 2 and final["reported_input_calls"] == 1
+        assert final["unknown_input_calls"] == 1 and final["in_flight_calls"] == 0
+        assert final["reserved_input_tokens"] == original["usage"]["reserved_input_tokens"]
+        with pytest.raises(ConversationAllowanceExceeded):
+            calls.stage_preflight("learning-host-settlement")
+        assert loop.run_pass_with_tools(*worker.requests).replayed and model.sessions==2
+    finally:
+        calls.close()

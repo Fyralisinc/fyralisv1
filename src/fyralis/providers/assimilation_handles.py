@@ -189,6 +189,33 @@ class AssimilationHandles:
                     result[field] = result[field].replace(canonical, reference)
         return result
 
+    def tool_result(self, payload: dict[str, Any], *, feedback_only: bool = False) -> dict[str, Any]:
+        """Project native draft feedback without issuing references from rejected proposals."""
+        draft_status = payload.get("draft_status")
+        payload = {key: value for key, value in payload.items() if key != "draft_status"}
+        for packet in (payload, payload.get("canonical_feedback", {})):
+            if isinstance(packet, dict) and "context_delta" in packet:
+                self.issue(packet["context_delta"])
+        for packet in (payload, payload.get("feedback", {}), payload.get("amendment", {})):
+            if isinstance(packet, dict):
+                for key in ("draft_digest", "repair_digest", "digest"):
+                    if key in packet:
+                        self.issue({key: packet[key]})
+        rejected = (
+            feedback_only or payload.get("error") or payload.get("code")
+            or payload.get("status") == "rejected" or payload.get("settled") is False
+        )
+        result: dict[str, Any] = self.feedback(payload) if rejected else self.issue(payload)
+        if isinstance(draft_status, dict):
+            result["draft_status"] = self.feedback(draft_status)
+        if payload.get("settled") is True:
+            result["instructions"] = (
+                "Mechanical validation passed; no publication yet. Finish with "
+                "result:{done:true}, or amend the candidate using its issued edit_targets. "
+                "The host retains unchanged siblings."
+            )
+        return result
+
     def schema(self, value: Any) -> Any:
         if isinstance(value, list):
             return [self.schema(v) for v in value]

@@ -77,6 +77,7 @@ class AssignmentDetail(Contract):
     earlier_runs: tuple[AssignmentRun, ...]
     jobs: tuple[WorkFrame, ...]
     active_work_id: str | None
+    handoff_step: str | None = Field(default=None, exclude_if=lambda value: value is None)
     decision_id: str | None
     baseline: AssignmentObservation | None
     observation: AssignmentObservation | None
@@ -409,6 +410,21 @@ def _read_assignment(
         and completion_work not in {job.request.command_id for job in jobs}
         else None
     )
+    handoff_step = None
+    if (
+        assignment.current_goal
+        and state.phase == "handoff"
+        and state.status in {"active", "needs_attention"}
+        and state.step is not None
+        and state.step.next_run_id == state.next_run_id
+    ):
+        try:
+            proposal, action = service._next(p, state, current=False)
+        except (PermissionError, WorkConflict):
+            pass
+        else:
+            if proposal.proposal_digest == state.step.proposal_digest and service._executable_next(action):
+                handoff_step = service._step_statement(action)
     blocker = None
     if state.blocked_on_next:
         blocker = AssignmentBlocker(
@@ -424,6 +440,16 @@ def _read_assignment(
         blocker = AssignmentBlocker(
             reason="The remaining Goal condition needs independent evidence.",
             resolution=state.message or "Provide a verified result for the remaining condition.",
+        )
+    elif (
+        state.status == "needs_attention"
+        and state.phase == "handoff"
+        and state.wait_reason == "WorkConflict"
+        and state.message == "Current host admission is absent."
+    ):
+        blocker = AssignmentBlocker(
+            reason="Your workspace administrator needs to authorize this step.",
+            resolution="No action is needed from you.",
         )
     elif saved_change_awaiting_check and state.failure is not None and state.failure.kind == "capacity":
         blocker = AssignmentBlocker(
@@ -450,6 +476,7 @@ def _read_assignment(
         ),
         jobs=tuple(jobs),
         active_work_id=active.request.command_id if active else None,
+        handoff_step=handoff_step,
         decision_id=decision_id,
         baseline=_observation(service, p, state, baseline_id, goal)
         if baseline_id != state.assessment_id or saved_change_awaiting_check

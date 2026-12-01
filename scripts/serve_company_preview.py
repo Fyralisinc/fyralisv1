@@ -32,8 +32,9 @@ from fyralis.foundation import (
 )
 from fyralis.product import ProductGoalBrowserHttpApp
 from fyralis.product.session import BrowserSessionView, ProductOperatorRouter
-from fyralis.providers.codex_transport import CodexCliConfig, _run_process
+from fyralis.providers.codex_transport import CodexCliConfig, CodexCliInputReservation, _run_process
 from fyralis.providers.conversation_usage import (
+    SETTLED_NATIVE_CLI_DELIVERY_LOSS,
     ConversationAllowanceExceeded,
     ConversationBudget,
     ConversationUsage,
@@ -78,6 +79,56 @@ def assert_preview_schema(connection: Any) -> None:
         )
 
 
+def _stateless_learning_questions(body: dict[str, Any]) -> set[str]:
+    if (
+        body.get("tools") != [] or body.get("tool_choice") != "none"
+        or body.get("store") is not False or body.get("stream") is not True
+        or any(body.get(key) for key in ("previous_response_id", "conversation", "background"))
+    ):
+        return set()
+    for message in body.get("input", ()):
+        if not isinstance(message, dict) or message.get("role") != "user":
+            continue
+        content = message.get("content")
+        texts = [content] if isinstance(content, str) else [
+            item.get("text", "") for item in content or () if isinstance(item, dict)
+        ]
+        for text in texts:
+            if not isinstance(text, str):
+                continue
+            for marker in ("HOST LEARNING INPUT\n", "HOST LEARNING BATCH\n"):
+                if marker in text:
+                    try:
+                        packet, _ = json.JSONDecoder().raw_decode(text.split(marker, 1)[1].lstrip())
+                        questions = [packet] if marker == "HOST LEARNING INPUT\n" else packet["questions"]
+                        names = {row["question"] for row in questions}
+                        if len(names) == len(questions) and all(isinstance(n, str) and n for n in names):
+                            return names
+                    except (ValueError, TypeError, KeyError):
+                        return set()
+    return set()
+
+
+def _unfinished_responses_stream(raw: bytes) -> bool:
+    created = []
+    for line in raw.splitlines():
+        if not line.startswith(b"data: "):
+            continue
+        try:
+            event = json.loads(line[6:])
+        except (ValueError, UnicodeError):
+            continue
+        if not isinstance(event, dict):
+            continue
+        if event.get("type") in {"response.completed", "response.failed", "response.incomplete"}:
+            return False
+        if event.get("type") == "response.created":
+            response = event.get("response")
+            if isinstance(response, dict) and isinstance(response.get("id"), str) and response["id"]:
+                created.append(response["id"])
+    return len(created) == 1
+
+
 class AskCalls:
     """Fresh, bounded preview allowance; every dispatch is reserved before contact."""
 
@@ -92,6 +143,7 @@ class AskCalls:
         self.pursuit_gate = self.pursuit_transport = None
         self._http_contacts: dict[str, Any] = {}
         self._http_events: set[int] = set()
+        self._learning_retry: tuple[frozenset[str], int] | None = None
         self.budget = ConversationBudget(
             calls=calls, input_bytes=input_bytes, input_tokens=input_tokens
         )
@@ -195,7 +247,7 @@ class AskCalls:
                             raise ValueError(
                                 "Known HTTP receipt differs from its accounting checkpoint"
                             )
-                        if receipt.get("failure") is not None:
+                        if receipt.get("failure") not in (None, SETTLED_NATIVE_CLI_DELIVERY_LOSS):
                             self._blocked = True
                         known_inputs += measured["input_tokens"]
                         known_outputs += measured["output_tokens"]
@@ -275,11 +327,83 @@ class AskCalls:
             raise PermissionError("The shared host transport is closed or has unknown usage")
         self.before_contact()
 
+    def prepare_learning_stream_retry(self, questions: tuple[str, ...]) -> dict[str, object] | None:
+        """Open a bounded continuation for one recorded stateless Learning stream alone."""
+        self.before_contact()
+        with self._dispatch_lock, self._receipt_lock:
+            if self._closed or not self._blocked or self._learning_retry is not None:
+                return None
+            usage = self.budget.snapshot()
+            ordinal = int(usage["physical_calls"] or 0)
+            record = self._http_contacts.get(str(ordinal))
+            if (
+                usage["unknown_input_calls"] != 1 or usage["in_flight_calls"] != 0
+                or ordinal >= self.call_limit or not record or record["state"] != "unknown"
+                or len(self._http_contacts) != ordinal
+            ):
+                return None
+            try:
+                blocked = json.loads((self.directory / "blocked.json").read_text())
+                receipt = json.loads((self.directory / f"call-{ordinal:04d}-failure.json").read_text())
+                body = json.loads((self.directory / f"call-{ordinal:04d}-request.json").read_text())
+            except (OSError, ValueError):
+                return None
+            requested = _stateless_learning_questions(body)
+            if blocked != {"reason": "unknown_model_usage", "ordinal": ordinal} or not (
+                requested and requested <= set(questions)
+            ):
+                return None
+            failure = receipt["failure"]
+            raw = receipt["body"].encode()
+            checksum = hashlib.sha256(raw).hexdigest()
+            if (
+                receipt["status"] != 200 or failure not in {"IncompleteRead", "TimeoutError"}
+                or receipt["usage"] is not None or http_usage(raw) is not None
+                or record["fingerprint"] != hashlib.sha256(
+                    json.dumps([200, failure]).encode() + raw
+                ).hexdigest()
+                or not _unfinished_responses_stream(raw)
+            ):
+                return None
+            matches = []
+            for manifest in (self.directory / "pursuit-http").glob("*/transport.json"):
+                transport = json.loads(manifest.read_text())
+                if not transport["closed"]:
+                    continue
+                reserved = [event for event in transport["events"] if event["event"] == "reserved"]
+                settled = [event for event in transport["events"] if event["event"] == "settled"]
+                if len(reserved) != 1 or len(settled) != 1:
+                    continue
+                start, finish = reserved[0], settled[0]
+                if (
+                    start["request_sha256"] == record["request_sha256"]
+                    and start["request_id"] == finish["request_id"]
+                    and finish["http_status"] == 200 and not finish["known"]
+                    and finish["failure"] == failure and finish["usage"] is None
+                    and finish["response_sha256"] == checksum
+                    and (manifest.parent / (finish["request_id"] + ".body")).read_bytes() == raw
+                ):
+                    matches.append(manifest)
+            if len(matches) != 1:
+                return None
+            self.budget.retain_interrupted_call(record["reserved"])
+            self._learning_retry = (frozenset(questions), ordinal)
+            self.save_budget()
+            return {"ordinal": ordinal, "response_sha256": checksum,
+                    "reserved_input_tokens": record["reserved"]}
+
     def check_pursuit_contact(self, pursuit_id: str = "") -> None:
-        if self.pursuit_gate is None or self._closed or self._blocked or (self.directory / "blocked.json").exists():
-            raise PermissionError("Pursuit transport is closed, unqualified or has unknown usage")
+        if self.pursuit_gate is None or self._closed:
+            raise PermissionError("Pursuit transport is closed or unqualified")
         self.pursuit_gate()
-        self.check_host_contact()
+        if self._learning_retry is None:
+            self.check_host_contact()
+        else:
+            _, ordinal = self._learning_retry
+            blocked = json.loads((self.directory / "blocked.json").read_text())
+            if blocked != {"reason": "unknown_model_usage", "ordinal": ordinal}:
+                raise PermissionError("Learning recovery allowance has a new hold")
+            self.before_contact()
         if self.budget.snapshot()["physical_calls"] >= self.call_limit:
             raise PursuitDispatchDenied("The shared host allowance is exhausted", reason="model_limit")
 
@@ -295,9 +419,22 @@ class AskCalls:
     def reserve_http(self, raw: bytes) -> str:
         with self._dispatch_lock, self._receipt_lock:
             self.check_pursuit_contact()
+            if self._learning_retry is not None:
+                questions, _ = self._learning_retry
+                requested = _stateless_learning_questions(json.loads(raw))
+                if not requested or not requested <= questions:
+                    raise PermissionError("Interrupted Learning allowance covers only the pending questions")
             try:
                 self.budget.begin_call(raw.decode(), b"{}", input_token_reservation=len(raw) + 1024)
             except ConversationAllowanceExceeded as error:
+                if (
+                    error.error_code in {
+                        "conversation_input_bytes_exhausted", "conversation_input_tokens_exhausted",
+                    }
+                    and self.budget.admission_status()["dispatch"] == "available"
+                    and self.budget.snapshot()["in_flight_calls"] == 0
+                ):
+                    raise CodexCliInputReservation(str(error)) from error
                 raise PursuitDispatchDenied(str(error), reason="model_limit") from error
             ordinal = self.budget.snapshot()["physical_calls"]
             self.save(f"call-{ordinal:04d}-request.json", json.loads(raw))
@@ -360,7 +497,7 @@ class AskCalls:
                     os.fsync(stream.fileno())
                 self._http_events.add(ordinal)
             self.save_budget()
-            if failure is not None:
+            if failure not in (None, SETTLED_NATIVE_CLI_DELIVERY_LOSS):
                 self._blocked = True
                 self.save("blocked.json", {"reason": "model_delivery_failed", "ordinal": ordinal})
 

@@ -398,6 +398,25 @@ async function execute(session, action, role) {
       );
       return;
     }
+    case "goal-achievement-layout": {
+      const completion = page.getByRole("region", { name: "Goal completion" });
+      await completion.getByRole("button", { name: "Open completed work" }).waitFor();
+      const layout = await completion.evaluate((region) => {
+        const heading = region.querySelector("h2");
+        const finding = region.querySelector(".brief-answer");
+        const work = region.querySelector(".brief-primary");
+        const status = region.querySelector(".brief-status");
+        const date = region.querySelector("time");
+        return {
+          readingOrder:
+            heading.getBoundingClientRect().bottom < finding.getBoundingClientRect().top &&
+            finding.getBoundingClientRect().bottom < work.getBoundingClientRect().top,
+          statusGap: date.getBoundingClientRect().left - status.getBoundingClientRect().right,
+        };
+      });
+      assert(layout.readingOrder && layout.statusGap >= 4, JSON.stringify(layout));
+      return;
+    }
     case "goal-typography": {
       const getRole = (name) =>
         page
@@ -417,7 +436,7 @@ async function execute(session, action, role) {
         return { position: current, completion: null };
       const next = await getRole("Path to completion");
       assert.deepEqual(current, next);
-      assert.deepEqual(current.slice(0, 2), ["18px", "600"]);
+      assert.deepEqual(current.slice(0, 2), ["21px", "640"]);
       return { position: current, completion: next };
     }
     default:

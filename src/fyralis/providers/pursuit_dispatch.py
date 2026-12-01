@@ -28,6 +28,9 @@ class PursuitDispatch:
 
 
 _scope: ContextVar[PursuitDispatch | None] = ContextVar("goal_pursuit_dispatch", default=None)
+_single_contact_on_admission: ContextVar[bool] = ContextVar(
+    "single_contact_on_admission", default=False
+)
 
 
 def current_dispatch() -> PursuitDispatch | None:
@@ -43,7 +46,15 @@ def current_pursuit_id() -> str | None:
 def pursuit_dispatch(scope: PursuitDispatch) -> Iterator[None]:
     token = _scope.set(scope)
     try:
-        yield
+        if _single_contact_on_admission.get() and not scope.provider_free:
+            deferred = _single_contact_on_admission.set(False)
+            try:
+                with one_provider_contact():
+                    yield
+            finally:
+                _single_contact_on_admission.reset(deferred)
+        else:
+            yield
     finally:
         _scope.reset(token)
 
@@ -65,7 +76,14 @@ def allowance_view() -> PursuitAllowanceView | None:
 def one_provider_contact() -> Iterator[None]:
     """Allow one physical request from an isolated structured model invocation."""
     scope = _scope.get()
-    if scope is None or scope.provider_free:
+    if scope is None:
+        token = _single_contact_on_admission.set(True)
+        try:
+            yield
+        finally:
+            _single_contact_on_admission.reset(token)
+        return
+    if scope.provider_free:
         yield
         return
     reserved = False

@@ -319,6 +319,7 @@
       "prepare_learning_question",
       "publish_learning_capabilities",
       "read_learning_capabilities",
+      "read_learning_evidence",
       "read_learning_history",
       "read_learning_material",
       "read_learning_source",

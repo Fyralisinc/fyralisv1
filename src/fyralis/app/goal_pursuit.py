@@ -40,7 +40,7 @@ from fyralis.semantic_loop.goal_next_admission import (
     GoalNextAdmissionError,
     validate_goal_next_execution_choice,
 )
-from fyralis.semantic_loop.goals import GoalVersion, GoalWorkProof
+from fyralis.semantic_loop.goals import GoalVersion, GoalWorkProof, GoalWorkReadProof
 from fyralis.semantic_loop import GoalSuccessCriterion
 
 if TYPE_CHECKING:
@@ -720,6 +720,7 @@ class GoalPursuitCoordinator:
                     refresh is not None
                     and refresh.status == "completed"
                     and refresh.assessment_id is not None
+                    and self.pursuits.receipt(p, pursuit_id, key, "assessed") is None
                     and (
                         state.expectation_id is None or refresh.assessment_id != state.assessment_id
                     )
@@ -1700,10 +1701,33 @@ class GoalPursuitCoordinator:
                 tools=(ref,),
             )
             steps.append(step)
-            checks.append(CompletionCheckTemplate(
-                key=step.key, description="Read the exact requested original or current result.",
-                tool=ref, pointer=pointer, expected=None, resources=tuple(scoped),
-            ))
+            proofs = ()
+            if len(reads) == 1:
+                goal = self.runtime.goal_gaps.read_goal(p, state.goal_id)
+                if goal.version_id != state.goal_version:
+                    raise PermissionError("The prepared read requires the current Goal version")
+                proofs = tuple(
+                    proof for criterion in goal.success_criteria
+                    if isinstance(proof := criterion.work_proof, GoalWorkReadProof)
+                    and (proof.read_tool_id, proof.read_tool_version) == (ref.tool_id, ref.version)
+                    and proof.connection_id == tool.connection_id
+                    and targets == {proof.resource_id}
+                )
+            if len(proofs) == 1:
+                checks.extend(
+                    CompletionCheckTemplate(
+                        key=f"{step.key}-proof-{number}",
+                        description="Verify the declared Goal proof field on the exact resource.",
+                        tool=ref, pointer=field, expected=LiteralValue(value=value),
+                        resources=tuple(scoped),
+                    )
+                    for number, (field, value) in enumerate(sorted(proofs[0].fields.items()), 1)
+                )
+            else:
+                checks.append(CompletionCheckTemplate(
+                    key=step.key, description="Read the exact requested original or current result.",
+                    tool=ref, pointer=pointer, expected=None, resources=tuple(scoped),
+                ))
             arguments.extend(
                 SlotArgument(target_step=step.key, target_tool=ref, argument_pointer=path,
                              source=LiteralValue(value=fixed[name]))

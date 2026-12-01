@@ -66,7 +66,7 @@ it("uses one Goal entry and arrives at its exact blocker before any review or wr
   const row = await within(home).findByRole("article", {
     name: "Keep Acme’s renewal on track",
   });
-  expect(within(row).getAllByRole("button")).toHaveLength(1);
+  expect(within(row).getAllByRole("button", { name: /^Open goal:/ })).toHaveLength(1);
   expect(
     within(row).queryByRole("button", {
       name: /Review details|Review confirmation|Review decision/,
@@ -143,13 +143,16 @@ it("uses Goal rows in the Decisions filter and retains independent requests insi
 it("puts requests for the founder ahead of suggestions and opens the same delegated Work", async () => {
   const { user, fetch } = setup(undefined, undefined, true);
   const home = await screen.findByRole("main", { name: "Your relevant goals" });
-  const requests = await within(home).findByRole("region", { name: "Needs you" });
+  const requests = await within(home).findByRole("article", { name: "Launch Atlas for enterprise customers" });
   expect(within(requests).getByText("Choose Atlas’s certification route")).toBeVisible();
   const suggestions = await within(home).findByRole("region", { name: "Suggested next steps" });
   expect(requests.compareDocumentPosition(suggestions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(within(suggestions).queryByRole("button", { name: /Review decision/ })).toBeNull();
-  expect(within(suggestions).getByText(/Maya can compare the latest 96%/)).toBeVisible();
-  await user.click(within(suggestions).getByRole("button", { name: "Open goal: Keep enterprise retention above 95%" }));
+  const suggestion = within(suggestions).getByRole("button", {
+    name: "Open goal: Keep enterprise retention above 95%",
+  });
+  expect(suggestion).toHaveAccessibleDescription(/Maya can compare the latest 96%/);
+  await user.click(suggestion);
   const next = await screen.findByRole("region", { name: "Suggested next action for this goal" });
   await waitFor(() => expect(screen.getByRole("heading", {
     name: "Keep enterprise retention above 95%",

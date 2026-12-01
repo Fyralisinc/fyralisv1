@@ -227,7 +227,25 @@ class EvidenceNavigation:
                         "end": min(len(content), best.end() + 1000),
                     }
                 )
-        if requests:
+        if requests and self._read_contents is not None:
+            # These records came from the current delta. Reauthorize the entire
+            # selection and advance its source context once before delivering any range.
+            handles = tuple(request["evidence"] for request in requests)
+            contents = self._read_contents(handles)
+            if set(contents) != set(handles):
+                raise ValueError("Evidence is not currently issued and authorized")
+            if any(_digest(content) != self._previewed[handle]
+                   for handle, content in contents.items()):
+                raise ValueError("Evidence revision changed; refresh context")
+            records = [
+                {**item, "content": contents[item["handle"]]}
+                for item in delta.get("evidence", {}).get("upsert", [])
+                if item["handle"] in contents
+            ]
+            result["source_reads"] = self._with_passage_choices(
+                self._read_from_payload(requests, {"evidence": records})
+            )["reads"]
+        elif requests:
             result["source_reads"] = []
             for offset in range(0, len(requests), 8):
                 result["source_reads"].extend(

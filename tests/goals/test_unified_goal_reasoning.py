@@ -826,7 +826,7 @@ def test_goal_source_budget_preserves_newer_original_before_older_intent_support
             prompt_version="source-policy:goal-gap-v" + ("13" if new_policy else "12"),
         ),
     )
-    selected = app.answering._goal_gap_sources(
+    selected = app.answering._selected_originals(
         request,
         context,
         SimpleNamespace(

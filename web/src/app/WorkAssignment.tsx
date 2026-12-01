@@ -1645,18 +1645,27 @@ export function WorkAssignment({
       />
     </>
   );
+  const needsAttention = assignment.status === "needs_attention";
+  let stoppedStep = phases[assignment.phase];
+  if (detail.can_resume_verification || detail.saved_change_awaiting_check) {
+    stoppedStep = phases.verify;
+  } else if (assignment.phase === "execute" && currentStep) {
+    stoppedStep = currentStep.title;
+  }
   const currentAction =
-    assignment.next_action && assignment.next_action !== "approval"
-      ? assignmentStatus(assignment)
-      : executing
-      ? currentStep?.title ?? savedWork?.request.outcome ?? assignmentStatus(assignment)
-      : savedWork?.plan_needs_revision && isAdvancing
-      ? "Update the plan"
-      : active &&
-          active.status !== "completed" &&
-          assignment.phase === "execute"
-        ? currentStep?.title ?? assignmentStatus(assignment)
-        : assignmentStatus(assignment);
+    detail.handoff_step ?? (
+      needsAttention
+        ? stoppedStep
+        : assignment.next_action && assignment.next_action !== "approval"
+          ? assignmentStatus(assignment)
+          : executing
+            ? currentStep?.title ?? savedWork?.request.outcome ?? assignmentStatus(assignment)
+            : savedWork?.plan_needs_revision && isAdvancing
+              ? "Update the plan"
+              : active && active.status !== "completed" && assignment.phase === "execute"
+                ? currentStep?.title ?? assignmentStatus(assignment)
+                : assignmentStatus(assignment)
+    );
   const files = achieved
     ? [
         ...new Map(
@@ -1857,8 +1866,15 @@ export function WorkAssignment({
           <section className="assignment-next" data-running={executing} aria-label="Current step">
             <div className="assignment-step-header">
               <p className="assignment-step-label">Current step</p>
-              {executing && <p className="assignment-step-status" role="status">Running</p>}
-              <h2 role={executing ? undefined : "status"}>{currentAction}</h2>
+              {(executing || needsAttention) && (
+                <p className="assignment-step-status" data-pending={needsAttention} role="status">
+                  {executing ? "Running"
+                    : detail.correction_question ? "Your input needed"
+                    : detail.can_resume_verification ? "Interrupted"
+                    : "Blocked"}
+                </p>
+              )}
+              <h2 role={executing || needsAttention ? undefined : "status"}>{currentAction}</h2>
             </div>
             {executing && currentStep?.detail && <p>{currentStep.detail}</p>}
             {currentHandoff}
@@ -1883,6 +1899,7 @@ export function WorkAssignment({
             )}
             {assignment.status === "active" &&
               !active &&
+              !detail.handoff_step &&
               ["assess", "select", "handoff"].includes(assignment.phase) && (
                 <p>
                   Fyralis will check what the goal still needs and save the next
@@ -1890,14 +1907,14 @@ export function WorkAssignment({
                   you’re ready.
                 </p>
               )}
-            {assignment.status === "needs_attention" && !detail.correction_question && (
+            {needsAttention && !detail.correction_question && (
               detail.can_resume_verification ? (
                 <p>The approved change is saved. Fyralis paused before checking the result.</p>
               ) : <>
                 {detail.blocker && <p>{detail.blocker.reason}</p>}
                 <p>{detail.blocker?.resolution ??
                   assignmentBlockers[assignment.wait_reason ?? ""] ??
-                  "Review the recorded work to see where this assignment stopped."}</p>
+                  "Details about what stopped this step are unavailable."}</p>
               </>
             )}
             {assignment.phase === "observe" && assignment.status === "active" && (
@@ -1960,6 +1977,8 @@ export function WorkAssignment({
               </p>
             ) : !progress.plan && detail.saved_change_awaiting_check ? (
               <p>Read the saved change independently and compare it with what was approved.</p>
+            ) : !progress.plan && detail.handoff_step ? (
+              <p>No further steps are saved.</p>
             ) : !progress.plan && detail.blocker ? (
               <p>{observation?.finding ?? detail.blocker.resolution}</p>
             ) : !progress.plan ? (

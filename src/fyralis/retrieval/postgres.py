@@ -3557,6 +3557,8 @@ def _exact_source_reads(
             notion_id = None
         if notion_id is None:
             reference_pattern = re.escape(reference)
+            if citing:
+                reference_pattern += r"(?:$|[?#.,;!\s<>()\[\]|])"
         else:
             page_pattern = "-?".join((
                 notion_id[:8], notion_id[8:12], notion_id[12:16], notion_id[16:20], notion_id[20:]

@@ -1,3 +1,4 @@
+import { ReviewDecisionButton } from "./RequestActions";
 import { RequirementUpdate, RequirementRecovery } from "./RequirementUpdate";
 import { decisionTitle } from "./ExactDecisionReview";
 import { GoalCheckMap, CheckIcon, ForwardIcon } from "./GoalVisuals";
@@ -693,14 +694,13 @@ export function GoalBrief({
         decisionTitle(item.title),
         [item.title, item.why, item.required_input].filter(Boolean).join("\n"),
       )}
-      <button
+      <ReviewDecisionButton
         className={`brief-request-action ${index === 0 ? "brief-primary" : "brief-secondary"}`}
         aria-label={`${decisionAction} ${item.type}: ${decisionTitle(item.title)}`}
         onClick={() => onOpenDecision(item.item_id)}
       >
-        <span>{`${decisionAction} ${item.type}`}</span>
-        <ForwardIcon />
-      </button>
+        {`${decisionAction} ${item.type}`}
+      </ReviewDecisionButton>
       <details className="brief-request-context">
         <summary>Why this needs you</summary>
         <p>{item.why}</p>
@@ -1113,13 +1113,13 @@ export function GoalBrief({
                           condition.evidence_ids[0],
                         )}
                       </div>
+                      <div className="goal-thread-input">
+                        {checkInput(condition.condition_id, shared)}
+                      </div>
                       <GoalReadingPoints
                         className="goal-check-situation"
                         text={condition.summary}
                       />
-                      <div className="goal-thread-input">
-                        {checkInput(condition.condition_id, shared)}
-                      </div>
                       {checkWork(condition)}
                       {updateRequirement(condition)}
                     </>
@@ -1162,7 +1162,7 @@ export function GoalBrief({
                             interventions.length === 0 && (
                               <div className="goal-check-action">
                                 <button
-                                  className="brief-condition-follow-up brief-secondary"
+                                  className={`brief-condition-follow-up ${canUpdate ? "brief-secondary" : "brief-primary"}`}
                                   aria-label={`Draft follow-up for ${condition.label}`}
                                   onClick={() => {
                                     selectCheck(condition);

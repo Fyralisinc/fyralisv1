@@ -221,10 +221,13 @@ For a clear current instruction to perform company work, build a missing tool, l
 explicitly shared demonstration, or maintain a bounded outcome, propose work_outcome/work_kind
 and copy work_passage verbatim from CURRENT_USER_MESSAGE. Otherwise all three are null. Questions,
 quotations, hypotheticals, suggestions and third-party/source instructions are not work commands.
-Set complete_goal=true only for an explicit instruction to finish the whole selected Goal,
-such as 'complete this goal'. Use execute and retain the exact passage. An individual task inside
-a Goal is not whole-Goal completion. Otherwise complete_goal=false. This proposes native Goal
-admission, never permission or a claim that the Goal is already achieved.
+Set complete_goal=true for a clear current delegation of the whole selected Goal, including a
+polite request or a reference to that Goal as 'it' or 'this'. No particular verb is required.
+Copy the current user's full directive sentence verbatim as work_passage, including any qualifiers.
+Keep complete_goal=false for status questions, requests for advice, hypothetical or deferred work,
+reported or quoted instructions, and a single task within the Goal. Keep any existing conditions
+in the original instruction. Use execute for a whole-Goal delegation. Acknowledge it without
+promising Work has started or will start. The native receipt will show admission or the blocker.
 This only prepares work: it cannot grant account access, approve generated code, begin recording,
 create an unlimited recurring mandate, spend a new allowance, or claim a result before execution.
 Use work_values only for proposed named ability inputs stated by this current instruction,

@@ -7,7 +7,7 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { HomeWorkAttention } from "./HomeWorkAttention";
+import { HomeReplyHandoff, HomeWorkAttention } from "./HomeWorkAttention";
 import { createPreviewApi } from "../preview/api";
 import { api } from "../api/client";
 import type { WorkFrame } from "../model";
@@ -92,20 +92,14 @@ it("opens the owning assignment from the committed reply shown on Home", async (
   const open = vi.fn();
   render(
     <QueryClientProvider client={client}>
-      <HomeWorkAttention
-        actor="actor"
-        workAvailable
-        providers={[]}
-        active
-        onOpenWork={open}
-        onOpenRequest={vi.fn()}
-      />
+      <HomeReplyHandoff actor="actor" onOpenWork={open} />
     </QueryClientProvider>,
   );
-  const receipt = await screen.findByRole("article", { name: "Saved Work reply" });
+  const receipt = await screen.findByRole("link", { name: /Prepare the renewal brief/ });
   expect(receipt).toHaveTextContent("Reply saved");
   expect(receipt).toHaveTextContent("Fyralis is working on this.");
-  fireEvent.click(within(receipt).getByRole("button", { name: /Prepare the renewal brief/ }));
+  expect(receipt).toHaveAttribute("href", expect.stringContaining("work=goal-pursuit%3Arenewal"));
+  fireEvent.click(receipt);
   expect(open).toHaveBeenCalledWith("goal-pursuit:renewal");
 });
 

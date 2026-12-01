@@ -1,7 +1,7 @@
 import { FyralisMark } from "./ProductIcon";
 import { ArtifactDownload } from "./ArtifactDownload";
 import { useEffect, useRef, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "../api/client";
 import {
   fileBase64,
@@ -10,10 +10,9 @@ import {
   type Assignment,
   type Improvement,
   type NativeToolResult,
-  type SavedWorkContext,
   type TeachingCapture,
-  type ToolChoice,
   type ToolInvocation,
+  type SavedWorkContext,
 } from "../api/work";
 import type { EvidenceSource, WorkFrame } from "../model";
 import { WorkReceipt } from "./WorkReceipt";
@@ -25,6 +24,7 @@ import {
   useAssignments,
   WorkAssignment,
 } from "./WorkAssignment";
+import { useSession, useWaiting } from "./useProductData";
 import { useGoalDraft } from "./GoalDrafts";
 import {
   artifactKey,
@@ -32,10 +32,12 @@ import {
   workTitle,
   workCase,
 } from "./workPresentation";
+import { useUI, workResources, workResourceHref, type WorkResource } from "../state/ui";
 import "../design/work.css";
 
 type Upload = Parameters<typeof workApi.upload>[0];
 const queueSections = [
+  "Needs your input",
   "Needs attention",
   "In progress",
   "Waiting",
@@ -45,7 +47,9 @@ const queueSections = [
 
 function assignmentSection(
   assignment: Assignment,
+  needsYourDecision: boolean,
 ): (typeof queueSections)[number] {
+  if (needsYourDecision) return "Needs your input";
   switch (assignment.status) {
     case "achieved":
       return "Completed";
@@ -56,9 +60,7 @@ function assignmentSection(
     case "needs_attention":
       return "Needs attention";
     case "waiting":
-      return assignment.wait_reason === "owner_choice"
-        ? "Needs attention"
-        : "Waiting";
+      return "Waiting";
     case "paused":
       return "Waiting";
   }
@@ -192,9 +194,40 @@ const writingText = (value: WorkHubWriting) =>
     .join("\n\n");
 
 /** App entry over existing native work, artifact, teaching and qualification boundaries. */
+function ComparisonMeasurements({ raw }: { raw: string }) {
+  let metrics: Record<string, unknown> = {};
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (value && typeof value === "object" && !Array.isArray(value)) metrics = value as Record<string, unknown>;
+  } catch {
+    // Older producers may have recorded free text. Keep the original available.
+  }
+  const measures = [
+    ["Correct cases", "correct"],
+    ["Manual actions", "manual_actions"],
+    ["Elapsed seconds", "seconds"],
+  ].flatMap(([label, key]) => {
+    const before = metrics[key + "_before"];
+    const after = metrics[key + "_after"];
+    return typeof before === "number" && typeof after === "number" ? [{ label, before, after }] : [];
+  });
+  if (!raw.trim() || raw.trim() === "{}") return null;
+  return <>
+    {measures.length > 0 && <table className="work-measurements">
+      <caption>{typeof metrics.cases === "number" ? `Recorded across ${metrics.cases} cases` : "Recorded comparison"}</caption>
+      <thead><tr><th scope="col">Measure</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+      <tbody>{measures.map(row => <tr key={row.label}>
+        <th scope="row">{row.label}</th><td>{row.before.toLocaleString()}</td><td>{row.after.toLocaleString()}</td>
+      </tr>)}</tbody>
+    </table>}
+    <details open={!measures.length}><summary>Recorded measurements</summary><pre>{raw}</pre></details>
+  </>;
+}
+
 export function WorkHub({
   onAsk,
   selectedWorkId,
+  onReadingWork,
   onSelectWork,
   onOpenGoal,
   onOpenEvidence,
@@ -202,8 +235,9 @@ export function WorkHub({
   readOnly = false,
   active = true,
 }: {
-  onAsk?: (work?: WorkFrame) => void;
+  onAsk?: (work?: WorkFrame, intent?: "teaching") => void;
   selectedWorkId?: string;
+  onReadingWork?: (work: WorkFrame | undefined) => void;
   onSelectWork?: (id: string) => void;
   onOpenGoal?: (id: string) => void;
   onOpenEvidence?: (id: string) => void;
@@ -212,9 +246,11 @@ export function WorkHub({
   active?: boolean;
 }) {
   const queryClient = useQueryClient();
-  const assignments = useAssignments(
-    Boolean(active && !readOnly && onOpenGoal && onOpenEvidence),
-  );
+  const requestedResource = useUI(state => state.workResource);
+  const resource = readOnly ? undefined : requestedResource;
+  const openResource = useUI(state => state.openWorkResource);
+  const [selected, setSelected] = useState(selectedWorkId ?? "");
+  const assignments = useAssignments(Boolean(active && !readOnly && !selected && !resource && onOpenGoal && onOpenEvidence));
   // The provider is above the authentication gate and is reset for a different identity.
   // Only private app-lifetime writing and exact retry references live here; no browser storage.
   const [writing, setWriting] = useGoalDraft<WorkHubWriting>(
@@ -289,14 +325,34 @@ export function WorkHub({
   const [items, setItems] = useState<WorkFrame[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
-  const [selected, setSelected] = useState(selectedWorkId ?? "");
   const assignmentSelected = isAssignment(selected);
   const assignmentItems = assignments.isError
     ? []
     : (assignments.data?.pages.flatMap((page) => page.items) ?? []).filter(
         (item) => !filter || assignmentFilterStatus(item) === filter,
       );
-  const firstCompleted = !selected
+  const session = useSession();
+  const waiting = useWaiting(active && !readOnly && !selected && !resource ? 5000 : undefined);
+  const myDecisions = new Map((waiting.isError ? [] : waiting.data ?? []).filter(item => item.type !== "delegation" &&
+    item.user_object_id === session.data?.actor_object_id).map(item => [item.item_id, item]));
+  // The list projection names the type of wait. Only the detail binds it to an exact decision.
+  const decisionAssignments = active && !readOnly && !selected && !resource && !session.isError && session.data?.operations?.decision_commit && myDecisions.size
+    ? assignmentItems.filter((item) => (item.status === "active" || item.status === "waiting") &&
+      (item.next_action === "approval" || item.wait_reason === "owner_choice"))
+    : [];
+  const decisionDetails = useQueries({ queries: decisionAssignments.map((item) => ({
+    queryKey: ["assignment", session.data?.actor_object_id, item.assignment_id],
+    queryFn: () => workApi.assignment(item.assignment_id),
+    refetchInterval: 5000,
+    retry: false,
+  })) });
+  const personalAssignments = new Map(decisionAssignments.flatMap((item, index) => {
+    const read = decisionDetails[index];
+    const decision = myDecisions.get(read.data?.decision_id ?? "");
+    return !read.isError && read.data?.assignment.pursuit_id === item.pursuit_id &&
+      read.data.assignment.version === item.version && decision ? [[item.assignment_id, decision] as const] : [];
+  }));
+  const firstCompleted = !selected && !resource
     ? assignmentItems.find((item) => item.status === "achieved")
     : undefined;
   const completedResult = useAssignment(firstCompleted?.assignment_id, false, active);
@@ -322,7 +378,15 @@ export function WorkHub({
     "outputs" | "sources" | "referenced" | "all"
   >("outputs");
   const [selectedFrame, setSelectedFrame] = useState<WorkFrame>();
-  const [tools, setTools] = useState<ToolChoice[]>([]);
+  const toolCatalog = useQuery({
+    queryKey: ["work-tools", context?.actor_object_id, context?.provider_object_id, context?.workspace_ids],
+    queryFn: () => workApi.tools(),
+    enabled: Boolean(active && !readOnly && context && resource === "tools"),
+    refetchInterval: active && resource === "tools" ? 5000 : false,
+    retry: false,
+  });
+  const tools = toolCatalog.isError ? [] : toolCatalog.data?.tools ?? [];
+  const selectedTool = tools.find(item => `${item.tool.tool_id}@${item.tool.version}` === chosenTool);
   const [workspace, setWorkspace] = useState("");
   const [uploads, setUploads] = useState<ArtifactRef[]>([]);
   const [indexed, setIndexed] = useState<ArtifactRef[]>([]);
@@ -366,60 +430,44 @@ export function WorkHub({
   };
   const detailRef = useRef<HTMLDivElement>(null);
   const listHeadingRef = useRef<HTMLHeadingElement>(null);
-  const pickerRef = useRef<HTMLDetailsElement>(null);
+  const previousResource = useRef(resource);
   const revealSelection = useRef(Boolean(selectedWorkId));
   const captureWork = useRef(writing.captureWorkId);
-  const teachingRef = useRef<HTMLDetailsElement>(null);
   const importRef = useRef<HTMLDetailsElement>(null);
-  const advancedRef = useRef<HTMLDetailsElement>(null);
-  const toolsRef = useRef<HTMLDetailsElement>(null);
-  const comparisonRef = useRef<HTMLDetailsElement>(null);
   const writingRef = useRef<HTMLElement>(null);
+  const focusDraft = useRef(false);
   useEffect(() => {
-    if (!context) return;
-    let target: HTMLDetailsElement | null = null;
-    if (teachingWriting(writing)) {
-      setStopped(true);
-      if (teachingRef.current) teachingRef.current.open = true;
-      if (importRef.current) importRef.current.open = true;
-      target = importRef.current;
+    if (readOnly || !context || !hasWriting(writing) || writingRef.current?.closest(".workspace-hidden")) return;
+    if (teachingWriting(writing)) setStopped(true);
+    const preferred = writing.lastField === "evaluationId" ? "comparison" :
+      writing.lastField === "chosenTool" || writing.lastField === "argumentsText" ? "tools" : "teaching";
+    const drafts = { teaching: teachingWriting(writing), tools: toolWriting(writing), comparison: comparisonWriting(writing) };
+    const target = drafts[preferred] ? preferred : drafts.teaching ? "teaching" : drafts.tools ? "tools" : "comparison";
+    if (resumeWritingRequest || (!resource && !selected)) {
+      focusDraft.current = Boolean(resumeWritingRequest);
+      openResource(target, selected || undefined);
     }
-    if (toolWriting(writing)) {
-      if (advancedRef.current) advancedRef.current.open = true;
-      if (toolsRef.current) toolsRef.current.open = true;
-      target ??= toolsRef.current;
-    }
-    if (comparisonWriting(writing)) {
-      if (advancedRef.current) advancedRef.current.open = true;
-      if (comparisonRef.current) comparisonRef.current.open = true;
-      target ??= comparisonRef.current;
-    }
-    if (resumeWritingRequest && target) {
-      const section = target;
-      requestAnimationFrame(() => {
-        if (!section.isConnected || section.closest(".workspace-hidden"))
-          return;
-        const exact = writing.lastField
-          ? writingRef.current?.querySelector<HTMLElement>(
-              `[data-work-writing="${writing.lastField}"]:not(:disabled)`,
-            )
-          : undefined;
-        (
-          exact ??
-          section.querySelector<HTMLElement>(
-            "textarea:not(:disabled), input:not(:disabled)",
-          )
-        )?.focus();
-      });
-    }
-    // Reveal retained writing after fresh context or an explicit recovery action, never polling.
+    // Restore retained writing on fresh access or an explicitly requested recovery only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [Boolean(context), resumeWritingRequest]);
+  useEffect(() => {
+    if (resource === "teaching" && stopped && importRef.current) importRef.current.open = true;
+    if (!focusDraft.current || !context || !resource) return;
+    const frame = requestAnimationFrame(() => {
+      const page = writingRef.current;
+      if (!page || page.closest(".workspace-hidden")) return;
+      const field = writing.lastField && page.querySelector<HTMLElement>(`[data-work-writing="${writing.lastField}"]:not(:disabled)`);
+      (field || page.querySelector<HTMLElement>("[data-work-writing]:not(:disabled)"))?.focus();
+      focusDraft.current = false;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [resource, stopped, resumeWritingRequest, Boolean(context), writing.lastField]);
   const selectedWork =
     (selectedFrame?.request.command_id === selected
       ? selectedFrame
       : undefined) ??
     items.find((item) => item.request.command_id === selected);
+  useEffect(() => onReadingWork?.(selectedWork), [onReadingWork, selectedWork]);
   const artifacts = [
     ...new Map(
       [
@@ -448,7 +496,6 @@ export function WorkHub({
       : artifacts;
   const selectWork = (id: string) => {
     revealSelection.current = true;
-    if (pickerRef.current) pickerRef.current.open = false;
     setSelected(id);
     setSelectedFrame(undefined);
     setPreview(undefined);
@@ -456,25 +503,29 @@ export function WorkHub({
     onSelectWork?.(id);
   };
   useEffect(() => {
+    if (previousResource.current !== resource) {
+      previousResource.current = resource;
+      revealSelection.current = true;
+    }
     if (
       !revealSelection.current ||
       (selected && !selectedWork && !assignmentSelected)
     )
       return;
-    const node = selected ? detailRef.current : listHeadingRef.current;
+    if (focusDraft.current) {
+      revealSelection.current = false;
+      return;
+    }
+    const node = assignmentSelected ? detailRef.current : listHeadingRef.current;
     if (!node) return;
     const frame = requestAnimationFrame(() => {
       if (!node.isConnected || node.closest(".workspace-hidden")) return;
       revealSelection.current = false;
       if (!assignmentSelected) node.focus({ preventScroll: true });
-      if (!selected || assignmentSelected) {
-        if (writingRef.current) writingRef.current.scrollTop = 0;
-      } else {
-        node.scrollIntoView?.({ block: "start" });
-      }
+      if (writingRef.current) writingRef.current.scrollTop = 0;
     });
     return () => cancelAnimationFrame(frame);
-  }, [selectedWork, assignmentSelected, selected]);
+  }, [selectedWork, assignmentSelected, selected, resource]);
   const teachingArtifacts = artifacts.filter((ref) =>
     includedFiles.has(artifactKey(ref)),
   );
@@ -485,9 +536,9 @@ export function WorkHub({
     refreshing.current = false;
     ++fileSequence.current;
     contextActor.current = undefined;
+    queryClient.removeQueries({ queryKey: ["work-tools"] });
     setContext(undefined);
     setItems([]);
-    setTools([]);
     setUploads([]);
     setIndexed([]);
     setFileCursor(null);
@@ -552,18 +603,19 @@ export function WorkHub({
     }
     setErrors((old) => ({ ...old, [scope]: message(problem) }));
   };
+  useEffect(() => {
+    if (context && resource === "tools" && denied(toolCatalog.error)) fail(toolCatalog.error);
+    // A denied native catalogue read withdraws every resource from this Work context.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [toolCatalog.error, resource, Boolean(context)]);
   const refresh = async (more = false) => {
     if (refreshing.current) return;
     const token = ++sequence.current;
     refreshing.current = true;
     try {
-      const current = await (
-        readOnly ? workApi.savedContext() : workApi.context()
-      );
-      let page =
-        filter === "paused"
-          ? { items: [], next_cursor: null }
-          : await workApi.list(filter, more ? (cursor ?? undefined) : undefined);
+      const current = await (readOnly ? workApi.savedContext() : workApi.context());
+      let page = filter === "paused" ? { items: [], next_cursor: null } :
+        await workApi.list(filter, more ? (cursor ?? undefined) : undefined);
       const latest = [...page.items];
       for (
         let index = 1;
@@ -610,16 +662,6 @@ export function WorkHub({
       setSelectedFrame(authorizedSelection);
       clearError("work");
       setPageState("ready");
-      const epoch = authorityEpoch.current;
-      void workApi
-        .tools()
-        .then(({ tools }) => {
-          if (alive.current && epoch === authorityEpoch.current)
-            setTools(tools);
-        })
-        .catch(() => {
-          if (alive.current && epoch === authorityEpoch.current) setTools([]);
-        });
     } catch (problem) {
       if (token === sequence.current) {
         setPageState("error");
@@ -683,18 +725,19 @@ export function WorkHub({
       active = false;
     };
   }, [selected, Boolean(context)]);
+  const needsCatalog = resource === "files" || resource === "teaching";
   useEffect(() => {
     setIndexed([]);
     setFileCursor(null);
     setFilesBusy(false);
     setPreview(undefined);
-    if (workspace) void loadFiles(false, workspace);
+    if (active && workspace && needsCatalog) void loadFiles(false, workspace);
     return () => {
       ++fileSequence.current;
     };
     // Each selected workspace starts a fresh native authorized artifact page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [workspace]);
+  }, [active, workspace, needsCatalog]);
 
   const upload = async (body: Upload) => {
     const epoch = authorityEpoch.current;
@@ -961,11 +1004,12 @@ export function WorkHub({
             }}
           />
         </label>
+        {!forReply && <button className="work-quiet" disabled={filesBusy || !workspace}
+          onClick={() => void loadFiles()}>{filesBusy ? "Reading files…" : "Refresh files"}</button>}
       </div>
       {forReply && (
         <p className="work-upload-hint">
-          If your answer needs a file, save it here and include its reference in
-          your reply. Uploading does not send a reply or continue the work.
+          Upload the file, then include its reference in your reply.
         </p>
       )}
       {errors.upload && <p role="alert">{errors.upload}</p>}
@@ -978,7 +1022,7 @@ export function WorkHub({
     </div>
   );
 
-  if (!readOnly && assignmentSelected && onOpenGoal && onOpenEvidence) {
+  if (!readOnly && !resource && assignmentSelected && onOpenGoal && onOpenEvidence) {
     return (
       <main className="work-hub work-assignment-page" ref={writingRef}>
         <div className="work-assignment-sheet">
@@ -999,76 +1043,58 @@ export function WorkHub({
     );
   }
 
+  const openingWork = Boolean(selected && !selectedWork && !assignmentSelected);
+  const availableResources = (Object.keys(workResources) as WorkResource[]).filter(key =>
+    (key !== "files" || Boolean(workspace)) &&
+    (key !== "teaching" || Boolean(context?.provider_object_id)) &&
+    (key !== "comparison" || context?.improvement_available !== false));
+  const resourceLink = (target: WorkResource | undefined, label: string) => (
+    <a key={target ?? "back"} href={workResourceHref(target, selected || undefined)}
+      aria-label={target && label !== "Work resources" ? workResources[target] : undefined}
+      aria-current={target && resource === target ? "page" : undefined}
+      onClick={event => {
+        if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        openResource(target, selected || undefined);
+      }}>{!target && <span aria-hidden="true">← </span>}{label}{target && label === "Work resources" && <span aria-hidden="true"> →</span>}</a>
+  );
   return (
-    <main
-      className={`work-hub${selectedWork ? "" : " work-overview"}`}
-      ref={writingRef}
-    >
+    <main className={`work-hub work-desk${resource ? " work-resource-page" : selected ? " work-job-page" : " work-overview"}`} ref={writingRef}>
       <header className="work-heading">
         <div>
-          <h1 ref={listHeadingRef} tabIndex={-1}>Work</h1>
+          {resource ? resourceLink(undefined, selected ? "Back to assignment" : "Back to work") :
+            selected && <button className="work-back work-quiet" onClick={() => selectWork("")}>← All work</button>}
+          <h1 ref={listHeadingRef} tabIndex={-1}>{resource ? workResources[resource] : selectedWork ? workTitle(selectedWork) : "Work"}</h1>
         </div>
-        {onAsk && (!readOnly || selectedWork) && (
+        {!resource && onAsk && (!readOnly || selectedWork) && !openingWork && (!selectedWork || !onReadingWork) && (
           <button className="work-primary" onClick={() => onAsk(selectedWork)}>
             {selectedWork ? "Ask about this work" : "Start an assignment"}
           </button>
         )}
       </header>
-      <div className="work-layout">
-        <section className="work-current" aria-label="Your work">
-          <div className="work-section-heading">
-            <h2>
-              Your work{" "}
-              <span className="work-count">
-                {pageState === "loading" &&
-                !items.length &&
-                !assignmentItems.length
-                  ? "…"
-                  : visibleWork.length + assignmentItems.length}
-                {moreWork ? "+" : ""}
-              </span>
-            </h2>
-            <button
-              className="work-quiet"
-              disabled={busy}
-              onClick={() => {
-                void refresh();
-                if (!readOnly && onOpenGoal && onOpenEvidence) void assignments.refetch();
-              }}
-            >
-              Refresh work
-            </button>
-          </div>
-          <label className="work-filter">
-            Status{" "}
-            <select
-              value={filter}
-              onChange={(event) => setFilter(event.target.value)}
-            >
-              <option value="">All work</option>
-              {[
-                "queued",
-                "running",
-                "waiting",
-                "needs_attention",
-                ...(onOpenGoal ? ["paused"] : []),
-                "completed",
-                "cancelled",
-                "failed",
-              ].map((status) => (
-                <option key={status} value={status}>
-                  {status.replaceAll("_", " ")}
-                </option>
-              ))}
+      {resource && context && <nav className="work-resource-nav" aria-label="Work resources">
+        {availableResources.map(key => resourceLink(key, { files: "Files", teaching: "Teach", comparison: "Compare", tools: "Run a tool" }[key]))}
+      </nav>}
+      {openingWork ? (
+        errors.work ? (
+          <div role="alert"><p>{errors.work}</p><button onClick={() => void refresh()}>Retry reading work</button></div>
+        ) : <p role="status">Opening the saved work…</p>
+      ) : <>
+      {!resource && <section className="work-current" aria-label="Your work">
+          {!selectedWork && <label className="work-filter">
+            <select aria-label="Status" value={filter} onChange={event => setFilter(event.target.value)}>
+              <option value="">All statuses</option>
+              {["queued", "running", "waiting", ...(onOpenGoal ? ["paused"] : []), "needs_attention", "completed", "cancelled", "failed"].map(status =>
+                <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}
             </select>
-          </label>
-          {errors.work && <p role="alert">{errors.work}</p>}
+          </label>}
+          {errors.work && <p role="alert">{errors.work} <button onClick={() => void refresh()}>Retry reading work</button></p>}
           {pageState === "loading" && !items.length && (
             <p role="status" className="work-loading">
-              Reading your saved work…
+              <FyralisMark /> Reading your saved work…
             </p>
           )}
-          {assignments.isError && (
+          {!selectedWork && assignments.isError && (
             <p role="status">
               Goal assignments unavailable.{" "}
               <button onClick={() => void assignments.refetch()}>
@@ -1076,50 +1102,76 @@ export function WorkHub({
               </button>
             </p>
           )}
-          <details
-            className="work-picker"
-            ref={pickerRef}
-            open={!selectedWork && !assignmentSelected}
-          >
-            <summary className="work-switch" hidden={!selectedWork}>
-              Switch work
-            </summary>
+          {!selectedWork && <div className="work-picker">
             {queueSections.map((section) => {
               const group = assignmentItems.filter(
-                (item) => assignmentSection(item) === section,
+                (item) => assignmentSection(item, personalAssignments.has(item.assignment_id)) === section,
               );
-              if (!group.length) return null;
+              const jobs = visibleWork.filter((work) => {
+                if (work.status === "waiting" && work.wait?.reason === "human_decision") {
+                  const decision = work.wait.native_decision_id;
+                  const actionable = !decision || (!session.isError && session.data?.operations?.decision_commit && myDecisions.has(decision));
+                  return section === (actionable ? "Needs your input" : "Waiting");
+                }
+                if (work.status === "needs_attention") return section === "Needs attention";
+                if (work.status === "completed") return section === "Completed";
+                if (work.status === "cancelled" || work.status === "failed") return section === "Stopped";
+                if (work.status === "waiting") return section === "Waiting";
+                return section === "In progress";
+              });
+              if (!group.length && !jobs.length) return null;
               return (
                 <section
                   className="work-queue-group"
                   aria-label={section}
                   key={section}
                 >
-                  <h3>{section}</h3>
+                  <h2>{section}</h2>
                   <ul className="work-queue-assignments">
+                    {jobs.map((work) => {
+                      const title = workTitle(work);
+                      const sameTitle = visibleWork.some((other) => other !== work && workTitle(other) === title)
+                        || assignmentItems.some((assignment) => assignment.title === title);
+                      const note = work.status === "waiting" && work.wait ? work.wait.question :
+                        work.status === "queued" ? "Queued for Fyralis" :
+                        sameTitle || ["paused", "failed", "cancelled"].includes(work.status) ? work.status.replaceAll("_", " ") : "";
+                      return (
+                        <li className="work-queue-job" key={work.request.command_id}>
+                          <button className="work-queue-entry work-list-item"
+                            aria-pressed={selected === work.request.command_id}
+                            aria-label={`${title} · ${work.status.replaceAll("_", " ")}`}
+                            aria-describedby={note || sameTitle ? `work-note-${work.request.command_id}` : undefined}
+                            onClick={() => selectWork(work.request.command_id)}>
+                            <strong>{title}</strong><span aria-hidden="true">→</span>
+                          </button>
+                          {(note || sameTitle) && <span id={`work-note-${work.request.command_id}`} className="work-queue-note">
+                            {note}
+                            {sameTitle && ` · ${workCase(work)}`}
+                          </span>}
+                        </li>
+                      );
+                    })}
                     {group.map((assignment) => {
                       const result =
                         assignment.assignment_id === firstCompleted?.assignment_id
                           ? verifiedSummary
                           : undefined;
                       const done = assignment.status === "achieved";
+                      const personal = personalAssignments.get(assignment.assignment_id);
                       return (
-                        <li key={assignment.assignment_id} data-verified={Boolean(result)}>
+                        <li className="work-queue-job" key={assignment.assignment_id}>
                           <button
-                            className="work-queue-entry"
+                            className="work-queue-entry work-list-item"
+                            aria-describedby={result || !done ? `work-note-${assignment.assignment_id}` : undefined}
                             onClick={() => selectWork(assignment.assignment_id)}
                           >
-                            <span className="work-queue-copy">
-                              <strong>{assignment.title}</strong>
-                              {result || !done ? (
-                                <span>{result ?? assignmentStatus(assignment)}</span>
-                              ) : null}
-                            </span>
-                            <span className="work-queue-action">
-                              {done ? "View result" : "Open assignment"}{" "}
-                              <span aria-hidden="true">→</span>
-                            </span>
+                            <strong>{assignment.title}</strong><span aria-hidden="true">→</span>
                           </button>
+                          {(result || !done) && (
+                            <span id={`work-note-${assignment.assignment_id}`} className="work-queue-note" data-personal={Boolean(personal)}>
+                              {personal ? personal.required_input?.trim() || (assignment.next_action === "approval" ? "Waiting for your approval" : "Your decision is needed") : result ?? assignmentStatus(assignment)}
+                            </span>
+                          )}
                         </li>
                       );
                     })}
@@ -1127,79 +1179,36 @@ export function WorkHub({
                 </section>
               );
             })}
-            {assignments.hasNextPage && filter !== "failed" && (
+            {moreWork && (
               <button
-                disabled={assignments.isFetching}
-                onClick={() => void assignments.fetchNextPage()}
+                disabled={assignments.isFetching || busy}
+                onClick={() => {
+                  if (cursor) void refresh(true);
+                  if (assignments.hasNextPage && filter !== "failed") void assignments.fetchNextPage();
+                }}
               >
-                More assignments
+                Show more work
               </button>
             )}
-            <ul className="work-list">
-              {visibleWork
-                .map((work, index) => (
-                  <li key={work.request.command_id}>
-                    <button
-                      className="work-list-item"
-                      aria-pressed={selected === work.request.command_id}
-                      aria-label={`${workTitle(work)} · ${work.status.replaceAll("_", " ")}`}
-                      aria-describedby={`work-case-${index}`}
-                      onClick={() => selectWork(work.request.command_id)}
-                    >
-                      <span className="work-list-label">
-                        <strong>{workTitle(work)}</strong>
-                      </span>
-                      <span className="work-status" data-status={work.status}>
-                        {" "}
-                        · {work.status.replaceAll("_", " ")}
-                      </span>
-                    </button>
-                    <span
-                      id={`work-case-${index}`}
-                      className="work-case work-list-case"
-                    >
-                      {workCase(work)}
-                    </span>
-                  </li>
-                ))}
-            </ul>
             {!visibleWork.length &&
               !assignmentItems.length &&
               !moreWork &&
-              (readOnly || !onOpenGoal || assignments.isSuccess) &&
+              (!onOpenGoal || assignments.isSuccess) &&
               pageState === "ready" && (
                 <div className="work-empty">
-                  <span className="work-empty-mark" aria-hidden="true">
-                    <FyralisMark size={24} />
-                  </span>
-                  <h3>
+                  <h2>
                     {filter
                       ? "No work with this status"
-                      : readOnly
-                        ? "No saved work yet"
-                        : "Start with an outcome"}
-                  </h3>
+                      : "Start with an outcome"}
+                  </h2>
                   <p>
                     {filter
                       ? "Choose another status to see more of your work."
-                      : readOnly
-                        ? "Saved work you can access will appear here."
-                        : "Ask Fyralis to prepare a handoff, reconcile a report, or gather release evidence. Your work will appear here."}
+                      : "Describe what you want Fyralis to deliver."}
                   </p>
-                  {!readOnly && onAsk && !filter && (
-                    <button onClick={() => onAsk()}>
-                      Ask Fyralis to start work{" "}
-                      <span aria-hidden="true">↗</span>
-                    </button>
-                  )}
                 </div>
               )}
-            {cursor && (
-              <button disabled={busy} onClick={() => void refresh(true)}>
-                More work
-              </button>
-            )}
-          </details>
+          </div>}
           {selectedWork && (
             <div
               role="region"
@@ -1211,9 +1220,11 @@ export function WorkHub({
               <WorkReceipt
                 key={selectedWork.request.command_id}
                 initial={selectedWork}
+                active={active}
                 readOnly={readOnly}
+                titleInHeading
                 decisionAction={
-                  !readOnly && selectedWork.wait?.native_decision_id &&
+                  selectedWork.wait?.native_decision_id &&
                   onOpenGoal && (
                     <AssignmentDecision
                       id={selectedWork.wait.native_decision_id}
@@ -1221,13 +1232,14 @@ export function WorkHub({
                   )
                 }
                 onControl={() => {
+                  if (alive.current) void refresh();
                   if (alive.current)
                     void queryClient.invalidateQueries({
                       queryKey: ["work-attention"],
                     });
                 }}
                 inputControls={
-                  !readOnly && context ? (
+                  !readOnly && context && workspace ? (
                     <details className="work-reply-files">
                       <summary>Add a file if needed</summary>
                       {renderUpload(true)}
@@ -1237,33 +1249,18 @@ export function WorkHub({
               />
             </div>
           )}
-        </section>
-
-        {!readOnly && context && workspace && (
+          {!readOnly && context && availableResources.length > 0 && <footer className="work-resources-entry">
+            {resourceLink(availableResources[0], "Work resources")}
+          </footer>}
+        </section>}
+        {resource && !context && <p role={errors.work ? "alert" : "status"}>
+          {errors.work || "Opening Work resources…"} {errors.work && <button onClick={() => void refresh()}>Retry reading work</button>}
+        </p>}
+        {context && resource && !availableResources.includes(resource) &&
+          <p role="status">This resource is unavailable in this workspace.</p>}
+        {resource === "files" && context && workspace && (
           <section className="work-files" aria-label="Work files">
-            <div className="work-section-heading">
-              <h2>
-                Files{" "}
-                <span className="work-count">
-                  {displayedFiles.length}
-                  {fileCursor !== null && (!selectedWork || fileView === "all")
-                    ? "+"
-                    : ""}
-                </span>
-              </h2>
-              <button
-                className="work-quiet"
-                disabled={filesBusy || !workspace}
-                onClick={() => void loadFiles()}
-              >
-                {filesBusy ? "Reading files…" : "Refresh files"}
-              </button>
-            </div>
-            <p className="work-description">
-              {selectedWork
-                ? `Files for ${workTitle(selectedWork)}`
-                : "Source material and the files Fyralis creates."}
-            </p>
+            {selectedWork && <p className="work-description">{workTitle(selectedWork)}</p>}
             {selectedWork && (
               <div
                 className="work-file-tabs"
@@ -1303,22 +1300,10 @@ export function WorkHub({
             )}
             {errors.files && <p role="alert">{errors.files}</p>}
             {notice && noticeScope === "files" && <p role="status">{notice}</p>}
-            {!(
-              selectedWork?.status === "waiting" &&
-              selectedWork.wait?.reason === "human_decision"
-            ) && renderUpload(false)}
+            {renderUpload(false)}
             <ul className="work-file-list">
               {displayedFiles.map((ref) => (
                 <li key={artifactKey(ref)}>
-                  <span className="work-file-type" aria-hidden="true">
-                    {ref.artifact_id.includes(".")
-                      ? ref.artifact_id
-                          .split(".")
-                          .pop()
-                          ?.slice(0, 5)
-                          .toUpperCase()
-                      : "FILE"}
-                  </span>
                   <div className="work-file-info">
                     <span className="work-file-name">
                       {ref.artifact_id} · revision {ref.logical_revision}
@@ -1363,31 +1348,11 @@ export function WorkHub({
             )}
           </section>
         )}
-      </div>
-
-      {!readOnly && <div className="work-learning">
-        {context?.provider_object_id && (
-          <details
-            className="work-teaching"
-            ref={teachingRef}
-            aria-label="Teach Fyralis"
-            open={recording || stopped || undefined}
-          >
-            <summary>Teach Fyralis or import a walkthrough</summary>
-            <h2>Teach Fyralis</h2>
-            <p>
-              Ask for the result you need. Fyralis proposes an approach; add
-              your team's nuances, try it, then decide whether to use the method
-              next time.
-            </p>
-            {onAsk && (
-              <button
-                className="button-primary"
-                onClick={() => onAsk(selectedWork)}
-              >
-                Describe the work
-              </button>
-            )}
+        {resource === "teaching" && context?.provider_object_id && (
+          <section className="work-teaching" aria-label="Teach Fyralis">
+            {onAsk && <>
+              <button className="work-primary" onClick={() => onAsk(selectedWork, "teaching")}>Describe the method</button>
+            </>}
             {errors.teaching && <p role="alert">{errors.teaching}</p>}
             {notice && noticeScope === "teaching" && (
               <p role="status">{notice}</p>
@@ -1397,11 +1362,9 @@ export function WorkHub({
               className="work-legacy-import"
               ref={importRef}
             >
-              <summary>Import an existing walkthrough (advanced)</summary>
+              <summary>Import a walkthrough</summary>
               <p>
-                Capture native work actions and explicitly shared files as
-                source evidence. This does not create a reusable method by
-                itself.
+                Choose the files and actions to include in the example.
               </p>
               {!recording && !stopped && (
                 <button
@@ -1438,7 +1401,7 @@ export function WorkHub({
                   onSubmit={(event) => {
                     event.preventDefault();
                     const provider = context.provider_object_id;
-                    if (provider === null) return;
+                    if (!provider) return;
                     if (
                       !teachingArtifacts.length ||
                       teachingArtifacts.length !== includedFiles.size ||
@@ -1599,23 +1562,10 @@ export function WorkHub({
                 </p>
               )}
             </details>
-          </details>
+          </section>
         )}
-
-        <details className="work-advanced" ref={advancedRef}>
-          <summary>Advanced tools & comparisons</summary>
-          {context && context.improvement_available !== false && (
-            <details
-              className="work-improvement"
-              ref={comparisonRef}
-              aria-label="Measured improvements"
-            >
-              <summary>Compare methods and results</summary>
-              <h2>Measured improvement</h2>
-              <p className="work-description">
-                Open a saved comparison to see what changed and the evidence
-                behind it.
-              </p>
+          {resource === "comparison" && context && context.improvement_available !== false && (
+            <section className="work-improvement" aria-label="Measured improvements">
               <form
                 onSubmit={(event) => {
                   event.preventDefault();
@@ -1664,7 +1614,7 @@ export function WorkHub({
                     {improvement.status.replaceAll("_", " ")} ·{" "}
                     {improvement.reason}
                   </p>
-                  <pre>{improvement.metrics_json}</pre>
+                  <ComparisonMeasurements raw={improvement.metrics_json} />
                   <p>{improvement.limit}</p>
                   <p>{improvement.sources.length} native source receipts.</p>
                   <ul>
@@ -1692,18 +1642,17 @@ export function WorkHub({
                   )}
                 </div>
               )}
-            </details>
+            </section>
           )}
-          <details className="work-tools" ref={toolsRef}>
-            <summary>Available tools and qualified functions</summary>
+          {resource === "tools" && context && <section className="work-tools" aria-label="Available tools">
+            {toolCatalog.isError && <p role="alert">Tools could not be loaded. <button onClick={() => void toolCatalog.refetch()}>Retry reading tools</button></p>}
+            {toolCatalog.isSuccess && !tools.length && <p role="status">No operations are available in this workspace.</p>}
             {errors.tools && <p role="alert">{errors.tools}</p>}
-            <form
+            {toolCatalog.isLoading && <p role="status">Reading available operations…</p>}
+            {(tools.length > 0 || toolWriting(writing)) && <form
               onSubmit={(event) => {
                 event.preventDefault();
-                const tool = tools.find(
-                  (t) => `${t.tool.tool_id}@${t.tool.version}` === chosenTool,
-                );
-                if (!tool) return;
+                if (!selectedTool) return;
                 try {
                   const value: unknown = JSON.parse(argumentsText);
                   if (
@@ -1714,7 +1663,7 @@ export function WorkHub({
                     throw new Error("Use an argument object.");
                   void invoke({
                     command_id: crypto.randomUUID(),
-                    tool: tool.tool,
+                    tool: selectedTool.tool,
                     arguments_json: argumentsText,
                   });
                 } catch (problem) {
@@ -1745,19 +1694,13 @@ export function WorkHub({
                   ))}
                 </select>
               </label>
-              {chosenTool && (
+              {selectedTool && <>
+                <p>{selectedTool.effect === "write" ? "Can change records" : "Read-only operation"}</p>
                 <details>
                   <summary>Accepted arguments</summary>
-                  <pre>
-                    {
-                      tools.find(
-                        (t) =>
-                          `${t.tool.tool_id}@${t.tool.version}` === chosenTool,
-                      )?.input_schema_json
-                    }
-                  </pre>
+                  <pre>{selectedTool.input_schema_json}</pre>
                 </details>
-              )}
+              </>}
               <label>
                 Arguments
                 <textarea
@@ -1769,11 +1712,11 @@ export function WorkHub({
                 />
               </label>
               <button
-                disabled={!context || busy || !chosenTool || !!pendingTool}
+                disabled={!context || busy || !selectedTool || !!pendingTool}
               >
                 Run permitted operation
               </button>
-            </form>
+            </form>}
             {pendingTool && (
               <button
                 disabled={!context || busy}
@@ -1793,9 +1736,8 @@ export function WorkHub({
                 {toolResult.data_json && <pre>{toolResult.data_json}</pre>}
               </div>
             )}
-          </details>
-        </details>
-      </div>}
+          </section>}
+      </>}
     </main>
   );
 }

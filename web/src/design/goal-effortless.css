@@ -70,7 +70,7 @@
   .brief-request-row[data-attention-target="true"] {
   border-color: var(--accent);
 }
-.app-shell .inspector .founder-brief.goal-cohesion .brief-position {
+.app-shell .inspector .founder-brief.goal-cohesion .brief-position:not(.goal-achievement) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -159,7 +159,7 @@
   order: 1;
   margin-left: auto;
 }
-.app-shell .inspector .goal-cohesion .brief-position > .brief-answer {
+.app-shell .inspector .goal-cohesion .brief-position:not(.goal-achievement) > .brief-answer {
   order: 3;
 }
 .app-shell .inspector .goal-cohesion .brief-position > .brief-check-coverage {

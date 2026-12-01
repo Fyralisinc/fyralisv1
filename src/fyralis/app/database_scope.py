@@ -23,7 +23,7 @@ def reset_pool_connection(connection: Connection[Any]) -> None:
     connection.autocommit = False
 
 
-_REVISION_TRIGGER_SHA256 = "fc7d0ccc3512f9d7b3bc1a48ed69a45bf236f4649329ced81faa7fbea79daa92"
+_REVISION_TRIGGER_SHA256 = "4910745869afc64aad8f5d358232725bf2b810c3325a5288b661a4627794d905"
 _MARKER_GUARD_SHA256 = "950dd32e8743be3cf0e0af2dc8ba115e2763f255fbb887bcd65bf731dc165da7"
 
 

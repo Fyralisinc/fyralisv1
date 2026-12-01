@@ -578,6 +578,7 @@ test-operation-lifecycle: consolidation-check
 	  tests/retrieval/test_source_reference_contract.py \
 	  tests/providers/test_learning_selection_preparation.py \
 	  tests/providers/test_learning_selected_material.py \
+	  tests/providers/test_learning_batched_questions.py \
 	  tests/providers/test_learning_read_boundary.py
 
 test-assimilation-fast: consolidation-check

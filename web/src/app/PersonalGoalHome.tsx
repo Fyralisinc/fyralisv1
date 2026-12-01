@@ -1,3 +1,4 @@
+import type { SourceContext } from "./SourceReading";
 import { ProductIcon } from "./ProductIcon";
 import { useSavedCompanyAdvice } from "./useProductData";
 import { useAssessmentCoverage } from "./useProductData";
@@ -63,6 +64,8 @@ export function PersonalGoalHome({
   onCreateGoal,
   readOnly = false,
   additionalAttention,
+  recentReply,
+  onOpenEvidence,
   hasOperationalAttention = false,
   operationalCount = 0,
   onReadSavedAdvice,
@@ -87,6 +90,8 @@ export function PersonalGoalHome({
   onCreateGoal?: () => void;
   readOnly?: boolean;
   additionalAttention?: ReactNode;
+  recentReply?: ReactNode;
+  onOpenEvidence?: (id: string, context?: SourceContext) => void;
   hasOperationalAttention?: boolean;
   operationalCount?: number;
   onAsk?: () => void;
@@ -210,6 +215,25 @@ export function PersonalGoalHome({
     ({ requests, action }) => requests.length > 0 || Boolean(action?.interventions.length),
   );
   const suggestions = agenda.entries.filter((entry) => !needsYou.includes(entry));
+  const featured = !decisionsOnly ? needsYou[0] : undefined;
+  const remainingNeeds = featured ? needsYou.slice(1) : needsYou;
+  const remainingLimit = visible - (featured ? 1 : 0);
+  const renderGoalCard = (entry: (typeof needsYou)[number], featured = false) => (
+    <HomeGoalCard
+      key={entry.goal.goal_id}
+      entry={entry}
+      featured={featured}
+      overviewGap={
+        linked.find((item) => item.goal.goal_id === entry.goal.goal_id)?.gap ??
+        companyRecords?.goal_gaps?.find((item) => item.goal_id === entry.goal.goal_id)?.gap
+      }
+      assessmentBeforeDecision={pendingGoalIds.has(entry.goal.goal_id)}
+      canRecordDecision={canRecordDecision}
+      onOpenGoal={onOpenGoal}
+      onOpenDecision={onOpenDecision}
+      onOpenEvidence={onOpenEvidence}
+    />
+  );
   const goalCards = (
     entries: ReturnType<typeof homeAgenda>["entries"],
     label: string,
@@ -224,23 +248,7 @@ export function PersonalGoalHome({
       >
         <h2>{label}</h2>
         <div className="home-action-grid">
-          {entries.slice(0, limit).map((entry) => (
-            <HomeGoalCard
-              key={entry.goal.goal_id}
-              entry={entry}
-              overviewGap={
-                linked.find((item) => item.goal.goal_id === entry.goal.goal_id)
-                  ?.gap ??
-                companyRecords?.goal_gaps?.find(
-                  (item) => item.goal_id === entry.goal.goal_id,
-                )?.gap
-              }
-              assessmentBeforeDecision={pendingGoalIds.has(entry.goal.goal_id)}
-              canRecordDecision={canRecordDecision}
-              onOpenGoal={onOpenGoal}
-              onOpenDecision={onOpenDecision}
-            />
-          ))}
+          {entries.slice(0, limit).map((entry) => renderGoalCard(entry))}
         </div>
         {entries.length > limit && (
           <button
@@ -287,7 +295,7 @@ export function PersonalGoalHome({
       }}
     >
       <div className="goal-home-inner">
-        <header className="home-focus-heading">
+        {!featured && <header className="home-focus-heading">
           <div>
             <div className="home-title-row">
               <h1>
@@ -310,7 +318,9 @@ export function PersonalGoalHome({
               </p>
             )}
           </div>
-        </header>
+        </header>}
+        {recentReply}
+        {featured && renderGoalCard(featured, true)}
         {(decisionsOnly ||
           (loading && !data) ||
           failed ||
@@ -356,7 +366,13 @@ export function PersonalGoalHome({
           </>
         )}
         <div hidden={decisionsOnly}>
-          {goalCards(needsYou, "Needs you", visible, () => setVisible((count) => count + 3))}
+          {goalCards(
+            remainingNeeds,
+            featured ? "Also needs you" : "Needs you",
+            remainingLimit,
+            () => setVisible((count) => count + 3),
+            featured ? 1 : 0,
+          )}
           {(waitingFailed || waitingLoading || agenda.unlinked.length > 0) && (
             <DecisionRequests
               items={agenda.unlinked}

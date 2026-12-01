@@ -977,24 +977,13 @@ class SharedIdentityBatchRunner:
         if {v.version_id for v in visible.goals} != {v.version_id for v in versions}:
             raise ValueError("Goal receipt support is no longer visible")
 
-    def run(
+    def _request_spec(
         self,
         principal: PrincipalContext,
         sources: tuple[EvidenceId, ...],
-        *,
-        route_event_ids: tuple[str, ...] | None = None,
-        claim_mixed_routes: bool = False,
-    ) -> AssimilationBatchWorkResult:
-        if claim_mixed_routes and route_event_ids is None:
-            raise ValueError("Mixed contribution routes require exact frozen membership")
-        maximum = 8 if route_event_ids is None else 100
-        if not 1 <= len(sources) <= maximum or len(set(sources)) != len(sources):
-            raise ValueError(f"one to {maximum} distinct sources required")
-        if route_event_ids is not None and (
-            len(route_event_ids) != len(sources) or len(set(route_event_ids)) != len(sources)
-        ):
-            raise ValueError("frozen routes must exactly cover the requested sources")
-        tenant = principal.tenant_id
+        route_event_ids: tuple[str, ...] | None,
+        claim_mixed_routes: bool,
+    ) -> dict[str, Any]:
         spec: dict[str, Any] = {
             "principal": principal.model_dump(mode="json"),
             "sources": list(sources),
@@ -1019,6 +1008,63 @@ class SharedIdentityBatchRunner:
             spec["frozen_route_event_ids"] = list(route_event_ids)
             if claim_mixed_routes:
                 spec["frozen_mixed_identity_routes"] = True
+        return spec
+
+    def prepare_interrupted_reassessment(
+        self, principal: PrincipalContext, batch_id: str
+    ) -> AssimilationBatch:
+        """Explicitly release a pre-publication batch for current native authoring."""
+        if not self.atomic_joint:
+            raise ValueError("Interrupted reassessment requires the current native author")
+        tenant = principal.tenant_id
+        batches = self.app.assimilation_batches
+        owner = f"reassess:{uuid4()}"
+        until = self.app.database_scope.lease_deadline(self.app.workflow_lease_duration)
+        if not batches.claim_tenant(tenant, owner, until):
+            raise ValueError("tenant assimilation is already owned")
+        try:
+            with (
+                self.app.database_scope.owned(str(tenant), owner),
+                self.app.database_scope.publication(),
+            ):
+                batch = batches.get_batch(tenant, batch_id)
+                if batch is None:
+                    raise ValueError("Assimilation batch does not exist")
+                sources = tuple(member.evidence_id for member in batch.members)
+                routes = tuple(member.event_id for member in batch.members)
+                if any(self.app.evidence.get(tenant, source, principal) is None for source in sources):
+                    raise ValueError("shared source no longer visible")
+                spec = self._request_spec(principal, sources, routes, False)
+                events = self.app.evidence.claim_outbox_events(tenant, routes, owner, until)
+                if tuple(event.evidence_id for event in events) != sources:
+                    raise ValueError("Exact frozen routes are not available for reassessment")
+                prepared = batches.reassess_interrupted_source_decisions(
+                    batch_id, events, principal, self.config, policy_id=spec["contract"],
+                )
+                self.app.evidence.release_outbox_batch(tenant, routes, owner)
+                return prepared
+        finally:
+            batches.release_tenant(tenant, owner)
+
+    def run(
+        self,
+        principal: PrincipalContext,
+        sources: tuple[EvidenceId, ...],
+        *,
+        route_event_ids: tuple[str, ...] | None = None,
+        claim_mixed_routes: bool = False,
+    ) -> AssimilationBatchWorkResult:
+        if claim_mixed_routes and route_event_ids is None:
+            raise ValueError("Mixed contribution routes require exact frozen membership")
+        maximum = 8 if route_event_ids is None else 100
+        if not 1 <= len(sources) <= maximum or len(set(sources)) != len(sources):
+            raise ValueError(f"one to {maximum} distinct sources required")
+        if route_event_ids is not None and (
+            len(route_event_ids) != len(sources) or len(set(route_event_ids)) != len(sources)
+        ):
+            raise ValueError("frozen routes must exactly cover the requested sources")
+        tenant = principal.tenant_id
+        spec = self._request_spec(principal, sources, route_event_ids, claim_mixed_routes)
         previous = self.sessions.find(tenant, spec)
         historical_semantics = False
         if previous is None and self.atomic_joint:
@@ -3734,9 +3780,10 @@ class _BatchSession:
         """Reauthorize issued originals and acquire their existing canonical citation handles."""
         self.fence()
         issued = {h.token: h for h in self._issued_source_references}
-        if (not 1 <= len(handles) <= 8 or len(handles) != len(set(handles))
-                or any(h not in issued for h in handles)):
-            raise ValueError("Evidence read requires one to eight unique issued handles")
+        # Explicit tool reads have an eight-item wire limit. Automatic Search
+        # passages pass the union of selections from one bounded delivered delta.
+        if not handles or len(handles) != len(set(handles)) or any(h not in issued for h in handles):
+            raise ValueError("Evidence read requires unique issued handles")
         identifiers = self.app.retrieval._resolve_evidence_handles(
             self.tenant, self.principal, self.snapshot, tuple(issued[h] for h in handles),
             _known_exposure=(self._context_preparation[1].state.exposure

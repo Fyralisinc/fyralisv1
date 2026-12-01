@@ -457,6 +457,8 @@ class StateReviewSession:
         self._core = StateChangeReview()
         self._response_fields: frozenset[str] | None = None
         self._checkpoint = checkpoint
+        self._last_checkpoint = copy.deepcopy(restored)
+        self.checkpoint_revision = 0
         self._normalize = normalize
         self._schema = copy.deepcopy(schema)
         # Current provider composition enables this contract explicitly. Legacy component and
@@ -664,7 +666,20 @@ class StateReviewSession:
         # Approval does not grant source, identity or publication authority.
         return self._issued_result(self._submit(copy.deepcopy(payload)))
 
-    def read_issued(self, query: dict[str, Any]) -> dict[str, Any]:
+    def resume_issued(self) -> dict[str, Any]:
+        """Prepare the complete retained draft against this conversation's current inputs."""
+        if (
+            self._restored_pending and self._pending is not None
+            and self._pending["feedback"].get("settled") is True
+        ):
+            checked = self.amend_issued({"updates": []})
+            if checked.get("settled") is True:
+                return {**checked, "submission": copy.deepcopy(self._draft_payload())}
+        return self.read_issued({}, include_submission=True)
+
+    def read_issued(
+        self, query: dict[str, Any], *, include_submission: bool = False,
+    ) -> dict[str, Any]:
         self._issued_request = self._request()
         self.refresh_current(self._issued_request)
         if self._pending is None and self._settled is not None:
@@ -674,7 +689,7 @@ class StateReviewSession:
                 "submission": copy.deepcopy(self._settled["payload"]),
                 "feedback": copy.deepcopy(self._settled["feedback"]),
             })
-        result = self.read(query)
+        result = self.read(query, include_submission=include_submission)
         if result.get("candidate") == "last_settled":
             payload = result["submission"]
             self._last_settled_read = hashlib.sha256(
@@ -800,7 +815,7 @@ class StateReviewSession:
                 )
             )
 
-    def read(self, query: dict[str, Any]) -> dict[str, Any]:
+    def read(self, query: dict[str, Any], *, include_submission: bool = False) -> dict[str, Any]:
         """Return only requested source rows; stored proposals grant no publication authority."""
         if set(query) - {"evidence", "candidate"}:
             raise ValueError("unknown draft query field")
@@ -821,7 +836,8 @@ class StateReviewSession:
             raise ValueError(
                 "select the complete last settled candidate without evidence filtering"
             )
-        if (selected is None and not self._restored_pending and candidate == "pending"
+        if (selected is None and not include_submission and not self._restored_pending
+                and candidate == "pending"
                 and self._source_review is None):
             pending_payload = self._pending["payload"]
             return {
@@ -904,6 +920,9 @@ class StateReviewSession:
             if self._support_assessments:
                 checkpoint["source_support_assessments"] = copy.deepcopy(self._support_assessments)
             self._checkpoint(checkpoint)
+            if checkpoint != self._last_checkpoint:
+                self._last_checkpoint = copy.deepcopy(checkpoint)
+                self.checkpoint_revision += 1
         self._pending = None if result.get("settled") else saved
         if self._pending is not None:
             result = {**result, "repair_digest": self._repair_digest()}

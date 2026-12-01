@@ -3,7 +3,7 @@ import { WorkUnderstanding } from "./WorkUnderstanding";
 import { HumanQuestions } from "./HumanQuestions";
 import { AskConversation, type ConversationEntry } from "./AskConversation";
 import { privateWritingIdentity, sessionIdentity } from "../api/session";
-import { HomeWorkAttention } from "./HomeWorkAttention";
+import { HomeReplyHandoff, HomeWorkAttention } from "./HomeWorkAttention";
 import { WorkHub } from "./WorkHub";
 import { isAssignment } from "./WorkAssignment";
 import { CapabilityRequests, type PreparedRequest } from "./CapabilityRequests";
@@ -101,6 +101,7 @@ import { AnswerProgress } from "./AnswerProgress";
 import "../design/ask-reading.css";
 import "../design/digestible.css";
 import "../design/ask-dock.css";
+import "../design/priority-surfaces.css";
 import { ExactDecisionReview, readExactDecision } from "./ExactDecisionReview";
 import { AnswerGoalLinks } from "./AnswerGoalLinks";
 import { goalsUsingEvidence, type AnswerGoalRecord } from "./answerGoals";
@@ -829,10 +830,10 @@ function ProductApp() {
       input?.focus({ preventScroll: true });
       return;
     }
-    if (ui.section === "work" && ui.selectedWorkId && !isAssignment(ui.selectedWorkId) && !ui.utility) {
+    if (ui.section === "work" && ui.selectedWorkId && !ui.utility) {
       openReadingAsk({
         workId: ui.selectedWorkId,
-        label: "Selected work",
+        label: isAssignment(ui.selectedWorkId) ? "Selected assignment" : "Selected work",
         text: `Selected work reference: ${ui.selectedWorkId}. Resolve its current native record before answering.`,
       });
       return;
@@ -2099,7 +2100,8 @@ function ProductApp() {
               }
               onClick={() => openMainView("requests")}
             >
-              Delivery requests
+              <span className="nav-request-full">Delivery requests</span>
+              <span className="nav-request-short">Requests</span>
             </button>
           )}
         </nav>
@@ -3027,8 +3029,15 @@ function ProductApp() {
                 useUI.getState().selectGoal(id);
               }}
               onOpenEvidence={openSource}
-              onAsk={(work?: WorkFrame) => {
-                if (work)
+              onAsk={(work, intent) => {
+                if (intent === "teaching") {
+                  openReadingAsk({
+                    workId: work?.request.command_id,
+                    goalId: work?.request.goal_id ?? undefined,
+                    label: "Teach a method",
+                    text: "The user selected Teach a method in Work to describe how their team carries out a task.",
+                  });
+                } else if (work)
                   openReadingAsk({
                     workId: work.request.command_id,
                     goalId: work.request.goal_id ?? undefined,
@@ -3114,6 +3123,14 @@ function ProductApp() {
               session.data?.operations?.work ||
               session.data?.operations?.capability_requests,
             )}
+            recentReply={
+              session.data?.operations?.work && session.data.actor_object_id &&
+              ui.section === "home" && ui.homeFilter !== "decisions" &&
+              !ui.inspectorOpen && !showingAnswer && !openingSavedAnswer && !ui.utility
+                ? <HomeReplyHandoff key={session.data.actor_object_id} actor={session.data.actor_object_id} onOpenWork={openWork} />
+                : null
+            }
+            onOpenEvidence={openSource}
             additionalAttention={
               <HomeWorkAttention
                 onCountChange={setOperationalAttentionCount}
@@ -4136,9 +4153,10 @@ function ProductApp() {
                       ? "Ask a follow-up…"
                       : ui.section === "work" &&
                           ui.selectedWorkId &&
-                          !isAssignment(ui.selectedWorkId) &&
                           !ui.utility
-                        ? "Ask about this work…"
+                        ? isAssignment(ui.selectedWorkId)
+                          ? "Ask about this assignment…"
+                          : "Ask about this work…"
                         : ui.selectedGoalId && ui.utility !== "notifications"
                           ? "Ask about this goal…"
                           : "Ask about your company…"}

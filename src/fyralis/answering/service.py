@@ -76,6 +76,7 @@ from fyralis.semantic_loop import (
 )
 from fyralis.semantic_loop.errors import SemanticQuestionInputsChanged
 from fyralis.semantic_loop.investigations import InvestigationDecisionEffect
+from fyralis.semantic_loop.question_intent import without_conversation_history
 from fyralis.workflows import ReconciliationCoverageReader, SemanticRunner
 
 if TYPE_CHECKING:
@@ -337,11 +338,16 @@ class QuestionAnsweringService:
                 max_results=min(100, max(10, len(required))),
                 max_characters=min(100_000, request.config.bootstrap_max_characters),
             )
+            retrieval_question = (
+                without_conversation_history(request.question)
+                if request.config.product_question
+                else request.question
+            )
             bootstrap = BootstrapRequest(
                 mode=BootstrapMode.ANSWER,
                 scope_id=request.question_run_id,
                 snapshot=request.snapshot,
-                question=request.question,
+                question=retrieval_question,
                 # The actor is trusted orientation and a State nomination seed, not a
                 # requirement that every source bind to the person asking.
                 object_ids=(),
@@ -356,24 +362,33 @@ class QuestionAnsweringService:
                 explicit_source_read,
                 state_retrieval_question,
             )
+            from fyralis.semantic_loop.question_intent import linked_source_question
 
-            reference_question = _product_linked_work_question(request)
-            source_reads = (
-                _product_source_references(request)
-                if request.config.product_question and reference_question is None
-                else ()
+            assignment_originals = (
+                request.message_assignment_context is not None and bool(request.context_evidence_ids)
             )
+            linked_source = None
+            reference_question = None
+            source_reads = ()
+            if request.config.product_question and not assignment_originals:
+                reference_question = _product_linked_work_question(request)
+                if reference_question is None:
+                    linked_source = linked_source_question(request.question)
+                if linked_source is None and reference_question is None:
+                    source_reads = _product_source_references(request)
             state_candidate_version_ids = request.state_candidate_version_ids
             state_first = bool(
                 request.config.product_question
                 and (
                     source_reads
+                    or linked_source
                     or reference_question
+                    or assignment_originals
                     or request.state_candidate_version_ids
                     or request.goal_id is not None
                     or recent_company_question(request.question)
                     or (requires_originals(request.question)
-                        and state_retrieval_question(request.question) != request.question)
+                        and state_retrieval_question(request.question) != retrieval_question)
                 )
             )
             context = (
@@ -381,10 +396,16 @@ class QuestionAnsweringService:
                 if state_first or request.goal_id is not None
                 else self._bootstrapper.bootstrap(request.tenant_id, request.principal, bootstrap)
             )
-            if source_reads or reference_question:
+            if not state_first and retrieval_question != request.question:
+                # Dialogue informs the answer after ranked retrieval has issued its evidence.
+                context = context.model_copy(update={
+                    "trigger": context.trigger.model_copy(update={"question": request.question}),
+                })
+            if source_reads or linked_source or reference_question:
                 try:
                     source_request = SearchRequest(
-                        questions=(reference_question or "Read the explicitly requested source originals.",),
+                        questions=(reference_question or linked_source or
+                                   "Read the explicitly requested source originals.",),
                         source_reads=source_reads,
                         snapshot=context.snapshot,
                         anchors=SearchAnchorSet(mode=BootstrapMode.ANSWER),
@@ -406,7 +427,7 @@ class QuestionAnsweringService:
                         .results
                     )
                 except RetrievalNotFound as error:
-                    if reference_question or explicit_source_read(request.question):
+                    if reference_question or linked_source or explicit_source_read(request.question):
                         raise QuestionNotAnswered(str(error)) from error
                     # An incidental ticket/incident ID may not have its own captured record.
                     # Preserve the authorized State nomination and ordinary semantic search.
@@ -414,7 +435,7 @@ class QuestionAnsweringService:
                     found = context
                 except RetrievalHandleError as error:
                     raise QuestionNotAnswered(str(error)) from error
-                if source_reads or reference_question:
+                if source_reads or linked_source or reference_question:
                     state_candidate_version_ids = ()
                 if (
                     len(source_reads) == 1
@@ -605,11 +626,13 @@ class QuestionAnsweringService:
                             ),
                         }
                     )
-                    context = self._goal_gap_sources(request, context, selected_goal)
+                    context = self._selected_originals(request, context, selected_goal)
                 elif request.config.goal_gap and request.config.prompt_version.endswith(
                     ":goal-gap-v6"
                 ):
-                    context = self._goal_gap_sources(request, context, selected_goal)
+                    context = self._selected_originals(request, context, selected_goal)
+            elif assignment_originals:
+                context = self._selected_originals(request, context)
             if selected_objects:
                 # These exact identities were already freshly read for Goal orientation.
                 # Keep them usable even when an original binds only its document. This
@@ -652,6 +675,7 @@ class QuestionAnsweringService:
                 question_reply_target=request.message_reply_target,
                 question_work_available=request.message_work_available,
                 question_work_id=request.message_work_id,
+                question_assignment_context=request.message_assignment_context,
                 question_workflow_controls=request.message_workflow_controls,
                 question_actor_context=request.actor_context,
                 question_actor_object_id=request.actor_object_id,
@@ -845,10 +869,10 @@ class QuestionAnsweringService:
             ),
         )
 
-    def _goal_gap_sources(
-        self, request: QuestionRequest, context: ContextBundle, goal: GoalVersion
+    def _selected_originals(
+        self, request: QuestionRequest, context: ContextBundle, goal: GoalVersion | None = None
     ) -> ContextBundle:
-        """Offer supplied Goal feedback and original support within the existing budget."""
+        """Deliver explicitly selected originals within the existing budget."""
         evidence = {item.handle: item for item in context.visible_evidence}
         objects = {item.handle: item for item in context.resolved_objects}
         sources = {item.handle: item for item in context.source_context}
@@ -879,8 +903,8 @@ class QuestionAnsweringService:
                 (
                     *required,
                     *request.context_evidence_ids,
-                    *goal.operation_evidence_ids,
-                    *goal.supporting_evidence_ids,
+                    *(goal.operation_evidence_ids if goal is not None else ()),
+                    *(goal.supporting_evidence_ids if goal is not None else ()),
                 )
             )
         )
@@ -1013,7 +1037,8 @@ class QuestionAnsweringService:
                     "truncated": True,
                     "omissions": (
                         *coverage.omissions,
-                        "Selected Goal original support exceeds bootstrap budget",
+                        "Selected Goal original support exceeds bootstrap budget"
+                        if goal is not None else "Selected Work readbacks exceed bootstrap budget",
                     ),
                 }
             )

@@ -129,7 +129,7 @@ from .capability_inquiries import (
     HumanInquiryNeed,
     validate_capability_need_result,
 )
-from .capability_store import PostgresCapabilityStore
+from .capability_store import CAPABILITY_PUBLICATION_CONTRACTS, PostgresCapabilityStore
 from .inquiry_lookup import InquiryLookupDelivery, InquiryReviewRequired, InvestigationLookupItem
 from .learning_assessment import (
     LEARNING_MEANING_GUIDANCE,
@@ -1920,6 +1920,10 @@ class PostgresScientificLearningLoop:
                     if pending_tool.get("tool") == "verified_provider_refusal"
                     else "host_repair"
                     if pending_tool.get("tool") == "verified_host_repair"
+                    else "truncated_provider_stream"
+                    if pending_tool.get("tool") == "verified_truncated_stream"
+                    else "provider_call_limit"
+                    if pending_tool.get("tool") == "verified_provider_call_limit"
                     else "question_yield"
                     if pending_tool.get("tool") in {"question_completed", "contact_ended"}
                     else "time_budget"
@@ -2098,6 +2102,9 @@ class PostgresScientificLearningLoop:
                 "WHERE seed.tenant_id=%s AND seed.seed_id=%s",
                 (str(request.tenant_id), seed_id),
             ).fetchone()
+        can_publish_capabilities = capability_contract is not None and (
+            capability_contract[0] in CAPABILITY_PUBLICATION_CONTRACTS
+        )
         host_owned_capability_identity = capability_contract is not None and (
             capability_contract[0] == "scientific-learning-v51"
         )
@@ -3085,9 +3092,10 @@ class PostgresScientificLearningLoop:
             ),
             trigger_entry_version_ids=seed_contract.source_entry_version_ids,
             read_capabilities=read_capabilities,
-            publish_capabilities=publish_capabilities,
-            capability_publication_schema=capability_model_schema(
-                legacy=not host_owned_capability_identity
+            publish_capabilities=publish_capabilities if can_publish_capabilities else None,
+            capability_publication_schema=(
+                capability_model_schema(legacy=not host_owned_capability_identity)
+                if can_publish_capabilities else None
             ),
             save_correction=save_correction,
         )

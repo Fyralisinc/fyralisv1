@@ -42,6 +42,7 @@ def clarify_subject(
     classifier. The existing explicit-key source reader completes the corrected request.
     """
     if (request.user_message is not None or request.goal_id is not None or service._state_reader is None
+            or request.message_assignment_context is not None
             or not request.config.product_question
             or not re.search(r"\b(?:ticket|issue)\b", request.question, re.I)
             or re.search(r"\b(?:tickets|issues|each|every|any|all)\b", request.question, re.I)
@@ -98,7 +99,9 @@ def stored_answer(
         raise QuestionNotAnswered("Saved Goal context needs native preparation")
     # A State-only answer cannot account for an additional saved judgment. The
     # ordinary one-author synthesis owns the combined meaning and full receipt.
-    if request.goal_saved_context is not None and request.goal_saved_context.records:
+    if request.message_assignment_context is not None or (
+        request.goal_saved_context is not None and request.goal_saved_context.records
+    ):
         return None
     if service._state_reader is None:
         if state_entry_version_id is not None:

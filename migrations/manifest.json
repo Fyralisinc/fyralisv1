@@ -336,7 +336,8 @@
         "security/023_pilot_consolidation_rls.sql",
         "security/024_evidence_visibility_gate_plans.sql",
         "security/025_current_evidence_visibility_sets.sql",
-        "security/026_batch_read_authority.sql"
+        "security/026_batch_read_authority.sql",
+        "security/027_assimilation_lease_read_revision.sql"
       ]
     }
   ]

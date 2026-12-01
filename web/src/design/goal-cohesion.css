@@ -440,10 +440,18 @@
   display: grid;
   justify-items: start;
   gap: 12px;
+  padding-inline: 16px;
   border-inline-start: 3px solid var(--accent);
 }
 .app-shell .inspector .goal-cohesion .goal-achievement h2 {
   font-size: var(--type-section-title);
+  margin: 0;
+}
+.goal-achievement .brief-position-qualification {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
 .goal-achievement time {
   color: var(--muted);
