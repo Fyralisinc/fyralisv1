@@ -1,7 +1,13 @@
 import os
+import shlex
+import shutil
+import subprocess
+import time
 import uuid
 from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime
+from pathlib import Path
 
 import psycopg
 import pytest
@@ -44,6 +50,58 @@ def pytest_collection_modifyitems(items):
             item.add_marker(pytest.mark.postgres)
 
 
+def _is_live_model_executable(value, environment, cwd):
+    if not isinstance(value, (str, bytes, os.PathLike)):
+        return False
+    value = os.fsdecode(value)
+    path = os.pathsep.join(
+        str(cwd / item) for item in environment.get("PATH", os.defpath).split(os.pathsep)
+    )
+    resolved = shutil.which(value, path=path) or value
+    return any(
+        Path(name.replace("\\", "/")).name.casefold() in {"codex", "codex.exe"}
+        for name in (value, os.path.realpath(cwd / value), os.path.realpath(resolved))
+    )
+
+
+def _provider_free_popen(popen):
+    def guarded(args, *positional, **kwargs):
+        command = args
+        environment = kwargs.get("env")
+        if environment is None:
+            environment = os.environ
+        cwd = Path(kwargs.get("cwd") or Path.cwd())
+        values = list(command) if isinstance(command, (tuple, list)) else [command]
+        executable = kwargs.get("executable", positional[1] if len(positional) > 1 else None)
+        candidates = [executable, *values[:1]]
+        first = os.fsdecode(values[0]) if values else ""
+        # Cover explicit shell/env wrappers too; arbitrary child programs are not a sandbox.
+        if kwargs.get("shell") or Path(first).name in {"env", "sh", "bash", "zsh"}:
+            for value in values:
+                if isinstance(value, (str, bytes, os.PathLike)):
+                    words = shlex.shlex(os.fsdecode(value), posix=True, punctuation_chars=True)
+                    words.whitespace_split = True
+                    candidates.extend(words)
+        if any(_is_live_model_executable(value, environment, cwd) for value in candidates):
+            raise AssertionError("provider-free tests cannot launch the live Codex CLI")
+        return popen(command, *positional, **kwargs)
+
+    return guarded
+
+
+@pytest.fixture(autouse=True)
+def forbid_live_model_processes(monkeypatch):
+    """A forgotten fake fails before a provider process; tests may inject a launch spy."""
+
+    def install(popen):
+        guarded = _provider_free_popen(popen)
+        monkeypatch.setattr(subprocess, "Popen", guarded)
+        return guarded
+
+    install(subprocess.Popen)
+    return install
+
+
 @pytest.fixture
 def tenant() -> TenantId:
     return TenantId("tenant-a")
@@ -81,8 +139,8 @@ def object_id() -> ObjectId:
     return ObjectId("o-atlas")
 
 
-@pytest.fixture
-def postgres_database_url(request) -> Iterator[str]:
+@contextmanager
+def owned_postgres_database(request) -> Iterator[str]:
     database = f"fyralis_test_{uuid.uuid4().hex[:12]}"
     admin_dsn = os.environ.get("FYRALIS_TEST_ADMIN_DSN", "postgresql:///postgres")
     try:
@@ -93,16 +151,50 @@ def postgres_database_url(request) -> Iterator[str]:
         pytest.fail("PostgreSQL is required; configure FYRALIS_TEST_ADMIN_DSN", pytrace=False)
     with admin:
         admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(database)))
+        owned_oid = admin.execute(
+            "SELECT oid FROM pg_database WHERE datname=%s", (database,)
+        ).fetchone()[0]
     url = make_conninfo(admin_dsn, dbname=database)
     try:
-        with psycopg.connect(url) as connection:
-            apply_migrations(connection)
         yield url
     finally:
         with psycopg.connect(admin_dsn, autocommit=True) as cleanup:
-            cleanup.execute(
-                sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(database))
+            current = cleanup.execute(
+                "SELECT oid FROM pg_database WHERE datname=%s", (database,)
+            ).fetchone()
+            if current != (owned_oid,):
+                raise RuntimeError(
+                    "Owned test database identity changed; preserve it for inspection"
+                )
+            for _ in range(40):
+                clients = cleanup.execute(
+                    "SELECT count(*) FROM pg_stat_activity WHERE datid=%s", (owned_oid,)
+                ).fetchone()[0]
+                if not clients:
+                    break
+                time.sleep(0.05)
+            if clients:
+                raise RuntimeError(f"Owned test database {database}/{owned_oid} still has clients")
+            cleanup.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(database)))
+            assert (
+                cleanup.execute(
+                    "SELECT 1 FROM pg_database WHERE datname=%s", (database,)
+                ).fetchone()
+                is None
             )
+
+
+@pytest.fixture
+def empty_postgres_database_url(request) -> Iterator[str]:
+    with owned_postgres_database(request) as url:
+        yield url
+
+
+@pytest.fixture
+def postgres_database_url(empty_postgres_database_url: str) -> str:
+    with psycopg.connect(empty_postgres_database_url) as connection:
+        apply_migrations(connection)
+    return empty_postgres_database_url
 
 
 @pytest.fixture

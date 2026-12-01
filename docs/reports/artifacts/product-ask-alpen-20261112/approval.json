@@ -1,0 +1,14 @@
+{
+  "authorized": true,
+  "authority": "Direct user request: test actual product Ask on saved Alpen case with real models, bounded and existing records only.",
+  "selected_finite_limits": {
+    "calls": 6,
+    "wall_seconds": 600,
+    "input_tokens": 1000000,
+    "input_bytes": 10000000
+  },
+  "preserve_prior_closed_allowances_and_human_pauses": true,
+  "no_employee_contact": true,
+  "no_independent_llm_reviewer": true,
+  "signature_sha256": "eecc7c6a1ead5c98b06802c382684742080388c9da338498dc53754c0269c4bc"
+}

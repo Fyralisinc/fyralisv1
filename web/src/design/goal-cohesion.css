@@ -1,0 +1,499 @@
+/* One Goal thread pairs the recorded state with the input it actually needs. */
+.app-shell .inspector .goal-connections.goal-purpose {
+  margin: 8px 0 24px;
+  padding: 0;
+  border: 0;
+}
+.goal-purpose > p {
+  margin: 0 0 8px;
+  max-width: 66ch;
+  color: var(--ink);
+  font-size: 14px;
+}
+.goal-purpose .goal-connection {
+  display: inline-grid;
+  width: auto;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 0;
+  border: 0;
+  min-height: 36px;
+  grid-template-columns: auto minmax(0, 1fr) 16px;
+  max-width: 100%;
+}
+.goal-purpose summary {
+  min-height: 36px;
+  padding: 8px 0;
+  line-height: 20px;
+}
+.goal-purpose .goal-connection small {
+  font-size: var(--type-meta);
+}
+.goal-purpose .goal-connection .goal-forward-icon {
+  width: 16px;
+  height: 16px;
+}
+.goal-purpose .goal-connection strong {
+  font-size: 14px;
+  font-weight: 500;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ask-draft-indicator {
+  margin-left: auto;
+  color: var(--accent);
+  font-size: var(--type-meta);
+}
+.app-shell .inspector .goal-cohesion .brief-cohesive-progress {
+  display: block;
+  margin-top: 28px;
+}
+.app-shell .inspector .goal-cohesion .brief-check-list > .brief-section-top {
+  margin-bottom: 16px;
+}
+.app-shell .inspector .goal-cohesion .brief-completion .goal-thread-list {
+  display: grid;
+  gap: 12px;
+}
+.app-shell .inspector .goal-cohesion .goal-thread-list > li {
+  border: 0;
+  padding: 0;
+}
+.app-shell .inspector .goal-cohesion .goal-progress-thread {
+  padding: 0 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.app-shell
+  .inspector
+  .goal-cohesion
+  .goal-progress-thread[data-personal="false"][data-blocked="false"] {
+  background: transparent;
+  border-color: transparent;
+  border-bottom-color: var(--line);
+  border-radius: 0;
+}
+.brief-source-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+.app-shell
+  .inspector
+  .goal-cohesion
+  .brief-completion:not([data-historical="true"])
+  .goal-progress-thread[data-blocked="true"] {
+  border-color: #d8b6ae;
+  background: #fffdfc;
+}
+.app-shell .inspector .goal-cohesion .goal-progress-thread > h3 {
+  margin: 18px 0 4px;
+  font-size: 20px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+.app-shell .inspector .goal-cohesion .goal-thread-check + .goal-thread-check {
+  border-top: 1px solid var(--line);
+}
+.app-shell .inspector .goal-cohesion .brief-check-row > summary {
+  min-height: 72px;
+  grid-template-columns: 23px minmax(0, 1fr) auto 18px;
+  gap: 12px;
+}
+.app-shell
+  .inspector
+  .goal-cohesion
+  .brief-check-row
+  > summary
+  > .goal-forward-icon {
+  grid-column: 4;
+}
+.app-shell .inspector .goal-cohesion .brief-check-row[open] > summary {
+  padding-bottom: 10px;
+}
+.app-shell .inspector .goal-cohesion .brief-condition-content {
+  margin-bottom: 14px;
+}
+.app-shell .inspector .goal-cohesion .goal-thread-input {
+  padding: 0 0 18px 35px;
+}
+.app-shell .inspector .goal-cohesion .goal-input-label {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-size: var(--type-reading);
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 550;
+}
+.app-shell .inspector .goal-cohesion .goal-thread-input .brief-request-row {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+.app-shell .inspector .goal-cohesion .goal-thread-input .brief-request-title {
+  margin-bottom: 10px;
+  max-width: 70ch;
+}
+.app-shell
+  .inspector
+  .goal-cohesion
+  .goal-thread-input
+  .home-intervention
+  > p:not(.brief-request-title) {
+  font-size: var(--type-reading);
+  line-height: 1.6;
+}
+.app-shell
+  .inspector
+  .goal-cohesion
+  .goal-thread-input
+  .home-intervention
+  + .home-intervention {
+  padding-top: 16px;
+}
+.app-shell .inspector .goal-cohesion .goal-wide-requests {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+.app-shell .inspector .goal-cohesion .goal-wide-requests .brief-request-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  align-items: center;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.app-shell .inspector .goal-cohesion .goal-wide-requests .brief-request-title {
+  flex: 1;
+  min-width: 220px;
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+.app-shell .inspector .goal-cohesion .goal-wide-requests .brief-request-action {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+.app-shell .inspector .goal-cohesion .goal-wide-requests .brief-primary {
+  background: var(--accent);
+  color: white;
+}
+.app-shell
+  .inspector
+  .goal-cohesion
+  .goal-wide-requests
+  .brief-request-context {
+  flex-basis: 100%;
+  margin: 0;
+}
+.app-shell
+  .inspector
+  .goal-cohesion
+  .goal-wide-requests
+  .brief-request-context
+  > summary {
+  min-height: 44px;
+}
+.app-shell .inspector .goal-cohesion .goal-inline-confirmation {
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+.app-shell .inspector .goal-cohesion .goal-supporting-actions {
+  margin-top: 20px;
+}
+.app-shell .inspector .goal-cohesion .brief-reassurance {
+  background: transparent;
+  border: 0;
+  padding: 4px 0;
+  margin: 0 0 12px;
+}
+.app-shell .inspector .goal-cohesion .brief-reassurance strong {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 450;
+}
+.app-shell .inspector .goal-cohesion .brief-optional-next {
+  margin-top: 16px;
+}
+/* The sole Ask entry belongs to the Goal's working surface and names its subject. */
+.app-shell .legacy-workspace > .ask-dock.ask-dock-goal {
+  padding-inline: max(24px, calc((100% - 1008px) / 2));
+  border-top: 1px solid var(--line);
+}
+.app-shell .ask-dock-goal .ask-dock-inner {
+  max-width: 1008px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: none;
+}
+.app-shell .ask-dock-goal .ask-launcher {
+  height: 64px;
+  border-radius: 12px;
+  color: var(--accent);
+}
+.app-shell .ask-dock-goal.is-open .ask-launcher {
+  height: 0;
+}
+.app-shell .ask-goal-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.app-shell .ask-goal-identity strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.app-shell .ask-goal-identity small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: var(--type-meta);
+}
+.app-shell .goal-ask-slot:empty {
+  display: none;
+}
+.app-shell .ask-dock .goal-dock-composer {
+  position: relative;
+  padding: 10px 20px 14px;
+}
+.app-shell .ask-dock .goal-conversation-prompts {
+  margin: 12px 54px 0 20px;
+}
+.app-shell .ask-dock .goal-conversation-prompts button {
+  min-height: 36px;
+  font-size: var(--type-meta);
+}
+.app-shell .ask-dock .goal-conversation-input {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.app-shell .ask-dock .goal-conversation-input textarea {
+  min-height: 44px;
+}
+.app-shell .ask-dock .goal-conversation-send {
+  min-width: 44px;
+  min-height: 44px;
+  background: var(--accent);
+  color: white;
+}
+.app-shell .ask-dock .goal-conversation-footer {
+  padding: 0;
+  margin-top: 6px;
+  font-size: var(--type-meta);
+}
+@media (max-width: 700px) {
+  .goal-purpose summary,
+  .goal-purpose .goal-connection {
+    min-height: 44px;
+  }
+  .app-shell .inspector .goal-cohesion .goal-progress-thread {
+    padding-inline: 16px;
+  }
+  .app-shell .inspector .goal-cohesion .brief-check-row > summary {
+    grid-template-columns: 23px minmax(0, 1fr) 18px;
+    gap: 9px;
+  }
+  .app-shell
+    .inspector
+    .goal-cohesion
+    .brief-check-row
+    > summary
+    > .goal-forward-icon {
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
+  .app-shell .inspector .goal-cohesion .goal-thread-input {
+    padding-left: 0;
+  }
+  .app-shell .inspector .goal-cohesion .goal-wide-requests .brief-request-row {
+    padding: 16px;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .app-shell
+    .inspector
+    .goal-cohesion
+    .goal-wide-requests
+    .brief-request-title {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+  .app-shell .legacy-workspace > .ask-dock.ask-dock-goal {
+    padding-inline: 12px;
+  }
+  .app-shell .ask-dock .goal-conversation-prompts {
+    margin-inline: 16px 46px;
+  }
+  .app-shell .ask-dock .goal-dock-composer {
+    padding-inline: 16px;
+  }
+}
+.app-shell
+  .inspector
+  .goal-cohesion
+  .brief-completion:not([data-historical="true"])
+  .goal-thread-check[data-status="blocked"]
+  .brief-request-action {
+  background: var(--accent);
+  color: white;
+}
+.app-shell .ask-dock .goal-conversation-prompts button {
+  min-height: 44px;
+}
+.app-shell .inspector .goal-cohesion .goal-check-heading {
+  display: grid;
+  grid-template-columns: 23px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+}
+.app-shell .inspector .goal-cohesion .goal-check-heading strong {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.app-shell .inspector .goal-cohesion .goal-check-heading small {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--type-meta);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.app-shell
+  .inspector
+  .goal-cohesion
+  .brief-completion:not([data-historical="true"])
+  .goal-thread-check[data-status="blocked"]
+  .goal-check-heading
+  small {
+  color: #a34232;
+}
+.app-shell .inspector .goal-cohesion .goal-thread-input .brief-request-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 24px;
+}
+.app-shell .inspector .goal-cohesion .goal-thread-input .brief-request-title {
+  margin: 0;
+  font-size: var(--type-reading);
+  line-height: 1.5;
+  font-weight: 500;
+}
+.app-shell .inspector .goal-cohesion .goal-thread-input .brief-request-context {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.app-shell
+  .inspector
+  .goal-cohesion
+  .goal-thread-input
+  .brief-request-context
+  > summary {
+  min-height: 44px;
+}
+@media (max-width: 700px) {
+  .app-shell .inspector .goal-cohesion .goal-thread-input .brief-request-title,
+  .app-shell .inspector .goal-cohesion .goal-wide-requests .brief-request-title,
+  .app-shell .inspector .goal-cohesion .goal-progress-thread > h3 {
+    font-size: var(--type-reading);
+  }
+  .app-shell .inspector .goal-cohesion .goal-thread-input .brief-request-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    justify-items: start;
+  }
+  .app-shell .inspector .goal-cohesion .goal-check-heading {
+    grid-template-columns: 23px minmax(0, 1fr);
+    gap: 10px;
+    padding-block: 14px;
+  }
+  .app-shell .inspector .goal-cohesion .goal-check-heading small {
+    grid-column: 2;
+  }
+}
+
+/* Keep the first request in reach at laptop heights without compressing reading. */
+.app-shell .inspector .goal-cohesion .brief-position {
+  padding-block: 16px;
+}
+.app-shell .inspector .goal-cohesion .goal-achievement {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  border-inline-start: 3px solid var(--accent);
+}
+.app-shell .inspector .goal-cohesion .goal-achievement h2 {
+  font-size: var(--type-section-title);
+}
+.goal-achievement time {
+  color: var(--muted);
+  font-size: var(--type-meta);
+}
+.goal-completion-before summary {
+  cursor: pointer;
+}
+.goal-achievement > .brief-basis,
+.goal-achievement > .brief-answer {
+  margin: 0;
+}
+.app-shell .inspector .goal-cohesion .brief-cohesive-progress {
+  margin-top: 22px;
+}
+
+.app-shell .ask-dock .goal-dock-reply {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+  color: var(--muted);
+  font-size: var(--type-meta);
+}
+.app-shell .ask-dock .goal-dock-reply button {
+  min-height: 44px;
+  color: var(--accent);
+  background: transparent;
+  border: 0;
+  font-weight: 550;
+}
+.app-shell .goal-conversation-turn {
+  scroll-margin-block-start: 120px;
+}
+
+.app-shell .ask-dock .goal-conversation-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto;
+  flex-basis: auto;
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .app-shell .goal-conversation-turn {
+    scroll-margin-block-start: 192px;
+  }
+}

@@ -1,0 +1,399 @@
+{
+  "schema_version": "fyralis-chat-hr-prethink-native-progress-v1",
+  "recorded_at": "2026-11-17T14:34:59.145726+00:00",
+  "deployed_baseline": "fyralis-collaboration-qualification:v31",
+  "deployed_migration_count": 245,
+  "working_tree_forward_migration": "connector_runtime/049_chat_hr_native_current_authority.sql",
+  "working_tree_changes_deployed": false,
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "all_source_pre_think_closed": false,
+  "provider_free_evidence_is_live_proof": false,
+  "previous_17_source_matrix": "design-partner-source-readiness-20261117-prethink-v30.json",
+  "gates": {
+    "hr_full_native": {
+      "receipt": "hr-authority-core-receipt-20261117T060529.074747Z.json",
+      "qualification": "provider_free_native",
+      "passed_test_count": 2,
+      "provider_calls": 0
+    },
+    "hr_factories_retained_consumer": {
+      "receipt": "hr-authority-core-receipt-20261117T062806.517082Z.json",
+      "qualification": "provider_free_native",
+      "passed_test_count": 4,
+      "provider_calls": 0
+    },
+    "discord_rest_native_successor": {
+      "receipt": "discord-native-core-receipt-20261117T062328.529161Z.json",
+      "qualification": "provider_free_native",
+      "passed_test_count": 1,
+      "provider_calls": 0
+    },
+    "discord_successor_projection": {
+      "receipt": "discord-native-core-receipt-20261117T061506.446563Z.json",
+      "qualification": "provider_free_native",
+      "passed_test_count": 1,
+      "provider_calls": 0
+    },
+    "telegram_current_lifecycle": {
+      "receipt": "telegram-source-core-receipt-20261117T063122886382Z.json",
+      "qualification": "provider_free_native",
+      "passed_test_count": 1,
+      "provider_calls": 0
+    },
+    "root_chat_cold_factories": {
+      "receipt": "chat-hr-root-receipt-20261117T062137.062455Z.json",
+      "qualification": "component_or_composition",
+      "passed_test_count": 3,
+      "provider_calls": 0
+    },
+    "existing_native_retirement_compatibility": {
+      "receipt": "chat-hr-root-receipt-20261117T063035.285916Z.json",
+      "qualification": "provider_free_native",
+      "passed_test_count": 1,
+      "provider_calls": 0
+    },
+    "hr_raw_successor": {
+      "receipt": "chat-hr-root-receipt-20261117T070819.783514Z.json",
+      "qualification": "provider_free_native",
+      "provider_calls": 0
+    },
+    "telegram_raw_successor": {
+      "receipt": "telegram-source-core-receipt-20261117T070238090888Z.json",
+      "qualification": "provider_free_native",
+      "provider_calls": 0
+    },
+    "telegram_guided_app_entry": {
+      "receipt": "telegram-source-core-receipt-20261117T080429345398Z.json",
+      "qualification": "provider_free_native",
+      "provider_calls": 0
+    },
+    "telegram_active_mount_correction": {
+      "receipt": "telegram-source-core-receipt-20261117T085958733011Z.json",
+      "qualification": "provider_free_native_transport",
+      "provider_calls": 0
+    },
+    "owner_only_local_profile": {
+      "qualification": "manifest_contract",
+      "passed_test_count": 7,
+      "cluster_applied": true
+    }
+  },
+  "sources": {
+    "discord": {
+      "native_prethink": "bounded_REST_READY_current_reads_pause_successor_stable_identity_qualified",
+      "live_qualified": false,
+      "external_blockers": [
+        "Administrator-reviewed disposable selected channel and real content qualification outstanding; bot metadata only."
+      ],
+      "internal_remaining": [
+        "Freeze/build/deploy completed managed Gateway and source callback wiring, then administrator-reviewed real provider qualification."
+      ]
+    },
+    "telegram": {
+      "native_prethink": "managed_V2_READY_controls_reviewed_successor_guided_app_custody_raw_normalized_control_retirement_and_active_mount_correction_qualified",
+      "live_qualified": true,
+      "external_blockers": [
+        "Production provider-use/participant authority outside this explicitly approved disposable channel remains unqualified."
+      ],
+      "internal_remaining": [
+        "Remaining real revoke/reconnect/key-rotation and incomplete-response/hard-death/duration/enrichment/unrepresentable-event recovery qualification; basic local connected history/create/edit/delete/checkpoint-restart pre-Think path is now live qualified.",
+        "Durability before RawV3, total update-exchange deadlines, unrelated enrichment errors after unreturned earlier work, and individually unrepresentable frames remain unqualified; volatile overflow retention is not pod-loss recovery."
+      ],
+      "live_ui_status": "generation1_bounded_local_UI_to_preThink_qualified_history_live_edit_checkpoint_restart_fresh_create_and_delete_fencing",
+      "live_picker_qualified": true,
+      "live_picker_receipt": "telegram-v37-live-picker-20261117T120759985312Z.json",
+      "saved_scope_receipt": "telegram-v37-live-scope-20261117T121408059205Z.json",
+      "selected_channel_title_human_report": "Fyralis QA - Atlas Announcements",
+      "private_sdk_canary_receipt": "telegram-fixed-type-live-probe-20261117T125819641631Z/receipt.json",
+      "production_qualified": false,
+      "live_qualification_scope": "Own consenting account/single approved channel; actual UI authorization/scope/canary/review/activation, bounded history raw\u2192original normalization\u2192canonical/exact primary/current READY, update_batch edit, clean checkpoint poll replacement, postreplacement updateNewMessage and exact provider deletion\u2192current denial/CONTROL_COMPLETE. Full lifecycle and pre-custody hard-death recovery remain unqualified.",
+      "retained_live_receipts": [
+        "telegram-deployed-readonly-20261117T135611277576Z/receipt.json",
+        "telegram-deployed-readonly-20261117T140813157163Z/receipt.json",
+        "telegram-deployed-readonly-20261117T141228431830Z/receipt.json",
+        "telegram-poll-restart-20261117T141406747112Z/receipt.json",
+        "telegram-deployed-readonly-20261117T141729386662Z/receipt.json",
+        "telegram-postrestart-new-message-20261117T142549346787Z.json",
+        "telegram-delete-readonly-20261117T143157988605Z/receipt.json"
+      ]
+    },
+    "ashby": {
+      "native_prethink": "bounded_jobs_current_grounding_READY_factory_projection_successor_and_retained_normalized_recovery_qualified",
+      "live_qualified": false,
+      "external_blockers": [
+        "User confirmed no authorized test account."
+      ],
+      "internal_remaining": [],
+      "raw_successor_recovery_qualified_natively": true,
+      "implemented_scope": "Selected current job records with bounded backfill/polling and configured webhook lifecycle",
+      "deployed_setup": "v31 source binding/configuration and owner boundaries verified; real provider UI interaction requires unavailable account",
+      "production_qualified": false
+    },
+    "hibob": {
+      "native_prethink": "selected_current_profiles_fields_grounding_READY_factory_projection_successor_and_retained_normalized_recovery_qualified",
+      "live_qualified": false,
+      "external_blockers": [
+        "User confirmed no authorized test account."
+      ],
+      "internal_remaining": [],
+      "raw_successor_recovery_qualified_natively": true,
+      "implemented_scope": "Explicitly selected current employee profile records and fields with bounded capture/polling and configured webhook lifecycle",
+      "deployed_setup": "v31 source binding/configuration and owner boundaries verified; real provider UI interaction requires unavailable account",
+      "production_qualified": false
+    }
+  },
+  "human_deferred": [
+    "Employee serving/access control",
+    "Domain/Cloudflare"
+  ],
+  "figma": "No new provider requests; retain recorded quota fence until reset.",
+  "removed_now": [
+    "Three unused private fixed-floor Ashby/HiBob/Telegram artifact loaders."
+  ],
+  "preserved": [
+    "244 historical SQL migrations",
+    "Public V1 component contracts",
+    "Original raw/failed receipts",
+    "Sole Evidence owner",
+    "Existing roles and journal paths"
+  ],
+  "prepared_image": {
+    "image": "fyralis-collaboration-qualification:v31",
+    "digest": "sha256:eb71eff9d7e3e776ee809f5df29f13a2b007b48f189a9e2dcb8c53c6bcd5d51c",
+    "deployed": true,
+    "source_overlay_files": 52,
+    "gateway_modules_included": false,
+    "cold_imports_and_source_parity_passed": true,
+    "tdlib_started": false,
+    "credentials_copied": false,
+    "reference_only_config_validated": true
+  },
+  "rollout_receipt": "chat-hr-v31-rollout-20261117T090749682870Z/receipt.json",
+  "deployed_owner_boundary_receipt": "v31-owner-boundary-20261117T091249497253Z.json",
+  "qualified_v31_overlay_deployed": true,
+  "unfrozen_gateway_changes_deployed": false,
+  "deployed_role_images": {
+    "onboarding": "fyralis-collaboration-qualification:v40",
+    "poll": "fyralis-collaboration-qualification:v40",
+    "raw": "fyralis-collaboration-qualification:v40",
+    "evidence": "fyralis-collaboration-qualification:v40",
+    "prethink": "fyralis-collaboration-qualification:v31",
+    "other_four_roles": "fyralis-collaboration-qualification:v31"
+  },
+  "telegram_bootstrap_hotfix": {
+    "runtime_source_files": 1,
+    "housekeeping_only_skip": "updateOption",
+    "content_buffer_limit": 20,
+    "request_deadline_unchanged": true,
+    "native_network_disabled_red_receipt": "telegram-offline-bootstrap-receipt-20261117T092017150711Z.json",
+    "native_network_disabled_green_receipt": "telegram-offline-bootstrap-corrected-receipt-20261117T092252119465Z.json",
+    "scoped_tests": 12,
+    "rollout_receipt": "telegram-v32-rollout-20261117T092515204216Z/receipt.json",
+    "existing_credential_resource_versions_unchanged": true,
+    "schema_or_policy_change": false,
+    "real_connected_retry_pending": true
+  },
+  "telegram_qr_correction": {
+    "native_boundary_qualified": true,
+    "actual_provider_cancellation_run_by_automation": false,
+    "freeze": "telegram-qr-phone-correction-hotfix-freeze-20261117T094240384606Z.json",
+    "rollout_receipt": "telegram-v33-rollout-20261117T094936434190Z/receipt.json",
+    "cold_ui_refresh_and_phone_guard_followup": "active_work_not_deployed"
+  },
+  "telegram_cold_ui_correction": {
+    "rollout_receipt": "telegram-v34-rollout-20261117T095924246297Z/receipt.json",
+    "native_boundary_checks": 28,
+    "runtime_overlay_files": 2,
+    "app_or_key_reset": false,
+    "automatic_auth_cancel": false
+  },
+  "telegram_safe_diagnostics": {
+    "deployed": true,
+    "rollout_receipt": "telegram-v35-rollout-20261117T102322204312Z/receipt.json",
+    "live_diagnostic": "session_bootstrap/BUFFER_LIMIT",
+    "session_preserved": true,
+    "no_new_login_or_code_required": true
+  },
+  "telegram_housekeeping_v36": {
+    "rollout_receipt": "telegram-v36-rollout-20261117T110112264311Z/receipt.json",
+    "both_producer_roles_ready": true,
+    "credentials_and_configuration_unchanged": true,
+    "buffer_limit": 20,
+    "request_deadline_unchanged": true,
+    "live_discovery_qualified": false,
+    "latest_human_diagnostic": {
+      "phase": "dialog_page",
+      "code": "BUFFER_LIMIT",
+      "counts": {
+        "AUTH": 2,
+        "OTHER": 18,
+        "USER": 1
+      }
+    }
+  },
+  "telegram_inventory_v37": {
+    "rollout_receipt": "telegram-v37-rollout-20261117T120432014144Z/receipt.json",
+    "image_digest": "sha256:596ec08c5269f2b833e0e5fe5b898a603eb1510acd7ee329f686ed26ed0e527f",
+    "overlay_files": 3,
+    "qualified_managed_boundary_receipt": "telegram-source-core-receipt-20261117T120209965386Z.json",
+    "exact_base_component_receipt": "telegram-v37-isolated-components-20261117T120021297131Z.json",
+    "exact_base_fault_receipt": "telegram-v37-isolated-fault-guards-corrected-20261117T120355832622Z.json",
+    "exhaustion_freeze": "telegram-load-chats-404-freeze-20261117T115837.810757Z.json",
+    "native_provider_responses": "synthetic",
+    "live_retry_pending": false,
+    "credentials_and_configuration_unchanged": true,
+    "session_key_reset": false,
+    "buffer_limit": 20,
+    "request_deadline_unchanged": true,
+    "schema_or_policy_change": false,
+    "gateway_history_access_changes_included": false,
+    "live_picker_qualified": true,
+    "live_picker_receipt": "telegram-v37-live-picker-20261117T120759985312Z.json",
+    "inventory_freeze": "telegram-inventory-owner-v36-delta-freeze-20261117T120628122384Z.json"
+  },
+  "telegram_canary_v38": {
+    "rollout_receipt": "telegram-v38-rollout-20261117T123743218977Z/receipt.json",
+    "freeze": "telegram-canary-diagnostic-v37-delta-freeze-20261117T124009538448Z.json",
+    "exact_overlay_native_receipt": "chat-hr-root-receipt-20261117T123546.283684Z.json",
+    "preserved_current_disabled_scope": true,
+    "actual_human_retry": "session_bootstrap/BUFFER_LIMIT AUTH2 OTHER19"
+  },
+  "telegram_startup_v39": {
+    "rollout_receipt": "telegram-v39-rollout-20261117T125614187408Z/receipt.json",
+    "freeze": "telegram-startup-catalog-v38-delta-freeze-20261117T125218753667Z.json",
+    "image_digest": "sha256:80ff2ab16f4caee17d6179668049ab64668395801f65bd870b531b732dfcd1b0",
+    "live_named_failure_receipt": "telegram-fixed-type-live-probe-20261117T124735422501Z/receipt.json",
+    "live_private_canary_receipt": "telegram-fixed-type-live-probe-20261117T125819641631Z/receipt.json",
+    "validated_item_count": 1,
+    "buffer_limit": 20,
+    "native_unchanged_limits": true,
+    "new_pinned_ui_types": 19,
+    "human_operator_token_read": false,
+    "observer_session_contents_read": false,
+    "production_raw_attempts": 0,
+    "lifecycle_still_disabled_scope_selected": true
+  },
+  "telegram_bounded_update_core": {
+    "freeze": "telegram-bounded-update-core-freeze-20261117T123446.786747Z.json",
+    "qualification": "provider_free_component_and_native_nonowner_RawV3_control_current_denial",
+    "deployed": true,
+    "bounds": "physical polls <= existing N; serialized response <= existing bytes; per-process one overflow unit; exact original native delete slices",
+    "remaining": [
+      "volatile pending state is not pod-loss recovery before custody",
+      "no total exchange deadline proof",
+      "unrelated enrichment-failure recovery after unreturned prior work not qualified"
+    ]
+  },
+  "telegram_combined_prepared": {
+    "freeze": "telegram-combined-v39-overlay-freeze-20261117T130441039047Z.json",
+    "runtime_files": 8,
+    "scoped_combination_checks_passed": 3,
+    "deployed": true,
+    "image_digest": "sha256:bc1883e3e310305892bb34a2e5dc656ec05c6308bd4a014b11d65cc025835e58",
+    "rollout_receipt": "telegram-v40-rollout-20261117T132505634931Z/receipt.json",
+    "root_exact_native_receipts": [
+      "chat-hr-root-receipt-20261117T131249.188433Z.json",
+      "chat-hr-root-receipt-20261117T131504.041552Z.json"
+    ],
+    "live_private_canary_receipt": "telegram-fixed-type-live-probe-20261117T132856258984Z/receipt.json",
+    "live_private_canary_items": 1,
+    "unchanged_five_role_specs": true,
+    "consumers_before_producers": true
+  },
+  "telegram_readonly_observer": {
+    "helper": "observe_telegram_deployed_readonly_v4.py",
+    "sha256": "c55c9b54623013a97238bdeb1450be09f238515327ff436e3ea85da9d3c6af57",
+    "preactivation_receipt": "telegram-deployed-readonly-20261117T130938500104Z/receipt.json",
+    "preactivation_status": "no_data",
+    "active_path_verified": true,
+    "valid_control_pages_are_not_canonical_claims": true,
+    "post_v40_preactivation_receipt": "telegram-deployed-readonly-20261117T134223126608Z/receipt.json",
+    "primary_binding_correction": "v1 incorrectly intersected source primary with literal bindings; v2 follows exact current work/attempt and ObjectRegistry.resolve_source_reference; no pipeline change",
+    "known_capture_selection": "v4 exact capture lookup avoids moving latest100 raw window; native method distinguishes scheduled history from live update_batch"
+  },
+  "telegram_real_live_edit": {
+    "receipt": "telegram-deployed-readonly-20261117T140813157163Z/receipt.json",
+    "exact_capture_receipt": "telegram-deployed-readonly-20261117T141228431830Z/receipt.json",
+    "same_item_new_revision_comparison": "telegram-live-revision-20261117T140316221887Z.json",
+    "capture_id": "e0db85f64fba9e2123a5f96da5c9b5b1",
+    "process_method": "update_batch",
+    "native_operations": {
+      "updateMessageContent": 1,
+      "updateMessageEdited": 1,
+      "getMessage": 2
+    },
+    "qualified": true,
+    "caution": "lane=live alone is insufficient; historical resource also uses that lane"
+  },
+  "telegram_live_checkpoint_restart": {
+    "receipt": "telegram-poll-restart-20261117T141406747112Z/receipt.json",
+    "old_pod_uid": "9255ab99-7aaa-4d20-9198-8ee98c6880c3",
+    "new_pod_uid": "f72b8729-143e-4659-a42c-f29c1abeb54c",
+    "generation": 1,
+    "canonical_items_before_and_ready": 8,
+    "canonical_items_unchanged_at_readiness": true,
+    "postrestart_T2_chain": "telegram-deployed-readonly-20261117T141729386662Z/receipt.json",
+    "before_complete_captures": 228,
+    "later_complete_captures": 245,
+    "later_complete_capture_at": "2026-11-17T14:17:21.031846+00:00",
+    "source_generation_or_cursor_reset": false,
+    "hard_death_before_custody_qualified": false
+  },
+  "telegram_postrestart_create": {
+    "receipt": "telegram-postrestart-new-message-20261117T142549346787Z.json",
+    "observer_receipt": "telegram-deployed-readonly-20261117T142504366137Z/receipt.json",
+    "process_method": "update_batch",
+    "native_operations": {
+      "updateNewMessage": 1
+    },
+    "capture_id": "1129fe5b7f35f14fde42a01321cfad6f",
+    "captured_after_new_pod_ready": true,
+    "evidence_id": "ev_82e0d4bfa055ea5b789ba0d575dce92c",
+    "qualified_current_ready": true
+  },
+  "telegram_live_delete": {
+    "receipt": "telegram-delete-readonly-20261117T143157988605Z/receipt.json",
+    "capture_id": "b5ef4cc6cb7f76051cef4dfbce111380",
+    "process_method": "update_batch",
+    "native_operations": {
+      "updateDeleteMessages": 1
+    },
+    "target_evidence_id": "ev_82e0d4bfa055ea5b789ba0d575dce92c",
+    "target_current_native_get_many_visible_route_denied": true,
+    "unaffected_current_T2_ready_authorized": true,
+    "control_journal_outcome": "CONTROL_COMPLETE",
+    "control_payload_sha256": "8ab32b9623f6f3ef5f2791e482297fd1484db617d832f8fc2755589a9e9a7887",
+    "normalized_envelope_claim_for_control": false,
+    "runtime_writes_by_observer": 0
+  },
+  "latest_source_matrix": "design-partner-source-readiness-20261117-prethink-v40.json",
+  "telegram_update_timeout_candidate": {
+    "state": "source_component_and_native_custody_correction_qualified_unbuilt_not_deployed",
+    "original_red_receipt": "discord-native-core-receipt-20261117T143926.049153Z.json",
+    "scoped_green_receipt": "discord-native-core-receipt-20261117T145013.968277Z.json",
+    "native_correction_freeze": "telegram-update-timeout-native-freeze-20261117T144941494227Z.json",
+    "native_boundary_gap_red_receipt": "discord-native-core-receipt-20261117T144737.912452Z.json",
+    "native_boundary_gap": "Real TDLibJsonClient rejects late reply after command timeout as changed/unclaimed correlation; tdlib.py unchanged. Active engineering gate before rollout.",
+    "remaining": [
+      "Volatile pending unit is not crash durable before RawV3 custody.",
+      "Individually unrepresentable events, history/inventory aggregate duration and remaining live lifecycle checks remain open."
+    ],
+    "provider_calls": 0,
+    "deployed": false,
+    "source_core_freeze": "telegram-update-exchange-core-freeze-20261117T145141.569297Z.json"
+  },
+  "discord_packaging_inventory": {
+    "receipt": "discord-packaging-inventory-20261117T144914042947Z.json",
+    "sha256": "1635ed7128d0e5429a225cd8e85b8ab56d3efd9e47e3d56a31a3b709d0c6434b",
+    "state": "inventory_only_not_built_deployed_or_live_authorized",
+    "source_files": 10,
+    "shared_files": 5,
+    "minimum_affected_roles": [
+      "raw",
+      "evidence",
+      "poll"
+    ],
+    "provider_calls": 0
+  }
+}

@@ -59,9 +59,21 @@ def _no_candidate(request: LearningHypothesisRequest) -> LearningHypothesisOutpu
 
 
 def test_batch_deduplicates_shared_trajectories_and_round_trips_requests() -> None:
+    from fyralis.semantic_loop.capability_inquiries import CapabilityQuestionRecipient
+
     first, shared, third = _trajectory(1), _trajectory(2), _trajectory(3)
     requests = (
-        _request("seed-1", first, shared),
+        _request("seed-1", first, shared).model_copy(
+            update={
+                "question_recipients": (
+                    CapabilityQuestionRecipient(
+                        object_id=ObjectId("engineer"),
+                        object_name="Engineer",
+                        state_entry_version_ids=(first.entries[0].entry_version_id,),
+                    ),
+                )
+            }
+        ),
         _request("seed-2", shared, third),
     )
 

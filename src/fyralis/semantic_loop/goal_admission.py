@@ -43,13 +43,19 @@ def goal_contexts(
     for version in snapshot.goals:
         owner = handle(HandleKind.OBJECT, version.owner_object_id)
         grounded = tuple(handle(HandleKind.OBJECT, oid) for oid in version.grounded_object_ids)
-        contextual = tuple(
-            handle(HandleKind.OBJECT, oid) for oid in version.contextual_object_ids
-        )
+        contextual = tuple(handle(HandleKind.OBJECT, oid) for oid in version.contextual_object_ids)
         if owner not in exposed_object_handles:
             continue
         result.append(
             GoalContext(
+                superseded_by=next(
+                    (
+                        goal_handle(g)
+                        for g in snapshot.goals
+                        if g.goal_id == version.superseded_by_goal_id
+                    ),
+                    None,
+                ),
                 handle=goal_handle(version),
                 owner=owner,
                 desired_state=version.desired_state,
@@ -59,9 +65,7 @@ def goal_contexts(
                 # Orientation exposes usable handles, not a replacement for the
                 # canonical Goal's complete grounding retained by admission/store.
                 grounded_objects=tuple(h for h in grounded if h in exposed_object_handles),
-                contextual_objects=tuple(
-                    h for h in contextual if h in exposed_object_handles
-                ),
+                contextual_objects=tuple(h for h in contextual if h in exposed_object_handles),
                 basis_evidence=tuple(
                     handle(HandleKind.EVIDENCE, eid) for eid in version.supporting_evidence_ids
                 ),
@@ -91,9 +95,7 @@ def admit_goal_group(
             raise ValueError("goal_basis_budget_exceeded")
         if len({h for call in calls for h in call.basis_evidence}) > max_evidence_references:
             raise ValueError("goal_evidence_budget_exceeded")
-        return GoalDisposition(
-            operations=_bind(calls, context, snapshot, visible_goals)
-        )
+        return GoalDisposition(operations=_bind(calls, context, snapshot, visible_goals))
     except (KeyError, ValueError) as error:
         code = str(error) if isinstance(error, ValueError) else "goal_handle_not_issued"
         return GoalDisposition(
@@ -140,8 +142,15 @@ def _bind(
         else:
             owner = predecessor.owner_object_id
             goal_id = predecessor.goal_id
-            if call.operation in {"revise", "close"} and predecessor.status != "active":
+            if call.operation == "close" and predecessor.status != "active":
                 raise ValueError("goal_not_active")
+            if call.operation == "revise" and predecessor.status == "closed":
+                if call.desired_state != predecessor.desired_state:
+                    raise ValueError("goal_closed_revision_preserves_pursuit")
+                if not call.inherit_prior_support and not set(
+                    predecessor.supporting_evidence_ids
+                ) <= set(source_ids):
+                    raise ValueError("goal_closed_revision_requires_prior_support")
             if call.operation == "reopen" and predecessor.status != "closed":
                 raise ValueError("goal_not_closed")
         if predecessor is not None and call.standing != predecessor.standing:
@@ -161,25 +170,35 @@ def _bind(
         contextual = {objects[item].object_id for item in call.contextual_objects}
         if inherit and predecessor:
             grounded.update(predecessor.grounded_object_ids)
+            contextual.update(predecessor.contextual_object_ids)
         bound = {oid for item in basis for oid in item.bound_object_ids}
         # Exact native personal authorship is grounding only, never authority over a company.
         bound.update(item.author_object_id for item in basis if item.author_object_id is not None)
-        prior_grounded = (
-            {predecessor.owner_object_id, *predecessor.grounded_object_ids}
-            if inherit and predecessor
-            else set()
-        )
-        company_owner = (
-            {owner} if owner == context.company_state_owner_object_id else set()
-        )
+        prior_grounded = set()
+        if predecessor is not None:
+            if inherit:
+                prior_grounded = {predecessor.owner_object_id, *predecessor.grounded_object_ids}
+            elif set(predecessor.supporting_evidence_ids) <= set(support):
+                # A complete-basis correction preserves the immutable owner,
+                # regardless of lifecycle, without inheriting replaced participants.
+                prior_grounded = {predecessor.owner_object_id}
+        company_owner = {owner} if owner == context.company_state_owner_object_id else set()
         # The owner needs source or inherited authority. Other issued Objects may be
         # material participants in the desired outcome without an occurrence binding
         # in each cited source; their inclusion does not grant ownership or authorship.
         if owner not in bound | prior_grounded | company_owner:
             raise ValueError("goal_object_not_grounded")
         desired_state = call.desired_state or (predecessor.desired_state if predecessor else "")
+        closed_revision = (
+            call.operation == "revise"
+            and predecessor is not None
+            and predecessor.status == "closed"
+        )
         operations.append(
             GoalOperation(
+                superseded_by_goal_id=predecessor.superseded_by_goal_id
+                if closed_revision and predecessor is not None
+                else None,
                 goal_id=goal_id,
                 operation=call.operation,
                 ordinal=ordinal,
@@ -187,8 +206,10 @@ def _bind(
                 owner_object_id=owner,
                 desired_state=desired_state,
                 standing=call.standing,
-                status="closed" if call.operation == "close" else "active",
-                close_reason=call.close_reason,
+                status="closed" if call.operation == "close" or closed_revision else "active",
+                close_reason=predecessor.close_reason
+                if closed_revision and predecessor is not None
+                else call.close_reason,
                 grounded_object_ids=tuple(sorted(grounded, key=str)),
                 contextual_object_ids=tuple(sorted(contextual, key=str)),
                 operation_evidence_ids=source_ids,

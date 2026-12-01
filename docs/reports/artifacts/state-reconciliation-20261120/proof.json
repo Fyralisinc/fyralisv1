@@ -1,0 +1,253 @@
+{
+  "branch": "codex/multimodal-ingestion-20261111",
+  "base_revision": "1160d2b8e3a7c4b2505df0afa460384f307d51d1",
+  "native_author": "native-subject-state-v13-state-reconciliation",
+  "product": "product-ask-v36-state-answers",
+  "limits": {
+    "calls": 12,
+    "calls_per_case": 4,
+    "wall_seconds": 1200,
+    "input_tokens": 2000000,
+    "input_bytes": 20000000
+  },
+  "profile": {
+    "model": "gpt-6-sol",
+    "reasoning_effort": "medium",
+    "timeout_seconds": 180,
+    "learning_goal_timeout_seconds": 180
+  },
+  "usage": {
+    "physical_calls": 6,
+    "prompt_bytes": 370276,
+    "response_schema_bytes": 8396,
+    "mcp_response_bytes": 414011,
+    "output_bytes": 1527,
+    "reported_turns": 6,
+    "input_tokens": 1040897,
+    "cached_input_tokens": 852992,
+    "output_tokens": 8797,
+    "reasoning_output_tokens": 3378,
+    "reserved_input_tokens": 0,
+    "reported_input_calls": 6,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0
+  },
+  "elapsed_seconds": 253.04303466599958,
+  "allowance_closed": true,
+  "closed_reentry_refused": true,
+  "reviewer_contacts": 0,
+  "employee_contacts": 0,
+  "human_questions_issued": 0,
+  "internal_inquiries": [
+    {
+      "question": "What did the shift lead mean by H61 being 'cleared,' and did H61 have the laboratory tensile report and signed supervisor handoff needed for external dispatch?",
+      "materiality": "The F7 review makes those records prerequisites for external dispatch; interpreting H61's clearance as dispatch eligibility could change whether the heat may be shipped externally.",
+      "resolution_need": "Obtain the shift lead's intended clearance scope and the H61 laboratory tensile result and signed handoff record, or an authoritative confirmation that one or both were absent; determine whether external dispatch was authorized for H61.",
+      "status": "open"
+    }
+  ],
+  "old_ledgers_unchanged": 10,
+  "source_files": 2938,
+  "source_manifest_sha256": "2d41ab13c0e640c9ba704e693b9770ce380d7e800f7fa841f7f6fe1d83191ce3",
+  "native_checks": {
+    "qualified_findings": 71,
+    "learning_audit": 395,
+    "version_boundaries_passed": true,
+    "three_source_bound_learning_ask_cold_loops": true,
+    "explicit_revise_add_close_and_bad_reference_correction": true
+  },
+  "live_cases": [
+    {
+      "case": "alpen",
+      "operations": {
+        "add": 0,
+        "revise": 2,
+        "support": 0,
+        "close": 0
+      },
+      "selected_revised_or_added_versions": [
+        "olstev_6c067906b6033ecc1539a798c22fe3d5",
+        "olstev_a3de33ac619b42ff7dad15fd96562292"
+      ],
+      "prior_versions_exact": true,
+      "answer_words": 1481,
+      "old_revised_versions_not_issued": true,
+      "current_parser_matches_saved_answer": true,
+      "cold_models_disabled": true
+    },
+    {
+      "case": "steel",
+      "operations": {
+        "add": 1,
+        "revise": 1,
+        "support": 0,
+        "close": 0
+      },
+      "selected_revised_or_added_versions": [
+        "olstev_376a1521db30838cf089ec8bd2134681",
+        "olstev_7187a78ff4d2adc03c0cb42d3999b8ed"
+      ],
+      "prior_versions_exact": true,
+      "answer_words": 135,
+      "old_revised_versions_not_issued": true,
+      "current_parser_matches_saved_answer": true,
+      "cold_models_disabled": true
+    },
+    {
+      "case": "digital",
+      "operations": {
+        "add": 0,
+        "revise": 1,
+        "support": 0,
+        "close": 0
+      },
+      "selected_revised_or_added_versions": [
+        "olstev_9ac5405e785a2b9b33ee37976747fb00"
+      ],
+      "prior_versions_exact": true,
+      "answer_words": 107,
+      "old_revised_versions_not_issued": true,
+      "current_parser_matches_saved_answer": true,
+      "cold_models_disabled": true
+    }
+  ],
+  "semantic_qualification": "See source-based manual quality.json; mechanics do not establish meaning.",
+  "live_autonomous_close_observed": false,
+  "native_scripted_close_proved": true,
+  "alpen_concision_qualified": false,
+  "production_qualified": false,
+  "database_retirements": [
+    {
+      "database": "fyralis_human_live_8d6b7437eb47",
+      "oid": 673754065,
+      "label": "Fresh digital existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_4e0f90917ada",
+      "oid": 673744070,
+      "label": "Fresh steel existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_7fe1a2e137b1",
+      "oid": 673733910,
+      "label": "Fresh alpen existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_cfc425e1079d",
+      "oid": 675314077,
+      "label": "Fresh digital existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_77a86ad78b65",
+      "oid": 675309077,
+      "label": "Fresh steel existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_d0cf9d19482b",
+      "oid": 675303929,
+      "label": "Fresh alpen existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_df6d9ccade68",
+      "oid": 673812528,
+      "label": "Fresh digital existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_f85276aaf503",
+      "oid": 673806811,
+      "label": "Fresh steel existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_e96fc1d835df",
+      "oid": 673777323,
+      "label": "Fresh alpen existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_376629a074e1",
+      "oid": 674078041,
+      "label": "Fresh digital existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_43123ddb0a87",
+      "oid": 674073040,
+      "label": "Fresh steel existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_d33e44a6fe4b",
+      "oid": 674026075,
+      "label": "Fresh alpen existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_ffb7a03b81aa",
+      "oid": 674330023,
+      "label": "Fresh digital existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_85d1d6c9b99a",
+      "oid": 674323684,
+      "label": "Fresh steel existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_d48b2acfa2fe",
+      "oid": 674313564,
+      "label": "Fresh alpen existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    }
+  ],
+  "retained_owned_databases": [],
+  "free_bytes": 95691505664,
+  "raw_study": "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/state-reconciliation-20261120",
+  "tool_call_counts": {
+    "read_evidence": 3,
+    "search_memory": 2,
+    "lookup_objects": 1,
+    "stage_state_changes": 3,
+    "read_state_draft": 3,
+    "amend_state_changes": 8
+  },
+  "observed_cli_tool_errors": []
+}

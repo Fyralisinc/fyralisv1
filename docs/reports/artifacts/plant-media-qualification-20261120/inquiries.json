@@ -1,0 +1,32 @@
+[
+  {
+    "question_id": "capability-review:8902a02ebec6e8d2e801c8de34f91845:seed:1:f71fb55e97d9",
+    "investigation_id": "inv_4086b0295fe6dd5ad7d378b6e60e38b1",
+    "question": "You said the corrected voice and receiving-note image supersede your unchecked B-042 account. Did B-042/R-093 concern a real delivery, a synthetic example, or something else?",
+    "resolution_need": "Establish whether B-042/R-093 describes an operational delivery or a synthetic example, using a linked operational record or Maya's first-hand scope clarification; identify the delivery line only if a real delivery is established.",
+    "human_question": {
+      "question": "You said the corrected voice and receiving-note image supersede your unchecked B-042 account. Did B-042/R-093 concern a real delivery, a synthetic example, or something else?",
+      "condition": "Establish whether B-042/R-093 describes an operational delivery or a synthetic example, using a linked operational record or Maya's first-hand scope clarification; identify the delivery line only if a real delivery is established.",
+      "recipient_object_id": "obj_57efeeea3a253bbf9b60f90b8935ea95",
+      "routing_reason": "Maya authored the correction, identified both the B-042 voice and receiving-note image, and reported the bill check; she can reasonably clarify what episode or example she meant. She already said she does not know the incident line, so this asks only about scope.",
+      "routing_observations": [
+        {
+          "entry_version_id": "olstev_449c826cc5f5ccda7061efd9170ad060",
+          "quote": "Maya identifies the first voice and photo as her B-042 account and says the corrected voice and receiving-note image supersede her earlier unchecked account."
+        },
+        {
+          "entry_version_id": "olstev_f422594293838f461e068c19dc2aaf14",
+          "quote": "Maya says she handles CementCo supplier-bill checks against delivery records."
+        }
+      ],
+      "value": {
+        "expected_understanding": "Whether Maya's corrected B-042/R-093 account describes an operational delivery, an illustrative synthetic packet, or another scope; the available readings do not settle that link.",
+        "why_it_matters": "The answer determines whether the reported hold and discrepancy can be investigated as a real bill-check episode or only retained as attributed example mechanics.",
+        "why_ask_now": "The accessible readings carry explicit SYNTHETIC labels and the focused search found no operational bridge; Maya identified and corrected the packet herself. One short scope question is more useful than asking her to approve a transcript or repeat the line detail she says she does not know."
+      }
+    },
+    "state": "open",
+    "revision": 1,
+    "next_eligible_at": "2026-11-21T09:58:00.304121+05:45"
+  }
+]

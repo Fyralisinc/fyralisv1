@@ -14,6 +14,7 @@ from fyralis.app.source_trial import (
     TrialThinkPlannerV1,
 )
 from fyralis.foundation import FrozenClock, ObjectId, PrincipalContext, PrincipalId, RunId
+from fyralis.retrieval import RetrievalError
 from fyralis.semantic_loop import (
     AnswerCall,
     AnswerSegment,
@@ -25,6 +26,8 @@ from fyralis.semantic_loop import (
     SearchCall,
     SemanticTurnResponse,
 )
+from fyralis.semantic_loop.capabilities import CapabilityReview
+from fyralis.semantic_loop.learning_assessment import LearningObservation
 from tests.app.test_company_sources import SourceModel, sha
 from tests.support.app_source_trial_postgres import _slack_observation, _spool
 from tests.support.semantic_loop_learning_assessment import assessment, case
@@ -94,7 +97,6 @@ class CapabilityModel(SourceModel):
             # Audits describe one access-repair period, not ten independent failures.
             from fyralis.semantic_loop.learning_assessment import (
                 LearningAssessedCase,
-                LearningObservation,
             )
 
             assessed.append(
@@ -113,6 +115,17 @@ class CapabilityModel(SourceModel):
         return LearningHypothesisOutput(
             decision="learned_belief",
             reason="Two distinct release notices were delivered; current availability is separate.",
+            capability_review=CapabilityReview(
+                disposition="not_supported",
+                reason=(
+                    "These deliveries support a reliability estimate; the fixture does not "
+                    "establish a callable program's inputs, steps or completion contract."
+                ),
+                observations=tuple(
+                    LearningObservation(entry_version_id=e.entry_version_id, quote=e.statement)
+                    for e in selected
+                ),
+            ),
             assessment=assessment(
                 assessed,
                 claim_change="new" if target is None else "narrowed",
@@ -358,15 +371,21 @@ def test_sources_learning_goal_advisory_and_replay(
     # An uncited model-visible source is still part of the saved release's authority.
     cited = {c.evidence_id for segment in current.answer.segments for c in segment.citations}
     hidden = next(e for e in current.receipt.evidence_ids if e not in cited)
-    original_get_many = app.evidence.get_many
-    monkeypatch.setattr(
-        app.evidence,
-        "get_many",
-        lambda tenant, ids, principal: tuple(
-            e for e in original_get_many(tenant, ids, principal) if e.evidence_id != hidden
-        ),
-    )
+    with connection_factory() as connection:
+        connection.execute(
+            "UPDATE evidence.items SET access_compartments=ARRAY['revoked'] "
+            "WHERE tenant_id=%s AND evidence_id=%s",
+            (str(principal.tenant_id), str(hidden)),
+        )
+    assert app.evidence.get(principal.tenant_id, hidden, principal) is None
     calls = len(model.requests)
-    with pytest.raises(QuestionAnsweringError):
+    with pytest.raises((QuestionAnsweringError, RetrievalError)):
         app.answering.reauthorize(principal, current)
+    with connection_factory() as connection:
+        connection.execute(
+            "UPDATE evidence.items SET access_compartments='{}' "
+            "WHERE tenant_id=%s AND evidence_id=%s",
+            (str(principal.tenant_id), str(hidden)),
+        )
+    app.answering.reauthorize(principal, current)
     assert len(model.requests) == calls

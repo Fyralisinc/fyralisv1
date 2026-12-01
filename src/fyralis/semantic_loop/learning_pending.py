@@ -62,6 +62,8 @@ def claim_work(
     scope: tuple[str, str, str],
     run_id: str,
     visible: dict[str, dict[str, Any]],
+    *,
+    capacity: int = 4,
 ) -> list[dict[str, Any]]:
     # Four candidates per kind suffice for the existing four-slot fair policy.
     # Read candidates without locking the backlog; UPDATE locks only selected rows.
@@ -84,7 +86,8 @@ def claim_work(
                 row["work_key"], row["work_kind"], row["first_sequence"], row["through_sequence"]
             )
             for row in eligible
-        )
+        ),
+        capacity=capacity,
     )
     by_key = {row["work_key"]: row for row in eligible}
     claims = []

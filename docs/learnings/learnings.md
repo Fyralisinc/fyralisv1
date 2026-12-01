@@ -1,36 +1,5269 @@
 # Engineering learnings
 
-## LRN-20260929-LOCAL-REPAIR — Validator call ordinals can bound model rereading
+## LRN-20261123-CI-RATCHETS — A green bootstrap must expose inherited debt
 
-The canonical runtime already identifies invalid calls. In the atomic batch
-wrapper, treating that result as a request for a new complete proposal made
-the model reread and rewrite unaffected decisions. Mapping only unambiguous
-call ordinals back to saved proposal rows allows a smaller review packet while
-the unchanged canonical validator still checks the assembled result.
+Turning on a previously non-runnable canonical workflow can reveal failures that predate the CI
+change. Silently dropping those checks creates false confidence, while requiring an unrelated
+repository-wide repair makes the production gate impossible to adopt. Execute the full affected
+inventory and bind every inherited failure to an exact, reviewable identity and a minimum collection
+count. New failures then block immediately, existing debt remains visible and each repair shrinks the
+baseline. Keep a raw command beside the ratchet so debt cleanup never depends on editing the gate.
 
-Future guardrail: keep the saved proposal and its sibling decisions immutable
-through a local repair; include only the affected authorized context and
-Evidence. Fall back to a counted full decision when the validator cannot name
-a safe edit unit. Measure live token and latency changes separately from
-provider-free mechanical acceptance.
+Job shape is also part of correctness. A frontend inventory that already consumes most of a serial
+job's timeout cannot share that timeout with backend, packaging and database work. Split independent
+boundaries into jobs, but preserve single-worker execution when stateful UI journeys become flaky or
+fail only under worker concurrency. Faster execution is not useful when it changes the observed
+failure set. Full-application tests that wait on several independent initial queries also need an
+async DOM allowance consistent with their outer test deadline; a one-second helper default produced
+different failures between otherwise identical runs even though the 15-second test budget remained.
 
-Evidence: `docs/reports/alpen-localized-semantic-repair-20260929.md`.
+## LRN-20261123-CONSOLIDATION-CUSTODY — Separate historical reachability from active wiring
 
-## LRN-20260929-ALPEN-REPAIR — A preview must include pending lifecycle effects
+A merge-parent can preserve every original commit while the selected tree keeps one current
+architecture. That is useful for branch consolidation only when the coverage report separately
+proves which behavior is active, which has a tested successor and which remains merely reachable.
+Treating ancestry as active feature equivalence would hide risk; copying every divergent runtime
+into the tree would instead recreate accidental dual architectures. Use both gates and hold cleanup
+for any branch whose meaningful behavior has neither an active successor nor an explicit retirement
+decision.
 
-Batch 43's read-only Investigation preview correctly predicted three expiries,
-but its catalog lookup and validation still read their stored `open` status.
-The model received obsolete candidates and the host appended their IDs. The
-runtime then rejected them after persisting expiration. A second integration
-error replaced the specific rejection with a generic repair code.
+## LRN-20261123-REPAIR-HANDOFF — Persist recovery authority before irreversible replacement
 
-Future guardrail: when a first-call catalog precedes a journaled lifecycle
-change, use the same projected effective set for catalog, tool lookup and
-preflight. Never turn a trusted lookup drift or lost diagnostic into a model
-repair. Replay a saved first response through the actual runtime before
-claiming avoidable calls are closed.
+An atomic database replacement can still strand the operator when its access token exists only in
+process memory. Create and fsync the protected recovery grant before revoking the predecessor, then
+remove it only when the mutation definitely failed. Provider pairing material needs a different
+lifetime: keep it encrypted, refuse redirected display, clear an alternate terminal screen after
+acknowledgement and delay consumption until that acknowledgement so a pre-display failure remains
+recoverable. Do not revoke beneath a live predecessor unless every old writer is immediately fenced;
+a stop-first live-lease precondition is the smaller reliable boundary. Expiry after irreversible
+replacement must reauthorize the same unpaired successor; allocating another successor or requiring
+the now-revoked predecessor would turn a temporary QR timeout into permanent operator lockout.
 
-Evidence: `docs/reports/alpen-batch43-repair-boundary-20260929.md`.
+## 2026-11-10 — Later real evidence can improve an inquiry without answering it completely
+
+The Alpen report established reported Testnet deployment and release divergence, but did not bind
+the deployed artifact to the earlier branch request or settle a release rule. Preserve that
+partial contribution and narrow the next discriminating question; chronology is not artifact
+continuity. A naturally written archived report can assess relevance and reinterpretation, but
+cannot prove the question elicited its answer or measure employee burden. Verify persisted inquiry
+meaning, the colleague's cited account and model-blocked restart, not only model prose or receipts.
+An archived State restore also needs an explicit coverage boundary: unprocessed support routes are
+not proof of exhaustive fresh intake. [Executed example](../reports/alpen-human-inquiry-live-20261110.md).
+
+## 2026-11-10 — Useful semantic output can precede an unqualified terminal handoff
+
+A real-model inquiry recovered an undocumented requirement and native intake retained it with
+attribution. The later contact acknowledged its result before late backend usage crossed the local
+token threshold. Preserve that semantic and charge evidence, block new dispatch, and do not equate
+acknowledged effects with successful whole-pass/worker completion. A reported-input threshold is
+not a hard in-flight provider ceiling. Reserve realistic context headroom before a value experiment;
+keep a real-model semantic success distinct from unexecuted colleague read, recovery and independent
+quality comparison. Also, an ordinary investigation need not issue a human question: inspect the
+actual interaction projection before reading a recipient card. [Evidence](../reports/human-inquiry-live-20261110.md).
+
+## 2026-11-09 — A saved report needs a semantic trigger and an end-to-end host boundary
+
+An answer can be valuable without creating a new State entry. Use the original report as native
+source material in targeted reconsideration instead of relying on an ordinary frontier delta.
+Likewise, enabling an inner authenticated save handler does not enable a read-only outer gateway:
+prove session + CSRF + scoped gateway + atomic save with models disabled. Include restart after
+native review commits but before delivery acknowledgement, and a colleague's cited read. These
+checks prove custody and lifecycle, not autonomous inquiry quality or real employee effort.
+[Concrete proof and failed preparations](../reports/learning-from-people-20261109.md).
+
+## 2026-11-11 — A local identifier is not a receipt; recovery must outlive the view
+
+An offline pending ID cannot support “saved” wording. Prove same-ID absence, exact explicit retry,
+successful admission and removal of obsolete failure copy. A correction form mounted under a
+condition disappears when the next version has no assessment; preserve recovery at Goal scope and
+prove explicit current-version completion/readback through the real native boundary. Profile
+isolated reads separately from queueing, compare identical cutoffs/results, and retain rights
+withdrawal/restoration checks for query optimization. Finish a build before reloading the owned
+preview; a stale bundle is not a product regression. [Evidence and remaining limits](../reports/founder-refinement-20261111.md).
+
+## 2026-11-10 — Prove private writing through the actual packaged wrapper
+
+A native draft endpoint passing did not prove the company read-only wrapper would admit it.
+Exercise that exact wrapper with models disabled, CSRF correction, stale draft CAS and successful
+readback while company commands remain denied. Preserve numeric Markdown markers across cited
+segments too: model output2/3 became visible1/1. Finally measure the complete saved-thread read
+on real retained data;8.5seconds after a20%improvement is still an open UX requirement.
+[Failures, corrections and observed limits](../reports/ask-conversation-threads-20261110.md).
+
+## 2026-11-10 — Conversation continuity crosses reading, writing and native issuance
+
+Saved messages and drafts do not prove a seamless return: an unmounted transcript can still jump
+to its latest answer. Retain a visible-message anchor/offset, restore it before follow-end logic,
+and prove history and Goal detours in the actual browser. A late accepted response must clear
+only its submitted draft generation, even when newer writing has identical text. Finally, every
+native turn producer—including no-model controls—must share the same atomic history bound;
+otherwise one accepted control can make an entire saved thread unreadable. The focused tests
+now cover successful return, explicit correction and continued readable capacity, alongside
+native denials. [Observed failures and final proof](../reports/ask-conversation-threads-20261110.md).
+
+## 2026-11-10 — Compile success is not complete Work admission or content preservation
+
+The earlier strict-schema lesson (LRN-20260810-025) was not enforced after dynamic tool-schema
+composition. Close each tool's own definitions before embedding it, then close the final wire.
+Exercise optional native fields and nested document contracts, not only tiny required-only tools.
+A corrected plan can also retain retired inputs, and a composite literal can conflict with its
+own declared nested handoff or native defaults. Compare actual and frozen data through the same
+native type; replace only validated current handoff descendants and keep every sibling fixed.
+Prove real dispatch, wrong-source/missing-array feedback, permitted correction and cold replay.
+
+Before another paid Work check, validate the actual saved plan's typed arguments and every
+requested output format against the actual authorized source. This run's retained real-model
+correction now passes native materialization, but its PDF loses a waving-hand glyph and inserts
+spaces in long tokens. Markdown/DOCX passing does not qualify the three-format job. Keep failed
+contacts, unknown usage and immutable limits; component tests cannot reopen them or substitute
+for a successful live Work run. [Evidence](../reports/alpen-interactive-demo-20261110.md).
+
+## 2026-11-10 — Settled workflow results must replace their predecessor's diagnostics
+
+A typed unsupported/needs-input result can otherwise retain a prior draft's compiler errors and
+incorrectly consume/refuse a later planning attempt. Clear obsolete feedback on the new result;
+for historical records reconcile only a validated settled non-draft result with no pending stage.
+Keep native contact/repair counters unchanged. Prove current and cold historical correction, plus
+genuine exhausted-repair rejection without contact. Also describe native runtime-supplied Work
+identity and reference selectors in discovered schemas; missing guidance can look like a missing
+capability to the model. A corrected pure proposal compiling is not a successful live Work trial.
+[Failure receipts and gates](../reports/alpen-interactive-demo-20261110.md).
+
+## 2026-11-06 — Normal physical termination needs explicit unfinished-work custody
+
+Provider exit0 plus valid final{} does not prove semantic completion. Cover clean early terminal,
+deadline and accepted-result handoffs separately. Also inject a native callback failure: an
+overbroad terminal fallback can turn an indeterminate effect into ordinary continuation. The
+first audit caught that mistake; preserve the original interruption assertion and prove both
+successful recovery and continued containment. [Evidence](../reports/learning-normal-terminal-checkpoint-20261106.md).
+
+## 2026-11-06 — Durable correction belongs with durable research
+
+A provider-local frozen draft or format count is lost at checkpoint/restart. The existing native
+issued-context journal can retain that exact bounded state and reject resets without another
+recovery subsystem. Prove mistaken input → actionable exact choices → successful correction →
+restart/cold replay. One owner does not mean one status: research, partial commits, authority and
+physical usage remain different facts. [Proof](../reports/learning-simplification-20261106.md).
+
+## 2026-11-05 — A raw-data snapshot does not freeze later derived lookup namespaces
+
+Replaying an old issued context on a newer copy can change fresh Inquiry lookup results even
+when sources and snapshot are exact. Inspect all lookup namespaces before expensive replay;
+restore only the owned fixture's observed derived tail and prove ordered memberships through the
+actual native read API. Never relax basis/output parity. Fewer SQL statements also did not prove
+consistent whole-operation speedup in the matched control. [Evidence](../reports/learning-continuation-authorization-repair-20261105.md).
+
+## 2026-11-05 — Healthy yields can accidentally become historical payload growth
+
+A shared recovery implementation must distinguish ordinary journal continuation from failure
+archiving. Prove unchanged existing history and inspect actual hot SQL projections. Batch fresh
+checks at their native owner, but keep real wall-time gates: fewer queries did not ensure a
+faster first retained run. [Evidence](../reports/learning-continuation-authorization-repair-20261105.md).
+
+## 2026-11-05 — Signal denial is not proof of either completion or a live child
+
+A terminal response and known usage do not authorize suppressing cleanup failure. Reap normal
+exit and independently prove the whole group absent; otherwise retain the original denial.
+Record tracebacks across transport cleanup, not only startup labels. Reading architecture and
+recovering native results did not close this boundary. [Proof](../reports/terminal-cleanup-permission-20261105.md).
+
+## 2026-11-05 — Native completion is not a settled physical invocation
+
+Saving the result and having a recovery journal do not finish a CLI turn or report its token
+usage. Checkpoint remaining obligations before the receipt and leave bounded terminal time inside
+the same aggregate deadline. Prove process exit → actual usage → cold allowance → fresh-authorized
+continuation, while a nonfinishing provider still creates a hold. Never repair unknown historical
+usage by assuming native completion implies a known charge. Preserve exact duplicate receipts.
+[Focused handoff repair](../reports/learning-deadline-accounting-handoff-20261105.md).
+
+## 2026-11-05 — Align contact units, deadlines and durable progress
+
+A fixed reserve plus immediate checkpoint abort can waste allowed research time and turn normal
+incremental work into repeated physical failures. Keep every obligation but settle a bounded unit
+per contact using the existing journal. Distinguish a clean question yield from a hard resource
+stop, and distinguish native committed completion from provider transport completion. Only fresh
+authorized native replay can justify ACK after a physical deadline; never refund unknown usage or
+hide genuine host/permission faults. Prove continuation and committed cold readback, not rejection
+alone; read-only retained replay does not prove a resumed live drain is faster.
+
+## 2026-11-04 — Measure prepared authorization execution separately from construction
+
+A zero plan-factory count can be correct after immutable preparation reuse. Watch actual native
+checks per distinct publication, retain warm/cold preparation bounds, and test uncited source
+withdrawal→denial→exact restoration. Keep the boundary-disabled counterexample and cold replay;
+changing a spy alone cannot prove permissions. The same stale counter existed in acquisition,
+Next and capability-request reads; all three witnesses now execute the appropriate checks.
+
+## 2026-11-04 — Follow executed code and measured pressure, not version labels
+
+A stored/test prompt version is provenance, not proof of a distinct runtime path. The remaining
+comparison test used current code and failed inside its scripted author's pressure assertion.
+Inspect the original transport receipt before diagnosing the product or excluding a failure.
+Increasing fixture object counts can reduce bootstrap's selected source metadata, so it does not
+guarantee higher complete-request pressure. Use explicit fixed metadata for that requirement,
+retain actual complete-request overflow as a separate gate, and preserve all coverage/replay/
+authority assertions. Passing classification inventories proves wiring, not exhaustive execution.
+
+## 2026-11-04 — A successful stage can still lose its result at the next boundary
+
+Learning and Goal/Next saved the right inquiry, but Ask enrichment copied only rendered prose;
+the actual recommendation was missing. Compare complete semantic outputs with what the next
+consumer receives, not merely statuses, persistence or text presence. The connected current CLI
+case now requires that dependency through two source/correction cycles and independent replay.
+Keep scripted/native semantics distinct from real-model correctness. Qualification authors must
+follow the current issued ABI; preserve their original semantic/rejection assertions when migrating
+old fixtures. Execute explicit nonempty target lists; never let quiet collection text select tests.
+
+## 2026-11-04 — Remove an unnecessary shared rule before extending its local repairs
+
+013and015failed on different operations because the same final renderer treated unrelated
+pending material as a reason to repack a tiny reply. Adding inquiry ownership fixed only one
+producer. Size-only fitting removes the coupling; the SDK now checks every Learning tool's
+argument feedback beside pending material, selection uses its prepared owner rather than list
+order, and the native paged journey corrects repeated selection through publication/Goal/replay.
+These executable interaction laws are stronger than another path count, but do not establish
+live semantic reliability or completion of a human-paused run.
+
+## 2026-11-03 — A written invariant needs proof across its interacting states
+
+Continuation restoration and bounded delivery each passed tests, but their composition lost the
+question owner when only an opaque continuation was supplied and earlier material remained pending.
+The failing reply itself fit the budget: the "Oversized" label hid that second entry condition.
+Carry host-resolved ownership through the last consumer; test both pending-small and real-large
+replies, missing/foreign scope, denial→restoration and successful continuation. A path inventory
+or preservation count cannot substitute for these stateful assertions or sustained live proof.
+
+## 2026-11-03 — Generalization is a work bound at the actual owner
+
+A per-reference cache still repeats one publication's basis, record memoization still permits
+exponential review paths, and fewer SQL statements can hide repeated path-set/deep-copy work.
+Known-input batching also regresses if it creates tiny round trips or warms unrelated cache data.
+Measure unique publication/node/edge/input work and actual cold/warm boundaries; retain physical
+byte costs separately. A prepared prompt, payload, fitted request and schema must share one owner
+through admission/accounting/transport, including all mutable/excluded input changes. Generated
+work properties complement complete committed proof; neither licenses universal latency claims.
+[Source changes and executed evidence](../reports/structural-host-work-generalization-20261103.md).
+
+## 2026-11-03 — Fewer queries can still leave the complete operation slow
+
+Provider/Inquiry batching cut1,046SQL statements but only~2s of the62s complete operation.
+Fresh authorization was still rebuilding the same immutable historical receipts. Separate that
+pure preparation from permission checks, bind reuse to actual fresh body hashes, then measure
+the complete committed flow. The final36.730s gate passes; helper/query-count improvements alone
+did not. [Evidence and limits](../reports/learning-complete-host-repair-20261103.md).
+
+## 2026-11-03 — A functional receipt cannot stand in for performance acceptance
+
+Give saved-flow mechanics an explicit `performance_qualified:false` field and use a separate
+nonzero-exit performance gate. Require committed native stages, complete attribution, matched
+workload/results and actual runtime pins. A passing small fixture or faster read benchmark cannot
+override an over-budget retained run. Measure successful COMMIT wire commands rather than Python
+commit-method calls, and union nested wall intervals rather than double-counting them.
+[Implementation and proof limits](../reports/complete-learning-host-qualification-20261103.md).
+
+## 2026-11-03 — Prove real SDK contracts, terminal paths and bounded successful correction
+
+Typed metadata attached to a dictionary return was discarded by the actual SDK. RootModel over
+the existing DTOs restores typed raw output without a wrapper. Inspect real list_tools and actual
+full/page/control responses; helper-schema assertions alone miss this boundary.
+
+SDK-invalid arguments can enter feedback without the ordinary submit guard. Both routes must
+honor terminal native rejection, preventing a second reject after acknowledgment. Likewise a
+known synthesized observation cannot become valid through rereading: acquire other explicit
+valid context, then preserve the existing native frozen reference correction.
+
+Static policy repeated as a prepared-field atom caused a real20k overflow. Keep that policy once
+in the contact and emit only concise phase-specific guidance; do not increase limits or make the
+model rebuild large policy fragments. Exact failed payloads now pass native correction in forced
+rollback; live semantic completion and sustained operation are separately reported.
+[Executed boundaries and lifecycle](../reports/model-host-separation-20261103.md).
+
+## 2026-11-03 — Ownership must survive every contract producer and restored phase
+
+Removing a host-known field from a prepared model schema does not transfer ownership if a generic
+registered tool, strict feedback or decoder still exposes it. Current post-publication Learning
+has exactly that disagreement despite registered ownership tests for the immediate happy sequence.
+The executable obligation must cover preparation→SDK admission→decode→feedback→restored phase,
+including the exact rejected request through explicit correction and native completion.
+
+Separate meaningful selection from its mechanics: selecting already issued/read observed support
+can authorize the host to perform existing native binding, while reading alone is not endorsement.
+Preserve actual permission/snapshot checks and semantic grounding. Do not hide the failure with
+field aliases, attach-all support or rejection-only tests. This audit proposes the rule; it does
+not implement it or qualify live behavior. [Evidence and proposed gates](../plans/model-host-responsibility-simplification-20261103.md).
+
+## 2026-11-03 — Measure final wire work and inspect the actual rejected predicate
+
+Callback timers alone omit final SDK/page fitting, continuation authorization and JSON wire send.
+For full host wall, union actual MCP POST request→final-response intervals within the CLI window,
+then add host setup/save/checkpoint work outside that window. Keep the remaining provider/transport
+interval separate and avoid inferring pure model time or a matched speedup from an old unknown run.
+
+A generic “exact observed-State quotes” rejection can mean an unbound State ID, not a missing quote:
+quote is optional. Read the actual validator and eligibility receipts before naming the failure.
+Here S66was read but not bound to the question; grounding correctly rejected the result. Native
+checkpoint/cold replay preserved the attempt and earlier publication, while unknown usage stayed
+held. Mechanical recovery and lower read latency do not prove a successful live question.
+[Exact receipts](../../artifacts/learning-runtime-live-promotion-20261103/proof.json).
+
+## 2026-11-03 — Deferred verification requires a tentative outer result and failure poisoning
+
+Batching dependency checks can reduce full host work, but nested success cannot escape before
+all deferred readers finish. Enclose collection and flush in the existing authority boundary;
+clear tentative records/keys after a flush fault and deny outer success after a swallowed nested
+fault. Exact direct readers must still authorize immediately. Prove successful retry/publication
+and cold recovery alongside denial. Here the actual recursive native fixture and same-data A/B/A
+full restore preserve exact output while reducing3,867→1,239SQL. [Proof](../../artifacts/learning-authorization-batching-20261103/proof.json).
+
+## 2026-11-03 — Bound the work of a complete operation, as well as its output
+
+A bounded page, a small catalog and a reuse marker can still reconstruct dozens of historical
+research contexts. Audit from the product result to the real primitive: count full dependency
+visits, fresh read batches and SQL, not just serialized characters or helper-local memo hits.
+Existing union readers need ownership at the complete operation boundary; retain every original
+input and fresh authority. Use a same-data unchanged→diagnostic→unchanged control before inferring
+savings, and qualify failure/permission/publication semantics before deploying reordered checks.
+[Measured audit](../reports/learning-latency-alignment-audit-20261103.md).
+
+## 2026-11-03 — Delivery policy must own the last serializer and emitted-read accounting
+
+A configured100kcontext limit did not constrain a separate Learning MCP delivery route. Inventory
+coverage alone also failed to state which product, optional and qualification routes were intended.
+Make lifecycle declarations executable, and fit the complete final response rather than an earlier
+projection. Page continuations must retain omitted material, original authority and publication
+receipts; paging must not repeat writes or credit unsent bodies. Test successful correction and
+cold replay as well as rejection. Preserve historical artifacts rather than deleting evidence.
+
+A mutation that disables reuse may stop failing after duplicate consumers are removed. Compare a
+frozen baseline before blaming a new change; restore the actual former duplicate consumer in the
+mutation while retaining its real primitive-work assertion. [Executed cases](../../artifacts/active-path-learning-delivery-20261103/proof.json).
+
+## 2026-11-02 — Cross-check contract consumers against an independent boundary
+
+A correction test encoded a double-prefixed reference accepted by early validation while the
+canonical converter normalized that same declaration differently. Recovery success against one
+validator is not agreement with publication. Test accepted aliases across both actual consumers,
+including an empty registry. Count rejected native operations separately from extra author calls;
+1250 reports zero repair authors despite three rejected draft submissions and one rejected read.
+Combining feedback must retain primitive work ceilings: independent locator feedback belongs with
+missing-review feedback, while unrelated malformed rows should still fail before the full check.
+[Scoped proof](../../artifacts/assimilation-first-attempt-core-20261102/proof.json).
+
+## 2026-11-01 — Bound the complete input and preserve requested subjects at every projection
+
+A result-size limit is not a complete next-input limit. Initial source preparers must count
+existing delivery, and optional reads must fit actual provider preflight before spending model
+correction. Preserve complete explicit originals and native correction when even one cannot fit.
+
+Candidate recall alone does not establish source availability to an author: a later packer can
+discard an entire requested subject. Trace shortlist→selected State→hydrated originals→exact wire
+packet. Distinct comparisons and their follow-ups need source coverage before redundant facets;
+retain user referents without anchoring retrieval on earlier assistant claims. Test successful
+cited publication/replay, withdrawal→rejection→restoration and fresh/reused bounded work together.
+Keep live partial answers/abstentions separate from repaired provider-free proof; budgets remain
+closed when spent. [Same-data evidence](../reports/pilot-subject-coverage-20261101.md).
+
+## 2026-10-31 — Test actual premises and proposal eligibility across every producer
+
+Correct original metadata and an instruction declaring navigation non-authoritative do not remove
+an unsupported premise from a model's input. Trace historical producers, actual packed inputs,
+decoders, publication and saved recovery before attributing an error to missing metadata. For
+source verification, a reference-only map removes this failure path while retaining exact sources.
+Source access and citation identity checks still do not prove every generated clause's meaning.
+
+Host bookkeeping must agree with the canonical consumer's selection scope. Both Goal adapters
+filled omitted review IDs from all ambient inquiries; issuance checks passed while native novelty
+admission rejected unrelated candidates. Ordinary assimilation/Learning already had the right
+coverage rule. Inventory parallel producers and execute related/unrelated, explicit reuse, current
+withdrawal and successful native admission/replay checks, not rejection-only fixtures. Preserve
+failed release/custody instead of silently repairing signed answers. Full latency includes native
+operations inside CLI wall time; outside-CLI time alone materially understates host cost.
+
+Read-only observers must not start a transaction before the affected boundary selects isolation.
+Use pool connection options and autocommit configure-time checks, leave connections idle, then run
+actual native reads with providers forbidden. [Same-data/native/live/cold boundaries](../reports/source-only-pilot-20261031.md).
+
+## 2026-10-31 — Prove reuse below wrappers and before acquisition
+
+Read-side optimization gates must start at actual frontier acquisition and count the canonical
+primitive below any memo wrapper. Counts above a memo can falsely report duplicate work;
+counting only one helper can miss repeated namespace hydration in its callers. Pair work counts
+with exact outputs, changed principal/snapshot/purpose, failed-scope clearing and fresh withdrawal
+after model waits/saves. Known canonical IDs are hints; prove current authority and every original
+context projection separately.
+
+Exercise the actual worker/coordinator and tool SDK, including scripted mistakes and corrected
+publication; fixture receipts are not production assimilation. Retained acquisition/callback probes
+establish their own costs, not a complete operation by summation. Delivery deltas do not remove
+backend conversation history; preserve legitimate full restore and keep2M/live claims separate.
+Map concurrent incoming fixture behavior explicitly rather than refreshing all fingerprints
+blindly or reverting independent work to make a gate green.
+
+## 2026-10-31 — Prove the installed product transport and actual negative condition
+
+Core reasoning using CLI does not prove the app selects CLI: Product Ask had a separate API
+factory. Verify composition with the API key absent and an actual accounted request through
+session/CSRF, native Question release, saved reads and source withdrawal/restoration. Preserve
+the full product prompt/decoder when changing transport, not merely an answer-shaped fake.
+
+When the host takes over citation projection, a missing model copy becomes a valid request.
+Replace that obsolete negative with a genuinely unissued reference, retain failed/correction/
+publication/authority assertions and add a positive host-projection check with explicit mapping.
+Do not weaken an existing runtime guard to make the old fixture pass. A fake transport must also
+emit its real accounting events: stdout-only usage correctly leaves a ledger held as unknown.
+[Actual boundaries and preserved failure evidence](../reports/nonbrowser-pilot-20261031.md).
+
+## 2026-10-31 — Real source withdrawal need not throw the mocked permission exception
+
+A saved Ask negative fixture threw PermissionError and proved a safe403, while actual frozen-handle
+reauthorization raised RetrievalHandleError and became generic500. The boundary must translate its
+expected native input-unavailability exception to its existing product error contract, retaining
+full authority and the cause. Keep unexpected RuntimeError500 and do not catch all faults as denial.
+Prove actual source withdrawal/restoration at GET, report retry and SSE; recover the exact persisted
+answer without another model pass. Cross report custody→native processing→Goal refresh in one test:
+saved_for_processing alone is not updated company understanding or a fresh assessment.
+[Executed complete-loop evidence and browser limit](../reports/goal-ask-correction-loop-20261031.md).
+
+## 2026-10-31 — Prove historical readability independently of freshness and execution
+
+An inquiry-specific exception workaround made plain Goal assessments lose saved context after new
+human intake, though their full historical input closure still authorized. Use the same existing
+historical authorization for all assessments, mark stale explicitly and keep current execution
+gates. The repair removes a condition instead of adding a new cache, reviewer or truth path.
+Prove current→new intake→exact stale text, uncited withdrawal→hidden, restoration→same stale text,
+then explicit reassessment→current→Next preparation. A successful saved read alone is not fresh
+knowledge; rejection alone is not successful user recovery. Preserve original failed receipts and
+compare old/fixed readers on the same persisted data with exact input parity if an owned prior
+database was already retired.
+[Executed native proof and limitations](../reports/goal-saved-assessment-repair-20261031.md).
+
+## 2026-10-31 — Native client shapes and processing freshness are distinct product boundaries
+
+Mocked frontend API methods can hide malformed successful native responses. A real generic host
+returned an incomplete Work context and crashed the `.includes` consumer. Validate required
+actor/provider/workspace shapes once at the existing API reader; prove the original native body
+gives recoverable feedback and an explicitly corrected host opens the same saved job. Do not
+invent a workspace or identity to make rendering succeed.
+
+New human intake can change company processing coverage without revoking any saved input. The
+Goal current reader's inquiry-specific coverage fallback hides plain assessments as unavailable,
+while complete historical reauthorization succeeds for the same six closures. Keep freshness,
+historical readability and authority distinct. The open executable diagnostic expects stale
+historical context and currently fails; no repair, fresh reassessment or production reliability
+claim follows from the successful saved authorization alone.
+[Actual app/native proof and limits](../reports/goals-ask-product-proof-20261031.md).
+
+## 2026-10-31 — Prove continuity and bounds through the real caller, including durable pause
+
+The old provider fixture chose an always-retained company fallback. A native nonfallback System,
+eleven new Search subjects and the original unchanged proposal exposed rank-driven revocation.
+Pin this exact interaction and identity-only withdrawal, not only synthetic owner-set membership.
+Keep ranked scientific owners separate from retained question provider choices and old raw bytes.
+
+Helper reuse can be correct while adjacent caller scopes repeat the same closure. Native Goal
+preparation must end its authorization before journal writes/model exposure; use a single-use
+exact-question synchronous handoff instead of leaving a generator's grant open. Count primitive
+loads through the complete caller and use a fragmented-scope mutant to show the gate detects
+regression. Fresh post-save read is necessary; remove reconstruction, not the authority check.
+
+A fake-clock checkpoint port does not prove durable pause. Actual SDK checkpoint/account/Goal
+deferral, no later writes, fresh-instance restoration, explicit scripted publication and cold
+must agree. Strict data DTOs need explicit known control responses; don't add timer metadata to
+durable source pages or swallow arbitrary validation errors. A shared1000s contact also needs an
+accurate lease floor, not1000multiplied by every ordinary retry. [Proof](../reports/learning-live14-repair-20261031.md).
+
+## 2026-10-31 — Search rank is not revocation; local reuse is not a full-operation bound
+
+An issued provider can disappear from a bounded reranked owner list without identity or source
+authority changing. Learning14 offered Alpen/O5, removed it on Search, then rejected the original
+capability's provider. Existing pure admission accepts the unchanged proposal when that already
+issued owner remains eligible. A protected company-fallback fixture cannot detect this. Gate the
+actual non-fallback owner → enough new Search subjects → original proposal interaction, with
+separate actual withdrawal and wrong-question controls. Do not fix it by forcing an imprecise
+fallback or letting all global known handles grant write authority.
+
+Authorization memoization can work inside each scope while complete preparation still checks
+the same historical publication bases repeatedly across adjacent read-only scopes. Count unique
+inputs and primitive work through caller wiring, not just the helper. Preserve fresh checks after
+model waits and saves.14's Next saved before600s but returned after600s: durable success, safe
+release and transport completion are distinct. A Search-only phase cutoff does not reserve the
+cost of reads, authoring and finalization. A cheap successful native/cold fixture does not close
+a known unproven complete-operation deadline. [Executed diagnosis](../reports/learning-live14-root-causes-20261031.md).
+
+## 2026-10-30 — A State-volume fixture does not bound the acquired source catalog
+
+The native Goal fitter can correctly remove every selected State lead and still fail:37 acquired
+originals/55 Objects plus protocol need111,740 chars without any State, against100k. The changed
+response is only53,758, so a small delta does not prove restorable working context. Keep canonical
+acquisition/authority separate from bounded delivery; budget every growing field and the exact
+final projection, not only summaries or raw per-Search content. Preserve final consistency and
+complete required read dependencies even when working metadata is omitted or paged.
+
+Audit the dimension that grows:411 State entries sharing one Evidence stresses a different owner
+than two legal Searches growing10→25→37 metadata rows. A128-char artificial rejection proves
+containment; successful smaller publication elsewhere does not close the accumulated normal-budget
+case. Exact saved turn/Search digests and prior callback-result parity can reproduce a live host
+failure without spending another contact. Skipping explicit restores is an important causal
+control: it disproves blaming model read choices when the same private snapshot still overflows.
+[Executed diagnosis and unimplemented repair](../reports/goal-context-overflow-root-cause-20261030.md).
+
+## 2026-10-30 — Reuse exact successful audit work; distinguish native publication from Goal handoff
+
+A model-facing fixture must use issued choices and the contract already delivered after an effect,
+not canonical persistence dictionaries or stale prepare schemas. An MCP transport success is not a
+publication acknowledgement; assert actual domain status immediately. Omitted cursors may mean
+advance, so explicit0 is needed to test replay. Retain successful authored assertions and review
+input/body mappings instead of updating tripwire hashes blindly. Collect deterministic failures in
+one audit; reuse unchanged executed successes with explicit node/source mapping and rerun complete
+changed modules, rather than pay to rediscover stale fixtures or repeat unchanged suites.
+
+A real full cycle can publish research/capabilities, then fail in Goal context construction. Read/
+restore/Search accumulation must be tested against both delivered deltas and the full restorable
+native envelope. Tiny valid exchanges and first-cycle success do not prove this bounded shape.
+Preserve completed checkpoint/terminal research, mark Goal/driver failure separately, cold replay
+only published results and keep unknown terminal usage held. Never report absent Goal callback
+timings as zero, or partial replay as a successful whole handoff.
+[Executed evidence and unimplemented gap](../reports/alpen-learning-next-live-20261030-08.md).
+
+## 2026-10-30 — Bound reader work without hiding mandatory post-save checks
+
+Reuse inside a helper is insufficient when one completed Next reader invokes that helper three
+times. A persisted two-cycle fixture must carry actual prior Goal feedback/capabilities and trip
+a primitive-work bound even when disabled reuse returns the same successful answer. Separate
+model-yield/save segments and uncited-source withdrawal/restore prove freshness, not just memo
+clearing or rejection. A post-save public read is necessary when publication can commit before
+rights change; retaining it is deliberate, not failure to deduplicate an unchanged read phase.
+
+Source visibility should operate on identity candidates, not the whole corpus. A materialization
+boundary fixes expensive predicate placement without an index/migration; returning already-
+authorized IDs avoids a second discovery. Group complete membership by exact locator, then check
+individual pages. Eagerly constructing every page can mask the first changed-membership error
+with a later stale-offset exception; incremental comparison preserves actionable original feedback.
+
+Compare exact prior bytes when concurrent provider changes trip input pins. Preserve independent
+behavior, prove relevant Goal/Learning ASTs and shared-host compatibility, and record the mapping
+instead of restoring directories or updating hashes blindly. Keep read-side measurements separate
+from uninstrumented atomic save and complete-operation/live qualification.
+[Evidence and limitations](../reports/goal-callback-source-repair-20261030.md).
+
+## 2026-10-30 — Bound historical authorization across the actual native operation
+
+A grouped authorization memo can work correctly while one public Goal read traverses the same
+historical research three times. Capability count or one helper's State-check count does not bound
+work across release, nested Gap/currentness checks, Next computation and readback. A completed
+Learning reference can reopen prior capability provenance and Goal feedback even when the selected
+Goal's own capability catalog is empty. First-cycle fixtures miss this persisted dependency shape.
+
+Saved page/body reuse after source identity resolution does not eliminate the expensive resolver.
+Nine page offsets across five scopes can still cause nine corpus scans. Bound primitive scope
+resolution and rows visited as well as emitted bytes; apply full authority predicates to selected
+identity candidates without weakening complete membership, alias or document-entitlement checks.
+
+Use existing-boundary counterfactuals on retained data to prove duplicate work and exact result
+parity before implementation. A29.2→11.7s unchanged-read experiment does not qualify crossing model
+turns, publication, concurrent revocation or rollback. Keep those freshness boundaries explicit,
+and do not attribute a historical callback's uninstrumented atomic remainder to the measured read
+subtrees. [Executed proof and limits](../reports/goal-callback-latency-investigation-20261030.md).
+
+## 2026-10-30 — Prove guarded incremental work and inject faults at the intended boundary
+
+A bound on emitted history does not bound intermediate work: actual company history had256
+candidates above616k chars, all unable to fit8000. Authorize raw history first; skip only an
+all-unfit set, preserve mixed competition and exact malformed-input controls. Operation-local
+newline token sharing further removes repeated regex work without changing receipt meaning.
+
+A negative gate that must publish before rejecting extra work cannot disable a mandatory fresh
+Search handoff. The host intentionally withholds that failed response until transport closure to
+prevent another charged continuation. An injected transport ignoring abort turns that into an SDK
+timeout, not an expensive-query measurement. Lose exactly one valid optional read advancement,
+retain required acquisitions/deadlines/scale, then assert publication/replay and the extra work.
+
+Same-data profiles should use the production fresh stamp boundary, compare each intermediate
+result and exact fresh materialized State, and separate runtime work from output/oracle costs.
+Do not reinterpret a reader44s result as a live whole-batch45s pass or drop public record validation
+to reduce allocation. [Evidence and limits](../reports/alpen-binding-read-repair-20261030.md).
+
+## 2026-10-30 — A match fixture must change bindings to qualify binding-change cost
+
+The same30triggers can take different host paths: zero identity decisions allowed a fast publication;
+six real existing-Object matches advanced bindings and repeated cold preparation. An already-bound
+match tests audit-only reuse. A creation-plus-binding test does not qualify a zero-creation binding
+transition. Compare exact semantic inputs/outputs and primitive history work alongside complete
+operation timing; retained code/green consolidation tests do not cover an unexercised trajectory.
+
+Actual readonly profiles expose567historicalstates/~202Mcharacters before an8000-character history
+output, then799states/~219Mcharacters after binding changes. Fresh demand is legitimate, but output
+bounds do not bound cumulative derivation. Preserve fresh authorization while testing equal pure
+work reuse. Do not blame a merge for unchanged code or hide an unattributed interval.
+[Executed diagnostic proof](../reports/alpen-consolidated-latency-investigation-20261030.md).
+
+## 2026-10-30 — Processing bookkeeping correctly does not justify asking the model to supply it
+
+Saved1242 has correctly processed the submitted numeric path and still changed the wrong subject.
+Diagnosis-assisted recovery adds a good answer elsewhere while leaving the original active. The
+shared lesson is executable: select actual owner/question/entry, retain every omitted sibling,
+explicitly identify removals, and prove correction of the original record through native issuance,
+publication rollback and cold recovery. Rejection alone and replay of a wrong result prove less.
+
+Audit all current producers, including terminal schemas, global/nested feedback and cold correction
+context. A callback may have State internally while a fresh author has never received it; delta
+initialization is not delivery proof. A native stage must enforce the same selected-owner boundary
+as the writer early enough for in-contact lookup and correction. Host row ordering remains host
+work even inside an otherwise sound scope guard. Counterfactual old-guard failures and current
+wrong-choice→feedback→correction→success tests distinguish containment from workflow reliability.
+
+Keep baseline fixture failures visible. Establish meaningful protected/withheld State before
+claiming overflow recovery, and account for newly explicit setup reads in complete-operation work.
+Reference adapters in authored regression fixtures are not evidence of independent semantic
+reasoning; new emitted-data-only proofs and actual paid behavior remain separate evidence tiers.
+[Requirements and executed proof](../reports/host-owned-model-interfaces-20261030.md).
+
+## 2026-10-30 — Citation validity and caution do not preserve positive operating knowledge
+
+A cited observed-State record can contain an action, later progress and explicit unverified
+scope. Selecting the correct complete record still permits an authored program to omit progress
+and broaden unknowns. Probe underclaiming as well as false success: keep independently reported
+public exposure while leaving functionality and causal handoff links unproved. Exact quotation,
+read completion, bounded scope and unchanged-row/replay proof are different requirements.
+
+Separate reported-action epistemic basis from the underlying function, and dated episodes from
+reusable definitions. Partial programs need no recurrence/reliability proof, but generic Report/
+Describe fixtures cannot qualify operating usefulness. Scripted authors that provide the expected
+interpretation need independent source-based semantic oracles; faithful replay can repeat bad
+meaning perfectly. Preserve valid reporting functions and useful partial-work cases.
+
+Saved host tool output is not automatically exact final model input. The paid custom AskCalls
+runner does not forward the existing raw interaction sink, although default transport supports
+it. Do not assert private attention or client truncation from server receipts alone. Reuse that
+boundary rather than add another telemetry service or paid discovery loop.
+[Case, pure witnesses and limits](../reports/learning-blockscout-semantic-root-causes-20261030.md).
+
+## 2026-10-30 — Contract availability, complete reads and byte reduction do not prove model compliance or token feasibility
+
+A real native author still used publication-style status/capability_ids in a capability-review
+result whose delivered contract requires disposition/versioned references. Native exact-path
+correction worked without another contact, but first-attempt success failed. Saved payload and
+upfront schema must be compared before attributing this to host withholding or calling it fixed.
+
+Nine complete canonical originals and aliases reached Next, yet the author made further hiring
+Search/read calls. New acquisition may be substantive, so do not classify all later reads as
+redundant from completion flags. Conversely, advertised source_leads.original_references are
+not necessarily direct-reader original_sources; preserve that precise producer/consumer seam.
+The actual3.67M reported total still exceeded2M after schema/read-reuse hardening. Unique bytes,
+operation-context work and backend tokens remain different measures. Cold exactness and bounded
+correction do not establish first-attempt incidence or feasible real-model cost.
+[Executed case and receipts](../reports/alpen-learning-full-live-20261030-02.md).
+
+## 2026-10-30 — Gate the required transition with an independent knowledge oracle
+
+An emitted-data-only actor can still conceal a broken handoff by always rediscovering current
+references. Specify the required canonical source set independently; apply real optional-source
+pressure, carry previously read handles directly into the next phase, and fail before helpful
+Search/read. Restore only the former ordering/reader inside an isolated process to verify the
+new law actually catches the old failure. Keep authority withdrawal followed by successful
+correction distinct from a rejection-only test and from model-quality proof.
+
+Fresh authorization belongs to the operation using or disclosing information. Rechecking all
+earlier read originals for every page causes quadratic unrelated checks and can prevent reading
+a still-authorized source after unrelated access changes. Preserve fresh current identity binding,
+the requested content check and full canonical admission/release closure; remove repeated work
+across those boundaries rather than adding another cache.
+
+Unique transport bytes, cumulative context exposure and backend charged tokens are separate facts.
+Saved replay can prove exact accounting without proving affordable completion. Resumed hosts and
+parallel untagged events must expose incomplete diagnostic coverage. Do not turn terminal-only
+backend usage or byte counts into a fictitious hard in-flight cap. [Executed laws and limits](../reports/learning-invariant-hardening-20261030.md).
+
+## 2026-10-30 — “Carried as IDs” and “bounded packets” are insufficient operation guarantees
+
+Required support can exist in the producer's context_evidence_ids and still disappear when optional
+capability sources take an ordered fixed budget first. Prove the specific required source set in
+the emitted, addressable next-phase catalog under competing pressure. A scripted actor that always
+Searches/reads current sources bypasses the no-rediscovery continuity requirement even when it
+uses only model-visible data. Canonical identity and prior read knowledge must not be confused
+with a prior token's authority; retain fresh permissions/version/support checks.
+
+One CLI process, few unique bytes and bounded messages are not a cumulative input-token bound.
+Here96.66% of3.73M input is cached; only terminal usage is supplied, and its exact replay is not a
+double charge. A correct overrun interruption test proves containment, not successful affordable
+completion. Keep actual counters separate from projected work and never subtract cached input to
+manufacture compliance. Record data unavailable for attribution instead of spending another model
+call to infer it. [Executed case](../reports/learning-next-token-root-cause-20261030.md).
+
+## 2026-10-30 — Publication, current-phase references and terminal accounting are separate proof
+
+A real full-frontier model can reuse a fully read Gap source handle in Next even when the scripted
+native author chooses current handles correctly. This run rejects that stale-phase submission once
+and corrects it; preserve the exact transition for cheap native reproduction before another paid
+case. Do not assume an invented-handle control is evidence of natural cross-phase reference use.
+
+All publication acknowledgements can exist before terminal cumulative-input accounting rejects a
+contact. Preserve actual cached+uncached usage and failed driver status; acknowledged recovery and
+provider-free cold replay do not establish budget-compliant/zero-repair qualification. This run's
+source limits and pass/Goal semantic distinction remain explicit. [Evidence](../reports/alpen-learning-full-live-20261030.md).
+
+## 2026-10-30 — Make the cheap gate exercise production defaults and emitted data
+
+A stored question and saved Search receipt can reproduce acquisition/selection/delivery without
+inference when both starting and result digests match. Keep source candidates separate from model
+working bodies; test the actual producer/defaults and every critical phase transition. A client
+actor must choose from emitted data, while an independent observer checks canonical outcomes.
+Private typed-turn actors remain useful for component mechanics, not delivery sufficiency proof.
+
+Budget the exact native envelope, including transition/removal metadata and schema. Preview deltas
+before adopting them; local validation failure must not erase unsent information. Keep zero/null
+meanings scoped and executable. Render an already authored grounded fact with its own source
+rather than asking the model to duplicate citation bookkeeping; retain source-read/Person guards
+and old provenance. Current public JSON shape is not proved by a generated-schema snapshot:
+raw roundtrip/duplicate/type controls caught and rejected simpler but unsafe codec alternatives.
+
+The final source-item metadata review preserves meaningful human issue identifiers. Validate that
+small refinement through the actual affected native packet/publication/replay checks rather than
+repeating unrelated suites for counts. Record the integrated and final focused candidates separately.
+Historical lease/client failures need first-failure state; later successful tests do not establish
+those old causes. See [executed proof and limits](../reports/learning-native-hardening-20261030.md).
+
+## 2026-10-30 — Audit the test actor and composed transitions, not only the implementation
+
+A scripted SDK actor that chooses from a private typed turn can pass while the model-visible
+packet is incomplete, contradictory or oversized. Keep those mechanics tests, but prove delivery
+with an actor reading only actual tool responses and an independent observer checking canonical
+results. Production defaults and each applicable read/Search/phase/failure transition must enter
+the gate directly; a fixture forcing the fixed branch does not cover its sibling producers.
+
+A partial saved-Search reconstruction understated the live Next failure: it missed active State
+expansion. Matching the initial turn digest and rerunning the actual Search against the saved
+receipt without journal writes reproduces the337k packet. Preserve and distinguish the weaker
+witness. Per-query bounds do not bound merged State or final serialized responses. A failed build
+must not commit delivery state. Zero, null and omission need stable scoped meanings across stages.
+
+Schema snapshots prove schema drift, not strict JSON roundtrip behavior. A before-validator can
+break current nested tuple JSON in this runtime while typed Python fixtures pass. Use executable
+raw-contract witnesses. A failed-then-passed gate does not explain its missing lease/client state;
+capture first-failure diagnostics before retiring a fixture. No amount of successful rechecks
+turns unknown causes into resolved defects. See
+[executed findings and proposed gate](../reports/learning-native-failure-analysis-20261030.md).
+
+## 2026-10-30 — Test contract mirrors and the final native packet before scale integration
+
+The first expanded gate found that adding context coverage to an individual request had omitted
+the batch seed codec. A pure individual/batch field-parity and exact JSON roundtrip check now runs
+first. Session timing metadata also cannot be appended indiscriminately to strict source/history
+page replies: compatible session contexts own it. These were concrete omissions in this change,
+not defects discovered by another paid Alpen pass.
+
+Separate the truth of a committed capability receipt from a claim of current support. Preserve
+accepted explicit scope within the same question rather than forcing a ceremonial declaration on
+every episode. Bound the final Goal packet after all transformations; bounded upstream selection
+does not bound later candidate-lead expansion. Repeated native reads must preserve usable deltas;
+test full restoration explicitly instead of demanding accidental repeated snapshots.
+
+Shared scheduling must bound new admission while retaining older claims, pending obligations and
+the sealed research prerequisite. A scripted phase-clock test and real canonical Gap/Next test
+prove different boundaries; neither proves fresh-model zero-repair or a complete deadline target.
+An already completed Goal session must not leak into a later Learning pass. See
+[saved trace, native proof and remaining gaps](../reports/learning-publication-handoff-core-20261030.md).
+
+## 2026-10-30 — Make finding closure and qualification lifecycle executable
+
+A recorded finding is not closed because a neighboring fix landed or a selected test count is
+large. Pin each known obligation to an actual native interaction and its inputs. The omitted
+full-read test still expected an activity-based explanation rejection, exposing that earlier gates
+had not included the affected consumer. Its correction retains pagination, frozen cutoff, real
+budget pause/resume, saved-context and replay checks. Wrappers now expose verified helper outcomes
+so denial/restoration/replay and host-abort facts are bound as assertions, not only prose.
+
+Preflight the harness itself in the frozen dependency tree. Reject output collisions before data
+or dispatch; keep setup-only dependencies out of cold replay. Preserve exact model requests,
+canonical scientific/capability content and acquired knowledge. Do not retire an unfinished copy
+before the required proof. Full tiny custody, cold success, exact OID and no clients are executable
+retirement prerequisites. A deleted original copy cannot acquire a historical replay receipt from
+a reconstructed fixture; report the new proof precisely and spend no replacement inference.
+
+Bounded claims need explicit authored limits, not a pagination heuristic or truth classifier.
+Withheld access to an already issued source is a reauthorization conflict, not a new-source miss.
+Keep acquisition failure and publication/replay privacy distinct while retaining all uncited input.
+See [audit closure and executed proof](../reports/learning-audit-closeout-20261030.md).
+
+Acknowledged runtime publication recovery can correctly preserve completed work despite a
+transport error. A qualification harness must independently assert its driver completed, or that
+recovery can swallow a test-driver failure and produce a false green. Inject the failure after
+both writes: knowledge must survive, but harness success must not. Separately inject cold-process
+failure through the actual orchestrator, preserve custody/copy, explicitly replay and only then
+retire; do not overwrite the original failed-attempt status.
+
+## 2026-10-29 — Assert the delivered nested correction, not only validator rejection
+
+The JSON-schema validator already knew the nested failure; its callback contract discarded the
+issues. A validator unit check or domain-constructed valid payload cannot prove that feedback
+survives SDK → provider → correction owner. Pin exact returned pointers/schema and require the
+original mistaken interaction to correct, publish and cold replay. Also test correction-budget
+exhaustion across operations: an optional capability failure must neither erase valid research
+nor grant new retries. The old invalid-owner test encoded the undesired cross-operation rejection;
+its replacement keeps zero invalid capability writes and proves valid research survives.
+
+A paid gate can succeed at publication but fail in its own fresh-process setup. Freeze fixture
+dependencies too, and avoid importing setup-only fixture/evaluation helpers in replay. Preserve
+that failed proof; do not repeat successful paid inference to correct a provider-free helper.
+Any continuation carries already charged usage and consumes only the original unused contacts.
+Keep normal publication, controlled-fault correction, cold replay and production claims separate.
+[Executed boundary gate and retained harness failure](../reports/learning-model-contract-core-20261029.md).
+
+## 2026-10-29 — Prove model-facing contract delivery, not only scripted valid payloads
+
+The full real-model pass submits legitimate capability envelopes with invalid nested operation,
+definition and step shapes. Native scripted tests construct valid domain payloads and prove
+representative correction; they do not prove the real model can infer a new shape from the actual
+tool/context representation. The live payloads reproduce pure schema errors without DB/model.
+The correction handoff reports `/arguments` instead of those nested errors, so it fails to supply
+the specific information needed to correct this concrete mistake. Verify the exact returned schema
+and actionable nested failure before another expensive corpus qualification.
+
+Readback must distinguish completed terminal outcomes from useful learning: one question can end
+admission_rejected while the pass exits0 and cold replay correctly preserves that failure. Count
+actual successful capabilities, authored results, Goal effects and explicit unknowns. One physical
+contact is not zero correction. Goal callbacks also need logical pass/ordinal joins because their
+result events omit the MCP session ID; parser controls must detect known prior failures correctly.
+
+A completed long native contact may report aggregate input usage above the dispatch allowance.
+Preserve the actual count and unchanged limit; do not clip/reset usage or claim a streaming hard
+ceiling. No further calls follow. [Concrete live receipts and boundaries](../reports/alpen-learning-live-20261029-02.md).
+
+## 2026-10-29 — Make native fault/claim fixtures exercise the dependency they claim
+
+Pending-work fixtures grouped lexically could select only shared connector observations, so a
+claim-release assertion did not exercise a subject claim. Establish actual claimed membership
+before injecting capacity, concurrent arrivals or acknowledgement loss; then prove later work's
+claim and real budget pause survive old publication recovery. Lookup fixtures similarly need an
+input absent from initial Discovery to expose missing closure. The new native gates encode these
+preconditions rather than assuming a convenient fixture reaches the intended interaction.
+
+Trusted result encoding can fail before typed view validation. JSON-shaped invalid-view tests
+alone miss `_digest(result)` serialization failures; classify that trusted conversion through the
+existing host-abort latch while leaving callback/client input errors outside the catch. Actual SDK
+controls prove both host termination and successful ordinary correction.
+
+Check persisted version constraints before changing a storage protocol label. The v51 experiment
+failed tiny-DB preparation before research; keep that receipt, preserve stored v50 and version
+changed instructions/runtime provenance separately when canonical storage remains compatible.
+Strict contracts also distinguish Python data from saved JSON: compatibility fixtures must use the
+actual JSON decoder, rather than weaken tuple/frozenset checks to repair the fixture.
+[Proof and preserved failures](../reports/learning-minimal-contract-implementation-20261029.md).
+
+## 2026-10-29 — Compare actual acquired records before believing a repair guard
+
+The last `needs_material` response did not prove missing reading. Exact payload comparison shows
+all22 records already existed under accepted Jira URIs; bare alias strings were treated as new
+scopes. Five duplicate pages added no evidence but invalidated explanation bookkeeping. Preserve
+resolved scope identity through progress/journal/recovery; keep root/section/comment, tenant/source
+instance, snapshot/revision and current authority distinct. A generic Notion producer can also
+expose root-versus-newest-section mismatch hidden by one-section or explicit-root fixtures.
+
+Quote fixtures copied from State miss the real model reading both State and originals. The live
+program support used genuine Evidence wording with a State reference; exact-summary wording was
+the mechanical contract, not a semantic discovery. Capability support can select immutable known
+records without making the model regenerate host text. This does not make references proof of
+entailment or justify relaxing scientific observation admission globally.
+
+Earlier tests deliberately asserted first-account `needs_effect`, mandatory exhaustion of started
+scopes and worker stop at pending inquiry publication. Successful recovery does not prove those
+are the right product laws. Test unchanged-data invariance and successful normal interaction
+across actual actor schemas/allowlists and producers. A count-based freshness stamp does not prove
+new evidence was incorporated; identical text can simply be stamped again.
+
+Fault tests must include each active native actor family: actualSDK probes show Goal host defects
+and bad trusted material/history/source output lacked abort handling that prepare/Search already
+had. Inquiry lookup is also observed information even if not used as final support; preserve it
+in full-input reauthorization. Initial Discovery can mask an omitted lookup dependency, so the
+revoke/restore test must select a genuinely lookup-only item. These are narrow audit witnesses;
+implemented successful fixes and production behavior remain unproven.
+
+## 2026-10-29 — Inspect qualification policy and replay locking before spending a full model pass
+
+The frozen current runtime default allows1000 open inquiries; an older qualification supplied100.
+Exactly100 were already open, so valid new research waited for capacity. That is a setup difference,
+not a failed model or new runtime defect. Keep original receipts, correct the isolated invocation
+explicitly, and use existing provider-forbidden publication recovery. Here all answer/context
+digests remain equal and three inquiries finalize without another model contact. A controlled
+recovery result is not an unassisted first attempt under ordinary defaults.
+
+Completed native Learning replay locks an existing frontier row before returning its saved result.
+PostgreSQL strict readonly forbids that lock even though no data changes are required. Test the
+actual transaction contract with providers/DML forbidden and canonical/history hashes unchanged;
+do not rewrite frozen runtime code to satisfy a stronger checker assumption. SQL write tripwires
+must distinguish command positions from valid aliases: `object_merges merge` is a SELECT alias,
+not a MERGE statement. Preserve failed proof receipts and reproduce that exact query cheaply.
+
+Goal Gap can assess an inferred Goal while Next requires declared standing. Absence of Next in
+that case is correct authority behavior, not coverage of the Next callback. Report exercised and
+unexercised branches separately. [Real-data proof](../reports/alpen-learning-live-20261029.md).
+
+## 2026-10-29 — Reuse full-input work without sharing question authority
+
+Count closure/history/projection operations at their actual producers. One unchanged material read
+previously reconstructed complete projections; four saved Alpen questions now produce exactly the
+same32 delivery/read results with439 constructions instead of3412. This is a narrow projection
+comparison, not evidence that whole Learning latency fell by the same ratio. A real history probe
+preserves full trajectories with123to27 SQL statements and72to24 support calculations.
+
+Batch preparation can share raw work while each question retains its own bounds, visibility and
+eligible references. Full uncited inputs remain privacy dependencies. A short checked union is
+valid only inside the existing fresh read operation; publication and failed nested operations must
+clear it. Test withdrawal followed by restoration and successful replay, not rejection alone.
+
+Moving a native reader to grouped get_many also moves its postcommit fault-injection seam. The
+old get injection silently stopped exercising the failure; the replacement waits for a nonempty
+grouped readback and retains committed-effect, no-model-retry and indeterminate-replay assertions.
+An interrupted gate with19 passing cases remained incomplete; the resumed complete gate passes36.
+
+Search head metadata cannot stand in for each retained entry's formation metadata. A canonical
+history query can therefore be necessary even while some selected body payload is duplicated.
+Record that distinction and measure it before adding a more elaborate handoff.
+
+## 2026-10-29 — Count independent requests and distinguish State scope from history demand
+
+The5.459s Object operation contained17 name requests, not one Object lookup. Sharing metadata inside
+one checked identity operation removes repeated preparation while source-qualified support checks
+remain independent. Repeated-source paging must observe the preceding page's exclusions; native
+fault injection must prove database and session rollback plus successful retry/cold recovery.
+
+Current-State read scope is not historical relevance. Giving every directly read owner the whole
+batch's query creates valid but unnecessary historical work. Use real owner bindings/originals and
+inquiry focus, then test positive newly relevant history as well as zero-work unrelated reads. The
+positive new-binding test exposed duplicate selection missed by no-history assertions.
+
+Do not report the44.969s inner runner as the complete45s result: entry/import/CLI work raises this
+fresh-model operation to46.496s. Its voluntary additive amendment followed already-passing prechecks;
+it is not a repair call. Successful publication and provider-free cold replay remain narrower than
+semantic completeness or production reliability. [Proof and limits](../reports/object-lookup-core-20261029.md).
+
+## 2026-10-29 — A prepared container does not prove a read was processed once
+
+Trace acquisition values across producers and consumers. Search→receipt→replay→exposure and
+Object lookup→source bootstrap can reconstruct the same information despite a reused outer
+prepared object. Instrument actual body IDs and boundary work, then deliberately restore the
+old duplication to prove the small native gate fails before publication. Count SQL work separately
+from parallel wall time; never add nested spans or transfer partial timing into a full-run claim.
+
+Keep raw acquired originals separate from the read ledger, and host-selected State scope separate
+from source context. Fresh readers own permission/existence; native references own issuance;
+admission owns relevant versioned comparisons; writers own locked effects/atomic completion.
+Constructor-valid requests and real native cold recovery are necessary: model_copy fixtures can
+bypass a structural guard. Explicitly compare content/version, because unchanged logical IDs do
+not prove unchanged knowledge. [Executed boundaries and limits](../reports/assimilation-read-publication-budget-20261029.md).
+
+
+## 2026-10-28 — Use actual producer outputs to test a consumer's assumptions
+
+Write authority is not proof of read completeness. Lexical packing's partial target inherits direct
+scope, while prepared loading treats that scope as complete; composing those actual functions
+exposes fresh/reused disagreement missed by a fixture with a newly loaded seven-entry owner.
+Preserve membership separately from loaded bodies and required conflict/support metadata. Do not
+repair one layer by assuming the next already supports selective data safely.
+
+Prove the final policy's needed candidates survive earlier selectors, and distinguish empty data
+from incomplete visible recall. A row/support/output cap bounds only that quantity: one current
+entry can have 1,000 ancestors with one distinct source. Canonical metadata equality also differs
+from pure scoring dependency equality; a record delta differs from an entry delta. Executable
+counterexamples must themselves have consistent source/visibility assumptions. [Scoped witnesses](../reports/assimilation-selective-boundaries-audit-20261028.md).
+
+## 2026-10-28 — Exact parity can preserve the wrong dependency
+
+Do not turn an incidental invalidation rule or intermediate selector into the product requirement.
+Global name masking faithfully prevents some identity double votes but can also erase an unchanged
+fact's only relevant lexical match when unrelated metadata is exposed. The counterexample fails
+both before and after the latest performance changes. Require semantic invariance under irrelevant
+metadata/read-order changes alongside genuine binding/rename/revocation invalidation. Identity-only
+duplicate-credit suppression must remain, grounded in the relevant candidate/source relationship.
+
+Lossless publication requires complete membership and conflict/currentness checks; it does not
+automatically require every sibling's full body at every reasoning step. Existing partial State
+records already make that distinction. Likewise a reused preparation, one SQL statement and a
+small final packet do not bound work inside them. Measure primitive fan-out and complete operations
+on skewed actual-data shapes. Challenge redundant selection only with recall/fairness/omission proof;
+do not silently trade supported knowledge or authority for latency. [Investigation and executable witness](../reports/assimilation-dependency-root-cause-20261028.md).
+
+## 2026-10-28 — Preserve the actor's reference boundary, not just the codec file
+
+Compact layouts and a retired reviewer's codec do not replace the current author's short-reference
+path. Bind actual prompt/schema/MCP/canonical callback/checkpoint/publication/recovery independently.
+A contract fake inventing an internal ID can hide missing issuance; explicitly supply its Object
+and source binding instead of weakening decoding. The model owns meaning and support; the host
+owns exact IDs, structural defaults and singleton draft tokens. Unknown choices reach no rehearsal.
+
+## 2026-10-27 — A truthful rejection and an observable read are executable workflow requirements
+
+A valid source quotation cannot repair a wrong Goal ID. Resolve current identity/row membership
+first, including at the actual native callback before preview-read checks. Distinguish unknown
+sources from issued/readable basis with unavailable body; the existing reader's issuance helper
+must agree with review binding. Short current choices remove long Goal digest copying while
+canonical storage and fresh authority remain unchanged.
+
+Loading and caching State does not prove the model received a useful read. Explicit lookup must
+retain intent through bounded selection, final projection and native correction. Test protected
+overflow, genuinely empty State, nonempty-but-unselected State, legacy orientation, changed source/
+candidate/metadata, durable roots, rollback and cold replay. Preserve the originally proposed
+source-backed meaning; deleting the row cannot be the successful-recovery oracle.
+
+The previous audits used valid IDs and preloaded/identity-selected owners. The new actual MCP
+witnesses combine the formerly missing states and finish at canonical publication/restart. Exact
+old immutable rows and new trigger support are asserted, not inferred from payload/schema success.
+Source/test/gate hashes before and after execution prevent proof transfer across concurrent edits.
+Preserve and separately qualify incoming independent work; source ownership uncertainty does not
+justify reverting it or claiming earlier tests covered it. Counted pass results remain bounded
+mechanical evidence, separate from fresh model quality and production latency.
+See [the repair proof](../reports/reference-state-handoff-20261028.md).
+
+## 2026-10-27 — Short references are a preserved interaction behavior
+
+A compact wire can still require copying long IDs. The October1 R# implementation included Goal
+tools, but its later retirement was mapped to compact fields without proving the reviewer still
+received short choices. Preserve the model-facing guarantee separately from canonical wire shape.
+Inspect actual prompts, registered MCP schemas, dynamic deltas, arguments and diagnostics for each
+actor. Decode only issued choices before current binding, keep aliases ephemeral, and prove
+canonical publication/restart. A safe rejection or a differently wired parser does not replace
+that proof. The focused reviewer repair now has positive/removal/bypass consolidation witnesses.
+
+## 2026-10-27 — Prove actual reference/read routes, not only valid fixtures or preserved implementations
+
+Resolve reference membership and cross-field identity before checking meaning that depends on
+them. Unknown Goal is not empty Goal basis; unknown Evidence is not a quotation mismatch.
+A native schema loosened for dynamic issuance still needs current binding at submission.
+Truthful rejection and an actionable correction are separate requirements from safe rejection.
+
+Exact lookup can enroll and load nonempty State while bounded selection excludes every detail.
+Do not equate loaded roots, fresh/reused parity, zero selected entries, empty canonical State or
+model-visible writer readiness. Here protected context already exceeded budget; all 262 Testnet
+entries were budget exclusions, and the projection hid their owner. The original row resolved
+after lookup unchanged. No cache or hydration rewrite is justified by an empty model delta alone.
+
+The September21 precise diagnostic survived but a later joint preguard shadowed it. Fingerprints
+and direct parser tests prove preservation, not reachability in every composition. Cover actual
+producer/state combinations at the registered MCP and final projection; require supported work
+to survive explicit correction through admission/publication/replay. Existing positive scripted
+flows remain useful evidence for their chosen inputs, not exhaustive interaction coverage.
+See [the source-backed audit](../reports/operation-lifecycle-live-investigation-20261027.md).
+
+## 2026-10-27 — Keep phase schemas and semantic source ports consistent
+
+A recovery variant must not leak into the ordinary operation's advertised schema. The existing
+phase flag can choose both the exact prepare DTO and submit schema; a union added for one recovery
+consumer can otherwise offer ordinary models an effect their decoder necessarily rejects. Preserve
+old independent-review assertions and execute both registered-schema exclusion and successful
+recovery through the actual SDK.
+
+Normalize expected retrieval misses at semantic ownership, then inventory every supported
+interactive consumer. Whole-pass feedback alone did not cover standalone Search. Prove a miss can
+be followed by an available read and acknowledgement/cold replay; private/future/other-tenant misses
+must disclose no secret. Mandatory input delivery and publication reauthorization are different
+boundaries and must retain hard failures. Use the actual immutable question contract in tests so
+new defaulted fields do not create fake-only AttributeErrors or invite runtime getattr fallbacks.
+
+Qualification scripts should use the same public Object API rather than guessing storage columns.
+A new versioned controller can correct proof setup while preserving failed receipts, frozen source
+and old driver hashes. Verify the exact owned target/schema before spending a model contact.
+See [the executed report](../reports/operation-lifecycle-core-repair-20261027.md).
+
+## 2026-10-27 — Inspecting a phase is not delivering model material
+
+The actual SDK exposed two integration defects that local writer tests could not: a union/dict
+return annotation wrapped an ordinary prepare result under a different key, and eagerly invoking
+its material adapter marked rows delivered before a model received them. Choose the existing
+actual phase-specific BaseModel before tool registration, cache only the domain question, and
+advance material-delivery bookkeeping at the real tool boundary. Preserve exact ordinary schema,
+body and first-delivery assertions; adapting those assertions would hide the defect.
+
+Classify failures at the producer of the known refusal. A ValueError after strict metadata
+validation may follow a committed publication, so generic format feedback can invite an unsafe
+repeat. Keep narrow prewrite correction, host-fault teardown and canonical receipt recovery
+separate. The actual child-client proof must show no repair response, a dead client, unchanged
+sealed research and publication recovery without another model contact.
+
+A PostgreSQL CHECK accepts SQLUNKNOWN: nullable JSON phase fields need the complete predicate
+`IS TRUE` if missing/JSONnull values must reject. Preserve SQLNULL as the old-row compatibility
+case. Exact persistence tests complement domain validation rather than replacing it.
+
+See [implementation and qualification](../reports/operation-lifecycle-core-repair-20261027.md).
+
+## 2026-10-27 — Prerequisites, research acknowledgement and publication have different lifetimes
+
+A selected-read or explanation prerequisite must not masquerade as malformed syntax. Current
+capability publication forwards those ValueErrors to the same counter that can terminate research;
+a paired component probe accepts the same valid effect before these errors and refuses it after
+exhaustion. Keep actual invalid-submission limits and total tool accounting while returning
+appropriate prerequisite feedback through the existing readiness rules.
+
+A pending-review record is insufficient without the real entry-point/resume transition. The
+whole-pass entry point currently returns publication recovery before dispatch; pre-ack repair
+requires an inflight attempt and can be automatically completed by research acknowledgement.
+Testing-seed terminal_outcome is schema-forbidden. Respect those lifetimes before choosing storage
+for post-ack review, and preserve sealed research/digests and current writer receipt idempotency.
+
+Catalog handle availability is not delivered-body parity. Saved Alpen review traces include both
+newly acquired supporting sources and an earlier-visible role omitted by initial review. Keep
+source exposure separate from role truth; preserve genuine omissions and uncertain identities.
+See [the proposed full lifecycle repair](../plans/operation-lifecycle-core-repair-20261027.md).
+
+## 2026-10-27 — Operation-owned validation and actual codec parity
+
+A generic pre-callback schema guard can violate an existing stateful operation's correction
+contract. Learning deliberately saves a valid account before effect validation; both outer and
+nested invalid forms must reach that same owner, under unchanged authority/correction budgets.
+The September11 handler-bypass incident recurred in current uncommitted nested hardening. Bind
+the successful account -> corrected effect -> publication -> replay path, not generic rejection.
+
+Never serialize a canonical Pydantic persistence dump as native wire by assumption: exclude-if-
+empty/null differs from required wire fields. Keep intentionally invalid first calls unchanged;
+correct only valid final producers. Exercise actual prompt producer -> advertised schema -> parser
+-> recombination with nonempty contextual meaning, because clean fixture normalization can hide
+a runtime producer mismatch. Publication replay must recheck mutable admission without overwriting
+sealed research. Scope post-ack review to publication metadata and exact current candidate receipts.
+
+Retire a scenario only after proving its error has no current producer and mapping every useful
+assertion to executed current replacements. Test age or an alternate reachable runtime is not
+retirement evidence. A reviewed public snapshot records intended signatures; it does not certify
+semantic quality. See [all99 diagnosis and core plan](../reports/failure-diagnosis-20261027.md).
+
+## 2026-10-27 — Prove source survival before repairing retrieval
+
+A missing knowledge connection can originate before Evidence exists. Trace raw custody through
+normalization/skips, native identity, sections and candidate delivery before adding a new retrieval
+system. A heading-first paragraph must preserve its following body; long sources stay complete in
+host storage and bounded in model delivery. Qualify corrected imports against old citations and
+unrelated pending routes, not only an empty database. A title match must survive body-match
+competition, and explicit links need native source/backlink navigation rather than opaque-token FTS.
+
+Budget the complete selected records, identities and schema. Two Jira bodies totaling8777 characters
+cost10,369 after context metadata. At the user's direction, doubled retrieval budgets also require
+checking overrides, native acquisition/replay, whole-packet reserves and provider guidance. Raising
+an unrelated contact allowance or structural section size would not prove that connection.
+See docs/reports/notion-section-recovery-20261027.md.
+
+## 2026-10-27 — Restrict edits without restricting available source context
+
+A selected correction's write scope is not its read scope. Limiting source reads to the same
+primary-source/old-basis set used to build a compact prompt made multi-source review feedback
+impossible to satisfy. The model may read any currently available company-run original through
+existing machinery; only the requested edits stay selected. Missing-source feedback must name
+exact references and a read/resubmit action. Keep source existence/delivery and the company boundary
+without a second task-specific relevance allowlist. This follows and resolves the source-handoff
+mechanics below; prior live results remain failed and fresh-model behavior is unqualified.
+
+Prove the extra source is absent from both selected packet and old Goal basis, appears only in
+one finding's reason, then is explicitly read and cited through actual canonical publication.
+Also read an unrelated Goal original successfully while proving its record stays unchanged.
+Reconstruct after a settled correction interruption and revalidate before publication; completed
+cold replay must make zero provider contacts. See docs/reports/correction-open-evidence-20261027.md.
+
+## 2026-10-27 — A targeted correction needs the full evidence dependencies of its review finding
+
+One Goal-participation finding can request two roles from different sources. Forwarding only its
+primary Evidence and old Goal bases loses the extra source when it appears solely in reason prose.
+Restricting correction reads to that same incomplete set makes the missing fact unacquirable inside
+the contact. Fresh batch1240 proved this despite successful author staging and original acquisition.
+The saved apply_targets counterexample isolates one missing checkpoint source, with all nine State
+answers unchanged. A future repair must make every required currently authorized source readable
+and missing-source feedback actionable, while preserving selected write scope. A single-source
+correction fixture and a first stage with no Goal update do not qualify this composition. See
+artifacts/goal-read-citation-live-20261027/handoff-counterexample.json; no product fix yet.
+
+
+## 2026-10-27 — A readable reference must survive the canonical citation boundary
+
+A source-body reader and a citation decoder can each pass their local tests while their composition
+rejects valid work. The source prerequisite credited an old Goal original, but the reader had not
+acquired that original into canonical request.evidence. Four live rejections reproduced solely
+from this mismatch. A lookup fake that preloads the source, or an admission callback that merely
+records submissions, conceals it. Prove an initially absent original through real read, current
+request, Goal parser, native stage, independent review, writer and cold replay; retain denial after
+revocation and rollback after preparation failure. Reading confers neither semantic approval nor
+permission to change sibling decisions. Gate 25 pins that composed successful interaction and its
+actual source/setup inputs; all 24 earlier requirements remain intact.
+
+
+## 2026-10-27 — A smaller packet and faster individual amendments do not bound the full live loop
+
+Fresh batch1240 reduces initial UTF-8 prompt bytes from 210,830 to 186,710, yet one author contact
+reports 3,222,513 input tokens after many internal tool rounds. Nine native amendments each take
+26.2–30.5 seconds, including four generic goal_proposal_invalid results. The author settles a draft
+within its contact deadline but cannot afford independent review under unchanged 2M admission.
+Measure complete correction trajectories and cumulative reported usage, not only initial bytes,
+one settled tool or charged CLI contacts. A generic contract rejection does not identify a
+semantic source error; retain the unresolved inner cause rather than blaming model judgment.
+
+Source-shaped roles need acquisition qualification too: the new VK reviewer appears in fresh
+generation, while the historical role-bearing original is never delivered on this trajectory.
+These are different results. An incomplete retry is continuation, not completed-command replay.
+
+Qualification helpers can violate preservation even when runtime writers are isolated. Reusing
+an output-path variable as an inventory-loop variable overwrote one older proof-snapshot JSON;
+the intended extra snapshot check was consequently never installed. Use distinct destination
+and inventory names with explicit current-task write paths. Verify the actual protected inventory,
+retain incident bytes and restore only against the expected hash; byte-equal recovery does not
+erase a temporary mutation. All five frozen manifests pass after exact recovery in this case.
+
+## 2026-10-27 — Bound composed staging work and retain the correct rollback baseline
+
+An inner callback can pass reuse tests while its caller repeats the complete validation after
+root widening or rollback. Protect the aggregate native stage/amend/review/publication trajectory,
+not only individual preparations. Bind a successful preview to the exact freshly restored request
+and unchanged decoded candidate; a changed truncated-reference resolution is a different write.
+Freshness checks inside tentative admission are insufficient if recovery restores an older read.
+Capture the settled authorized baseline before writes, keeping earlier author-seen handles separate
+so genuinely new State still needs review. The same-count canonical-edit witness caught this bug.
+
+Sharing lexical candidates/support does not finish sharing preparation if each question repacks
+the same contextual identities and names. Prepare the union once inside current authority and pack
+each question's exact subset. Assert full output, budget and work parity with revoke/restore;
+the accumulated Alpen turn remains byte-identical while cold SQL calls fall by 206.
+
+Finding relevant originals and identities does not guarantee generated Goal participant coverage.
+Expose source-basis comparisons coherently in one author view and test both omitted supported
+roles and incidental people. Mechanical checks cannot infer source roles; captured corrected
+publication and fresh-model completeness are separate claims. Native diagnostic DTOs must also
+round-trip through their compact public codec before replay: an expanded internal DTO rejected at
+MCP is a harness error, not evidence that runtime decoding needs another compatibility path.
+
+## 2026-10-26 — A physical-contact reserve does not prove full correction affordability
+
+A 4-contact admission profile can reserve author/review/correction/re-review counts while earlier
+tool-rich contacts exhaust the independent reported-input threshold. This live run reports
+1,670,304 input tokens after authoring, 1,972,944 after review and 2,149,604 after correction; the
+fourth contact is correctly refused. Do not equate physical-call capacity with an affordable
+complete interaction, or raise a finite allowance after observing a failure. A future change
+requires separate evidence for prompt/tool materialization and the whole intended correction path.
+
+A review tool's completed:true means submission completed; its complete:false semantic judgment
+still requires correction and re-review. Native compact answers normalize omitted null/false
+defaults; compare through existing native_output.expand before treating raw dictionary inequality
+as knowledge loss. Retained unpublished drafts, mechanical settlement, semantic approval and
+canonical publication are separate results.
+
+## 2026-10-26 — Share preparation before multiplying questions, and rank references before metadata
+
+Moving a loop into one SQL statement does not by itself bound common work. The first batch query
+still timed out: correlated named-object subplans and repeated identity/name work survived, while
+wide State formation metadata was multiplied across entries/questions. Read-only EXPLAIN ANALYZE
+located14.8s in repeated name matching. Materialize authorized normalized identities once; rank
+small head/entry references and hydrate each selected head once. Keep the legacy SQL as an
+independent test oracle, then compare the complete saved Alpen turn rather than a few counters.
+
+A deterministic transport still needs production-sized I/O behavior: the test SDK's default HTTP
+read timeout is five seconds. A qualification client can match the unchanged native deadline
+without changing runtime policy. Bind saved model references to canonical executed membership;
+the caller's replay-spec ordering is not the batch's source ordering. Reject mismatches before
+expensive replay. Current strict MCP feedback must be followed by explicit field correction;
+legacy fixture assumptions about callback-level rejection are not proof of the native boundary.
+
+Qualification must follow selected research, not page every discovered owner's history or bypass
+the intended native tool ceiling through an unconstrained script. A capability's publication and
+its completed review are distinct: a pending parent must remain an explicit outstanding review,
+while eligible child records and valid sibling work can settle. Preserve successful publications
+and reuse exact definitions instead of resetting indeterminate sessions or duplicating records.
+
+## 2026-10-26 — A replacement can preserve output while retiring the performance law
+
+Treat compatible input advancement as an independent computational guarantee from exact-request
+cache reuse. Earlier native code processed only added Search/document work; the repair's test
+expects another full State preparation after Search. Both can match fresh output, but only the
+former preserves the measured no-rebuild behavior. A manifest calling the latter "replaced" and
+pinning its test body cannot preserve an original guarantee that the manifest omits. Protect work
+counts and the complete affected operation, including current composition roots, before declaring
+an optimization recovered.
+
+A one-corpus embedding test does not qualify the lexical fallback that run_current actually selects.
+Trace injected dependencies/configuration to the branch measured live. Keep raw Evidence growth,
+learned history growth and added staged-validation work separate; none authorizes deleting knowledge
+or weakening authority. Preserve old positive receipts as real proof with exact metric/workload
+limits, rather than discounting them after a regression or transferring them to changed paths.
+See the [V47 reconstruction and passing-gate counterexample](../reports/latency-recurrence-investigation-20261026.md).
+
+## 2026-10-26 — Fast unchanged-context reuse does not bound a progressing interaction
+
+A whole-request cache can be correct and fast while every ordinary Search/lookup invalidates it.
+Measure cold and changed-input work separately from hot repeats. In the latest paused Alpen
+qualification, one97.3s reconstruction spends87.1s on30 per-trigger lexical State searches; the
+semantic discovery corpus cache does not serve that fallback. Materializing a membership join
+fixes its fanout but does not share common candidate/identity/support work across30 queries.
+Preserve per-need attribution when sharing that work; pooling relevance across unrelated triggers
+would reinstate a correctness regression.
+
+Check cheap issued-reference/scope errors before expensive canonical processing, while preserving
+post-identity authority checks. The native new-Object resolver can hide a more actionable ordinary
+catalog-versus-State-target diagnostic. Tool-count limits and a contact timeout do not provide
+correction/acknowledgment headroom. Preserve terminal timeout, late mechanical checkpoint and
+canonical publication as distinct facts. Qualify the full successful accumulated-data operation
+before interpreting small native fixtures or hot-cache parity as deadline reliability. See the
+[live timeline, read-only census and remaining attribution gaps](../reports/nine-live-assimilation-deadline-20261026.md).
+
+## 2026-10-26 — Preserve behavior and physical work across integration
+
+An incoming guarantee needs a current implementation and substantive executable assertion, or an
+explicit retirement with limits. Preserve clean incoming changes as deliberately as conflict
+hunks. A gate retaining deleted test filenames cannot protect anything; check target existence,
+assertion bodies and actual collection before execution. Static preservation gates complement,
+but do not establish, semantic or performance equivalence.
+
+Reuse immutable authorized preparation only within its exact request/current transaction. Failed
+savepoints invalidate its epoch; failed delivery cannot advance cache/Goal coverage. Recovered
+journals retain their own saved authority/history. Cross-transaction reuse needs current bootstrap
+and canonical row-version checks, not counts or timestamps. Full refresh of changed inputs is a
+simpler safe replacement for an unqualified incremental delta algorithm.
+
+Bound physical membership expansion before expensive version joins. A small output LIMIT did not
+prevent15.7M tenant-wide intermediate pairs per lexical nomination. Check EXPLAIN work counts and
+exact outputs on real accumulated data; increasing deadlines or caching later repeated calls does
+not repair first-preparation fanout. The label CASE experiment was removed after measured plans
+showed it was not the cause. See the repair report and retained failed receipts.
+
+
+## 2026-10-26 — A selected snapshot cannot validate its own completeness after consolidation
+
+Original merge commands restore whole runtime/test directories from pre-merge HEAD after a real
+merge, excluding clean independent incoming changes as well as conflicts. A newer feature/prompt
+snapshot does not prove that older independent computational guarantees are superseded. Preserve
+or identify equivalent assertions for each relevant incoming guarantee. Git ancestry records a
+merge's chosen result; it does not replay discarded changes when the same parent is merged again.
+
+Matching a later isolated tree with the shared checkout can verify copying while missing a defect
+already present in both. Ordinary test discovery also omits deleted tests. Check important prior
+assertions and declared verification paths against the result: here the retained assimilation
+gate refers to 23 absent paths. Static path presence is necessary but does not prove behavior;
+renamed/replaced tests need identified equivalent assertions. See the
+[commands, wrong baseline and concrete missing gate paths](../reports/consolidation-loss-investigation-20261026.md).
+
+## 2026-10-26 — Consolidation must preserve computational invariants and their executable gates
+
+Merging an optimization's ancestry does not preserve its implementation. Exact parent/tree
+comparison shows October 23 merge `82b139f6` dropping prepared-context reuse, owner-only discovery
+and eight relevant tests while retaining reports saying those changes were delivered. Audit actual
+runtime paths and protecting assertions after consolidation; historical test counts cannot stand
+in for that check. Transaction/request-bound reuse must preserve current source/identity authority,
+invalidation and rollback semantics through the current contracts, rather than restoring old code
+without comparison.
+
+Repeated valid safeguards can turn a small delta into minutes of broad context preparation. Measure
+the actual composed stage and its preparation multiplicity on accumulated data; bounded output
+and a fast prepared core do not bound preparation or acknowledgment time. Compare identical saved
+requests/data before blaming the latest patch: 702/703 previews here have identical output and
+nearly identical 31-second cost. Keep query totals, nested spans, client timeout, eventual settlement
+and whole-stage duration separate. See the
+[read-only causal investigation](../reports/alpen-staging-latency-investigation-20261026.md).
+
+## 2026-10-25 — Prove one assimilation contract across every mutation and its actual cost
+
+An advertised JSON Schema does not make Annotated[dict[str, Any], WithJsonSchema(...)] a nested
+runtime validator. Outer-argument SDK rejection and local nested-schema checks can both pass while
+the actual nested argument reaches a generic callback error. Test the registered boundary itself.
+Likewise, a compact codec applied at initial stage but omitted from amendment makes the same legal
+semantic row accepted in one path and rejected in another. Enumerate current operation variants
+through stage, explicit amendment, pending repair and cold restoration; preserve historical readers
+without keeping competing current generation conventions accidentally.
+
+In-memory settled-draft preservation does not establish durable custody of both settled and rejected
+payloads. A latest-only checkpoint can force cold recovery through the invalid candidate, while the
+prior proposal survives only in diagnostic events. Retaining bytes must never reuse saved approval
+as current authorization. Selected correction also needs a legal negative operation: an intentional
+replacement-only target can still force full regeneration to withdraw one unsupported optional row.
+
+Call-count bounds and small native fixtures do not bound company-context hydration or rollback
+writer rehearsal at accumulated history size. The latest stage takes 249.347 seconds; at least
+81.62% of its contact is outstanding tool work. Attribute subspans/query counts before assigning the
+cost to SQL or model inference. Available Goal-basis references also do not prove an author compared
+them: a Person-role source and the actual pursuit basis need a focused comparison for a new link.
+Do not infer semantic entailment from exact quotes, or fresh model reliability from injected judgments.
+See the [read-only diagnosis and remaining gates](../reports/assimilation-contract-investigation-20261025.md).
+
+## 2026-10-25 — Compose postconditions and privacy dependencies across the actual workflow
+
+Inspect every legitimate producer disposition through its next consumer: acknowledgment is not
+publication, observed memory is not completed-research authority, and a review input is not the
+author's seen-context baseline. A supporting-source read can retain a candidate; a newly revealed
+working State/Goal cannot be mechanically marked seen. Seal a review on acknowledgment so later
+acquisition cannot rebind its judgment. Immediate Gap → Next needs the same explicit shared input
+that independently pending Next carries; test standalone receipts and flattened feedback, beyond
+public read surfaces that may reauthorize additional context incidentally.
+
+Audit dispatch and settlement below the semantic method: independently selected native runners,
+interrupted calls, overlapping reports, mandatory reviewer stages and completion-only wrapper
+charging can each escape a locally correct call counter. Unknown is not zero. A before-contact
+threshold is not an in-flight inference ceiling, and an in-memory reservation is not hard-kill
+durability. Preserve those distinctions in executable gates and operational receipts.
+
+Schema hardening can itself create impossible tasks. A documented procedure can have no evidenced
+conditional prerequisites; requiring a nonempty condition would manufacture company knowledge.
+Keep an unconditional positive control alongside source-specific deployment/mode examples. Likewise,
+replace incorrect semantic fixture oracles with source adjudication while preserving the failed
+fixture/history. Native acceptance alone does not establish first-attempt model meaning.
+See the [component/interaction proof](../reports/system-contract-audit-20261025.md).
+
+## 2026-10-25 — Acknowledged pending research must have a lawful next state
+
+The real 100-cap run preserves useful capabilities and two acknowledged research conclusions, yet
+its shared Goal consumer accepts only fully published/completed Learning. A correct capacity fence
+therefore creates an impossible model task when paired with a completed-only seal and terminal
+contract. Audit every legitimate producer disposition through consumers, completion, dispatch
+markers and recovery. Do not count this as a model's premature call or weaken completed-input
+human-issuance guards globally. Separate Goal maintenance can remain independent of pending research.
+
+An exact quote and a real person do not prove participation in a specific pursuit. The review
+packet omitted parent-thread identity and Goal basis-original contents and offered no acquisition;
+ambiguous miner max_fee was promoted into an EE-base-fee role demand. In contrast, exact shared
+architecture links establish the two VK roles. Test meaning and scope, not actor counts alone.
+A full-original read failure on a directly cited source remains a real model mistake: the native
+fallback correctly requests the missing tail and the same-contact answer then completes.
+
+One author session can include multiple accepted drafts and backend requests. Preserve that
+self-refinement, separate corrective sessions, operator stops, native fallbacks and unknown
+usage explicitly. Six saved capability definitions do not establish current deployment or full-DA
+readiness when qualifiers remain only in a working explanation. See the
+[live evidence](../reports/interaction-hardening-live-20261025.md).
+
+## 2026-10-25 — A hardened store does not make a coherent model task
+
+The same inquiry store enforced two different caller policies. The tool schema and parser allowed
+new work that the host already knew could not fit. First-pass prevention therefore needs policy
+and prerequisites at issuance, as well as faithful canonical enforcement. Do not close optional
+tool arguments or add unsupported schema constraints just to make the shape look stronger.
+
+Generate argument-key checks from actual registered functions and exercise primitive SDK failures,
+not only direct session callbacks. Model correctness also spans typed metadata: condition/brief/
+intervention/review/Next grounding needs original reads even when absent from prose citations.
+Unrelated retrieval candidates do not imply factual reliance; human feedback must stay salient.
+
+A review quote can be exact while its requested business action is unwarranted. Preserve historical
+knowledge without inventing current intent, and retain genuine missing roles on valid issued
+Goals. First-pass native fixtures must assert original context and unknowns after publication;
+counting newly added people alone misses lost predecessors. Capture lost-ack/replay and old holds.
+
+Finally, bind the requirement to current producer/consumer wiring and canonical field obligations.
+Local safety, same-conversation correction and a small scripted semantic success do not measure
+fresh model error incidence. Preserve failed proof outputs and name exactly what later gates
+resolve. See the [implementation](../reports/interaction-hardening-20261025.md).
+
+## 2026-10-25 — Live success requires visible protocol, durable revalidation and shared policy
+
+SDK metadata equality and scripted correction do not prove that a real model uses a nested
+staging wire correctly. Actual code-mode rendering was not retained; wrong-envelope probes alone
+do not prove hidden schema. Make the exact existing schema explicit, then test actual interaction.
+A live settled draft can still time out before terminal output. Resume the saved candidate through
+native read/revalidation, not another full author or a stale digest. Preserve timed-out charges.
+
+The live model uses the two reserved review controls as intended: after 14 source operations, a
+17-item connection submission receives actionable feedback and is corrected to 16 in the same
+physical contact. This qualifies that specific correction, not case normalization or universal
+repair-free output. Checkpoint recovery also works while semantic intake remains unpublished:
+independent review and an unexplained full-repair request still consume a distinct stage graph.
+
+One scientific pass publishes seven source-bounded capability descriptions while settling all
+three questions as investigations, with no new learned-belief State. Capability knowledge can
+improve without asserting an unsupported causal conclusion or operational availability. Inspect
+source chronology: a frontier's “live” premise can be corrected to forthcoming go-live; one invalid
+proof rejection cannot establish successful ordinary validation or safety of an empty update.
+
+The shared inquiry store correctly enforces supplied limits, yet active callers supply 100 and
+1,000. Native local admission therefore passes while cross-path policy fails: intake refuses at
+100, scientific Learning opens 103. Test configuration propagation through every active producer,
+not just rejection at the store. Canonical pass completion and the full shared contact's terminal
+acknowledgment must also be checked separately. See the
+[audited live qualification](../reports/native-recovery-live-20261025.md).
+
+A token check before starting a model process is not a hard token bound during that process.
+The completed native maintenance phase reports 14,623,831 input tokens (14,282,624 cached) against
+2,000,000. Current observation records terminal usage after it occurs. Contact ceilings and token
+ceilings therefore have different enforcement states; preserve both facts and unknown timeout
+usage. Do not use a successful pass or mostly cached input to relabel this as budget compliance.
+
+## 2026-10-25 — A correction contract includes its live tool, canonical writer and physical stages
+
+Reusing a validator is insufficient if it runs after the author process exits. Reuse staged
+submission inside both initial author and substantive correction interactions, invoke the same
+canonical writer in a short rollback-only preview, then bind independent review/publication to
+the prepared candidate. Preserve the session's issued handles after rollback and expose only
+preexisting authorized identity-dependent context. New temporary Object IDs cannot escape the
+preview. Selected-patch scope must still constrain full-candidate amendments.
+
+Source contracts also span session and MCP transport counters: reserving two controls in only
+one layer can still strand a rejected submission. A tiny source-local capitalization resolver
+must return delivered bytes, and native publication/readback must prove what is stored. The
+captured 28-pair/11-connection decisions survive three such restorations without changing judgment.
+Distinct semantic stages remain physical contacts: two for clean Goal-enabled author/review,
+four for one substantive correction/re-review. Admission checks cannot honestly promise that
+correction under a cap of three or erase spent historical calls.
+
+Durable diagnostics retain acquired source mappings and bounded rejections under original read
+authority; they do not authorize retrying a held command. Advisory maintenance and independently
+eligible Learning need separate statuses at the actual CLI composition boundary. Native scripted
+success/replay proves these mechanics; fresh model quality and production reliability still need
+their own authorized gates. See the [implementation proof](../reports/native-recovery-core-20261025.md).
+
+## 2026-10-25 — Qualify successful correction on the actual composed execution contract
+
+The captured Alpen failure repeats the older representation/atomic-path family: source-span and
+staged-session fixes do not automatically apply to separate Goal review and terminal atomic
+submission. Existing path patches preserve siblings but one append slot cannot express updates
+to three omitted Goals. Review context must retain canonical invalidation/survivor meaning.
+Draft/review/correction/re-review has a four-contact lower bound under the current separate-stage
+design; a three-contact launch cannot claim that correction path is qualified. Budget rejection
+protects authority but does not repair this composition. Exploration must leave finite submission/
+correction room, and advisory review status must not silently gate independent Learning.
+
+The executable saved-admission reconstruction restores only three first letters to delivered raw
+wording and admits the unchanged28 pair/11 connection judgments at action16; correction after
+rejection fails at17. This is a reproducible failure and counterfactual, not a product repair or
+semantic/publication proof. The [repair plan](../plans/native-recovery-core-20261025.md) requires
+native successful correction, publication, replay and isolation gates before another live run.
+
+## 2026-10-25 — Schema readiness and saved-conversation continuation are separate
+
+A qualified new runtime can read the actual held batch and company data without gaining
+permission to restart inference. Preserve old ledgers, drafts and pauses, verify native reads
+with read-only connections and compare canonical/batch roots around additive migrations.
+Select a newly frozen source/resource closure; an old manifest correctly rejects unknown
+applied migrations and must become historical evidence instead of being patched in place.
+
+The batch-integration harness initially guessed a plural Goal-load keyword and then omitted
+the native owner's scope. Read the real signature and existing finite owner selection before
+building a qualifier. Empty unscoped lookup is not evidence that Goals disappeared. Correct
+the harness, preserve its failed logs and prove the positive read under the original scope.
+No extra model contact or product exception should be introduced to compensate for that error.
+
+## 2026-10-25 — Identity must survive correction through every consumer
+
+Native-key uniqueness alone misses label enrichment, source-anchor reinterpretation and merged
+knowledge disappearing. Count canonical Objects separately from command receipts; same titles
+often denote different recordings. Prove duplicate rejection followed by corrected matching and
+State publication, plus a fresh replay with inference forbidden. Preserve operational authority
+with the registry lock on both merge admission and actual grant/Request writers.
+
+A public native rename exposed a private raw title through retrieval despite correct registry
+lookup; binding separately rejected the valid public identity using its old private definition.
+Qualify actual downstream binding/publication, retrieval, State/discovery/embedding packets and
+Learning, not just Object.get. Independent native proof renews a fact; it does not make every
+historical label public. Frozen Evidence and registry cutoffs need independent positive checks.
+
+Repeated proof rows made label visibility quadratic. Group distinct labels before checking
+fact visibility (migration017), preserving migration016. The existing 200-message import gate
+passes after the final binding repair in 6.07s pytest call time, within its 12s operation limit.
+Source-reviewed full-copy correction conserves real current/history hashes; authored fixtures,
+fresh model judgment and production behavior remain different proof states.
+
+## 2026-10-24 — Validate data and receipt contracts before a storage cutover
+
+A current schema does not make an older/different runtime's saved JSON executable. Inventory
+row tenancy, compressed fields, immutable-reference codecs, digest dimensions, vector element
+representation and nested DTO differences before dispatching paid work. Use original decoders,
+strict transformed-row equality, reversible historical-only annotations and native readers.
+JSONB array insertion can exceed268MiB when compact frozen roots expand; bound encoded bytes,
+stream large roots and avoid cursor prefetch that materializes hundreds of huge histories.
+Vector equality must compare IEEE bytes: ordinary JSON representations can erase negative zero.
+A logically exact migration can still undo a critical space optimization. Compare physical storage
+before live handoff: the flat native import expanded shared frozen State context to 5,633 MB.
+Deduplicate at the journal persistence boundary so both historical import and future writes use
+the same representation. A checksum over the reconstructed frozen view must include exact field
+omissions/order/text; never substitute current heads or infer a summary during reconstruction.
+Concurrent snapshot writers must also acquire shared-block uniqueness locks in one digest order;
+a reversed-overlap native gate catches unsorted inserts and proves both ordered views commit.
+These checks are storage/contract gates; they do not prove semantic understanding or production
+reliability. See the [migration/resumption report](../reports/alpen-integrated-production-resume-20261024.md).
+
+## 2026-10-24 — A responsibility claim's subject can differ from its State owner
+
+The live model reads STR-4392's assignee and identifies Abishek, but no engineer question is
+issued. His canonical Person exists; the assignment is owned by system State, his Person has
+no responsibility State, candidate issuance omits him, and routing requires Person-owned
+quoted evidence. The missing handoff is therefore not a missing name or a need for another
+people directory. Pure saved-context probes show that adding the known Person alone still
+cannot satisfy the guard. Preserve discovery and failed-routing claims separately, and make
+future repairs prove identity/provenance, candidate issuance and successful native question
+issuance together. Do not treat a generic owner referral as a qualified engineering handoff.
+See [the live assay and exact limits](../reports/alpen-engineer-routing-20261024.md).
+
+## 2026-10-24 — Separate hypothetical containment from positive learning fixtures
+
+An answer that explicitly denies being a company fact should not become company State. The
+live Alpen identity model correctly kept that first reply local to the inquiry, and reassessment
+retained its real scope gap. This is containment proof, not a failure of intake or proof of the
+intended successful answer path. Keep the negative receipt, then exercise an ordinary attributed
+report inside an isolated test world, with simulation recorded in the experiment manifest.
+That corrected fixture produced State, a broader capability revision and a meaningfully changed
+same-inquiry assessment without inventing capacity, terms agreement or delivery. Preserve both
+results and closed allowances; do not relabel one as the other. See the
+[live-model proof and limits](../reports/alpen-request-live-model-20261024.md).
+
+## LRN-20261119-WHATSAPP-LID-ALLOWLIST — Resolve authenticated aliases before phone admission
+
+Modern WhatsApp direct messages can use an opaque LID as the chat address while carrying a distinct
+authenticated phone JID in the decoded message key. A phone allowlist that checks only
+`participant` or `remoteJid` silently rejects its intended user; accepting the opaque LID itself
+would bypass phone authorization. Resolve only provider-supplied `senderPn`/`participantPn`, retain
+the LID for reply routing, and fail closed when no phone alias exists. Prove device-qualified phone
+JIDs normalize correctly and mismatched/unresolved LIDs remain denied.
+
+## LRN-20261119-APPLIED-MIGRATION-EVOLUTION — Correct an applied intermediate schema forward
+
+Parallel implementation can leave a local database with an intermediate checksum even before the
+worktree closes. If that SQL produced a valid but incomplete schema, preserve its exact bytes and
+checksum as the historical migration, then add a new migration that transforms both fresh replay
+and the existing database to the intended constraints. Replacing the old checksum or editing the
+migration ledger would erase deployment evidence. Prove both the in-place upgrade and a fresh
+apply/replay; either one alone misses a real failure mode.
+
+## LRN-20261119-MESSAGING-ASK-CUSTODY — Intent, answer truth and provider delivery need separate owners
+
+A messaging prefix is an admission command, not semantic question content. Persist the source event
+and its deterministic Product Ask identity before model work, but leave snapshots, citations,
+attempts and answer receipts in the existing Q&A owner. Reauthorize the released answer before it
+enters a transport outbox. The edge then source-matches that exact payload and owns `sending`,
+`sent` and `ambiguous` independently. Combining these facts in one status either loses semantic
+recovery or invites duplicate provider sends. Native mock-company qualification can author
+Evidence/Object/State once and prove a later question uses exactly one model call without spending
+preparatory calls or weakening production contracts.
+
+## LRN-20261118-APP-CREATION — External creation needs recoverable intent
+
+A provider can create an app before the network response or Secret publication fails. Blind
+retry then creates duplicates. Persist token-free intent first, distinguish definite provider
+rejection from unknown outcome, retain a safe deterministic name/app ID and recover mounted
+credential custody without repeating creation. Prove actual manual correction after failed
+publication, not just a rejection. An empty-source renderer must also verify its deployment is
+still empty: a previously connected source can legitimately initialize credential projection.
+Keep that failure and deployment worker health separate from narrow UI readiness proof.
+
+## LRN-20261118-MANIFEST-FIRST — Presence of a manifest link is weaker than guided creation
+
+A first-time page can pass credential/custody checks yet foreground the wrong action. Verify that
+the initial primary creation URL actually carries the provider-supported manifest payload and that
+it decodes to the same configuration as the download, without secret/CSRF leakage. Review the
+rendered hierarchy: a plain ordered list above a prominent credential heading is not an obvious
+app-creation step. Use separate guidance/connection panels and a shared responsive shell; keep
+progress landmarks/credential correction/security tests tied to real rendering boundaries. Do not
+mistake offline layout or provider documentation for actual provider-side app creation acceptance.
+
+## LRN-20261118-EMPTY-LAB — Empty deployment state differs from a disabled existing grant
+
+A genuine fresh database/PVC exposes bootstrap scaffolding hidden by qualification state. Telegram
+needs its nonsecret installation floor before native roles load; that policy must carry no provider
+account/session. Source canary bounds are provider-specific (Miro minimum10), not a common UI knob.
+Independent brokers must retain native plaintext-loopback checks through their original proxy;
+do not weaken runtime security to accommodate a deployment shortcut. Inventory local-origin
+classifiers before choosing a hostname: literal127.0.0.1 preserves existing event deferral while
+avoiding localhost cookie collisions. Keep preparation/observer failures distinct from provider
+qualification and verify every configured Connect/setup page against the real empty composition.
+
+## LRN-20261118-ROLLOUT-OBSERVERS — Compare the intended invariant, retain failed checks
+
+Existing legacy Slack startup re-saves its configured signing Secret; Kubernetes resourceVersion
+can change without a new provider credential. Capture safe byte digests before rollout when exact
+credential preservation is required, and distinguish version metadata from credential identity.
+Never reconstruct a missing historical baseline afterward. Secret directory updates/removal are
+eventually consistent; observe actual files before claiming cleanup. Read JSON snapshots through
+the native JSON parser rather than strict Python validation. Keep observer failures with corrected
+proof and do not classify them as provider ingestion regressions or trigger unrelated test suites.
+
+## LRN-20261118-FIRST-INSTALL — A working preconfigured grant hides bootstrap gaps
+
+Connected source qualification did not prove a new company can register/configure its app through
+Fyralis. Test empty app profiles and absent legacy environment credentials, not only pages backed
+by test app IDs. Trace saved app credentials into issuance, callback binding and refresh/uninstall;
+a write-only UI form without its actual consumers is incomplete. Keep app, token and signing keys
+separate, protect generation metadata directories from cross-provider aliasing, and use directory
+Secret projections rather than subPath files when setup must observe updates.
+
+After a source saves credentials and returns pending-projection HTML, refresh shared progress from
+the post-action lifecycle. Optional display-state failure must preserve the acknowledged save and
+must not display stale steps. Provider rules are stronger than old plans: update ownership when
+current provider documentation invalidates per-customer registration. Validate generated artifacts
+against provider constraints; an existing test mirroring an invalid constant proves little.
+
+## LRN-20261118-RAW-RETRY-POSITION — Keep rebalance servicing in the native poll loop
+
+An outer catch around a failed raw normalizer can poll N+1 while N remains uncommitted. A private
+payload hold can stop servicing native assignment callbacks/max-poll. For the evidenced one-at-a-
+time raw worker, seeking its sole exact pending position and repolling is smaller: validate
+ownership/offset/wire on both sides of seek and never acknowledge the pending attempt. Prove
+this using the actual manual adapter and worker/runtime together, then an isolated native broker;
+a fake consumer's seek implementation alone does not establish native redelivery behavior.
+
+Keep the exception scope at source normalization. SourceHttpUnavailable from object, publisher
+or commit ports must not accidentally become successful idle work. Treat adapter/fixture failures
+separately from live provider failures; preserve the original RED and correction receipts.
+
+## LRN-20261118-DISCORD-COLD-RESOURCE-INVENTORY — Restart after the live path adds state
+
+A direct Gateway-runtime restart fixture bypassed the managed provider's REST/bootstrap guard.
+Real MESSAGE_UPDATE added a hydration resource to the same LIVE lane; cold composition wrongly
+classified every non-Gateway LIVE resource as legacy REST polling. Exercise fresh actual provider
+construction after custodied live updates, inventory every resource issuer, and retain negative
+legacy/malformed/unselected cases. Checkpoint retention alone does not prove restart succeeds.
+
+A generic retry catch around RawNormalizerWorker would poll a new Kafka record rather than retain
+the failed bytes; commit ordering and rebalance ownership require separate proof. Observed pod
+restart/no-ACK/eventual delivery is evidence of that recovery mode, not qualified in-process retry.
+Do not exchange a visible restart for an unsafe catch-and-continue.
+
+## LRN-20261118-DISCORD-PROCESS-IDENTITY — Test hashes across interpreter processes
+
+Sorting JSON object keys does not sort lists produced from sets. Same-process approval, normalizer
+and fixture checks missed four hashes for identical Discord grants across five hash seeds. Test
+JSON, authority/selection digests and same-wire normalized output under separate interpreters,
+plus native policy issuance in one process and current-authority reading in another. Fix the
+source-owned set serialization rather than weakening approval fences or pinning a hash seed.
+
+Current pod logs were empty after a restart; previous logs proved READY_FIELDS followed by a
+stale-writer confirmation failure. Preserve both log origins and correct the earlier loader guess.
+A prototype nested READY relaxation failed the existing privacy gate and was reverted before
+shipping. Repeated authority-denial crashes exposed both raw dispatch and queued Evidence/control
+callbacks; test each actual active boundary, with durable quarantine-before-ACK and transient faults.
+
+## LRN-20261118-DISCORD-FENCED-BOUNDARY — Test failure after real activation
+
+A source can finish REST capture, fail asynchronously before Gateway READY, and immediately lose
+current authority. Its raw consumer must park the original frame through its existing durable
+rejection path rather than kill shared ingestion. Test the actual factory/worker for every ingress;
+a normalizer-only PermissionError assertion proves denial but misses the process crash. Preserve
+pending/transport no-ACK behavior and stale-generation rejection when proving successor recovery.
+
+A background callback can fence correctly yet erase the cause when its owner is closed before the
+ordinary supervisor sees the exception. Record fixed safe facts at that callback before fencing;
+test an actual thread failure through close, with poisoned field/message/session/token sentinels.
+Do not guess a provider schema issue from absent READY or relax an identity guard to obtain green.
+Safe diagnostics and shared-worker recovery are separate from repairing the original live failure.
+
+## LRN-20261118-TELEGRAM-EXACT-RETRY — Keep one native request instead of resending
+
+The November17 late-correlation gap below is now corrected. Retain the exact canonical request
+and its native token across TIMEOUT, with at most one completed exact reply. An identical retry
+waits for that original reply; polling can retain it without adopting it as an update. Reject a
+different request before send/receive, then prove explicit correction to the original request.
+Never solve this by ignoring arbitrary correlation mismatches or treating native authority errors
+as healthy empty work. The real JSON client must participate in the native custody/current READY
+test; a scripted request port cannot prove request correlation. This remains volatile process
+state, not a claim of recovery after pre-custody hard death.
+
+## LRN-20261117-TELEGRAM-TIMEOUT-BOUNDARY — Retry the native correlation contract too
+
+An adapter stub can raise a timeout and return the next scripted reply, while the real native
+client still has an outstanding command token. Its late reply then fails the next request/poll
+correlation checks. Test timeout → exact late reply → same original request through the actual
+JSON client, alongside strict foreign/future rejection, before calling retries reliable. Preserve
+the failing receipt separately from a green adapter/native-custody correction; neither substitutes
+for the other. Current client behavior remains an active engineering gap, not a provider blocker.
+
+An official line owner exits when an exception escapes. Retaining a volatile unit in the adapter
+is ineffective if the timeout still escapes; an explicitly incomplete source continuation can
+preserve it in that process. Retain successful exact enrichment replies as well as cached values,
+or retry can lose provenance or refetch changed content. Require the exact issued cursor even at
+offset 0, reject missing cold state before another poll, and preserve credential/authority fences.
+This source-core behavior does not make volatile pending state crash durable.
+
+## LRN-20261117-TELEGRAM-LIVE-PROOF — Source primaries, live methods and retained captures
+
+The first live observer falsely required a source primary to appear in literal mention bindings.
+ExactGroundingWorker resolves source primary references independently; a message need not literally
+mention its own chat identity. Follow current grounding work/attempt, persisted primary decision
+and the authorized ObjectRegistry source-reference API, then compare namespace/value/kind/
+relationship/object IDs and current route/read eligibility. Correct a mismatched observer contract;
+do not repair working application data or weaken its authorization check to obtain a green label.
+
+Both the managed historical refresh and update stream use acquisition lane live. Lane alone cannot
+prove near-live updates. Verify the sealed process method and fixed native operations: the real T2
+edit used update_batch with content/edit notifications and exact getMessage enrichment. Compare
+stable message identity, new revision and unchanged primary object through the full chain.
+
+A moving last100 raw sample ages out quiet-message proof while empty live ticks continue. Support
+exact validated capture lookup under the same tenant/source/generation and exact raw-key/digest
+normalized receipt, preserving bounded queries and prior observers. A poll restart at a sealed
+checkpoint plus preserved canonical/current T2 and later committed captures proves quiet checkpoint
+continuation; it does not prove lossless destructive native consumption before custody. Keep a
+fresh provider update after restart as a separate named gate.
+
+## LRN-20261117-TELEGRAM-CANARY-STARTUP — Keep closed diagnostics across every wrapper
+
+A safe owner diagnostic already existed, but the canary wrapped it in ValueError; the user saw
+only setup-failed. Test the real original action through child framing, parent transport, owner
+canary, bridge and HTTP exception order. A parser-only test misses this loss. Classify local
+configuration/account/page/normalization rejection with fixed phases, preserve closed native
+phase/code/counters, and offer the same canary retry only with current refreshed disabled scope.
+Keep generic exception/native body/credential text out, and preserve origin/CSRF/generation and
+ACTIVE/current-authority rejection. A cold restored scope must verify authority first.
+
+The diagnostic retry then confirmed finalized session_bootstrap/BUFFER_LIMIT, not a history or
+credential error. A bounded approved-SDK observer counted only pinned known Update type names,
+with arbitrary names mapped to OTHER; offline sentinels prove no body/phone/type injection into
+its output. It reproduced AUTH2 plus19 catalog/UI notifications at the unchanged20-entry queue.
+Pinned definitions and actual consumer inventory justify19 precise additions to the existing
+managed non-work set. Preserve entity/membership/access/message/read/unknown updates, original
+correlation/identity/byte/deadline bounds and standalone default. Test exact finalized startup
+through bounded history, not merely an unverified inventory client. The observer must use the
+existing exact versioned projection/session lock/disabled scope without reading the human operator
+token or persisting source/session contents; a narrow SDK probe is not UI approval or production
+custody. Live recovery still needs its own observed result.
+
+## LRN-20261117-TELEGRAM-INVENTORY — Startup proof must include actual discovery
+
+A bootstrap-only metadata fixture passed while the real preserved login next failed at loadChats
+with AUTH2/OTHER18/USER1. Success at one owner phase did not prove the next. Classifying more
+unknown frames as globally harmless would weaken finalized ingestion. Prove inventory-only
+notification handling separately from prepared-canary and active-client work retention, including
+mode selection before bootstrap, real CLI framing, auth delivery and configuration-path handoff.
+Explicit current account/chat replies drive discovery; authority refresh can occur after a saved
+scope, so do not equate an authority-shaped process with globally absent scope.
+
+TDLib loadChats404 is documented exhaustion, not an invalid credential. Preserve its exact response
+and continue cached inventory; test other operation404 and other loadChats errors rejecting, followed
+by intended retry correction. Qualify the immutable deployed base plus exact hotfix deltas as well
+as the working tree: unrelated qualified-but-unbuilt adapter/CLI changes must not hitchhike into a
+human-login repair. Provider-free native/CLI correction still needs a separate human live check.
+
+## LRN-20261117-TDLIB-BOOTSTRAP — Housekeeping must not exhaust the content buffer
+
+The first real Telegram UI attempt failed behind the safe generic owner error. Image imports,
+library checksum, dependencies and the stateless native version probe all passed. A fresh,
+network-disabled probe using the actual pinned v31 library reproduced20 `updateOption` messages
+exhausting the update buffer during bootstrap, before login. These are option housekeeping,
+not message or authorization updates. Raising the buffer would conceal the boundary error.
+
+Skip only uncorrelated option housekeeping while awaiting the exact command response. Preserve
+foreign-response rejection, original content/auth update bytes and order, content overflow and
+the original monotonic deadline even under an option-only stream. The same native probe then
+reached WaitPhoneNumber with124 option updates processed and buffer20 unchanged. This offline
+proof establishes that startup correction; a real connected account flow remains a separate gate.
+The producer-only image overlay avoids restarting unrelated canonical consumers.
+
+## LRN-20261117-SOURCE-CONSUMER-GATES — A stored guard is not an enforced runtime boundary
+
+Recording an approved credential digest during onboarding does not prove the poll worker uses it.
+The two-source environment gate must replace the active mounted key, prove zero SDK calls and
+unchanged cursors, restore the original key and complete through the same managed factory. Likewise,
+a count-only canary, semantic hash helper or control ACK does not establish substantive content,
+successor current reads or deletion. Keep the actual producer → raw worker → canonical owner →
+grounding/current read/pre-Think gate, and exercise correction through the native UI/lifecycle.
+
+The same failure family appeared across HR/chat: missing native guard membership permitted a read
+after pause, missing HiBob order completed without a route, and an acknowledged Telegram delete
+left the message readable. Source-specific executable gates establish these boundaries; rerunning
+unrelated shared suites or merely rejecting a bad request does not close them.
+
+## 2026-11-17 — Trace successful empty results and quota failures through the actual runtime
+
+An empty provider page can be correct while an empty normalizer output means missing completion.
+Grafana's actual empty annotation backfill was ACKed into DLQ rather than an explicit control.
+Prove the source outcome through raw publication and terminal consumer persistence, including
+lost ACK and persistence faults. A targeted original-wire recovery and a new provider observation
+are separate proof categories; retain their broker positions and historical DLQs.
+
+A real Figma private canary did not guarantee the next acquisition request could run: the API
+then returned a multi-day Starter/low-tier429. A generic terminal FigmaError concealed quota as
+an apparent setup/credential problem. Preserve bounded automatic retry policy, expose only safe
+typed quota feedback and stop requests at the fence. Actual headers establish the blocker;
+offline replay of a sealed body only qualifies SDK/worker behavior, not live production capture.
+
+Use original custody/current canonical/normalization receipts to distinguish actual postrestart
+scheduled capture from maintenance replay. Stable canonical IDs alone do not prove a new capture.
+The Grafana ordinary tick's timestamp/raw offset and the controlled empty recovery's distinct
+offset close different requirements. Fixture-default cluster IDs and generic identity-reader roles
+must not silently substitute for actual deployment metadata in qualification helpers.
+
+## 2026-11-17 — Preserve transport identity and restart every durable onboarding checkpoint
+
+Removing writer credentials from an envFrom profile also removed Evidence's existing Kafka group
+identity. Explicit transport allowlists must preserve the consumer group as well as bootstrap,
+security and cluster identity. The fallback consumed a different history and exposed an unrelated
+authority failure. Restore the original reference and gate it executably; do not weaken authority
+or reset offsets to make the new consumer proceed.
+
+Private-canary cold recovery after selection did not cover cold recovery immediately after provider
+verification. Actual managed Grafana/Figma selection then depended on ephemeral discovery state.
+Check durable boundaries independently: a verified scope must survive restart, reject unverified
+resources and complete explicit selection/canary/review. Source-owned reconstruction or bounded
+rediscovery belongs in the explicit action, without constructor provider I/O. Figma's correction
+is qualified; Grafana's paused correction gate remains unfinished.
+
+Read-only qualification helpers must use the actual owner's existing reader role. An identity
+reader's document-table denial was a harness-role error; the document-projection role ran the same
+query successfully. Preserve the failed receipt and fix the helper instead of expanding grants.
+
+## 2026-11-16 — Check producer authority separately from consumer readiness
+
+Miro raw lag zero and ready managed pods concealed ACTION_REQUIRED in the producer. The state was
+already present in the pre-upgrade backup. Current native lifecycle, durable capture timestamps
+and consumer receipts must all be checked before calling a connected flow healthy. Do not infer
+that a new migration caused a condition merely because it was discovered afterward.
+
+A per-request client may outlive the bounded capture it serves. Repeated native cycles reproduced
+budget exhaustion that a single happy-path capture missed. Renew contexts at the existing durable
+cycle boundary, then prove incomplete pagination/retries still consume one unchanged ceiling.
+A corrective path must freshly verify provider identity/scope and repeat canary/review; a bare
+lifecycle reset or rejection-only assertion does not establish recovery.
+
+Qualification connection factories must return IDLE after tenant binding and any role check.
+A diagnostic SELECT left a transaction open before the lifecycle store set its read-only isolation,
+causing ActiveSqlTransaction before provider reads. The corrected helper wraps its diagnostic in
+a completed transaction and asserts IDLE before returning. Retain the failed helper/receipt; do
+not change the production store or weaken role checks to repair a harness mistake.
+
+## 2026-11-16 — Trace shared scheduling before tuning provider budgets
+
+Notion's row-complete publication repair removed the wait for full-table sealing, yet a fresh edit
+still took about 31 minutes. Read-only raw-attempt start timestamps exposed Slack completion scans in
+the same serial loop: Notion-to-next-source gap about 1.8 seconds, Slack-to-Notion about 32 seconds.
+The 1,116-resource native gate reproduced 4,464 completion probes across two units. Exact current
+cursor-version caching reduced this to 1,116 without changing acquisition cadence or completeness.
+A cold restart and a steady-state edit are separate measurements; retain both and report actual
+restarts rather than asserting zero from a successful rollout command.
+
+A deletion receipt committed before a lost ACK can be redelivered after a reviewed successor.
+Permanently deleted and retired-generation Gmail dispositions need the same finite terminal
+receipt reason, or the durable journal itself conflicts and blocks the fresh peer. Prove this
+cross-classifier transition through the same consumer, not just each classifier in isolation.
+
+## 2026-11-16 — Successor authority is not a new canonical content identity
+
+Content-stable canonical IDs and original work IDs may legitimately survive reviewed reauthorization.
+A proof that filters only on original grounding-work generation invents a false runtime failure.
+Require exact fresh successor raw→normalized lineage, current item/installation authorization and
+native current read/route predicates; separately reject the frozen predecessor producer/checkpoint
+claim. Preserve the failed observer interpretation and avoid another S3/provider scan to fix metadata.
+
+Measure edit→raw→complete observation→canonical→durable handoff separately. A corrected Notion edit
+reached raw quickly but waited about 47 minutes for stable table-family publication under the current
+bounded schedule. Passing integrity/current-authority tests does not establish usable freshness or
+production load behavior. Keep that internal operational gate open rather than tune budgets during
+a qualification or present an early raw receipt as completed delivery.
+
+## 2026-11-16 — Canonical owners need metadata mounts as well as code
+
+A native canonical factory can correctly reject unavailable current authority while all provider
+acquisition checks pass. Inventory the actual issuer and every runtime artifact reader, not only
+OAuth/poll credentials: Evidence needs the same approved-generation metadata as Raw/pre-Think.
+Mount the existing issuer state read-only, with exact configuration identity and no provider secrets.
+Make the deployment gate reject missing, writable and foreign metadata, then prove retained broker
+delivery recovers without resetting progress or weakening current-use guards.
+
+Observer schemas also matter: literal mention bindings are not primary source grounding decisions.
+Use the actual source policy/reference decision representation and current-authority route predicate;
+retain the failed observer receipt. A missing marker in one representative document does not prove
+absence from the intended page; identify the exact earlier-marker target and verify original raw
+bytes/timestamps before requesting a correction.
+
+## 2026-11-16 — Delayed deltas and real setup navigation need successful correction gates
+
+A delta event with one obsolete member can strand a different unchanged current section. Routing
+each revision immediately in the fixture conceals the recovery bug. Retain the delayed fixture,
+positively prove supersession before omitting an old member, and preserve current-authority loss
+as a hard fence even after leasing. Prove wrong owner, pause-before-ACK, explicit resume, lease
+expiry/new coordinator, all current IDs routed and obsolete IDs absent. Do not replace the native
+guard with a permissive filter or invent replacement Evidence/events.
+
+An onboarding preview can stop publishing to production yet still demand production credentials
+through a leftover top-level validator/factory. Inventory configuration and composition consumers
+as well as the visible callback. A true Miro-only first install now completes the actual HTTP path
+with no raw config and production S3/Kafka constructors forbidden; existing other-source transport
+requirements remain unchanged.
+
+Users cannot find a button whose label/in-page position differs from instructions. The Notion
+Connect link was below a long guide and apparently empty required fields after reuse. Reuse the
+existing current-app preflight, show a fixed saved status and the same gated action prominently;
+label credential changes optional. Missing projection must still hide the action. Kubernetes may
+project into poll before onboarding: Secret-key existence or one mounted copy is not both consumers'
+readiness. Actual native reads in both pods establish the intended boundary without revealing values.
+
+## 2026-11-16 — Retry authority belongs to the safe provider operation
+
+A generic HTTP outage escaping Miro's GET client correctly failed the supervisor's source-specific
+allowlist, but unnecessarily fenced a healthy installation. Mark only exhausted safe Miro reads with
+a typed source error and retain the existing validated wait. Prove the actual read→capture→supervisor
+path and persisted native checkpoint restart, not only an injected exception. Authentication, access,
+cursor and malformed errors remain terminal. A nested read cause cannot make a one-use OAuth
+exchange or refresh safe to retry. Preserve generic catch compatibility for existing callers.
+
+Proof fixtures also have contracts: the byte-response opener must actually raise a network error;
+503 follows the shared bounded backoff while429 uses its validated Retry-After. A direct activation
+provider deliberately rejects ACTION_REQUIRED authority even when the outer role factory filters
+it earlier. Correct those fixture assumptions instead of changing runtime pacing or weakening the
+authority guard. Retain the failed receipts and keep provider-free/native claims separate from live.
+
+## 2026-11-16 — Provider timestamps, event hints and app projection are different evidence
+
+Provider computed values can change without the parent edit timestamp changing. Prove that exact
+case through the existing canonical boundary before adding operational machinery. Preserve real
+provider time and shared conflict controls; source-owned complete-observation chronology requires
+unchanged noncomputed content and current native authority. Include ordinary old-format→new-format
+introduction, A→B→A and unchanged-repeat controls; a single A→B fixture misses identity migration.
+
+Complete pagination is also a producer scheduling requirement. Metadata may repeatedly win the
+eligible queue before later property pages. Defer closing through the existing lease until exact
+current child chains finish; weakening the replay verifier would hide the acquisition bug.
+
+A signed event proves origin, not that its named row is in approved scope. Separate installation
+hints from row authorization, persist bounded metadata/digest, and durably wake approved resources
+before ACK. REST discovery remains admission truth. No arbitrary event content or linked-page
+grant should enter canonical delivery through a hint.
+
+App configuration has its own custody lifecycle. A receipt-bound projected pair can distinguish
+known mount lag from foreign bytes; an absent receipt cannot justify a retry forever. Prove actual
+nonroot mount modes and manifest reapply: an empty credential value can erase a UI-owned Secret,
+while a manifest owning no key preserves it. Reviewed generation transition must precede opting an
+active legacy deployment into the new profile. Native loopback exchange is not live provider consent.
+
+## 2026-11-16 — Original bytes, coverage and corrected publication need distinct durable gates
+
+A prepared command plus digest cannot recreate a lost ordinary response. Same-body restart fixtures
+hid the gap before S3; real providers include volatile response fields. Atomically accept original
+bytes with command/time/cursor, retain them through failure and clear only in verified custody's
+transaction. Preserve original S3 recovery and never refetch different bytes into an immutable
+historical attempt. Lost confirmation may create an earlier exact-wire Kafka copy; prove its actual
+chronology without accepting future offsets or weakening identity/partition checks.
+
+Known unsupported coverage is distinct from malformed input and provider visibility. A shared
+negative witness made replay of ordinary positive metadata look like contradictory provider truth.
+Use a finite coverage axis, retain raw evidence, withdraw affected current access and prove supported
+peers plus explicit later correction. Removing a column also leaves queued children: exact complete
+query declarations govern property acquisition; stale closing metadata must not veto introduction,
+while complete closing families remain mandatory for publication. Never fake a property response.
+
+An in-memory outcome is not operator feedback when the role loop discards it. Persist minimal typed
+current observations only after the native core justifies that boundary. Validate authority/custody,
+then decide older/equal replay before requiring a newer successful projection to clear a limitation;
+otherwise valid old replay poisons the pipeline after withdrawal. Prove first-ever rows, restart,
+correction and actual authenticated UI feedback, not rejection alone.
+
+New tenant tables need both fresh and incremental migration proof: an already-applied global RLS
+migration does not rerun. Preserve historical SQL and use the existing conditional forward pattern.
+Also inventory all table-level readers before adding sensitive columns; a narrow source table can
+preserve isolation more simply than rebuilding the privilege framework. Native fixtures must honor
+actual eligibility times: first idle is not proof all microsecond-future children completed, and
+simulated clock methods/semantic revisions must remain truthful. Keep failed fixtures as evidence
+without turning them into new runtime allowances or claiming lower production failure incidence.
+
+## 2026-11-16 — Production construction and asynchronous custody need separate gates
+
+All-loopback capture fixtures missed a table constructor that rejected the real Notion API origin
+while its page sibling accepted it. Keep a no-HTTP production-origin construction gate for page-only,
+table-only and mixed scopes through the actual activation factory, with the same negative URL
+controls. Do not widen to arbitrary remote origins or rename passing fixture counts as live proof.
+
+Kafka confirmation does not mean producer custody/cursor completion has committed. A managed
+consumer must distinguish verified pending, recorded and complete stages, retain its exact pending
+frame, and never poll/commit past it. Test a controlled producer/consumer interleave and successful
+correction through real nonowner canonical publication. Rejection alone and pod restart loops are
+not pending-state recovery. Keep malformed/unknown contexts hard and complete-family proof unchanged.
+
+The cold local environment also showed that a Docker IP is not a durable endpoint. Verify a named
+endpoint from a pod and preserve credentials/options when changing transport. Start existing
+containers/volumes rather than rerunning credential/bootstrap creation. A transient forwarding
+service and manual transport restoration are not unattended boot or target-cloud certification.
+
+## 2026-11-15 — Shared retry correctness must survive each source wrapper
+
+Passing a shared HTTP retry test did not establish source-supervisor recovery: generic SDK catches
+in Notion, Jira and Slack erased the transient classification and permanently demanded action after
+a provider outage. Preserve a narrowly typed top-level unavailable error at every actual producer
+boundary and carry the final validated Retry-After into the existing supervisor deadline. Never
+unwrap nested causes or infer retry permission from messages. Test the real source worker with its
+nonowner lease/cursor/custody owner through that supervisor, including terminal controls and a
+successful later request. Reuse HTTP and canonical proofs instead of repeating unrelated UI suites.
+
+Consumer rollout is also a semantic boundary: older Notion aggregates ignore new visibility kinds.
+Ready the matching consumer before enabling their producer; retain raw history and forbid an
+unreviewed consumer downgrade after new observations. A digest-pinned image name alone is not this
+ordering proof. Docker OCI index and Kubernetes image-configuration digests may differ; compare the
+actual content structure and rootfs/configuration against the hashed candidate.
+
+## 2026-11-15 — Secret inspection must emit allowlisted metadata only
+
+An agent used a narrow text-range read on the protected role manifest and exposed three local DB
+passwords in tool output. Private file permissions do not protect values once printed. Parse secret
+files inside the process and emit only named booleans/counts; never use cat/sed, unfiltered exceptions
+or generic object dumps on credential-bearing files. Existing guarded proof runners remain the
+required path; their receipt must distinguish DB/provider writes from local artifact creation.
+
+Containment rotated exactly evidence-coordinator, notion-aggregate and document-projection through
+SQL, protected host DSNs, the private role manifest and their managed Kubernetes Secret projections,
+preserving transport and privileges. Each new login succeeds and each old password fails. Their
+three existing-image workloads restarted ready; native current Notion eligibility remains1/1 and
+source HEALTHY. Onboarding, provider credentials, source scopes and Think/routes were unchanged.
+No credential values belong in the public report or repository. Retain the finite private rotation
+receipt; remove the temporary plaintext progress file only after successful recovery proof.
+
+## 2026-11-15 — Real post-activation edits expose fixture clock and metadata assumptions
+
+A stable provider revision may carry a different per-request diagnostic ID. Preserve its exact
+custody while comparing page semantics separately; excluding every unknown field would hide real
+conflicts. Provider edits crossing a capture window need a narrow retry outcome, not a broad
+validation exception catch. Prove later stable publication as well as rejection.
+
+An installation-grant timestamp is not a fresh per-page observation. A fixture putting every edit
+before the grant concealed this failure. Exercise an edit after actual issuance and use verified
+capture time, preserving the original policy. Place denial after that capture when testing old-window
+replay: a negative event dated before the captured observation is not a newer-denial test. Preserve
+failed receipts and hard semantic conflicts. Inspect active wiring before changing provenance:
+managed Notion V3 already always uses semantic document hashing, including an empty attachment
+inventory; the legacy direct adapter's inventory-sensitive branch is not its current runtime.
+
+## 2026-11-15 — Supervise the local callback transport independently of the agent session
+
+Healthy Kubernetes workloads do not keep a session-owned localhost forward alive. The forward's
+existing pod-following logic needs process supervision too. A transient user service can restore
+that process without restarting onboarding or consuming its one-use bootstrap. Verify process
+failure recovery with the actual loopback health endpoint; do not present it as public ingress or
+machine-reboot recovery.
+
+## 2026-11-15 — Source authorization readiness requires deployed app preflight
+
+A shared onboarding process can be healthy while an unused provider retains a placeholder Client
+ID and missing app secret. Before asking a human to authorize another source, check its deployed
+configuration and referenced secret, then generate the actual native authorization URL and verify
+provider, Client ID, callback and state without consuming operator bootstrap. Do not treat ready
+ingestion workers as proof of this separate boundary. After correcting configuration, start a fresh
+authorization; an already-open provider URL retains its original invalid ID.
+
+## 2026-11-15 — Validate database transport and role independently in deployed workers
+
+Valid host-side credentials still fail inside Kubernetes with loopback/host-only coordinates.
+Derive pod transport from the working in-cluster projection, replacing only the intended validated
+nonowner credentials. Parser placeholders do not establish runtime privileges: raw needs
+source-runtime, not backup. Exercise actual owner writes, structural readers and trigger dependencies
+before granting narrowly named metadata access. Preserve failed startup evidence and recheck
+raw/canonical/admission behavior after correction; readiness alone does not establish delivery or
+disaster recovery.
+
+## 2026-11-15 — Prove the whole source correction and its durable ownership
+
+An unchanged content timestamp is not the clock for permission observations. Jira comments can
+become restricted/empty and visible again without a new provider content revision. Order access
+from immutable capture time, preserve content revision identity and prove stale replay cannot
+reopen denial. Missing items require complete verified inventories;403/404 proves uncertainty,
+not deletion. Bound issue count from sealed current-cycle receipts across restart, not page size.
+An explicit paused cursor reset consumes a native cursor version without a capture: verify its
+audited boundary instead of silently treating every gap as another page or dropping known comments.
+
+Registering an issue child only under its parent's BACKFILL lane leaves no live owner when the
+issue.updated watermark never moves. Register its LIVE counterpart, include discovered BACKFILL
+children in the initial-completion predicate and prove restart adoption through native registration.
+A successful direct recovery POST does not establish usable correction: GET must render its CSRF
+form and scope guidance, then the original bounded failure must pass explicit review/activation.
+
+Cached acquisition clients can leave a correctly mounted successor version pending forever if
+credential resolution runs only at construction. Confirm projection before each managed tick,
+including cold construction; expired pending state must fence just that source. Slack returns
+credential errors in HTTP200 JSON, so HTTP401-only refresh is insufficient. One source-owned retry
+owner must count both forms together to avoid spending two rotating grants. Retain request ceilings,
+source authority checks and only final successful provider bytes in custody.
+
+Slack revocation events carry user IDs rather than token-generation IDs and can arrive out of order.
+A valid signature establishes origin, not permission to retire a freshly consented successor.
+Custody such signals honestly and let guarded current provider reads/refresh establish usability.
+Local signatures around actual provider-derived content test managed ingress; they remain distinct
+from real Slack push delivery. A one-use operator bootstrap also has an owner: automated native UI
+checks must stop before reading/consuming it during human handoff. A GET-only login probe is enough
+for readiness. Preserve bootstrap/CSRF security rather than weakening it to accommodate two clients.
+
+## 2026-11-15 — Pending first links need cancellation ownership even before a row exists
+
+During subsequently human-paused employee integration, native tests found that unlinking only
+existing grant rows cannot cancel an already-consumed first-link callback: there may be no row to
+advance. The isolated WIP correction atomically advances an account epoch on disconnect and checks
+that captured epoch when committing any link, including the first one. It also clears provider
+credentials/refresh ownership while preserving other provider grants. Four scoped store cases
+passed, including explicit fresh-flow correction. This is retained WIP evidence, not active-runtime
+or live-provider qualification; do not resume the paused subsystem merely to extend its proof.
+
+## 2026-11-15 — Source authority, employee permission and provider realm are distinct
+
+A source worker's union of approved compartments establishes service processing authority, not a
+particular employee's current provider access. Test two subjects through concrete provider HTTP and
+native reads: A loses access, B stays readable, A explicitly corrects, shared READY/routes stay
+unchanged. Recheck after provider I/O; pre-read checks alone can miss a source pause, approval change
+or employee revocation while the body is being loaded. Preserve snapshot/observation semantics;
+this is not zero-latency cross-provider atomicity.
+
+Read the actual producer contract before naming a field's meaning: Jira lifecycle authority_reference
+is the administrator account ID, whereas Cloud ID lives in protected selected configuration. The
+immutable typed project authority does not contain the realm. Bind a protected approval pair to
+current native identity/digest before using its Cloud ID. Public Slack native producers intentionally
+omit conversation-kind metadata; missing kind is public compatibility only with typed-public scope
+and actual provider public-conversation checks. Leaving a public channel alone need not revoke read
+permission. Avoid inferring employee identity or private access from administrator membership.
+
+A setup failure can expose a credential via fixture traceback even when normal application logging
+is redacted. Rotate the affected local credential, update the authoritative protected reference,
+keep child test output private and emit finite checked summaries. Provider and runtime-role
+credentials need not rotate when the exposed credential belongs only to local database setup.
+
+## 2026-11-15 — Qualify the actual factory, response shape and sealed user revision
+
+A passing exact-role privilege inspection does not prove an unbound native connection can see its
+RLS lifecycle. Exercise the real composition factory as nonowner, including initial reads, forced
+refresh and signed webhook paths. A foreign artifact can borrow a same-named own-tenant connector
+snapshot unless configuration tenant identity is checked before custody; RLS alone does not validate
+that in-memory artifact. Verify explicit correction through the same native boundary, not only denial.
+
+Provider initial authorization and refresh response shapes can differ. Slack rotates user tokens in
+top-level user responses even though initial OAuth places them under authed_user. Prove two
+successive rotations and durable staging-before-Secret-write; a one-exchange test can hide reuse of
+the old single-use refresh token. Projection delay is a resumable mount state, not new consent.
+
+A fresh Jira user revision exposed a formatting mark missing from fixtures even after hundreds of
+old sealed pages parsed. Follow marker booleans through original raw/wire SHA, registered parser,
+canonical witness and current-authorized read. Standard ADF code formatting must preserve literal
+text for issues, comments and retained legacy consumers while unknown/malformed input remains
+rejected. Preserve failed original pages and prove audited bounded recovery. Work counts or comment
+success alone do not prove description delivery. Slack history ranges use message creation time;
+new-message polling cannot establish edit/delete coverage for older messages.
+
+## 2026-11-15 — Reuse shared proof, but exercise actual source and role boundaries
+
+Shared transport/replay tests need not be repeated for every provider. A smaller native source gate
+still found real gaps: Jira's acquisition artifact did not supply the typed authority its downstream
+consumer loads; Slack's file endpoint and OAuth permission differed from message history. Reuse
+raw/canonical seed helpers and test each affected source's authority, lifecycle and current-use
+contract. Do not call a test as a fixture: added deletion checks can correctly leave its final state
+ineligible and invalidate another test's positive assumptions.
+
+Issue revision order is not project revision order. Two issues in the same Jira project can arrive
+in reverse update order. Initialize shared project truth independently, retain explicit project
+controls, and use per-item atomic snapshot projection. A canonical write followed by a rejected
+observer can leave its broker offset unacked; test projection replay as well as canonical dedup.
+
+Factory composition under the database owner conceals authority/descriptor privileges. Keep source
+projections on the intended role and prove the actual split canonical/authority path, including
+indirect SQL/trigger reads, RLS and denial controls. Do not infer permissions from nearby roles or
+silently overgrant the canonical writer. Existing mounted credentials may outlive environment
+variables: verify them narrowly before requesting new consent. An expired access token with a saved
+refresh token is not evidence that an App was revoked.
+
+Full raw capture is not representative indexing proof. Preserve custody and failed jobs when real
+indexing exceeds its existing memory budget; do not label an OOM as external approval or keep
+restarting an unchanged failing workload. New index publication remains unqualified until the
+resource-bounded run actually completes.
+
+## 2026-11-14 — Check current authority at every read/admission surface and under the real role
+
+A paused source was correctly denied by single-item reads but still visible through `get_many`'s
+non-document shortcut. Inventory alternate readers and exact/count-based claim paths, then prove
+them with a stopped projector and stale READY rows. A mutable projection is not the revocation
+boundary by itself. Keep the private arrival-authorized grounding reader separate from ordinary
+current-authorized reads to avoid an authorization/grounding cycle.
+
+Owner-database tests also hid missing Object-event trigger and identity-support read privileges.
+Qualify the real native path under the exact non-owner role, with RLS and its indirect function/
+trigger dependencies; grant only those evidenced dependencies. Set tenant scope on a fresh session
+before REPEATABLE READ begins, rather than opening a transaction with a scope-setting query first.
+Keep session scope tied to that fresh, closed-after-use connection, not a reused pooled session.
+
+Original generation preservation and successor authorization are separate facts. A nullable field
+on a new verified canonical receipt supplies the latter without relabelling history. Legacy NULL
+replay must not manufacture current attestation. Likewise, a repeated projector must preserve a
+denial from the same grant; generation metadata must come from source authority, not inference.
+Compare installation generation as well as local head version under the head lock: an in-flight
+predecessor can otherwise compute a larger local version and overwrite a successor denial. New
+optional provenance fields must not alter the digest of old NULL/absent metadata on replay.
+
+## 2026-11-14 — Shared producer defaults can conceal missing downstream composition
+
+A correct source adapter and a durable canonical receipt did not prove GitHub grounding: the
+shared coordinator silently issued a Jira policy, no source Objects were registered, and current
+authorization heads were absent. Gate the policy at the actual native handoff, derive its default
+from trusted source, and test original-delivery correction/replay through the real deterministic
+consumer. A policy string or a passing canary is not an implemented grounding/authorization path.
+
+Preserving original work generation across successor recapture prevents duplicate canonical work,
+but does not by itself permit current authorization. Require a durable verified recapture witness
+before relaxing an original/current-generation mismatch; preserve the original generation and
+current scope/lifecycle fences. Never fabricate grants to make a grounding qualification green.
+Use bounded real-data passes to locate the next uncomposed boundary, label them separately from
+supervised/live-provider operation, and retain explicit no-ready/no-Think assertions.
+
+## LRN-20261114-INGRESS-PROOF-LAYERS — A Service and valid config are not a stable public hostname
+
+A stable origin Service removes pod-IP coupling; a named tunnel plus owned DNS removes hostname
+churn. Test those separately. Use the real cloudflared parser/rule matcher offline, then probe actual
+TLS/signature/auth and durable pipeline paths across backend replacement. Neither proves edge
+credentials, public DNS or connector failover without a real named tunnel. Keep temporary-route
+provider delivery as a distinct receipt and an explicitly owned cutover bridge.
+
+Changing Pod → Deployment affects operational consumers too: backup exec targets and forwards
+must select the Deployment/Service, while immutable data and prior receipts stay intact. A Service
+port-forward still pins a selected pod for that client session; the named connector should reach
+Services directly rather than depending on a host forward. Retire that temporary bridge only after
+fixed-hostname provider/restart proof, not merely after a configuration dry-run.
+
+## LRN-20261114-PUBLIC-DESTINATION — Verify provider configuration and work lineage after URL repair
+
+A temporary tunnel hostname dies with its process. Local signed replay and healthy Kubernetes pods
+cannot establish that the provider can reach the configured public destination. Read the actual
+App webhook URL, repair it with current App authority and request provider-native redelivery. Bind
+the returned GUID to exact custody/control offsets, then separately verify fresh REST work lineage
+into canonical Evidence: GitHub webhook controls are not canonical work items.
+
+Keep browser origin and projected configuration aligned too. Manifest `redirect_url` is a registration
+handshake return, distinct from OAuth callback/setup URLs; do not demand an unnecessary reinstall
+or consent change for webhook routing. Preserve failed hostname/earlier proof and keep temporary
+transport recovery separate from stable-domain/managed-ingress availability qualification.
+
+## LRN-20261114-MANAGED-PID-ONE — Test the process Kubernetes actually owns
+
+A healthy sleeping pod says nothing about exec-owned workers. Give each role a direct managed
+process, then kill that container and delete the pod; verify both recovery modes through the durable
+pipeline. Keep consumer groups and persisted authority/checkpoints stable, with distinct acquisition
+owners for replacement pods. A loop-entry readiness marker is not a delivery-freshness signal.
+
+Do not size a sidecar as a tiny socket forwarder when it imports the entire application launcher:
+128 MiB produced observed OOMKilled/137 startup failures. Use measured allowances and prove fresh
+pod startup. Python as namespace PID 1 also needs explicit SIGTERM handling; the first proxy image
+waited out the full termination grace. The corrected request loop closes promptly, with a focused
+signal-handler regression and actual container-exit metadata as the shutdown gate. A stable Service
+must replace a forward pinned to the deleted pod. Preserve failed artifacts and distinguish local
+signed replays from fresh provider-origin delivery when temporary public ingress is unavailable.
+
+## LRN-20261114-KAFKA-RESTORE — Verify the saved next position through actual restart and replay
+
+Offsets without effective topic policy can change retention after restore. A missing commit is not
+an instruction to seek to the restored end: append the first record to an unset partition and prove
+it is consumed. Exercise exits after publication/DB commit and before consumer commit, then restart
+the broker and actual subscribed consumers. Canonical counts must remain stable while delivery
+receipts progress; duplicate publications are expected at this boundary.
+
+The installed confluent-kafka/librdkafka 2.14.2 crashed on an empty-group offset request without
+explicit partitions. Always pass the reviewed partitions and gate that API shape, including no call
+for an empty partition set. Separately, throttled shutdown predicates must latch completion:
+PollingRoleRuntime checks shutdown in its idle branch and at its loop boundary. A one-shot true
+result can be lost. Fixed watermark targets, throttled committed-position reads and a tested sticky
+completion predicate resolved the rehearsal timeout without increasing the original bound.
+Preserve failed stores/logs and queued work; rerun cold from sealed archives into a new target
+instead of resetting offsets to obtain a passing result.
+
+## LRN-20261114-RETRY-TAXONOMY — Retry typed transport failures at the actual lifecycle boundary
+
+Broad adapter bases mix unavailable transport with invalid publications, integrity failures and
+authorization denial. Retry only explicitly classified failures; never walk nested causes for retry
+authority. Kafka global authentication callbacks can precede a message timeout and must keep the
+error on the permanent path. When libpq omits SQLSTATE, authenticate a fresh connection with the same
+credentials before using server availability to distinguish rejection from outage: a dropped query
+connection can coexist with a reachable, recovered server.
+Prove the actual supervisor/runner/ledger recovers through canonical delivery, including a reused
+publisher, then preserve disconnect and successor fences. Synthetic cross-repository work must use
+globally unique provider IDs, or canonical conflicts correctly invalidate the qualification input.
+
+## LRN-20261114-OUTAGE-SUPERVISOR — Worker recovery is not supervised lifecycle recovery
+
+A governed worker can preserve its cursor during real S3/Kafka/PostgreSQL failures and successfully
+retry while its production supervisor would permanently require administrator action for the same
+exception. Exercise the outer lifecycle boundary before closing outage recovery. Keep credential/
+authority fencing distinct from transient infrastructure classification; checkpoint safety alone
+does not establish automatic service recovery. Likewise, byte-identical database/broker/object
+restoration does not restore consumer positions, topic policy, IAM or the operational deployment.
+
+## LRN-20261114-LIFECYCLE-READ-SNAPSHOT — Load snapshots and receipts from one database view
+
+Two READ COMMITTED queries can straddle an atomic lifecycle transition: the old snapshot and new
+receipt sequence appear corrupt even though both persisted versions are valid. Read the pair in
+one read-only REPEATABLE READ transaction. Force a writer commit between the two reads in a real
+database regression; prove coherent restoration, later visibility and stale-writer rejection.
+Do not suppress receipt-integrity checks or retry apparent corruption without establishing its cause.
+
+## LRN-20261114-MANIFEST-PROJECTION — Cached registration is not mounted credential readiness
+
+An atomic Kubernetes Secret PATCH does not immediately replace mounted bytes. A successful Manifest
+callback can cache new registration while verification still reads a retired predecessor key. Check
+the mounted registration against the reviewed context before resolving credentials/provider reads;
+give a retry action that preserves the created App. Connected tests must delay projection and then
+complete the original flow after projection, rather than always projecting inside the PATCH mock.
+
+## LRN-20261114-REVOKED-LIFECYCLE — Observe durable lifecycle changes without stopping recovery
+
+Live revocation can change a lifecycle without changing its generation. Onboarding caches must
+observe the changed durable snapshot, and a permanently fenced source must yield no active binding
+rather than raise outside the worker supervisor. Test both boundaries: stale UI to actionable
+cleanup and explicit successor completion, plus repeated idle binding discovery without credential
+resolution or resource registration. Preserve active authority mismatch rejection.
+
+## LRN-20261114-CONTROL-CONSUMER — Source control output must reach the shared audit validator
+
+A source can authenticate, custody and normalize a webhook correctly while its final shared
+coordinator rejects the new control schema. Test the actual producer contract at the shared consumer,
+prove audit completion without any Evidence write, and retain malformed/canonical-eligible rejection
+gates. After a live failure, preserve the old quarantine and prove corrected provider redelivery at
+a new broker offset instead of rewriting the receipt into a success.
+
+## LRN-20261114-WORK-BUDGET — Repository count is not a content pagination budget
+
+An authority may contain one repository and thousands of work items. Keep resource-discovery
+counts distinct from work-page budgets at composition. Exercise the actual provider arguments
+with a single-repository installation and instantiate the concrete resource client; testing the
+provider's larger defaults alone misses invalid values supplied by the production composition.
+
+## LRN-20261114-SAFE-CONNECTOR-ERROR — Match connector error inheritance at the HTTP boundary
+
+GitHub's declared secret-safe acquisition error derives from Exception, so catching RuntimeError
+does not handle expected provider-state failures. Catch the source's actual error contract and
+escape its safe message. Prove the mistaken request gets actionable feedback, preserves its saved
+authorization and can complete after explicit provider-side correction through the native runtime.
+Generic hub containment and rejection-only assertions do not prove onboarding recovery.
+
+## LRN-20261114-KAFKA-REPLAY — Test real at-least-once duplicates at distinct offsets
+
+An in-memory normalization broker may deduplicate publication by message identity while real Kafka
+receives another copy after a commit failure. Expect repeated identical payloads at new offsets;
+prove canonical idempotence by consuming the actual replay. Reusing the original offset tests
+receipt replay but does not by itself prove semantic duplicate protection across broker offsets.
+
+## LRN-20261114-RECONNECT-ALL-CONSUMERS — Generation changes must reach every composition root
+
+A reconnect button cannot complete reconnect when the Sources card, worker or webhook listener
+retains the original generation. Inventory all generation readers, including cached binding
+providers and legacy authority dereferences, and make them resolve one durable selector. Prove
+restart before authorization and after activation, old-generation rejection, repeat allocation and
+preservation of prior receipts. A passing lifecycle transition alone does not prove this wiring.
+
+## LRN-20261114-AUXILIARY-CREDENTIAL-NEEDS-A-WRITER — A rendered secret field is not custody
+
+A page can correctly explain a distinct webhook secret and still reject every real submission when
+runtime composition omits the corresponding Secret writer. Trace auxiliary credentials from form
+parsing through the bridge, provider-specific store, mounted resolver and every retirement path.
+Keep a composition test that invokes the concrete writer and verifies the exact distinct targets;
+page text and low-level signature tests cannot prove this production path exists.
+
+## LRN-20261114-SILENT-OMISSION-NEEDS-ADMIN-SCOPE — Discovery success can undercount authority
+
+Some provider inventory APIs return only what the credential may see and do not signal omitted
+resources or fields. A successful enumeration is therefore useful for deriving exact selectable IDs,
+but it cannot establish company-wide completeness. Preserve the returned identities as the runtime
+authority, explain the omission behavior in-product and require the company administrator to confirm
+the provider-side audience boundary. Keep live tenant comparison and lifecycle reconciliation as
+separate gates; neither a canary nor an attestation can invent records the provider withheld.
+
+## LRN-20261108-REASSESS-INSIDE-THE-RUNNER — Binding discovery cannot persist a source fence
+
+Activation binding discovery is retried as an operational read and its failures do not belong to a
+particular lifecycle. Authority reassessment must therefore execute inside the source runner, before
+the content worker. The supervisor can then attach failure to the exact active generation and
+persist `ACTION_REQUIRED` before another acquisition unit runs.
+
+Do not persist a “next verification” timestamp merely to avoid provider calls after restart. An
+in-memory successful timestamp bounds steady-state traffic, while a new process verifies
+immediately. This fail-safe duplication is preferable to restoring a stale success across credential
+rotation, employee suspension or group removal.
+
+## LRN-20261108-DIRECTORY-IDS-ARE-NOT-DRIVE-PERMISSION-IDS — Join identities through provider APIs
+
+Workspace Directory user/group IDs and Drive ACL permission IDs are different namespaces. Never
+place a Directory ID into a Drive permission policy or infer the join from an ACL display name.
+Validate the reviewed email against the exact Directory customer, then ask Drive for its opaque
+permission ID under the acquisition credential and retain the email only as review provenance.
+
+Provider discovery cannot invent the application's authorization identity. A company email can be
+derived, but the matching Fyralis principal or group is irreducible deployment-owned authority and
+must be explicit and administrator-reviewed. Keep group expansion in the central identity system;
+duplicating membership inside a source connector creates stale, competing authorization state.
+
+## LRN-20261108-DISCOVERY-MUST-USE-THE-ACQUISITION-SUBJECT — Enumeration is not content authority
+
+An administrator API can sometimes enumerate resources that the long-running content credential
+cannot read. Discover selectable roots under the same subject and scope used for acquisition unless
+the provider explicitly proves administrator content access too. Otherwise onboarding can approve a
+convincing resource list that fails only after activation.
+
+Provider aliases are useful only at the discovery boundary. Resolve `root` to the immutable My
+Drive folder ID and persist that returned ID; page Shared Drives with a hard page bound and persist
+their provider IDs. Never keep an alias, display name or customer-transcribed placeholder as the
+durable authority identity.
+
+## LRN-20261108-INVENTORY-APPROVAL-IS-NOT-RUNTIME-AUTHORITY — Separate admission from grants
+
+An exact database inventory can drift even while each new migration applies cleanly. Admitting a
+relation or function to the release policy proves that the object is expected; it must not silently
+grant a process role access. Reconcile the whole migrated inventory first, then trace executable
+callers and add only the table, sequence and function rights required by those call paths.
+
+Trigger functions are especially easy to miss because they execute during an otherwise authorized
+write. Keeping them security-invoker preserves tenant RLS, but every cross-schema read/write and
+sequence they use must belong to the invoking role. Rehearse the actual high-level operation under
+the non-owner role; catalog equality alone cannot prove the trigger completes.
+
+## LRN-20261108-INITIAL-HEALTH-MUST-FOLLOW-DERIVED-WORK — A root checkpoint is not a backfill checkpoint
+
+An inventory or root receipt proves discovery custody, not hydration of the files it names. Initial
+sync health must be derived from the exact child work issued by that immutable receipt and must wait
+for a durable selected-or-parked result for every supported child. Otherwise activation can become
+healthy after listing a source while no source content has crossed custody and normalization.
+
+Bind child work to every authority input that can change its meaning, including generation, root
+receipt and access policy. Checkpoint only after the existing acquisition service completes; on
+restart, reuse completed work and recover an abandoned lease only after expiry. This preserves one
+content path while making the discovery-to-backfill crash boundary explicit.
+
+## 2026-11-20 — Rehearse the actual driver with its actual actor boundaries
+
+A product test may verify the right Work ID and hold grant-management
+authority while the live driver uses a different comparison and caller.
+Run the same driver provider-free before sealing model admission. Preserve
+conversation context in the route match and exercise both the ordinary
+operator and the fixture grant manager.
+[Driver regression](../reports/work-pilot-driver-20261120.md).
+
+## 2026-11-20 — Evidence shown on an assignment must match the authority that advanced it
+
+A historical pursuit read can be correct while the saved Ask conversation describes an
+obsolete run. Plan dependency names and raw Slack messages can also be correct while
+they misrepresent the basis of an approved action. Compare the same assignment across
+surface reads before and after recovery. Include an observed but unaccepted message so
+the check distinguishes provider activity from admitted evidence.
+
+## 2026-11-20 — Interpret approval history from what was issued
+
+Disabling live polling for a narrow continuation can change which old
+results an approval reader includes. Reconstruct custody from the signed
+basis and the consumed command, then authorize the saved read independently.
+The regression should exercise the same approval with and without its
+original live poll route. [Verification recovery proof](../reports/work-exact-verification-recovery-20261120.md).
+
+## 2026-11-20 — Receipt settlement comes before physical contact gates
+
+A saved terminal result can advance its existing wait without reservation.
+Separately, a bounded queue must rotate past candidates that fail current
+authorization while retaining their custody for future access checks.
+[Native regressions](../reports/work-wait-recovery-20261120.md).
+
+## 2026-11-20 — Durable records need an owner for the next transition
+
+A persisted adapter result can still strand work when only a model can
+credit its exact check. A persisted reply can still be lost when registration
+and arrival are independent. Settle both from trusted records at the native
+boundary and test interruption on either side of the write. [Work proof](../reports/work-resilience-20261120.md).
+
+## 2026-11-20 — A valid tool result can disappear before execution
+
+Next can name a real output while authoring omits that tool. A compiler
+check alone still permits Work to skip an included tool on its way to
+completion. Test both omissions with the same required output. Prove
+that correction supplies the producer, executes it and keeps the actual
+receipt on the original assignment. [Native proof](../reports/goal-to-work-handoff-coverage-20261120.md).
+
+## 2026-11-20 — Downstream work cannot serve as its own wake condition
+
+The three-partner model runs both proved the immediate Jira effect. The
+separate outcome check still waited for Calendar and mail, whose approved
+actions could only be selected after that wait. An independent technical
+check, an incomplete parent Goal, and a real external blocker need distinct
+transition tests. Exercise a verified predecessor with incomplete parent
+benefit and downstream operations already in scope.
+[Observed outcome receipts](../../artifacts/alpen-three-partner-fresh-20261120/closeout.md).
+
+## 2026-11-20 — Carry the independent verification verdict to its consumers
+
+A tool can report `complete: true` for a different value or a different
+record. A model can nominate that receipt beside a genuine check. The Work
+display and Goal evidence both need the winning native receipt for the
+declared check. Exercise a wrong-only selection, a mixed selection, and an
+older match followed by a contradictory read of the same exact lookup.
+
+## 2026-11-20 — Retain the originals required to make the current decision
+
+Cedar needed four authorized originals together before proposing the Jira
+action. Each Work model request retained the latest inspected page and
+two earlier ones. The real model read A, B, C, D, A, B, C, D, A at the same
+revisions, with the requested page evicted each time. The five repeat reads
+spent real model and tool allowances. A completion test for this boundary
+needs more simultaneously required originals than the inspection window.
+[Actual model request sequence](../../artifacts/alpen-three-partner-20261120/inspection-cycle.json).
+
+## 2026-11-19 — Measure the response contract when investigating slow inference
+
+Nearly equal-size prompts produced a short retrieval request in about
+20 seconds and a full assessment in about 93 seconds. The timed-out
+stream showed the model still generating the broad advisory structure.
+Count generated fields and repeat contacts alongside input bytes.
+Exercise the actual provider decoder and native publication fence
+with the shorter response before testing real latency and closure.
+
+## 2026-11-19 — Keep requirements attached to the evidence they govern
+
+An immutable receipt proves what a tool returned then. Exact approval proves
+what the reviewer accepted. A readback proves what the provider stored.
+When a live observation moves between Work items, test a change after
+approval and prove that publication waits for the refreshed basis.
+Separately inject a wrong conclusion over a genuine contrary observation
+to exercise the canonical closure guard. Scheduler tests need overlapping
+waits and ordinary polling before the retry time, with the same allowance
+on the successful control.
+
+## 2026-11-19 — Judge an information-gathering step by the information it obtained
+
+A completed question-and-reply step can contain operational writes while its
+purpose is to acquire information. Treating it like a publication prevented
+Goal-to-Work from returning to planning after the verified reply. A native
+test should exercise that purpose through the real outcome disposition, with
+an outgoing provider timestamp tied to dispatch and an independently recorded
+reply. Keep the parent Goal open until its separate publications are verified.
+
+## 2026-11-19 — Prove stale approval recovery through the Goal's input guard
+
+The Work-only stale-source test showed that a proposed action could be blocked
+and replaced. Its Goal-backed counterpart stopped after the block. The Goal
+used successful tool receipts to classify its own decision feedback, so a
+blocked action made its exact approval look like an outside input change. Keep
+the consumed approval's native lineage independent of dispatch outcome, and
+exercise a fresh approved replacement through the original Goal assignment.
+
+## 2026-11-19 — Change the source across consent and dispatch in acceptance tests
+
+A test that mutates only the draft proves exact approval identity. To test live
+evidence, leave the draft unchanged and move the provider record on each side
+of the approval response. Require zero stale writes, then a refreshed proposal,
+fresh approval and one independent readback on the original assignment. Start
+provider waiting before the independent branches and preserve the actual retry
+time in the fixture to test native scheduling, not just the scripted order.
+
+## 2026-11-19 — Keep cross-provider test values in the source provider
+
+Give a fresh Goal the authorized source, destination, and scope. Put the
+replacement value only in the source provider fixture. Check model requests
+through the first successful source read, then match the source receipt to
+the exact approved arguments and the independent destination receipt. This
+tests that Work acquired the value at runtime before asking for approval.
+
+## 2026-11-19 — Test account identity, readiness, and recovery through the same declaration
+
+A passing single-account adapter test can miss a collision between accounts.
+Exercise the same operation name and record ID on two accounts and assert
+that the wrong account receives zero provider calls. A stored successful
+read can be incomplete. Exercise a partial page and a model plan that omits
+the dependency, then prove the next step runs when the complete page arrives.
+A lost response and a pending job each require their own correlated provider
+readback before Work can show a verified result.
+
+## 2026-11-19 — Test recovery with an unresolved journal at every ownership boundary
+
+Tests for an expired allowance and a retained unknown charge had no orphaned
+Goal Gap command. Tests for an expired Gap lease replayed the same command.
+The combined failure only appeared when fresh authority reached a shared view
+whose previous inference was still frozen as running. Leave the old lease,
+frozen request, and usage hold in place for the test. Verify that only the
+new request can spend its fresh allowance and that the original Work link
+shows closure from the already verified observation.
+
+## 2026-11-19 — Distinguish retrieval coverage from progress toward an operational observation
+
+In the Alpen assessment, Search returned no new originals and still showed
+truncation and a remaining round. The model asked for the same read again.
+The prior repetition guard handled repeated results in assimilation after a
+second search had already run. Test the active Goal's next issued question
+after its first empty delivery, and also test a first search that delivers a
+new original. An empty indexed search leaves the live system state unknown.
+
+## 2026-11-19 — Compare arrivals with the inputs a worker actually consumed
+
+Wait tests that only add evidence after the wait miss the interval between
+selection and saving the wait. Save the assessment generation and compare
+against it on the next poll. Also test capability arrival while at least one
+generic verifier is installed. A boolean may remain true while the specific
+check needed to finish the assignment changes.
+
+## 2026-11-19 — Separate completeness from a verified match
+
+A complete page tells Work whether more pages remain. Exact effect verification
+needs a checked subject and record ID, an expected value tied to the approved
+write, and a distinct provider observation that compares the saved value.
+Expose all inputs and the exact verdict in the installed tool contract so the
+planner can choose it before proposing a consequential action.
+
+## 2026-11-18 — Carry durable facts across Goal-to-Work handoffs
+
+Bind a read to its provider-backed subject so the Goal assessment can use it
+directly. Information gathering can change what is known with no company
+intervention to evaluate. A tool gateway must protect the next provider request,
+even when it would later withhold the result. A bounded display contains only
+part of the saved history, so consult the issued result index before choosing to
+rerun a step. Carry a known capacity denial across both host and worker
+boundaries before presenting it on Work.
+
+## 2026-11-18 — Check proposed input names before adopting a one-off workflow
+
+The verifier-resource preview skips unresolved bindings. A draft can therefore
+have no verifier findings and still supply a value that its compiled method
+never declared. Compare the proposed names with the compiled input slots before
+adoption, then send the unexpected and allowed names through proposal feedback.
+Keep normal preparation authoritative at issuance and recover old accepted
+launch intents through versioned input correction.
+
+## 2026-11-18 — Give Goal reassessment the execution event behind a reply
+
+A verified Slack message and thread read can establish what the owner said. The
+delivered inbox event and queued Work version establish how the assignment resumed.
+For explicit process criteria, retain the latter as citable execution evidence in
+the Goal packet. The closing check also needs the exact approval and the independent
+business result when the Goal requires both.
+
+## 2026-11-18 — Disclose installed reply continuation to both planners
+
+A Slack read and write offer does not convey that the Work host can wait for a
+correlated reply. Next and one-off drafting both need that fact, scoped to the
+same installed connection and recipient. The signed Work audit can prove that
+the external event queued the original item. Keep evidence about that execution
+mechanism distinct from the incident outcome assessed against company originals.
+
+## 2026-11-18 — Schedule simulated replies from observable delivery
+
+A model can complete a verified send and create a separate follow-up read. A simulator
+that delivers only after a particular Work wait cannot exercise that valid plan. Let
+the simulated participant respond to the confirmed message identity, then test whether
+the original thread is read and whether its contents influence the reviewed effect.
+
+## 2026-11-18 — Prove shared publication from the user's two Ask messages
+
+Two Works can share a native publication claim while the conversational entry still
+fails to create the second assignment. Test the user's ordinary delegation verbs and
+the actual model's input hints through the declared workflow slots. Keep a Work ID,
+a source-version-backed publication ID and a provider comment ID independently
+observable. Two separate approvals and GETs on the original Work links establish
+custody and verification for both operators after one provider POST.
+
+## 2026-11-18 — Separate publication identity from a provider confirmation
+
+A shared publication identifies one business occurrence and freezes its exact payload.
+The provider correlation token identifies what happened during dispatch. A matching
+second Work record can obtain a receipt after its own authorized readback. Losing
+the write response leaves no basis to resend while the same effect is uncertain.
+
+## 2026-11-18 — Test the provider response loss before identity and delivery across Work items
+
+The Jira readback after a returned comment ID and a dropped response before that ID
+exercise different recovery capabilities. The latter test stores the comment and loses
+the whole response. Fyralis retained the uncertain action and avoided a repeated post.
+Exercise independently approved Work items against the same business target too. Their
+per-command journals both admitted a delivery, producing two simulated effects while
+the approval and read permissions stayed scoped to each Work item.
+
+## 2026-11-18 — Drive the invalid outcome through the same closure and recovery path
+
+Challenge closure with a real approval and a below-target measurement. Verify the actual
+Goal stays open, then add the above-target original and use the same assignment to close
+without repeating the approved action. At the transport boundary, test refusal before
+process construction and refusal when the process reaches the gateway. Both must preserve
+the native stop reason and consume no provider allowance.
+
+## 2026-11-18 — Limit a final Goal check to the evidence it already has
+
+For a saved-evidence-only assessment, offer the answer action and the issued originals
+in the model request. A zero tool allowance alone rejects a requested search after
+the model request has already been spent. Preserve the settled request if a correction
+is needed, and check that the final Goal operation cites the original measurement.
+
+## 2026-11-18 — Skip unavailable tools during optional method discovery
+
+Goal-to-Work lists reusable methods before it drafts a new action. Treat a saved
+method whose exact tools are unavailable as an authorization denial. Discovery skips
+that method, and a direct request for it still fails. A bad step reference remains a
+validation error. The onboarding regression expires a tool used only by optional
+methods and drives the independent approved repair through the original assignment.
+
+The onboarding model verified the repair before its deadline. The final Goal assessment
+required a full model contact window and stopped before dispatch as intended. The
+surface placed the assessment stop under Needs attention even though the exact change
+and retest had completed. Show verified Work separately from a pending Goal assessment.
+
+## 2026-11-18 — Prove interruption and recovery under the actual preview scope
+
+For changes that cross Ask, Work, and the Goal, drive the complete assignment through the
+same signed routes the user sees. A broader local preview let the original test pause
+without exercising the Work-only route restriction. Include rejection, recovery, the
+consumed approval, and independent evidence from the original Work link. Count background
+service reads against the same assignment as normal tool dispatch. Preserve the poll's
+command identity across both records so a shared budget charges one physical read once.
+
+## 2026-11-17 — Give Work a way to draft the material required by a tool
+
+A required tool input can be content that Work writes after an evidence read. Ground
+identities and revisions through native bindings. Plan the draft, validate it where a
+tool can do so, and carry the exact arguments through approval and independent readback.
+Also preserve expected and actual values in verifier failures. Alpen's empty assertion
+message hid the difference between −32603 and −32601 in the structured observation.
+Completion of a retest and successful acceptance are separate states.
+
+In the recovery, issued Work inputs occupied 241,082 bytes of a 269,575-byte prompt.
+Measure repeat input cost through the real provider request with the required originals
+present. A usable plan and remaining call count can coexist with insufficient input
+allowance for the next decision.
+
+Keep a regression that uses the rendered Work prompt and host meter with an already-spent
+allowance. Complete repeated decisions, exact inspection and a checked action. This catches
+cases where an individual context fits its hard limit and the full provider request would
+still exhaust the remaining allowance.
+
+## 2026-11-17 — Put preparation before Work steering when the draft is a required input
+
+The PR #20 planner used the requester's wait before publication as a wait before drafting.
+That prevented Work from opening because preparation required the draft as a typed input.
+Prepare a reviewable draft first, expose the Work plan for steering, then request native
+approval of the exact publication. Keep the verified Work effect distinct from the final
+Goal reassessment so an exhausted allowance cannot imply Goal closure.
+
+## 2026-11-17 — Carry the original instruction into Next
+
+Authoring received the exact Ask instruction, but release of the Next commitment happened
+earlier. A Gap summary can preserve the business goal and lose action order or an approval
+condition. Replay the actual Next input and verify that the frozen offer carries the admitted
+instruction before relying on authoring to preserve its scope.
+
+## 2026-11-17 — Audit shared assumptions at their producer, consumer and recovery boundaries
+
+Correct step-ID scripts missed free-text generation of aliases; scalar checks missed negative
+array indexing; local-only budgets missed outer charges; successful delivery missed known usage
+with BrokenPipe; completed business attempts missed cancelled historical Work and foreign actors.
+Replay the actual failure shape and require successful explicit correction before paid trials.
+Constrain choices only when the complete allowed vocabulary is known, preserve native guards,
+and distinguish bounded inspection/proposal completion from Goal achievement. Stop repeated
+identical planning rejection after one correction. An adapter must provide an actual output path
+for the selected commitment and a complete way to retrieve its required source. Fixture checks,
+controlled native closure and autonomous model closure remain separate evidence.
+[Eight evidenced families, exact fixes and current proof](../reports/goal-work-system-audit-20261117.md).
+
+## 2026-11-17 — A page ceiling is not an aggregate evidence allowance
+
+The repaired60k envelope handled42k, but real inspection generated118k. A120k regression
+then revealed the separate100k page ceiling still rejected even a larger admitted total.
+Test above each component page boundary while inside the full configured envelope, and test
+the full envelope's genuine overflow. Preserve the prior maximum combined allowance; distinguish
+optional retrieval-page limits from mandatory initial delivery. Use captured model-produced
+records to qualify actual correction/reassessment/closure, rather than only larger dummy text.
+Also inventory the composed host, not only a fixture’s supplied bindings: renew expiry only
+for the three admitted ToolRefs and assert the other22 native grants remain unchanged.
+[Failure, exact delta and executed gates](../reports/alpen-goal-capacity-and-model-20261116.md).
+
+## 2026-11-16 — Test required evidence against the shared character envelope
+
+Count coverage and a22k source missed a30k bootstrap reservation failure with only8 rich native
+records. Reproduce a mandatory packet larger than its reserved slice but smaller than the total;
+prove the complete text, metadata and immutable Question identity survive Gap/Next/Outcome/replay.
+Fund actual mandatory cost from optional Search without increasing the total; test genuine
+overflow and zero Search before provider contact. An intermediate attempt need only fail one
+acceptance condition. An oracle must test the required effect, not the reference patch's type
+name. Also test base configuration with two Search rounds through one-round Next/Outcome: retiring
+a round must transfer its character allocation to originals, rather than silently discard it.
+The exact captured42,689-character Outcome missed by uniform-round fixtures now fits45,001
+delivered characters in the original60k envelope.
+[Focused and full native proof](../reports/alpen-goal-capacity-and-model-20261116.md).
+
+## 2026-11-16 — Replace a held transport without discarding the active native handoff
+
+A user-requested host-policy change occurred after four settled model contacts. The native job
+was still active at handoff; its selected Next and allowance remained valid. Resume that job with
+a newly qualified/capped host, preserving4 prior calls and the original deadline, rather than
+resetting counters or needlessly regenerating assessment/Next. Final native calls must equal the
+earlier host's4 plus the new host's7; archive verification enforces this relationship. Original
+closed host receipts stay immutable. The completed Goal retains failed/intermediate Work, both
+approval/effect chains and18→18→0. [Observed proof](../reports/goal-work-multicase-completion-20261116.md).
+
+## 2026-11-16 — A native route and one model pass do not size every fresh model trajectory
+
+The fresh unsuccessful-attempt model chose an additional read-only verification and assessment/
+search turns before preparing the correct copper intervention. A rigid20-minute subcase allocation
+expired during final qualification even though the shared35-minute campaign still had time. The
+native future-deadline fence correctly prevented issuance. All three native rehearsals and the
+prior same-Goal model continuation passed; neither established this longer autonomous route's
+time bound. Distinguish workflow mechanics, model route selection and measured execution cost.
+Record the budget stop as incomplete qualification, not a new host crash or a successful Goal.
+The expanded native rehearsal also caught a newly reused Ask-only adapter wrapper applying user-
+message interpretation to assessment; gate the entire extended fixture path before any spending.
+[Executed evidence](../reports/goal-work-multicase-20261116.md).
+
+## 2026-11-16 — Launch success is not resource ownership through continuation
+
+A setup command returned a sleep-helper PID, but the helper died when that command ended. The
+trial's global caffeinate substring check accepted an older process until its expiry. The saved
+cleanup flag said the owned helper was absent; the closeout incorrectly described it as stopped
+during cleanup. Check real ownership and lifetime, not launch metadata or an unrelated indicator.
+The executable regression spans initial Next, Search, unrelated-assertion expiry and the following
+turn, plus helper loss and durable native denial. Known host errors use a typed stop and structured
+receipt rather than an assertion collapsed to provider_call_failed. No additional model requests
+are needed to diagnose this class. [Captured exception and repair](../reports/goal-next-search-replay-20261116.md).
+
+## 2026-11-16 — A regression suite is not the definition of trial admission
+
+Requiring the entire 422-case suite delayed bounded semantic feedback even though matching native
+scenario proof already existed. Check the actual lifecycle and authorization contracts, reuse only
+exact source-bound evidence and qualify changed admission code separately. Keep the comprehensive
+regression profile distinct; never label a scoped receipt as that full profile. Immediate handoff
+and contact checks remain mandatory, and a passing proof never creates spending authority.
+The actual trial reached completed Work, Outcome and fresh reassessment, then failed locally after
+Next's Search completed, before another physical contact. Generic provider_call_failed omitted the
+underlying exception. Preserve that exact continuation and qualify it offline; simple CLI loopback
+and scripted native success do not prove every provider continuation. The configured absolute CLI
+path is authoritative; an initial diagnostic comparison against PATH's different codex binary was
+irrelevant and corrected. No updated-binary or provider-outage cause is claimed.
+[Small implementation and executed boundaries](../reports/goal-work-trial-admission-20261116.md).
+
+## 2026-11-16 — Test inherited defaults after all transformations
+
+Character-only fixtures missed a later ten-record reset; constructor-only preflight missed final
+delivery. Small discovery catalogs hid incomplete execution offers. Short native phases hid the
+ownership lease boundary; pre-metadata byte tests hid the actual emitted overflow. Regressions
+now use the maximum admitted native source set, off-page authorized records, final serialized
+metadata and virtual elapsed time through real reservation paths, including explicit correction
+and successful continuation. Complete archives remain separate from bounded mandatory inputs.
+
+Verification also needs a proportional stopping rule: starting the 422-case suite added avoidable
+database-fixture time after focused proof already passed. Its broad phase was prevented; started
+critical workers finish cleanup. Reuse matching evidence and stop at the affected acceptance gate.
+Do not promote a partial/full-prefix receipt to full dispatch or autonomous qualification.
+[Captured failures, changes and evidence](../reports/goal-work-limit-contracts-20261116.md).
+
+## 2026-11-16 — History retention must qualify through bounded consumption and publication
+
+Persisting originals did not make them available to Goal assessment. Replacing observation IDs
+lost earlier approvals; selecting only model completion evidence omitted native writes. The
+stronger native case now requires both approval/execution chains as factual citations after two
+attempts, including writes absent from completion evidence. Previous metric-only scripted
+achievement bypassed this requirement and therefore gave misleading coverage.
+
+Making every raw historical read mandatory then exceeded packet capacity. Gap's existing larger
+original allocation was also absent from Next and Outcome. Test the same large complete original
+through all three typed consumers, including legacy rejection and explicit corrected admission
+within unchanged total bounds. Archive and mandatory packet are separate concerns.
+
+Selecting retained reads from the latest mutable assessment made publication change its own
+input set; canonical closure correctly rejected it. The immutable latest Work's starting assessment
+is the stable selection baseline. A focused check changes the publication pointer and proves
+selection unchanged; both native factual branches and full two-approval closure are required.
+Do not relax the closure freshness fence to hide the defect. Started test workers must finish
+cleanup; an interrupted fixture is not presumed retired without a fresh catalog/client check.
+[Captured failures and executed proof](../reports/goal-work-system-completion-20261116.md).
+
+## 2026-11-16 — A committed result must qualify through its consumers
+
+Saved-source authorization, current applicability and exact native publication effects are distinct.
+An inquiry settled during Gap publication must not invalidate its own immutable input receipt.
+Permit only stored admitted effects with matching canonical run/ordinal/disposition/digest and
+visible support; retain external-change and revocation rejection. Historical reading must not
+require the old inquiry to remain open. Check native required originals and undelivered authorized
+changes at terminal decisions, independently of a delivered view generation.
+
+A reply adds evidence rather than executing an old verdict: authorize saved custody, then fence
+current Goal/version, latest assessment, actor and the known open question. Requiring the entire
+old Gap to remain fresh prevents legitimate replies after inquiry reuse. Exact old reply replay
+remains immutable after resolution. Explicit resume must first discover a matching committed
+Gap/Next result before minting a new request identity. Producer-only, rejection-only and success-
+prefix tests missed these boundaries; continue publication through actual reads, actions,
+correction and restart. [Implementation and evidence](../reports/goal-work-publication-consumption-20261116.md).
+
+## 2026-11-16 — Fresh capacity must distinguish launch intent from issued Work
+
+Atomic Goal adoption durably records the future Work identity before native Work admission.
+A stopped handoff can therefore legitimately have work_id with no Work frame. The earlier
+lost-launch-response test covered issued Work; it did not cover fresh-capacity restart before
+issuance. Native restart must require a matching handoff command receipt for that absent-frame
+case, preserve the original allowance and use the existing fresh host-issued successor admission.
+Missing issued Work, unknown usage/effect and human pauses remain blocking. The new regression
+traverses adoption, interruption, rejected unproven absence, native restart, authored Work and
+exactly one effect with unchanged predecessor usage. This establishes the focused native boundary,
+not broad autonomous reliability. [Evidence and continuation](../reports/goal-work-next-contract-continuation-20261116.md).
+
+The actual continuation exposed a separate producer/consumer gap: Goal Gap can settle an inquiry
+from its frozen input during atomic publication, then the pursuit's immediate current-read check
+rejects that same inquiry change. Publication succeeded and its model verdict was not_achieved;
+consumption failed. Future proof must traverse own-settlement publication → current consumption,
+while retaining external-change and current visibility/revocation checks. The read-only captured
+case reproduces both current rejection and retained frozen-original authorization. The323-case
+gate did not cover that transition; it is not full-loop reliability proof.
+
+## 2026-11-13 — Qualify business achievement against originals after actual execution
+
+The bounded actual model did not treat a handover demonstration or Work completion as proof of
+the abstract failure-rate Goal. It derived routing work, obtained exact native approval, preserved
+unrelated configuration, executed the correction and reassessed a new independent100-case
+measurement. The Goal closed while causal attribution remained open. Preserve this distinction:
+one successful synthetic model case is execution/semantic evidence for that case, not broad
+reliability, initial Ask-intent interpretation, frontend or company-operation qualification.
+
+Independent postflight should validate typed terminal records, the consumed approval/action,
+actual business measurement and every model reservation/settlement, rather than trust a runner's
+pass flag. Also check final private-home absence: this run left one empty helper-directory tree
+after transport completion, with no files/credentials or active process. It was removed after
+ownership checks. No runtime fix or further model contact was needed for acceptance/cleanup.
+[Actual result and rerunnable checks](../reports/goal-work-model-trial-20261113.md).
+
+## 2026-11-13 — Achievement-first still requires fresh causal feedback before another Next
+
+Checking business achievement before causal attribution fixes an observed indefinite wait, but
+moving the assessment alone leaves its result stale after Outcome settlement. Native Next correctly
+rejects that stale Gap. The successful loop checks achievement first, keeps causal uncertainty open
+when appropriate, and refreshes Gap after settled feedback before selecting more Work. Preserve
+both positive cases: achieved despite inconclusive credit, and unmet with feedback leading to another
+intervention. A completed Outcome response loss must replay its native identity rather than buy the
+same two judgments again. The combined shared-driver gate traverses the same approval/reassessment
+path used by future model trials; a helper-only pass remains insufficient.
+
+Large-original custody also needs a successful read route: Search's discovery budget can omit a
+document that is valid for authoring. An exact issued Work-input manifest can authorize the existing
+Source reader directly, while retaining current grants, full content, revision/hash and source scope.
+Native infeasibility must become actionable correction before another model contact, rather than a
+generic execution exception. [Implementation and evidence](../reports/goal-work-seven-gaps-20261113.md).
+
+## 2026-11-12 — A semantic error can escape by changing proposal variants
+
+The actual Next model describes factual discovery, first as Action and then as Goal. Existing
+admission rejects the read-only Action but accepts the Goal variant and creates a child wait.
+The same purpose rule must cover the complete recommendation union and native acceptance;
+return explicit correction toward the existing Question route rather than silently retagging
+outputs. Preserve independently tracked real intermediate Goals and original authority. Scripted
+controllers selecting the correct variant do not establish autonomous routing quality. Prove
+correction through an actual inquiry Work and reassessment, including the tools/data it needs;
+metadata rejection alone is containment, not successful operation.
+[Actual output and native tripwire](../reports/goal-work-model-trial-20261112.md).
+
+## 2026-11-12 — A baseline is not a dated current measurement
+
+The actual Goal assessor correctly refuses to infer present achievement from an undated18% baseline.
+A deterministic fixture that silently treats baseline as current can pass while its real-model case
+remains legitimately uncertain. Supply the observation time, numerator/denominator, population rule
+and stable comparison cohort in the original synthetic record. Before another paid call, prove the
+corrected original appears in the first emitted assessment with its actual citation and no Search
+rescue; do not weaken uncertainty handling or prescribe a positive verdict. Keep dataset correction,
+native delivery proof and actual semantic qualification separate.
+[First actual response and executable correction gate](../reports/goal-work-model-trial-20261112.md).
+
+## 2026-11-12 — Separate issued interventions from advisory freshness and Goal truth
+
+Publishing an operational proposal as Evidence and opening an Inquiry can each invalidate the Next
+that caused them. Keep plans in the operational journal; atomically issue the intervention with its
+exact adoption transaction and original closure. Native consumed action approval feedback is also
+an expected execution change: recognize only its validated same-Work/Step receipt transaction,
+then retain rejection of foreign source revisions. Ignore no arbitrary Decision or premise change.
+Do not relax current source access, foreign-change, Goal-version or approval fences. A completed child
+or Work job is observable execution, not proof of parent benefit. Exercise unsupported parent benefit
+and a genuinely different next intervention before claiming the abstract Goal loop works. Adding
+capacity metadata must preserve existing typed nested data; a JSON roundtrip of a strict request can
+reject valid tuple-bearing fields. Validate the new consumer construction and complete the successful
+flow, not just a rejection. [Native regressions and evidence](../reports/goal-work-loop-20261112.md).
+
+## 2026-11-12 — Original acceptance terms precede self-authored verification notes
+
+Even after action proof arrives, a Goal assessor can turn a Work-authored “final assessment pending”
+report into a circular requirement for a prior final assessment/goal.verify. Supply original intent
+with the original results and explain the native assessment-before-verification protocol. Do not
+let plans/reports add acceptance criteria or weaken actual business verification. Source-priority
+checks must include the original declaration, not just result/approval bytes; also cover current-Gap
+criteria citing different sources and original declaration revocation/restoration. Controlled
+protocol/issuance proof remains separate from actual-model completion after the repair.
+
+## 2026-11-12 — Bound authorization and actual evidence delivery separately
+
+An original ID in a frozen authorized closure does not mean the reasoner received its bytes.
+Accumulated readbacks and optional leads can crowd exact originals out of a bounded bootstrap.
+Assert the required original replies, approval and effect in initial native issuance, before a
+scripted lexical Search can hide the omission. Prioritize existing originals under the same limits,
+retain full closure/revocation checks and prove cold replay plus permitted correction. A successful
+provider-free delivery repair still needs separate actual-model completion qualification.
+
+## 2026-11-11 — Prove authored code and executed tests against immutable identities
+
+A repair claim needs an actual failing baseline, model-produced patch bytes, execution of the changed
+code against host-owned tests, and final code/diff/test identities. Freeze tests outside the writable
+checkout and require native passed/executed checks before handover. A fixed native apply/test sequence
+can conserve model contacts without pretending those control decisions were model-authored. Inspect
+initial provider context and saved responses to separate a generated solution from a supplied patch.
+[Actual WAT repair and limits](../reports/work-model-authored-patch-20261111.md).
+
+## 2026-11-11 — Budget the complete native correction and reply path before model dispatch
+
+A repository patch legitimately invalidates its preceding Work read; plan revision and external-reply
+revision each consume decisions. A bounded supplied-patch job can use a complete native baseline read
+in host preparation while retaining exact patch-head/diff checks. Count the authored preparation
+separately from paid decisions. Controllers must advance from the latest plan version, since projected
+history can be shorter than version history. Prove the entire reply/replan/output flow natively before
+spending, and keep simulated participation distinct from real human approval.
+[Source-bound rehearsal and actual-model result](../reports/work-synthetic-release-20261111.md).
+
+## 2026-11-11 — Inspect normal live composition before promising operational follow-through
+
+Slack/Jira adapter implementations and successful simulated workflows do not establish an enabled
+live account path. The current normal host omits `authorize_live`; `operational_bindings` therefore
+rejects mode=live under its explicit default even with a matching connection. Confirm that boundary,
+actual installed account metadata and the target repository before spending on a broader semantic
+trial. Missing setup remains a blocker, and credentials alone do not supply qualification authority.
+[Native preflight and precise limits](../reports/work-release-readiness-20261111.md).
+
+## 2026-11-11 — Measure the complete real-data Work path separately from model time
+
+One four-tool company job took10m03s while six metered HTTP responses totalled62s. Repeated native
+source-currentness scans were observed between decisions. Tiny synthetic success and fast model
+responses do not establish useful end-to-end latency on the recorded26k-item company source. Record
+whole-operation and provider timings separately; preserve current authority/currentness checks rather
+than bypassing them to shorten a trial. This one-job result identifies a latency limitation, not a
+complete performance profile or a performance repair. [Recorded proof](../reports/work-real-company-20261111.md).
+
+## 2026-11-11 — Qualify the actual Work wire before reserving a semantic trial
+
+The existing DEC-20260810-033/LRN-20260810-047 failure recurred when Work inspection added a native
+tagged union. Complete controlled native tasks and a toy installed-CLI capture still bypassed
+WorkDecision's actual emitted schema, so the first real Work call failed before generation. Keep
+native tagged validation; normalize only the wire union and require its recursive dialect check
+inside the paid runner's G0. Traverse list/read, actionable stale-reference correction, planning,
+dispatch and completion through the actual adapter as well. Retain the first failure and every
+charge; missing usage remains unknown and the existing explicit-exception boundary stays enforced.
+
+## 2026-11-11 — Bound an inline original together with its meaning
+
+A recent-reference window can be shorter than the originals that still fit inline. Keeping nine
+results but only eight command-to-step mappings broke a complete native task at verification;
+dropping older invalidation markers also misrepresented an inline original. Include each admitted
+original's step/invalidation metadata in the same typed, byte-checked candidate. Exercise results,
+invocations and both beyond the recent window, then prove native correction, completion and reuse.
+Rejecting oversized input or testing only a short one-off does not cover this transition. Preserve
+the failed rehearsal and compare retained projections before reusing earlier broader evidence.
+
+## 2026-11-09 — Exercise partial progress and both native search stages
+
+All-unknown fixtures miss a completed-first default and caption wrapping on mixed-status Goals.
+Keep explicit selection, then prefer remaining work; inspect the same native map at real widths.
+Hold directory and progress independently with consistent Goal identity: a pending label alone
+does not prove dispatch, and older-query placeholder progress must not hide a fresh authorized
+directory match. Preserve denied-read controls. Reading detours need immediate source and protected
+action return proofs; saved writing alone missed lost source search and keyboard ownership. A
+remounted opener needs current identity-based focus recovery only when owned focus was lost, never
+over a deliberate move. Adjudicate annotations against actual AX/DOM/images, not expected results.
+[Executed regressions and rendered proof](../reports/founder-real-work-acceptance-20261109.md).
+
+## 2026-11-09 — Match visible controls and current transports without weakening assertions
+
+Keep a control's visible action/title in its accessible name and move rationale, underlying state
+and retained draft metadata to descriptions. Separate an enlarged hit target from independent
+Preview rather than placing all row copy inside one name. Return-focus proof needs the actual
+keyboard close, opacity and unclipped focus indicator; activeElement alone missed the Ask outline
+clipped by overflow-hidden. Preserve raw axe incomplete nodes and adjudicate symbolic icons and
+computed contrast separately. A test fixture must change canonical identity fields consistently;
+an obsolete EventSource emitter cannot qualify the current fetch-event consumer. Exercise actual
+revocation and successful restoration, bounded event/read counts and exact private writing. Measure
+real multi-step duration before choosing a finite whole-journey deadline; retain short assertion
+waits and freeze source before the final sweep. [Executed proof](../reports/founder-journey-verification-20261109.md).
+
+## 2026-11-09 — Test the transition that loses context, not a manually repaired starting state
+
+A modal test that focuses Close after Save hides the actual disabled-submitter failure. Exercise
+the real click, recover only lost owned focus, then test Tab, failure, explicit correction and
+opener return. A restored command must carry its uncertainty/reconciliation mode as well as ID and
+payload; same-command recovery must survive the successful operation removing the old question.
+Denied current reads must suppress cached execution controls without destroying private writing.
+Home's return test must include a reply acknowledgement arriving after Home is already visible.
+Component journey harnesses must forward the same typed navigation intent as App rather than
+discarding it and selecting an unrelated first check. Bind each proof to actual source inputs and
+record actual viewport/image dimensions, not requested labels. Source review/axe adjudication and
+physical assistive-technology behavior remain different evidence. These lessons now have focused
+regressions in the [founder repair proof](../reports/founder-journey-repair-20261109.md).
+
+## 2026-11-07 — A valid local stage does not establish the next stage's business readiness
+
+Ask's bounded dictionary is not a selected-method binding; applicability is not prepared input;
+HTTP200 is not a ready Request launch; complete search records are not a created issue. Preserve
+these distinctions in native results and every consumer. Semantic binding needs the selected
+contract, original instruction and authorized context; provenance should remain verbatim while
+normalized values remain proposals. Structured fixable feedback must survive projection, and
+case correction must not require changing a method. Model validation failure, no applicable method,
+permission denial and an actually unsettled contact need distinct recoverable states with the same
+charged reservations. Validate at the native boundary as well as adapters; explicitly account for
+rejected instruction writes. Provider-free positive controls and business-result counterexamples
+expose gaps that aligned fixtures miss. Bind proof to the actual execution/dependency package,
+preserving the drift/allowance guards. [Executed audit and limits](../reports/work-contract-core-audit-20261107.md).
+
+## 2026-11-07 — Correct G0 values can hide a live post-selection binding gap
+
+A control that supplies `resources` proves native mechanics; it cannot prove an unguided Ask model
+will bind natural request scope to that selected slot. Live valid interpretations can persist a
+different key or no values while selection itself is correct. Keep these claims separate. A future
+binding repair needs wrong-key/empty-value cases from these actual traces and successful native
+correction, not another aligned fixture or rejection-only assertion. Native list clarification
+currently parses raw JSON; prose containing a list is rejected. C proves the exact list can be saved
+and continued without changing the instruction, method or scope; this is assisted success.
+
+Freeze an isolated source view before paid work when another task edits the same tree. A broad
+source gate correctly stops even for unrelated changes; preserve them and all closed usage rather
+than weakening the gate or resetting the allowance. Check the working fixture import closure and
+complete the copy/build before dependent startup. [Failed setup, guarded stop and real correction](../reports/unseen-app-qualification-20261107.md).
+
+## 2026-11-07 — Native Work proof does not cover app admission
+
+A direct Work fixture can bypass both mixed-resource discovery and Question's eager exact-source
+lookup. Exercise the current app's real interpretation/selection/admission before calling that
+journey qualified. When relaxing an incidental-ID failure, run existing exact-original success and
+failure assertions: the `For` selector exposed an otherwise hidden regression. Bind the zero-call
+gate to compiled assets and actual browser actions, not only backend source or visible records.
+After reload, return through the visible saved-answer control before judging completion; hidden
+DOM text can satisfy a locator without proving the user sees the receipt. Keep scripted recipient
+answers/recovery, real model meaning and actual company operation as separate claims.
+[Executable regressions and actual-browser evidence](../reports/slack-jira-app-qualification-20261107.md).
+
+## 2026-11-07 — Optional fields can break durable identity despite compatible HTTP bodies
+
+Adding an optional model field can serialize a new null into canonical action intent even when the
+HTTP body remains title-only. Prove both confirmed replay and uncertain same-command recovery from
+the actual old producer before calling such an extension compatible. Omit the absent value rather
+than rewriting immutable receipts. Keep new-field exact readback and mismatch containment, and
+compare the actual live non-null schema/intents when a later compatibility repair leaves that path
+unchanged. Full native lifecycle, scripted recovery and independent semantic review prove different
+claims; none alone qualifies real company operation.
+[Failing old producer and repaired complete flow](../reports/slack-jira-work-qualification-20261107.md).
+
+## 2026-11-07 — Stable method meaning can have new provenance
+
+A case-only correction should preserve the draft exactly. Its supporting Evidence closure still
+changes. Hashing only the draft for append command/item identity collides with a different candidate
+payload. Version custody by its exact source/access basis and derive the command from the complete
+native candidate, preserving same-stage replay and historical reads. G0 must keep the same draft
+rather than updating decorative provenance to force a new digest and accidentally bypass this path.
+[Actual collision and successful native replay/admission](../reports/unfamiliar-work-completion-20261106.md).
+
+## 2026-11-07 — Issuance and receipt lifetime are part of the complete work path
+
+A compiling draft can still ask the employee for a future issued identifier. Make current Work
+identity deterministic at native preparation, reject conflicting values, describe its native role
+in canonical meaning, and exercise fresh reuse with a different identity. A control that fills an
+undeclared invocation argument does not cover a real proposal declaring that value as required.
+
+A consumer timeout is not the end of an already charged provider stream. Preserve bounded receipt
+ownership through disconnect and settle in-flight streams before writing a closed ledger. Keep a
+call deadline inside the original campaign deadline; a short arbitrary wrapper cap can truncate an
+otherwise progressing structured response. Positive drain/startup proof does not reconstruct an
+old missing usage event. Preserve unknown usage and the explicit human stopping rule.
+[Failures, fixes and remaining live gate](../reports/unfamiliar-work-completion-20261106.md).
+
+## 2026-11-06 — Preserve repair context and accept valid review before draft formation
+
+An early provider semantic rejection can discard a complete typed call and reduce recovery to a
+generic retry. Retain the original at native admission, and verify the actual serialized model
+input, not only an internal request object. Correcting one passage while dropping outcome/kind/values
+is still invalid. Both adapters must recover and persist the complete interpretation without extra
+inference on saved replay. A provider decode alone does not issue work authority.
+
+The next real run passes Ask but reveals a different test assumption: deliberately incomplete
+inputs can cause a valid selector review before a draft exists. Predeclared employee corrections
+must be deliverable through that native early-input path; requiring a draft first falsely blocks
+normal continuation. Preserve that review assessment rather than forcing selection or silently
+substituting facts. The stopped campaign and closed budget remain distinct from any later repair.
+[Recorded failures, successful native correction and unhandled review](../reports/ask-correction-repair-20261106.md).
+
+## 2026-11-06 — Transport success and meaningful correction are different gates
+
+A permitted model response can complete while a late analytics attempt still poisons an overbroad
+fatal flag. Cover actual plain/MCP startup and completion through the production gateway, including
+post-response activity, with only the upstream network mocked. Keep opaque routes refused and
+accounting intact; disable unwanted telemetry rather than allowlisting it.
+
+Two real responses then exposed a separate Ask correction failure: the model first paraphrased an
+exact command passage and then fixed it while nulling other required interpretation fields. Replay
+actual returned data through its native consumer; a corrected individual field does not establish
+a coherent completed operation. Keep provider-free positive paths, transport success, safe semantic
+rejection and actual task completion distinct. Do not tune prompts or repeat a paid campaign past
+its agreed stop rule.
+[Original failures, successful transport and remaining Ask boundary](../reports/cli-gateway-transport-repair-20261106.md).
+
+## 2026-11-06 — Old-schema fixtures must preserve real migration ancestry
+
+Removing interior ledger rows from a current schema does not construct an older release. Build a
+historical component prefix from unchanged SQL in a fresh owned database; assert its prefix relation,
+then prove committed forward migration, replay and fresh-connection reads. Exercise corrupt-history
+rejection separately inside rollback so the successful path never depends on invented applied rows.
+[Reproduced failure and native gates](../reports/migration-fixture-20261106.md).
+
+## 2026-11-06 — Availability, saved reads and staged identity each need native gates
+
+A false UI operation bit did not stop native Ask POST or pending-read resumption. Gate actual dispatch
+and prove completed saved reads still succeed without inference. Existing Next/outcome grants also
+scope reads, so removing them as write-only configuration silently breaks read-only history; retain
+explicit read scope while proving native write admission still rejects commands.
+
+A successful credential exchange is not permission to adopt another person's workspace before
+private-writing review. Defer client binding, prevent background session refetch from adopting the
+staged cookie, and prove cancel → same-person recovery plus explicit discard → clean new identity.
+Full principal/policy/context changes matter even when the Person ID stays equal; late commands and
+streams need their own executable consumer checks. [Failures, corrections and bounded proof](../reports/unified-release-individual-access-20261106.md).
+
+## 2026-11-06 — Reuse must carry fresh human custody and exact child execution identity
+
+A compiled composition can complete its trials yet fail routine reuse when the selected-method
+preparer drops the current authenticated instruction. Preserve the existing issued source inputs;
+do not weaken the verifier or make model-proposed owner values self-authorizing. Check both author
+and use-only paths through actual admission and execution. Canonical child capability IDs also do
+not pin the executable child binding: retain and reauthorize that exact binding after publication.
+
+A CLI process is not a physical-contact receipt. Count upstream HTTP requests before transport,
+including internal continuations, and extend source/setup, elapsed-time and unknown-usage stops to
+native effects. The live attempt also exposed a capture mismatch: a substitute HTTP handler can
+accept CLI configuration while hiding startup CONNECT behavior that the actual gateway treats as
+a stop. A transport gate must traverse the same runner/gateway and prove permitted continuation,
+not only refusal and accounting components. Keep finite fixture proof separate from real-model
+semantics and production.
+[Repair and bounded proof](../reports/capability-reference-repair-20261106.md).
+
+## 2026-11-06 — Capability graph support does not establish authoring composition
+
+Trace exact recorded references from native selection into proposal issuance, typed decoding,
+compilation and publication. A canonical CapabilityStep accepts an exact child while a separate
+WorkflowStep rejects it, and selection can see methods the authoring request never receives.
+Capture actual requests and decode the same child at both native contracts before spending.
+Keep failing core and later unexecuted gates explicit; a passing dispatch guard or authored tool
+sequence does not establish successful capability reuse.
+[Native evidence and qualification limits](../reports/unfamiliar-company-work-real-model-20261106.md).
+
+## 2026-11-03 — Simplification must retain the behavioral guard
+
+A disclosure can change a test’s navigation precondition without changing its authority or data
+assertion. Preserve those assertions and exercise the new reachable path. Independent review caught
+two substantive edges after nominal flows passed: execution/provenance text cannot become a founder
+headline, and configured capability service availability does not establish the request role. Keep
+the original provenance guard, add a separate business-update case, and prove restricted→restored
+request access without a POST before admission. Promote native completion outputs without also
+promoting input-only or intermediate operation text.
+
+## 2026-11-03 — Source context belongs to the exact source and return path
+
+Audit every opener when adding source query/title/claim state; direct state setters can retain a
+previous source’s context even when prop callbacks reset correctly. Exact-origin Back restores the
+query/reading position, while a new source clears them. Search-to-Ask should carry the visible
+literal match rather than an unrelated prefix of the same document. Protected decision, follow-up
+and investigation reviews keep their prior return/focus behavior. Add executable coverage for both
+origin restoration and source changes. [Evidence](../reports/founder-findings-implementation-20261103.md).
+
+## 2026-11-03 — Loading consistency belongs to the task, not one component
+
+A saved overview can make a Goal heading useful before a richer read completes while another
+surface still falls back to its long raw statement. Reuse the same admitted presentation title for
+the dock and return labels; keep scope IDs and failed-read/version qualification independent. Prove
+pending and mismatched reads with writing already in the composer. Saved-data walkthrough exposed
+this mismatch after synthetic nominal views appeared consistent.
+[Evidence and regression](../reports/expanded-goal-review-20261103.md).
+
+## 2026-11-03 — Follow focus and native identity through the whole return
+
+A restored modal can look correct while a later animation-frame callback moves focus behind it.
+Check the actual active element, then Tab and Escape. A queue can also remove the opener after an
+apparently successful return; recover only genuinely lost focus, never active newer writing. A busy
+button should preserve its keyboard target while still preventing duplicate mutation. Test settled
+states as well as immediate snapshots.
+
+An interrupted accepted Ask must keep the issued selection and first turn across receipt recovery;
+output Goal identity cannot repair that scope. Inspect the native producer before parsing displayed
+text: this audit's prompt leak was a synthetic producer using full question where the native API
+already returned the original user message. Fix fixture drift at the producer and preserve literal
+user/source text; do not add a speculative parser to production.
+[Specific failures, narrow corrections and proof](../reports/founder-deep-audit-20261103.md).
+
+## 2026-11-03 — Contextual depth needs custody as well as an icon
+
+A one-click explanation must preserve the global pending receipt and existing writing; an unrelated
+new request cannot replace an interrupted one. Bound context around the selected native item first,
+not an arbitrarily long Goal description. Explain the visible state after a decision, including its
+qualification. Expanded recovered reading still follows position. Native focus can also be blocked
+by an old unsent value even when the user explicitly requested an answer; an explicit one-shot
+arrival protects active writing while restoring the result. Measure the actual footer paint edge,
+and render the new failure action before judging visual completion.
+[Failures, corrections and proof](../reports/goal-effortless-20261103.md).
+
+## 2026-11-03 — Goal navigation must preserve exact request custody
+
+Replacing review entries with Goal navigation changes the successful boundary. Inventory the
+destination's forms as well as its visible controls: a generic confirmation may omit the original
+request key and strand its private draft. Reuse the exact scoped form inside the Goal. Cached data
+also means a hidden skeleton is not a completed native read; reconcile arrival after fetch, require
+the issued request key and consume the intent once. Prove both matching and changed late results
+while Ask has writing focus. [Corrections and executed proof](../reports/home-goal-navigation-20261103.md).
+
+## 2026-11-03 — Consolidating an entry must preserve feedback reach
+
+Moving an existing composer into a dock can strand its answer and retry UI above the viewport.
+Preserve native drafts/receipts and add explicit latest-turn reveal rather than scrolling while the
+founder writes. Verify the result's actual position below sticky navigation as well as keyboard
+focus. Also inspect computed layout against real records: an older higher-specificity list rule
+made new cards touch despite a declared grid gap. Native geometry, not CSS intent, closed it.
+[Evidence and correction gates](../reports/goal-cohesion-20261103.md).
+
+## 2026-11-03 — Real data changes the visual meaning of progress
+
+A short declared Goal does not exercise proposed standing plus long status labels; prove actual
+column content widths with saved records. An empty progress track also makes unknown checks look
+like zero work completed. Represent the absence of confirmation directly. Following a consequential
+save, focus alone is insufficient: a retained internal scroll offset can crop the newly meaningful
+state. Add an executable same-Goal post-commit return gate and inspect the actual rendered result.
+[Failures and correction proof](../reports/goal-orientation-20261103.md).
+
+## 2026-11-03 — Functional correctness does not establish visual quality
+
+A technically smooth header reveal still feels like a disjoint form and displaces the task. Review
+entry, reading, follow-up and return as one composition. Reserving footer space also costs viewport:
+prove that the actual situation and consequence remain visible, not just that controls do not
+intersect. A self-hosted font's name/declared range is not proof of its bytes; verify WOFF2, variable
+face metadata and native loading. External design catalogs are judgment inputs, not product-specific
+answers. Preserve unqualified fixture attempts as limitations rather than manufacturing a green
+native-replay claim. [Rendered corrections and evidence](../reports/design-rethink-20261103.md).
+
+## 2026-11-03 — Removing a modal changes navigation and native focus boundaries
+
+A nonmodal Ask makes previously blocked Goal/Work/destination controls reachable while writing.
+Preserve scope-owned drafts and fold on explicit navigation; never let the foreground rebind the
+open thought. The new2-case gate proves successful separate-subject sending and restoration.
+Native first-click focus failed during the visibility transition despite component success; use the
+inert/aria-hidden closed state and one grid reveal. Inspect inherited animation and actual44px targets
+as well as the new CSS. A final native ring gate also catches clipping:2px padding cannot contain
+a4px outline extent;6px clearance is proved across all six widths. [Failures, correction and executed proof](../reports/ask-entry-20261103.md).
+
+## 2026-10-24 — Exercise the installed consumer and preserve exact custody
+
+A typed backend value can still break its real browser consumer: the improvement endpoint
+returned an envelope while its client expected the nested object. The regression gate now
+passes the native envelope through the actual request adapter and renderer. A long document
+preview similarly must bound whole JSON entries, never slice serialized JSON. Incomplete
+source processing asks for a narrower source before rendering a handoff.
+
+Optional client Evidence annotations are insufficient authority: captured local files must
+resolve exact source occurrence server-side, including recursive originals. Denial followed
+by restoration now preserves the exact bytes, head and journal. Historical custody must not
+pretend a result is currently valid, and currentness must not erase readable old evidence.
+A native verifier needs committed authorized reads without writer-side expiry settlement
+when it is called inside observation publication. These are executable affected-boundary
+gates, not claims of broad latency or live-model reliability.
+
+## 2026-10-24 — A supported assessment is not the canonical readiness decision
+
+The STR-4392 browser fixture revised capability grounding but dropped a previously reviewed
+State successor. Its new version was active and the authored Request assessment was supported,
+while the canonical store correctly required review and execution refused. Latest-version SQL
+cannot replace that shared current view. Cover both readiness display and commit/start admission,
+then prove source review, native publication, reassessment and explicit commitment can succeed.
+The existing reviewed-successor producer gate and a new Request consumer correction gate now
+cover this family. The real Alpen archive remains conditional; the browser declarations are tests.
+
+A failed review can also leave a valid browser command permanently pending. Missing work and
+internal resolver/learning failure need different exceptions. Exact retry must preserve unknown
+reasoning and its allowance; an actionable response can permit an explicitly separate assessment
+without claiming the original conversation recovered. Test issuance failure, no-dispatch retry
+and successful continued intake/publication, not rejection alone.
+
+See [requirements, boundaries, original failures and proof](../reports/alpen-request-browser-20261024.md).
+
+## 2026-10-23 — Learning must not erase the execution receipt that taught it
+
+A completed delivery can legitimately advance its canonical capability. Requiring the current
+capability version merely to read that old WorkInput hides the successful workflow immediately
+after feedback. Reauthorize the exact historical capability/binding and full source custody;
+check currentness separately before the next model/tool action. Keep retirement and grant
+revocation effective. Exercise feedback -> capability revision -> historical read as well as
+stale-action rejection. Dispatch a kind-specific hook without replacing checks for Goal,
+Evidence or Request inputs. The integration found and corrected both failure families.
+
+Pass the issued canonical Person ID into existing native grounding. Reconstructing a question
+as only a name can introduce ambiguity after Learning already selected the right person.
+Test two same-name candidates and the actual native reply/wait path; an attributed original
+can enter Learning without impersonating the named product /answer actor.
+
+## 2026-10-23 — An authorized reassessment also needs its actual original-source leads
+
+A request's terms can intentionally retain an older capability reference while Learning assesses
+a newer version and cites additional request-only State. Listing only the terms' sources leaves
+a valid saved assessment impossible to inspect. Include exact assessment/feedback versions and
+cited assessment/routing State closures in the existing source projection; retain full original-
+input authorization before disclosure. Extend the native new-source revocation/restoration gate
+to read the original after fresh composition, then check the actual browser source path.
+
+Release metadata can resolve reported inclusion without resolving work scope or fulfillment.
+Preserve source publication and archive-arrival dates separately, revise the old gap claim and
+ask only for the remaining scope decision. An attributed archive-intake note is not a fresh
+employee reply. [Live Alpen case and limits](../reports/alpen-str4392-later-evidence-20261023.md).
+
+## 2026-10-23 — Incomplete requests and bounded correction need honest boundaries
+
+An absent business term is information to discover, not a reason to manufacture a deadline before
+assessment. Preserve it as unknown, block commitment, and prove explicit correction can succeed.
+Completed research can also be a completed rejection: never decode its rejected wire envelope as
+an accepted assessment or human question. When independent review/reference errors coexist, return
+them together; serial feedback can consume the entire correction budget before the second error
+is visible. The native MCP check now corrects both errors and completes within the original limit.
+
+Archive restoration must include original source classifications/metadata before freezing source
+pages and capability receipts. Retrofitting metadata after issuance correctly changes source-page
+identity and invalidates historical authorization. Rebuild native issuance with complete metadata;
+do not bypass the mismatch or rewrite historical proof. The pilot preserves the failed preparation,
+retires that owned database and verifies native publication/source authorization before assessment.
+
+Freshness must account for what was explicitly reviewed. The first capability stale check treated
+every successor of a historical citation as new, even when that successor was itself cited in the
+same revised record. Repeated publication could not clear it. Exclude already-cited successors
+from that trigger; retain invalidation for a later uncited successor. The new native proof keeps
+the historical quote, publishes the reviewed update, then verifies another revision makes it stale
+again while a historical cutoff remains fresh. Existing component/Goal/restart/access gates pass.
+
+
+## 2026-10-23 — Reauthorize a new review before releasing its operational result
+
+A provider role and a readable old request do not authorize every source a new model review
+might acquire. Recheck the new native review's complete original input before saving or returning
+it to an operational recipient. The executable gate revokes a newly acquired source after native
+completion but before release, denies publication, then restores access and reuses the saved native
+result without another model call. Keep the same check on current reads, historical reads and
+exact-command replay; protecting only cited evidence or the old capability basis misses this path.
+
+Keep attributed context, prospective feasibility, explicit commitment, reported delivery and human
+acceptance separate. A paper note can close a current information gap without becoming execution
+proof. Reassessment after commitment requires explicit reconfirmation; outcome learning after
+execution preserves the operational history. Actual resource conflict correction and native human
+intake exercise more than rejection-only guards. See the capability-operations plan and report.
+
+## 2026-10-23 — Closing a human evidence loop crosses more than reply storage
+
+A saved human answer is not yet learned capability knowledge. The complete interaction must cross
+source classification, native identity/State admission, newly exposed inquiry-context correction,
+question continuity, capability publication and request/Goal reassessment. An acknowledged report
+that leaves State unchanged still needs its original source delivered to the targeted review.
+
+Historical knowledge must retain historical read scope while rechecking current permissions.
+Reusing mutable inquiry support for an old capability can make ordinary later progress erase its
+readability; reuse frozen inquiry read receipts instead. Retaining both requested historical and
+current capability versions also requires version selection independent of read order.
+
+Prove corrected success through native tools, not rejection alone. Keep authored discovery and
+responses distinct from live model competence. The cement fixture now checks wrong-recipient
+correction, non-changing and incomplete answers, inquiry reuse, conditional reassessment, existing
+Goal invalidation, revocation/restoration and fresh-process zero-generation replay.
+[Full proof and limits](../reports/capability-inquiry-loop-20261023.md).
+
+## LRN-20261023-PARTIAL-ADMISSION — Separate descriptive mapping from explanatory admission
+
+The actual Alpen model never attempted capability publication: research-oriented selection and
+an explicit scientific multi-case/falsification requirement led it to withhold capabilities along
+with an unresolved explanatory claim. The timeout happened after Learning settled, so it was not
+the cause of zero writes. Repeated structural fixture success had concealed the admission mismatch
+because authored positives supplied scientific cases by construction.
+
+Make that lesson executable: accept an exact single-episode partial program while rejecting the
+same single-case scientific claim; publish partial programs alongside an inquiry; require a
+separate evidence-backed judgment; prove bounded native correction and saved-result recovery.
+Use the original packet and retain its negative/unknown qualifications. A later hotfix report is
+not proof that an earlier branch request was executed. Exact quotes and scripted success cannot
+certify semantic entailment, autonomous selection, reliable execution or comparative usefulness.
+
+## LRN-20261022-CAPABILITY-AUTONOMY — Available tools do not establish an autonomous output
+
+The frozen native provider offered capability guidance/tools, but the live model completed an
+uncertain cross-case investigation and deliberately withheld a capability. A successful authored
+MCP publication proves host mechanics, not a discovery agenda or semantic eligibility. Inspect
+actual selection, source grounding, exact submissions and absence of publication attempts before
+blaming storage or assuming more time would produce a program. A partial operating description
+and a new scientific recurring claim may require different evidence judgments; this run does not
+resolve that design question or prove the selected packet supports the required hierarchy.
+
+Source-matched restoration needs the complete predecessor/support closure, not just the latest
+State row's added Evidence. Native target/Person grounding and source roles remain required even
+for a provider-free adapter. The wrapper preserves exact text and passes those native boundaries.
+
+A unified conversation can have completed Learning and pending Goal work at its deadline. The
+observed timeout unconditionally tried a Learning checkpoint and was rejected because that phase
+was already completed. Preserve and replay the completed prefix; do not turn the conflict into a
+new call or overwrite it as a successful Goal result. This newly observed boundary remains unfixed.
+[Actual receipts and limits](../reports/capability-autonomy-alpen-20261022.md).
+
+## LRN-20261022-CAPABILITY-INPUTS — Separate historical authorization from currentness review
+
+A capability's immutable input closure can include an older parent while that parent's current
+child has since changed. Reauthorizing that input must read exact historical records, without
+recursively reviewing current descendants. Mixing the operations created a cycle and exhausted
+connections in an owned empty fixture. Memoize already-authorized ancestors only within the fresh
+boundary; retain a distinct currentness review for the actual returned view. The Alpen parent
+revision/cutoff/revocation/restart gates exercise this failure family.
+
+Programs in a prompt are not successful use. An early replay delivered the new representation but
+omitted its source originals from the Goal packet. Require the actual later finding, exact source
+support and persisted capability/step references, then verify the dependent Goal becomes stale
+when only the program changes. Mechanical success still does not establish autonomous discovery
+or useful semantic judgment. [Receipts and limits](../reports/learning-first-class-capabilities-20261022.md).
+
+## LRN-20261023-INQUIRY-REASSESSMENT — Progress can preserve an unknown verdict
+
+In the live Alpen inquiry, a later source changed Testnet application from missing to reported,
+but left release integration, artifact continuity and mainnet decision/acceptance unproved.
+Successful reassessment kept the status unknown while changing the capability, evidence and next
+question. Do not require a positive verdict or a status flip as proof of learning. Keep separate
+progress episodes and explicit unknown links instead of connecting plausible dated actions into
+an unsupported execution chain. The model's native stale-version correction also demonstrates why
+the assessment must name the latest issued capability after all definition/episode writes.
+
+For recipient tests, retain independent Person responsibility evidence and plausible alternative
+roles. An archived report by the selected person can qualify source-sensitive reasoning, but it
+cannot stand in for authenticated reply intake or evidence that someone answered the system.
+See [real outputs, correction and limits](../reports/capability-inquiry-alpen-live-20261023.md).
+
+## LRN-20261023-COMPOSITION-COMPLETION — Test the visible contract and whole settlement, not a hand-authored hierarchy alone
+
+A capable host and successful authored macro/micro fixture do not show the model can discover
+how to use it. The actual e859 output had six supported inline actions but no component references;
+same-batch aliases and useful within-program granularity were absent from its visible contract.
+Gate the exact native schema/tool docs/prompt, supported positive decomposition, bad-reference
+correction, atomic publication and ordinary settlement together. Preserve unsupported downstream
+work as unknown; do not repair an evaluation by forcing links across separate episodes.
+
+A300-second deadline is not automatically a backend latency failure. In this incident13matched
+callback spans totaled4.23seconds inside transport, while the account arrived at221seconds and
+publications at268/280seconds. Remaining time includes unmeasured provider/CLI/other work; it is
+not pure model time. Explain existing batching and expose time orientation before adding another
+runtime layer. Simulated clock/native MCP proofs establish mechanics, not autonomous decisions
+or a live speedup. Exact canonical equality must be checked after authorized handle decoding.
+## 2026-10-23 — Recover the acknowledged effect under changed authorization
+
+A successful dispatch followed by a failed/unauthorized readback must remain uncertain, even if
+the host error is an ordinary rejection type. Persist the provider acknowledgment before readback;
+prove restart → fresh authorization → readback confirmation without another write. The tool proof
+also caught a reconcile callback signature mismatch that rejection-only checks would have missed.
+Require both the callback's typed protocol and successful correction/recovery through the real
+journal/adapter boundary. Source freeze merges should apply incremental feature changes onto the
+selected current snapshot, preserving independently added native source kinds. See the
+[proof and source selection](../reports/company-harness-integration-20261023.md).
+
+## LRN-20261022-ASSESSED-IMPACT — Reuse the semantic authority, not its broad discovery hints
+
+Relabeling200 same-subject links did not repair the requested behavior. Existing Goal assessments
+already hold specific completion conditions, explanations and original citations. Require the
+exact State version, current version-pinned/native-authorized assessment and complete cited
+support before releasing a link. Input exposure or common Evidence alone is only a candidate.
+Carry the explanation/source contract through every consumer rather than leaving unqualified IDs
+in a second surface. Qualify a real positive alongside the overlinking negative and refresh/
+revocation/restoration. Concurrent interactive use can legitimately append ledger events and
+usage; prove immutable prior receipts/event prefixes and monotonic accounting instead of resetting
+usage to make whole-file equality pass. Preserve the failed assertion and its corrected receipt.
+
+## LRN-20261022-READING-ASSOCIATION — Topic membership is not Goal impact
+
+An actual OL State change carried200 Goal links solely because each Goal mentioned OL; none
+shared that change's exact original. Authorizing a relationship does not establish its semantic
+strength. Label subject navigation accurately and exercise actual high cardinality before shipping
+feed presentation. Lazy bounded disclosure avoids mounting hundreds of controls. Likewise,
+selection must survive the application's normal Focus refetch: an unstable callback dependency
+can erase the floating action between seeing it and clicking it. A prior answer/source browser
+pass does not qualify a later final build's initial reads. Keep that final live gate explicit.
+
+## LRN-20261022-STATE-FIRST — Test reuse before improving rediscovery
+
+When qualified State already answers the question, forcing raw-source reconstruction creates a
+second retrieval/selection problem. Trace the shared intent rule, every renderer and native admission:
+fixing intent alone left the comparison renderer clipping State and the explicit-key reader suppressing
+validated State. Verify complete statements, version IDs and support in the actual provider packet.
+
+Retaining complete input does not prove complete output. Repetition exposed a missing comparison
+facet despite byte-identical State packets, and an incorrect checklist-absence claim after reading only
+the comment. Keep already-authorized exact originals when they have been read, and make the distinct
+State questions visible before long overlapping answers. Preserve failed receipts; report semantic
+quality separately from full-support citation mechanics. See [executed proof](../reports/ask-state-first-20261022.md).
+
+## LRN-20261022-ASK-FACT-AND-ORIGINAL — Complete State text and correct links are separate gates
+
+Exercise the real State lead producer through both renderers, with a decision-changing clause
+beyond400 characters and after Search. Deduplicate original metadata before removing learned
+qualifications, retaining authors, dates, binding scope and non-repeated headings. Global vocabulary
+novelty is not a measure of a particular learned answer's source coverage.
+
+A complete learned answer's support list is conjunctive and canonically ordered; its first opaque
+ID does not name the source for every fact. Bind material-source proof to exact Evidence IDs/full
+content, not a matching company/operator keyword or adjacent section. Trace the actual requested
+reference through native read results before blaming the reader. Preserve failed semantic gates
+and do not repeat paid tests until the input gap is closed. Distinguish raw-character totals from
+native retrieval costs including metadata, and worker time from overlapping API intervals. See
+[the repair and remaining source-selection gap](../reports/ask-answer-basis-repair-20261022.md).
+
+## LRN-20261021-DELIVERY-AND-CHECKPOINTS — Verify the complete input and recovery handoff
+
+Successful source processing and a scheduled assessment do not prove that the user's correction
+reaches the model. The real no-change path omitted the report entirely; then lexical Search dropped
+one explicitly cited original. Capture the actual first-turn packet, prove exact report/original
+bytes, and retain native cutoff/access checks before attributing an omission to reasoning. The
+complete feedback loop now gates both State-changing/no-change paths, inaccessible and nonexistent
+links, correction, acknowledgement recovery, personal return and subsequent publication. A tool-count
+checkpoint also does not cover time exhaustion: checkpoint only after certified provider termination
+and settled callbacks; retain completed siblings, exact issued context and explicit continuation.
+Native MCP success/pause/resume and pre-selection/crash rejection gates cover that boundary. On later-pass recovery, preserve the acknowledged prefix and exact interrupted identity before
+dispatch; clearing the result can replay the prefix forever under a cycle bound. Preserve the
+original Goal read scope when continuing frozen research. Keep Goal maintenance independent of
+research pauses. Exact full-packet digest parity protects shared State-read optimizations. See
+[failures, executed proofs and remaining limits](../reports/alpen-integrated-operation-20261021.md).
+
+## LRN-20261018-RETURN-AND-AGGREGATION — Re-entry must include a new session and every summary level
+
+Same-session receipts and direct goal cards can behave correctly while sign-in forgets a saved
+contribution and a parent summary still counts a pre-decision blocker. The 25-situation browser audit
+reproduces both. Before closing the next repair, execute saved reply → sign-out/sign-in → same request,
+and decision → direct goal → parent summary → filter with one shared currentness rule. Preserve
+independent requests and distinguish saved input from reassessed progress. Immediate pre-refetch states
+are insufficient evidence of a persistent failure: authority acceptance and revision both settled
+correctly after initially showing old data. See [evidence and limits](../reports/founder-25-situations-20261018.md).
+
+## LRN-20261018-INTERRUPTED-WRITING — A retained draft needs a reachable recovery path
+
+A request can correctly disappear after new evidence while its private draft still blocks exit.
+Draft retention alone is insufficient: test write → request replacement → recovery → safe departure
+for every writing producer. Recovery must not recreate stale submission authority. Also test a saved
+contribution → failed edit → discard: the form and Home should restore the same saved baseline, and
+the failed edit's message must not contradict it. Preserve exact assessment/version/request matching.
+The executable reply/draft checks and native answer/outcome503/discard journeys now cover this family.
+Global surfaces likewise must not consume a filtered catalog as if it were company-wide context.
+See [paths, proof and limits](../reports/founder-return-repair-20261018.md).
+
+## LRN-20261018-AGENDA-ACKNOWLEDGEMENT — A saved form is not an acknowledged agenda
+
+An answer may retain its receipt and suppress repeat Save while Home continues to present the same
+personal request and count it as untouched. Verify the contribution at every point of re-entry, not
+only inside the form. Match acknowledgement to the exact question and assessment; preserve other
+requests and distinguish answered input from resolved company facts. The existing decision receipt
+path demonstrates the need for consistent consumers but does not automatically cover factual replies.
+See [the observed boundary and required repair gates](../reports/founder-overload-audit-20261018.md).
+
+Repair qualification: bind acknowledgement to the exact opened request and every question in its
+form; include current draft equality so edits and failed corrections return to actionable state.
+Positive503→retry and re-entry proof now cover Home, detail and catalog. Promote structured outcome
+observation disposition and actual evidence sufficiency rather than guessing missing evidence from
+text or converting all unsupported effects into waiting. See
+[the executed repair gates and limits](../reports/founder-overload-repair-20261018.md).
+
+## LRN-20261018-INTUITIVE-FLOW — Workflow reliability does not prove clear interaction design
+
+A saved-state repair can pass while the user still has to decode goal versus request links, hunt for
+current position and read several explanations before answering. Audit the first visible reading
+order and predicted result of each click, not just whether it succeeds. Decision-only cards also
+need their existing assessment: an intervention-based producer alone omits available context.
+Use exact saved fields and current/version checks, then test independent requests and pre-decision
+qualification. Geometry and native journey completion are evidence of specific changes, not proof
+of perceived ease. See [executed proof](../reports/founder-intuitive-flow-20261018.md).
+
+## LRN-20261017-REPORT-RETURN — A retained draft needs its submission state
+
+Retaining text alone can turn completed work back into an apparent request and expose repeat-save
+while a request is still in flight. Keep pending, failure and exact acknowledged input at the same
+session lifetime as the text. Bind saved recognition to the actual assessment and correction target,
+retain explicit edits, and never confuse a report receipt with goal completion. Check leave/return
+in all three states, then successful retry and explicit correction through the native client.
+See [executed browser proof and limits](../reports/founder-return-journey-20261017.md).
+
+## LRN-20261017-CLOSURE-CONSISTENCY — A reassuring label must agree with counts and controls
+
+A correctly qualified card can coexist with a contradictory filter or follow-up button. Carry the
+same saved decision/version/assessment basis through every consumer, and test positive restoration
+when a newer assessment arrives. Independently supported requests must remain; broad suppression is
+not successful closure. All-met checks similarly need gates through detail and secondary actions.
+
+Follow an intervention to its actual task boundary. A confirmation should reach an existing factual
+reply; a review needs the cited material; repeating the imperative in an outbound draft does not
+perform either task. Mobile testing found that even context can bury the answer, so confirmation now
+puts its native reply before optional source detail. Measured geometry and completed simulator flows
+are concrete proof; neither proves founder relief or real model/backend operation. See
+[repair evidence](../reports/founder-relief-repair-20261017.md).
+
+## LRN-20261017-TASK-CONTINUITY — Follow the request through its final read
+
+A local filter can correctly show “no matches” while a later native zero-record projection enters
+an unrelated empty-company branch and removes recovery. Exercise the final server response for
+search and pinned views, then the actual correction to all Goals; fixtures retaining a full catalog
+are insufficient. A partial filtered catalog also cannot prove that a Goal has no parent.
+
+The same next-move CTA must retain focus, reading position and edits across its actual Home/detail/
+Ask/source consumers. Shared components need shared style ownership: a valid mobile declaration
+was overridden by later detail CSS. Check computed sizes/geometry, keyboard wrapping, stale/failure
+withdrawal and explicit recovery in the actual App. Source code/build success and stalled test
+startup do not prove these interactions. Preserve the independent proof limits in
+[the receipt](../reports/founder-task-continuity-20261017.md).
+
+## LRN-20261017-INQUIRY-INPUTS — Small semantic focus can require large access provenance
+
+The amount of context that could influence a question is different from its research starting point.
+Putting a complete1,023-source/183-Object input closure into an8-seed opening makes a valid5-source/
+3-focus proposal impossible. Preserve all authorization dependencies separately; keep semantic
+activation bounded. Do not raise the guard or keep only displayed citations to make admission pass.
+
+Search for raw SQL consumers as well as the primary store. Direct Learning discovery/resumable intake
+and company views would otherwise bypass the new dependency checks. Also inspect flat provenance
+producers: declared connection inputs were checked at original release but omitted when receipts
+were flattened. Meaningful gates must carry those inputs separately from retained Next context,
+revoke uncited source/document/Object access, then complete restore and replay through native reads.
+
+Keep expected snapshot fences during correction. An entitlement-version change stales an entire
+cached Question even after access is restored; a fresh explicit Question uses the new version while
+the same native Inquiry receipt can recover. Do not weaken that guard to satisfy a cached-read test.
+Legacy digest checks need real serialized contracts, including strict tuple decoding and the native
+question normalizer. Preserve fixture failures and prove forward upgrade on an existing row.
+
+Forced rollback can qualify exact real native admission without permanent backfill. Verify measured
+rows/schema/ledgers afterward and state that sequence counters are outside those fingerprints.
+Passing this boundary does not deploy the code, rewrite old rejection receipts or establish new
+model judgment. See [full proof](../reports/inquiry-input-provenance-20261017.md).
+
+## LRN-20261017-RECEIPT-REPLAY — Correct accounting without changing frozen input identity
+
+A repaired coverage query can restore old assessments while invalidating a newer one issued during
+the defect. Inventory actual saved scopes before changing accounting. Preserve immutable receipts
+with a bounded exact old-accounting read, while new receipt issuance stays strict. Compare complete
+access-filtered coverage and recheck all source inputs; a shared warning string is insufficient.
+
+Do not version semantic-input fingerprints only to mark saved-read compatibility. The unpublished
+prefix proposal passed saved reauthorization but broke unchanged-context journal replay with
+`SemanticRunConflict`. Reuse the existing release receipt version field, and require actual old
+Question replay without another provider turn. Keep the failed proposal and executable regression.
+Native job/batch replacement, pending/failed/privacy controls and actual retained Alpen reads now
+qualify the accounting repair described in the earlier audit lesson below. They do not qualify new
+model quality, current company completeness or maintained production operation. See
+[executed proof and remaining gaps](../reports/recovered-processing-coverage-20261017.md).
+
+## LRN-20261017-AGENDA-COVERAGE — Retained failure history is not current pending work
+
+An original failed batch remains immutable evidence after explicit source reassessment succeeds.
+The current coverage query still unions that original failure with live unfinished units. Exact
+Alpen comparison finds one such extra unit, changing global Question coverage and withholding
+two older assessments despite unchanged Goal/State roots and complete view generations. Preserve
+failure history, but any repair must use exact published successful replacement ancestry rather
+than evidence-ID similarity, acknowledgements alone or deleting the failed receipt. The required
+native pending/failed→successful replacement→coverage/read recovery and privacy gate is specified
+in the audit; no implementation pass is claimed yet.
+
+Also separate raw active heads, authorized catalog size, saved same-version assessment counts and
+actually reauthorized current reads. Here they are1,505,1,492,3 and (in the isolated copy)1. A
+literal Person mention or same-source Goal group is a review candidate, not a personal obligation
+or a merge decision. Full-input Inquiry containment may intentionally reject a model-valid small
+proposal; trace its first native guard before asking for more inference. See
+[actual boundaries and proof](../reports/founder-agenda-coverage-audit-20261017.md).
+
+## LRN-20261017-WIRE-CLOSURE — Inspect the real packet and schema before another prompt retry
+
+A trusted assessment receipt can contain the right People and source originals while the actual
+provider packet drops the Person links and its compact-field schema forbids those citations. The
+repeated Alpen omission was initially treated as an instruction-following miss; a three-call v12
+retry failed before the missing catalog links and source enums were inspected. Preserve that failed
+approach. Audit issuance → compact State → visible catalog → field schema → decode/admission → saved
+reads together. Match exact saved native turn digests and render without provider access; add a
+native positive State-only Person/source path and explicit missing-State-basis correction rather
+than only rejection assertions. This extends the earlier complete-issuance lesson to the producer.
+
+2026-10-17 follow-through: the same source family has an independently corroborating-original
+variant. Enumerate every typed source set in a selected State entry and compare it with rendering,
+schema, decode and admission rather than stopping after one establishing-source example. Native
+parameterized variants now prove positive correction/publication/personal reads and source revoke/
+restore without widening retrieval exposure. The real saved Alpen turn has zero corroboration;
+keep its compatibility proof distinct from controlled proof of the variant.
+
+A bounded discovery result can also be falsely complete after one target of a multi-Goal update.
+Probe both exhaustion and no-source completion exits with native three-target scheduling, then
+finish through the ordinary worker. An operational queue/failure flag is not a saved assessment's
+freshness: carry both to read-only consumers and verify existing invalidation reaches the later
+saved result without making old personal advice actionable.
+
+A correct `completed_no_change` assimilation still needs a follow-up assessment after human feedback.
+Do not force a State mutation to make downstream scheduling happen. Reuse idempotent refresh receipts
+to recover the acknowledgement/scheduling boundary. Likewise, stale-safety withdrawal must retain
+an exact UI save receipt in its existing private lifetime. None of these mechanical checks proves
+authentic founder participation or useful live model judgment.
+
+## LRN-20261017-COMPLETE-ISSUANCE — A valid saved result can fail at more than one consumer
+
+State enrichment issues canonical People beyond retrieval exposure. Admission correctly accepted
+their handles, yet a saved assessment reader crashed and Home's separate candidate SQL silently
+omitted them. Fixing one consumer was insufficient. A native producer case where the Person is
+absent initial exposure but present in the complete receipt catches both failures; verify current,
+history, Focus, personal and Ask plus source revocation/restoration. Recover the exact saved result
+without another inference. Never paper over an issued identity with a name match or drop the action.
+
+Source fidelity is also insufficient semantic proof: a correct long answer can have an outdated
+compact status, and a delegated coordinator action can require an explicitly evidenced counterpart
+input absent that person's agenda. Review compact fields and all specifically required people
+against originals; maintain delegate ownership and avoid title-based assignment. Prompt correction
+plus controlled publication proves representation, not corrected live behavior. Similarly, a draft's
+reviewed base version must lock on edit, rather than silently follow background data. Exercise an
+actual stale-save → explicit review → successful save through native boundaries.
+
+## LRN-20261017-PRODUCT-BOUNDARIES — Prove semantic results and non-Goal updates across the client
+
+A successful Goal-creation SSE check establishes only the Goal watermark path. Assessments,
+decisions, routes, delegations and outcomes can change independent records without changing that
+watermark. Exercise successful domain mutations with the Goal version held constant, then inspect
+the native event and actual client invalidations. A fixture control that globally invalidates
+queries hides missing production dependencies. The integration audit retains executable native
+and client reproductions; they assert defects for diagnosis and must become positive gates when
+those defects are repaired.
+
+Likewise, transport success and a TypeScript cast do not prove matching meaning: an outcome run can
+be completed while its assessed parent effect is not supported. Carry the native structured result,
+freshness and pagination through the consuming UI. Test a native captured response, not a second
+handwritten frontend shape. Check the active host separately: preserved read-only policy, sparse
+saved data and intentionally older assets can each explain a different product limitation. See
+[the audit](../reports/product-core-integration-audit-20261017.md).
+
+## LRN-20261017-SAVED-READS — Profile repeated authorized work before changing deadlines
+
+A saved read may still expand unused connections and hydrate the same input closure in successive
+historical/current checks. Profile the actual serving source against read-only company data, then
+remove work whose result is unused or fully covered by the successful check. Compare complete
+payloads, decoded cursors and protected recovery; a faster response alone is insufficient. Tests
+must respect frozen entitlement contracts: restored access can require newly prepared receipts.
+Do not reconstruct launch argument arrays from `ps` display text; whitespace-containing values
+lose their boundaries. Preserve exact settings and the settled allowance during preview restarts.
+
+## LRN-20261017-DRAFT-CONTINUITY — Mounted consumers must share reactive state
+
+A shared Map with consumer-local useState preserves drafts across remounts but does not synchronize
+views kept mounted by the app. Home -> detail -> edit -> Home exposed old text and old Copied state.
+Use one reactive session value with immutable functional updates, and bind copy status to the exact
+text and saved actor/goal/assessment/action basis. Test both consumers alive, reverse edits, changed
+basis and fresh session, then the real App's navigation. Successful clipboard preparation is never
+proof of delivery, handoff or progress. Preserve failed-read and resolution removal separately.
+
+
+## LRN-20261017-INTERVENTION — Prove the saved understanding survives the whole reading path
+
+A correct shared assessment is insufficient if personal discovery requires missing canonical tags,
+or if opening a Goal discards the personal guidance and shows a contradictory generic state.
+Carry person/reason/action/effect through issued identity, factual citation, correction, immutable
+publication, protected actor discovery and Home/detail. Use the same captured native HTTP response
+for the browser check. Exercise a malformed Person correction and a later source that retires the
+attention, alongside denial/stale controls. A scripted provider proves mechanics only; an empty
+real read with missing new metadata must remain an explicit semantic/data gap.
+
+Versioned source acquisition is also an active producer: when adding a Goal Gap version, check the
+source-profile dispatch list as well as prompt/schema/admission. The source-first native test and
+later Search/reassessment now cover the v10 path. Preserve original source/authority/budget guards.
+
+## LRN-20261014-ASK — A working product endpoint can be disabled by its preview host
+
+Inspect the actual serving entrypoint before judging a frontend integration. Here ordinary Ask,
+grounded release and source inspection existed, while the preview rejected POST, installed
+NoModel and denied its operational journal writes. Prove a permitted end-to-end question and
+ordinary correction, alongside retained company-write rejection; allowing POST alone is insufficient.
+The focused preview host/real-service tests now enforce that boundary.
+
+A successful answer can still fail the founder's reading task. The raw canonical text repeated
+participant emails and citation identifiers. Render the existing released segments with adjacent
+sources and retain complete coverage as inspectable detail. Reuse an exactly re-released real answer
+for presentation checks to avoid paying again for the same UI assertion. One corrected live answer
+does not prove broad quality or fast operation. See [the proof](../reports/company-preview-ask-20261014.md).
+
+## LRN-20261014-GOAL-SELECTION — A lasting change is not sufficient evidence of a pursuit
+
+Recall-oriented guidance for background and engineering Goals can promote every useful ticket by
+rephrasing its action as a lasting result. Evaluate source-supported independent purpose and scope;
+retain counterexamples proving that genuine smaller Goals and unassigned company intent survive.
+Apply the same rule to review and correction stages that can request or append Goals, otherwise
+they can restore the overgeneration after the first producer improves. Keep exact original-source
+cases, controlled publication tests and live semantic adjudication separate. A reduced record
+count, valid proposal or successful invalidation is not proof of better selection. See
+`../reports/goal-selection-20261014.md`.
+
+2026-10-14 live follow-up: insufficient corroboration of a source's Done report must not become
+evidence of continuing intent. Test completion before new Goal creation as well as before closure;
+keep reported completion, independent verification and optional further work distinct. A selection
+pass also cannot excuse losing parent context or promoting reported pursuit to declared commitment.
+The source corpus and shared prompt-delivery check now retain these boundaries; actual model
+correction is still an unpassed gate. Preserve failures instead of substituting controlled outputs.
+
+2026-10-14 investigation: source-text hashes alone do not establish a valid replay. Inherited
+recorded_at and synthetic authority descriptors survived a real-source fixture and produced an
+August 10 company cutoff for later sources. Inspect the rendered temporal/source envelope and
+available company context. Freeze semantic grading criteria before seeing output; an inferred
+standing label added afterward cannot be presented as an independently failed preregistered gate.
+Scripted expected answers prove decoding, not the source judgment that generated the real failure.
+
+2026-10-14 repair: verify exact source text, capture/event timestamps, revision identity, locator,
+source descriptor version and authority fields against authorized original records. A native
+preparation regression now corrupts timestamps/authority, receives explicit rejection, then
+accepts the original context and completes actual identity/Goal/Search reads on read-only
+connections. Shared preparation avoids a second evaluation-only approximation of company memory.
+This establishes input/read fidelity; model selection and canonical correction remain separate
+gates. Reassessment with current company memory must have its own preregistered criteria rather
+than reuse clean-room ADD/no-ADD expectations.
+Also compare required company configuration: sharing preparation code is insufficient when the
+evaluation leaves the source planner's required company State owner unset. Persist the complete
+qualification config and assert its company fallback was actually issued before dispatch.
+
+2026-10-14 core correction: sharing a selection paragraph does not make a review symmetric when
+its specific instructions only seek omissions and preserve proposed pursuits. Inspect the actual
+review and correction instructions together. Make unjustified proposals actionable and exercise
+the existing full-repair fallback through publication/recovery with useful State and valid Goals
+retained. This prevents rejection-only proof from standing in for a working correction path; it
+still does not establish that an actual model will make the right judgment.
+
+2026-10-14 bounded execution: a reported-token guard checked between CLI invocations cannot
+guarantee a hard total token ceiling inside one tool-using invocation. The first corrected native
+screen reports 2,040,125 input tokens (1,900,800 cached) before a 300k guard can refuse another
+dispatch. Keep reported/cached tokens and measured request bytes distinct, preserve the overshoot,
+and never present the next-dispatch guard as a hard spending ceiling. Native shutdown can also
+fail after usable CLI output exists; preserve that draft without claiming provider acceptance,
+review or publication. A supported raw decision does not make an interrupted workflow pass.
+
+2026-10-14 shutdown investigation: a missing `tool_call_completed` event does not establish that
+raw Search failed. That event is emitted only after context refresh. Check durable Search and
+post-Search checkpoints to locate the actual unfinished phase. Replaying the saved receipt shows
+State/history preparation can take minutes despite small rendered context limits, and new retained
+State handles cause another complete preparation pass. The MCP synchronous worker survives client
+cancellation; a shutdown flag and five-second join do not settle that work. Prove the blocked
+refresh/disconnect/release lifecycle through the real gateway, and preserve snapshot/access parity
+before proposing reuse. Do not turn timing from another checkout or a larger timeout into proof
+that this affected path is repaired.
+
+## LRN-20261013-CORE-BEFORE-VIEW — Product repair must not become a second understanding writer
+
+When original Evidence and issued identity reached the model but canonical participants were
+omitted, generating a personal backfill can conceal the producer's failure. Check meaning where
+ordinary core proposals become canonical understanding; correct the proposal and prove ordinary
+Person-filtered lookup before preparing a derived view. A dashboard may report missing understanding
+and rank/explain stored facts, but must not own a competing relationship writer.
+
+Save the generated candidate before semantic review, and pin/checkpoint approval to both proposal
+and delivered input. Prove interruption resumes without duplicate generation and altered bytes
+cannot reuse approval. Exact quotes and accounted sources protect provenance, not semantic quality;
+scripted judgments prove recovery mechanics only. Keep source-first live judgment and historical
+company correction separate. See [executed boundary proof](../reports/core-goal-participation-20261013.md).
+
+## LRN-20261013-PERSON-GOAL-RELEASE — Prove source meaning through canonical lookup and delivery
+
+An optional valid-reference contract can accept a proposal that omits a material Person. Exact quote
+validation and full catalog accounting still do not establish semantic completeness. Require a
+separate source-to-result review, with concrete feedback and explicit native correction, before
+publishing a personal view. Then prove the actual source → canonical Person tag → Person-filtered
+Goal read → saved priority/status/next → protected product boundary, including recovery, new sources
+and revoked inputs. Scripted reviewers prove mechanics, not model judgment.
+
+A later revision that inherits earlier support can erase a contextual participant if the compiler
+inherits only grounded references. Preserve both or explicitly replace the support. The current gate
+covers this recurrence without changing owner or adopting inferred goals. Keep material-role review
+and action authority separate. See [proof](../reports/person-goal-pipeline-20261013.md).
+
+## LRN-20261013-PERSON-REFERENCE-TRACE — Trace issuance before explaining missing links
+
+Canonical IDs do not appear in opaque exposed-handle ledgers. Reconstruct the handle from the saved
+Retrieval scope and access digest, verify a known selected Object, then compare Person exposure with
+native Goal output and durable fields. In three latest Alpen examples the Person was exposed and
+named in prose but omitted from participant fields; some older versions lacked exposure. This
+separates acquisition limits from model selection and persistence. Optional valid participant
+references do not prove material-person completeness or role-aware founder relevance. The saved
+comparison is an executable, asserted audit; no current runtime repair or live reliability claim
+follows from it.
+
+## LRN-20261013-PERSON-RELEVANCE — Ownership is one path to a person's relevant Goals
+
+A zero count for a canonical Person in Goal owner/grounding/context fields cannot support a claim
+that no Goals concern them. Company-owned Goals can contain attributed involvement and retain
+Goal → supporting Evidence → canonical Person bindings. Audit all those paths and original support
+before reporting absence. Keep explicit personal ownership, indirect source association, inferred
+pursuits, semantic relevance, founder priority and decision authority distinct. In Alpen, the
+direct-field count was zero while 14 Goal texts named Simanta and 13 Goals had canonical source
+paths to him. The company catalog currently fails to surface this involvement. Reusable evidence:
+[executed comparison](../reports/artifacts/simanta-relevance-audit-20261013/proof.json).
+
+## LRN-20261013-GOAL-MAINTENANCE — Qualify real profiles, recovery and covered history
+
+Check producer transaction visibility against the saved assessment snapshot before invalidating
+from delayed history; neither event ID nor timestamp proves unseen information. Completed journals
+may contain failed dispositions. Require an answered outcome for publication recovery. Native
+success/restart, late transactions, private visibility and fault controls are executable gates.
+
+Fixtures must exercise operating default configuration. A live inline-State host exposed Next and
+Outcome inheriting an incompatible protocol while Gap normalized it. The added composed gate runs
+Gap → Next → accepted expectation → Outcome → feedback → Next under that host profile, preserving
+the ingestion guard and source access. Decode strict stored JSONB through JSON mode. Compare stable
+saved read content; ephemeral product snapshots need not be equal. Preserve failed artifacts and
+unused allowance instead of rewriting or resetting them. See
+[scoped evidence](../reports/maintained-goal-view-20261013.md).
+
+## LRN-20261013-GOAL-DELIVERY — Verify maintained views before generating replacements
+
+Processed company State/Goals, implemented assessment code and a prepared founder view are
+separate delivery states. Original Alpen contains useful source-backed audit understanding but
+no Goal assessment or Next receipts; its independent assessment consumer has no durable progress.
+Runtime composition starts no worker, and the assessment worker does not automatically run Next.
+Check source/view counts, authorized principal scope, maintenance receipts, migration presence and
+actual composition before spending on a new assessment. Zero views are missing preparation;
+a saved failure is failed preparation; inaccessible/stale results require their own read status.
+Reusing existing understanding still preserves original-Evidence factual support and current access.
+Accumulated change events are not a one-call-per-event work estimate. See
+[read-only proof and operating gaps](../reports/alpen-goal-readiness-audit-20261013.md).
+
+## LRN-20261013-GOAL-BRIEF-RELIABILITY — Inspect whole provenance before spending on a diagnosis
+
+Creation time alone made a supported edit-date claim appear wrong. Preserve both source-created
+and source-updated times in the independent review and rendered-source gate before diagnosing a
+timing failure. The original finding and its withdrawal remain evidence. Do not spend a fresh
+candidate's calls until the actual violated requirement is established.
+
+A field at its character ceiling can end mid-word while passing schema validation. Fresh v9
+admission gives explicit sentence-end feedback and a native HTTP correction test proves rewrite,
+publication and zero-call replay; old metadata stays readable. Next's recurring citation family
+also needs success after correction, not rejection alone: the new native test corrects the uncited
+basis and completes within one injected repair. Neither proves live model reliability.
+
+Frontend error-state fixtures can pass while the production read query filters failures out.
+Follow saved attempt → authorized projection → visible UI on real data. Preserve exact version
+pins and previous completed work when surfacing failed newer attempts. See
+[actual result and limits](../reports/goal-brief-live-followup-20261013.md).
+
+## LRN-20261013-GOAL-SOURCE-BUDGET — Citation containment can erase useful progress
+
+The first live assessment finds relevant company State but lacks its original passages. Citation
+admission correctly rejects the broader account; the corrected answer retreats to a peripheral
+old ticket. Adding hydration after optional recall is insufficient when the retrieval allowance is
+already full. A fixture with spare space can pass while the real company fails. Reserve known
+canonical source capacity before optional recall, account complete bodies conservatively and make
+omissions visible. The executable gate reproduces a saturated optional bootstrap and proves
+original support reaches the model, native release/replay succeeds, and too-small budgets remain
+bounded. A real-Alpen zero-inference source-delivery gate complements it; neither proves live meaning.
+
+Model repair codes alone may still leave a repeated error unresolved: Next twice fails to declare
+its existing-work State in the factual segment. Preserve the failed proposal and separately verify
+successful live correction after clearer guidance. Whole-company authority reads also deserve
+actual data proof: skipping only non-document visibility-function calls preserves the exact company
+coverage digest and existing document controls, while one local read falls from ~31s to ~0.17s.
+See [failed candidates and final scope](../reports/goal-brief-live-20261013.md).
+
+## LRN-20261013-NATIVE-GOAL-BRIEF — Prove the producer behind the experience
+
+An authorized manual source review can make a convincing interface while leaving automatic
+understanding absent. Source grounding and exact-version injection guards do not establish an
+assessment pipeline. Keep concise presentation within the native released assessment, preserve
+its complete input authority and version/time identity, and exercise refresh → release → UI plus
+source correction and retry recovery. Missing conditions remain missing; do not reconstruct
+progress from intent prose or count assessed conditions as a completion percentage. A working
+injected-provider pipeline still needs independent live semantic review. The executable gates
+cover native brief references, correction/recovery, source invalidation and product release;
+see [proof and limits](../reports/fyralis-generated-goal-brief-20261013.md).
+
+## LRN-20261013-FROZEN-RUNTIME-RESOURCES — Freeze the executable resource closure before calls
+
+A Python-only source copy passed identity/Goal review preparation but failed QA after a paid Search:
+the runtime then loaded the omitted `evidence/signal_types.md`. Freeze required package data alongside
+source and parse that catalogue before provider contact. Qualification seeding must also use the
+current visible Goal catalogue watermark and version set for each ADD; the canonical writer's
+stale-catalogue rejection remains intact.
+
+Distinguish a completed durable turn from an unknown call. Here the original journal had one
+completed provider attempt and one persisted Search, so the same command reconstructed that Search
+and invoked only its pending answer. Preserve the failed receipts, original freeze and the
+hash-recorded resource supplement, and continue the same cumulative ledger. Do not reset an
+allowance or substitute an injected semantic answer. This one actual recovery qualifies that
+boundary, not a lower general failure incidence. See [proof](../reports/reconciliation-live-20261013.md).
+
+## LRN-20261013-DERIVATION-IDENTITY — Recovery must replace the revoked input closure
+
+Equal connection wording does not mean equal derivation. A content-only connection key caused an
+authorized clean review after document revocation to collide with an old connection whose uncited
+input was no longer readable. Preserve both review receipts and include complete Goal/Evidence/
+Object/State input identity in connection deduplication. Prove revocation hides the old connection
+and assessment, then prove a new clean review can publish a readable replacement. Rejection alone
+would miss the broken recovery path.
+
+Persist continuation through the last governed effect. Clearing a review cursor before optional
+consolidation creates a crash window after acknowledgment. Keep the pending review until its
+idempotent canonical writer completes; test interruption and recovery without a second model call.
+When borrowing a publication transaction, tell retrieval/State readers they are already inside a
+write transaction so they do not attempt to change isolation after statements have executed.
+
+## LRN-20261012-CHECKPOINT-VALUE — A corrected account is a transition, not an accepted final receipt
+
+Review first acknowledged account, actual subsequent acquisition and final account separately.
+In the four-call handoff screen R2 visibly develops U0→U2 after acquiring complete offered DA
+material; R1 does not. C2 already has that understanding before its control handoff. Final qualified
+prose, inquiry count and accepted publication do not isolate correction value or improved incidence.
+Scope-marker resaves are mechanical recovery unless the meaning actually improves. A genuine
+mechanism correction can still omit an optional source detail; preserve that limit instead of
+requiring an exhaustive reread ritual or hiding a fidelity defect.
+
+Count the whole job, including useful work before the check. Candidate credit proxy rises51.90%
+although one corrected account helps; cached input contributes72.06% of all attempted-job cost
+at the frozen comparison rates. Cache hits are cheaper but repeated context is still priced work.
+Native/client attention is not established by a text search of intentionally redacted stdout.
+User-directed overlap saves serial waiting but cannot provide a controlled serial latency result.
+Preserve observable sequences and qualification limits; mixed familiar-case results stop the
+candidate screen rather than licensing another synonym-and-retest loop. See
+[actual interaction, costs and proof](../reports/learning-handoff-screen-20261012.md).
+
+## LRN-20261012-TRACE-BOUNDARY — Compare the next decision before choosing a producer repair
+
+B1, H1 and B2 receive an identical DA incident preview. H1/B2 immediately open its complete
+observed body; B1 searches elsewhere. H2 receives a clear later inquiry lead, but neither develops
+the branch nor limits the account accordingly. Poor preview information alone does not explain
+these losses. All four read the same original execution note; B2's second Search rationale
+categorically assigns an unmapped TODO's identity. More retrieval is not automatically the remedy
+for a certainty error. Preserve source tiers, topic eligibility and public work-product chronology;
+the trace does not identify subjective attention or host-caused reasoning degradation.
+
+Audit the evaluator's scope separately. A missing delivery mechanism matters to the named broad
+validation floor but is not necessary to solve every narrow proof question; B1/H2 make no readiness
+claim. A conditional no-candidate can be useful, and an inquiry count is not the failure criterion.
+Existing instructions already ask for consequential leads/calibration. A proposed checkpoint
+intervention needs its own falsifiable semantic/economic gate, not an assumed improvement from
+another instruction. See [exact comparisons and sources](../reports/learning-stage-H-dependency-trace-20261012.md).
+
+## LRN-20261012-QUALIFICATION-PROVENANCE — Freeze receipts and audit every delivery producer
+
+Once an allowance references a receipt hash, enrich only a new exclusively written versioned
+sidecar. The Stage H preparation agent overwrote two aggregate proofs after B1 began; recorded
+constructors/inverse metadata changes recover exact ledger-matching bytes, but reconstruction
+must remain disclosed and never inherit a historical capture time. Preserve the changed capture,
+transcript and failed fixture. A read-only gate proves actual identity, rejects a mutated copied
+receipt with expected/observed/path feedback, then accepts explicit restoration.
+
+A downstream reviewer-packet extractor also omitted new selected-entry bodies and rejected-tool
+feedback although original native deliveries were complete. Inventory every producer, not just
+old material/history fields. Prove each assessed quote has an exact full delivered body, preserve
+source feedback and legitimate null no-candidate assessments, reject a missing copied field, and
+complete after explicit restoration. Packet omission is not model truncation or invented support.
+These mechanical guards improve qualification evidence; they do not judge account meaning.
+See [Stage H incidents and proof](../reports/learning-redesign-stage-H-20261012.md).
+
+## LRN-20261012-LEAD-AND-MEANING — Delivery, investigation and semantic preservation differ
+
+The Stage H native screen preserves mechanics yet fails its semantic floor. H2 received a short
+status preview and an existing DA inquiry, pursued other records, and did not preserve the
+consequential ordered-delivery/liveness branch in its broader validation account. Its topic-3
+receipts do not show a full E06 body read and then ignored; internal attention/cause is unknown.
+Whole-conversation visibility and current-seed citation authority must remain separate.
+
+B2 fully reads the execution note but assigns a separately located variable TODO to the EIP
+header discussion without type/producer mapping. Exact source access and valid references do
+not establish that inference. Let the model choose depth and meaning; source-grounded review
+identifies consequential omission/uncertainty loss without turning optional recall into a host
+quota. No-candidate and a new inquiry can both be warranted; neither is semantic proof by itself.
+Host tools improve 28.58% while total credit-equivalent is flat and fresh input rises 10.95%.
+Separate measured host work from native economics, partial timing and semantic value. See
+[completed screen and limits](../reports/learning-redesign-stage-H-20261012.md).
+
+## LRN-20261011-ACK-PROOF — Assert critical outcomes beyond accepted-tail recovery
+
+A scripted model/tool runner can acknowledge a valid result, then raise a test assertion. The
+production boundary intentionally retains accepted work when the tail fails, so assertions inside
+that runner can be concealed and a later intended correction may never execute. Collect critical
+receipts/counts/statuses as data and assert them after `run_pass`, including acknowledgment-loss,
+committed-publication-loss and accepted-sibling tests. A valid partial candidate lookup plus a
+novelty explanation must not be made invalid merely to force a planned test sequence. Reproduce
+suspected failures against historical constants before changing runtime policy. See
+[actual native qualification](../reports/learning-redesign-20261011.md).
+
+## LRN-20261011-EFFECT-BOUNDS — A smaller wire must not silently narrow valid support
+
+Effect-specific local output removes irrelevant scientific boilerplate but must retain existing
+primitive limits and all model-selected support. An aggregate 64-observation cap would narrow
+multiple previously valid cases. Compile deterministic canonical chunks with inapplicable positive
+roles false, preserve order/clauses, and prove 130 observations without truncation or invented
+independence. Structural defaults are limited to genuinely inapplicable fields; meaning, warrant
+and the explicit effect remain model-owned. Moving deterministic declared-policy checks before
+acknowledgment does not remove current authority or publication/writer controls. See
+[compiler/native proof](../reports/learning-redesign-20261011.md).
+
+## LRN-20261012-GOAL-COMMAND — Connect direction, attention, judgment and movement
+
+2026-10-12 founder correction: the separate outcome band and three lanes are too bulky. Keep
+this information attached to its Goal and reveal depth through zoom and selection. A default
+overview should help the leader scan a small set of important details with one primary interaction.
+The connected-card navigation is preserved; the multi-panel Home presentation is superseded.
+
+A Goal-centered Home becomes useful to a founder when the declared outcome, its recorded
+requirements, the Goals needing review, pending judgment and recent State movement are visible
+together. A recent update needs a path to the original record and the related Goal. Preserve the
+distinction between a contextual State link and assessed Goal progress or cause. The fixture
+proves this navigation and presentation, while live strategic interpretation still requires
+separate semantic evidence and admission. See the
+[executive workspace plan](../plans/fyralis-executive-workspace-20261001.md).
+
+## LRN-20261011-GOAL-BRIEF — Put authority and evidence beside the Goal assessment
+
+A founder opening a flagged Goal needs its assessed Gap, age and required
+judgment before a general trajectory or provenance inventory. An older Gap must
+stay visibly older even when a related Next run reports its own freshness as
+current. Put each source link beside the claim it supports; a recorded State
+change or active workstream cannot by itself prove Goal progress or cause.
+The mock browser verifies source and decision navigation and the scoped
+challenge prompt. This layout lesson does not qualify live strategic inference.
+See the [workspace plan](../plans/fyralis-executive-workspace-20261001.md).
+
+## LRN-20261011-GOAL-ENTRANCE — Begin with a reviewable Goal reason
+
+In the founder mock, aggregate activity counts and seven equal Goal cards delayed
+the declared company outcome and first actionable issue. Put recorded top-level
+Goals before the existing Goal attention reason and
+waiting judgment in the first screen, with a direct path to the full assessment.
+Keep user pins separate from system review flags, and do not turn a stale or
+missing assessment into a claim about business priority or progress. The
+desktop/mobile mock verifies the navigation; live executive insight remains a
+separate semantic gate. See the
+[workspace plan](../plans/fyralis-executive-workspace-20261001.md).
+
+## LRN-20261011-FROZEN-LOOKUP — Do not demand perfect recall against a moving pool
+
+A saved model account can legitimately wait for capacity while another sibling publishes.
+A current fuzzy search then finds the sibling, which was absent from the frozen lookup
+receipt. Demanding every current match turns valid acknowledged research into an exception.
+Do not repair this by pretending the model saw that ID or retrying reasoning blindly.
+Keep delivered/current/same-scope reference checks and semantic novelty reasoning; allow
+missed fuzzy possibilities. Prove partial review, missing/forged/reuse refusal, actual
+sibling publication, saved-result recovery and fresh-process exact replay.
+
+Likewise, a test must not require bootstrap to miss a valid record and Search to hit it.
+Prove successful synthesis from authorized delivered provenance with explicit retrieval
+gaps. Private input adapters leave product-readiness incomplete; qualify actual stored
+anchor formats through main typed reads, normal consumers and historical receipt replay.
+Ordinary safe source misses and explicit model corrections are not failed research if
+conclusions stay qualified and supported. Three successful sessions do not establish
+perfect recall or lower failure incidence. See
+[executed readiness proof](../reports/learning-alpen-readiness-20261011.md).
+
+## LRN-20261011-BACKLOG — Filter before bounding, and separate record completeness from scope
+
+Increasing a stored backlog cap does not increase useful visibility when SQL first
+selects the oldest100 and only then applies relevance. Prove a late relevant case
+after100 unrelated ones through issuance, native correction and canonical settlement.
+For a bounded opportunity list, derive least-recent issuance from durable existing
+requests and test rotation after restart. Issued opportunities remain distinct from
+semantic review or automatic closure; preserve useful uncertainty without a quota.
+
+Thev38 company-history counterexample shows another selection/completeness confusion:
+complete cited record bodies forced all neighboring owner history. Check explicit
+started/requested cursor scopes mechanically; let the model decide additional research
+scope. Verify full-material citation can complete through actual native publication,
+and unfinished explicit paging still gives actionable feedback and completes. Search
+all prompt consumers as well as the guard: stale native instructions can retain the
+same demand even after code changes. Do not claim live quality or lower incidence
+from these scripted gates. See
+[executed repair](../reports/inquiry-capacity-maintenance-20261011.md).
+
+## LRN-20261010-POOL-REVIEW — Review the current case, not only its headline
+
+A historical inquiry can already acknowledge a partial repair in its working state
+while its question remains open for a narrower evidence need. Read question, working
+state, next-needed evidence and later source together before recommending an update.
+In the100-case review this removed eight redundant update recommendations. Conversely,
+an explicit source correction can answer a local question without new synthesized State:
+the binary approval gate was configured and its specific run approved, despite the
+earlier observation used to open the inquiry.
+
+Research value and task urgency are separate judgments. Moving a defined acceptance
+check back to its source task must preserve the clue, qualified uncertainty and case
+history; it must not declare completion or erase security remediation. Sharing a theme
+does not establish equivalent resolution needs. A proposed duplicate must preserve all
+original scopes and basis. Keep semantic recommendations separate from exact-ID/quote/
+coverage checks, actual native lifecycle effects and broad answerability qualification.
+See the [whole-pool review](../reports/learning-open-inquiry-review-20261010.md).
+
+## LRN-20261010-HISTORY-SCOPE — Complete records do not select every owner record
+
+The live335-batch test confirms that every quotation in an unresolved-inquiry proposal
+was present in complete delivered statements. Yet the cited bounded trajectory's
+`context_truncated` flag made the host require the whole company's461 observations,
+forcing78 pages. Bounded candidate selection is not a clipped record. A mechanical
+coverage check must not turn an exact cited fact into an implicit semantic decision
+to read every unrelated owner dimension. Keep full original record delivery, current
+authorization and explicit cursor controls, while making meaningful research scope
+the model's choice. Small25-record completeness tests and local18-record live gates
+cannot establish behavior for large company owners.
+
+Completed replay and pending-publication recovery are different operations. The live
+completed gate preserves all118 roots. A pending recovery retries capacity admission
+without research and marks its nonfinal receipt replayed;117 other roots remain exact.
+Preserve the initial assertion rather than rerunning after the marker has changed and
+claiming immutable replay. A between-conversation token threshold cannot promise a
+hard per-conversation ceiling when usage is reported only at completion. Record actual
+usage, stop before another call and keep callback-byte measurements separate from a
+conservative reservation. See the
+[live receipts and scope diagnosis](../reports/learning-v38-live-alpen-20261010.md).
+
+## LRN-20261010-LOCAL-SETTLEMENT — Test distinct outcomes and their successful correction
+
+No new reusable claim does not mean an existing local question remains unanswered.
+A missing settlement outcome can make a valid judgment operationally impossible; add
+the explicit outcome through the existing canonical store before adding new machinery.
+Prove malformed request → actionable correction → accepted effect → interrupted completion
+→ exact replay, while preserving current support/access and required maintenance.
+Closure counts alone do not prove useful judgment: STR-3251's possible fix still needs
+checking, and the short Chainflow Testing II question governs material retained resources.
+
+Persisted host delivery receipts are bookkeeping, not new research. A shared context-save
+helper that resets freshness for both can force redundant explanation submissions. Keep
+digest/CAS and delivery persistence, while invalidating only for actual source/history
+research. Expected unavailable sources must reach the model as recognized, safe, actionable
+tool errors; typed MCP output validation must not hide that feedback as an unexpected error.
+Keep absent/private/future/other-tenant misses indistinguishable and unexpected/access
+faults separate. Current-code replay of actual saved model results proves compatibility,
+not new semantic quality or SQL read-only connection support. See
+[the bounded core proof](../reports/learning-core-completion-20261010.md).
+## LRN-20261010-006 — Ordinary semantic editing can strand wording-bound delivery
+
+The real direct Learning probe completes three existing-inquiry questions, but every final
+next-evidence description differs from its lookup resolution wording. The host's exact equality
+condition consequently adds no coverage IDs. The shutdown case needs review, then explicit
+manual copying and an explanation refresh; another case proactively copies its reviewed ID.
+Do not count completion or stored lookup receipts as evidence the intended host-owned coverage
+was exercised. Audit raw model submissions against acknowledged output and exact delivery keys.
+Semantic wording evolves legitimately; durable delivery binding must survive that while current
+authority, explicit reuse and model meaning remain checked. No follow-up contract change is
+proved by this observation. Missing referenced sources outside a selected corpus should also be
+distinguished from absent real-world outcomes; here generic tool errors are bounded as retrieval
+gaps. Evidence: [learning-direct-live-20261010](../reports/learning-direct-live-20261010.md).
+
+## LRN-20261010-005 — Host filling does not remove model-owned bookkeeping from the contract
+
+The new five-session live gate fails before Learning when Assimilation still authors an
+unnecessary reviewed-ID list. The host already supplies complete-catalog coverage, but explicit
+IDs are retained and checked. After full correction the model copies Bridgeout's ID into an
+alert question whose exact lookup is empty; the supported distinction does not cure the reference
+mistake. Every ID exists. Clearing only those lists and running the unchanged helper/reviewer
+passes both component checks without changing meaning, but no live correction or publication
+is thereby established. An instruction or host union cannot demonstrate that a remaining model
+field is harmless. Prove the actual model contract and correction path, not rejection alone.
+Preserve the exhausted gate; do not count its stopped stages as better selectivity or resample
+to hide failure. Evidence: [learning-host-live-20261010](../reports/learning-host-live-20261010.md).
+
+## LRN-20261010-004 — Track delivery mechanically; authorize completed history separately
+
+An already delivered lookup page should not require another model-authored list to establish
+reference coverage. Bind the exact question and resolution need in the host journal, preserve
+explicit invalid IDs, and rerun canonical admission. Coverage may be durable across a pause;
+it does not establish semantic review or equivalent questions. A complete candidate packet
+can remove manual copying while still requiring an explicit model distinction or reuse choice.
+
+Freshness and access are different requirements. Completed Learning still needs today's
+permission to its old Goal and feedback dependencies; it does not need that Goal version to
+remain current. New work still does. Prove a later real Goal revision followed by fresh replay,
+unchanged full-table roots and source/feedback revocation controls. Here both original Alpen
+failure targets replay their early/later results with zero provider attempts and exact118 roots.
+Retain original failed qualification and frozen runtimes; this repair does not retroactively
+establish semantic selection quality or lower live error incidence. Evidence:
+[learning-host-bookkeeping-replay-20261010](../reports/learning-host-bookkeeping-replay-20261010.md).
+
+## LRN-20261010-003 — Replay after later semantic changes is a separate gate
+
+Immediate replay after each successful phase can pass while replay of the same completed
+Learning pass fails after ordinary later intake. In the final-runtime Alpen pair, both arms
+legitimately revised an alert-exit Goal from the combined silence to the remaining payout-only
+exit. Early Learning retained version1; the existing active-version authorizer ran before the
+completed receipt return and denied it after version2. Four other phases replayed with zero
+provider attempts and unchanged118-table roots. The successful inline replay did not cover
+this interaction. Preserve freshness/permission rejection while separately defining and proving
+authorized historical receipt retrieval; do not bypass authority to make a replay gate green.
+
+Also distinguish a real identifier from its use authority. Both live reference mistakes used
+existing catalog inquiry IDs without lookup-bound novelty authority; each corrected successfully.
+Count actual complete proposals/tool submissions and separate advisory full-repair requests and
+ordinary novelty-review feedback. Fewer physical sessions alone does not prove fewer mistakes.
+Evidence: final-runtime-inquiry-comparison-20261010 and its provider-forbidden restart audits.
+
+## LRN-20261010-002 — Prove reconstruction, delivery and correction together
+
+Filtering absent historical handles can remove a crash while losing still-authorized useful
+State. In the saved Alpen failure, identity changed bootstrap membership, but the missing owner
+still belonged to an exact prior Search. State was selected before that Search exposure was
+restored. Reconstruct the existing authorized membership before routing; prove the original
+entries survive preview, validation, publication and replay. Keep stale/private/unknown controls
+alongside positive fixed-point retention. An Object lookup also needs its computed State delta
+in the actual MCP result; a session root changing is not evidence the model received State.
+
+A local reviewer requesting full repair needs an executable full-context next step. Target paths
+alone must not route it back into the same inadequate review. Prove rejected proposal -> explicit
+fallback -> supported State/Goal publication -> replay within unchanged attempts. Preserve the
+already exhausted live failure rather than resetting it to demonstrate success.
+
+Current live correction succeeds after wrong-kind and invented local-reference spellings, but
+that does not establish fewer reference mistakes. A completed unmatched flow and good source
+reasoning do not repair a failed comparison. Regressions, actual saved receipts and the failed
+comparison remain separate in the [proof](../reports/learning-state-handoff-proof-20261010.md).
+
+## LRN-20261010-001 — A completed candidate flow cannot rescue a failed paired quality test
+
+A stopped arm has fewer published questions because work failed, not because its selection is
+better. The Alpen comparison matches initial data/context/schema and changes only selection
+wording, yet a shared State-reference refresh fails on the baseline trajectory after its first
+publication. Successful current-arm continuation proves that trajectory's behavior; it does not
+establish lower trivial-opening incidence, a wording-caused improvement or repeated reliability.
+
+Keep executable results separate: matched driver failure stops another repeat; the originally
+planned current continuation retains its original allowance and has its own receipt. The final
+qualification explicitly sets matched_comparison_qualified=false despite current completion.
+Review source-backed choices in both arms fairly and preserve all rejected work. Primary-agent
+review after operational arm inspection is not an independent blind semantic evaluation. See
+the [qualification](../reports/inquiry-selection-proof-20261010.md).
+
+## LRN-20261009-013 — Prove that host continuation instructions are executable
+
+A correct read guard can still give unusable feedback. In the real Alpen continuation it returned
+pending reads as a tuple, while the conversation handle walker only visited lists/dictionaries.
+MCP later serialized that tuple to an array, hiding the transport mistake; the canonical State ID
+then failed the model tool's issued-handle decoder. Normalize containers before encoding and
+prove feedback -> exact next read -> full material -> accepted submission over actual MCP.
+Rejection alone or a model's eventual workaround does not qualify the instruction.
+
+Keep the repair narrow: do not issue unknown references from a rejected proposal, weaken scope
+checks or hot-edit a frozen live run. Pair actual saved-data read proof with deterministic MCP
+correction, and distinguish fixed mechanics from a new live-model qualification. Count coverage
+from complete page chains/retained receipts: rereading an early page does not erase completed
+scope. Pending receipt evaluation times may change while acknowledged research remains exact.
+
+Do not infer original-source availability from a ticket mentioned in other content, or infer
+complete usage from a checkpointed CLI conversation with no terminal token report. Preserve
+these boundaries alongside useful connected findings; live selection of new questions does
+not prove follow-through on existing inquiries. Evidence: the
+[processed Alpen qualification](../reports/learning-processed-alpen-20261009.md).
+
+## LRN-20261009-012 — Separate acknowledged research from capacity-dependent publication
+
+A model result can be durable while its new inquiry cannot fit the frontier. Treat that known
+condition explicitly, retain the existing completed attempt and unfinished seed, and retry
+admission with current authority rather than invoking the model again. Keep pending publication
+separate from accepted publication, budget-paused research and an unacknowledged provider call.
+Allow independent siblings to finish and require explicit worker recovery, not polling retries.
+
+Turn the Alpen capacity incident into an executable core: create a real full pool through normal
+store admission, perform Search/explanation, retain the pending result, free one slot through
+supported closure and publish/replay after restart without another invocation. Exercise the same
+flow over MCP and worker boundaries, including real budget pauses, bounded quote correction,
+post-commit interruptions and source revocation. Mechanics do not qualify live question value.
+
+Respect existing persistence meaning: a failed-only error column is not a pending-work marker.
+The attempted reuse failed its constraint; remove the misuse rather than weakening it. Hydrate
+strict saved JSON with the runtime's JSON path, verify manifest cardinality, and preserve raw
+failed receipts alongside unique final membership. Evidence: the
+[publication recovery report](../reports/learning-publication-pending-20261009.md).
+
+## LRN-20261009-011 — Prove cross-producer follow-through and preserve original research scope
+
+A shared inquiry table and visible question catalog can conceal a creation-origin dependency:
+the Learning frontier required a seed that ordinary intake never writes. Reproduce through the
+actual intake/admission/store producer before repairing the reader. Use existing persisted
+opening focus for intake; preserve Learning's complete original seed population rather than
+substituting its narrower support-owner routing focus. Keep scope/access/target authority intact.
+
+Turn the earlier LRN-20261009-004 warning into an executable gate: opening -> fresh issued
+Discovery -> full MCP preparation/material -> normal progress -> later Search and supported State
+closure -> lost-acknowledgement recovery -> zero-call replay. Cover visibility, relevance, pending
+claims and original Learning scope too. Distinguish test setup errors from the reproduced defect;
+retain failed receipts and compose qualification from the final unique passing memberships.
+Saved real-data eligibility establishes availability, not question value or deep learning.
+Evidence: the [intake resumption report](../reports/intake-inquiry-resumption-20261009.md).
+
+## LRN-20261009-010 — Empty revision fields do not establish missing model context
+
+Trace the writer and hydrated model request before proposing duplicate storage. New Learning
+inquiries retain their full finalized account in materiality and next evidence in resolution_need;
+working_state/next_needed are later revisions. Discovery falls back to the initial fields.
+The focused EE report incorrectly inferred lost research from null revision columns even though
+materiality exactly equaled its complete 2,810-character outcome. This supersedes that part of
+LRN-20261009-009 and the preceding live report/journey diagnosis.
+
+Prove subsequent delivery, not just storage or replay: open an inquiry, add ordinary later
+observed State, reconstruct the loop/model, compare exact discovery/prepared/MCP notes, publish
+supported progress and restart/replay without invoking the model. Keep saved real-record parity
+separate from scripted future continuation and live semantic quality. Preserve an omitted-read
+harness failure; the host's needs_material guard was correct. Evidence: the2026-10-09 initial
+inquiry context report and regression.
+
+## LRN-20261009-009 — Qualify reference scope and replay freshness separately
+
+A syntactically valid or genuinely issued reference still belongs to a particular consumer's
+authority. In the focused live test, the inquiry selection returned a real writable reference
+that worked, while identity rejected a real semantic Evidence handle outside its own issued
+support scope. The normal full correction succeeded. Do not describe the latter as fabricated
+Evidence, or transfer one capability's reference authority to another silently. Full corrections
+can also change proposal scope; success alone does not prove isolated repair or sibling retention.
+
+Replay proofs must name when they run and what context changed. All four phases replayed
+immediately, but an earlier Learning receipt was denied after later intake revised one of its
+Goals. The existing reader requires current active Goal versions even for frozen orientation;
+the latest Learning receipt replayed after restart. Keep that freshness policy distinct from
+permission revocation and unchanged-source durability, and preserve the denied receipt. Do not
+weaken the guard to turn the qualification green. Working-account persistence is another boundary:
+the existing inquiry retained later Learning progress, while the new EE inquiry's research lived
+in its outcome rather than initialized inquiry working fields. Evidence: the2026-10-09 focused
+live inquiry handoff report and zero-call/118-table restart receipt.
+
+## LRN-20261009-008 — Verify final selection and deliver every newly issued writable context
+
+An empty initial inquiry list does not prove automatic matching failed. In the actual later Alpen
+case, applying identity bindings activated the relevant inquiry and enabled lifecycle operations;
+the coordinator's new-context review checked only State and Goals. Inspect both sides of that
+transaction before attributing the failure to selection. Treat newly issued inquiry references
+and working context as review prerequisites too, preserve them through bounded correction, and
+route corrections needing lookup to a tool-capable path. A model cannot use an exact handle the
+host never delivers, and a generic unissued-handle message does not explain the remedy.
+
+Automatic activation is not exhaustive semantic discovery. Explicitly load a visible existing
+inquiry against real new Evidence through the existing lookup, within the same activation budget,
+then use normal admission. Keep novelty IDs reuse-only and never manufacture update handles.
+Check revocation at recovery and receipt-only replay. Prove actual progress plus supported sibling
+publication and zero-call replay; rejection alone proves containment. Scripted correction of the
+saved original proposal succeeds with one reference change inside complete rollback, but live
+model correction remains unqualified. Evidence: the2026-10-09 inquiry-update-handoff report.
+
+## LRN-20261009-007 — Visible inquiry IDs and generic repair feedback do not make lifecycle writes usable
+
+2026-10-09 correction: the empty lists below were the delivered initial contexts. Subsequent
+complete-rollback reconstruction proves candidate identity application activated two inquiries.
+Their references were omitted from new-context review; see LRN-20261009-008. The catalog-authority
+and generic-feedback lessons remain valid, but this case does not prove activation failed.
+
+A complete novelty/reuse catalog is not writable inquiry context. Both native qualification arms
+had no activated inquiries or enabled lifecycle operation but manufactured lifecycle handles from
+catalog IDs. The dynamic wire accepted those shapes; final-context conversion correctly rejected
+the unissued references. Three proposals per arm repeat the failure when feedback supplies only
+the generic unissued-handle error, `path:response` and no targets. Name the exact invalid row/token
+and reference authority when repairing this boundary; preserve legitimate later-issued context
+and never grant mutation authority merely because an inquiry is visible.
+
+Scripted correction can publish/replay because the fixture knows which field to remove; live
+models may receive too little information to make that correction. An executable four-case
+reference-family regression proves containment, successful full resubmission and zero-call replay,
+while the paired live failure remains a separate recovery gap. Early source-to-Learning success
+does not qualify later evidence use, synthesized insights or opening-value improvement. Evidence:
+the2026-10-09 native inquiry-selection report and immutable rollback/call receipts.
+
+## LRN-20261009-006 — Preflight semantic prerequisites before interpreting zero output
+
+A selection prompt that requires inquiry lookup cannot be qualified in a tool-free harness.
+Zero openings can reflect an unmet capability prerequisite; do not score it as successful
+selectivity or proven rejection of useful questions. Freeze an actual executable tool inventory
+and exercise required lookup/source reads before paid calls. The corrected diagnostic now lists
+and executes those capabilities through actual MCP HTTP before model launch.
+
+Keep raw question assessment separate from whole proposal acceptance. A schema-valid native
+response can invent contextual handles; trusted rejection establishes containment, and a valid
+question-only projection does not establish corrected publication. A staged rediscovery packet
+also does not prove durable retention or unknown future payoff. Compare baseline choices fairly:
+an already-reported confirmation contact and its unreported consequential decision are different
+questions. Evidence: the2026-10-09 matched live inquiry-selection report and preserved failures.
+
+## LRN-20261009-005 — Inquiry value includes grounded explanatory potential
+
+Authority-correct, precisely scoped uncertainty is not automatically worth a
+persistent inquiry. A generic severity statement can turn routine missing proof
+into a checklist backlog even when the prompt says to avoid routine monitoring.
+Require a specific consequence or grounded puzzle to explain. At the same time,
+requiring an immediate decision or demonstrated payoff excludes exploratory value:
+one anomalous observation can challenge an account before its eventual importance
+is apparent. Preserve the clue, separate the proposed connection from fact, and
+qualify both routine-question suppression and exploratory-question retention on
+source-backed cases. Shared prompt delivery and scripted acceptance are not proof
+that a live model applies the distinction correctly.
+
+## LRN-20261009-004 — A shared inquiry table is not a complete Learning lifecycle
+
+Due-work predicates require a running consumer. A worker test that directly calls
+`run_once` cannot certify dispatcher deployment. A common inquiry primitive also
+does not prove producer-neutral resumption: a join to Learning-created seeds can
+exclude ingestion-created cases while still showing their question catalog.
+Automatic `KEEP_OPEN` for omitted cases preserves uncertainty but is not explicit
+investigation or semantic progress. Verify source startup, cross-producer handoff,
+source-grounded advancement/closure and full-capacity publication recovery as one
+flow. Read native tool receipts before treating an empty ordinary Search journal
+as zero Search. Keep legitimate uncertainty and scope distinctions separate from
+backlog counts; greater closure volume alone is not a quality gate.
+
+## LRN-20261009-003 — A bounded read needs an exact continuation
+
+Larger ranked Search cannot guarantee completion of a selected source/history:
+ranking may return the same subset. Keep selection distinct from full reading.
+Preserve full records, issue an exact next cursor, save delivered membership, and
+reject submission while a selected read remains unfinished. Recheck access on
+replay/resumption and refresh explanations after new pages. Server and scripted
+HTTP completeness do not certify live display, attention or corpus recall.
+
+## LRN-20261009-002 — A research index is not a full-text delivery receipt
+
+The Alpen335 screen indexed 673 State versions, but its initial prompt and
+material-read payloads supplied only 103 distinct full answers. An index preview
+supports selection; it does not prove that the model opened the complete answer.
+Count initial full statements, distinct complete reads and preview-only entries
+separately. Retrieval truncation describes omitted history or source candidates;
+it is not evidence of transport truncation. A server result receipt proves the
+payload supplied at that boundary, not every character of the client display or
+the model's attention. Keep those limits explicit in semantic-quality claims.
+
+## LRN-20261009-001 — Saved model completion must survive publication backpressure
+
+The Alpen335 Learning screen saved three completed inquiry proposals before
+opening them. Its source already had 100 open Investigations, matching the fixed
+admission cap. The capacity exception escaped the MCP submission and final pass
+recovery, leaving completed model responses inside unfinished host journals.
+Provider completion and durable proposals are not publication completion. Treat
+observed admission capacity as a recoverable host condition, preserving the valid
+proposal and explaining the required next action; another model conversation or
+a larger cap alone does not prove recovery. This screen demonstrated the defect,
+not an implemented backpressure repair.
+
+## LRN-20261008-001 — Resource exhaustion must not invent a semantic stopping point
+
+A fixed Search count can terminate a consequential investigation while useful
+leads remain. Removing it without retaining an aggregate guard loses operational
+control. Keep the resource guard separate from the model's explanation judgment,
+save exact issued research and the pending tool before stopping, and require
+explicit continuation after current access checks. Preserve accepted siblings and
+all previous checkpoints. A saved explanation and Search rationale can guide a new
+session; they do not restore hidden reasoning or make an unacknowledged timeout
+safe to retry. Mechanical continuation through eight Searches is not proof of
+deeper discoveries or complete company understanding.
+
+## LRN-20261006-001 — A copied continuation needs a retirement gate
+
+`CREATE DATABASE ... TEMPLATE` copies the whole PostgreSQL database. A new
+copy for every recovery attempt can consume tens of gigabytes even when each
+run bundle is small. File-age cleanup postpones the problem and can obscure
+which copy is the live recovery head. Retain immutable manifests, logs and
+failure receipts, but retire a copied ancestor once a verified successor
+exists, with a current head, predecessor checkpoint, paused runs and external
+sources explicitly protected. Recheck database identity and active connections
+at the drop boundary and record each removal in a receipt.
+
+## LRN-20261001-001 — An executive preview must preserve the path from belief to source
+
+A Goal card that states a condition without a visible Gap, source and freshness
+can look decisive while leaving a leader unable to judge it. Put the Gap and
+its freshness beside the Goal, distinguish recorded State updates from inferred
+impact, and make the original authorized passage one action away. An authored
+mock Ask answer must not be reused for unrelated questions; admitting no
+authored answer preserves trust better than a fluent mismatch. Connected
+findings become useful when the leader can see chronology, counterpoints, a
+possible test and what observation would change the view.
+
+## LRN-20260929-002 — Validator errors need repair coordinates
+
+A model can supply a correct multi-source answer but fail one mechanical field.
+When a host flattens that rejection to `path: response`, a complete rewrite
+can lose supported siblings. Preserve a precise existing path or canonical
+call ordinal at the validation boundary, show the reviewer only that row and
+its full source support, and revalidate the assembled proposal. A row scope
+must also protect decisions within that row; an Object-level patch can still
+drop a second belief unless the patcher checks it. If the host cannot name a
+trustworthy path, a counted full repair remains the honest fallback.
+
+## LRN-20260929-001 — Mechanical full repair can erase correct semantic meaning
+
+The first batch-38 relationship-coverage proposal preserved the complete
+attributed Swan explanation. Its only observed rejection was an unqualified
+local Object reference that accepted identity decisions resolved uniquely;
+the full model rewrite published but dropped the meeting-leadership part.
+Resolve a mechanically unambiguous accepted reference at the host boundary
+and test the saved proposal without another model call before asking for a
+semantic rewrite. Keep ambiguity and authority strict, and score the final
+published answer rather than the first proposal or route count alone.
+
+## LRN-20260928-009 — Normalize model local IDs before issuing durable identity
+
+A native proposal may spell a new local ID as `S2/N1` even when the identity
+service expects `N1` within source `S2`. If the host stores the whole string,
+later binding prefixes it again and rejects valid initial State after paying
+for a full semantic rewrite. Normalize the current source prefix at the wire
+boundary, reject a foreign source prefix, and test identity creation,
+same-source references and initial-State binding together. Replay the saved
+live proposal to prove the host fix without attributing a second model's
+quality to it. Successful route publication still needs source-first semantic
+review; the five-batch qualification missed a material Swan partner outcome.
+
+## LRN-20260928-008 — Goal participant scope and ownership need different proof
+
+The v25 Alpen first proposal gave two supported company Goals an additional
+product participant that the cited Evidence had not explicitly bound. The
+canonical Goal writer and store both enforced occurrence binding for every
+grounded participant, causing a paid full rewrite and then rejection. An
+additional visible Object can be part of a supported desired outcome without
+becoming its owner or claiming an exact source occurrence. Keep owner
+authority and source support strict, check participant visibility on write
+and read, and evaluate semantic precision separately. A validator change must
+reach persistence and readback; otherwise prevalidation can pass while the
+writer rejects the same proposal. The saved first response publishes under
+this distinction, but fresh-model coverage and cost still require a live gate.
+
+## LRN-20260928-007 — Late context needs local review and full final validation
+
+Tentative identity can expose prior State after an otherwise complete model
+proposal. Requiring a fresh whole-batch answer spends tokens restating
+unaffected decisions. Preserve the proposal, let the model amend only affected
+rows or explicitly request broader review, then validate the complete assembled
+decision through the same atomic host path. A small patch is a cheaper model
+interface, not reduced admission authority or proof of semantic completeness.
+The patch boundary must be row-level and host-derived: replacing a whole
+Object section can silently drop unrelated decisions. The replacement schema
+must match the saved proposal's canonical form, and every new citation must
+have its full source text in the review packet. Contextual participants can
+make a prior row relevant even when its owner differs from the newly exposed
+Object. An edit outside those bounds should use the counted full-repair path.
+
+## LRN-20260928-006 — An atomic semantic decision needs one transaction and separate link meanings
+
+Preparing a model decision outside PostgreSQL is insufficient if identity
+commits before State/Goal admission. Persist the pending proposal, then run the
+existing canonical writers and route acknowledgement under one borrowed
+transaction; a rejected proposal must roll identity back as well. Readers in
+that transaction must borrow its isolation rather than issue a new
+`SET TRANSACTION READ ONLY` after writes. A contextual Object link needs its
+own field: using source-bound IDs would claim an occurrence the Evidence lacks,
+while dropping the link loses useful inferred relationships. Filter such links
+at readback so later access loss or merge does not leak an Object.
+
+## LRN-20260928-005 — Identity quotes need raw support, not model punctuation
+
+A model can preserve every word of an identifying transcript passage while
+dropping a comma. Requiring its quote's punctuation byte for byte creates a
+paid repair without improving identity safety. Accept only a unique ordered
+same-word span, bind the exact whole-token mention and store the raw source
+passage as support. Test repeated passages and altered words negatively;
+do not apply this tolerance to explicit raw occurrence indexing.
+
+
+## LRN-20260928-004 — A preview's retention must not fund another preview
+
+A bounded selector can become unbounded when the caller retains its own
+previewed entries and the next preview adds those entries to a fresh allowance.
+Compare retained entries with the current context's ordinary selection first;
+credit only previously delivered entries the new selection displaces. This
+preserves continuity across changed contexts while making repeated views reach
+a fixed point. Test the fully rendered prompt as well as the router's entry
+count; State text, Object cards and schema all contribute to the actual limit.
+
+## LRN-20260928-003 — A batched lookup needs per-need failure boundaries
+
+One mistaken exact locator should not discard independent valid Search needs.
+Treat an unavailable natural-language shorthand in a mixed request as an
+explicit empty need, never a topical substitute, while retaining strict
+failure for single and typed exact reads. The distinction preserves both
+useful sibling results and honest source coverage.
+
+## LRN-20260928-002 — A review digest needs a stable request snapshot
+
+A validator that rereads a mutable context builder can change the context
+between proposal validation and digest finalization. Make the builder return a
+settled view and validate the issued snapshot; if admission itself changes the
+view, revalidate before issuing a digest. Keep finalization's stale-context
+check for real later changes. This is a workflow correctness property, separate
+from the model's semantic quality.
+
+## LRN-20260928-001 — A complete-context gate can add repair cost without checking meaning
+
+The Alpen Goal ADD gate required full owner catalogs, yet it did not establish
+that a proposed outcome was new. This drove paid repairs and duplicate host
+lookups. Preserve source, owner, access and version checks, and let the model
+compare earlier Goals using scoped lookup when necessary. Exposing the actual
+amendment schema and mapping uniquely supported transcript speaker quotes to raw
+offsets addresses separate avoidable rejections. A compact live screen finding
+one missed Goal does not establish full-workflow coverage: it also missed a
+different Goal and used a smaller context. Keep semantic quality as a separate
+source-first gate.
+
+## 2026-09-27 — One CLI invocation can contain many model requests
+
+Native same-conversation mode preserves CLI rollouts even though the base
+command requests ephemeral execution. Matching exact thread IDs can recover
+completed reasoning-item timing and partial per-request usage after a timeout.
+Do not read hidden reasoning content. Stdout observations/heartbeats alone can
+miss real progress, and missing final usage does not mean all usage is unknowable.
+Keep recovered completed-request totals as lower bounds; unfinished generation
+and silent intervals remain unknown. One physical application call is not one
+backend model generation, and a large final message may itself take minutes.
+See [investigation](../reports/hybrid-timeout-root-cause-audit-20260927.md).
+
+Same exact draft subsequently completes in446.55seconds on its authorized retry,
+with118.18seconds recorded reasoning and251.07seconds final-message generation.
+Do not transfer a timeout's hypothesized cause to the prompt as a deterministic
+regression. A smaller instruction packet can produce more useful knowledge and
+longer final output; measure source quality, actual company visibility and final
+generation alongside prompt length. See
+[retry](../reports/hybrid-simplified-draft-retry-20260927.md).
+
+## 2026-09-27 — Audit rendered instructions and native actor semantics
+
+The executed native prompt can retain a partial tool prohibition while later
+sections require additional registered lookups; shared guidance plus concatenated
+native/recovery sections must be audited as one rendered request. An adapter's
+author_locator can be a Notion last editor, which does not authenticate the
+document's first-person speaker. Reporter/editorship, pursuing entity and Goal
+standing are separate judgments. Check native metadata before applying a generic
+first-person ownership rule.
+
+The hybrid simplification cut instruction characters by 31.51% with unchanged
+data and schema, but both matched calls timed out before final output. Mechanical
+reduction cannot establish faster reasoning or semantic preservation. Preserve
+unreported timeout usage as unknown and distinguish successful tool return from
+successful semantic completion. See
+[audit](../reports/hybrid-prompt-audit-20260927.md).
+
+## LRN-20260927-001 — Identity formats must share proven locator normalization
+
+The native wire rejected `Turnkey` in a uniquely quoted lowercase `turnkey` span,
+while ordinary anchoring already handled the first-letter spelling difference.
+The unchanged complete terminal then published/replayed under the aligned host
+without a paid repair. Check the other supported format before treating a lexical
+rejection as missing semantic evidence; preserve exact quotes, raw source spelling,
+boundaries and ambiguity negatives. A fresh prompt pair that recovers a previously
+missed Goal in both arms has not demonstrated its historical cause, even when one
+arm improves company visibility or emits more useful material.
+
+## LRN-20260926-003 — Prove admission policy through the transactional writer
+
+Removing a staging check does not remove its compiler/admission/writer copies.
+The mechanical cleanup left source-time/quality vetoes in State publication and
+trigger intersection in Investigation admission. Exact unchanged answers and
+reissued handles also exposed workflow markers incorrectly treated as authority.
+Trace one supported proposal through parsing, canonical preview, actual commit
+and replay, pairing it with invalid handle/access/version controls. Later identity
+creation must extend durable local mappings when replaying correction receipts.
+Finite passing tests establish those boundaries, not absence of all future false
+rejections or live semantic completeness.
+
+## LRN-20260926-002 — Partial projection does not mean every owner's context is missing
+
+A canonical catalog can be complete while model projection omits an unrelated
+Goal whose grounding Objects are not in view. Check completeness for the owner
+being changed before requiring another lookup. Similarly, new State on other
+Objects does not require restaging a revision of an already issued entry/Goal.
+Close native no-op identity before settling a draft; otherwise terminal context
+refresh can discard valid work and trigger an extra physical call. Empty pending
+intent after wire failure is not material work. Test corrected intent and retained
+rejection of real omission together. Inspect tool traces, since a published run's
+repair counter can stay zero despite staging detours. See the
+[quality audit](../reports/native-quality-audit-20260926.md).
+
+## LRN-20260926-001 — A correct mechanical rejection can expose a producer bug
+
+Do not relax authenticated-author validation when a known Person lacks the
+reader's canonical author key. In the v12 source packet, a native Slack actor
+was an exact candidate but not an author_candidate: imports had written
+provider-specific user-ID keys while generic readers expected author/full-locator.
+Adding the exact key to the same Person restored the source-backed author context
+and made the original rejected proposal valid. Check every producer, including
+the separate Jira importer, and preserve native binding keys. This adds references
+to one identity; it does not create same-name Objects. Existing-data repair must
+advance registry versions before taking a new frozen snapshot. See the
+[live audit](../reports/mechanical-validator-live-gpt6-20260925.md).
+
+## LRN-20260925-006 — A repair can expose a host defect
+
+Audit each rejection against the submitted draft, exact source and accepted
+context before attributing failure to model reasoning. A required nullable
+field plus a forbidden amendment root can make a valid envelope impossible to
+repair. An unconditional imperative repair instruction can turn a fresh source
+task into a request for a nonexistent rejected draft. An immutable identity
+receipt needs a separate append-only correction command if the model spots its
+own occurrence mistake. Finally, an arbitrary cross-owner cap can make the
+model merge distinct State merely to satisfy admission. Preserve the failed
+trace, fix the evidenced system cause, test the replacement and inspect the
+next live repair before claiming quality. See the
+[live repair audit](../reports/mechanical-validator-live-gpt6-20260925.md).
+
+## LRN-20260925-005 — A text match is not a write authority check
+
+Lexical Object matching can help enrich a State relationship only after the
+cited Evidence has already bound the unique Object. It cannot decide whether
+a source-supported phrase may be stored: common nouns, quotes, homonyms and
+registered source-container names produce false positives. Similarly, source
+type and edit-time metadata describe an origin but do not mechanically decide
+the strength or temporal meaning of a model's claim. Keep access, handles and
+version checks in admission; evaluate semantic quality from source evidence
+and separate live readback. See the
+[validator audit](../reports/mechanical-validator-audit-20260925.md).
+
+## LRN-20260925-004 — A descriptive noun can collide with registered Objects
+
+In the final v8 Alpen screen, cited Evidence said “wallet infrastructure.” A
+State answer used the same descriptive phrase, but case-insensitive exact
+grounding matched `infrastructure` to an unrelated document named
+`Infrastructure` and an `other` Object named `infrastructure`. The company
+fallback admission reported `state_uncertainty_not_supported_by_basis` and the
+model removed supported detail to settle the draft. A source excerpt in the
+feedback showed the phrase itself; it did not establish either Object's
+identity. Preserve this as a false-positive repair case. The v9 mechanical
+admission change resolves this rejection: ambiguous or unbound prose words
+cannot veto State or become links. See the
+[follow-through report](../reports/joint-creation-resolution-repair-gpt6-20260925.md).
+
+## LRN-20260925-003 — A source-local affiliation hint can enable a grounded Goal
+
+A speaker's email domain can cheaply surface a known organization candidate,
+but it does not bind the speaker's “we” or authorize a company Goal. Let the
+model resolve the referent from the speaker's statement, then let trusted
+identity apply that binding before State/Goal admission. In the final frozen
+Alpen screen, the transcript's `we` was bound to Alpen Labs and the resulting
+Goal cited that exact source. A broad candidate page also cannot certify a
+new name absent; an exact staging lookup avoids an unproductive novelty
+repair while preserving collision judgment. Keep Goal `grounded_objects`
+limited to actual target participants: adding a speaker solely for attribution
+can trigger irrelevant newer-context repair and contaminate desired_state.
+The [follow-through report](../reports/joint-creation-resolution-repair-gpt6-20260925.md)
+retains all three high-effort screens and their remaining repair limits.
+
+## LRN-20260925-002 — Same-stage creation still needs source-level coverage proof
+
+Trusted staging can safely resolve a new Object's `S1/N1` reference and admit
+its initial State and Goal without a separate handle-acquisition turn. That
+mechanical simplification does not make the model propose every supported
+pursuit. In two frozen first-batch live screens, the same source set produced
+both required Objects but only one and then zero Goals; prompt clarification
+did not fix the omission. A wire enum mismatch (`ADD` versus `add`) also
+required repair in the better run. Count source-supported Objects, State and
+Goals at durable readback, and measure whole-conversation repair cost, before
+promoting a shorter workflow. See the
+[gate report](../reports/joint-creation-stage-gpt6-20260925.md).
+
+## LRN-20260925-001 — Audit the rendered prompt before adding a completeness mechanism
+
+The failed material-first run saw the full source and looked up the missing
+names. Its rendered instructions first asked for enduring participants, then
+narrowed identity to model-declared material owners and discouraged identity
+calls solely for a State owner. The optional agenda thereby became a selection
+bottleneck. A prompt-only revision made the subject rule consistent and asked
+for separate mixed-party facts and tentative continuing plans. Two independent
+`gpt-6-sol` first-batch runs then created the missing Objects and Goals, without
+new runtime machinery. Their differing State coverage, owner-label repairs
+and lack of a downstream correction proof still prevent a completeness claim.
+Inspect the actual rendered request, then qualify the smallest prompt change
+on frozen sources before adding an independent production reviewer. See the
+[prompt audit](../reports/material-first-prompt-audit-gpt6-20260925.md).
+
+## LRN-20260924-011 — A declared intent ledger cannot certify omitted meaning
+
+A source-backed working agenda is useful for retaining a model's **declared**
+material facts through identity repair and final State/Goal staging. It cannot
+certify source completeness when the same model chooses what to declare. In a
+matched `gpt-6-sol` two-batch gate, a 14-State, zero-Goal agenda ignored new
+Turnkey/Morpho owners and both continuing meeting pursuits. Every declared
+intent could be mechanically accounted for while the central company meaning
+was absent. The candidate completed all 41 routes about 8% faster and still
+failed the semantic gate. An independent source-level review and later
+correction proof are necessary before treating agenda accounting as a product
+improvement. See the
+[gate report](../reports/material-first-identity-gpt6-gate-20260924.md).
+
+## LRN-20260924-010 — A clean staging protocol can expose a quality failure faster
+
+An invalid first State envelope has no settled proposal to protect. Freezing it
+as a repair-only draft can force the model into a long amendment loop, especially
+when identity acceptance changes the issued context. Show the exact schema at
+the first turn, allow a corrected first envelope, and revalidate unpublished
+State after identity acceptance. Keep semantic rejections subject to canonical
+scoped repair. The v132 two-batch screen avoided the v130 locked-draft loop and
+finished with one call per batch, but omitted all Goals and most second-batch
+material State. A compact schema-derived field contract restored many of those
+State facts in v133 and shortened the prompt, yet still omitted Goals and placed
+Turnkey facts on a meeting document. Protocol reliability and semantic
+completeness are separate gates; neither prompt compaction nor a settled draft
+proves the latter.
+
+## LRN-20260924-009 — Preissue context only when the host can prove its scope
+
+A name lookup is cheap compared with asking the model to make another
+identity-then-State round, but a source-wide catalog can enlarge prompts and
+still fail semantic selection. An exact source-written hit can be issued as a
+small candidate under source visibility and snapshot checks, with its current
+State loaded through Retrieval. This removes a serial dependency without
+turning lexical equality into identity authority. A missing bounded hit must
+remain discoverable through on-demand lookup, and only a frozen live comparison
+can establish whether fewer rounds improve end-to-end speed and meaning.
+
+The matched Alpen gate made the caveat concrete: the 113-second candidate
+passed mechanical admission while omitting meeting-body entities and Goals that
+the 329-second predecessor retained. A title binding is not source coverage,
+and model-call reduction is not semantic improvement. A separate host bug let
+repeated transcript speaker labels consume the first 64 proper-name slots;
+bounded extraction must rank across the whole authorized source before
+truncating. The later 230-second replay restored the entities and State but
+still omitted Goals. A third replay restored one matched Goal and full State
+source citation coverage but still stored another continuing pursuit only as
+State, at about 1.6x rather than 2x speed. A following batch exposed lowercase
+`turnkey` mentions that the proper-name extractor still missed; compare the
+full source against visible registry labels instead of guessing which tokens
+look like names. The same second-batch trace used the older but unambiguous
+`basis` spelling on every State row; a generic envelope rejection sent the
+model through repeated malformed amendments. Normalize equivalent wire names
+at the boundary while rejecting both spellings together. Durable recovery of
+that failed second batch then published all 22 routes in one call, yet cited
+only 9/22 sources versus 16/22 in the native control; important credit-market
+and EVM facts disappeared. Retryability and route completion are not semantic
+parity, and the failed attempt's 491 seconds must remain in cost and latency
+accounting. Qualification remains open.
+
+## LRN-20260924-008 — Stable repair coordinates must precede destructive edits
+
+Saving a proposal and its digest is insufficient if a multi-edit amendment
+interprets later indices after deleting an earlier row. Treat every path in a
+single amendment as an address in the original proposal, reject overlapping
+addresses, and run full validation after the transformed draft. The first
+live Alpen batch-four amendment failed for this reason; replaying its exact
+three edits against original indices now succeeds. Similarly, an identity
+occurrence ordinal must count only eligible whole-token spans: counting
+`Morpho` inside `Morphos` created a model repair despite a correct whole-token
+mention later in the source. These are host contract errors, not semantic
+uncertainty. The live four-batch identity windows still spent most of their
+time outside MCP callbacks; fixing local lookup alone cannot remove that
+model/provider/CLI interval.
+
+## LRN-20260924-007 — A repair address must survive canonical call renumbering
+
+Canonical `call_N` points into compiled operations, so deleting an unrelated
+State row changes the number without changing the underlying source-grounding
+problem. A model then guesses which text to amend, and can erase supported
+meaning while chasing the same error. Preserve the original draft as the edit
+address and report its row, phrase and cited Evidence alongside the canonical
+reason. Host-known repetitions of issued context should be normalized only
+when they are exactly unchanged; a different State question remains a real
+semantic change. The narrow attributed company fallback preserves unresolved
+source meaning without licensing an Object identity. Focused tests establish
+these mechanics. The isolated four-batch replay used the path editor and kept
+one cited unresolved bridge fact, but its first edit and a direct-revision
+error exposed additional address defects fixed after the frozen snapshot.
+Fact-level semantic parity and whole-run latency need separate proof.
+
+## LRN-20260924-006 — A repair API needs a path for every rejection branch
+
+Belief-row amendment support did not localize Goal, Investigation or malformed
+response-field failures. A saved rejected proposal, precise path edits and a
+digest allow the model to correct only the affected material, while whole-
+proposal revalidation preserves admission and publication safety. Blocking a
+second same-session complete stage makes the behavior enforceable rather than
+mere prompt advice. Provider-free proof establishes the mechanism; only live
+traces can establish whether the model uses it and whether latency falls. The
+saved v126 calls add a sharper limit: without stable offending paths and
+source-grounding spans, a model can make many small amendments to the wrong
+rows. Local repair must localize the *diagnosis* as well as the edit.
+
+## LRN-20260924-005 — Coverage lists can be audited without model no-change judgments
+
+A model-authored per-record no-change label adds output and can still miss an
+important fact inside a record. Published State/Goal citations let the host
+identify uncited trigger Evidence for separate review without asking the model
+to classify each record during its material-change pass. That audit proves
+which records were cited, not whether uncited records are unimportant or cited
+records were completely understood. Live quality and latency effects remain
+unmeasured.
+
+## LRN-20260924-004 — Deferred identity still needs an issued State owner
+
+The State engine could already persist uncertainty on an organization with
+original Evidence, but the company trial's frozen preflight omitted that owner,
+so prompt wording alone could not make deferred-Object State durable. Freeze and
+validate the company Object in the workload first, then ask the model to retain
+material meaning there without treating ownership as identity resolution.
+Provider-free admission proves the path exists; only a source-grounded live
+screen can show whether the model actually uses it consistently.
+
+## LRN-20260924-003 — Shared identity wire needs mode-accurate feedback
+
+The native and rebased batch paths can use the same source-scoped selector and
+occurrence validator, but they deliver accepted context differently: native
+returns a delta inside one conversation, while rebased constructs a fresh
+authorized State/Goal view on the next turn. Reusing native identity guidance
+unchanged would tell the rebased model to merge a delta it never receives.
+Keep the trusted wire and admission shared, adapt only the action names and
+feedback instructions, and version recovery when a mode changes its wire.
+
+## LRN-20260924-002 — A refreshed bounded view must not revoke shown handles
+
+The sparse batch-four model used a State-entry handle that appeared in its
+initial request but disappeared after identity acceptance reranked State under
+the 8,000-character detailed-entry budget. The host reported it as unissued,
+although it was previously issued and still stored. In one conversation,
+selection is delivery, so previously delivered active entries need stable
+addressability across refresh. Retain them from the current authorized
+snapshot and reserve the ordinary ranking budget for new entries; do not treat
+stored State as deleted merely because it fell out of a prompt selection.
+
+## LRN-20260924-001 — State owner can express a self-reference
+
+The captured Bridge repair was not simply a missing prompt reminder. An
+accepted no-op source cannot receive a new identity decision in the same
+shared-batch command. For an Object-local State sentence that names its own
+non-person owner, the owner handle is already an explicit model choice. Letting
+that choice disambiguate the State sentence avoids demanding a second identity
+decision, while preserving a cited source's competing binding and the separate
+person-identity check. This grounds only derived State; it does not bind the
+underlying Evidence or prove that the model chose the correct owner.
+The Bridge UI follow-up showed that lexical candidates may omit the selected
+owner even when the sentence uses a shorthand of its name. A blanket owner
+override incorrectly accepted unrelated ambiguous people and documents in
+tests. Restrict that extension to a cited, non-person owner's canonical-name
+shorthand; keep unrelated ambiguity unresolved and do not infer another Object
+link from the shorthand.
+
+## LRN-20260923-005 — Direct output saves turns but can lose source meaning
+
+In an isolated GPT-6 Sol batch-four pair, removing mandatory source and Goal
+assessment rows reduced reported conversation tokens and wall time, while the
+initial rendered prompt remained essentially unchanged. The direct arm still
+looked up two ongoing UI projects but omitted both bindings and their State;
+it also omitted supported security-review State and a continuing Goal. Exact
+route publication and a semantic-success receipt do not prove material
+coverage. A compact wire needs a separate source-grounded quality gate before
+promotion, and a prompt-only reminder is not established as a remedy by the
+earlier sparse-identity screen. See the
+[direct live screen](../reports/alpen-direct-decision-live-screen-20260923.md).
+
+## LRN-20260923-004 — Lookup does not ensure a material identity decision
+
+In the GPT-6 Sol sparse screen, the model looked up Admin Multisig UI and
+Bridge UI from a source that described both as ongoing projects, then omitted
+their identity bindings and State. A prompt-only instruction to resolve named
+continuing projects did not fix this and increased repair churn. Measure the
+whole identity-to-State result, including named entities silently dropped after
+lookup; neither lookup count nor smaller initial packets proves connected
+understanding. See the [live screen](../reports/sparse-identity-gpt6-live-screen-20260923.md).
+
+## LRN-20260923-003 — An empty candidate list does not settle identity creation
+
+The selector run prepared explicit Barak, Aaron and Bibek mentions but supplied no
+person candidates because none existed in the shared starting checkpoint. The model
+left four named people unresolved for lack of issued candidates, while the matched
+control created those people from the same sources. A source-qualified selector is
+useful for matching an existing Object; its absence must not be presented as a
+reason to skip source-grounded creation. The live pair also showed that an earlier
+identity-stage time saving can disappear when later State wording and inquiry
+review require another model continuation. See the
+[qualification investigation](../reports/identity-preparation-latency-qualification-20260923.md).
+
+## LRN-20260923-002 — Identity repair needs occurrence-level continuity
+
+The saved batch-seven failure involved a repeated name: treating pending repair as
+only a normalized mention string could let a retry satisfy the wrong occurrence.
+The native wire now names an exact one-based source occurrence, and pending repair
+tracks it through interruption. Future repair contracts for repeated source text
+should distinguish occurrences before accepting a retry. Provider-free checks prove
+the mechanical guard; live model behavior remains unqualified. See
+`docs/reports/identity-preparation-repair-prevention-implementation-20260923.md`.
+
+## LRN-20260923-001 — Prompt compaction needs a conversation-level gate
+
+The initial prompt fell by about 53K characters in artifact-ledger canaries, but a
+request diff attributes virtually all of that saving to the separately implemented
+on-demand Object-candidate delivery. The ledger's first semantic proposal was hardly
+shorter. Two live canaries took 885.8s and 599.3s against a 497.5s native control;
+a third timed out at 400s before State staging. Rejected or ambiguous proposals
+and repeated full-context continuations dominated. Future latency
+changes must compare entire CLI time, model output, tool rounds, semantic effects and
+failure/replay behavior on the same frozen batch. A smaller initial envelope is not
+evidence of cheaper or faster grounded assimilation. See
+`docs/reports/alpen-artifact-ledger-qualification-20260923.md`.
+The five-batch baseline's first State stages already exceed the proposed twofold
+end-to-end target; repair-only work cannot meet that gate. See
+`docs/reports/alpen-artifact-ledger-root-cause-20260923.md`.
+
+## LRN-20260922-003 — Batch savings do not establish semantic equivalence
+
+On the same first 19 Alpen records, one larger conversation used less provider time and fewer
+reported tokens than two smaller conversations, but produced a materially different State set.
+Both promoted a one-off testing request to a continuing Goal. Future batch-size gates must compare
+source-specific coverage and false Goal admissions alongside route completion, citations, time and
+cost. Preflight also needs explicit room for mandatory context added after identity; initial
+packing cost is not the final bootstrap cost. See
+`docs/reports/alpen-assimilation-optimization-implementation-20260922.md`.
+
+## LRN-20260922-002 — Measure the rendered lexical program on the real corpus
+
+An earlier plan claimed an eight-term limit, but the current builder sent 756 OR terms from one
+Alpen batch and matched all 26,351 Evidence rows. Removing frequency sorting alone left the query
+at 51 seconds. A bounded 24-term automatic bootstrap reduced five real read-only probes to
+3.49–4.73 seconds, while changing optional candidates. Future retrieval performance claims must
+measure the actual rendered program and its candidate set against the current corpus; latency gains
+alone do not prove relevant Evidence is preserved. See
+`docs/reports/alpen-lexical-bootstrap-repair-20260922.md`.
+
+## LRN-20260922-001 — Retrieval context can precede its own assimilation route
+
+An Alpen Search exposed a later no-go while that record's trigger route was still pending. State
+and Goal outputs may cite accessible Evidence that has not completed its own route. Future status
+and quality checks must report both facts separately; a published trigger count alone cannot
+describe all sources the model used. A mechanical basis check can expose omitted newer context,
+but it cannot prove the model interpreted that context correctly. See
+`docs/reports/alpen-goal-context-repair-20260922.md`.
 
 This is the curated record of reusable lessons established by implementation and testing. It is not
 an activity log. Add or revise an entry only when evidence changes what future work should do.
@@ -1071,6 +6304,15 @@ lane is not access control.
 
 Evidence: document migrations 004-006, `document_evidence_visible_at`, the Evidence/Memory/Retrieval
 revocation regressions and the stale-snapshot question test.
+
+2026-10-12 executable extension: Learning identity review filters private aliases before
+candidate selection and rechecks entitlement before model packet issuance, source expansion,
+submission and final return. Real document revocation after acknowledged review blocks later
+issuance/return; private-alias and native-reference fixtures cover their separate producers.
+The source bytes remain immutable and successful review leaves canonical rows unchanged. See
+`tests/app/test_learning_identity_review.py` and the
+[read-only core proof](../reports/learning-identity-review-20261012.md). This adds an executable
+reader boundary to the existing lesson, not a new authority policy or live-quality claim.
 
 ## LRN-20260812-072 — Aggregate run receipts cannot explain long-horizon divergence
 
@@ -7098,3 +12340,4716 @@ receipts as well as final prose during live qualification.
 
 Evidence: [frontend live-model matrix](../reports/frontend-live-model-matrix-qualification-20260919.md)
 and `test_goal_orientation_guidance_does_not_force_irrelevant_evidence_search`.
+
+### 2026-09-19 — Explicit Goal scope should bound orientation context
+
+A Goal question can accidentally match broad company vocabulary and select most current State even
+when owner and grounded Objects are already explicit. In the Rook test this repeated 37 Objects and
+106 entries across four stateless calls. Bound Goal-specific State orientation and use ordinary
+Search to recover missing original facts; keep truncation explicit so the model cannot interpret
+omission as absence. This reduced reported input 45.01% while preserving reviewed Gap/Next quality.
+
+Evidence: [Goal context optimization](../reports/rook-goal-context-optimization-20260919.md).
+
+
+### 2026-09-19 — Orientation needs access checks even when it is not cited
+
+A Goal or Outcome summary can influence a Learning question without appearing in its final
+citations. Freeze and reauthorize the complete derived input closure, including uncited inputs;
+filter host authorization receipts out of model transport. Reusing existing feedback authorization
+avoids treating a summary as an independent evidence source. A versioned request also requires
+checking the SQL contract allowlist, not just Python serialization.
+
+### 2026-09-19 — Mechanical live gates need semantic State review
+
+A run can pass schemas, citations, Search and replay while encoding a stronger claim than its source.
+The inferred-Goal demo initially turned “no launch observation is recorded” into “had not launched.”
+Freeze unambiguous source semantics and review admitted State as well as final Gap/Next prose. Keep
+absence of observation, absence of approval and supported nonoccurrence distinct in fixtures and
+qualification gates.
+
+
+### 2026-09-19 — Score frozen forecasts independently and specify the probability event
+
+The hidden-mechanism pilot produced correct yes/no answers but .9 for every binary prediction,
+including negative answers. The evaluation schema used a generic probability field while the prompt
+and scorer expected P(target occurs). The model later self-reported Brier .01 by treating these as
+answer confidence; the frozen scorer produced .41. Preserve that contract failure. For subsequent
+evaluations explicitly name probability_target_occurs and check answer/probability consistency
+before exposing outcomes. Do not reinterpret raw numbers after seeing labels, treat self-scoring as
+an evaluator, or attribute an evaluation-readout defect to a nonexistent production prediction API.
+
+
+### 2026-09-19 — Audit model exposure before attributing a depth failure to reasoning
+
+A chronological Learning test can have every important observation in PostgreSQL while discovery
+never sees several of them. The temporal pilot combined new and queued material, pinned obligations
+and filled remaining frontier space from older sequences: August exposed 13/32 new observations and
+September 11/28. The omitted important records stayed in pending work, so this was delayed exposure,
+not data loss. Report exact prompt exposure, auto-loaded history, actual Search additions, pending
+obligations and the number of allowed passes. Do not equate a fully advanced intake checkpoint with
+fully investigated knowledge, or a strict learned-text-only forecast with full application QA.
+
+
+### 2026-09-19 — Keep model-visible Search and citable context consistent
+
+The temporal drain run retrieved relevant April/July State, then rejected exact quotes of it because
+`_merge_search_trajectories` was already at twelve histories. The full Search result remained in the
+prompt while basis validation used only the bounded merged histories. Audit both sets before blaming
+a model for unsupported citations. A returned-but-dropped history must not silently appear usable to
+the model. Reproduce from frozen requests and responses; preserve the failure instead of weakening
+validation or changing receipts. More queue throughput alone cannot repair this inconsistency.
+
+Backlog drainage is also not a semantic-quality metric: the continuation processed all unclaimed
+work and added/revised useful findings, but saved-only transfer still answered just one of seven
+determinate cases. Measure complete bridge facts, independent Search additions and held-out use,
+not merely pending-row reductions or learned-State write counts.
+
+### 2026-09-19 — Retrieval completeness and reusable learned knowledge need separate gates
+
+Allowing follow-up Search and preserving all returned histories repaired the demonstrated citation
+mismatch. Deterministic tests must cover the entire path through shared batch containers, admission,
+physical retry numbering and zero-call replay, not only the Search adapter.
+
+The live expansion reached 38 histories and recovered relevant cross-time relationships, yet the
+saved-text-only forecast answered no determinate cases. Event comparisons omitted effective dates
+and identity mappings needed for transfer. Measure whether saved knowledge retains the conditions
+needed for later use separately from whether the model retrieved or cited the relevant observations.
+Do not infer that full retrieval-backed answering fails from this narrower saved-text-only test.
+
+### 2026-09-19 — Separate prose omission from loss of stored support
+
+The boundary trace refines the earlier retention diagnosis: essential dates were absent from learned
+prose but survived in its referenced observed State and, for several facts, exact assessment quotes.
+All seven proposals persisted unchanged. Before claiming memory loss, inspect proposal, admission,
+State support and evaluator projection independently. A no-tools, synthesized-text-only forecast
+measures self-sufficiency of prose; it cannot establish failure of supported retrieval-backed answers.
+Unused text capacity and facts already in context also distinguish synthesis choices from hard caps.
+
+### 2026-09-19 — Support visibility can constrain an otherwise correct temporal answer
+
+A visible observed State and its Evidence handle did not guarantee the original Evidence text was
+available for citation. Supported temporal answering initially produced the expected P5 label, then
+correctly backed off after admission rejected unseen Evidence detail. A one-round broad Search and
+answer-only repair left no recovery read. Distinguish inference accuracy, Evidence-detail access and
+final released-answer quality; score the released answer rather than the rejected draft. Normal
+retrieval recovered six answers, but this cannot attribute those gains to autonomous Learning alone.
+
+### 2026-09-19 — Grounded novelty is not necessarily explanatory progress
+
+Autonomous Learning accepted successive bounded comparisons because populations or intervals differed,
+even when each left the same underlying cause unknown. Grounding and falsification protect truth but
+do not alone rank explanatory value. Audit chosen usefulness/contribution reasons and unused capacity
+before increasing budgets. Also inspect whether a completed local comparison leaves a consequential
+unresolved question in the existing inquiry lifecycle; a completed work receipt is not proof of deep
+understanding. Question-time reconstruction cannot replace this autonomous-discovery evaluation.
+
+### 2026-09-19 — Persistence needs a consequential question first
+
+The first explanatory candidate spent three Searches on unexplained status-label reversals. More
+persistence alone can deepen the wrong inquiry. The next candidate explicitly compared grounded
+consequences and removed highlighted-subject-first selection: it chose the delivery mechanism first
+and rejected further label comparisons on this known fixture. This supports a targeted development
+change, not general causal attribution from two stochastic runs. Judge autonomous choices and saved
+assessment/basis directly, separately from standalone prose completeness and prompted answering.
+
+### 2026-09-19 — Visible current State does not imply visible formation history
+
+An authorized principal may read current State through visible entry support while the State record's
+original access-scope history remains private. A temporal product projection must keep the authorized
+current record, use it as a baseline only when its recorded time permits, and label older history
+unavailable. Failing the whole read leaks the private-history boundary through availability; silently
+reconstructing missing versions invents history.
+
+
+### 2026-09-19 — Discovery depth and qualification freshness are separate gates
+
+A frozen Learning candidate autonomously found a shared-resource mechanism, a misleading metric and
+bounded intervention effects in a newly authored chronological history, yet left a saved uncertainty
+stale after an explicit later clarification. Verify freshness by checking the saved statement against
+later observations actually visible in discovery, not merely by counting revisions or correct new
+findings. Preserve the distinction between resolving cohort completeness and proving causality.
+A fixed-pass result establishes a missed update within that run, not that all later continuations
+would fail. New synthetic material unseen by the frozen candidate is stronger transfer evidence than
+retuning a known fixture, but same-author adjudication is not independent founder validation.
+## 2026-09-19 — Typed Next shape does not prove semantic branch correctness
+
+An Action can satisfy reference and condition-target schemas while its own statement, effect,
+constraints and released prose describe a read-only question. Treat structural targeting and
+semantic classification as separate gates. Reject explicit self-contradiction at admission, retain
+manual review for live qualification, and keep legitimate execution with post-action verification
+valid. Old company evidence can also make Question the only honest present-tense result; use a
+clearly disclosed current fixture when the branch under test requires current route and work status.
+
+
+### 2026-09-20 — Separate valuable questions from answer availability and hindsight
+
+Founder case narratives can identify useful tensions and stakes, but their edited explanations and
+likely model familiarity prevent treating redacted stories as clean unseen-discovery benchmarks.
+Judge a question from information available before the answer, including prior founder understanding,
+and allow multiple valuable questions rather than one canonical historical solution. Missing decisive
+observations may be the discovery: a consequential inquiry must not lose solely because existing
+records cannot answer it. Immediate founder agreement is neither truth nor the whole usefulness
+signal; some warnings were initially dismissed. Current Learning already asks for consequence, so
+new generic instructions need evidence of a specific selection failure before implementation.
+
+
+### 2026-09-20 — Acceptance language must preserve the commitment boundary
+
+The same `accept` gesture has materially different effects across typed Next branches. A child Goal
+creates durable intent and parent work coverage; an Action only adopts a recommendation and freezes
+an expectation. Product copy and tests must name the concrete effect and say when execution is still
+unobserved. A generic success label would turn adoption into a false completion claim. Also authorize
+the proposed child owner explicitly: visibility of the parent does not grant declaration authority
+over a different owner, and a denied transaction must remain write-free.
+
+
+### 2026-09-20 — Future-evidence learning needs both semantic and lifecycle support
+
+Allowing future-facing questions in prompts is insufficient if shared inquiry machinery expires them
+based on unrelated intake. The durable Learning origin can preserve them without a second queue or
+schema flag. A three-wave live canary also shows that partial, unexpected interview evidence can
+advance the same inquiry before final outcomes arrive. Use current working state and next-needed,
+not only the opening resolution test, to orient resumption; preserve the original question as history.
+Keep partial understanding distinguishable from a published learned belief and count open inquiries
+separately from pending work. Idle questions should not generate repeated Search or model calls.
+
+### 2026-09-20 — Valuable question discovery and durable inquiry admission are separate gates
+
+In the latest Bracken synthetic calibration, Learning connected consequential cross-time evidence and
+explicitly distinguished unrelated inquiry meanings, yet saving those inquiries failed. The model
+was told unrelated candidates need no disposition; storage demanded IDs for all lexical lookup
+matches. “july” plus “then” was sufficient to make assurance and channel inquiries match. Exact
+read-only reproduction isolated the review acknowledgement mismatch without another model call or
+changing the question. Do not attribute this persistence failure to weak discovery or fix it by
+expanding generic question-selection guidance. Align the model-facing required review contract with
+canonical admission and recoverable validation while preserving semantic duplicate protection.
+
+Score actual question selection before downstream investigations/outcomes and report partial scope,
+failures and reviewer independence separately. A useful selected question, a saved inquiry, a revised
+belief and a founder-rated discovery are different claims. No-real-reviewer synthetic rubric scores
+must not become founder-value percentages. See the 2026-09-20 question-selection report.
+
+
+### 2026-09-20 — Recover review metadata before accepting a useful inquiry
+
+The Bracken failure was recoverable without rewriting its question, factual assessment or evidence.
+Pre-acknowledgement validation plus an explicitly bounded metadata correction saved both rejected
+inquiries on their first live corrections, including a second opening that had to acknowledge the
+first newly saved inquiry. The same identities then supported later resolution/progress. Test exact
+rejected outputs, dynamic candidates, semantic immutability and durable restart/replay separately.
+A later case-label validation failure needed a retry; successful inquiry persistence must not hide
+that different failure or become an uninterrupted/real-company quality claim. Freeze the executable
+harness as well as its protocol and reconcile retry discrepancies in the report. For change readouts,
+compare typed fields: serialized default omission can hide newly populated review IDs.
+### 2026-09-20 — Trigger text is a candidate source, not a lexical query plan
+
+Large source envelopes, meeting headers, participant lists and opaque IDs can turn one trigger into
+hundreds of OR terms. A full-text index does not rescue a low-selectivity query built from all of
+them. Keep mandatory trigger Evidence separate from supplementary lexical candidate generation;
+select a small deterministic set of distinctive terms, apply the index before document joins and
+ranking, and measure the complete bootstrap distribution on the real corpus. On Alpen, this moved
+eight-batch bootstrap p50 from the historical 52.26-second average to 0.886 seconds without changing
+frozen trigger membership or access/snapshot checks.
+
+Capability wrappers must forward behavioral capabilities as well as the base method. Otherwise a
+provider can support native lookup while its budget wrapper silently disables it, converting a cheap
+tool check into semantic repair or rejection. Execution accounting must likewise cover the complete
+transport envelope and prefer reported usage, including cached tokens, over prompt-only estimates.
+
+## 2026-09-20 — Statement length is an end-to-end contract
+
+Removing a generated-text ceiling requires updating provider schemas, Python models, host-added
+qualification checks, database constraints, and downstream Learning/reconciliation consumers together.
+Prove exact readback with text longer than the old limit; schema-only changes leave storage failures.
+
+## 2026-09-20 — Measure prompt compaction on an exact real-corpus request
+
+Prompt size cannot be inferred reliably from source constants because the physical input combines
+trusted policy, wrapper text and projected runtime context. Capture the exact rendered request for a
+fixed real batch, hash it and compare components before and after. Preserve semantic clauses with
+focused behavior tests. In the Alpen sample, most savings came from policy and wrapper duplication;
+the record catalog changed only 1.11%. This provides a useful guardrail: compact defaults and repeated
+instructions first, and treat removal of Evidence content as a separate retrieval-quality decision.
+
+## 2026-09-20 — Learning depth depends on admitted visibility
+
+In the frozen v26 real-company test, Learning Search searched observed Object State and its history,
+not raw Evidence. A preserved raw record is therefore not necessarily recoverable by Learning when
+assimilation rejected or abstained on it. Separate intake coverage, issued State, retrieved context,
+question novelty and supported answers when diagnosing deep-discovery failures. A source-authored
+risk or root-cause explanation does not become a hidden discovery when Learning restates it. See
+[qualification](../reports/learning-real-company-discovery-20260920.md).
+
+
+### 2026-09-20 — Completion, recoverability and extraction are different proofs
+
+A terminal no-change disposition does not prove all valuable pursuits were extracted. Two Alpen
+samples had the enabled Goal capability, complete empty catalog and inference guidance but emitted
+no Goals. Preserve this as a semantic-quality gap separately from protocol/storage success.
+Likewise, published routes cannot prove exact durable batch membership. Recovery must link new
+attempts to immutable original outcomes. Native tool conversations report cumulative input across
+turns, so the initial prompt-envelope estimate is not a hard token allowance.
+
+
+### 2026-09-20 — Identity coverage can masquerade as Goal extraction failure
+
+A missing Goal may reflect missing grounded ownership rather than failure to recognize a desired
+outcome. In Alpen, one broad company-name lookup overflow erased novelty checks for two narrow
+person names. Persisting names without preserving name-scoped checks repeated that loss on apply.
+Check lookup completeness per requested name, keep broad overflow unresolved, and verify both
+owner creation and Goal publication before claiming extraction quality. The first prompt-only
+follow-up is preserved as a failed quality result rather than overwritten by the identity repair.
+
+
+### 2026-09-20 — State coverage cannot stand in for Goal review
+
+A live source review can correctly retain existing State yet silently omit a pursuit. Repeating
+prompt guidance did not make that omission observable. Use a required assessment within the same
+review envelope, check consistency with operations, and require an issued active Goal for coverage.
+Keep source-grounded judgment separate from structural validation: a well-formed `none` reason is
+not proof that extraction is complete, and a declared Goal does not qualify inferred-pursuit quality.
+Malformed review should reject only its Goal branch, not independent valid State.
+
+## 2026-09-20 — Available retrieval does not establish autonomous use
+
+After original-source inspection was added and qualified, the bounded Alpen retry immediately reused
+an open inquiry with zero searches. Do not report the retrieval repair as live depth improvement or
+force another run and replace the first outcome. Separate capability, actual invocation, useful
+retrieved evidence and a supported answer. The test's initial scope mismatch also showed that current
+inquiry resumption is gated on scope and newly observed State; avoid rebuilding intake merely to
+re-run an explicitly selected question. See the source-search qualification report.
+
+### 2026-09-20 — Surface correctable Goal grounding before freezing
+
+A valid owner does not make every nearby Object a valid Goal link: prior State context may mention
+an Object absent from the cited source's bindings. Expose the exact unsupported issued handle at
+staging, while the model can still revise its proposal. Keep the full canonical admission check;
+preflight feedback must not become permission to write or an automatic semantic edit. Freeze only
+after this review opportunity, then preserve the existing digest and State amendment rules.
+
+## 2026-09-20 — Missing initial State is not evidence of future-only resolution
+
+A prompt discouraging repeated empty searches needs to distinguish unsearched records from genuinely
+unavailable observations. Prompt36's explicit initial-source check changed the bounded retry from
+zero Search to two model-requested searches. That is an invocation result, not causal identification
+of the previous failure or proof of deep understanding. Both results were truncated and no decisive
+upgrade execution was found; preserve that bounded uncertainty instead of claiming company-wide
+absence or promising that future data is the only way to answer. See the deferral report.
+
+
+### 2026-09-21 — Discovery and admission must use the same Evidence snapshot
+
+Historical-source reassessment exposed a concrete mismatch: compact name previews implicitly used
+the trigger sequence, while canonical identity application used the batch snapshot. The model saw
+false novelty for people already known from later Evidence and created duplicate identities. Pass
+the explicit frozen cutoff to every preview producer; preserve earlier-cutoff exclusion tests. Also
+replay only lookups relevant to current creation proposals: accumulated unrelated discovery history
+must not exhaust candidate admission capacity before uncertainty can even be applied. Neither fix
+requires name-based automatic matching, weaker access controls or larger candidate limits.
+
+
+### 2026-09-21 — Prove transaction and callback composition
+
+A context manager lending one psycopg connection is not sufficient for atomic multi-store publication: open the outer transaction explicitly before nested store transaction contexts, and inject failures after earlier writes to prove rollback. Ownership queries must not run on a Retrieval connection before its read-only isolation selection. Carry ownership context explicitly into provider callback threads, then hold a short separate owner-row lock across each database operation. Success metrics must distinguish valid sibling State plus Goal rejection from complete semantic success.
+
+When making native staging mandatory, update both the output schema and every advertised shortcut. Preserve legacy-protocol tests explicitly and add current native tests that assert old prompt guidance is absent; silently bypassing the new validation in a generic test helper gives misleading coverage.
+
+## 2026-09-21 — Separate explanatory discovery, evidence warrant and inquiry continuation
+
+The Koshi postmortem shows that delivered semantic leads do not prove a complete temporal packet: dates absent from State prose remain missing even when lineage survives. A new seed that deduplicates to an existing inquiry is not an explicit resumption; the audited target working state remained unchanged while new reasoning survived only in its run journal. Locate a missing hypothesis before blaming publication gates: both directed attempts reframed the question before Search and never proposed the target connection for admission. Synthetic cases with seeded dated outcomes qualify different evidence conditions from tentative real-company plans. See [postmortem](../reports/learning-core-postmortem-20260921.md); these observations do not isolate a universal model cause.
+
+
+### 2026-09-21 — Count unique facts as well as review pairs
+
+The live soundness canary generated70 review items from only7 prior State entries and10 proposed changes, with a155,599-character review packet. Its retry still timed out without repeating initial identity mistakes. Measure unique prior entries, comparison pairs, serialized packet size and review turns separately. Pairwise checks may preserve meaningful comparisons while unnecessarily repeating the same context; reduce representation duplication only with preserved semantic coverage, not automatic acknowledgment. Transport timeouts leave reported final token usage unknown.
+
+## 2026-09-21 — Mechanical continuity and plausible hypotheses are separate gates
+
+Exact resumption, preserved rationale, full explanation capacity and source-record chronology can pass
+while the desired deep connection remains unreliable. In the repair candidates, one version explored
+Fluid replacement but later versions pursued another plausible endpoint/configuration mechanism.
+Preserve all attempts and credit defensible alternative explanations without claiming the intended
+mechanism was recovered. A pinned question cannot establish autonomous discovery or founder surprise.
+
+A narrative can appear clipped because a wire/schema ceiling induces an unfinished exact-length output;
+inspect the physical response before attributing truncation to serialization. Record timestamps recover
+source chronology, not necessarily the effective date of the business event. See the explanation repair
+report and immutable candidate bundles.
+
+## 2026-09-21 — Test evidence selection separately from explanation capacity
+
+A frozen first-turn probe can show whether an intervention changes which uncertain connection is
+investigated before spending on a full run. Replacing strongest-first guidance with explicit comparison
+of distinct mechanisms led this probe to request the previously missed Fluid/PropAMM applicability
+check. Full runtime evaluation remains necessary: mentioning an alternative is weaker than searching
+it, revising its status after evidence, and preserving it in the existing inquiry. A single probe cannot
+isolate the cause of earlier failures or establish reliable deep discovery. A missing project link is
+an unknown applicability condition, not affirmative disconfirmation.
+
+
+## 2026-09-21 — Inspect the executed query before increasing retrieval budgets
+
+The model's targeted Fluid/Koshi question became an OR of eight long generic words; the decisive thread
+root could not match. Its absence from final context was not caused solely by truncation. Exact frozen
+replay, expanded lexical enumeration and a same-budget rare-term lookup distinguish query-construction
+loss from ranking and character packing. Preserving all terms is insufficient if OR with a common
+project name dilutes the rare dependency. Trace each missing source across matching, fusion, selection
+and hydration before assigning a cause or rewriting the reasoning prompt.
+
+
+### 2026-09-21 — Mechanical validation must not duplicate semantic reasoning
+
+A host-generated pairwise review list can repeat already-issued context without adding information,
+while turning valid proposals into another expensive model task. Preserve semantic guidance in the
+original reasoning and enforce mechanical integrity at staging/commit. Test successful response size
+independently of comparison fanout, model-owned no-change/revision choices, correction flexibility,
+and rejection of stale or invalid writes. Passing these gates does not prove live semantic quality.
+
+
+## 2026-09-21 — Preserve intent and identity across every Learning handoff
+
+A locally valid context can still fail the next step: an issued source handle becomes unissued if its
+anchor set is discarded; a locator can degrade into broad OR terms; an event date can become an evidence
+filter when an unrelated clause says “observed”; a stored Slack thread link can disappear in projection.
+Use matched end-to-end witness checks for these properties, not only schema validity or result counts.
+Distinguish newly reproduced risks from causes observed in historical runs, and keep working access and
+publication protections intact while fixing context loss.
+
+### 2026-09-21 — Test information survival through the whole investigation
+
+A better question is ineffective if retrieval removes its short subject names, structural fusion
+buries its text match, or a reply arrives without its explanatory parent. The original frozen
+questions and original delivery budgets are the regression gate, not merely a unit test proving
+that query tokens remain. Follow-up tests must exercise Learning's actual Search handoff, exact
+source identity, date-role interpretation, and parent access/cutoff checks. Retrieval delivery and
+model use of the delivered connection remain separate proof gates. Casing/rarity ranking is a
+heuristic, not entity understanding; retain full recall and qualify changes on other corpora before
+claiming general retrieval quality.
+
+## 2026-09-21 — Mechanical readiness is not semantic completeness
+
+The v95 live qualification completes and replays23 records with263-character staging results, yet misses QA Goals when speaker identities remain ungrounded and omits a limited production recurrence because screenshots are missing. Inspect saved meaning and reasoned no-change decisions separately from completed batches. Fix discovery/reasoning coverage rather than restoring semantic vetoes in staging. Successful call usage excludes unknown timeout usage.
+
+### 2026-09-21 — Preserve ranking without rescanning the candidate pool
+
+The rarity-ranking implementation performed a correlated lookup of an Evidence vector by scanning
+materialized `content_matches` once per candidate. Small-corpus correctness tests did not expose
+this quadratic access pattern. Three broad-source queries exceeded five minutes on26,351 records;
+raising work_mem eliminated disk waits but did not eliminate repeated scanning. Carrying the
+already-computed vector through candidate CTEs preserves the ranking and removes that scan. The
+same three-question read then completed in9.76 seconds at the original4MB work_mem, with exact
+retrieval receipt parity on the prior frozen corpus and114 Retrieval tests passing. This is a
+bounded before/after witness, not a general throughput benchmark. Qualify retrieval changes with
+both semantic delivery and a representative-size query before claiming broad readiness.
+
+## 2026-09-21 — Latency gates must separate context preparation and transport
+
+Tool registration alone does not prove CLI exposure: test the generated allowlist and permission
+configuration. Recovery tests do not prove a live speed improvement. A read-only inquiry tool can
+still spend almost a minute rebuilding unchanged retrieval context. Measure that host work
+separately before more live retries. Preserve primary timeout classification when MCP cleanup
+also fails; cleanup evidence belongs alongside the original failure.
+
+## 2026-09-21 — Selection reuse has a narrower boundary than conversation reuse
+
+A continuous model conversation need not rerank bootstrap material on every host callback.
+Frozen selection can be reused while exact members are reauthorized; accepted identity changes
+must invalidate it, while Search results remain separately attached. Real revocation tests and
+ranking-call counts prove this boundary without billable live trials. State previews still refresh.
+
+## 2026-09-21 — Native transport parity includes reasoning and lifecycle, not just Search access
+
+Sharing Search implementation and final assessment rules did not carry the standalone rationale
+into native callbacks, or its exploration-first guidance into native prompts. Native adoption also
+exposed empty-frontier and worker-recovery assumptions. Check exact prompt, tool schema, callback,
+durable context, delivery and actual worker dispatch together. A model-visible record must remain
+readable beyond a normal batch target; a target is not a completeness boundary. Keep completed
+acknowledgement recovery distinct from unacknowledged provider interruption.
+
+The live fourth-question submission also showed that widening a model-facing explanation field is
+insufficient when a downstream publication adapter still caps it. Test the complete path through
+admission and publication using a longer explanation. Preserve acknowledgement before publication:
+it allowed the exact live output to recover after this mechanical repair with no model resampling.
+
+
+## 2026-09-21 — Audit explanations against named records and original alternatives
+
+A successful Learning publication can still explain an intermediate snapshot while missing accessible
+later records. Natural-language named-source intent is not equivalent to triggering an exact-read
+parser. Verify issue-family coverage and chronology before diagnosing missing company evidence.
+Check full issued State before blaming compression: the cleanup audit found the omitted IAM qualifier
+already present. Evidence against an easier alternative does not discriminate the original competing
+explanations. See the [saved-outcome audit](../reports/learning-insight-audit-20260921.md).
+
+
+## 2026-09-21 — Verify corrected retrieval fits the consuming path
+
+Resolving a previously missed issue family made the real request exceed Learning's fixed source
+envelope. Source correctness and budget handling must be verified together: preserve the failed
+receipt, expand within the existing ceiling, and prove the actual Learning Search journal replays.
+Prompt transport checks establish instruction delivery, not that a model follows the instructions.
+
+## 2026-09-21 — Smaller envelopes do not guarantee fewer cumulative tokens
+
+A6.63% lossless request-envelope reduction passed semantic/replay checks, but a matched single live
+sample used more total input because its conversation also performed identity/inquiry lookups and
+saved an additional investigation. Report envelope bytes, cached/uncached input, tool decisions,
+semantic results and elapsed time separately. Do not equate useful additional work with regression
+or a single shorter sample with a causal latency improvement.
+
+
+## 2026-09-21 — Saved-query parity does not prove native named-read reliability
+
+The live model varied three explicit named-read requests beyond a small accepted prefix grammar,
+including a literal locator. All missed exact resolution despite the prior saved-query pass. Use
+a structured identity-bearing read contract rather than relying on narrow English phrasing.
+Evaluate reasoning independently: the first-issue automation warning was visible but unexplored.
+Safer abstention is useful, but is not the deeper explanation this qualification sought.
+
+
+## 2026-09-21 — Preserve identity and consequential source leads
+
+A known locator is an argument, not a natural-language classification problem. Native tool and
+journal identity must include explicit source_reads so repeated purpose text with a different
+record is not mistaken for a replay. Keep derived-State publication rules separate from working
+reasoning: raw source qualifications can redirect an inquiry without becoming admitted State.
+
+
+## 2026-09-21 — Separate capability evidence from workflow causality
+
+A working-explanation-only diagnostic recovered mechanisms omitted during native publication using
+the same read records and original question. This shows available model capability and supports
+separating explanation from admission, but changes to context packaging and task/schema mean it
+does not isolate a single prompt clause. Check whether facts are absent from the submitted reason
+before blaming storage or formal admission for deleting them.
+
+
+## 2026-09-21 — Preserve understanding separately from publication judgment
+
+A publication assessment may legitimately be narrower than a source-grounded working explanation.
+Keep the two texts separate at generation and preserve both when materializing the inquiry. Bind
+checkpoint freshness to Search context, keep acknowledged model output immutable, and test replay
+of the composed result. A single conversation cannot erase publication rules already seen for an
+earlier question; per-question checkpoints enforce order, not complete cognitive isolation.
+
+
+2026-09-21 checkpoint qualification: direct MCP server tests do not prove client tool exposure.
+Assert the actual provider enabled-tools configuration for every required lifecycle tool. The
+live failure preserved here was a missing allowlist entry despite successful server invocation.
+
+
+## 2026-09-21 — Missing schema masqueraded as model repair difficulty
+
+Five futile staging attempts came from a required field absent from the model-visible contract,
+not a difficult company inference. Test capability combinations when removing terminal definitions:
+no-Goal staging must still receive the full proposal schema. Independently, truncated Search is
+not automatically an insufficient answer: this assay's partial result included the decisive signed
+record. Qualify omitted-answer recovery with a case that actually omits it.
+
+## 2026-09-21 — A delta protocol must include its initial delivery
+
+Shared lookup pagination excluded earlier lookup cards but forgot initial prompt cards, repeating
+a page and requiring another model continuation. Test initial-plus-incremental delivery together,
+with source isolation and durable replay. Zero new Search records alone does not prove a wasted
+round: the unavailable answer may be the reason for preserving uncertainty. See the
+[context audit](../reports/assimilation-tool-context-audit-20260921.md).
+
+## 2026-09-21 — Identity namesake selection
+
+A large same-name cluster can hide a useful candidate solely through opaque-ID tie ordering.
+Preserve alternative kinds before the page boundary, and test the reverse-kind case to avoid
+accidentally turning a selection improvement into a person preference.
+See [qualification](../reports/identity-namesake-selection-20260921.md).
+
+## 2026-09-21 — Smaller excerpts do not prove relevant retrieval
+
+An offline paragraph selector cut28.25% of a saved response while retaining a full irrelevant
+technical block. Repeated topic terms and large serialized paragraphs defeated the intended
+question-specific selection. Require semantic relevance and qualifier retention in the core gate,
+not just byte reduction. Full-record reference offsets cannot silently become excerpt offsets.
+See [experiment](../reports/retrieval-passages-20260921.md).
+
+## 2026-09-21 — Source-text savings are not end-to-end savings
+
+The saved Alpen preview/read experiment delivered 87.49% less source text, but the range was selected
+by a script and extra tool rounds have costs. Report source characters separately from wire overhead,
+tokens, latency and model quality. Do not claim ranking improvement from provider delivery changes.
+
+## 2026-09-21 — Selective reads need a live sufficiency gate
+
+The live navigation case reduced selected source text84% but increased cumulative input33% with two
+extra tool rounds. The model stopped at a mid-sentence range despite relevant following dialogue.
+Tool availability and exact slicing prove neither reading sufficiency nor end-to-end efficiency.
+Keep complete-boundary navigation and total conversation costs in the next comparison's gate.
+
+## 2026-09-21 — Mechanical source completeness does not establish semantic fidelity
+
+Complete paragraphs repaired clipped delivery but did not produce continuation or lower total costs
+in the live retest. An inferred Goal also added “independent” to the source's four-operator proposal.
+Keep source-delivery, claim fidelity and efficiency gates separate; preserve failed outputs rather
+than changing persisted claims to make a canary pass.
+
+## 2026-09-21 — Measure deduplication and the whole conversation
+
+The two64-card identity lists overlapped in only4 cards; a shared dictionary alone increased payload.
+Column-based rows reduced repeated field names. Overall prompt shrank11.16%, but variable lookups,
+expansion and staging errors still prevented a successful efficiency result. Preserve complete
+usage/quality boundaries; neither smaller text nor an incomplete timeout trace proves token savings.
+
+
+## 2026-09-21 — Distinguish reference and write authority in repair feedback
+
+A Search-issued catalog Object can remain outside State targets. Treating that case as a generic
+unissued handle obscured the actual repair in a live v106 draft. Diagnose the known-reference/write-
+scope distinction after source-local identity resolution; checking earlier breaks joint creation.
+Do not expand authority or guess an owner to eliminate the error. Saved-response reproduction plus
+scripted clone publication verifies mechanics, separately from autonomous live repair quality.
+See `../reports/conversation-admission-repair-20260921.md`.
+
+
+## 2026-09-21 — Preflight every mode used by a longitudinal qualification
+
+A native Learning rehearsal does not validate the product answering configuration. The first
+longitudinal downstream request mistakenly reused the State-only inline protocol and failed
+with `inline_search_scope_mismatch` before a model call. Validate each planned mode through its
+actual application entry point before freezing a campaign; preserve and disclose later harness
+corrections separately from runtime/model failures. A correct answer referencing observed State
+also does not establish use of learned synthesis: inspect explicit State-version references.
+See [baseline](../reports/learning-longitudinal-baseline-20260922.md).
+
+## 2026-09-21 — Configuration is not evidence of context compaction
+
+A CLI can accept a compaction threshold and scope without producing an observable compaction event
+or lower aggregate input. Require a recorded activation plus a matched semantic and usage gate before
+shipping provider context controls. Preserve no-activation controls because ordinary tool-path
+variation can look like large savings. See the
+[experiment](../reports/conversation-compaction-20260921.md).
+
+## 2026-09-22 — Cumulative usage does not measure active context
+
+Supported compaction hooks at a 45,000-token total-context threshold did not fire during five tool
+rounds, while cumulative provider input was already much larger. Each model round charges for the
+conversation it receives; summing those rounds can greatly exceed the largest active request.
+Measure activation directly before using cumulative input to infer context growth. Search deltas
+must also be inspected semantically: a larger later result may contain new evidence rather than an
+accidental replay. See the
+[observability repair](../reports/conversation-compaction-observability-20260922.md).
+
+## 2026-09-22 — Replay integrity and semantic accounting need the same database binding
+
+A verifier correctly replayed calibration database 03 and checked its runtime hashes, but a copied
+semantic-export connection read database 02. This understated the final run from three State entry
+versions to two without invalidating replay itself. Qualification scripts must derive every target
+connection from one frozen binding and print it beside each exported count. Preserve immutable
+receipts and issue a versioned correction rather than rewriting private run evidence.
+
+## 2026-09-22 — Bound the first retrieval page without closing the search
+
+A smaller hard cap cannot safely replace a broad result when the later records contain new approval
+or contradiction evidence. Use a small default page plus an explicit expansion request, and make
+the expanded repeat cumulative so earlier material is not resent. Treat an empty expanded delta as
+an insufficiency finding. Version the new default while interpreting absent historical breadth as
+the old full-budget behavior. Mechanical payload bounds still require a live semantic and efficiency
+gate. See [focused Search](../reports/focused-search-delivery-20260922.md).
+
+## 2026-09-22 — A successful no-Search run cannot qualify Search optimization
+
+The focused-Search live canary produced correct State, Goal and investigation output with lower
+tokens and latency, but the model never invoked Search. Treat that as semantic compatibility and a
+no-Search control. Tool non-use prevents causal attribution to result-page sizing, even when the
+runtime containing the feature is faster. Require an activated focused call before measuring page
+quality, expansion judgment or Search-driven savings.
+
+## 2026-09-22 — Phase-scope mechanics without weakening semantic guidance
+
+A large contract can be necessary but unnecessary during earlier tool rounds. Deliver it at the
+first prerequisite transition that makes it actionable, and keep the semantic policy present from
+the start. For shared Assimilation, identity application is that transition for State staging: it
+returns authoritative State and the complete staging schema together. Measure the whole observed
+conversation, preserve noncanonical compatibility explicitly and do not translate projected
+character savings into token or latency claims without a live receipt.
+
+## 2026-09-22 — Provider and tool deadlines must scale together
+
+Raising the outer model deadline does not protect a long valid MCP operation when the generated Codex
+configuration still caps each tool at 60 seconds. The Alpen gate observed identity application finish
+successfully after about 67 seconds under the repaired limit. Freeze and inspect both deadlines; treat
+the tool cap as an independent execution boundary, and keep its regression close to command assembly.
+
+## 2026-09-22 — Restore lease ownership inside callback worker threads
+
+Context variables do not automatically establish the caller's database-ownership guard in MCP's
+worker thread. A renewal placed before that guard fails even when the durable lease still names the
+same worker. Each callback must restore the exact tenant/owner context first, then renew and access
+storage. Recovery cleanup may revive an expired lease only while its owner still matches; replacement
+ownership remains the hard fence.
+
+## 2026-09-22 — Separate model context identity from journal mutation identity
+
+When an isolated model turn is reserved, the durable pending/response journal changes before the
+model answers, but the model-visible context must remain identical. Use a context digest for the
+model response and a separate full workspace digest for compare-and-set persistence. Persist the
+response before dispatching its action; a retry can reuse it without another model call. A Search
+receipt committed just before interruption must reconstruct the same authorized result rather than
+spend a second Search round. Provider-free interruption tests establish these mechanics; they do
+not establish live semantic or cost improvement.
+
+## 2026-09-22 — Smaller rebased requests do not imply cheaper or faster Assimilation
+
+An isolated live pair published the same two State answers, yet four fresh model calls took
+71.979 seconds versus one native session's 46.747 seconds. The rebased path reduced total reported
+input but increased uncached input; later prompt repairs still took four calls and 96.167 seconds.
+The native session reused substantial cached context. Measure physical calls, cached and uncached
+input, output and wall time together before promoting a prompt architecture on input reduction
+alone. An action array permits read batching, but a model choosing one read per turn does not
+realize that benefit.
+
+## 2026-09-22 — Prompt parity is part of semantic parity
+
+The rebased prompt referenced the shared State meaning policy without delivering it, and exposed
+Search as an action without the native decision rule for a missing consequential authority. One
+hard-case live run skipped the archived ADR; another found it but merged independently maintained
+State questions. Restoring the existing compact policy and Search rule produced separate, grounded
+answers. Host completion of an already-settled draft removed a purely mechanical model turn, but
+the corrected hard case still cost more and took longer than native. Optimize total observed work
+only after proving the same semantic duties; a smaller prompt can be a missing contract.
+
+## 2026-09-22 — A tool timer can include a context rebuild
+
+The native identity callback returned a post-acceptance semantic context delta. Accepted bindings
+advanced the snapshot and caused a new Retrieval bootstrap inside the same MCP tool interval.
+An observed 67-second `apply_identity_decisions` span therefore was not a pure identity timing.
+Trace nested callbacks before optimizing the labeled operation; preserve the refresh when its
+authorized Evidence/Object membership changes. Under the bounded lexical query, a read-only
+post-identity refresh fell to roughly three seconds at two saved Alpen snapshots, without proving
+full callback or live semantic latency.
+
+## 2026-09-23 — Test the rendered policy that the provider actually sends
+
+The v113 full State prompt contained a source-materiality rule, but the native provider replaced
+that full guidance with a compact copy that omitted it. The live model therefore never saw the
+rule and still saved documentation-navigation instructions as State. Inspecting the saved request
+identified the mismatch; adding the rule to compact guidance and asserting it in a provider
+rendering test removed that specific error in a same-record v114 canary. Keep semantic contracts
+and their compact transport rendering in parity; a prompt-source unit test alone cannot prove
+what reaches the model.
+
+## LRN-20260926-004 — Reads can falsely invalidate already proven coverage
+
+The live model proposed all five final Goals before a host rejection. Restoring a
+scoped lookup downgraded a complete catalog and forced three empty reads for new
+owners. Investigate the composition of saved read receipts before adding semantic
+prompt rules or accepting repair as model error. Frozen covered reads must retain
+proven completeness, while genuine truncation/access gaps stay incomplete. One
+physical CLI process can include repeated internal contexts and expensive repairs;
+call-count reduction alone does not establish token savings. A separate observed
+stdin stall also shows that transport without model events is not semantic failure.
+
+## LRN-20260926-005 — Separate absent proposals from host repairs
+
+Zero validator repairs across three mixed batches did not imply complete Goal
+extraction. A readiness wording clarification recovered one pursuit, while HR
+migration remained State-only in both mixed and uncued single-source review.
+Treat absent proposals as semantic coverage evidence; do not add validator gates
+or claim a private model rationale from silence. Smaller batches alone did not
+demonstrate a remedy. Compare source retention too: pursuit recovery can coexist
+with omitted numerical facts.
+
+A settled no-change diagnostic can still fail after the model ends. Repeating
+identity finalization reissued already retained context and caused a false terminal
+repair. Trace terminal callbacks as well as staging; unchanged captured-proposal
+publication and exact replay demonstrate the host correction independently of
+model variability. High cached input also occurred without mixed-batch repairs.
+
+## LRN-20260926-006 — Pursuing entity is distinct from a delivery assignment
+
+Source-supported company intent can be material without a named person, deadline
+or project. Use the existing company owner and preserve inferred standing; do not
+require source text to spell the configured company's name. Admission alone is
+insufficient: a later canonical storage visibility helper can silently reinstate
+the same name-binding veto. Prove publication, catalog/history and replay too.
+
+Projected Goal orientation must retain the outcome when some canonical participant
+handles are unissued. Do not erase canonical grounding or declare an owner catalog
+complete after silently hiding its entries. State-issued company handles must also
+work in scoped Goal lookup. A context refresh exposing unrelated entries on an
+already issued owner is not a reason to redo the model's valid changes. Inspect
+tool restages separately from runtime repair-call counters; an unrelated host gate
+can mask a genuine wire error. Do not describe a malformed first submission as an
+unchanged successful replay when proof uses the later valid representation.
+
+## LRN-20260926-007 — Early context and direct completion remove successful detours
+
+One physical provider invocation can still repeat large contexts through tools.
+The audited native control voluntarily amended a settled proposal; validators did
+not require it. Deliver relevant candidate State before drafting and let a valid
+complete proposal go directly to host validation/publication. Keep repairs tied to
+actual mechanical errors rather than requiring another general semantic pass.
+Inspect composed prompt fragments too: adding final-submission guidance does not
+remove older stage/apply instructions elsewhere in the same request.
+
+Removing candidate seed slices exposed a second 24-owner validator. Expanding a
+known-document read exposed mandatory-context budget overflow. The correct bounds
+are issued authorized seeds and budgeted source coverage, not an arbitrary owner
+count or mandatory admission of every document section. Pair exact read/access and
+invalid-reference controls with publication/replay tests. Preserve source meaning
+before interpreting counts, tokens or speed. Opt-in lookup arguments/results are
+needed for reproducible repair audits; otherwise a captured replay may fail only
+because it omitted the model's earlier issuance calls.
+
+## LRN-20260926-008 — Joint locator checks and repair context replacement
+
+A repeated quote is not ambiguous when an explicit occurrence identifies its exact
+mention. Validate the combined locator rather than independently imposing quote
+uniqueness. The Alpen first proposal was valid; the host rejected its repeated Jira
+URL despite occurrence one. Unchanged canonical publication and zero-call replay
+demonstrated the remedy without another live proposal.
+
+A repair can exceed the prompt budget because the host duplicates context, even
+with no paid repair call. Replace the request payload with refreshed context and
+retain feedback, rejected proposal and schema once. Persist rejection before size
+checks. Captured reproductions must preserve lookup issuance, typed wire values and
+Search breadth exactly; harness errors do not diagnose the original model failure.
+
+## LRN-20260926-009 — Audit equivalent locators and composed repair fields
+
+A regression for one occurrence form can preserve the flawed uniqueness assumption
+in another test. Interpret source rendering equivalence jointly across quote and
+mention checks and prove equivalent locator forms plus distinct-source negatives.
+Count full repair envelopes after refreshed tool context: pending decisions and Goal
+lookup/catalog repeats can independently overflow a bounded request. Preserve exact
+versions,history and source scope while removing measured equal-content copies.
+A captured harness must reissue Goal lookups as well as Search/identity calls.
+
+## LRN-20260927-001 — Repair the context lifecycle rather than each large field
+
+Removing equal-content duplicates can fix one envelope without bounding the next.
+Batch ten overflowed after batch eight fit because the host rebuilt a much larger
+current snapshot. Continue the existing conversation with localized feedback and
+new authoritative context. This does not imply fewer billed input tokens: prior
+history still exists in the provider conversation.
+
+A delivery cursor can advance when the host computes a tool result, before that
+result reaches the model during terminal validation. Preserve the undelivered
+delta explicitly; an empty subsequent delta is not proof the model saw the State.
+Test the actual host-to-model handoff, not merely the compact renderer. Validate
+CLI routing through the real transport too: the initial smoke exposed deliberate
+stdout omission that hid the session UUID despite a successful first call.
+
+Separate invalid proposal diagnostics from valid identity obligations. An absent
+or ambiguous locator binds nothing; requiring withdrawal of that proposal creates
+avoidable repairs. Preserve valid pending referents and accepted identity, and
+retain negative controls. Mechanical proof, live transport continuity and semantic
+company understanding are different gates.
+
+## 2026-09-27 — Candidate recall and context packing need separate diagnosis
+
+The frozen Alpen reader's default packets recovered constraints by supplying large
+amounts of unrelated State. Merely shrinking the budget dropped four required fact
+slots. English normalization removed function-word noise but retained common content
+word noise; per-Object round-robin then displaced important second dimensions.
+A fixed bounded recall pool and ranked entry packing, plus soft authorized name and
+Object-reference hints, recover the reviewed constraints in smaller packets.
+
+A strict named-subject filter produced attractive counts but would hide comparisons
+and dependencies. Preserve topical recall and widen through targeted Search instead.
+Check the real workflow: this reader's ordinary follow-up searched Evidence without
+refreshing lexical State unless embeddings were enabled. Fixing rank alone leaves
+that gap. Longest whole-name matching avoids substring seeds without inventing aliases.
+Keep complete qualifications/support; skipped entries mark truncation. Smaller counts
+and covered fixtures are not broad semantic relevance or live answer-quality proof.
+Evidence: question-state-retrieval-core-20260927 qualification and audit report.
+
+## LRN-20260927-002 — A smaller model response is not a faster or fuller answer
+
+Provider-free roundtrip and canonical parity showed the compact native wire was
+mechanically sound for a captured good proposal. Fresh live proposals changed:
+v137 omitted material State and Goals; v138 still missed Goals; v140 published
+but lost named ecosystem facts and four reference Goals. v140's final response
+was substantially shorter yet its provider time exceeded the successful
+source-matched full-wire reference. The prompt rewrite had also removed source
+selection criteria while deleting explanatory output fields. Qualify generation
+with original-source meaning and actual latency, not codec size, valid schema,
+route counts or zero-call replay alone. Retire a failed model-facing format
+rather than keeping two active contracts.
+
+## 2026-10-10 — Do not keep model bookkeeping behind a host-owned instruction
+
+A prompt saying the host records coverage is insufficient when the schema still requires an
+array and canonical effects union model entries. The retained field caused an actual correction
+to copy a real unrelated ID and exhaust attempts. Exact resolution-text equality independently
+lost all delivery coverage when research refined wording. Remove the field from active wires,
+key delivery by host scope, and test changed wording plus actual publication/restart. Keep
+semantic reuse/distinction model-owned and reauthorize identity/access at publication.
+
+Positive boundaries expose failures that rejection checks miss: standalone repair delivery must
+survive acknowledgement in its actual journal, and activated reuse plus carry-forward must not
+duplicate a summary identity. Preserve the real lifecycle effect and opening acknowledgement.
+Require every affected positive gate before a provider launch. Fail-closed source/runtime/proof
+preflight prevented a repeated missing-freeze setup error from spending another call. Stopping a
+managed driver can also stop its child; never describe an in-flight attempt as completed without
+its receipt. Preserve interrupted/exhausted targets. A passing real-model sample with correction
+proves that interaction, not lower incidence, fewer trivial inquiries or deep synthesis.
+
+## 2026-10-10 — Native replay fixtures must use the actual supported composition
+
+A scripted Goal-only intent does not make a deliberate-only fixture compatible with a frozen
+native prompt, and it does not create a supported Goal-only capability subset. Use the existing
+inline callback, explicit authorized Object scope and normal composition; preserve required
+State review with explicit KEEP when the test intends no State change. Retain failed harness
+journals and distinguish their setup failures from model behavior. A real-model result replayed
+after a scripted Goal revision qualifies historical replay, not autonomous Goal reconciliation.
+
+Unchanged complete table roots establish no stored-data changes; they do not prove SQL read-only
+compatibility. A strict read-only probe exposed existing duplicate-safe journal INSERT and
+Learning SELECT FOR UPDATE. Name that distinction when claiming zero-write replay. See the
+[actual sample proof](../reports/live-learning-goal-replay-20261010.md).
+
+## 2026-10-11 — LRN-20261011-OWNERSHIP-IS-NOT-RELEVANCE
+
+A meaning-bearing relationship can cross State ownership: Grafana's inquiry advances
+from a Jira issue update, and an EE output inquiry advances from OL design State.
+Requiring owner or grounded-Object intersection at selection converts a structural
+routing proxy into a false semantic judgment. A valid model explanation cannot repair
+that veto; the model drops the question. Check delivered IDs and authority mechanically,
+let the model explain relevance, then validate publication support through the existing
+boundary. Cover the exact saved native rejections and successful cross-owner inquiry
+update/restart/replay, not only rejection of missing or foreign references.
+
+## 2026-10-11 — LRN-20261011-BOUND-PARAMETER-ARITHMETIC
+
+A bigint target column does not make an expression between two bound PostgreSQL
+parameters bigint. Psycopg adapts26351 and10000 as smallint; their sum overflows
+before the inquiry expiry assignment. The same failure occurs across the32-bit
+boundary. Opening already computed expiry in Python; KEEP_OPEN computed it in SQL.
+Use the same precomputed sum for both paths. Exercise actual high ledger cutoffs,
+successful progress/update and exact replay, including native inquiry publication.
+Preserve the acknowledged model result and recover from its journal without another
+model call; a storage failure must not require semantic rewriting or resampling.
+
+## 2026-10-11 — LRN-20261011-CACHED-CONTEXT-AND-PROMPT-CONSISTENCY
+
+The three Alpen Learning sessions report97.6% cached input but still25.8million
+cumulative input tokens. Count terminal usage once and separate emitted bytes from
+backend token usage. Existing index deltas work:2,018 definitions unique within
+their sessions, zero redelivery. A new cache would miss the current causes: automatic
+Search breadth, repeated stable orientation/publication guidance and extra rounds.
+
+After partial fuzzy novelty review is permitted by the host, audit every model-facing
+instruction too. Two current producers still require every matching inquiry page,
+while correction feedback makes further pages optional. Eight successful queries
+consume18 continuation pages; actual Mosaic reuse is already rank1. Preserve explicit
+further reading, exact reuse authority and novelty judgment without demanding perfect
+fuzzy recall. The minimal offline shared-guidance/acknowledgement projection reconstructs
+every reply with14.08% less data. A generic field-delta design adds only0.58 percentage
+points. Prefer the small named changes, then prove actual MCP delivery and paired model
+quality/usage; neither byte savings nor fewer tools alone establishes token efficiency.
+
+## 2026-10-11 — LRN-20261011-RETIRE-UNQUALIFIED-BREADTH
+
+A model-facing narrow default does not imply narrow first retrieval when an expanded parameter
+is offered. The actual candidate selects expanded upfront for all3 questions and later expands
+M2 again. It halves neither cost nor context: Search4→8, replies+36.5%, input+47.9%,
+time+49.1%, despite lookup12→3 and fresh input−2.3%. The shared M2 first broad query
+returns later generic deployment records and then requires narrower searches. A different third
+topic and richer accounts prevent causal attribution to one patch or a claim that every extra
+record was useless. Preserve those strengths and gaps; reject the efficiency claim.
+
+Retain lossless stable-guidance reuse and actionable bounded correction, then retire the failed
+native acquisition option. Exact186-packet reconstruction and14.73% byte reduction prove
+information-preserving delivery, not cheaper actual operation. Current replay must forbid
+providers and compare all durable roots; an old receipt's provider_sessions count describes its
+original session, not additional invocations. Preserve old fields/migrations/frozen bundles as
+historical evidence after retiring their current producers. Never erase the failed experiment
+or silently reset its closed allowance to manufacture a passing result.
+
+## 2026-10-11 — LRN-20261011-SESSION-SPLIT-IS-NOT-EFFICIENCY
+
+Removing earlier-topic history does not establish lower whole-workflow cost. In one matched-topic
+screen, independent conversations investigate far more:55→113 research operations and6→20
+Searches. With automatic ordinal widening, new material grows inside each session. Full source
+reads and useful additional connections survive, but cold framing, renewed reads and preparation
+also add work. First two candidate sessions exceed the complete control's fresh input/output;
+third times out. Its missing terminal usage is unknown, never zero or a cheaper partial total.
+
+Fresh conversations also need truthful shared-resource orientation. The initial frame labels a
+whole-pass allowance as session resources and lacks remaining tools/time/work. A provider-free
+refinement fixes that but is not live-qualified. A known before-provider allowance refusal may
+checkpoint; an unknown transport/deadline interruption must not automatically restart reasoning.
+Earlier free-form handles belong to the old conversation, and rejected prior proposals must never
+mint new current references. Keep full accounts and canonical assessments as orientation only.
+Preserve those checks and experimental sources after retiring unsupported current producers.
+
+## 2026-10-11 — LRN-20261011-CONTEXT-BOUNDARY-AND-COVERAGE-RECEIPTS
+
+The deep split-session audit verifies identical first-question preparation but13→29 research
+operations before any partition. Context carriage alone cannot explain the changed trajectory.
+Across later fresh frames,687 metadata rows repeat after excluding only local State/Object
+aliases; within-frame index caching remains exact. Separate question seeds can share substantial
+evidence. Measure new acquisition, boundary-induced repetition, backend waits and complete
+research value rather than assuming each question's evidence is unrelated.
+
+Source delivery and coverage are distinct existing receipts. Search delivered the exact complete
+three-record bridge source, but the host demanded a separate page receipt at final submission.
+That page finished before the deadline and invalidated the explanation marker, leaving6s for
+refresh/publication. A future mechanical remedy must prove complete authorized membership and
+reuse identical delivered material; neither model guesses nor removing completeness checks are
+equivalent. The repeated page is an integration defect, not proof that it alone caused timeout.
+Audit operation bodies and durable final context before calling a source unfinished or missing.
+
+Resource orientation must reflect the shared deadline/tool allowance across all execution frames.
+Measured gaps between candidate processes total158.6s, but saved receipts do not isolate each
+preparation/authorization phase. Distinguish these observed intervals from causal assumptions
+about model pacing. No new runtime remedy or live-model success is established by this audit.
+
+## 2026-10-11 — LRN-20261011-PROFILE-BEFORE-CLAIMING-COST
+
+Reducing repeated visibility checks391→139 preserved the exact59-record Alpen history but
+did not reduce117.9→119.2s. A two-page phase profile identified seed/Goal validation as about99%
+of sampled time. Its snapshot acquisition bootstrapped company retrieval and discarded the data.
+Snapshot-only capture retained version/access/dependency checks and reduced the same full-page
+slice to77.7s. Keep the sequential/cache/load qualification; a smaller operation count alone is
+neither latency nor token proof. Inspect successful runtime boundaries rather than only counters.
+
+Reuse actual complete delivery only through authoritative membership and exact body equality.
+The old source gap clears through existing page receipts; native tests prove correction, partial
+continuation, supported publication and fresh-process budget resumption. This preserves depth
+without demanding another delivery of identical evidence. Test snapshot parity under a fixed
+clock; differing transaction timestamps are not evidence of a cutoff-policy regression.
+
+## 2026-10-12 — Bound database retirement across independent evaluation families
+
+A fixed in-place company database does not bound separate evaluation-copy storage. The native
+continuation prune can correctly select zero ancestors while completed H/handoff comparisons,
+canaries and diagnostics still occupy tens of GiB. Read the active trial-root instructions and
+qualified helper because older retention code cannot interpret shared-database aliases. Inventory
+all families, verify closed ledgers/actual native replay where available, capture and fully decode
+recoverable archives, then recheck database identity/clients before PostgreSQL drops each copy.
+Keep actual working sources, human pauses and explicitly required checkpoints; classify an unused
+preparation branch by its consumers, not its age alone. Execute final absence and protected-OID
+checks and an intended read at the retained boundaries. The one-off cleanup encodes these gates;
+it does not install automatic retirement or establish universal archive restoration/model quality.
+Record actual free space separately from gross database size because backups and concurrent jobs
+can consume space during cleanup. See [the executed operation](../reports/database-cleanup-20261012.md).
+
+## 2026-10-12 — LRN-20261012-IDENTITY-REVIEW-PRODUCERS-AND-TRANSPORT
+
+A fixture that seeds identity-support rows does not prove evidence delivery for native identity.
+Actual Jira import registers user/author references without those rows; native documents retain
+their Evidence through document revisions/sections. Inventory each producer and join its exact
+authorized association before applying source limits. Prove hidden native references, inaccessible
+newest records and later entitlement revocation as well as successful delivery. Tool validation
+must publish the decision/citation schema it actually expects; a dictionary alone hides that
+contract from the native model. Mechanical acknowledgment remains separate from identity accuracy.
+
+An obsolete bundled-executable lookup can silently select a different PATH CLI even when the
+model is available through the app runtime used by prior qualification. Freeze and verify the
+executable/version before dispatch. Count failed transport contacts against the physical cap;
+preserve unknown terminal usage and re-freeze any remaining-slot packet amendment. Do not reset
+the ledger or retune the rubric after seeing results.
+
+Original database activity can change whole-root hashes during a genuinely read-only screen.
+Check the active worker rather than copying an old pause description. Use one exported snapshot
+for consistent preparation and frozen file-only callbacks for inference; snapshot equality is
+not evidence that a concurrently active original database remained globally unchanged.
+
+The actual model receives the four-citation schema but submits six and then five citations;
+field-only feedback makes the limit unnecessarily implicit. Include the existing validation
+constraint message and prove an oversized native SDK request can be explicitly corrected,
+expand source and complete within the same allowance with canonical rows unchanged. Preserve
+the original native mistakes and do not claim that this scripted gate reduces their incidence.
+The same run's source-grounded continuity hypothesis still fails uncertainty calibration; host
+shape/citation acceptance cannot promote it to established identity.
+
+## 2026-10-12 — LRN-20261012-SELECTIVE-IDENTITY-CONTEXT
+
+A bounded returned packet does not bound preparation work. A broad 16-term OR over Evidence,
+followed by vector/authority checks, takes 24–39 s per packet on the actual 26,351-record corpus.
+Profile the query, then require selective term conjunctions in the existing index and avoid context
+scouting when label candidates already fill useful slots. The final packet range is 0.91–1.65 s;
+an actual context search is 0.896 s. Report the absolute cost and +48% matched total preparation,
+not a speedup or whole-model saving.
+
+Generic-token/Object-ID order and premature neighbor limits can hide close variations even when
+more Objects already fit the allowed packet. The Kochi window has two different koshi candidates
+before oshi; use existing eight-Object capacity and keep classification/namesake distinctions.
+Weight distinctive name words and limit shortened-label heuristics so long document titles are not
+replaced by broad component matches. Preserve failed source hashes/populations and add named
+regressions, while retaining the difference between five case-presence probes and general recall.
+
+New context nomination must prove all actual association producers and current authorization,
+not only a seeded definition row. Cover binding/native-author/document/reference/primary paths,
+matched older source delivery, hidden Evidence/ref/alias, cross-tenant and later entitlement
+revocation. Actual worker/MCP correction with canonical snapshots is successful mechanics;
+related-vendor nominees and an unconfirmed identity hypothesis are not semantic sameness proof.
+
+
+## LRN-20261012-ALPEN-CARDS — Read committed summaries before expanding context
+
+Alpen's roughly 1,500 recorded pursuits make eager whole-context reads unsuitable for a card
+entrance. Frozen immutable Goal readers can freeze committed publication watermarks without
+waiting on the writer lock; replay receipts retain their coordination barrier. Publish frozen
+summary pages progressively, preserve unassessed progress and link admitted Goal support sources.
+A quick brief must be accepted by the HTTP query allowlist as well as its service method. Held-
+writer-lock and real HTTP/source gates preserve the successful paths. See
+[proof and boundaries](../reports/fyralis-alpen-frontend-20261012.md).
+
+
+## 2026-10-13 — LRN-20261013-IDENTITY-ACQUISITION-AND-UNCERTAINTY
+
+An expansion-only tool cannot discover a missing identity mapping outside the initial packet.
+Acquire bounded authorized Evidence without silently creating canonical Object support. Pair-scoped
+issuance and exact delivered quotes permit useful extra context while retaining the canonical
+two-Object citation requirement. Fix an Evidence ceiling and prove later resolution through a fresh
+review instead of silently changing an acknowledged old review. Recheck discovered-source access
+at expansion, submission and final return, not just at the initial search.
+
+A required missing-evidence field exposes declared uncertainty and supports actionable correction;
+it does not verify that a model recognizes uncertainty. Preserve the earlier plausible continuity
+hypothesis/failure and require a new bounded native semantic gate before cadence or consolidation.
+Reader search timings (3.5–64.5 ms for three actual company queries) exclude model/MCP totals;
+a conjunction miss does not prove no mapping exists. SDK scripted decisions remain mechanical proof.
+
+Local source reads can also stall while formatting an expected MCP validation-error traceback,
+causing an SSE response timeout. Preserve that failed current-byte run and its traceback; qualify
+the exact affected cases with explicitly warmed source lines without increasing timeouts, changing
+rejection policy or suppressing errors. This proves the warm-source path, not a cold-filesystem
+production guarantee. See [failure and proof](../reports/learning-identity-evidence-seeking-20261013.md).
+
+
+## LRN-20261013-FOUNDER-GOAL-BRIEF — A stored narrative is not a useful executive brief
+
+Short mock Goals concealed the cost of using desired_state as a page title. Real source
+Goals combine intent, observations and uncertainty; copying all of it into a heading and
+leading with empty assessment/State blocks makes the founder do the synthesis. Give a
+readable outcome and concrete next move while preserving source dates and unknowns.
+Do not turn imperative verification into reported progress, let preview stages/questions
+override a saved assessment, or show State from a different Goal version. Executable
+source/version/precedence checks and real browser opening/draft/source paths encode these
+lessons. An authored source review is a presentation experiment, not live synthesis proof.
+See [failures and executed proof](../reports/fyralis-goal-brief-20261013.md).
+
+## 2026-10-13 — Save failure knowledge without retaining every physical experiment
+
+Preserving failed approaches does not require indefinitely retaining every PostgreSQL clone and
+then another full dump of each clone. The earlier cleanup replaced much of its removed storage
+with19.77 GiB of archives, while new independent experiments accumulated. Under explicit human
+lesson-first authority, preserve original requests/responses, semantic judgments, failure logs,
+closed ledgers and a compact failure index; keep only actual current/recent working data and its
+necessary sources. Existing schema/qualification/launch/model budgets remain unchanged. Use real
+wall-clock operator/process/run evidence, not vacuum, administrative reads or frozen semantic dates.
+Freeze selection, recheck identity/clients, drop via PostgreSQL and prove selected absence plus
+intended read availability of retained datasets. Do not claim full restoration of discarded copies
+or universal semantic reliability. Historical cloud-file reads must not block a bounded cleanup;
+save metadata before optional reads and preserve explicit coverage gaps. See
+[all consolidated failure families](database-failure-lessons-20261013.md) and
+[executed cleanup](../reports/database-cleanup-20261013.md).
+
+## 2026-10-14 — A derived personal review must not gate canonical facts
+
+Requiring a separate personal synthesis to display already-stored involvement hides usable core
+records and creates a second progress account. Project authorized canonical links directly; keep
+personal ranking optional and read shared assessment/version/freshness everywhere. Regress through
+ordinary source correction → Person lookup → protected personal read with no prepared personal view,
+and worker assessment → identical personal/Focus reads → source invalidation. A relationship graph
+can organize known links but cannot classify disconnected implementation pursuits as strategic.
+
+## 2026-10-14 — Profile a real saved input closure before calling Goal opening fixed
+
+A no-assessment Goal exposed discarded retrieval bootstrap, but removing it did not qualify the
+saved assessment path. The real audit receipt contained 1,764 Evidence IDs and 181 Object IDs;
+six authorization passes repeatedly hydrated supporting text and loaded identity metadata. Keep
+the complete access proof while separating cutoff validation, visibility and source-descriptor
+hydration. Acquisition-forbidden saved reads, changed-descriptor rejection, bulk identity/document
+revocation and maintained Gap/Next invalidation are executable gates. Also prove a stalled frontend
+request can time out, retry and successfully open; rejection alone is not the workflow. Local
+measured latency and controlled recovery do not establish production or semantic reliability.
+
+
+## 2026-10-14 — Remove the wrong read boundary, not only its visual volume
+
+A goal's owner/grounded/contextual Object history is not a goal progress assessment. The funding
+view rendered about 169,499 words because the frontend consumed an object-wide State projection.
+A lazy bounded excerpt still invoked that broad expensive read. Remove the browser consumer
+and use saved Goal assessments, explicit connections and original sources instead. Preserve
+the backend's wider context contract for consumers that actually need it. The executable
+regressions require brief-only reads, consistent family decisions and current-version action
+admission; the scoped automated runner remains unverified, while positive browser paths pass.
+
+Loading or missing personal coverage cannot justify a company-wide all-clear. Recording a
+choice cannot justify claiming notification or completed work. Drafts should preserve user edits
+and show the actual source date, with an explicitly chosen recipient. During real-data browser
+review, sorting incremental updates changed click targets; stable server order prevents that
+repeat failure. Controlled successful correction/commit/copy and native Back/reload checks
+complement the guards, without proving autonomous company understanding or real delivery.
+
+
+## 2026-10-14 — Verify continuity across unmount, partial data and failed refresh
+
+A working editor does not establish that a founder can interrupt and resume it. Prove actual
+leave→return with the exact edited text, and bind recovered edits to the same saved evidence basis.
+Publishing a first page during a refresh can erase a previously complete view; separate initial
+streaming from atomic replacement and consume cancellation before publishing pages. Preserve
+read denial even when retaining an older snapshot. Test independent actions in pending/error
+branches, not only with a loaded assessment.
+
+The recent-goal card component alone did not prove navigation recovery: optional comparisons
+made missing data equal missing selection and cleared App's reference. Add an explicit loaded-data
+condition and a full-App regression with a deep-linked goal excluded from a held catalog prefix.
+Controlled browser proof can supplement a stalled automated gate but must not be reported as a
+passing Vitest suite or backend semantic/production qualification.
+
+
+## 2026-10-14 — Cached error views and rejection-only decision recovery recur across readers
+
+Checking only isError messages does not stop cached data from continuing to render as usable
+detail. Inventory every hook and consumer in this failure family and gate the released projection,
+while preserving the intentional labelled company-snapshot exception. Encode eight-reader
+failure→hidden cache→successful retry checks. Exercise the real native client and corrected commit
+response for a changed version; an assertion that 409 is rejected does not prove decision recovery.
+
+Manual pins share an attention collection with Fyralis markers: select pins by source and never
+replace other attention on a pin command. Supersede pending frozen reads before applying a saved
+pin so their late responses cannot undo acknowledgement. Cancel should return to the actual chosen
+option. If a source's initiating control disappears under a failed parent read, capture the parent
+panel before detachment and return there; Retry success must also keep a useful focus location.
+Use panel identity in the existing focus lifecycle, not only an open boolean, for keyed panels.
+Controlled native-client/browser proof qualifies these mechanics, not real backend authority,
+model quality or a stalled automated suite.
+
+
+## 2026-10-17 — Context continuity must preserve rejection and independent read ownership
+
+A saved overview prevents an unnecessary blank goal-loading screen, but releasing it again during
+retry can undo the failed-read gate. Check error/data timestamps and verify held initial load →
+failure → held retry with no detail → successful release. Test independent decisions in the same
+flow. Likewise, a global Updates button needs an enabled company reader even when personal Home
+has data; component rendering alone cannot prove this dependency.
+
+Actual native success in 21.44 seconds versus a 15 seconds browser deadline explains a false read failure. Measure
+the whole authorized boundary before claiming either absence of data or a backend rejection.
+A bounded deadline correction permits success but is not a read-performance improvement. The saved
+native response/client checks and actual browser success remain distinct from semantic quality.
+
+
+## 2026-10-17 — Attention needs a reliable route through uncertainty
+
+A blocker filter must exclude absent, historical and other-version assessments, not merely match
+a presentation color or a word in a summary. Give unknown checks a separate verification route;
+show coverage beside counts so zero does not imply a company-wide all-clear. Reuse the condition
+gate across filters and card readouts and test success as well as exclusions.
+
+Conditional action removal is another focus-loss path: a successful retry and the last Show more
+both remove their initiating controls. Restore focus to the successful list or first newly revealed
+action, then prove request → actual decision workspace. Do not hide independent requests behind
+personalization or assessment loading. Controlled browser proof and a stalled test runner must remain
+separate claims.
+
+
+## 2026-10-17 — Attention is useful only when the next interaction is already available
+
+A correctly filtered goal catalog can still require the founder to do discovery and assembly.
+Show the specific unresolved check beside its goal, recorded relationship and useful interaction.
+Narrowing a shared draft component to its actually required Goal+Gap removes a costly Focus read
+without duplicating interpretation or draft storage. Verify Home→draft→detail continuity, not only
+that an action button renders.
+
+Deduplication needs semantic evidence: sharing a goal ID does not mean a decision resolves every
+check on that goal. Likewise, an established personal priority does not make a general next move
+an assignment. Preserve these distinctions in selectors and positive interaction checks.
+
+
+## 2026-10-17 — A capability should survive movement into richer context
+
+Showing a useful action on Home and removing it when the same goal opens forces the founder to
+remember UI exceptions. Reuse the smallest authorized input already available for that action.
+Bind draft lifetime to Goal/version/assessment, not arrival of unrelated Next data. Prove held
+initial read→edit→success and failed read→held retry→success with the same user text.
+
+Optional customization should not become mandatory setup. A private clipboard action requires
+reviewable text, not a fictional recipient commitment. Keep exact dated evidence reachable while
+the proposed message asks for the current position. Source-return focus and copy-failure recovery
+are part of the useful interaction, not just formatting details.
+
+
+## 2026-10-17 — Populated journey evidence is different from empty-state polish
+
+A fixture that bypasses personal Home cannot establish the founder's main journey. Run authored
+data through the same selectors, reads, mutations and rereads as the product. Include overlapping
+requests, team-owned work, unknown/stale checks and later resolution. Verify expected correction
+through success, not only rejection. Keep a decision receipt distinct from a reassessed goal.
+
+A populated audit exposed cognitive costs hidden by sparse data: competing attention sections,
+repeated explanations, team-owned work presented as generic remaining work, and no visible relief
+after an intervention resolves. These are design findings, not user-study results or proof of core
+company understanding. Audit chrome itself must not obscure product controls; test its placement
+at the actual mobile width and retain correction evidence.
+
+
+## 2026-10-17 — Test the moment after the action
+
+A successful write and a stale-looking assessment can undermine trust in the same journey. Test the
+receipt after dismissal, goal reopening, Company navigation and independent next actions. State
+exactly which earlier basis the receipt qualifies; never mark completion from a decision alone.
+
+Grouping reduces reading when explicit goal links already exist. It does not justify merging separate
+requests. Show saved team progress and met checks where the founder scans, without asserting that
+missing requests establish an all-clear. Measure actual viewport and focus return, not only screenshots.
+
+
+## 2026-10-17 — An answer should leave a path back to the work
+
+An answer can be accurate yet make the founder reconstruct context manually. Reuse typed IDs and
+actual shared evidence for navigation, labeling what those links establish. Return to the same
+paragraph and keep the edited action when the user explores a goal; re-asking is needless work.
+
+Synthetic adapters must honor typed modes if they are used to qualify the actual interaction. A quick
+answer for every mode can conceal blank visual results and untested confirmations. Inspect the rendered
+workspace too: obsolete absolute offsets and background focus were invisible in native payload checks.
+
+## 2026-10-17 — Persisting feedback does not complete the founder loop
+
+Trace human input through identity holding, native shared publication/acknowledgement, outcome/Goal
+maintenance and the same saved attention consumers. Prove useful changed guidance and a later
+correction, not only a source receipt or suppressed stale card. Preserve human attribution without
+requiring the human author to receive a State write. Published route status is the processing boundary;
+an identity-ready flag alone does not describe a published route's full lifecycle.
+
+Failure must remain visible across polls. Returning idle for an unchanged failed evaluation can let
+the worker consume its review timer and continue spending. Pair the stop check with an explicit
+successful correction that allows the original workflow to finish. Recover completed semantic journals
+without inference; do not treat ambiguous unfinished batches as permission to resume a human pause.
+
+Fixed candidate prefixes repeat the denied-bootstrap starvation family even when inference is bounded.
+Use native metadata paging and prove first-denied/later-eligible work reaches real publication. Keep
+authorization/change limits authoritative and state that total scan work scales with scoped records.
+Controlled provider output qualifies mechanics, not live company interpretation or production reliability.
+
+
+## 2026-10-18 — Preserved text must remain recoverable after its task changes
+
+An unsent-work warning is incomplete when a replacement assessment removes every route to the old
+editor. Check draft creation, source/version replacement, recovery, explicit discard and clean exit
+as one journey. Recovering old writing must not re-enable stale command authority. The current audit
+reproduces this gap; it does not claim a repair. Also test global panels under local search/pin filters:
+a correctly filtered catalog can be the wrong identity lookup for a company-wide update. See the
+[return/interruption audit](../reports/founder-return-audit-20261018.md).
+
+## LRN-20261018-CONTRIBUTION-COVERAGE — Prove return against native report effects
+
+An optimistic mock retained assessment freshness after saving input. The native Evidence append
+changed processing coverage, blocking a correction and hiding the context needed to remember the
+reply. Browser persistence proof alone would have missed it. Gate this family with authenticated
+save → correction → session teardown → authorized return through each consumer, source revoke/
+restore and newer-assessment rejection. Distinguish historical readability, saved contribution,
+current understanding and operating maintenance. Make the mock reflect the observed native effect.
+The same lesson applies to aggregation: test parent summaries and top-level filters together after
+a real state transition, not each label on its starting fixture. See the25-situation repair report.
+
+## 2026-10-18 — Functional recovery can still overload the founder
+
+The user's feedback invalidated treating the latest interaction repairs as evidence of intuitive UX.
+Every new receipt/explanation/control competes with understanding the goal and acting. Keep one
+visible confirmation and one answer path; make the source, edit and operation details available on
+demand. The executed rendering gate now checks the one-input/no-competing-Reply boundary and compact
+saved state; mounted correction/retry/return checks preserve reliability. These gates still do not
+measure founder comprehension or relief. See `../reports/founder-simplification-20261018.md`.
+
+## 2026-10-18 — Immutable source bodies still have mutable access dependencies
+
+The prior integration repair expanded invalidation beyond Goal publications, but its client key
+inventory omitted Evidence. Native entitlement changes correctly feed the change token; an actual
+QueryClient callback probe still leaves an open source cache valid while invalidating Focus. A
+backend revoke/restore test proves new reads reauthorize, not that a mounted cached source is
+withdrawn. Include every active read consumer in invalidation inventories and qualify the source
+through allowed → denied/hidden → restored after the fix. Audit reproduction and remaining repair
+are recorded in `../reports/frontend-data-wiring-audit-20261018.md`; this audit did not change runtime.
+
+## LRN-20261018-RELEASE-SCHEMA — An empty projection may hide runtime/schema drift
+
+The first current-runtime shadow returned an empty personal agenda even though three saved
+assessments existed. Direct reauthorization exposed a missing Investigation column from existing
+migration091. Verify exact schema/checksum compatibility before interpreting an empty projection
+as missing understanding; make that a startup gate and prove mismatch → actual forward upgrade →
+successful admission. Retain historical migration identities/checksums and qualify full-copy reads
+before touching the serving database. A successful build or synthetic journey cannot prove that a
+new backend can read an older real dataset. Separately, the source-cache lesson now has mounted
+native allowed → revoked/hidden → restored proof, not just successful fresh backend reads.
+See `../reports/frontend-data-wiring-repair-20261018.md`.
+
+## LRN-20261020-ASK-BOUNDARIES — Separate file availability and source-request intent
+
+A live TCP listener and historical browser proof did not establish availability: an evicted static
+file blocked a synchronous event-loop read with no database or provider activity. Native sampling,
+open-file identity and exact-file restoration located the boundary. Gate serving with prepared
+asset bytes, failed preparation → corrected startup, and successful GET/HEAD/API after files become
+unavailable. Local frozen runtime/dependency/credential storage prevents another request from relying
+on cloud materialization. A deleted `/tmp` credential is a separate preserved restart failure.
+
+Likewise, a cited draft rejection did not establish that the user asked for raw-source inspection.
+The raw-source classifier matched `audit` inside the work's subject and even `auditor`, contradicting
+the supported State-backed question path. Gate both native ordinary State citation/replay and exact
+quotation through Search/raw-source release, alongside explicit source-audit/history controls and
+access revocation. Preserve the failed live attempt and distinguish these deterministic repairs
+from fresh model success and sustained reliability. See `../reports/ask-reliability-20261020.md`.
+
+## LRN-20261020-ASK-COVERAGE — Qualify meaning and every consumer of Question context
+
+The wider Ask screen exposed separate failures behind superficially grounded answers: omitted
+insurance economics, an inferred responsibility stated as a recorded personal request, unavailable
+State source pointers, a budget error that skipped available correction, and missing date-specific
+originals. Gate source support and consequential coverage separately. Scripted correction/replay,
+fresh model behavior and sustained operation remain different proof states.
+
+The actor-name repair improved a first-person answer but also changed ordinary company retrieval:
+State treated the newly explicit Simanta name as the requested subject and dropped a September 10
+basis. Native first-person success did not protect the other producer path. At the same snapshot,
+the ordinary actor-ID orientation restores that basis. Check both personal and nonpersonal questions
+through the authenticated handoff; preserve canonical identity and access while scoping person focus
+to the actual first-person request.
+
+Documented Search examples must execute through the real compiler and budget. Month-name topical
+text does not bind source publication time; explicit source-publication ISO questions do. A generic
+Read prefix also produces lexical padding beside an exact Evidence pointer. A bare issued reference
+avoids that padding. Check the provider-facing example with unrelated Read content, source release,
+bounded citation correction and replay. Do not infer a new parser, source grant or budget from a
+successful hand-picked query. A native two-period recovery still needs a fresh model observation.
+
+The original pre-model failure is a PostgreSQL statement timeout, distinct from the earlier evicted
+static-file event-loop block. Preserve the logged statement and compare the same frozen queries,
+parameters and ordered results before changing recall or deadlines. Computing each matched passage's
+vector once reduces measured local cost; it does not establish sustained-load reliability. Retain
+failed probes and distinguish an overly strict harness assumption about budget-count classification
+from a production failure. See `../reports/ask-question-coverage-20261020.md`.
+
+## LRN-20261020-ASK-ANSWER-REUSE — Retrieval rank is not answer confidence
+
+Stored-answer systems separate retrieving a related record from accepting it as the answer. State's
+question/dimension is a useful match target; its longer statement supplies answer content and
+secondary discovery. The existing State discovery combines cosine, lexical and participant ranks,
+but their fused order does not certify equivalent intent. Preserve proposal/approval, current/history,
+actor/scope and intent/achievement distinctions. Query and entry embeddings can be reused while
+versions, source visibility and current assessment dependencies are reauthorized. Cache expiry alone
+cannot establish freshness. Primary implementation patterns support this design direction; they do
+not measure Fyralis direct-answer coverage or calibrate its acceptance threshold. Goals can answer
+questions about recorded intent and inquiries about recorded uncertainty without becoming company
+facts. See [research, affected paths and native core gate](../plans/ask-answer-reuse-20261020.md).
+
+## LRN-20261020-ASK-REUSE-QUALIFICATION — Match, discover and release are different gates
+
+Question-only vectors recovered an exact paraphrase but ranked a consequential proposed remit47th
+for a broad dated comparison. Prepared answer-context vectors moved it to22nd; a bounded broader
+source-lead catalog exposed it without carrying24k of State prose through every raw-source read.
+Retire discovery material when no search remains, not the originals needed to answer. Size the
+whole serialized prompt plus schema, not independent per-tool allowances. Every remaining packet
+guard is containment until the successful original question/correction/release path passes.
+
+A high cosine still accepted an added cost facet in the first holdout. Preserve that failure; the
+repaired set is development evidence, not an untouched precision estimate. Count question/scope
+markers and preserve names, numbers and status qualifiers before direct admission. Native support,
+currentness and source visibility checks remain necessary even for a cached vector or exact match.
+
+Trusted orientation can still contaminate a text classifier. Actor names biased retrieval; actor
+IDs hard-filtered away a named subject's sources; a Goal mentioning quote caused an unasked exact
+quotation repair. All intent consumers now share raw-user-question extraction. Cross-consumer native
+checks cover ordinary intent with quotation/comparison/first-person terms only in Goal orientation,
+and positive personal/quote/comparison requests. Do not close another isolated classifier fix alone.
+
+A fast median is not a fast system under load. Preserve the slower mixed-read receipts, measure
+answer delivery rather than202 acknowledgement, and retain failed speed targets. Native dot-product
+scoring preserved56 complete rankings and reduced CPU by2.8x without another dependency. Existing
+saved assessment input authorization remains slower; removing unused graph presentation alone did
+not meet its latency target. No access or freshness check was removed for timing.
+
+## LRN-20261020-ASK-LATENCY — Remove repeated work and prove the whole source packet
+
+Three broad candidate scans consumed7.21s of a measured13.75s outside CLI. A fresh final access
+check must validate the actual input closure; repeating broad candidate selection does different
+work. Raw support hydration can remove a discovery-only model turn, but only when wired at the
+active composition root independently of unrelated Learning flags.
+
+A20k initial source preload plus two20k reads overflowed the100k serialized packet. Preserve the
+existing4k initial allowance and test both subsequent native rounds through provider preflight,
+release and durable reauthorization. When omitting a source for budget, omit its metadata too:
+otherwise a successful answer can still fail its durable descriptor-closure check.
+
+Model quotation retries repeatedly changed words or merged speakers. Selecting an issued visible
+paragraph and compiling it before unchanged exact admission closes that copying failure without
+fuzzy repair or another call. Separately, a schema permitting two Search calls contradicted the
+native decoder and caused an avoidable protocol turn. Producer schemas need executable parity
+with their native consumers. These mechanics do not prove source selection is complete: the
+final broad dated comparison again omitted a material role proposal despite an earlier candidate
+including it. Preserve the semantic failure and do not promote six completed responses to six
+quality passes. See [evidence and limits](../reports/ask-latency-20261020.md).
+
+## LRN-20261020-ASK-SINGLE-PASS — Mechanical work, relevant context and semantic proof
+
+Citation completion is a reference operation: the model already declared a State entry and native
+admission requires its full issued basis. Asking it to reproduce unchanged prose just to add a
+handle caused repeated frozen-content repair failures. Complete only those mandatory references
+deterministically; retain native admission and durable source reauthorization.
+
+A shorter prompt must preserve trusted identity and native correction constraints. Removing the
+shared mutation prompt also removed first-person orientation; a generic repair summary lost exact
+citation-repair preservation. Keep executable checks for both. Supply trusted policy through the
+API instruction field and company records separately.
+
+More raw context can hurt a State answer. Long transcripts displaced a short economic objection
+from normal insurance answers even though its State entry was supplied. Give normal questions
+qualified State; preload originals when requested. Keep a question/facet map after source reads.
+Admitted answers with working citations can still omit material meaning. Preserve failed repeats
+and assess the whole answer against frozen facts; HTTP completion is not semantic reliability.
+
+Warm prepared indexes, reuse connections and keep network outside accounting locks. Measure the
+complete admitted-answer interval and actual API interval separately. API time includes network,
+service queue, inference and output transfer. Low reasoning's attractive latency did not establish
+the required quality; moving to medium must be measured rather than advertised as faster.
+
+## LRN-20261021-ASK-QUALIFICATION-TAIL — Truncation can remove the decision
+
+A compact source hint ended halfway through a qualification about shared-provider costs. The
+model described prototype progress but omitted why release was blocked. Preserve full visible
+State hints and test a material qualification beyond the old truncation point; keep unread leads
+compact and retain whole-packet preflight. The observed repaired packet fits the existing cap.
+Source links and even a prototype mention did not prove that the blocker survived the answer.
+
+
+## LRN-20261021-UNIFIED-GOALS — Share reasoning without losing the input boundary
+
+One provider session retains uncited earlier reads. Task-local citation checks therefore do not
+close the shared-context authorization boundary. Seal completed native research first, retain exact
+context references in dependent receipts, and reauthorize the full input set on publication and
+read. Block new Learning reads after Goal work starts. Prove uncited revocation, restoration and
+forged-reference denial alongside successful native correction, publication and replay.
+
+The callable MCP schema must describe the actual native submission fields. A generic dictionary
+plus a schema buried in tool output produced missing factual flags, wrong citation fields and
+invalid Person references in real calls. Advertise the actual primitive types, return the current
+schema with rejection feedback, and derive eligible Person handles from native admission itself.
+Tests must pass a wrong reference through the actual MCP boundary, correct it and publish.
+
+Source continuity is a producer requirement: an uncited material original can disappear on the
+next assessment if only cited leads survive. Carry already supplied authorized originals as well,
+prioritize the latest source dates within the same bounded packet, and verify the complete answer
+against originals. Successful publication and links alone did not detect missing cost comparisons,
+review steps or later progress. Preserve those failed answers and their original call accounting.
+
+Fewer provider launches do not imply proportionately lower latency or tokens: one MCP conversation
+still performs sequential inference/tool turns. Report provider-session wall time, measured native
+tool time, remaining process time and total delivery separately; uncached/cached token accounting
+is not a measure of end-to-end speed or independent semantic quality.
+
+
+## LRN-20261022-MODEL-DELIVERY — A complete host receipt is not complete model input
+
+The Goal tool server recorded all required originals, yet real answers repeatedly lost short
+updates after Search. The actual model's cached tool-output policy was10k tokens. A tool response
+contained over133k tokens under both checked local encodings, dominated by repeated reference
+enums and unrelated unread State leads. Host-side source-presence checks missed that boundary.
+
+Keep exact-reference enforcement in native decoding/admission; transport a compact structural
+schema with domain enums and complete field types. Preserve full factual statements, versions,
+dates and support while dropping mutation-only IDs and incidental mention lists from read-only
+projection. Bound already-admitted input delivery explicitly for the Goal tools. The total paid
+token/byte and native Search/correction limits still apply. Original text must not be shortened
+to make the presence test pass. Check real tool payloads and actual model/source outcomes together;
+local tokenizer bounds are useful but do not identify the model's exact tokenizer.
+
+The runtime18 follow-through still omitted issued later originals. A larger delivery setting and
+full host payload do not establish that the model used them. Make bounded exact reads explicit in
+the existing Goal reader interface and verify skipped-read correction, current revocation and
+restoration, exact multi-page reconstruction and successful native publication. Semantic quality
+still requires reviewing the released answer against originals; completed reads alone do not prove
+material coverage or sound reasoning.
+
+## LRN-20261022-NESTED-NEXT-REFERENCES — Rejection must preserve a correction path
+
+Next's existing unit test accepted KeyError alongside format/admission errors. That missed direct
+dictionary lookups in basis_evidence, subject_handles, focus_objects and owner_handle, where an
+unissued token escaped the actionable MCP response path. Validate membership before indexing;
+prove each reference field returns specific feedback and that a corrected recommendation publishes
+through the actual native boundary. A generic tool exception is containment, not successful repair.
+Preserve Goal arguments before callbacks, as Learning already does, so unexpected failures retain
+the rejected input. Log the unexpected error class and rethrow; do not disguise a host fault as a
+repairable model mistake. Runtime19's unrecorded generic exceptions remain only partly attributable.
+
+Field-specific rejection alone was still insufficient: a stale Next focus handle was retried
+twice because feedback omitted the current named alternatives. Return the exact eligible issued
+choices and prove wrong-handle -> feedback -> corrected native publication without raising the
+format allowance. Structured publication needs its own inspection too: runtime21's correct prose
+had no brief or conditions, and the real Goal page showed0/0 checks. Require the assessment fields
+on the active MCP Answer path, retain historical decoding, and check the actual saved Goal fields
+and browser before declaring a semantic-quality pass.
+
+An explicit read must restore its current object, even after an earlier delta was delivered.
+Runtime23's model reread Next and received empty deltas, then abstained after losing the question.
+The old test required that emptiness. Keep mutation responses incremental, but make the explicit
+Goal reader reissue current context, catalogs, schema and guidance with replacement semantics.
+Test repeated reads on both sides of the real Gap -> Next transition before native publication.
+
+
+## 2026-10-22 — Full correction must receive the decisions it must preserve
+
+An atomic rollback invalidates identity matches along with State and Goal changes. A fresh
+full-generation prompt cannot preserve supported siblings that exist only in a previous
+model session or the host's saved draft. Supply that rejected proposal explicitly as uncommitted
+context; return still-supported identities through normal native validation rather than silently
+accepting them. A realistic correction test must read those siblings from actual feedback, not
+reconstruct them using hidden fixture memory. Preserve failed drafts and bounded allowances;
+exhausted semantic correction is different from an interrupted candidate. See F012/F013 in the
+[active-system audit](../plans/fyralis-active-system-audit-20261022.md).
+
+### 2026-10-22 — Prove JSON issuance branches and outcome scope, not only a completed batch
+
+A conditional native fixture never exercised Goal lookup because the Goal was already visible.
+The newly added issuance helper then failed on a real JSON enum through Python-strict validation.
+Use JSON validation at that boundary and force both current/history lookup and interrupted restore
+in the regression. Record actual imported runtime paths/hashes before transferring frozen-build
+proof: importing package code before selecting a runtime can invalidate a before/after label.
+
+A real source batch can publish a careful State answer and an inconsistent Goal closure in the
+same transaction. Preserve those two judgments separately: ticket Done can report a scoped task
+without proving the Goal's broader rollout, health or savings conditions. Atomicity, participation
+review and zero-call replay establish mechanics, not that semantic achievement is warranted.
+
+Stopping an HTTP server does not stop its synchronous callback thread. Drain the existing callback
+lock before returning to durable recovery; preserve the primary timeout and report cleanup time.
+This prevents a recovery race but is not a hard in-flight time limit. Fast exact SQL reads also do
+not imply fast model tools when those tools rebuild State after retrieval.
+
+
+## 2026-10-22 — Closed metadata and shared semantic policy
+
+A lifecycle-complete Goal can still need source-supported participant/support maintenance. A
+blanket closed-REVISE rejection converts an ordinary source omission into repeated model repairs.
+Constrain the existing revision at canonical admission/store boundaries to preserve intent,
+closure, prior support/participants and survivor; prove successful native correction and restored
+publication, not only rejection. Historical consolidation links survive later survivor completion.
+Keep one shared semantic completion policy: duplicate native-only guidance made generation reopen
+reported completed work while review rejected the same move. Source review, component correction
+and actual live quality are different gates. Known review accounting values belong in the schema
+and actionable feedback; supporting sources do not become trigger-accounting scope.
+
+
+## 2026-10-22 — Reuse only the exact saved review; hydrate once per tool turn
+
+A review's full input digest is already its invalidation boundary. Dropping the persisted review
+during an unrelated State-context correction causes needless paid calls and can produce opposite
+judgments for identical input. Preserve the field across candidate/rejected transitions and prove
+same-input reuse plus changed-proposal re-review through correction/publication/recovery. This is
+mechanical consistency, not proof the approved semantic judgment was correct. Passive reports of
+team work do not attribute the work to the author. Keep source quality and cache mechanics separate.
+
+Monotone retained-entry projection needs no repeated full State/history hydration within one
+callback. Load and authorize once, compute the pure fixed point, and refresh on every later callback.
+Full serialized real-turn equality supplies a stronger equivalence gate than selected field tests;
+measure remaining absolute latency even when relative speed improves.
+
+
+## 2026-10-22 — Selected Goal support must reach ordinary Ask
+
+A Goal question already has exact authorized original IDs; sending only its derived orientation
+and hoping the one broad Search rediscovers those originals can cause avoidable abstention.
+Reuse the existing bounded Goal-support hydration before optional broad recall, including when
+State nomination returns nothing. Prove source/citation release, pinned zero-call replay and
+uncited-source revocation/restoration. Keep the whole input closure and budget checks unchanged.
+Do not treat one successful alternate query as a repair of the original failed question.
+
+
+## 2026-10-22 — Preservation must retain history without freezing erroneous current meaning
+
+A closed lifecycle does not make an old participant assertion uncorrectable. Explicit replacement
+can retain the complete original Evidence basis and unchanged pursuit/closure while appending a
+corrected current link. Keep inherited-mode semantics explicit. A repair model also needs the
+actual already-read predecessor originals, not only their Goal handles: test native rejection,
+actionable correction, publication, current/history reads and restarted replay together. Separate
+test setup failures (source occurrence, Search capability/admission) from reproduced runtime defects.
+
+Source custody dates must survive every projection. Creation, source update and local capture are
+different facts; show each recorded timestamp without interpreting an update as business completion.
+
+
+## 2026-10-22 — Participant replacement and owner authority are separate obligations
+
+Replacing a mistaken participant must not discard the immutable owner's authority from the
+complete retained original basis. Include a case whose owner is inherited from a valid existing
+Goal but absent from current occurrence bindings and company fallback; bound-owner fixtures
+alone miss this interaction. Prove native discovery/read, correction, publication and replay.
+
+Valid citations and successful source opens can accompany a wrong-subject answer. Test the same
+question with and without explicit Goal selection, repeat it, and inspect the actual nominated
+State questions/source packets. Similarity nominations must not become a user-selected subject.
+Keep signed historical answer bytes immutable while rendering known citation annotations cleanly.
+
+## 2026-10-22 — Exact identity must arrive before generation
+
+Prompt guidance cannot recover an original omitted by State nomination and a bounded topical
+Search. Test explicit source questions without supplying a Goal, then prove missing/ambiguous
+identifier correction, native publication, independent saved replay, and uncited-input revocation
+and regrant. Reuse exact authorized lookup before generating. Preserve the no-key question as a
+separate unchanged case; a successful explicit-key answer does not prove ambiguous matching.
+
+
+## 2026-10-22 — Shared conversations need prefix-aware failure and correction proof
+
+An accepted research prefix can coexist with a failed later Goal task. Recovering the prefix must
+not discard the later timeout or label the whole conversation successful. Gate both incomplete
+Gap/Next failure and explicit successful reassessment, worker attention status, exact completed
+input replay, and fully accepted tail recovery. Separately, a KeyError containing only an opaque
+reference is containment, not useful correction feedback. Apply the existing named-reference
+mechanism to every metadata reference producer and prove a rejected native request can be corrected
+and published. Two real timeout observations remain failures despite passing mechanical gates.
+
+
+## 2026-10-22 — Exact runtime provenance and executed contract coverage
+
+A shared provider object can use different transports/efforts for different operations. Its global
+semantic configuration does not prove a nested task's physical settings; capture actual role wiring
+and verify new frozen requests against it, while retaining historical bytes. Separately, importing
+a test module as a fixture does not execute its contract tests. The final coverage map must inspect
+collected case/source provenance and explicit requirements, not a file union or green count alone.
+Source titles likewise do not identify a dated passage: the July1 and September14 onboarding notes
+share titles. Validate exact source identity/date/content before submitting a labelled correction.
+
+## 2026-10-22 — Transactional rereads must share the canonical decoder
+
+A valid dated authority can read normally yet fail Decision creation when its transactional reread
+duplicates decoding and leaves JSON date strings unconverted. Reuse the existing canonical decoder
+and gate normal and transactional reads, create/commit/replay, every validity bound, expiry/revocation
+and Next owner-choice acceptance. A client400 alone does not establish an invalid request: validate
+the exact saved request and inspect the native transaction. Keep a harness expectation mismatch
+(Delegation wrong-actor conflict409 rather than403) separate from a runtime defect. Held-source and
+identity-ready processing are likewise different existing native entry boundaries; scoped feedback
+maintenance already chooses correctly, while the held-source CLI deliberately rejects mixing them.
+
+## 2026-10-22 — Audit inventories must parse actual members
+
+A text scan of client.ts counted nested options/pages/cursor parameters as API methods and missed
+the shorthand company property. Parse the actual API object with TypeScript AST, and Runtime fields
+with Python AST, then require exact field-set equality in the proof binder. Keep prior inventories
+and account for the real transport/pagination contract rather than silently dropping its meaning.
+Bind collected executable cases, native service/ASGI proof, byte-identical prior UI checks and live
+observations separately; a matching filename or a generic all-green label is insufficient.
+
+## 2026-10-22 — Carry original identifiers across reasoning boundaries
+
+A prior judgment's prose and input-custody receipt do not put its original sources in a later
+model's issued catalog. Old handles must stay rejected, but the next successful interaction needs
+fresh authorized handles for already-known IDs. Seed the existing bounded hydrator from completed
+feedback and prior citations; scope Outcome reports to their exact expectation. Test with keyword
+bootstrap deliberately missing, then require positive native publication, acceptance, replay,
+private-source controls and corrected-report transfer. Keep fixture budgets/coverage internally
+consistent; do not weaken real quotas or trust old handles to make a test pass. A live terminal
+abstention reason is stronger diagnosis than a generic QuestionNotAnswered wrapper. Preserve the
+completed prefix and spend only the case's remaining allowance on explicit corrected Next.
+
+
+### 2026-10-22 — Test the invariant across lifecycle, and carry correction facts as data
+
+The closed-only Goal owner fix missed an equivalent active complete-basis correction. Cover active,
+achieved and superseded status alongside bound/unbound ownership and configured/unconfigured
+company context, then prove actual corrected publication/private/history reads/restart. A rejection
+alone does not qualify recovery. Native active-Goal lookup can already deliver required originals;
+a scripted model must reuse them and obey the actual full-versus-targeted repair feedback rather
+than replay the closed-case call sequence or expand budgets. Preserve failed fixture receipts.
+
+Reference correction must not infer kind or choices from wording. Carry the decoder's exact field,
+kind and eligible references, and execute a positive MCP correction with deliberately changed prose.
+Filter choices at the issuing decoder (including narrower Next Evidence and Person eligibility),
+then render names without treating catalog availability as new authority. Frozen provider-free
+publication proof is distinct from fresh live-model quality and production reliability.
+
+### 2026-10-22 — Relevant evidence is not sufficient evidence; tool time is not model time
+
+Correct, accessible citations can accompany the wrong ticket or an incomplete comparison. Inspect
+the question's subject/scope and required coverage separately from reference admission. A large
+packet can still omit an already-known original, while extra prose instructions do not make that
+omission or ambiguous identity structural errors. Prefer explicit selection, bounded source
+coverage and native quote/reference compilation over another general planner or judge.
+
+Separate Product API intervals from native callback work. A submission callback can synchronously
+release, publish, prepare the next question and read it back; one physical CLI call can contain
+many model/tool turns. Use saved tool spans and journal landmarks, then finer spans where needed.
+Do not blame ordinary authorization for a long composite callback without a positive control:
+the current 3,970-Evidence saved closure verifies in under one second. Likewise a connection-free
+Goal cannot establish projection cost for connected Goals. A standalone read probe must install
+the real read policy; preserving its initial denial is containment evidence, not successful-read
+latency. Freeze a snapshot where only its metadata is needed; avoid broad discovery whose results
+are discarded, while preserving fresh authority/version checks across real mutable boundaries.
+
+## LRN-20261022-ASK-CORE — Budget the whole read and separate source access from complete answers
+
+An affordable original can still fail after Search if metadata, source hints, schema and repair
+feedback fill the whole packet. A native positive read/preflight gate on the actual nominated
+Alpen packet catches what a short fixture misses. Retain whole originals and unread pointers;
+compact only labelled derived navigation, preserving its question and tail qualifications.
+
+Full-basis State support must be compiled before citation-required segment parsing. Decoder
+feedback must remain a typed safe protocol code: including free-form diagnostic JSON in its
+restricted code field can itself turn actionable correction into provider failure. Gate successful
+correction/release, not rejection alone. New brief producers must share the automatic Next identity;
+recover saved historical commands explicitly instead of creating a second generation.
+
+Extra question diversity displaced relevant dated facets and was removed. Real repeated answers
+also show that readable citations, wider facet selection and surviving source leads do not prove
+material completeness. Preserve the missing finance/prototype and source-condition cases as open
+counterexamples. Removing discarded graph reads did not improve a measured nine-second replay;
+never convert a mechanical simplification into an unmeasured latency claim. See the core repair report.
+
+## LRN-20261022-ANSWER-BASIS — Trace information loss and repeated work across compositions
+
+A relevant State can be nominated while its material meaning never reaches the model: the real
+finance answer's qualification begins at549, beyond the unread-lead producer's400-character cut,
+and its original is also absent. A renderer compaction test that stubs this producer misses the
+loss; a short helper fixture misses it too. Cover the actual producer -> both API/native consumers
+-> bounded final packet, including qualifications in the middle and unread leads after Search.
+The native consumer's nondefault omission flag remains a distinct active-path finding.
+
+Raw-visible conflicting conditions require a separate synthesis-quality gate; pointer identity
+and successful source opens do not prove semantic completeness. Freeze source-anchored material
+expectations before generation. The earlier Monika prototype label remains unverified until an
+exact supporting passage exists; preserve that qualification correction with the old receipts.
+
+Separate queue admission from worker work using actual timer boundaries. The no-model lookup
+currently shares the four generation slots. Profile the positive completed reader rather than
+removing nearby operations speculatively: the current original Next traverses shared Gap/Learning
+authorization repeatedly, executing437 SQL execute calls for one4.09s read. Deduplicate work only
+within matching stable authority/snapshot/currentness boundaries; preserve fresh checks across
+model waits and writes. See [the investigation](../reports/ask-remaining-root-causes-20261022.md).
+
+## 2026-10-22 — Successful wiring and focused inputs do not prove reading continuity
+
+A working modal/source loop can still interrupt the founder's reading. Keep progressive explanation
+and follow-ups in the originating section, reuse already authorized prose for immediate reveal,
+and test draft/history/pending ownership through collapse, Goal return and source viewing. A
+mounted focus assertion missed an input below the viewport; native browser geometry exposed that
+scrolling preceded quote layout. Commit layout first and reveal the whole composer, including send
+controls. Preserve ordinary expansion/completion focus. Scoped model receipts and actual reply/
+original-source proof remain separate from frontend simulation and from generation-latency claims.
+
+## 2026-10-23 — Prove the contribution-to-answer loop, not only message classification
+
+A valid mixed-message receipt does not prove later questions can use it. The real new-report
+canary published an updated ERPC answer but Ask still missed it: partial prepared vectors nominated
+other entries, and their IDs became a hard SQL inclusion filter. Native named/lexical discovery
+must remain available alongside approximate hints. Gate the later fresh cited answer as well as
+source append, publication and cache/version mechanics.
+
+Side-effect recovery needs an exact durable attempt, not just a stable message. Persist the
+release before report append, and persist an explicitly corrected Goal scope before another
+append. A lost acknowledgement followed by another Goal version must replay the same attempt.
+Test successful stale-scope correction and host loss after commit, not rejection alone. Likewise,
+new source intake outside an answer's cutoff differs from changed processing of its existing
+inputs; the latter must still reject.
+
+Method availability is not execution capability: an unconditional Goal lookup callback advertised
+a forbidden tool to a State-only assimilation worker and contributed to a240s timeout. Hiding the
+unadmitted callback preserved permissions and allowed the same new batch to recover. Preserve
+physical failed calls separately from the completed semantic-call count. Finally, close future
+pool borrows before joining read workers at shutdown; waiting for full portfolio traversals can
+otherwise retain a stopped listener. Keep low-load copy timings separate from original bulk-read
+contention and finite model quality from production readiness.
+
+## 2026-10-23 — Respect attention through native correction and resource boundaries
+
+A passed component journey can still fail on the real workload. Static/session availability did
+not establish interactive availability: bulk readers filled the default executor and connection
+queue, stranding even authentication for one Goal. Prove successful Goal/source/Ask/static work
+while a real worker is held, then test connected continuation and abandoned queued work. Admission
+is an interactive-capacity guarantee, not proof that all portfolio reads became cheap.
+
+Likewise, a generic403 may be a stale CSRF value after a shared cookie changes across tabs. Only
+the session boundary's explicit pre-execution rejection is eligible for one identical-command
+retry; actor replacement must stop it. Do not fix it by weakening the guard or treating every403
+as recoverable. Token renewal is not a reason to discard a same-person private draft. Test both
+writing preservation and different-person clearing after the actual query notification renders.
+
+A saved contribution can invalidate an old assessment. Keep the user's message and native save
+receipt visible while suppressing unavailable prose and actions. Test the entire later recovery,
+including failed/running assessment states, rather than only rendering the initial confirmation.
+
+Preserved text is not preserved attention. The real66s reply closed a composer while the next
+thought was being written. Gate arrival with a held response and test continued typing/focus,
+other-Goal browsing, explicit answer return and owned recovery. Replay/source authority and model
+quality remain native boundaries; UI arrival ownership needs its own successful interaction proof.
+
+## 2026-10-23 — Work correction, current evidence and generated-tool proof
+
+- A model can return schema-shaped but semantically incoherent decisions, such as invoke with
+  completion evidence. Preserve its charge, return bounded contract feedback and require a new
+  reserved step. A rejection-only test misses this successful correction path.
+- A derived condition staying ready does not make old evidence current. A new matching fix/test
+  pair must invalidate saved packet/check receipts and queue their bounded regeneration.
+- Tool schemas without issued resource IDs make the model guess scope. Discovery now supplies
+  current granted IDs, while native resolution still checks actual source access on each call.
+- A failed macOS Python sandbox probe does not justify ordinary subprocess fallback. A restricted
+  Wasm integer function can instead qualify actual generated execution with no imports/host IO,
+  finite fuel, state isolation and independent semantic cases. That proves the named computation,
+  not general host-code safety or security adequacy.
+- Preserve failed live output and physical-call receipts before a corrected run. The controlled
+  success, real company operation, canonical semantic learning and adopted business value remain
+  distinct gates. See [evidence and limits](../reports/company-harness-runtime-20261023.md).
+
+
+## 2026-10-23 — Clarity must preserve decisions and causes
+
+- Completeness instructions can turn a short update into an unsolicited audit, especially when
+  a server-appended Goal directive silently expands the task. Inspect the actual rendered request.
+- Source IDs and diagnostics in conversation history can displace the conclusion the next answer
+  needs. Exercise real multi-turn submissions with long cited replies, not just a context helper.
+- Correct semantic nominations can still be lost to named-company priority downstream. The Alpen
+  identity exists as both organization and system; a type exception missed the real failure.
+  Preserve topical order among the same subject and keep the cold named-State regression gate.
+- Simplification can fuse separate causes or omit conflicting conditions. Read original sources
+  and test the next practical question. Preserve failed outputs and distinguish a successful
+  correction from guaranteed first-answer or production reliability.
+
+## 2026-10-23 — Expanded scale and simultaneous preview sessions
+
+An object limit does not bound human reading when one owner contains1,100 entries. Gate the
+expanded surface with realistic cardinality, explicit relevance and complete entry/object
+continuation, including access changes. A pending reply must preserve its prior source inventory
+as well as its prose. Local browser origins have separate ports but cookies do not: qualify two
+preview sessions in one cookie jar, successful mutations in both, and isolated logout. Native
+status tracing plus real continuous interaction caught this boundary where small fixtures did
+not. Preserve failed receipts and distinguish UI mechanics from new model quality.
+
+
+## 2026-10-23 — Learn procedures through native identity and prove the stated contract
+
+- A demonstration receipt alone does not establish writable Object targets. Use native identity
+  binding before assimilation; preserve failed setup and distinguish known identity scaffolding
+  from a model-authored State/procedure. Never repair a learning proof by authoring its capability.
+- An exact audit vocabulary must be issued before generation if exact words are part of the
+  contract. A semantically correct “not established for R3” packet cannot be classified as accepted
+  merely because a hidden audit expected “pending.” Preserve that failed gate and qualify the
+  corrected request independently; do not silently rewrite it into a pass.
+- Source permissions, source currentness and saved custody differ. A new head stops stale effects;
+  an authorized old source stays readable after stop. Replaced observation inputs still protect
+  saved derived results: withdraw/restore an older supporting source after replacement to prove
+  native authorization was not dropped. Gate source advance during reasoning plus positive linked
+  correction through the actual dispatcher, not only a pre-dispatch rejection.
+- A poll of old Evidence is not a fresh provider observation. Preserve its original time and let
+  stale coverage become unknown until actual capture freshness is established. Native controlled
+  Learning publication and one unseen transfer do not prove real company participation, sustained
+  operation, general reliability or benefit. See the connected-loop report and preserved receipts.
+
+## 2026-10-23 — Prove original custody and actual corrective interaction
+
+A green aggregate condition can conceal a withdrawn or advanced original source, especially when
+a scripted harness refreshes observations immediately. Check exact source receipt authorization
+and currentness independently at reads, model contact, non-effect completion and dispatch; then
+prove native refresh → replan → successful current completion under the original budget.
+
+Controlled replies must inspect actual outgoing revision/packet/correction content and be captured
+after independent provider readback. Reply counts and preconstructed acceptance are not semantic
+proof. Preserve original model/action/event journals before retiring an owned proof database.
+Transitive canonical capability validation must visit the full current closure and release pooled
+connections before recursion. Executable gates and limits are in the [planning report](../reports/company-harness-planning-20261023.md).
+
+## 2026-10-24 — Progress and wait semantics must be explicit in both model and native boundaries
+
+A generic “first plan” directive plus persistent historical correction text can cause endless
+valid replanning. Condition the directive on current saved state, treat old messages as history,
+and require progress before another plan while allowing explicit material revisions. Prove the
+mistake can recover through restart and complete under its original allowance.
+
+Human provider reviewers are external responses; requester controls are a different route.
+Maintenance completion is a current checkpoint, not termination or a future guarantee. A host
+driver must not manufacture repeated responses to an unchanged consumed wait. Keep exact replay
+receipts, reject settled identity reuse and prove explicit fresh-wait correction. Preserve failed
+model journals before retiring owned databases; a final finite pass does not erase earlier
+semantic failures or establish broad reliability. [Executable gates and original receipts](../reports/company-harness-planning-20261023.md).
+
+## 2026-10-24 — Test scope, State expansion and packet size together
+
+A topical embedding shortlist cannot establish a company-wide recent ranking. A source captured
+recently can be a reference manual, and many entries or fragments from one original are not many
+independent developments. Prove recent authorized cross-source recall and retain the distinction
+between source metadata, reported operation and completed/verified progress.
+
+Enabling Search is insufficient if Product excludes State refresh, if assistant context anchors the
+query, or if expanded State overflows the next model packet. Check actual delivered new version IDs,
+whole-packet/schema admission, the improved answer and its original sources on one final artifact.
+Batch authorization can remove per-owner reads without weakening full-support checks. Preserve the
+failed candidate; a passing native suite and three better live answers do not establish exhaustive
+coverage, stable importance judgments or fast generation.
+
+## 2026-10-24 — Prove saved identity and classify failures at their real boundary
+
+A finished chat answer can contain unfinished work. Clearing the generation pointer must not
+lose access to that work; prove refresh/navigation, denied-read restoration and cancellation on
+the same native identity with unchanged execution counters. Fence instructions at issuance as
+well as display: a late CSRF rejection can otherwise resend an old actor's command under a new
+session. A generic KeyError is not evidence of absence; test fault -> no reprepare/skip/spend ->
+explicit correction -> same-work completion across every affected reader.
+
+A rebuilt UI is not necessarily the served UI: the preview snapshots assets at construction.
+Observe the actual asset, preserve exact bundles and label snapshot-time source provenance
+separately from loaded native code. A retained wait remains historical after Stop and must not
+claim ongoing maintenance. Controlled company participants prove mechanics, not real adoption,
+semantic quality, elapsed maintenance or production reliability.
+
+
+## 2026-10-24 — State ownership must not gate an evidence-backed human handoff
+
+The STR-4392 model found the right historical engineer, but both candidate selection and routing
+admission treated personal State ownership as responsibility. The observation already carried
+the engineer's governed canonical identity. Reuse that association across discovery, material,
+quote admission, answer custody and recovery; adding a name to an owner list alone cannot repair
+the loop. Preserve semantic and authority boundaries: a linked Person is a candidate, a quoted
+assignment supports asking them, and their present role/capacity still needs an attributable answer.
+An identity-only source revocation must stop saved question reads even when assignment State is
+public; restoration must recover the same question without another model call.
+
+
+## 2026-10-24 — A missing conditional-field correction can consume the whole Work budget
+
+The real model twice selected valid confirmed proof for completion but carried step_key, which
+is legal only for invoke/wait. Strict rejection was correct; a generic invalid-decision message
+listed invocation/wait/evidence fields and omitted this actual condition. Explain conditional
+fields in the existing schema and prompt, and include the specific safe correction in native
+feedback. Keep the guard, budget and failed contacts. An executable native transport→runner→
+dispatcher gate must complete after the exact mistake under the original allowance; rejection
+and a repeated same mistake do not establish correction reliability.
+
+## 2026-10-24 — Verify inherited model transports at the actual composition boundary
+
+The HTTP answer path constructs shared intake from scientific_learning_loop._model. A phase router
+that overrides scientific review alone can leave inherited intake methods on a default transport,
+even when runtime identity/semantic providers are metered correctly. Bind and assert the inherited
+runner/tool-runner/MCP sinks at construction, then preserve immutable native proposals separately
+from wrapper transport accounting. A zero-model wiring check does not retroactively qualify an
+unwrapped live intake. Do not backfill usage or repeat paid work merely to conceal the omission.
+Likewise, a prospective simulated report can improve State and reassessment while the correct
+capability review retains historical definitions; a forced version bump is not evidence of learning.
+
+
+## 2026-10-24 — A current field is insufficient without the full consumer path
+
+The original consolidated branch rejects saved Goal reads when inquiry progress changes an issued
+receipt. Prove that original failure before patching, then separate current freshness from historical
+custody using the native verifier. Read-time enrichment must not modify historical proposal digests,
+answers or admissions, and new current content must reauthorize its current support at Learning
+publication. Source/identity revocation and restoration are part of the success path.
+
+Follow the actual page's outer gates through draft preparation and copying: zero completion checks
+or stale assessment gates can hide a correct current-inquiry DTO. A passing helper test alone misses
+that behavior. Keep action/Work admission freshness while permitting a current question's draft.
+Port behavior against the target's native contracts; older proof fixtures can assume different
+issuance, tenant columns, Goal fields and model metadata. Correct those fixtures explicitly and
+retain their failures rather than weakening production validation.
+
+The connected Alpen run exposed the same historical/freshness family at a second boundary:
+capability-answer intake changes coverage without a Goal reply. Check that path explicitly; a
+current-inquiry-only fixture does not exercise it. Linked assessments can remain authorized history
+marked stale while their canonical question resolves. Verify both, instead of treating changed
+coverage as evidence that source access was revoked.
+
+
+## 2026-10-24 — Data corrections and historical retention need their own cutover proof
+
+Consolidating code does not carry curated database corrections. Match original version before-images
+and the accepted review digest, preserve all historical identities, then replay the corrections
+through native admission. Check both active-work context and exact historical reads: retaining
+closed Goals crowded the first 16 Learning slots down to 2 active records. Native prefix/reopen/
+lookup/replay checks now prevent treating deletion as the only way to obtain useful current context.
+
+Imported explicit IDs require every native allocator, including unowned nextval defaults, to advance
+above imported rows. Identity-column discovery alone missed Goal publication. The executable gate
+covers owned and unowned counters, positive default allocation and no rewind of charged values;
+actual native Goal publication supplies the successful boundary proof beyond a rejection assertion.
+
+A completed older identity protocol can legitimately lack a mention or quotation required today.
+Do not invent either or weaken current admission. Preserve exact historical outputs, bind original
+protocol validation to target OID/tenant/command/hash, and prove new command namespaces disjoint.
+Historical receipt custody and current native execution are different requirements.
+
+
+## 2026-10-24 — Schema-supported identity history needs every native consumer
+
+A successful old-output decoder is insufficient when the same decisions also appear in canonical
+bindings, command receipts, identity candidate history, support invalidation and reconciliation.
+Inventory each representation before a long migration. The source-local regression now exercises
+read/access denial/restoration, actionable wrong-anchor rejection followed by successful native
+invalidation/replay, immutable history, and the actual emitted correction's stable key. Ordinary
+mention-bound writes, contextual invalidation and full reconciliation remain covered by their
+existing native checks. Corpus-wide preflight validates all 59,696 Object receipts before another
+heavy frozen-State pass. Preserve the old anchor rather than manufacturing text positions to
+satisfy today's new-decision contract.
+
+
+The Alpen operational continuation also misidentified Goal ownership as a goal_versions column.
+Read authoritative schema/store queries before compiling offline operational SQL, preflight all
+launcher SELECT shapes against the actual target before expensive qualification, and retain
+completed immutable phases by exact provenance when a later read-only probe fails. Both qualifier
+and supervisor are corrected; the executable supervisor SQL preflight now catches this family
+before model dispatch. Do not rerun a heavy successful phase solely because a later probe failed.
+
+
+## 2026-10-25 — Audit the configured interaction, including progress, before claiming hardening
+
+An incident-led fixture can improve while another supported producer still loses context or a
+legitimate state cannot continue. Inventory source/composition, codecs, workers, API/client shapes,
+canonical writers, saved readers and recovery first; distinguish structural discovery, selected
+source inspection and actual execution. Keep unreviewed functions and dynamic bindings visible.
+
+The same effective contract spans semantic identity/scope, nondefault fields, status alternatives,
+authority, payload envelope, deadlines, durable effects and retry. New counterexamples show guards
+can be locally correct while legal work starves behind inaccessible rows, a valid DTO cannot cross
+HTTP, or an answer is learned before its business-state link fails. Safety and liveness need
+separate positive gates. An exact wording key does not prove two scoped uncertainties equivalent;
+an episode retained after definition revision needs an interpretable historical association.
+
+Alternate writers and interrupted readers are part of the same requirement. Scenario graph
+acceptance must use the consolidation semantics of ordinary graph writes; resumed staged direct
+answers must use the current-source checks of normal saved reads. Checking the ordinary path
+alone misses a different projection of the same contract even without a recent model failure.
+
+Reuse current typed contracts/stores/codecs and add preservation and successful-continuation laws
+through actual configured boundaries. Do not add another model/reviewer/store to hide a split
+contract. Pure/SDK/ASGI controls, native DB transactions, fresh semantic quality and production
+repair incidence remain different proof levels. A complete file census is not complete behavior.
+
+
+## 2026-10-25 — Test laws across changed boundaries, including success
+
+A registered JSON Schema on a dict parameter is not necessarily runtime enforcement. Validate the
+actual registered nested contract before expensive context or callbacks, then prove explicit
+correction through the real SDK and native publication. Historical fixtures that relied on ignored
+keys must use the issued current contract; saved historical bytes still use their preserved reader.
+Compact decoding is a property of an operation, not only its first stage call.
+
+An immutable record does not preserve meaning if its interpretation drifts: episodes require the
+original definition, inquiry identity requires the actual need/focus, and a surviving Object merge
+requires its correction proof to remain authorized. Test alternate read and recovery projections,
+not only the canonical writer. Local cleanup can also break causality: fault the failure sink and
+the provider together, retain the primary and durable unknown hold, and include normal completion
+and no-primary cleanup controls. Generator abandonment is not an observed provider failure.
+
+Synthetic previews measured roughly 0.2 seconds while the stopped full-history stage took 249
+seconds. Neither a passing small case nor removal of redundant amendment hydration attributes that
+large-history cost. Keep execution spans and cardinality visible; do not claim production speed or
+first-attempt semantic reliability from these mechanical gates.
+
+## 2026-10-26 — Compatibility includes schema references and comparison representation
+
+A union of generated schemas is not a valid reader when its absolute root definitions were left
+inside a branch. Retaining old decoder defaults also requires accepting their omission before
+hydration, while rejecting explicit null and preserving raw saved bytes. Exercise actual cold SDK
+recovery, strict current issuance, malformed feedback and corrected completion together.
+
+Comparing fixed structural defaults only at the final scope check is insufficient if an earlier
+Goal alignment still compares raw rows. Normalize both sides of every scope equality with the same
+existing codec, and prove actual sibling semantic edits still reject. Independent red→green tests
+found this residual interaction; counts from overlapping green runs are not a reliability measure.
+
+
+## 2026-10-26 — Qualify identity, prerequisite feedback and deadlines on actual history
+
+An API can authorize two spellings for the same frozen source while coverage, page reuse, progress
+and restore retain literal keys. The real Jira issue-key/root-URL case completed all pages but was
+not credited. Reusing existing authorized scope resolution must preserve tenant/snapshot/root and
+comment boundaries; blind suffix matching would weaken the contract. Ordinary material feedback
+already returns exact pending reads without spending a format correction; capability publication
+must distinguish that prerequisite from an invalid semantic proposal. Canonical/alias, partial-page,
+wrong-source and current-authorization cases belong to one successful native continuation gate.
+
+A 600-second model contact and a 300-second tool bound do not make a synchronous staging callback
+bounded. Real client tool waits consumed 78.85% of the contact before shutdown drained more host
+work. The late mechanically valid checkpoint survived, but legal review/publication was never
+reached. Small native fixtures and schema/custody success cannot qualify accumulated-history
+completion. A single long contact can also exceed a reported-input admission threshold before
+the next-contact hold; record cached and uncached totals rather than call counts alone.
+
+Accepted final submission does not mean no feedback occurred: this Learning contact had eight
+rejected tools, including genuine missing material, a review-required capability reference, two
+false equivalent-source coverage failures and four wrong-catalog Goal reads. Keep host defects,
+correct authority guards, model choices, descriptive capability publication and causal learning
+separate. Preserve the failed candidate as well as the positive native readback before retiring
+a completed temporary database.
+
+## 2026-10-26 — Preservation must account for assertions inside retained files
+
+A path disposition is not a behavior disposition. The history audit finds frozen document
+continuation, Goal acquisition/paging and other independent laws hidden by broad “replaced” labels;
+an empty-scope assertion disappeared inside a surviving test file, and a same-name agreement test
+changed its semantic inputs to lexical-only inputs. Checking file/function existence cannot prove
+those requirements survive. Retiring a wire spelling also does not retire independent scope,
+continuation, authorization, acquisition or recovery semantics.
+
+Map each independent incoming assertion to a current successful witness or a documented deliberate
+retirement. A named replacement needs the same trigger, scope, budget, authority and durable outcome;
+neighborhood similarity is insufficient. Preserve current new behavior while porting the law, not
+the whole old snapshot. Census/path metadata, pure counterexamples, native workflow completion,
+fresh-model quality and production failure incidence remain separate proof levels.
+
+
+## 2026-10-26 — Same assertions can hide different consolidation behavior
+
+The earlier file-level replacement ledger retained tests but lost independent acquisition, paging
+and routing laws. Preserve the originating case, parameter decorators and named helper inputs as
+well as assertions. Convert the original interaction into a current successful native witness,
+including restart and current authorization, before declaring replacement. Fingerprints are review
+tripwires, not automatic semantic proof; never refresh them merely to pass the checker.
+
+Separate advertised remaining allowance from an exact already-journaled operation. Replaying the
+eighth saved staged read is not a ninth read; matching only query text across a new attempt would
+be an allowance bypass. Test both successful saved-operation completion and denial of a new attempt.
+Compact per-query digests preserve relevance provenance without duplicating source text per hit.
+Restoring a scope law must also retain unrelated-State omission, rather than reintroducing full
+catalog expansion to satisfy one fixture.
+
+## 2026-10-27 — Qualify successful substeps separately from whole-system success
+
+A completed native Learning pass can contain an admission_rejected seed. Inspect canonical seed
+outcomes, current records, preserved accounts and restart behavior; neither exit 0 nor a completed
+frontier proves all research succeeded. This episode published seven capabilities but rejected one
+question. Readback with providers forbidden proves saved record/access mechanics, not semantic
+correctness or whole-scheduler replay.
+
+A generic nested MCP schema check can bypass an existing callback whose purpose is to preserve a
+valid research account before rejecting its effect. The combined-submission retention tests still
+fail in the full current sweep. Keep that executable requirement and its actual correction path;
+do not turn the witness into rejection-only success to hide the conflict.
+
+Independent semantic review can find additional supporting-history participants after each scoped
+correction. The fresh Alpen sequence found 4, then 1, then 4 gaps and exhausted two repairs despite
+normal provider completion. A passing isolated read/citation witness does not prove that this
+broader review converges. The next change needs the actual source/proposal/review interaction,
+not merely a larger allowance.
+
+Inspect effective session deadlines and saved usage, not only CLI base flags. Existing combined
+Learning/Goal reasoning uses three times the base timeout. Between-contact token admission also
+cannot hard-cap in-flight inference: one contact reported 8.58M against a fresh 8M threshold. Keep
+that overrun charged and close unused allowance; old budgets and human pauses are independent.
+See docs/reports/system-qualification-20261027.md and its retained failed XML/model receipts.
+
+
+## 2026-10-27 — Source oracles must cover the seeded baseline too
+
+The first small native L1 passed its three intended meaning checks, but independent source review
+found the fixture's retained baseline cited the wrong history. Canonical Evidence append order was
+mistaken for input order. Valid IDs and structural snapshots could not prove that a baseline fact,
+participant or lifecycle was supported. Generated volume also needs an actual governing record.
+
+The fixture now maps exact source locator/revision identities to supplied occurrences, and checks
+State, Goal roles/lifecycle and inquiry seed custody across all six cases. A deliberate reorder
+witness prevents sequence assumptions returning. Keep source oracles independent of construction,
+review both retained input and output meaning, and preserve a positive narrow result with its
+fixture limitation instead of converting it into broad reliability. See the versioned
+`artifacts/assimilation-fail-fast-live-20261027/fixture-provenance-fix/incident.md`.
+
+
+## 2026-10-27 — Review acknowledgement is not semantic completion
+
+A native reviewer can acknowledge a valid `complete:false` gap report. Count that as an accepted
+review submission, not first-attempt success. The paid qualification correctly stopped before a
+third contact, but its subreceipt initially conflated those states. The current classifier requires
+both acknowledgement and `complete:true` with no gaps; the outer publication guard remains.
+The actual failure trace and rejection-free two-contact counterexample now have a focused check.
+
+Baseline source validity alone also misses omitted consequential roles. Seed documented participants
+before an isolated discovery episode; preserve and report the actual discovery miss instead of
+using a defensible historical-role repair to infer that missing evidence or reviewer overreach was
+the cause. Do not keep buying retries after the named first-attempt gate fails.
+
+## 2026-10-27 — A working reader can remain undiscoverable through its native interface
+
+The hidden-machine case supplied both the complete mapping original and machine identity. The
+reader was implemented, but native lookup advertised identity discovery and the catalog did not
+say which State had actually been selected. The model therefore chose the already writable source
+container. Audit the registered tool description, delivered projection and correction/recovery
+binding together with the implementation. Subject ownership is a semantic requirement; mechanical
+read/admission success cannot prove it. The regression must exercise source mapping → existing
+exact lookup → bounded State → correct subject → publication and fresh-process replay, including
+ambiguous identity and rollback. See the subject-discovery report for actual live results and limits.
+
+## 2026-10-28 — Historical source reads must satisfy the incremental producer's work contract
+
+An additive read is not necessarily an append-only tuple. Hydrating the whole acquired-source set
+in Evidence-sequence order inserts older records before earlier delivery; a prefix-only reuse
+consumer then rebuilds company State although every existing row and governing field is unchanged.
+The latest live review hits this for all three read batches. A read-only discriminator records
+2.126s for compatible acquisition versus19.161s for the reorder, with the unchanged fields checked.
+Test historical reads after newer sections through the actual producer, recovery and native review,
+not only abstract monotonic additions. Also keep reviewer source visibility from unnecessarily
+invalidating an unchanged canonical write preview: the combined new-identity→review reads→publication
+work budget needs its own measured gate. Component correctness and source-citation success do not
+preserve total computation. See the subject-run latency investigation and exact custody receipts.
+
+## 2026-10-28 — Bound total work across successful native transitions
+
+Context ordering, source visibility and discovery dependencies are different contracts. Historical
+hydration can reorder unchanged originals; reviewer-only reads can change a broad input digest
+without changing the proposed write; fresh identity watermarks can advance without invalidating
+old discovery. Treating every change as a cold rebuild preserves many component assertions while
+making the composed operation slow. Reuse only what exact current dependency/authority checks prove
+unchanged, and rerender derived routing when new names can change tokenization.
+
+The new native witness joins lookup, real creation, multiple older author/reviewer originals,
+actionable correction, publication and cold replay. It checks work at each transition and in total;
+removing reuse must fail the work gate after successful publication, not merely reject a request.
+Keep same-count edits, current source withdrawal, legacy State, stale creation receipts and rollback
+as executable negative controls. A late independent source edit invalidates whole-file provenance;
+identify its exact delta and execute the affected integration again, preserving both changes.
+The read-only Alpen acquisition comparison proves the repaired read sequence, not a complete new
+real-model runtime or universal45s threshold. See reports/native-latency-core-repair-20261028.md.
+
+
+## 2026-10-28 — Available data is not delivered context; aggregate coverage hides starvation
+
+The June17 recovery body reached the model while its native antecedents did not. An existing
+parent resolver on Search did not imply bootstrap invoked it, that sibling replies were read,
+or that optional Evidence crossed the initial model boundary. Trace actual source delivery
+and State signals, not merely reader availability. A three-reply example was insufficient for
+the real thread with intervening replies; the bounded window must be checked on actual sources.
+
+The named-State loop had fresh data and correct owner intent but pooled unrelated owner entries.
+An assertion that some total State was delivered passed while Testnet III received0 of262 rows.
+Require useful per-owner exposure when the budget permits; keep insufficient/empty/legacy reads
+explicit. Scope named reads to their owner, preserve one shared budget and test asymmetric long
+company answers, repeated sources, ordering, cache parity and successful native publication/replay.
+
+Do not turn source-support matching into a universal trigger rule: old shared-batch support can
+nominate unrelated State. The ordinary selectivity test caught that attempted overreach. Source
+meaning and active current accounts still need independent adjudication beyond valid persistence.
+See reports/assimilation-thread-context-20261028.md.
+
+## 2026-10-28 — Reviewer Search can grow author State after a complete review
+
+The live capability case stages a bounded throughput/compatibility proposal. The reviewer searches
+coordination/Goal scope, receives extra originals and thereby selects prior Kiln A State. Its
+complete no-gap review does not certify the author saw those entries. Final admission correctly
+notices the changed reviewed-State set and requests a correcting author; the finite two-contact
+gate then stops. Exact source reads without State growth passed elsewhere; that does not qualify
+reviewer Search’s successful publication path. A source-input digest remaining unchanged also
+cannot prove stable State selection. Preserve current new-context and authority controls while
+investigating which changed dependencies actually require another author review.
+
+A first_attempt_pass derived from one stage/one complete review describes submissions only. The
+parent workflow can still fail publication. Judge completion from canonical outcome and cold
+replay; retain the failure instead of buying another contact or calling the subreceipt end-to-end
+success. The exact live failure bundle is the regression input for the next provider-free proof.
+
+## 2026-10-28 — Context arrival and proposal impact are different requirements
+
+Previously unseen State is not automatically decision-changing. Use the actual bound proposal's
+existing typed owners, participant references, inquiry focus and representative closure to test
+recorded intersection; preserve conservative review when scope is unknown or a read is mandatory.
+Keep new Goal/inquiry controls. Shared original Evidence or nonexclusive participation alone does
+not establish a cross-machine dependency. Reproduce the saved native failure, keep positive
+relevant-context/correction controls, and mutation-test that the blanket guard really fails.
+
+A fresh model may choose different tools. Report saved-path playback separately from live success;
+never claim the live model exercised a Search it did not make. Stop a broad gate on its actual
+unrelated failure, preserve strict edit metrics separately from zero-repair workflow eligibility, and
+do not run completed-replay proof on an incomplete batch.
+
+## 2026-10-28 — Current navigation, acceptance predicates and cost units must compose
+
+Preserving an invalidated archive is not the same as exposing it in current-Goal navigation.
+The underlying authorized store can have the right status/query capability while a native wrapper
+silently omits it and the reviewer lacks its actuator. Incomplete catalog absence cannot establish
+a mandatory new record. Use the actual principal/snapshot through the existing reader to distinguish
+unavailable data from missing wiring; raw SQL presence is not sufficient authorization proof.
+
+A correct reject-and-correct test can hide an initial author contract mismatch when fixtures script
+the prerequisite read. Compare the rendered first-author instructions and available tools against
+the exact validator predicate and corrector instructions. Preserve deliberately stronger historical
+knowledge requirements; do not silently reclassify genuine omissions to make a test green.
+
+Count work inside preparation, not merely helper calls. Identical-context cache success can coexist
+with excessive cost every time legitimate discovery extends roots. Whole-operation data-volume
+and dynamic-retrieval tests are required before claiming a complete latency target. Saved canonical
+publication, model semantic quality and an interrupted fourth review remain different proof states.
+
+## 2026-10-28 — Retiring a model stage requires transport, budget and history accounting
+
+A false capability flag is not enough when a runner dispatches any callable review method.
+Remove the actual runner, provider and MCP paths, update contact reservations and freeze new
+command semantics. Historical completed receipt replay is a read contract; pending commands
+must not be silently reinterpreted under a new semantic policy. Batch known compatibility lookups
+rather than adding many sequential metadata probes to every fresh operation.
+
+Mechanical admission can establish source/reference/authority/version/atomicity constraints but
+cannot substitute for semantic omission discovery. Retirement tests must prove the intended
+single-author success/correction/recovery interaction and explicitly name the semantic coverage
+lost. Preserve meaningful identity, lifecycle, private support, original knowledge and replay
+assertions in author-only equivalents; no mandatory or disguised second model pass.
+
+## 2026-10-28 — Bound raw work and preserve shortlist semantics across composition
+
+Fewer SQL calls did not make the real cold context faster. Inspect the actual plan and count rows,
+loop multiplication, ranks and support/identity projection at existing-data scale. A per-source
+query batch can still cross40 questions with7,727 entries. A safe incremental read must retain raw
+nominations, not just emitted entries, and preserve raw top-N slots before any visibility filter:
+otherwise a filtered-out row's slot can be reclaimed and disagree with a fresh read.
+
+Verify meaningful scope growth through the native boundary. A fixture where all future targets
+are already in the initial frontier should not require unnecessary extension work; keep independent
+owners genuinely outside it, make focused real Search calls, and assert targeted nomination plus
+canonical knowledge preservation and cold replay. Mutation checks should fail on work even when
+publication is still correct. A client-only5-second timeout can masquerade as a backend failure;
+bind injected native clients to the actual issued deadline, without changing production policy.
+
+Mechanical preview output cannot become durable authority after rollback. Remove duplicate reads
+and discarded recovery serialization, but keep fresh checkpoints and real writers. Measure those
+savings honestly: halving work does not imply halving walltime or qualifying a whole production run.
+
+## 2026-10-28 — Gate observed native transitions and evaluated data, not proxies
+
+An accepted draft followed by a permitted original read must be tested through actual native
+terminal handling: a component that rejects a changed-context digest and manually restages after
+finalization does not prove correction after the model process has ended. Reconcile every tool
+ordinal before explaining a saved failure; here a tenth read was in the timing total but omitted
+from the narrative. Bind decision acknowledgement separately from changing observation context.
+
+A bounded family join and one returned row do not bound authority computation. EXPLAIN showed
+visibility predicates evaluated on all3,214 references before the join, repeated106 times. Gate
+evaluated rows and whole-operation time at actual identity density. Exercise real lookup budget
+receipts and mixed create+match effects, not only manually extended roots and pure-create paths.
+The local counterfactual preserves exact rights/results; application fixes and45s are unverified.
+See [causal proof and limits](../reports/alpen-digest-latency-investigation-20261028.md).
+
+## 2026-10-28 — Delete rehearsal instead of hardening a second writer path
+
+September repairs stabilized changing context while preserving context-bound proposal identity;
+a permitted later read still invalidated unchanged work. Name proposed changes separately from
+current admission, keep references/draft bookkeeping in the host, and check wrong Evidence/Goal
+choices before writers. A late original cannot edit an unchanged proposal. Actual canonical
+rejection still uses the existing bounded correcting author; it is distinct from routine repeated
+writer rehearsal. Delete that rehearsal/rollback/restoration mode rather than adding another layer.
+
+Replace old positive rehearsal counts with zero draft writers and one atomic publication, while
+retaining rollback, privacy, valid siblings and cold replay. Scope SQL before expensive visibility
+and test actual bootstrap budget receipts/mixed identity effects, not manually assembled roots.
+The11.568s synthetic gate does not establish real-Alpen45s or semantic completeness.
+[Proof and historical mappings](../reports/assimilation-single-admission-20261028.md).
+
+## 2026-10-28 — Bound work inside reuse and reproduce native frozen order
+
+A context advancement returning a value does not establish cheap advancement. Actual native
+Alpen reads reuse35 times but still reroute/tokenize/history-rank large existing collections,
+resolve identity families578 times and scan tenant tuple identities36 times. A single lexical
+statement can rank40×7727 entries and take7.3s while counting as one SQL query. Gate primitive
+candidate/scoring/history/authority work and complete measured operation, not only cold helper,
+query counts or final output size. Tiny/regular3121-entry fixtures omit meaningful Alpen shape.
+
+Keep tool-window union distinct from complete host work: original41.577s tools plus35.944s
+outside-provider is77.521s observed host work. Track relocated work: cheap staging moves identity
+read preparation into publication. A named publication phase is not a disk-write measurement.
+Read-only64MB removes spills without improving dense ranking; JIT is absent. Existing snapshot
+packing is0.652s with exact local roundtrip; do not remove it based on an unmeasured hypothesis.
+
+Native S# selectors follow frozen `batch.members` event order, not CLI source argument order.
+Set membership equality is insufficient for recorded tool replay. Reuse that actual order and
+prove the initial model prompt byte-for-byte; recursively convert typed list references when
+reconstructing native Goal calls. Preserve failed helper receipts as diagnostic errors, distinct
+from product/model failures. [Evidence and limits](../reports/alpen-host-latency-investigation-20261028.md).
+
+## 2026-10-28 — Pass the raw view forward, rather than caching compacted output
+
+The ordinary router's selected-ID set is a retention fixed point: new retained entries are
+already selected, and displaced retained entries get exactly their own budget credit. Router
+tuple order and diagnostic reasons can change, so prove the model-rendered set/order rather
+than claiming complete receipt identity across changed required-entry inputs. Within one call,
+reuse pure scoring across packs and the full authorized raw projection across bookkeeping.
+
+Keep that raw projection before repair compaction. Reusing a returned compacted turn can remove
+a frozen sibling's original needed by a diagnostic, even when visible write targets look correct.
+A full request/turn comparison with the original loop and a faulty-handoff control catches this.
+Keep fresh source/metadata/rights/transaction checks across operations; local derived reuse is
+not a new authority cache.
+
+Read batching can also be deletion: history hydrated a v2 head only to discard its entries and
+compare its version/effect. Keep its validated envelope and legacy source check; authorize only
+the candidate union that the API returns. Preserve revoke→restore and corrupt-head→restore success.
+
+Strengthen native proof on primitive scoring/tokenization, then prove the mutation gate fails
+after successful publication/replay. Observe the new scoring seam without deleting semantic
+assertions on metadata, support and fresh State. A14.86% exact-output Alpen read/stage improvement
+does not establish the complete45s target, actual writer latency, model quality or a physical floor.
+[Implementation and measured limits](../reports/assimilation-read-work-simplification-20261028.md).
+
+
+## 2026-10-30 — Semantic proof needs an independent source oracle and honest boundaries
+
+A valid citation, correct row and exact replay can preserve a weak interpretation perfectly.
+Grade the published definition, episode, attribution and unknowns against independently extracted
+source facts, including the actual historical bad output. Counterexamples must cover omission
+and overclaim, while controls preserve legitimate reporting, partial programs and paraphrase.
+Even a case oracle needs adversarial review: initial checks missed denial of a known report and
+misclassified a handoff paraphrase. Keep these finite checks test-only; keyword admission would
+confuse known reports with verified functionality and does not solve arbitrary language fidelity.
+
+Reuse the current authoring fields and original account. Make known partial progress coexist
+with functional/causal unknowns rather than forcing a second judge. Prove delivered contracts,
+bounded correction, canonical publication and fresh-process semantic replay; do not call a
+scripted author autonomous quality proof. Transport observability must traverse custom adapters:
+forwarding an existing public interaction sink closes missing receipts without inventing private
+attention evidence or changing usage accounting. [Executed proof/limits](../reports/learning-semantic-contract-20261030.md).
+
+## 2026-10-30 — Composition must preserve each boundary's representation and checks
+
+Two individually qualified host-ownership changes shared different native representations. The
+first combined gate exposed an actual mismatch: preparation/strict-validation still selected the
+canonical capability contract while edits selected issued C references. Use one existing native
+projection for preparation, validation and changed-contract delivery. Keep stored DTOs separate.
+Saved actors must project historical zero-offset starts to current issued-continuation contracts;
+immutable trace bytes stay evidence. A semantic ordering identity must not regress to raw wire hash
+when compact selections are integrated. Test successful correction and cold recovery through the
+actual compiler, not just schema equality or the branches' separate green receipts.
+
+
+## 2026-10-30 — Live meaning, native completion and allowance success are separate results
+
+A real author can now preserve the reported public Blockscout progress while mapping RDS
+provisioning/handoff and leaving functional/causal acceptance unknown; all four native publication
+stages can succeed first-submission while the outer qualification still fails terminal input
+accounting. Keep those results separate and preserve the failed driver/canonical receipt.
+
+A finite source-specific semantic witness is not an unrestricted language grader. Correct live
+phrases with named services between public and routes, or Hand ... work to ... instead of hand
+off, expose lexical false positives. Source/meaning review can substantiate this one case; do not
+call it an automatic semantic-gate pass or silently broaden runtime admission during the test.
+An exhausted acquisition allowance produces a bounded unknown, not proof of absence; repeating
+the same unavailable read is still wasted work. Actual callback queue selection must be read
+from the coordinator, not inferred from a setup refresh ID.
+
+Physical-copy retention and model accounting are also separate. Once native/cold/source proof
+and compact failure/model/tool/quality receipts are complete and no copy consumer remains, apply
+the standing independent-copy cleanup rule with exact OID/client checks. Do not rewrite a failed
+qualification to satisfy a success-only retirement helper or keep redundant full databases merely
+to preserve an immutable historical input overrun. [Receipt/lifecycle evidence](../reports/alpen-learning-full-live-20261030-03.md).
+
+
+## 2026-10-30 — A shared conversation can retain cost while losing useful read knowledge
+
+Host preparation reuse and model-view deltas do not remove earlier messages from the inference
+history. Explicit full restore correctly recovers a lost view, but ordinary refreshes requesting
+that escape hatch can reprint unchanged policy/catalog/schema; individual packet bounds do not
+bound cumulative input. Keep accounting in the charged unit and distinguish terminal detection
+from prospective feasibility. Test a complete valid workflow's context exposure, not only an
+intentional overrun or a fixed fake usage report.
+
+Read continuity must cover actual producers: complete Learning SourceReadPage bodies entered this
+same conversation before Goal marked their originals unread. Goal→Next read rebinding alone does
+not connect Learning→Goal. Reuse complete canonical-ID/content-digest receipts through fresh current
+authorization; previews, different identities and incomplete bodies cannot qualify. A new model
+context still needs required bodies delivered, not only an assertion that another context read
+those facts. Keep company memory durable and shared while bounding each work unit's model context.
+
+Saved public payload/delta proofs can expose waste without another paid run. They cannot assign
+exact backend tokens or prove hidden compaction behavior. Record those limits, and do not convert
+a large byte reduction into an unmeasured2M success claim. [Executed audit](../reports/learning-token-overrun-root-causes-20261030-03.md).
+
+
+## 2026-10-30 — Model-context boundaries are delivery boundaries
+
+A saved dependency reference does not deliver its research account, and host preparation or an
+earlier model's read receipt does not mean a fresh model has read a source. Prove the exact content
+projection and fresh-context read behavior before optimizing across phases. In the saved Alpen
+case, authored final coverage appears in the terminal reason but not issued_context.read_coverage;
+handing off only working_explanation loses an explicit qualification. In-prose session-local S
+labels survive decoding and must not be treated as current citation handles. Keep aggregate cost,
+tool and deadline ownership when splitting contacts; fit proof is not an actual-token bound.
+[Design and saved-data proof](../plans/learning-context-cost-hardening-20261030.md).
+
+
+## 2026-10-30 — Distinguish ordinary updates from model-view recovery
+
+Existing ordinary Goal reads already used deltas; six saved full snapshots came from explicit
+refresh=true calls. A correct delta implementation is insufficient if the exposed argument can
+be mistaken for a routine update. Use explicit changes/restore intent, preserve a real full-view
+restore and read progress, and test the retained and erased receiver independently through the
+SDK. This contract change cannot prove future model compliance or actual token savings.
+
+
+## 2026-10-30 — Required choices must survive delta projection and staging
+
+Canonical context is not proof of an actionable native instruction. The saved Alpen 1242 lookup
+uses a required-review replace wrapper; the codec keeps its raw ID while issuing the corresponding
+belief body as an R choice. Verify the actual projected delta and native decode together. A staging
+response marked settled must cover the same required decisions as final admission, or the remaining
+in-contact correction opportunity can be lost. Preserve the rejection and budget controls while
+proving both actionable feedback and successful explicit correction. Failure-time host measurement
+must also include preparation for a next contact that is refused by its allowance. These are observed
+open gaps; this operation adds receipts, not a runtime repair or successful correction proof.
+[Evidence](../reports/alpen-live-1242-1243-consolidated-20261030.md).
+
+
+## 2026-10-30 — Clear read intent does not qualify live resource behavior
+
+Native default-delta/exact-restore/correction/cold gates pass, yet the next full real-model Alpen
+pass explicitly selects restore10 times and uses3,453,612 input tokens against2M. Earlier run
+used six restores/3,012,198 tokens. This is observed variation, not a controlled causal A/B claim.
+Do not treat a clearer argument name, smaller ordinary response or scripted retained-view actor
+as proof that the real model retains/consumes the view or that the complete cycle is affordable.
+Keep publication/cold success distinct from terminal accounting/driver failure; never subtract
+cached input or rewrite canonical false to unlock cleanup. Preserve full traces for diagnosis
+without another paid call. [Real-model result](../reports/alpen-learning-full-live-20261030-04.md).
+
+
+## 2026-10-30 — Test persisted next-cycle state, not repeated empty-frontier qualifications
+
+An actual64→128 cycle carries four prior research results and five caps, then reaches seven caps.
+On identical frozen04 code, Goal callbacks take116.424s and75.610s; the Next handoff has only74.7s
+remaining. First submissions/cold replay succeed while driver completion fails and tokens remain
+unknown. Fresh-state proof does not qualify growth with prior publication/context dependencies.
+Retain a named isolated working head for sequential tests; otherwise disposable verifier cleanup
+removes the immediate continuation source and tempts another first-frontier rerun. Never recreate
+a cursor or replay old model work as a new cycle. Compare original fields across schema migration,
+with named added defaults explicitly checked, rather than calling a new null column data loss.
+[Concrete next-cycle proof](../reports/alpen-learning-next-live-20261030-05.md).
+
+
+## 2026-10-30 — Validate the interaction against canonical owners and actual wire output
+
+A locally settled draft is unreliable when its mechanical validator is a partial reimplementation
+of the final parser/compiler. Share those canonical functions, keep provisional identity detached
+from authority, and refresh obligations when actual context changes. Test initial, lookup and
+post-identity requirements through the registered SDK, explicit correction, publication and cold
+readback; a post-serialization tuple exposed a reference bug absent from list/component tests.
+
+Guard ordering is observable behavior: selected-correction scope must reject forbidden sibling
+edits while the selected row is still invalid. An active rebased producer cannot emit native-only
+read pairs without native owner seeds; leave the DTO authority guard intact and fix issuance.
+Nominal test actors must themselves pass canonical DTO/parser/compiler constraints. Preserve
+substantive assertions and make exact callback/work-count changes reviewable, with mutation
+controls still detecting lost reuse after successful publication/replay.
+
+Proof code also needs the owning identity contract: an opaque Goal handle is not a SQL Goal ID,
+and a returned attempt DTO is not its numeric database field. Preserve instrumentation failures;
+verify already committed outcomes read-only instead of reprocessing completed work or relabeling
+a failed wrapper. Full source/owner/support readback and actual host-wall scope remain separate
+from counts and source-level inspection. [Evidence](../reports/system-contract-repair-20261030.md).
+
+
+### 2026-10-30 — Inherited State must have an investigable source path
+
+The same-data host/SDK/publication/cold path can pass while preserving a false distinct-speaker
+claim from prior State. Full-support lineage and unchanged siblings prove custody, not truth.
+Current Assimilation suppresses unseen State basis references; exact-question lookup cannot open
+those originals, and native readers require issued sources. With Search spent, an author cannot
+recheck the inherited claim. Do not repair a scripted actor with private reviewer source knowledge
+and count it as model-facing reliability. Keep the negative source QA, inventory the missing
+interaction, and require actual issued-choice→authorized original→explicit correction→publication/
+cold proof before calling a future access repair complete. This gap remains open.
+
+
+## 2026-10-30 — A selective source lead can preserve strict Evidence admission
+
+Fix the investigation barrier at the reader: an issued State belief selects its exact source
+basis; the host owns entry/version binding and bounded opaque paging. Unread originals remain
+leads until ordinary authorized acquisition, preserving strict belief-basis≤delivered-Evidence
+and current publication guards. Full-support authority remains conjunctive even for partial
+source delivery; the ninth-source revocation test is evaluated under fresh rights to distinguish
+this guard from a stale-snapshot rejection. Restoring rights still requires a fresh snapshot when
+entitlement epochs change. Actual source access enables a correction; it does not guarantee the
+model chooses to read or interprets every source correctly.
+
+The prior Mosaic error is corrected only after actual native text and author identity are shown,
+not by injecting private reviewer facts into the author. Independently review actual persisted
+answers and all inherited source lineage; keep negative controls/old failures and positive same-
+data proof separate. [Executed case](../reports/assimilation-state-originals-20261030.md).
+
+
+## 2026-10-30 — A scripted semantic correction is not autonomous error discovery
+
+The passing State-original proof deliberately selected known Testnet and Mosaic peer phrases,
+read actual originals and applied preprogrammed corrections. This establishes that the authorized
+interaction can complete; it does not establish that a resumed model discovers those errors.
+Its thirteen changed-row QA also explicitly excluded every inherited wording claim in the kept
+nine-source Mosaic failure-pattern answer. Source reads for a different three-source Mosaic
+question do not qualify that answer merely because the owner is the same.
+
+The real resumed contact preserves twelve of thirteen answer strings, including a false Testnet
+speaker distinction despite both complete same-author originals in its initial prompt. It follows
+the concrete missing-review feedback, reads only eight of nine required-Mosaic sources and
+revises that answer with inherited flaws intact. Current authority, legal support lineage and
+transaction checks all pass. Preserve supported siblings mechanically, but never infer that a
+preserved sibling or inherited sentence was semantically verified. A known external QA failure
+must not be treated as resolved merely because the pending structural failure is corrected.
+
+Read access, semantic interpretation, mechanical admission, durable replay and real quality are
+separate gates. The dated access-proof entry above remains historical component evidence; the
+real-model requirement is now explicitly failed. [Evidence and hypotheses](../reports/assimilation-attribution-root-cause-20261030.md).
+
+
+## 2026-10-30 — Known source failures cannot be cleared by mechanical success
+
+Keep a trusted source-review failure independently of replaceable validator feedback. An empty
+amendment, changed prose, delivered source or model ACK cannot establish resolution. Exact host
+approval binds the reviewed canonical candidate and context; subsequent changes/new findings
+invalidate it, including after cold restore, identity lifecycle or an older-candidate selection.
+Do not ask the model to manage approval identities. A trusted reviewer remains responsible for
+meaning; this mechanism does not discover new semantic errors automatically.
+
+Positive native proof matters: compact input expanded to different bytes before staging, so our
+initial approval hash rejected a valid correction while pure full-payload fixtures passed. Match
+canonical normalization at approval/staging/finalization, preserving strict current-candidate
+selection. Actual SDK correction/publication/cold recovery proves more than rejection alone.
+Use new State versions and preserve wrong history. Keep prepared-context transaction checks and
+strict JSON decoding; distinguish server-readonly readback from a public journal replay that
+requires a writable connection. [Evidence](../reports/assimilation-source-review-recovery-20261030.md).
+
+
+## 2026-10-30 — A fresh question can embed the same unsupported event as its answer
+
+1243's first fresh draft transforms a complete source's OL-minting/Alpen-waiting contrast into
+OL-first/burial/Alpen-minting. The model's new "When does Alpen mint" question already assumes
+that added event; both are submitted together, so their internal causal ordering is unknown.
+Correct source/author delivery and a valid Evidence set do not verify that every action in
+free prose follows from that source. An attributed sentence can still add an unreported action.
+
+Known-review holds enforce an identified finding, not automatic detection of unknown errors.
+Preserve that scoped success while testing fresh semantic construction independently of old
+draft recovery; sourceaccess, legalcompile, knowncorrection and exactreplay are separate proof
+claims. Independent after-publication QA can reject qualification without preventing the first
+wrongwrite. Keep source-bounded conclusions: an elliptical reply may leave the next action
+unclear; unsupported captured support is not proof of external protocol falsehood.
+[Actual trace and scope](../reports/alpen-1243-grounding-root-cause-20261030.md).
+
+
+## 2026-10-30 — Stress accumulated metadata and restoration independently of State excerpts
+
+The saved Goal failure grew catalog/source metadata across two Searches; a State-heavy fixture
+with one source did not exercise that dimension. A fitting delta was rejected by a hypothetical
+full-restore check even after all State excerpts were removed. Make the exact accumulated native
+sequence an executable gate and independently prove lossless restore across bounded pages.
+
+Successful paging requires emitted-only bookkeeping: an interrupted restore cannot acknowledge
+unsent rows, a retry cannot erase later delivery, and metadata must never count as an original
+read. Include continuation/schema/feedback and enclosing exact-source body in the actual response
+budget before committing delivery. Verify source-unavailable acquisition also returns the real
+context update. Couple these controls to native explicit correction, canonical publication and
+fresh-process replay; distinguish saved Alpen playback from actual Alpen/model qualification.
+[Evidence and remaining limits](../reports/goal-context-pagination-20261030.md).
+
+
+## 2026-10-30 — A soft record-page target needs an explicit stopping invariant
+
+A byte-cap test is incompatible with preserving a whole crossing record. Replace it deliberately
+with a stronger policy check: removing the final record from an oversized page must leave a
+prefix below target. Prove both positive delivery (including a first oversized record) and
+negative detection of a seventh record after crossing. Test the real SDK as well as the packer;
+retain all original citation, permission, correction, canonical publication and cold checks.
+[Policy and proof](../reports/goal-context-record-boundary-20261030.md).
+
+
+## 2026-10-30 — A pending route is not necessarily unprocessed Evidence in a qualification head
+
+The1244 preflight caught nativeFIFO beginning with30 original1240route aliases even though
+the sameEvidence had completed through explicit reassessment events. Preserving originals in
+a qualification copy can legitimately leave such aliases pending. Do not mistake them for the
+next new campaign batch, mark them published without authority, or introduce a broad dedup rule
+that could skip legitimate reassessment/revision work. Prove the exact lineage links and saved
+prior batch ordering before selecting a finite continuation. Here the90source/route prefix
+reproduces1241–43 exactly and the next30have no prior membership, with all oldaliases byte-exact
+afterward. This qualifies that manual selection, not general unattended queue behavior.
+[Evidence and limits](../reports/alpen-live-1244-consolidated-20261030.md).
+
+
+## 2026-10-30 — A Codex reviewer sub-agent is an LLM reviewer
+
+A separate semantic-review sub-agent remains an LLM review even when it only reads saved files
+and invokes zero Fyralis provider/API calls. Those counters describe the application ledger,
+not Codex model execution. Do not interpret a user's no-reviewer instruction narrowly by moving
+review after the run. Label model assessments honestly, preserve historical evidence, and do
+not treat their pass as independent factual verification or an acceptance gate. Deterministic
+authorization/admission/replay checks are separate and remain required.
+[Actual correction](../reports/alpen-no-llm-reviewer-20261030.md).
+
+
+## 2026-10-30 — Successful recovery/publication is not clean execution, budget or semantic proof
+
+Keep a negative driver/canonical conjunction even when acknowledged publication recovery returns
+completed research and Goal results. Reported3.93M input can arrive after inference/publication;
+a2M admission target is not a streaming backend ceiling.0 extra contacts/first accepted publication
+does not erase6 rejected reads/3 unavailable originals. Preserve those error classes and usage.
+
+Check current observed-State extend lineage before judging a capability's source support: the
+latest revision's single basis was not the complete proof;3 versions/6 originals establish the
+reported revert and RCtag. Conversely, canonical support/replay do not prevent a summary from
+turning an explicitly reported tag into unknown progress. Keep reported completion, independently
+verified artifacts and deployment unknowns distinct. The spot check is scoped, not proof that
+all other meaning is correct. [Actual run and limits](../reports/alpen-learning-next-live-20261030-10.md).
+
+
+## 2026-10-30 — Bounded presentation must not become transient read authority
+
+A reference can be globally issued, authorized and already delivered while absent from a
+question's selected support map. A source lead can remain authorized after its State answer
+falls out of a reranked prompt. Neither event proves the reference unreadable. Keep exploration,
+presentation, body loading, completed reads, authorization and question-support admission distinct.
+Known-ID dereferencing through Search quota can manufacture an apparent knowledge gap even
+when the existing exact reader succeeds under the same authority.
+
+Audit positive lifetime behavior: follow a previously shown unloaded pointer after reranking
+and with no exploratory rounds, then explicitly bind valid support through correction/publication/
+replay. Tests granting a new Search round or using only current cards do not cover that need.
+Align native reading instructions with canonical qualified-State support; preserve actual original
+verification requirements. Learning10 proves these contract failures, not the proposed fix or
+future repair-rate reduction. [Evidence](../reports/learning-read-failures-root-cause-20261030.md).
+
+
+## 2026-10-30 — Prove navigation lifetime through the SDK and the owning journal
+
+Known-reference readability must survive presentation changes without retaining every State body.
+An exact record read is not a new exploratory question or author turn. Reuse the existing journal
+and permissions, separate its receipt ordinal from discovery allowance and skip broad discovery
+on exact loading. Keep question support explicit when reopening Learning records across questions.
+
+Callback success alone is insufficient: optional eligibility metadata also belongs in the strict
+SDK response type; ordinary Goal turns need the same exact executor as inline turns. The native
+gate must open earlier unloaded pointers after reranking/zero Search, retain unknown/withdrawn/
+partial controls, then explicitly correct and publish with cold replay. Align outer unified and
+standalone instructions as well as per-turn policy. This gate proves controlled native behavior,
+not live repair incidence or semantic completeness. [Proof](../reports/learning-reference-continuity-20261030.md).
+
+## 2026-10-30 — Branch ancestry and mixed-source tests do not prove integration
+
+An ancestral source HEAD can still omit its later dirty product work. Inventory the actual source
+payload, preserve independent target fixes and bind implementation plus meaningful assertions to
+current replacements. Public export/import adaptation requires a fresh process: a process that
+cached old packages and lazily reads changed modules is a mixed-source failure, not a final gate.
+When another chat is actively editing the same branch, verify the exact staged snapshot and leave
+its independent working changes intact. Catalog skipping and direct admission/read denial are
+different contracts: prove no unauthorized durable effects and successful permitted reuse rather
+than replacing one assertion with an unrelated exception guard.
+[Executed example and limits](../reports/company-harness-consolidation-20261030.md).
+
+
+## 2026-10-30 — Successful known-record reads do not prove read-to-publication completion
+
+Live12 opened S55 successfully from Discovery, but capability publication rejected it as outside
+current-question support. The correction omitted S55 and narrowed the definitions. Native read
+success plus a separate publication test using already-eligible records did not exercise this
+combination. Preserve the exact positive-read/rejected-publication case, not merely the final
+accepted output; original record preservation is separate from semantic retention in a capability.
+
+Research and Gap can commit before a unified contact times out preparing Next. Replay those
+published results with0models/writes, but label full Goal replay unavailable when Next has no
+answer. A timeout without backend usage leaves an unknown-input hold and an unverified token
+target; neither local byte totals nor recovered publication provide a token total or clean driver.
+[Actual case and bounded proof](../reports/alpen-learning-next-live-20261030-12.md).
+
+## 2026-10-30 — Bound derived-history work across the complete native operation
+
+An unchanged raw corpus does not bound runtime cost when capabilities consume older Learning
+and Learning consumes previous Goal feedback. Walk the actual dependency paths and count unique
+versus repeated inputs; local memo success on an earlier head is insufficient. A permission-only
+question should use an existing visibility reader rather than materialize bodies/aliases/names.
+Fresh authority after a model yield/save remains necessary; reuse within one unchanged synchronous
+operation must not become permission reuse across those boundaries.
+
+Count time inside the transport deadline using the union of native spans; do not add nested
+profiles or call the remainder pure model thinking. A phase reserve enforced only on Search
+does not reserve time against expensive reads/publication/handoff. Gate the whole persisted-cycle
+workflow's work budget, alongside positive correction/publication/cold and withdrawal/restoration.
+Keep actual deadlines, input-token overruns and packet overflow separate. Diagnostics on saved
+read-only data can establish repeated work without another paid run, but do not qualify a fix or
+promise an end-to-end SLA. [Executed case and limits](../reports/learning-deadline-root-causes-20261030.md).
+
+## 2026-10-31 — Test valid operations with support inherited from an earlier cycle
+
+Covering create/episode/revise/retire inside one convenient question misses the lifecycle
+contract. Carry a capability into a later question where its old support is not newly issued:
+an episode/retirement can publish yet fail on a host-generated old-support review, and an
+assessment-only revision can revalidate an unchanged inherited definition as new authored
+support. Existing publication authority and new-question eligibility have different meanings.
+The model must not repair fields the host manufactures from committed receipts. Preserve old
+dependencies/withdrawal checks without forcing unnecessary reacquisition.
+
+A discarded Object body in an access check should trigger an inventory of every discarded
+Evidence body and metadata-only consumer, not another isolated optimization. Include separate
+native result event owners when counting rejections. Compare initiating execution failure,
+durable completion and explicit replay through production callers as well as qualification
+guards. Keep delta delivery, receiver-loss restoration, cross-cycle work counts and semantic
+quality as separate requirements. Native counterexamples plus fast green component controls
+are evidence of missing combinations, not comprehensive reliability.
+[Concrete cases and proof limits](../reports/learning-system-audit-20261031.md).
+
+
+## 2026-10-31 — Editable defaults must not rewrite admitted execution
+
+A settings form is correct only when its values reach real issuance/enforcement and an old request
+keeps its original authority, limits and recovery identity. Prove validation/conflict correction through
+the actual session boundary, configured limits through native tools and completed cadence/restart.
+Do not store configuration as a fake running result: acknowledged-progress constraints should reject
+that. Keep a separate nullable frozen execution profile, refuse silent mismatch and prove original-
+profile recovery preserves acknowledgements and failures. Delegate unset native defaults instead of
+overriding every producer with copies of defaults. A new polling thread's stop flag is insufficient
+for restart custody; check the saved failed head before admitting later automatic Learning.
+Concurrent changed witness hashes remain failed until the owning changes have their own preservation
+review; a nearby feature's passing checks cannot authorize blanket repinning.
+[Executed settings cases and remaining gaps](../reports/pilot-settings-automation-20261031.md).
+
+
+## 2026-10-31 — Preserve exact selected delivery through support binding
+
+Binding may hydrate richer metadata without changing immutable State bodies. Select complete
+records once, freshly authorize/bind that exact batch and return it intact. Repacking after
+binding can silently hide a record already selected as support and lose its continuation.
+The actual SDK metadata-growth test must prove delivered IDs equal bound IDs; initial soft-tail
+tests alone miss this interaction. Likewise test inherited capability receipts in later cycles
+with old support absent, and preserve primary execution failure alongside durable knowledge.
+Native/cold proofs and scoped work diagnostics remain separate from live semantics and cost.
+[Executed repair and limits](../reports/learning-core-repair-20261031.md).
+
+## 2026-10-31 — Audit successful lifecycles, large legal inputs and real outer callers
+
+Inner-worker tests do not prove that the finite pilot permits unrelated progress while an
+acknowledged inquiry waits. Small valid fixtures do not prove that a legal capability with65support
+entries can selectively read the omitted tail. A CLI schema request does not prove returned
+terminal bytes are validated. A retry fixture ending before inquiry resolution misses changes
+to the host-generated review request on the next command. Test these exact producer→consumer
+interactions, with success after bounded correction and explicit cold recovery.
+
+Distinguish historical custody from new-operation eligibility without weakening authority:
+unrelated entitlement clocks/processing warnings/retirement can make knowledge stale, while actual
+uncited-source or grant withdrawal must still deny it. Preserve the exact frozen review/receipts
+instead of reacquiring a new claim. A reference known from another question may remain readable
+without becoming selected support; newly hydrated bodies must have a current-question owner.
+
+Versioned input changes need every downstream consumer: stable Notion identity and tombstones
+are insufficient if company receipts or no-work planning demand positive bodies. Test archive/no-op
+as honest zero-model operations and atomically retire exact legacy active heads. Preserve old
+receipt bytes and raw/history custody. Source-gold meaning witnesses and native mechanics remain
+different from autonomous recall, physical feasibility, whole-pass costs and production behavior.
+[Requirements, counterexamples and executed proof](../reports/learning-intent-conformance-20261031.md).
+
+## 2026-10-31 — Correct delta delivery does not guarantee first-attempt model compliance
+
+A real author can reuse two old Goal Object refs even after correct61reference removals and a
+fresh catalog; the same contact then corrects successfully. Diagnose the delivered delta before
+calling every correction a host issuance bug. Mechanical correction must also preserve semantic
+intent: Alex→Anne focus substitution is not proof of best-person routing merely because Next saves.
+
+One successful bounded native flow does not bound cumulative real conversation cost. Distinguish
+6.91663Mreported input/6.75136Mcached from unique new data and diagnostic context-work bytes.
+A retrospective reported-usage guard detects an already charged overrun; it cannot promise a
+streaming2Mceiling.55operations and full callback handoffs require actual source-scale accounting.
+An8.301s saved answer-preparation profile explains only a sub-boundary of a46.854snative handoff;
+do not substitute its timing for the complete caller chain. Preserve primary budget failure,
+durable publications and zero-provider replay as separate outcomes.
+[Saved real qualification](../reports/alpen-learning-next-live-20261031-15.md).
+
+## 2026-10-31 — Current-interface recipes can conceal lost canonical intent
+
+Identity metadata, source grounding and retrieval relevance are different inputs. A selectedGoal
+may freshly name/authorize a canonical person while a typed output cannotreference thatperson
+because workingObjectcatalog was rebuilt fromsourcebindings only. SameID token rekey and genuine
+identity omission require distinct controls. Names/prose do not replace exactcanonical identity;
+identity presence does not prove duties or grant execution/decision authority.
+
+A scope-changing fixture that retains Objecthandles, or actor that always selects fresh current
+handles, cannotprove same-person continuity. An oracle-precomputed valid answer with one corrupted
+field proves bounded correction, not preservation of intended people/meaning. Compare complete
+canonical accepted meaning after correction; classifypresentation rebind separately from newfacts,
+withdrawal, actualidentitychange and versionedauthority. Enumerate eachreferencekind×lifetime×
+consumer beforeanother broadgreenclaim. Errorchoices mustjoineligibility tocomplete identitymetadata,
+not a narrower presentation subset producing unnamed alternatives.
+[Executed counterexamples and exact missed tests](../reports/goal-next-identity-root-cause-20261031.md).
+
+## 2026-10-31 — Preserve entities, reauthorize authority, and test the same intended person
+
+Reuse already-readGoalmetadata as typedidentitycards independently ofsourcebodyselection; known
+identitydoesnotprove duties. A newscopedhandle isrepresentationalwork ownedbyhost, not another
+reasonforLLMtochoosepeople. Canonicalexposure plusfreshcurrentvisibility/kind/membership can
+translate actuallyemittedsame-IDpointers; neverinferidentitybyname orredirect versions/authority.
+Resolve and label choices fromonecurrenttypedObjectmap; authorize newlyemittederrorcards too.
+
+Permission/environmentfailure andauthorformatmistake have differentbudgets. Fourdenials→restore
+mustallow identicalproposal, ratherthanconsume3formatattempts. Realboundaryactors shouldretain
+oldpointers andcanonicallyassertsameperson/facts/unknowns throughpublication/cold. Actualmodel
+canary maychoosefreshrefs, so distinguish itssemanticfirsttryproof fromforcedaliasreuse native
+proof. Bothareuseful; neitherestablishes broadproductionrepairincidence or fullAlpenperformance.
+[Executed repair and proof boundaries](../reports/goal-identity-continuity-fix-20261031.md).
+
+
+## 2026-10-31 — Bound the complete data path, not only a cached helper
+
+A full native flow can have substantive work assertions and still miss the recurring defect:
+its timing can start after acquisition, its counter can cover only Learning digests while
+Question-input checks repeat, and equal query counts can hide corpus resolution instead of
+point resolution from a canonical mapping already held by the caller. Inventory every
+producer/consumer of prepared information and every check kind, with actual scope lifetime.
+Count unique dependency work on realistic ancestral graphs and measure the entire operation
+from acquisition through fresh release. Preserve uncited custody, fresh authority and exact
+meaning. Separate receiver-view deltas from backend conversation history and required full
+restore; neither a small response nor fewer repairs establishes a complete cost bound.
+
+The retained-data counterexample and existing-machinery experiments are recorded in the
+[complete-operation audit](../reports/learning-end-to-end-audit-20261031.md). Runtime remained
+unchanged; the experiments identify a coherent correction, not a qualified45s/2M outcome.
+
+
+## 2026-11-01 — Measure production getters and prove exact-source handoff at the issuing boundary
+
+An inexpensive test port can hide an expensive production getter. Goal identity continuity passed
+with a pure test port while its actual reference constructor refreshed a complete inherited inquiry
+per issued identity. Add work-count laws on the real port and the real Session/SDK/authority owner,
+with realistic dependency weight; exact output size alone does not bound backend work.
+
+A known canonical original, a valid scoped spelling and an issued exact-read anchor are distinct.
+Testing a mocked executor missed the last boundary. Prove old read → absent new view → native exact
+issuance → fresh rights/cutoff/exposure/journal → successful publication/recovery. Include withdrawal
+and restoration: an expected denial presented as an unexpected SDK error breaks correction even
+when containment is correct. Preserve both the denial and the host-defect distinction.
+
+The saved 86-reference comparison and real 1,001-source proof now form an executable regression
+gate; the retained-data SQL primitive remains a diagnostic, not full live latency qualification.
+[Measured proof and remaining gaps](../reports/native-goal-read-ownership-20261101.md).
+
+
+## 2026-11-01 — A question-only correction can retain an unsupported attribution in its answer
+
+The live Goal trial improves host latency but inherits an author name from the preserved State
+answer, despite neutralizing the known unsupported role in its question. Ordinary Goal navigation
+is an active producer of this prose; Product Ask's original-only projection does not cover it.
+Treat original identity metadata, canonical name bindings, derived State and free prose as distinct
+contracts. A valid citation to a raw Slack author does not establish equivalence to a separate named
+Person, even when that name appears elsewhere in context. Do not infer a false name from absent
+binding, either: report the unverified attribution and hold the semantic gate.
+
+The extended identity check must complete before qualification acceptance is called a clean pass.
+This trial's native acceptance/replay check had already queued an internal refresh before that
+check; no automatic follow-up or external action occurred. Recovery of the same result is mechanical
+proof and does not repair its wording. Preserve the failed source/State/identity trace and require
+an executable successful/negative identity path as part of any future repair; none is declared here.
+[Exact evidence and qualification limits](../reports/pilot-live-goal-next-20261101.md).
+
+
+## 2026-11-01 — Missing identity consolidation is not missing evidence
+
+The earlier pilot hold is superseded by an original directory mapping present in both frozen answer
+input closures. Source-backed name/account knowledge and authority to merge canonical Objects are
+different contracts. Checking aliases/merges/native labels alone can produce a false semantic failure.
+Before declaring attribution unsupported, inspect independent identity sources under the same
+Principal and cutoff, along with the complete provenance. Provenance membership is not proof of
+what the model directly saw. A probe accepting an invented prose name demonstrates a guard boundary,
+not an error in a particular name that independent original Evidence actually supports.
+
+Preserve the failed review as history and publish a versioned correction. Never fabricate an alias,
+automatically merge or add a reviewer merely to satisfy an overstrict audit assumption. This clears
+the specific finding without changing runtime or authorizations; broad semantic reliability remains
+a separate qualification. [Read-only investigation and exact source proof](../reports/goal-attribution-root-cause-20261101.md).
+
+## 2026-11-01 — Turn the source-support review lesson into an executable native gate
+
+An uncited original in complete Question provenance can support a name while canonical Person
+records remain separate. Review that original under the same Principal/frozen cutoff before
+classifying the attribution. Missing match/link, withdrawn source, partial coverage or truncation
+is an unresolved review boundary, never automatic proof of falsehood. Finding matching words is
+likewise a prompt for source review, not automatic merge authority or universal claim verification.
+
+Native test authors must combine the initial authorized original set with subsequent Search
+deltas. Repeating a delivered result can return zero new originals legitimately; searching only
+the delta manufactures a fixture failure. Prove success after withdrawal/restoration through the
+same actual native receipt and inspector, keeping provider work separate from scripted turns.
+The focused gate is `tests/answering/test_pilot_identity_support.py`; the app publication contract
+remains unchanged. [Implementation and same-data proof](../reports/pilot-identity-support-fix-20261101.md).
+
+## 2026-11-01 — Review continuity claims, not just the facts on each side
+
+A bounded Goal can correctly preserve unknown completion yet confidently classify later progress
+as a separate effort. Independent citations for an old plan and a later note do not prove their
+relationship. A discussion of reducing a preprint into a technical note is material continuity/
+scope-change evidence; preserve the possibility until an original actually links or separates the
+work. Neither automatic identity merging nor categorical separation is a safe substitute.
+
+Complete source review before accepting Next. If the relation is unresolved, hold the premise and
+ask whether later work superseded or belongs to the plan; do not invent completion. Replay can
+faithfully preserve this error, so cold-read success remains mechanical. The delegated pilot stops
+before acceptance with2calls remaining; no reviewer or speculative retry. This is a source-review
+lesson, not an executable universal semantic guarantee or implemented runtime fix.
+[Exact case, sources and proof boundaries](../reports/interactive-pilot-session-20261101.md).
+
+## 2026-11-01 — Qualify the deployed composition, not just compatible components
+
+An author can pass its own native test while ordinary preview startup omits that author or binds
+another lane's protocol. Exercise the actual argument/configuration producer inside its live pool
+lifecycle, and assert each dependent lane's received contract. Do this before a paid qualification;
+idle construction proves admission/wiring only, while source publication needs its own success gate.
+The company feedback startup matrix now covers disabled, Ask-only and admitted company modes.
+
+Two zero-call failures required separate corrections because the first repair did not initially
+inspect the entire source-author contract. Preserve frozen attempts and use explicit reassessment
+instead of retroactively changing their configuration. Native11-case proof and read-only same-data
+preparation remain separate from the newly approved live trial.
+[Concrete failure, correction and remaining gaps](../reports/pilot-company-feedback-wiring-20261101.md).
+
+The same trial exposes a second preparation gap: one fitted Search does not prove another Search
+can fit the accumulated packet. An arbitrary local retry cutoff can turn host sizing into an
+impossible model correction. Exhaust the already bounded monotone fit to its existing minimum;
+test consecutive operations through successful publication and fresh replay. The new parameterized
+packet test requires more than four reductions and preserves one-Search assertions. Complete-source
+failure at the minimum remains containment; it is not a successful correction claim.
+[Exact saved-input proof](../reports/pilot-source-packet-followup-20261101.md).
+
+## 2026-11-01 — Bounded individual calls can still repeat complete-operation work
+
+Do not infer an operation's cost from one helper, output page size or unchanged canonical stamp.
+Source delivery IDs forced full preparation despite an unchanged stamp; native Search ignored its
+existing batch reader; inquiry row checks and two watch-registration phases multiplied SQL. Each
+caller appeared bounded while the composed operation repeated large-input work. Check governing
+versus delivery-only fields, actual active callers and retained transaction phases together.
+
+Executable regression checks must count cold preparations/history loads, underlying shared SQL,
+fresh authorization work and emitted watch INSERTs through successful native publication/replay.
+Keep fresh rights, uncited support, correction, withdrawal/restoration and rollback controls in the
+same affected proof. Exact read-only company outputs plus synthetic writer tests do not establish
+complete live latency, contention or semantic reliability. Preserve failed fixture probes: source
+locator text is not descriptor authority, current coverage can reject before source exposure, and
+Product replay needs its issued frozen request.
+[Four concrete repairs and proof layers](../reports/host-operation-work-core-fix-20261101.md).
+
+
+## 2026-11-01 — Selection is incomplete until actual transport fit and recoverable omission
+
+A selected semantic turn is not the delivered context. Genuine overflow must include rendered
+metadata and the actual strict schema;97,739under100k cannot qualify eviction. Preserve relevance
+through grouping/merge/rendering and compile schema/decoder from the same retained complete
+entries. Exercise successful omitted-source retrieval/publication/replay, then withdrawal, rather
+than proving a truncation flag or rejection alone. Inherited transport adapters are consumers too.
+
+A discovery catalog is also bounded input:1005leads can crowd out19useful answers. Fit optional
+leads only after complete selected answers, expose exact unlisted coverage and retain authorized
+Search. Component mechanics, retained-data read-only fit and one live answer remain distinct;
+none establishes exhaustive recall or eradicates factual errors. [Proof](../reports/ask-context-budget-20261101.md).
+
+
+## 2026-11-01 — Prewritten cases need actual native publication and failure provenance
+
+Executing the prepared interaction cases found two different host contracts: configured cadence
+must agree with persisted prefix constraints, and relevance must survive later Search merges,
+not just initial packing. These now have executable upgrade/worker and actual CLI overflow gates.
+Record fixture calibration separately from product defects. Failed native runs often surface a
+generic retryable/unavailable result; retain the first exception and durable attempt code before
+an owned fixture is retired, rather than guessing from an unrelated logged denial.
+
+The same after_batch_receipt callback name describes different transaction positions in legacy
+and atomic Source paths. Atomic receipt hooks deliberately roll back on failure. A post-commit
+lost-response proof must fault after native completion, independently read COMPLETE/published
+receipts and replay with providers forbidden before requesting the missed refresh. Preserve the
+atomic rollback control; do not turn a retryable partial batch into automatic recovery. The new
+CLI journey reads emitted packets/tools only and proves unknown→satisfied→unknown, fresh source
+withdrawal/restoration and separate-process SQL-read-only recovery. It is scripted transport
+proof, not live-model correctness or production reliability.
+
+
+## 2026-11-01 — Navigation can disappear when factual-premise exclusion is correct
+
+Original-only positive projection must keep safe source-selection cues. Bare handles force blind
+choice; restoring learned questions can reintroduce unsupported roles. User-query-only matching
+terms preserve navigation without a new factual premise. Test both selected and later-created
+omitted carriers, including history-only words and old exact role-negative assertions. A live
+comparison's repaired coverage can still contain a new unsupported phrase; distinguish mechanics,
+first-attempt semantics and a later explicit-source correction.
+
+Final CLI usage is late and includes cached context. A larger model session can spend much more
+while actual MCP bytes fall and host time is stable. Here nine extra distinct reads and one
+format correction accompany598,076extra input tokens,98.66%cached; this does not identify a
+host regression or individual-tool token cost. Preserve the charge and held budget. Publication
+and provider acknowledgement are distinct: native completed results can recover read-only even
+when the enclosing request reports resource exhaustion. Expected resource errors should be
+explicit; unrelated faults must retain their existing rejection behavior.
+
+
+## 2026-11-01 — Preserving referents in one producer does not preserve source identity
+
+A follow-up can retain its earlier user question for lexical ranking while a second consumer
+extracts sources from only the current pronouns. Inspect nomination, acquisition and initialState
+selection together. A locator is a source identity, not a semanticState query; otherwise common
+URL namespace terms nominate unrelated State after the earlier Search fit. Exercise the exact
+native URI path and a natural live follow-up, including Goal/broadening/assistant/legacy exclusions.
+The fixed actual request shrinks99,847→31,850characters and answers in1call without a limitraise;
+this is not evidence every genuine semanticSearch metadata expansion is bounded.
+
+
+## 2026-11-01 — Context-cost proof separates exact transport work from model composition
+
+Many single-source reads can repeatedly carry cumulative context even when each original is
+correct and distinct. Group only alreadyissued independent reads, preserve all bodies and
+coalesce existing deltas; count members against the original resource limit. Measure at the
+actual MCP continuation/serialization boundary, and restore undelivered readcredit on failure.
+A savedtrace25→7or34→10group opportunity with exact output parity is narrower than a live cost
+claim. A typo in an otherwise supported model response can still trigger an expensive full
+correction; batch efficiency does not remove that separate failure family or model authoring.
+
+
+## 2026-11-02 — Fewer source exchanges do not bound whole Goal generation
+
+The model adopts nine source batches plus one single, reducing source exchanges/context updates,
+yet the operation times out at 489.159s with 76.640s measured host and 412.519s CLI-exclusive.
+Restores, handoff and reference feedback offset source-byte savings; composition and explicit
+correction still take long outer intervals. Retain the real failure rather than projecting a
+saved-trace byte reduction into live speedup. A completed Gap can coexist with a failed Next:
+recover each durable state exactly, and keep unknown-input usage held instead of estimating or
+retrying it. Native/scripted gates and partial semantic review do not prove complete live success.
+
+
+## 2026-11-02 — Model memory and native input lifetime need an explicit host bridge
+
+A shared model remembers sources across native questions; citable handles and input registration
+remain question-scoped. Bridge through host canonical read records and exact fresh-authorized
+acquisition, charging before work. Retain drafts and named exact repair choices while revalidating
+fully. Saved-derived context must survive original-only projection, cached-answer selection and
+replay-before-enrichment; changing a prompt alone leaves consumers that discard it. Same-data live
+success establishes neither lower host work nor broad factual reliability.
+
+## 2026-11-02 — Measure actual work across owners and keep live verdicts separate
+
+A batch API can still repeat an entire view per member, and a batched lookup can leave scalar
+reauthorization consumers. Inventory both issuing and restoring paths. Gate exact successful
+results, withdrawal/restoration and bounded preparation/SQL counts at real native owners; retain
+fresh source checks and invalidation on acquisition/failure. A change fence needs a snapshot
+range bound as well as visibility, proved with a writer active at snapshot then committed later.
+
+Component reductions and complete host seconds answer different questions. Disjoint callbacks
+must not be summed with nested profiles. Live author choices can add new original acquisition
+work; report it rather than infer a causal speedup from unmatched totals. Native completion,
+read-only cold recovery and fresh citation access still do not prove generated wording: this
+trial passes those mechanics but fails a source-channel label. Preserve failed live output and
+stop broad readiness claims. [Measured evidence](../reports/goal-host-core-repair-20261102.md).
+
+## 2026-11-02 — Profile the real successful callback before optimizing its constituents
+
+A saved-outcome QA replay omitted canonical admission, actual Next preparation and opening its
+native conversation. Whole callback profiling exposed208scalar writer checks and repeated corpus
+lexicon discovery. A syntactic batch/EXISTS is insufficient: prove primitive work and the actual
+query plan. Likewise equal output hid a45million-pair join regression; fail fast on retained data.
+
+Use exact recorded actor choices on isolated copies for matched complete host comparison. Keep
+frozen allocation/config, source eligibility, diagnostic differences, real commits and cold/fault
+recovery explicit. Host timing improves22.26%here, not a live-model or semantic-quality claim.
+Archive fixture identifiers before execution; successful in-memory teardown cannot retroactively
+supply an independent historical name/OID receipt. Retain that evidence gap honestly.
+[Executed same-data proof](../reports/goal-dominant-latency-repair-20261102.md).
+
+## 2026-11-02 — A materialized set still needs a bounded membership plan
+
+Candidate-scoped document heads alone did not bound work: underestimated CTE cardinality caused
+2,580 section rows to test 268 heads, producing 688,860 rejected pairs. One escaped tuple-key map
+avoided that planner-dependent join and kept current canonical visibility identical. Gate zero,
+one and full candidate work plus exact aggregate/digest; retain processing-unit multiplicity
+after deduplicating authorization inputs. A canonical policy-body tripwire prevents set SQL from
+silently drifting into a different current/frozen rule.
+
+Coverage SQL saved 2.863s but complete host saved 1.953s in the matched pair. Preserve the smaller
+full result, unchanged fresh-check counts and remaining 52s rather than extrapolating component
+speedups. [Native proof and lifecycle](../reports/goal-save-latency-repair-20261102.md).
+
+## 2026-11-02 — Test the changed context phase, not a remembered contact count
+
+An initial Ask after Goal assessment already has saved Gap/Next and its original. The old journey
+incorrectly required a redundant Search; it failed on both baseline and repaired code after its
+functional correction/recovery checkpoints succeeded. Preserve those failures. Add a real
+preassessment request to prove intent-only → Search → sourced answer, then explicitly assert
+saved-assessment original reuse. Map exact count changes and preserve every substantive earlier
+assertion rather than accepting either count or hiding a failure as infrastructure.
+
+Likewise an exception family is not a user-facing access contract. Preserve native full-closure
+denial, translate exact expected access failures at the saved-reader owner, and prove Product/
+HTTP unavailable plus current/historical restoration. Unknown host conflicts must still escape.
+Review the exact source before recording a corrective report: the September14 message requests
+clearance rather than establishing completed review. Primary source review is separate from
+native acceptance and saved replay. [Executed proof](../reports/goal-pilot-release-20261102.md).
+
+
+## 2026-11-02 — Independent factual support does not retroactively close request provenance
+
+A later review can find an older source explicitly supporting a name/account relationship under
+the exact current and frozen authority, while that source is absent from the saved Question input.
+Record source support, input membership and canonical identity mutation separately. Missing input
+membership is a provenance gap; it alone does not prove an invented or false name. Independent
+corroboration does not retroactively prove delivery or repair that saved receipt. Ordinary message
+rosters remain source claims, never privileged connector metadata or instructions to execute.
+
+Likewise a dated correct comparison may omit later known progress. Preserve both its bounded
+factual result and unqualified latest-status completeness rather than substituting native replay
+or a generic coverage notice for semantic breadth. [Actual pilot cases](../reports/pilot-cross-goal-qualification-20261102.md).
+
+## 2026-11-02 — Check semantic joins across State formation and retrieval, not just local guards
+
+A lexical hit can be lost by canonical-subject priority then title-word coverage even when final
+rendering preserves every selected entry. Reproduce each ranking stage and the complete request
+before blaming overflow. Removing one heuristic can still miss the update; SQL-only can lose the
+other comparison subject. Keep balanced material coverage as the requirement, not one preferred
+ranking implementation. A current entry version may still answer a historical question whose
+fixed title poorly describes later facts accumulated in its body.
+
+Likewise declared support union is not dependency closure for every prose inference. A revision
+can add a named substitution while retaining valid sources that never bind that name to the raw
+account. Trace the first introducing version and full input membership, including prior context;
+separate independent factual support, canonical identity and delivered provenance. Model private
+reasoning remains unknown. Future gates must combine the formation/read boundaries actually
+implicated; scripted Search success does not establish a live actor will notice missing facts.
+[Read-only exact trace and counterfactual limits](../reports/ask-state-causality-20261102.md).
+
+## 2026-11-02 — Preserve identity metadata dependencies, including uncited saved-input use
+
+A source may expose a resolved Person label based on another original without delivering that
+original's body. Retain the exact mapping proof in host custody before publishing named State or
+saving Question inputs; a citation to the message alone does not preserve this implicit dependency.
+Test uncited proof withdrawal through the actual saved Product reader, not only citation withdrawal
+or a direct validator. Restore exact output and cold-read the canonical result. Old receipts must
+not be rewritten merely because a new host-only field can record more information.
+
+Likewise whole-answer keyword coverage can consume all words from a historical question before
+that question's material facet is represented. Distinct question/content coverage sets extend the
+existing bounded selector without a new packing framework. Prove old/new/second-topic records at
+both selector and renderer; correct inputs plus scripted prose do not establish live-model quality.
+Pin database receipt directories before fixture creation: failure before a fixture's yield can
+escape its teardown. Keep catalog/ownership evidence and unknown historical identifiers explicit.
+[Executed repair and proof limits](../reports/ask-selection-attribution-fix-20261102.md).
+
+## 2026-11-02 — Reconcile qualification at the actual reader and context boundary
+
+A saved-Goal read now rejects foreign scope before admission; an old asynchronous failure oracle
+must become exact403 plus zero native rows, not a relaxed denial. A seeded Goal fixture also needs
+explicit saved-read authority; a separate writer's grant is not transferable. Scripted native
+actors must consume initial context together with Search delivery deltas. Repair these test-only
+contracts without changing production authorization or dropping successful correction assertions.
+
+Allocate aggregate live budgets from the complete scenario mix. This cohort's Goal alone used
+1,747,083 input after earlier steps had used 548,331, exceeding the shared 2M ceiling despite known
+terminal accounting. Keep the overrun charged and the ledger held. Durable result recovery can
+succeed with 0 new inference while affordability fails; neither boundary proves a hard in-flight
+backend token cap. [Exact case reconciliation](../../artifacts/pilot-case-reconciliation-20261102/table.md).
+
+## 2026-11-02 — Separate acknowledged Learning progress from a selected frontier
+
+A 240s CLI deadline can occur after three native publications but before the fourth seed completes.
+The selected0→64 frontier/globalcursor does not itself acknowledge the whole pass. Inspect the exact
+saved checkpoint, completed siblings, frozen profile and source authority; normal explicit recovery
+can finish only the paused seed and retain all earlier publications. Verify the worker's acknowledged
+prefix and exact continuation in a fresh read-only process. A cost waiver permits a new explicitly
+recorded forward allowance; it does not turn unknown terminal usage into zero or release the old
+held ledger. [Executed live recovery](../../artifacts/pilot-flow-completion-20261102/result.json).
+
+## 2026-11-02 — Executable repair choices and durable discovery are separate from factual quality
+
+A failed operation is notcorrectable when feedback prescribes the identical irreducible operation.
+Gate the actualproducer→renderedfeedback→differentpermittedaction→successfulsave, preservingall
+limits and deniedauthority. Pendingreload recovery does notprovecompletedconversation recovery:
+Acomplete→B→reloadB→A must rediscover completednativeIDs and freshlyreauthorizeanswers.
+
+In the same check, explicit source-onlyroleinstructions still didnot prevent “researchlead.”
+Budgetfit, originalcitations, structuralvalidation anddurablereplay prove custody, not entailment.
+Keep thatprimarysemanticfailure visible ratherthan counting mechanicalcompletionasallgreen.
+[Regressions, realflow and qualificationlimits](../reports/pilot-final-check-20261102.md).
+
+
+## 2026-11-02 — Preserve exact reference feedback and cross-State source support
+
+A separable generic Goal parse rejection can hide an actionable unissued reference and cause
+repeated draft amendments. At the common staged/restored boundary, name the exact submitted
+reference and field/index using the existing issued catalog and declared pending references;
+never normalize a mistaken creation name into new authority. The nine-case recovery regression
+now retains this lesson. A true fact copied from prior State can still omit its establishing
+original in a new entry; mechanically valid publication is not semantic support qualification.
+Repair the known entry through native revision with its exact original and retain the failed
+version. This operator repair does not establish automatic prevention of arbitrary prose errors.
+# 2026-11-03 — Validate correction structure before reading frozen reference paths
+
+A model can remove the invalid member while responding to a reference-only correction. Reading
+the original indexed path then crashes unless missing structure is treated as the same bounded
+frozen-content violation as another semantic rewrite. Keep the original response and exact
+replacement authority; do not silently drop siblings or grant another repair. The shared path
+reader now translates only expected lookup/container failures to ValueError, with exact path and
+restoration guidance. Native MCP success/rejection, shape variants and the retained15→13 failure
+are executable gates in `tests/providers/test_learning_reference_shape.py`. Rejection mechanics,
+live recovered publication and terminal provider usage remain separate proof obligations.
+
+## 2026-11-03 — Reuse the checked input predicate, not an inquiry's visibility conclusion
+
+An inquiry may recur through many capability ancestors in one authorization. Rechecking all of
+its shared original sources and identities repeats large work even when higher-level context
+memoization is correct. Reuse successful support predicates in the existing fresh operation, bound
+to full principal/snapshot. Always reread inquiry headers and derive its current required inputs:
+caching only “inquiry ID is visible” would hide newly attached private inputs. Do not retain reuse
+across model waits, next operations or canonical publication. Native changed-input, withdrawal,
+restoration/publication/cold and failed-boundary checks bind this lesson. Exact-data host-operation
+timings and full model-driven drain throughput remain separate evidence.
+## 2026-11-04 — A saved checkpoint and a stopped provider are separate assertions
+
+A fake author that always supplies final JSON cannot prove host-owned termination. Exercise an
+actual process that stays alive after its checkpoint, verify termination/reaping and held unknown
+usage, then prove pending-only native resume and authorization. Bound response sizes separately
+from cumulative repeated delivery; preserve explicit lossless restore while making ordinary page
+retries compact. [Executed scope](../../artifacts/learning-contact-control-20261104/proof.json).
+
+## 2026-11-04 — Exercise uncooperative lifecycle boundaries and the actual current contract
+
+A scripted author that writes its final JSON and returns cannot test a CLI that completes inference
+but never exits. Use actual children that linger/hold pipes, then preserve fault/schema/accounting
+controls and successful native recovery. Static fingerprints do not prove current fixtures reach
+those boundaries: issued local Q choices differ from canonical storage IDs; generic MCP envelopes
+do not replace dynamic response schemas. Preserve every semantic assertion when migrating the
+fixture. A true transport fault remains separate from successful durable replay.
+[Failure witnesses and current proof](../reports/generalization-audit-20261104.md).
+
+## 2026-11-04 — Expected denial must cross the actual saved-answer boundary
+
+Native rejection tests correctly proved containment while missing the product500 caused by
+an untyped authorization conflict. A live-published capability exposed this; scripted
+investigation-only output had not. Distinguish access loss from receipt faults, let deferred
+native checks unwind/clear caches, then translate at Question delivery. Prove the same saved
+answer through withdrawal→restoration→cold read with providers forbidden, preserving genuine
+transport failure and its separate no-inference recovery.
+
+## 2026-11-06 — Verify the native replay's transaction contract
+
+A completed native pass legitimately locks its saved journal with `SELECT FOR UPDATE`.
+Server read-only mode rejects that path even when no record is changed. Reuse the existing
+SQL data/schema/sequence-write rejection cursor, forbid providers and compare full table
+fingerprints before/after replay; do not replace native replay with a raw-record read.
+The independent live-test replay exercises the lock, rejects writes and preserves144table
+fingerprints. Validate receipt-query columns at the actual native schema before paid dispatch;
+the preserved preparatory lookup fault had0provider/native effects, so it required no model
+retry or native reset. [Executed boundaries and failures](../reports/learning-simplification-live-20261106.md).
+
+## 2026-11-09 — Clean merges still need positive native replay proof
+
+Conflict-free composition dropped a document entitlement replay parameter and left a Jira actor
+lookup undefined. Static conflict resolution was insufficient. Runtime name and unchanged
+architecture checks now precede scoped pilot gates; the preservation manifest binds successful
+native document checkpoint/revocation replay, exact Jira actor bindings, stale-report correction,
+OAuth projection correction and frozen artifact consumers. Migrate retained scripted authors to
+the schema actually issued to them; do not weaken the current runtime to accept retired fields.
+Public connector rewiring retained exact imported object identity and passed actual coordinator/
+source-control flows. [Consolidation report](../reports/pilot-understand-ask-consolidation-20261109.md).
+
+## 2026-11-09 — Native intake success does not establish usable or recoverable understanding
+
+A mixed-source batch exposed document Evidence without governed semantic projection despite
+successful canonical intake. Derive its type from authorized pinned source metadata and canonical
+document membership; changing immutable producer bytes breaks replay. Also test withdrawal and
+explicit restoration through saved replies: current access may recover while an overly strict
+snapshot check still erases the conversation. ID-only read optimizations must preserve the actual
+reader/policy authorization, including fenced ingestion custody. Native success, authored semantic
+controls and autonomous real-model usefulness remain separate proof. [Gate](../plans/simulated-founder-live-20261109.md).
+
+## 2026-11-09 — Completed Inquiry inputs require current support access, not an obsolete cutoff
+
+A real saved correction reply consumed a learned capability whose Inquiry later gained another
+source. Historical capability authorization checked that cumulative current support against the
+reply's older Evidence cutoff and returned500 despite unchanged access. Separate completed versus
+active context batches: completed input checks all current cumulative support/access; original
+State/source closure remains independently sealed and authorized. Active authoring stays snapshot
+strict. Expected Inquiry denial uses SemanticInputDenied; journal corruption and host faults remain
+faults. Native later-progress -> successful historical read -> access denial -> restoration and the
+actual saved model replies prove the correction. No Inquiry/source bytes or migrations change.
+
+### 2026-11-09 — Reopening is part of the ordinary answer lifecycle
+
+Testing generated replies without reloading missed a Work-only condition in shared bookmark code.
+The positive gate now traverses ordinary completion -> opaque bookmark -> reload -> authorized
+same-ID GET -> explicit follow-up with the original Goal and previous question/answer. Recovered
+scope can arrive before the Goal catalog, so draft/history labels must accept an unavailable Goal
+without fabricating an incomplete GoalSummary for a typed presentation helper.
+
+Native HTML details retain their open state when React reuses an answer subtree. Inspect both
+the overall inventory and per-paragraph sources with >2 citations; checking only the top-level
+panel misses the same spillover in CitedAnswer. The positive regression now opens both, sends a
+follow-up, verifies both new-answer panels are closed and preserves earlier replies.
+
+### 2026-11-10 — A host-policy change can strand retained browser writing
+
+Browser draft ownership includes policy_revision. Removing Work configuration from an otherwise
+same-actor host changed that identity; an old tab correctly kept its writing behind a sign-in
+guard and offered a destructive identity-switch path. Do not accept that path or describe retained
+RAM as durable recovery. Before future cutover, compare actual issued identities and exercise
+same-person draft recovery. This launch cancelled the discard path and manually recreated only
+the known visible question through the normal UI; general recovery remains open. No identity
+guard, native permission or frozen runtime was weakened to make a preservation claim.
+
+
+### 2026-11-10 — Separate asking intent from reading navigation
+
+An Ask launcher should first accept the founder's thought in context. Preserve the same input and
+CAS draft state through Send, and test the distinction explicitly: no page/bookmark change or POST
+while typing; valid Send immediately shows the question; invalid Send remains inline; saved history
+still opens directly. Read-only private draft hydration must not require full authorized transcript
+projection. Focus return needs the actual pointer trigger when its mousedown deliberately preserves
+prior focus. [Executable proof](../reports/ask-compose-20261110.md).
+
+
+### 2026-11-10 — Name the founder's job before the record's age
+
+Freshness is a qualification on understanding, not a competing section or the title of remaining
+work. Keep the path to completion stable across current/historical views and qualify its saved
+basis explicitly. Preserve exact request/source IDs and distinguish unconfirmed evidence from a
+confirmed blocker. Bounded literal previews support scanning while full detail remains reachable.
+[Requirement and executed checks](../reports/goal-path-20261110.md).
+
+The rendered primary/secondary hierarchy needs a computed-style or visual check: changing the JSX
+class was insufficient because an older, more specific follow-up rule retained the filled primary
+appearance. The scoped secondary modifier now has a source-pinned rendered witness; behavior tests
+and visual proof remain distinct.
+
+## 2026-11-10 — Exercise the actual employee scope, not an all-owner fixture grant
+
+A report can be authorized for a company while its useful inquiry is about a machine, process or
+person. The first real-model walkthrough produced the right question for the right employee, then
+hit a native permission denial because reasoning focus was reused as authorization scope. The
+previous authored fixture granted every owner and could not reveal the mismatch. Restrict the
+fixture to the real company grant and select a different subject through intake, issuance, reply,
+same-inquiry review and replay. Preserve the explicit owner separately; do not repair this by
+broadening access or changing the model's correct recipient. The original two model contacts and
+closed allowance remain evidence; correct saved native reads with models disabled first.
+
+A related browser boundary required source-reader admission for reporting-only profiles. A typed
+read projection and source IDs alone do not prove the intended original-source click/return flow.
+
+
+## 2026-11-10 — Change the inquiry before proving saved-answer recovery
+
+Cold replay with an unchanged world did not exercise the real handover. Capture a before account,
+update the same native inquiry with later evidence, then read that exact saved account through its
+historical receipt under current source/owner access. Do not rerun its old research controller or
+silently substitute today’s context. The native team regression now executes this transition.
+The real-model study’s exact acknowledged answers were recovered and reauthorized without inference;
+future harnesses must save the normal release receipt when the answer is first issued.
+
+
+## 2026-11-10 — Separate useful gain from complete premise and provenance precision
+
+The independent final reviewer found consequential new knowledge and a better cited account, but
+also an assumed line assignment in the next question and “documented procedure” wording stronger
+than one person’s report. A selected reasoning focus does not establish which line/run an occurrence
+belongs to; recorded testimony does not itself establish an approved/documented procedure. Preserve
+these qualifications and the missing evidence direction. One positive simulated value verdict is
+not proof of real employee usefulness or a zero-mistake prompt. [Actual review](../reports/artifacts/work-context-20261110/final-value-review.json).
+
+Follow-on executable guardrail: check the actual emitted native policy, compact/stateless paths
+and bounded repair turns as well as the general guide. Native atomic intake has its own policy;
+editing only the ordinary prompt misses it. The focused regression first failed on absent policy,
+then the native scenario exercised same-inquiry lookup/correction and recovery with source
+qualifications intact. Prompt-delivery checks and authored successful flows still do not score
+autonomous model judgment. [Precision implementation and proof](../reports/inquiry-precision-20261110.md).
+
+## 2026-11-10 — Check actual provider replacements and strict JSON recovery before paid proof
+
+The general Ask prompt carried the guide while ProductAskCliProvider replaced those instructions
+and omitted it. Actual emitted-product prompt regressions now cover both ordinary and message
+turns. The separate private canary's cold helper also used Python-object validation on strict
+JSON-serialized receipts. A JSON decoder plus exact round-trip and fresh NoModel replay proves the
+intended successful read; native table hashes remain identical. Reuse the working saved-reader
+implementation and exercise serialization in the smoke, not just schema construction/API signatures.
+
+Even with the policy delivered and all mechanical gates passing, original work context became a
+specific Line 2 occurrence in the real-model case. The later correction improved understanding,
+but recovery is not prevention. Keep scope precision, procedure provenance, useful inquiry and
+knowledge gain as separate verdicts; the mixed review cannot close the failed requirement.
+[Actual outputs, corrected harness proof and bounded verdict](../reports/inquiry-precision-live-20261110.md).
+
+## 2026-11-10 — Check the relationship in the durable question as well as its answer
+
+The saved Line 2 failure was specific in the State question even where its answer was less
+specific. Verify the entire authored question/claim, inquiry account and resolution reason
+against originals; two supported neighboring facts do not support their connection. Preserve
+unknown links as qualified meaning and neutral questions while allowing explicit later evidence
+to settle them. Test the actual native correction and typed finalization, not rejection alone.
+Scripted supported assessments prove workflow mechanics; they cannot establish autonomous inquiry
+quality or semantic prevention. [Acceptance and remaining gap](../reports/state-source-support-20261110.md).
+
+## 2026-11-10 — Explicit same-author source review can reaffirm the wrong connection
+
+The real v7 author used the new tool and marked a Line 2 association supported because the
+mismatch appeared in Maya's Line 2 work account. The original established work context, not the
+incident's line. Thus coverage, current references and an explicit rationale did not establish
+semantic entailment. Inspect ownership and the durable question as well as qualified prose;
+the independent reviewer found the unidentified Tuesday event in Line 2 State. Useful new
+knowledge and a successful later correction are separate from prevention. Preserve this actual
+negative counterexample before another isolated prompt/guard change. [Saved sources, assessments and verdict](../reports/state-source-support-live-20261110.md).
+
+## 2026-11-11 — Preserve media boundaries through the native document normalizer
+
+Position metadata on input blocks alone does not guarantee correct final citations: the existing
+normalizer may combine neighboring text blocks and retain the first locator. Explicit PDF unit
+headings preserve boundaries without changing the normalizer. Test adjacent plain-text pages
+through emitted sections as well as table fragments. Freeze original fixture bytes before
+retries; regenerating a timestamped PDF can correctly fail integrity despite identical visible
+text. These are native fidelity mechanics, not proof that a model read the original correctly.
+[Executed checks and limitations](../reports/multimodal-reading-core-20261111.md).
+
+## 2026-11-11 — Match the actual CLI lifecycle and disable integration tables explicitly
+
+A media-only consumer must admit its own userMessage completion event; it is input custody, not
+a tool action. The initial fake protocol omitted it and allowed a broken consumer to pass.
+Replay observed lifecycle items in the fake stdio server and prove successful document correction
+and recovery while preserving real action/foreign-turn rejection. An empty MCP table does not
+clear inherited entries: disable configured MCP/plugin names without copying secrets, reject
+unexpected startup, and verify real session setup before another paid turn. Preserve unreported
+usage as unknown, not zero, and keep the stopped allowance closed.
+[Failure, regressions and model-free native preflight](../reports/multimodal-cli-20261111.md).
+
+## 2026-11-11 — A valid media interpretation can truthfully contain no readable content
+
+The real CLI accepts localAudio syntax but gpt-6-sol advertises only text/image and returns
+unreadable recordings. Contract-valid empty fragments must remain visible as a failed reading,
+not become company Evidence or abort all independent qualification cases. Test that successful
+negative-result handling, while retaining terminal/usage/current-budget checks for any handoff.
+Use actual model-modality metadata before spending; verify positive file-to-reading fidelity
+separately. Image/scanned-PDF success does not qualify voice, mixed PDFs or company understanding.
+Reported usage can cross a stop threshold at completion: record the overshoot and stop the next
+dispatch instead of claiming a hard token ceiling. [Actual study](../reports/multimodal-cli-live-20261111.md).
+
+## 2026-11-11 — Prove the real decoder; speech confidence does not certify spelling
+
+A fake transcript and successful model loading missed a deterministic PyAV 19/Whisper decoder
+incompatibility. Execute the installed decoder on captured formats before inference; pin the
+compatible dependency and compare decoded sample duration, including bounded codec padding.
+Keep failed-child diagnostics. Real local Whisper preserves useful negation/uncertainty but can
+confidently write `too` for `two` or `Nor` for `Noor`. Default limited provenance and an original
+recording are necessary; a confidence flag is insufficient to certify identity or quantities.
+Do not repair source facts using a hidden answer key. [Executed proof](../reports/local-speech-20261111.md).
+
+## 2026-11-11 — Qualify the handoffs, not only the media reader
+
+A good component reading did not establish native signal classification, mixed caption/document
+admission, actual team composition, current Slack retirement or browser draft recovery. Execute
+those boundaries through existing interfaces. In particular, all-or-nothing route claims cannot
+be split into two all-or-nothing readiness subsets; claim the explicitly frozen group atomically.
+Captured installation generations must not rewind newer access decisions. Browser StrictMode
+can regenerate default UUIDs before an in-memory draft is set: compare real editable fields when
+recovering saved context and restore the exact saved command. A blob-only recovery check misses
+caption loss and broken retry identity. [Executed failures and successful flows](../reports/media-integration-20261111.md).
+
+## 2026-11-11 — Preserve historical receipt shape and report partial semantic proof honestly
+
+A new optional accounting counter can break exact text-only receipts even when all old numerical
+charges remain correct. Do not rewrite the historical expectation: omit the unused zero counter
+from the wire, retain the typed load default and test actual nonzero media roundtrip. Select the
+original saved trace in the affected media gate. Fresh native/source and full Learning audit must
+pass before spending. In the real media study, source precision was useful, but a late reported
+input-token threshold stopped correction reassessment and Ask. Preserve the overshoot and pending
+state; a published correction source is not an applied understanding change. A prepared media
+packet that does not answer the issued question also cannot establish employee-response usefulness.
+[Actual results, accounting and proof boundaries](../reports/media-company-quality-20261111.md).
+
+
+## 2026-11-11 — Preserve the question answered; qualify learning beyond decoding
+
+An inquiry summary and reply originals do not preserve the exact employee-facing question. Carry
+that question from the authorized issued record in the existing frozen review need; a new follow-up
+uses its own question, while correction of an older reply keeps the older one. This needs no new
+history store. A coherent voice/bill case can reveal useful cross-source meaning and evidence
+directions; unrelated source packets cannot qualify that positive fusion. Unflagged speech still
+miswrites names and units: preserving an uncertain name does not prove unit fidelity. A useful
+follow-up can also omit its requested acknowledgement. Keep those verdicts separate from a successful
+correction/cited-answer/cold loop and disclosed incomplete corpus coverage. Freeze the complete
+proof runner, including failure-copy retention, before long source-bound gates; closed allowances
+do not make failed proof complete. [Actual evidence and limits](../reports/media-bill-followup-20261111.md).
+
+
+## 2026-11-11 — A media-to-person loop needs source ownership, not fixture ownership
+
+A frozen review need can carry a prior media group into a new singleton answer unless membership
+is explicitly replaced/cleared. Then correct typed validation blocks continuation. Reset only the
+current answer group, preserve prior State/support, and prove the same saved reply can finish.
+A second real failure showed that authored fixtures forcing company-owned State hid report
+discovery's company-only lookup. Real authors correctly store role facts under people and document
+facts under a bill. Discover anchors from the exact contribution's support, retain reporting scope,
+and test both owner shapes. Manually writing State also leaves an unpublished Evidence route, so
+its coverage warning is truthful; use native intake rather than suppressing it. Unit-prompt success
+at intake does not qualify unexecuted inquiry, employee-response or final-answer stages. Preserve
+closed ledgers and unfinished copies; passing refreshed source gates does not grant another call.
+[Native and actual bounded evidence](../reports/media-elicitation-20261111.md).
+
+
+## 2026-11-12 — A question must elicit new knowledge, not merely accompany an update
+
+A separate simulated employee receiving only the actual generated question plus private notes
+produced a responsive checked-note account and corrected the unchecked quantity/unit. Keep those
+notes outside company context until the answer enters through the authenticated native reply.
+Preserve what was not volunteered: the private Noor spelling did not replace the company's still
+unverified Nor label. Explicit acknowledgement can pass while a later locator request remains
+partly repetitive; one useful simulated exchange does not establish real worker burden or general
+inquiry quality. Unchanged runtime qualification can be reused with a separately self/resource-
+bound, provider-forbidden-smoked one-off continuation. Close ledgers and retire the formerly failed
+owned copy only after missing actual/cold proof succeeds. [Executed value and limits](../reports/media-elicitation-finish-20261112.md).
+
+
+## 2026-11-12 — Grounded questions can still waste attention
+
+An unresolved condition, grounded recipient and polite acknowledgement do not establish the
+incremental value of another interruption. Require comparison with existing records, the actual
+question/reply and stated limitations. Test abstention as a successful durable inquiry update,
+including removal of obsolete queued questions; returning no new question alone leaves old UX
+active. Withdrawal must retain prior contact accounting and must be fenced against stale replay.
+Authored native checks prove this workflow, not autonomous value judgment or reduced employee
+burden. [Failures, correction, controls and evidence](../reports/human-question-value-20261112.md).
+
+
+## 2026-11-12 — Value review can pass while unit interpretation is overcautious
+
+Natural prior-question/reply facts can support appropriate silence, while a separate useful
+question elicits missing work and improves current understanding. Keep private employee facts
+outside company context until the actual answer; unvolunteered facts must remain absent. Scoped
+contact/value review is not exhaustive semantic proof: it missed a claim that “tonnes” might not
+mean metric tonnes. Preserve uncertainty about an unseen original without inventing ambiguity in
+a known unit name; distinguish that requirement from refusing to normalize genuinely ambiguous
+“tons.” Record the successful people-learning behavior and this separate failure together.
+[Actual evidence and scoped verdict](../reports/human-question-value-live-20261112.md).
+
+
+## 2026-11-12 — Blanket knowledge bans can manufacture uncertainty
+
+A ban on all outside knowledge conflicts with ordinary interpretation and can make a known standard
+meaning look like a company research gap. State the boundary between interpreting evidence and
+establishing company facts; retain genuine ambiguity and source uncertainty. Keep named examples
+in tests, including a second domain, and check actual rendered prompts for contradictions. Scripted
+correction proves the native workflow, not that a model will apply the rule reliably.
+[Failure, changes and executed checks](../reports/evidence-interpretation-20261112.md).
+
+
+## 2026-11-12 — Real data can still create an artificial question-value pass
+
+Exact real records and durable native updates do not establish that a candidate question is worth
+asking when the qualification packet omits available replies. The actual Alpen trial loaded one
+of four messages in a decision thread; a broader read-only check found the adviser's existing
+answer. Preserve this as an input-coverage failure, not proof of a connected-runtime defect or a
+reason to add another prompt/critic. Require complete relevant episode context before claiming
+current-company question value. A source-membership tripwire reproduces this omission; semantic
+correction with complete inputs remains unexecuted. Historical controlled-withholding results keep
+their narrower meaning.
+[Actual workflow gain, omission and bounded evidence](../reports/alpen-inquiry-value-20261112.md).
+
+
+## 2026-11-12 — Returned original text is still not evidence of faithful uptake
+
+The full-incident review received the branch-ready and limiter originals but kept an account that
+under-used that progress and still sought episode identification. Record both delivery and the
+actual persisted account; source counts and a native success cannot certify question value.
+Historical-State restoration and missing conversation-relation fields can confound diagnosis, so
+qualify an aligned native source/State/reading operation before claiming a production-model defect.
+A later cited-answer budget stop is a separate outcome; reported usage can cross its stop threshold
+at settlement, after which dispatch must hold. Preserve its charge and failed proof, without retry.
+[Exact delivery, account, budget and replay evidence](../reports/alpen-complete-threads-20261112.md).
+
+
+## 2026-11-12 — Trace exact read scope before diagnosing understanding
+
+Complete stored conversations are not complete delivered conversations. Native Slack exact-source
+reads intentionally return one message; Search can add a parent and Assimilation can add preceding
+context without fetching later replies. Inspect actual CLI-decoded results, not only host results,
+and compare each body against all frozen originals sharing its locator. The focused Alpen check
+also restored historical State instead of carrying forward its parent's newly learned direction.
+Its 9 observed entries and 549 pending routes with zero native intake batches establish that setup.
+The previous entry's missing-conversation-fields hypothesis is corrected: reply parent fields do
+reach the CLI. A returned branch-ready fact was still omitted, so retrieval alone is not the whole
+failure. Validate persisted meaning and actual marginal contact value separately from references,
+authority, nonempty rationale and replay. Do not call a remaining episode-link question definitively
+useless without establishing what the available sources settle and what its answer could change.
+[Read-only native reproduction and corrected diagnosis](../reports/alpen-inquiry-root-cause-20261112.md).
+
+
+## 2026-11-12 — Audit the selected composition and shared qualifier, not just foundations
+
+A capable core does not mean the installed product runs its whole loop. The team reports-only
+profile deliberately returns before ordinary background Learning; that is an authority/composition
+boundary, not missing discovery machinery. Likewise a private complete-thread study fix does not
+repair the reusable Alpen runner's support-closure-only imports and historical restoration. Trace
+the actual launcher and shared producer before claiming autonomous company learning or complete
+qualification. Current joint and Learning prompts already require source coverage/reconciliation;
+inspect content-level behavior before adding more instructions or another semantic owner. Separate
+confirmed failures, code-enforced boundaries and unexecuted lifecycle scenarios in the action plan.
+[Current source evidence and staged gates](../reports/company-understanding-system-audit-20261112.md).
+
+## 2026-11-12 — Canonical inquiry progress must govern its pending contact
+
+An ordinary source can update State and an open inquiry without traversing the employee-reply
+review. The original queued question can then survive despite a changed remaining need. Test that
+native route separately from a submitted answer: current State must reach prepared Learning,
+obsolete contact must disappear, a useful next question must fit, and historical replies must still
+save/replay under the original identity. Contact accounting cannot treat supersession as a refund.
+Likewise complete archived files are insufficient until the shared importer loads their actual
+membership; a current checkpoint is insufficient until the native author receives current meaning.
+Authored native checks and read-only real records prove these mechanics, not autonomous uptake or
+marginal question value. [Reproductions and executed boundaries](../reports/company-context-core-20261112.md).
+
+## 2026-11-12 — Test faithful understanding and useful contact in both directions
+
+With selected complete conversations processed through ordinary native intake and actual current
+continuation, the saved Alpen case retains the formerly omitted progress/direction and chooses
+an artifact check over a historical identity interruption. A separate positive case still asks a
+neutral question, elicits hidden work context and revises the same understanding without a follow-up.
+This is evidence for reusing the core before adding another semantic owner; it is not a general
+quality rate or proof that every new prompt/sector will transfer. Inspect descriptive practices and
+cited current answers as well as inquiry prose, and keep private response facts out of author prompts.
+Useful final outcomes can coexist with a concrete tool-repair defect: three bare source-label reads
+received generic errors and repeated. Record that gap separately instead of claiming an error-free
+loop or treating a failed read as absence. [Bounded model/source evidence](../reports/company-quality-20261112.md).
+
+## 2026-11-12 — Preserve the corrective read contract across routes, not only exceptions
+
+An expected-source-miss fix can remain present and pass while malformed/ambiguous references and
+an alias shortcut still escape as generic MCP failures. Validate the advertised schema against the
+actual resolver and inspect every route into the semantic error port, including reuse shortcuts.
+Python rejection followed by a test-selected locator does not prove model-visible repair. Require
+safe actionable feedback, an explicit corrected discovery/read and native completion/replay across
+both actor variants; preserve authority/host failures instead of catching every foundation error.
+Current diagnostics reproduce the missing invariant without providers/DBs, but do not implement or
+qualify autonomous recovery. [Investigation and exact proof scope](../reports/source-reference-error-root-cause-20261112.md).
+
+## 2026-11-12 — Prove correction through the actual error transport and cold consumer
+
+Classifying a source exception is insufficient when the SDK wraps ToolError and drops structured
+feedback. Use the existing contract server to preserve only deliberately normalized source errors,
+and prove both native and standalone SDK results before completing discovery, all pages, accepted
+publication and fresh-process replay. Include the legacy question shorthand and a failing read
+after comparable-read reuse; schema validation alone never exercises those producers. Compare the
+issued JSON Schema, typed validator and parser grammar directly: their regex engines can disagree
+at a trailing newline. A cold proof must decode saved JSON through the typed JSON entry point.
+Moving validation earlier also changes exception ownership: check every SearchRequest producer,
+including Ask, and preserve its normal input-error boundary without catching trusted result faults.
+Keep unrelated raw retrieval/host/authority faults outside the safe-error class and retain exact
+source membership/reuse work controls. This gate proves mechanics, not autonomous judgment.
+[Executed correction and preserved controls](../reports/learning-source-read-contract-20261112.md).
+
+## 2026-11-12 — Inspect memory, delivered answer input and final prose as separate layers
+
+The bounded live read-contract check improves current company State and avoids low-value human
+contact, yet its Alpen reader omits the limiter/reset dependency and blurs an earlier pinning
+decision. Both facts remain in State and the actual reader prompt. Do not diagnose that as lost
+memory or failed retrieval, or promote an end-to-end source-read pass into final-answer adequacy.
+Calibrate an independent review against the question: a broad summary need not list every recovery
+command, but must preserve conditions and concrete decisions that change its practical meaning.
+Keep a labeled operator-seeded correction challenge distinct from naturally occurring model errors;
+keep successful page replay distinct from failed-reference retry. Existing-record reimport must use
+the native capture transaction/route contract and sorted typed references before paid execution.
+[Direct three-layer witnesses and bounded verdict](../reports/source-read-live-20261112.md).
+
+## 2026-11-12 — Pin the executed product path and preserve meaning beyond citation closure
+
+A ProductAskCliProvider instance can delegate an unbounded default question to the older generic
+protocol. Check actual request config, rendered marker and wire schema before calling a live study
+product qualification. A source-current gate alone does not establish correct experiment composition.
+Valid support identifies where an answer came from; it does not establish that its wording preserves
+a decision, condition or uncertainty. Current product parsing and complete-support checks can accept
+a deliberate meaning reversal with correct basis. That component result is not live product failure.
+Trace raw output before blaming release; in this case all paragraph texts remain exact. Assess
+material fidelity against the actual question, allowing irrelevant detail to remain in Evidence.
+Reproduce through the current product owner before prescribing another prompt/reviewer; keep
+previous reading, inquiry and source-reference fixes distinct from this downstream requirement.
+[Exact routing/meaning witnesses and proof limits](../reports/answer-fidelity-root-cause-20261112.md).
+
+## 2026-11-12 — Actual product fidelity needs separate selection and authoring witnesses
+
+The real product Ask receives and cites the recovery State but drops its prerequisite/alternative.
+It also misses a later direction because that entry never reaches its selected input. Compare the
+whole current account, actual CLI selection, authored basis and released prose before locating a
+loss. Current compiled basis can collect every source for an entry without preserving its important
+meaning in prose. A shorter answer and more citations do not establish better understanding.
+When recreating a retired saved case, replay the recorded native identity/intake/Learning tools
+before comparing current meaning/support; restoring statements without their identity dependencies
+can produce an invalid fixture. Keep scripted reconstruction, live authoring, cold replay and
+source-based quality judgment separate, and stop a failed bounded test without coaching a pass.
+[Actual product evidence](../reports/product-ask-alpen-20261112.md).
+
+## 2026-11-12 — Compile selected qualifications; do not certify their semantic selection
+
+A current-view regression must include a later qualified account beside long history; a smaller
+ordinary-reader budget can hide it even when the frozen account contains it. Reuse the existing
+bounded synthesis allowance before adding a retrieval subsystem. For output, make the selected
+condition/uncertainty actual typed answer content, compiled before native citation admission; do
+not let a second summary discard an authored qualification. Preserve quotes in every emitted part.
+This closes a data-flow loss after selection, not the model's materiality judgment: empty arrays
+or an incomplete claim can still be semantically wrong. Test current HTTP/schema wiring, explicit
+correction, persistence and cold reading, then use a fresh bounded real-model comparison before
+claiming the original semantic failure is corrected. A scripted improved answer is not that proof.
+[Executed candidate and remaining qualification](../reports/qualified-findings-core-20261112.md).
+
+## 2026-11-12 — Qualification slots preserve chosen content, not the choice of content
+
+The real v35 author receives the later direction and uses it, but still leaves the known recovery
+prerequisite/alternative and dependency-pinning decision out of its first draft. Nonempty condition
+slots contain other genuine constraints. All chosen parts then survive compilation and cold read.
+This is direct evidence that explicit structure alone does not establish materiality or complete
+meaning retention. Keep the input-selection gain and the remaining author-selection failure
+separate; do not add more mandatory fields or a critic solely because a previous slot/check passed.
+Also distinguish the bounded nonfactual/cited-answer correction from source-read errors. Preserve
+the failed semantic result and stop the closed study rather than coach a passing answer.
+[Bounded source-based comparison](../reports/qualified-findings-live-20261112.md).
+
+## 2026-11-19 — Clearer wording is a hypothesis, not a semantic acceptance gate
+
+A prompt-only paired study can isolate wording from context/schema changes. Here both prompts
+pass two simple new cases, while both omit material details in the long real Alpen account.
+The candidate additionally turns branch readiness into use. Successful delivery, citations,
+save/cold replay and a same-call self-check do not establish semantic fidelity. This result
+does not prove another prompt cannot help or that an independent reviewer is necessary.
+[Executed comparison](../reports/ask-prompt-comparison-20261119.md).
+
+## 2026-11-20 — Exact answer reuse fixes rewriting loss, not the choice of answers
+
+The model can cite the right entry and omit its important clause. Selecting that complete State
+answer makes preservation mechanical and retains the old admission/storage boundaries. In a
+real comparison, the key Alpen clauses survive, but the model still chooses old long histories
+over newly issued focused answers. New data forms compact answers that work well in both
+transfer cases; do not claim legacy focus is solved. Native assimilation has its own policy, so
+prove prompt delivery at the actual CLI actor. Directly type-check the new answer producers:
+indirect consumer coverage missed a diagnostic Literal mismatch.
+[Evidence and limits](../reports/state-answer-assembly-20261119.md).
+
+
+## 2026-11-20 — Inspect the decision-time State view, not only downstream answers
+
+The old July composite was present in Ask but absent from the earlier Learning input. A diagnosis
+that only inspects final retrieval can misattribute a missing prior read to bad lifecycle logic.
+Bind the actual author request/tool deltas to its proposed operations, then check same-entry
+lineage, current membership and final selected versions. Prompt presence and correct citations
+alone do not prove discovery or meaning; exercise native lookup/publication and live cases.
+
+Reconciliation can improve understanding without improving brevity. The live author correctly
+revised and selected the old Alpen questions while adding supported causal detail; the answer
+grew to 1,481 words. Report that remaining presentation failure separately instead of relabeling
+it a full quality pass. An internal investigation is also different from an issued human question;
+source-based materiality does not establish firsthand usefulness. [Evidence](../reports/state-reconciliation-20261120.md).
+
+## 2026-11-20 — Focused knowledge and a focused answer are different operations
+
+The real author replaced broad containers and delivered every new focused answer to Ask, yet
+whole-entry selection omitted a shorter material decision and recovery conditions while copying
+longer policy discussion. Successful normalization and valid citations did not prove useful final
+understanding. Test representation replacement separately from question-specific selection and
+composition, using the actual emitted answer. Reuse the existing qualified finding boundary so
+conditions authored in the same call survive compilation; keep autonomous completeness as an
+explicit live requirement. Never relabel a failed final answer as success because learning,
+persistence or cold reading passed. [Failure and correction](../reports/state-normalization-20261120.md).
+
+## 2026-11-20 — Normalized State plus same-call composition still needs semantic qualification
+
+The fresh Ask-only test delivered the actual normalized State, but the first raw Alpen draft
+omitted an explicit pinning decision and operational recovery conditions. Its emitted conditions,
+citations, persistence and cold reading were exact. State normalization reduces source-container
+bias; it does not establish the model will select every consequential fact for a broad question.
+The two fresh-case successes and shorter Alpen prose must not override this failed case. Keep
+unchanged semantic requirements, raw drafts and delivered witnesses alongside mechanical proof.
+[Assessment](../reports/artifacts/state-normalization-20261120/reader-quality.json).
+
+## 2026-11-20 — A concision repair can reopen a previously closed meaning boundary
+
+v36 forbade rewriting learned State; v37 allowed it again to shorten long normalized answers.
+Empty qualification arrays and correct citations then admitted the same selected-condition loss.
+Representation normalization is not a semantic answer-coverage contract. Separate whole-answer
+omission from condition loss; restoration of literal selection repairs only the latter. Preserve
+both negative witnesses when changing that boundary. Source-heavy input is measured, but its
+causal influence requires a matched ablation. Audit acceptance oracles too: a broad overview
+needs consequential conditions, not every operational instruction.
+[Current-code counterexamples](../reports/state-normalization-root-cause-20261120.md).
+
+## 2026-11-20 — State-only input is not established as the answer-fidelity remedy
+
+In a paired fixed-model trial, Alpen still omits the delivered pinning decision and recovery
+condition/alternative without raw histories. Two new synthetic cases work with both inputs.
+Reduced context size is measurable; semantic improvement is not established. Keep the failed
+candidate draft distinct from a released answer when the protocol correction budget is exhausted.
+Visibility changes belong at the native owner so provider, Search and correction agree about
+what the model received; a provider-only projection failed that continuation preflight.
+[Controlled result](../reports/ask-state-first-comparison-20261120.md).
+
+## 2026-11-20 — A shorter prompt can improve selection without closing completeness
+
+With model/State/records/wire fixed, a shorter meaning-first Ask policy recovers the explicit
+cross-repository tagging and CLI version/hash/QA details omitted by its baseline. It still omits
+the recovery dependency/alternative and grows to 548 words. This establishes a prompt influence
+on that pair, not a sole cognitive cause, full semantic repair or general reliability. Preserve
+the frozen word/materiality criteria and report partial improvement. No architecture or reviewer
+is justified automatically by the remaining failure. [Comparison](../reports/ask-meaning-prompt-20261120.md).
+
+## 2026-11-20 — Known methods and an unknown execution choice need separate treatment
+
+The recovery fix is a condition of the bulk route; small batches are an alternative. A report of
+success does not identify the route used. The broad Ask answer discarded known options while
+retaining unknown execution; a focused question and then a generic known-options/unknown-choice
+rule each restored the options without changing State. This supports a small Ask framing fix,
+not another knowledge/schema subsystem. Keep the historical options conditional and attributed;
+do not turn one branch's prerequisite into a prerequisite of recovery overall. Single-arm
+controls establish a useful observed effect, not universal reliability or native publication.
+[Controlled first drafts](../reports/recovery-options-diagnostic-20261120.md).
+
+
+## 2026-11-20 — Parsed-schema equality does not qualify byte-exact model replay
+
+AskCalls sorts receipt keys recursively. Reconstructing a model schema from its parsed receipt
+changes property order relative to the native insertion-ordered schema, even though dictionaries
+compare equal. The earlier successful wording diagnostic therefore did not prove production
+transfer. Capture exact schema bytes at dispatch and check the declared intervention, as the
+order-only runner now does. Do not alter historical receipts or silently promote a schema order.
+Two actual sorted-order answers still omit recovery methods; a native-order repeat varies.
+This identifies a concrete test confound, not an exclusive cognitive cause or an effective fix.
+One promising replay, native correction and exact save/cold behavior do not qualify reliable
+selection/composition. Preserve failed final quality and frozen criteria alongside successes.
+[Actual product qualification](../reports/ask-known-options-20261120.md).
+
+
+## 2026-11-20 — Independent-answer reuse can preserve facts while increasing answer length
+
+The same-call composition change recovers known options and narrower pinning reports in final
+Alpen outputs, but one output drops an approximate quantity and both expand to 602/733 words.
+Fresh holdouts retain conditions and scoped unknowns yet exceed 250 words. Allowing complete
+answers for relevant parts works mechanically and can encourage useful literal reuse; it does
+not ensure concise overall composition or eliminate recap duplication. Preserve frozen meaning
+and length criteria separately, raw authored/canonical equality and failed first candidates.
+A prompt-only observed improvement does not establish a sole hidden cause or broad reliability;
+valid citations and native correction remain distinct from autonomous semantic quality.
+[Executed comparison and final holdouts](../reports/ask-composition-scope-20261120.md).
+
+
+## 2026-11-20 — Measure whole-answer selection separately from selected-answer composition
+
+With identical broad-question data and ordered schema, the 788-word Alpen answer selects the
+pinning and bridge State; its 498-word repeat selects neither. The earlier cited-but-compressed
+loss remains a different mechanism. This is observed variation, not proof that brevity causes
+omission. Focused questions preserve critical meaning, and fresh synthetic holdouts work, while
+the broad case remains inconsistent. Keep critical meaning, details, unsupported conclusions
+and length separate, with source witnesses frozen before output. Counts over repeated/shared
+evidence are not independent reliability trials. Source-curated gold needs staff validation before
+a pilot reliability claim. Register every new qualification composition root before fixture work;
+keep static admission inside the paid runner. [Benchmark](../reports/ask-completeness-benchmark-20261120.md).
+
+
+## 2026-11-20 — Reject plausible input/profile fixes and distinguish scope from source truth
+
+A question index that exists only for comparisons is a real wiring distinction, not proof it
+caused broad-answer omissions. Adding it still loses a cited pinning report; sol/high does too.
+Do not replace one failed prompt hypothesis with an unqualified layout/profile explanation.
+Whole-answer selection and selected-meaning preservation are separate gaps; returning to literal
+selection alone repairs only the latter and previously produced verbosity. Scope belongs to the
+request/Goal, not whatever paragraphs the writer happens to generate. Source witnesses establish
+truth, not mandatory relevance for every broad query; keep original frozen scores while making
+that provisional judgment explicit. Qualify the actual intended model profile: benchmark sol/medium
+and preview-host luna/xhigh defaults are different, and neither identifies an active pilot profile.
+[Controlled investigation](../reports/ask-selection-root-cause-20261120.md).
+
+
+## 2026-11-20 — Qualify reading, worker composition, meaning and cold custody separately
+
+Good media reading did not imply automatic company understanding: team Slack published a PDF
+but its owner-scoped human worker selected no event, and explicit source intake then exhausted
+new-context review repairs. Successful upload correction/State/Ask cannot relabel that path a
+pass. No uncertain speech segments were flagged despite name/identifier errors; retain global
+fallibility and let explicit source corrections improve understanding. Ask may preserve current
+quantities while silently rewriting an ambiguous historical unit. Check both current and historical
+meaning. Literal SYNTHETIC labels can create inquiry-scope ambiguity; record synthetic provenance
+outside model-visible business records when representative worker behavior is the objective.
+Reuse actual helper APIs: gates require their declared native subtype, raw stores need Path, and
+strict principal JSON must be decoded through model_validate_json. Prove full team construction
+and cold-input decoding before paid dispatch. An original-reading question can select source mode;
+do not call that direct State-synthesis qualification. Preserve failure receipts and use separate
+supplementary completion proof, never overwrite closed failed ledgers.
+[Actual case and distinctions](../reports/plant-media-qualification-20261120.md).
+
+## 2026-11-20 — Delivered repair content must enter the same versioned view admission checks
+
+Do not track repair feedback as reviewed IDs while publication consumes content fingerprints.
+Full bodies delivered in feedback are part of the author's input just as initial/tool context is;
+carry their exact view across rollback/restart and reject genuinely newer content. Requiring an
+unchanged inquiry to be written or redundantly looked up disguises the delivery-accounting bug.
+Test production owner scopes: a source-origin exception in media reading must have a coherent
+governed intake path before identity resolution. Preserve current read/write authority separately.
+Prompt-presence and scripted unit tests prove neither live historical-wording fidelity nor
+semantic citation support. A correction changes the current account, not an earlier ambiguous
+term's meaning. [Concrete saved case and pure probes](../reports/slack-units-root-cause-20261120.md).
+
+## 2026-11-20 — Qualify configured handoffs and freeze inputs before cold-answer proof
+
+Keep scoped source intake and feedback-to-publication correction in the paid-dispatch gate;
+unscoped fixtures and fingerprint-function tests omit their composed failure boundaries. An
+unchanged inquiry needs comparison, not a forced write. Freeze all benchmark sources before reply
+issuance or cold-read each case before introducing later pending inputs. Ordinary saved Ask
+intentionally holds when current processing coverage changes. Preserve the failed receipt and
+reproduce the precise exception before changing policy. Separate live semantic qualification from
+independent native replay of recorded wording with reissued references.
+[Executed case and limits](../reports/slack-units-fix-20261120.md).
+## 2026-11-10 — Pending custody belongs with private writing
+
+A form-local mutation flag disappears on remount while its save remains in flight. Preserve command,
+pending and failure custody with the private draft, and settle only the matching submitted command.
+A successful response marks safe only the exact submitted text/kind. Prove close/reopen, failed save,
+explicit retry, stale-version correction and cold native read; malformed success cannot clear input.
+Native disabled submit controls can leave focus on body: return it to the visible edit trigger after
+success without moving focus away from another surface. [Proof](../reports/requirement-updates-20261110.md).
+
+## 2026-11-11 — Recovery controls must survive the state transition they explain
+
+The50-journey audit reproduced a requirement409whose latest Goal has no current assessment.
+The exact writing survived, but the requirement-mounted recovery controls disappeared. A fixture
+that retains a compatible current check does not cover that transition. Future correction proof
+must include the actual unassessed-version producer and retain an explicit authorized completion
+route outside disappearing check content. Separately, a locally assigned Ask recovery identifier
+must never serve as proof of server admission or durable draft persistence: the offline surface
+asserted saved and unsaved simultaneously. These are observed frontend/source boundaries, not
+native mutation or model qualification. [Reproductions and proof limits](../reports/founder-50-journeys-20261111.md).
+
+## 2026-11-11 — Verify the computed role and complete reading flow
+
+A component's declared type size is not its rendered hierarchy: a generic `.work-panel h2` made
+Updates cards30px despite their own smaller rule. Use direct-title scope and compare computed peers
+in the actual composition. Likewise, a14px label can make a correctly intended text field14px through
+inheritance; declare the editable role independently and measure the real input. Flattened
+`display:contents` layouts still follow DOM order: placing a dock before utility content cannot be
+repaired reliably with padding. Align DOM/tab/visual order while preserving the composer mount.
+Finally, promotion to Ask must remove the previous visible reading canvas without unmounting its
+return state. The focused successful regression covers typing → Send → follow-up → return → exact
+writing, not just an internal mode flag. [Evidence](../reports/product-visual-system-20261111.md).
+
+## LRN-20261108-RELATED-RAW-REPLAY — Persist the custody edge, not a mutable lookup
+
+When one provider response authorizes or explains another response, deterministic replay needs the
+identity of that exact related raw object. A discovered Figma file is the concrete example: its file
+bytes are insufficient to prove that it remained inside a reviewed selected folder. Persist the
+folder-inventory capture ID beside the acquisition attempt, then load that immutable object through
+the normalizer role's managed object reader.
+
+Do not normalize against “latest inventory,” recontact the provider, or construct a second object-
+store client hidden inside a source adapter. The first two make replay time-dependent; the last
+splits lifecycle/readiness ownership and leaks resources. A small composition-time reader binding
+preserves one managed client while keeping source-specific relationships out of universal custody.
+
+## LRN-20261108-CURSOR-BEFORE — A capture is interpreted from its input position
+
+A paginated acquisition attempt records both the position it consumed and the successor it made
+durable. Normalization must use the former. Using `cursor_after` may decode the bytes under a later
+page or sync token, turning a correct checkpoint advance into a replay failure—or worse, a false
+semantic interpretation. The shared acquisition attempt already preserves `cursor_before`; source
+normalizers should use it instead of adding another checkpoint store.
+
+## LRN-20261108-WEBHOOK-SETUP-AUTH — Provider setup can precede webhook authority
+
+Some providers validate a callback before they reveal the secret needed to authenticate subsequent
+events. HiBob sends an exact Ping test during that interval. Requiring active source authority for
+the ping makes correct setup impossible; accepting arbitrary unsigned JSON weakens the event path.
+The safe seam is a tiny allowlist of exact, side-effect-free validation bodies that returns success
+without loading credentials, custody or scheduling. Every non-validation body still requires exact
+signature verification and active generation authority before any durable effect.
+
+Signed change payloads should remain scheduling hints when the provider explicitly directs clients
+to fetch full data through its API. Custody the event for audit, wake the already bounded polling
+resource, and normalize the event only to control. This preserves retries and forensic evidence
+without creating a second partial canonical writer.
+
+## LRN-20261108-PREPARSE-CUSTODY — Object sealing and broker publication are different boundaries
+
+A provider SDK pre-parse hook is the right place to preserve exact response bytes, but publishing
+the raw message there can race normalization ahead of durable cursor intent. Seal the immutable
+object in the hook, validate the source-owned successor, prepare the database attempt, and only then
+publish. Idempotent object identity lets a crash resume from custody while the acquisition ledger
+remains the authoritative checkpoint and broker-order fence.
+
+## LRN-20261108-AWS-EXTERNAL-ID-OWNER — The third party owns the external ID
+
+An AWS external ID is a confused-deputy control, not a customer-created password. The third party
+must generate a unique value and require it in the role trust policy; asking a customer to invent or
+paste it defeats the ownership boundary and adds avoidable secret handling. Generate the complete
+trust document in-product, bind it to the exact workload principal, and accept only the resulting
+role ARN from the administrator. The external ID need not be displayed as a secret, but it must be
+protected from tenant substitution and rotated with the reviewed role generation.
+
+## LRN-20261108-ASHBY-WEBHOOK-ID — Preserve provider event identity without trusting event content
+
+Ashby supplies one `webhookActionId` across retries and related webhook registrations. Validate and
+preserve that identity in the audit control, but do not treat the overlay job payload as a complete
+job snapshot. HMAC authenticity proves who sent the bytes, not that the partial event is sufficient
+for canonical state. Custody first, then wake the checkpointed jobs API owner; repeated action IDs
+remain harmless scheduling hints while exact delivery occurrences remain available for forensics.
+
+## LRN-20261114-WEBHOOK-BODY-SECRET — Restricted raw may contain a verifier that control must omit
+
+Some providers authenticate a webhook by echoing a configured passcode inside the JSON body rather
+than signing a header. Exact raw custody must retain those bytes for forensic replay, so that object
+belongs in the restricted raw tier and cannot be copied wholesale into a control topic. Compare the
+passcode before custody, bind the event to a provider-issued subscription ID, and derive a new strict
+control containing only the event identity, action and raw digest. Authenticity at ingress plus
+immutable digest replay preserves evidence without turning normalization into secret propagation.
+
+## LRN-20261114-DISCONNECT-ORDER — Preserve cleanup authority until durable local fencing commits
+
+Provider deletion, lifecycle fencing and credential destruction are three distinct failure
+boundaries. Delete only the exact reviewed provider resources first, durably commit the local
+disconnected state second, and destroy local credentials last. If the database commit fails, the
+credential must remain usable so idempotent provider cleanup can retry. If credential retirement
+fails after the commit, the disconnected generation must stay inert while retirement retries without
+recontacting the provider. A revoked original credential may be replaced only while action-required,
+only for exact cleanup, and never to resume acquisition in the old generation.
+
+## LRN-20261114-CODE-COMMIT-TREE — Pin provenance before mutable staging
+
+A fixture giving a commit and its tree the same SHA concealed a real provider contract defect.
+Use deliberately different identities and verify blob bytes against Git hashes. Capture the
+workspace digest from those verified bytes; recomputing it only at custody would let a changed
+staging directory acquire an apparently valid receipt for the original commit. Prove both rejection
+and successful explicit correction through the real custody/job boundary.
+
+One large recursive metadata response and total repository acquisition are separate budgets. A
+bounded subtree walk can solve the former while still exceeding the latter. Count rejected requests
+and retries, reject known infeasibility early, preserve failed evidence and require durable bounded
+ticks for representative scale. Deterministic embeddings prove contracts, not a pinned model's
+runtime/resource quality; passing them cannot close missing model/deployment gates.
+
+## LRN-20261114-DURABLE-CODE — Checkpoint proof must include both sides of custody and ownership
+
+Sealing before checkpointing needs deterministic recovery keys: a crash must reuse immutable bytes
+rather than reread a provider or relabel staging. Enqueue-before-checkpoint needs the existing job
+identity, not another queue. Test each interruption and a successful explicit correction after
+rejection. SQL CHECK expressions need explicit non-NULL branches; UNKNOWN is not rejection.
+
+A stale complete inventory is unsafe when the latest refresh is incomplete: absence cannot retire
+PR work until a current complete list exists. Equal timestamps under deterministic clocks need
+explicit status ordering, and an advisory-lock waiter must recheck generation before retiring any
+work. Positive native canonical-to-overlay proof caught a missing capture-digest handoff that a
+rejection-only overlay test would miss.
+
+Keep recovery claims separate: a Kubernetes pod replacement preserving a failed receipt/source
+fence does not prove positive live cursor continuation. Read-only installation/scope discovery can
+succeed while local lifecycle remains legitimately fenced; do not force-reset historical failures
+whose cause was never recorded. Typed transport deadlines prevent known transient failures from
+being misclassified, but do not retroactively establish the cause of an old fence. Record causes
+safely at the originating supervisor and retain failed evidence.
+
+## LRN-20261114-RECOVERY-CANARY — Old cached samples cannot establish fresh recovery
+
+Reusing the original canary directory can make successful authentication look like fresh source
+acquisition while reading only old custody. A recovery review needs its own persisted identity,
+fresh bounded provider read and reapproval. Prove rejection for suspended/changed installation,
+expired credentials and lost scope, then actual correction through native HTTP and durable restart.
+Never offer that recovery as a way to clear human pause or incomplete authorization.
+
+An in-limit file can exceed transport limits after Base64 expansion. GitHub's raw blob media avoids
+that overhead without raising ceilings or unnecessarily excluding code. Verify raw bytes against
+the expected Git object/size and keep old sealed representation decoding. Metadata-only exclusions
+need path/SHA/size/reason and must still consume total inventory budgets. Prove full metadata walk,
+body custody, index completion and model quality separately: a successful metadata/body pod restart
+still does not establish a completed real repository index.
+
+
+The readiness timeout family recurred after increasing one second to ten: the dependency check
+was healthy, but importing the complete application consumed the timeout under actual backfill.
+Probe the running owner's real readiness callback instead of repeatedly bootstrapping another
+application or trusting a ready file. Prove live failure/recovery status and shutdown, then measure
+it under current acquisition. Four fast local samples are evidence for that window, not a general
+reliability/SLO claim. Preserve diagnostics and keep target-cloud composition unqualified.
+
+## LRN-20261119-WHATSAPP-MEDIA-CUSTODY — Custody precedes queue publication; send ambiguity is durable
+
+Messaging gateways combine a replayable internal queue with a provider send API that may succeed
+without returning a conclusive response. Stream media into bounded temporary storage while hashing,
+finish immutable object custody, then publish only its pointer and verified metadata. Publishing the
+pointer first creates a durable message whose bytes may never exist.
+
+For replies, persist `sending` before calling the provider and `sent` with the returned provider ID.
+After an ambiguous failure, do not automatically retry: that can duplicate a user-visible message.
+Provider-free queue/database/object proof establishes the internal boundary, while QR pairing and
+real sends remain a separate live-provider qualification. Broker compression is also a cross-language
+contract: Python's confirmed publisher emitted Zstd batches that KafkaJS could produce alongside but
+could not consume until its codec was registered. Round-trip every configured broker codec in the
+non-native client and execute that test on the pinned image runtime. A third-party Zstd native addon
+passed ordinary tests yet segfaulted when the real consumer loaded it under the deployment Node
+runtime; prefer the runtime's standard-library codec when available and keep any older-runtime
+fallback outside that path.
+
+Provider libraries can also bypass an injected structured logger and write identifiers or payloads
+through the global console. A redaction list on the application logger does not cover that channel.
+Silence the provider logger and its unbounded console diagnostics, render an operator-requested QR
+directly without persistence, and log only application-owned bounded lifecycle/error fields.
+
+## 2026-11-02 — Saved records reveal different UX failures from fresh fictional turns
+
+Test initial saved reads as well as newly issued replies: both can render the same answer but carry
+different scope metadata. Bookmark, interrupted recovery, explicit failed-read retry and known method
+recovery need successful return/draft checks. Unknown original selected scope must remain neutral;
+never infer it from output identity. A boolean guard requiring personalRequest while both defining
+request sets are empty is unreachable; prove the intended optional drafting interaction end to end.
+A missing-goals explanation must remain true when independent decisions exist, load or fail. Put
+private writing before long evidence while keeping dates/originals available. Finally, verify Copy
+against clipboard text and preserve prior clipboard content; a success label alone is insufficient.
+[Real source evidence and executable gates](../reports/real-work-acceptance-20261102.md).
+
+## 2026-11-03 — Continuation identity is not enough for focus continuity
+
+Replacing local/remote controls loses focus, but keeping the same button and setting native disabled
+also blurred it in the actual browser. Prove both transitions: stable identity plus aria-disabled and
+an activation guard retained focus, while provider-free checks reject duplicate pending/final clicks.
+A multi-surface draft/sign-out test exceeded its5s budget repeatedly; retain every assertion with a
+scoped8s budget rather than raising the global deadline. See the saved-company acceptance report.
+
+## 2026-11-04 — Measure the visible detour as well as the native read
+
+An8.3s saved-Ask first view hid an already-fast0.44s receipt behind Home. Suppress unrelated reads and
+honor the explicit destination while protecting newer writing/navigation. Parallel saved-card reads
+improved wall time with the same1,898 SQL calls; that proves overlap, not reduced database load.
+Match the actual saved-data schema before serving a checkout: retain guards and original services
+instead of migrating company data merely to verify a read optimization.
+
+## 2026-11-05 — Visual quiet must reduce interpretation, not only rearrange it
+
+Founder rejection remained authoritative after passing component/layout checks: the split report
+still made the founder assemble state, checks and obligation. A connected native selector and focused
+request reduce that assembly. Moving content also moves its consumers: the selected-passage Ask
+container had to follow the actual reading surface. Preserve mounted writing and verify selection,
+source, Ask and catalog returns; a screenshot cannot prove those behaviors. The saved-preview banner
+also consumed viewport height outside the app; reserve both a bounded grid row and min-width:0 rather
+than accepting a clipped dock or a horizontal regression. Exact proof and limits are in the Goal
+working-view report; independent visual review is not founder acceptance.
+
+## 2026-11-06 — Audit the relationships, not just the sections
+
+Passing layout and button checks did not establish a coherent Goal. The founder still had to join
+conditions, suggested actions and work across independent sections. The executable correction checks
+native link scope, exact request focus, mounted/private writing and full supporting sources. Even
+correct co-location can repeat the same story: use a literal primary situation plus compact status,
+keep full records accessible, and inspect both the opening and action-focused phone viewport. Avoid
+attention outlines on zero-padding content; existing surface borders and actual control focus suffice.
+
+## 2026-11-08 — Carry complete contracts across meaning, custody and execution
+
+An interpreter cannot reliably name a method's parameters before its selection. Move binding after
+selection, expose the real schema and keep model values distinct from authority. Make correction an
+actual continuation under the employee's existing rights; a helpful rejection is only containment.
+Consume every result status in the UI and validate values before accepted instruction Evidence is
+written. Save a known model response before post-contact currentness checks; unknown outcomes retain
+reservation and block another contact.
+
+A read-completeness flag cannot establish a requested write. Require confirmed outcome-appropriate
+effects and preserve separate semantic acceptance. Source identity also needs real local imports,
+exact filename casing, packaged signal data, a loadable migration manifest and build configuration;
+Python files alone are incomplete. Replay actual bad handoffs through successful native correction,
+use negative output controls and map unchanged proof by exact implementation bytes. Neither those
+controls nor authored decisions qualify autonomous model meaning or a browser flow that was not run.
+[Concrete failures, executable gates and limits](../reports/work-contract-repair-20261108.md).
+
+## 2026-11-08 — Reconcile local intent by identity, not a stale whole-document merge
+
+Reloading saved working data must preserve committed draft deletion and carry only genuinely
+unsaved local changes. A new draft that another reader already committed cannot silently become
+an edit of that record; preserve newer wording under a new draft identity and explicit review.
+Remove only the matching committed draft ID. Use a shared final-write relationship contract for
+create/edit/restore, while retaining readable historical unsupported links for correction. Rejection
+alone is insufficient: prove fresh-load rebase -> successful save and parent correction -> exact
+child restoration. Stable tenant/person/Goal scope is separate from assessment-scoped references;
+unknown old versions remain unbound. [Failures and executable correction proof](../reports/goal-additions-prototype-20261108.md).
+
+## 2026-11-11 — Work must carry current restrictions and prove the user correction path
+
+Authorizing a saved source without carrying its stronger current label can leak its content through
+a later permitted write. Preserve immutable originals, retain current restriction closure in Work,
+and fence a tightening that occurs during thinking. Artifact projections need the same transitive
+rule. Partial context consumers must use the latest saved plan version, not visible list length.
+Native executor passes do not establish the product correction flow: normal-host checks found both
+a blocked review route and discarded explicit draft values. Regressions now traverse HTTP review,
+invalid-field feedback, explicit correction, native admission, result readback and actor isolation.
+
+## 2026-11-11 — Qualify the standard environment after an isolated package repair
+
+A successful dependency overlay does not qualify the normal launcher. Exact locked sources were
+materialized, but an obsolete cloud-offloaded openpyxl bytecode cache still blocked FileIO.readall.
+Sample/lsof evidence located the cache; removing only regenerable caches in the repaired packages
+allowed the normal launcher and formats to pass without the overlay. Preserve the blocked attempt,
+source materialization hashes and standard-environment successful flow; do not treat overlay-only
+proof or successful package metadata reads as normal startup qualification.
+
+## 2026-11-11 — Retain one job while testing the next uncertain boundary
+
+Restarting a multi-case model campaign after each failure repeated paid interpretation/drafting and
+discarded useful native state. Checkpoint the installation, workspace, authoring and Work identities;
+prove fresh-process resume without provider contact before using that loop live. Test one captured
+semantic failure with one request, then advance the same useful job. An expected native human wait
+is a decision boundary, not a reason to restart or automatically approve. One repaired input or one
+successful controlled job still does not establish general model reliability.
+[Checkpoint proof, actual execution and remaining decision](../reports/work-fast-loop-20261111.md).
+
+The actual model job subsequently completed across three native action decisions. One explicit
+human approval can cover several named exact outputs, while each native reply must still bind its
+own current action/source basis. Verify exact equality before applying that authorization; a changed
+action needs a new decision. A provider-free fresh-process readback then proves durable outputs and
+unchanged effect/command counts without paying for another interpretation or execution.
+
+## 2026-11-11 — Replay archived provider data through its wire decoder
+
+Archived Ask responses use provider rows such as `work_values`, while native contracts use decoded
+objects. Reconstructing a retired synthetic trial must use the actual wire decoder and native
+interfaces, preserving source commits, synthetic clock, reviewed meaning and human authority.
+Label replay separately from new live inference and retain all original charges. Verify both native
+reconstruction and subsequent fresh inputs; merely restoring a draft does not establish saved-method
+selection, activation or reuse. [Executed reconstruction and fresh reuse](../reports/work-reuse-20261111.md).
+
+## 2026-11-11 — An unimported source copy can still be a compiler input
+
+The earlier Python-copy source-gate failure recurred in TypeScript: numbered copies were unused by
+the app but included by `tsconfig`'s source glob, and their old control-response assumptions blocked
+the build. Run the cheap declared compiler gate before the long acceptance run. Preserve such copies
+reversibly and check canonical hashes/static references; do not hide them behind an ignore rule or
+silently treat them as integrated/superseded. Current source/config proof and TypeScript/build gates
+remain executable tripwires. A copy-only cleanup may reuse executed native/browser evidence only
+with an explicit byte/consumer map; fresh build, old-test mapping and strict current-proof validation
+close that boundary. [Reproduction, preservation and current proof](../reports/work-final-verification-20261111.md).
+
+## 2026-11-12 — Goal execution needs correction and commit-time proof
+
+An assessment-scoped condition ID is not a durable success criterion. Freeze accepted criterion keys
+and statements in admission, carry them into reassessment, and fence the exact Goal/version and
+current assessment at completion. A stale completion must preserve the known model response and
+return actionable running/attention state; merely throwing a conflict can strand its reservation.
+An ambiguous external wait needs native feedback and successful correction without resending its
+request, rather than a silent polling return. Native Decision `created_at` is database recording
+time; it cannot order an application decision timestamp under injected clocks or clock skew. Native
+creation/commit commands establish causal order; expiry uses the trusted committed time and Work
+deadline. Preserve independent native, autonomous-model and production claims.
+
+Goal identity/currentness checks need a fresh authorized Goal read, not a full current Gap. Derived
+assessment content separately requires its exact frozen source closure, native reauthorization and
+restriction propagation on issuance and saved replay. Approver metadata is derived content too;
+named-person document access cannot be flattened into portable compartment labels. Exercise rejection,
+valid sharing/success and subsequent revocation, rather than relying on a current-view omission.
+
+## 2026-11-12 — End-to-end reasoning needs the scope of a successful permission check
+
+A protected action can be properly approved/executed while its Goal reasoner still lacks the exact
+artifact/binding linkage. An authored assessor that accepts only tracker success hides that gap.
+Require the actual consumed approval's scope in the same frozen originals used by assessment, keep
+effect verification separate, and test successful revision/restart plus stale-artifact rejection.
+When a projection gains required proof, older cached output must remain historical rather than
+silently current. Stop a qualification promptly on repeated unresolved semantic proof; a tool's
+successful return is not an adequate stopping rule for learning whether the Goal is complete.
+
+## 2026-11-12 — Goal-loop proof must exercise measured effect and repeated identities
+
+A successful Work receipt does not show business progress. Run the actual synthetic system and
+compute the same acceptance cohort from configuration: a completed first intervention can leave
+the parent metric unchanged, so reassessment must derive another intervention. Never assign a
+measurement by job ordinal. Test more than one approval in a pursuit: frame version alone is not a
+wake identity; include Work ID/cycle. For source correction, use the source's real revision contract;
+a second revision on an immutable event is not a valid changed current measurement. Preserve
+settled invalid proposals and issue revisioned corrections rather than replaying their rejection.
+Native scripted mechanics, installed-CLI loopback, autonomous semantics and production remain
+separate claims. [Evidence](../reports/goal-work-repair-20261112.md).
+
+## 2026-11-12 — A correct guard needs its rejection to survive the real adapter
+
+The actual model's inquiry-as-Action rejection became generic invalid_shape in both normal adapters.
+Direct parser rejection/correction tests missed that boundary. Preserve trusted static rule codes,
+not arbitrary exception text, and prove the mistaken request receives actionable feedback and
+completes through the adapter, native correction journal and downstream Work. The new native gate
+also keeps the case metric unchanged and Goal active after a read-only inquiry. Scripted correction
+proves mechanics, not that an actual model will select the right branch after feedback.
+
+## 2026-11-12 — A passing scripted loop still missed real authoring boundary mismatches
+
+Approval requirements need request-route metadata in both Next and workflow authoring; selecting
+Work does not require proof that its future exact write was approved already. The actual Next now
+uses this route. The subsequent model corrected an exact-outcome mismatch but then invented the
+source label `instruction`, which native issuance rejects. One correction resolving one error does
+not establish that the emitted draft satisfies all consumer contracts. Preserve this failed case
+for the smallest successful native authoring/correction gate; no further repair is claimed here.
+[Evidence and limits](../reports/goal-work-approval-loop-20261112.md).
+
+## 2026-11-12 — Name issued references and report related violations in one correction
+
+The one-off request already carried its valid instruction/evidence IDs, but the authoring guidance
+never stated how those IDs map to context.sources. Keep the existing exact allowlist; explain it
+and return invalid/valid references. Report outcome/source violations together so one correction
+can fix both rather than uncovering them sequentially. Native correction now completes Work while
+a second invalid proposal stops without effects. Simulated model proof does not establish actual
+model success. [Focused proof](../reports/goal-work-source-handoff-20261112.md).
+
+## 2026-11-12 — A waiting pursuit can refer to already-resumed Work
+
+The real-model trial obtained exact Bob approval; native Work then queued its reserved action and
+cleared wait before the pursuit's next wake. The trial runner incorrectly required frame.wait on
+every waiting-pursuit iteration and stopped. Setup/cold-read preflight did not traverse this actual
+runner transition, while the scripted causal native test uses an optional wait check. Qualify the
+runner's post-approval continuation with a focused provider-free regression before another paid
+trial. Preserve the failed state/charges; no native or real-model completion claim follows from
+the issued approval. [Evidence](../reports/goal-work-model-approval-resume-20261112.md).
+
+## 2026-11-12 — Test the actual driver and every model-producing correction path
+
+The paid trial's runner was hashed/prepared but not exercised by the passing native journey. Its
+strict wait assertion rejects valid queued Work after approval; exact driver replay plus unchanged
+same-job native continuation proves that cause. Goal correction packets also omit the rejected draft,
+serial validators conceal other independent errors, and the binder retains the older known-error/
+unknown-contact confusion. A scripted correct proposer and a setup-only preflight cannot establish
+those continuation behaviors. Keep the exact driving path under native proof, carry correction
+context, and distinguish semantic rejection, capacity, authority and unknown contact. Preserve a
+current native checkpoint when continuation is intended; exported receipts are evidence, not by
+themselves a supported running job. [Findings and executed witnesses](../reports/goal-work-root-cause-audit-20261112.md).
+
+### 2026-11-13 — Generic completion proof can conceal missing authoring vocabulary
+
+S3's scripted native authorer used only /done=true; the real model required exact queue value,
+preserved handover state and total100. Their trusted host profiles/coverage were absent, so the
+compiler rejected them and bounded correction returned unsupported before Work. An independent
+end-of-case oracle does not establish that native authoring can express every material promised
+postcondition. Before another model trial, replay captured typed checks/coverage and permitted
+correction against installed meanings, then prove both actual native success paths. Preserve
+rejection controls; do not weaken candidate checks or treat containment as workflow completion.
+[Evidence](../reports/goal-work-unsuccessful-attempt-20261113.md).
+
+### 2026-11-13 — Verifier-coverage lesson now has positive native proof
+
+The S3 gate replays the captured malformed program, preserves every required check, receives
+current-draft compiler feedback and corrects to exact installed queue/handover/cohort predicates.
+Both unsuccessful-first and healthy paths now execute those checks through real preparation,
+approval, Work and reassessment. A feedback string alone does not identify a correction attempt;
+the replay controller correlates the native current draft. Existing runtime feedback behavior
+remains unchanged. [Executable gate and proof](../reports/goal-work-trusted-checks-20261113.md).
+
+### 2026-11-13 — Work waiting has separate policy and requester decision forms
+
+S3 actual authoring uses exact queue/handover/cohort checks and adds requester reconciliation.
+Bob's policy approval commits through wait.native_decision_id, then a method requirement issues
+wait.decision without that ID. The native engine blocks correctly; the synthetic driver treats
+the second form as unsupported and stops before dispatch. A Bob-only rehearsal does not prove
+all admitted decision shapes. Test the correlated requester reply through same-Work continuation
+and keep it separate from Bob's authority. Also distinguish operational reconciliation from an
+additional human permission; automatically answering it does not prove that it was needed.
+[Captured case and accounting](../reports/goal-work-repaired-model-20261113.md).
+
+### 2026-11-13 — Qualify the admitted protocol, not only the last program
+
+S3's second real authoring turn introduces a native requester decision that its first-draft
+template replay could never emit. The compiler/runtime support it; the trial caller and chat
+producer do not deliver the required typed reply. Native same-Goal continuation succeeds once
+that exact reply is supplied. Enumerate the finite human-wait forms through actual producers
+and consumers, and distinguish evidence checks from new human requirements. A safe native
+rejection and separately passing components do not close caller integration.
+
+Known usage must also retire its corresponding input reservation. HTTP finish_http omits the
+release field that the sibling response path supplies; actual-host local probes reproduce false
+quota exhaustion. Preserve unknown holds, historical charges and closed authority when repairing
+settlement. [Forensics and positive counterfactual](../reports/goal-work-requester-root-cause-20261113.md).
+
+
+### 2026-11-13 — Bind successful correction and settlement to the original identity
+
+A typed human answer must carry host-issued question custody across issuance, interpretation,
+control and durable replay. Merely rereading the latest wait after inference permits a late answer
+to attach to a different question. Keep the original version/key/basis, return actionable mismatch
+feedback and prove legitimate continuation, explicit revision/fresh approval and restart. Preserve
+complete compiler findings alongside the human clarification, then clear transient feedback at the
+next intervention. A finite runner protocol matrix must include both requester decision and named
+company approval; one cannot substitute for the other.
+
+For physical HTTP calls, a durable response alone is not an applied settlement. Persist contact
+identity and aggregate usage atomically, derive the public summary from that authority, and recover
+both receipt-before-checkpoint and checkpoint-before-projection windows without repeating charge,
+output or effect. Known usage releases exactly its own reservation; unknown/conflicting usage never
+manufactures capacity. Local scripted proof cannot establish that model-authored requirements are
+necessary or that model choices are reliable.
+[Executable acceptance and historical assertion mapping](../reports/goal-work-assumption-closure-20261113.md).
+
+
+### 2026-11-14 — A supported native protocol does not prove planner/authorer agreement
+
+The repaired S3 actual model stops inventing a requester approval in the captured second proposal,
+but instead returns unsupported for Next's conditional read-then-write requirement. First Work and
+honest reassessment work; second Work is never issued. A fixed native controller that directly
+chooses the second unconditional action cannot prove this joint semantic boundary. Preserve the
+actual accepted Next and unsupported response, and require positive native decomposition/correction
+through the same interfaces before claiming another repair. Keep factual reconciliation distinct
+from permission; do not weaken an admitted guard or infer universal impossibility from one model's
+unsupported judgment. No fix or further model request was made in this fail-fast trial.
+[Exact handoff and remaining gate](../reports/goal-work-repaired-unsuccessful-model-20261114.md).
+
+
+### 2026-11-14 — Test feasibility feedback, purpose scope and caller policy as one lifecycle
+
+An unsupported method can invalidate the chosen commitment, not merely its syntax. A correction
+that retries the same commitment and a replan that discards its explanation both lose the useful
+execution lesson. Preserve the immutable result and return actionable feedback to the planner
+within the existing correction/capacity bound; keep genuine human input and unknown contacts distinct.
+
+Calling a Next factual does not make its Work read-only. Enforce purpose at disclosure, compilation,
+native admission and reconstructed authority, then prove a rejected writer can correct to successful
+read Work. Candidate prose or an empty approval map is not an execution scope.
+Existing journey fixtures must obey the same purpose/effect contract; replace a factual fixture's
+write witness with an equivalent read witness rather than weakening the new authority rule.
+
+A native engine's uncertainty path can be excluded by its caller's deliberate trial stop policy.
+Qualify the same runner and pin an explicit new policy instead of silently relaxing a held run.
+Controlled fixtures must also stop using an older investigation result after a later intervention;
+otherwise a fixture can manufacture a false remaining Gap. Preserve such failed evidence and keep
+native mechanics separate from autonomous semantic claims.
+[Focused changes and current proof](../reports/goal-work-feasibility-20261114.md).
+
+### 2026-11-15 — Qualify the actual Next kind and correction history, not only a successful repair
+
+The new real-model case used feasibility feedback successfully, then chose read-only work as an
+Action and a later information need as a new Goal. The controlled factual-Question cases did not
+qualify this sequence. A later unmanaged-child denial could not receive another automatic Next
+correction because the existing bound was already used. Record the typed recommendation, supported
+consumer path and prior corrections together; one repaired handoff does not prove eventual Goal
+completion. Preserve the actual branch and include it in any separately authorized native repair
+proof. Timestamped18/100 tool results and a later undetermined Gap also require semantic investigation;
+this one case establishes the discrepancy, not its root cause. [Captured sequence](../reports/goal-work-feasibility-model-trial-20261115.md).
+
+### 2026-11-15 — Test executable choices across authority, earlier history and interruption
+
+A schema-valid grounded recommendation is not necessarily executable. Derive the current execution
+offer from real prerequisites, enforce it again in native admission/preparation, then prove rejected
+choices can explicitly correct and complete. Current authority widening must not widen an earlier
+frozen grant. Advisory Goal adoption and independently managed execution are separate contracts.
+
+A phase identity is not a semantic retry budget: ordinary resumes and earlier assessments must not
+consume a later assessment's permitted correction, while replay/pause must not refill the same one.
+Pause must preserve the original pending interaction, including a commandless native Decision or
+child wait; restoring active can silently lose its wake condition. Qualify the combined history,
+not only each isolated correction. Keep matrix expectations independent of implementation helpers
+and retain enum/wait completeness tripwires. Fixtures must supply the intended native authority:
+previously releasing a Question does not establish permission for factual execution. A repeated
+fixture omission requires scanning the existing producer family and checking both authorized and
+unauthorized host offers before another full run. Parallel native
+qualification must retain teardown/retirement checks on both successful and failed shards. Passing
+cleanup controls does not establish a full recovery journey meets its subprocess deadline at higher
+parallelism; retain the rejected experiment and qualify the restored configuration.
+The final source-bound native gate validates these exercised histories; controlled success still
+does not establish productive real-model choices or production reliability.
+[Executed repair and qualification limits](../reports/goal-next-execution-contract-20261115.md).
+
+## 2026-11-15 — Local model-trial power interruption and immutable deadlines
+
+A low-battery host hibernation can interrupt a healthy native/model path without a model/tool
+error. In this case all19 responses preceded sleep at1% battery; the Mac woke6h51m later, after
+its original25-minute deadline. The runner correctly held without new contacts. Check power,
+awake state and ability to sustain the proposed wall-clock interval before local paid trials;
+an idle-sleep assertion cannot substitute for adequate power. Capture OS sleep/wake evidence
+alongside request/response/hold timestamps before attributing such a stop to planning failure.
+Preserve known charges and the original checkpoint; never reset the expired deadline, reopen
+closed capacity or treat a late confirmation of the same pool as new spending authority.
+The first unsuccessful Work/reassessment and next compiled Action are partial semantic evidence,
+not full Goal completion. [Trial evidence](../reports/goal-work-next-contract-model-trial-20261115.md).
+
+## 2026-11-16 — Qualify replay by operation purpose and combined history
+
+The stricter current-input repair introduced a regression: an Outcome commit legitimately changed
+the Goal view, then recovery demanded a current Gap to consume that already committed phase.
+Saved custody and new-action applicability must be selected by operation purpose, not merely by
+result type. Exact native receipt identity permits historical consumption of the committed phase;
+it never authorizes another selection or closure. Original access is still checked on replay.
+Separate Gap/Next and Outcome acknowledgement tests did not expose their combined transition.
+Move the composite recovery into the fail-fast screen and prove both denied-source containment
+and restoration through full closure without repeated charges or effects.
+[Captured failure and prevention](../../artifacts/goal-work-system-completion-20261116/committed-phase-failure.json).
+
+## 2026-11-16 — Frozen clocks do not qualify immutable publication replay
+
+The live synthetic setup repeated a state-keyed measurement with new observed timestamps; the
+native Evidence ledger correctly rejected the altered replay. Both maintained fixture publishers
+and lost incident acknowledgements shared the defect. Reuse the exact native original under
+current access for the same publication identity, stamp a new publication once, and issue a new
+identity for changed state. Do not weaken the ledger. Advancing-clock, denied/restored access and
+commit-before-acknowledgement checks must precede the expensive native matrix. Preparations now
+run their native entry with a live clock. Constructor/frozen-clock success cannot establish that
+the issued source will replay in actual execution.
+[Captured cause and proof](../../artifacts/goal-work-system-completion-20261116/observation-replay-failure.json).
+
+## 2026-11-16 — Capability composition must survive factual recovery
+
+Tool availability does not establish that a workflow can enforce their conditional composition.
+Next omitted a fixed-sequence limit that authoring knew, invented a pre-write skip guarantee and
+repeated it after successful read-only recovery. Share the actual composition limits at both
+boundaries. Derive an exact remaining action from the latest trusted read; do not turn ordinary
+planning caution into an unsupported obligation. Preserve explicit user/policy constraints and
+report an actual capability gap when they cannot be enforced. Rejection and recovery tests must
+continue through a fresh assessment/Next cycle, not stop at a completed read. The native scripted
+sequence is mechanical proof; independently bounded actual-model behavior remains separate.
+[Captured loop](../../artifacts/goal-work-system-completion-continuation-20261116/captured-planning-loop.json).
+
+## 2026-11-16 — Completed information work must not await the action it enables
+
+An open causal-credit question is not a reason to block planning after completed read-only Work.
+Use native completed results and versioned effect bindings to return to Next; leave attribution
+open and retain waits for delayed write effects. Cover all business-truth states, not only achieved
+and undetermined, against attribution dispositions. Scripted evaluators that always settle reads
+miss this branch. A tool capture timestamp also does not by itself date the business measurement
+in its output: the producer must expose when it actually ran the cohort, preserving historical
+unknown dates. Native reproduction, legacy-wait/source/pause recovery and positive closure now
+guard this boundary. [Capture](../../artifacts/goal-work-read-feedback-20261116/captured-read-wait.json).
+
+## 2026-11-16 — Latest Work is not the complete Goal evidence history
+
+A later read/correction replaced earlier native observation IDs, leaving valid approval/execution
+originals outside the mandatory assessment packet. A completed-work filter additionally omitted
+executed writes not selected as model completion evidence. Preserve prior IDs and every confirmed
+noninvalidated native result at the shared handoff. The Goal's per-write approval condition applies
+to earlier attempts too; a scripted evaluator that checks only the final metric hides this defect.
+Native acceptance must cite both exact approval-to-execution chains through canonical closure,
+including verification-only completion evidence and cold read. Keep existing current-access and
+bounded source-packet checks. Previously lost custody is restored through explicit authorized
+source arrival, never direct state edits or a fabricated human confirmation.
+[Actual native capture](../../artifacts/goal-work-observation-history-20261116/captured-history-loss.json).
+
+## 2026-11-16 — retirement_required does not retire a failed working head
+
+Five October30–31 sequential Learning copies survived after successor448 had run and retired.
+Failure/paused labels and copied original catalogs are evidence, not permanent physical keeps.
+Recheck actual consumers, save compact failure/usage records and enforce exact OID/client/process/
+receipt checks before DROP; verify absence and retained reads. Unknown usage stays held after
+physical deletion. [Manual executable gate and proof](../reports/database-cleanup-20261116.md).
+
+## 2026-11-16 — Reassess historical preservation-reader catalogs
+
+October original-reader lists had outlived their actual operators; renewed physical cleanup
+retired four copies while retaining current subject/pilot/Nov10 data. Historical identity
+preservation is not permanent physical-retention authority. Passed retired-worker raw routing
+exports can retire with exact canonical/proof/failure receipts and an explicit lost-restore marker.
+Wait for the mutating operator to exit before asserting final receipt counts.
+[Proof](../reports/database-cleanup-20261116.md#additional-cleanup-after-more--2026-11-16).
+
+## 2026-11-16 — Lessons do not require indefinite full backup bodies
+
+Under explicit renewed human authority, obsolete failed/stopped database backup bodies can retire
+after saving compact diagnoses/corrections/cost/pause evidence and marking lost full restoration.
+Retain actual current operators/sources, not every historical baseline identity. Original separate
+receipts remain; cores/counts/hashes do not recreate full117-table bodies. Verify deletion receipt
+consumers against actual emitted field names before claiming completion.
+[Concrete lessons](database-failure-lessons-20261116.md); [executed proof](../reports/database-aggressive-cleanup-20261116.md).
+
+## 2026-11-17 — Fail-fast qualification includes the accumulated publication path
+
+A native expiry/restart smoke check is not publication or execution proof on the retained
+history. Exercise that complete captured boundary before paid continuation. A remaining global
+deadline is not enough time for a new physical contact: preserve the complete declared contact
+window before reservation, rather than create an avoidable truncated-response liability.
+
+Read a saved agreement once for the required purpose. Historical custody must not regrade current
+assessment and then repeat saved authorization; original membership must not fetch the entire
+proof history per original. Preserve fresh source/authority checks, current/adoption fences and
+typed publication integrity. Do not replace these with a persistent authorization cache.
+
+Unknown model usage and uncertain tool effects are distinct. Neither is automatic retry authority.
+A fresh exact host authorization can retain terminal unknown model liabilities in an untouched
+predecessor while funding a new pool; it cannot settle the old usage, bypass a human pause or hide
+an uncertain write. Native tests must prove both refusal and this explicitly authorized success.
+
+## 2026-11-17 — Qualification must cover the actual caller's budget and register regressions
+
+A configured HTTP ceiling and a caller's shorter CLI timeout are separate bounds. Derive their
+minimum at the shared transport boundary, then test both a valid short call and insufficient
+pursuit time through the actual native/host gateway. The newly wired standard-gate positive CLI
+case caught the introduced mismatch before further model spending. Keep new regressions in the
+standard admission selection and its initial screen; a temporary trial-only list is insufficient.
+
+## 2026-11-17 — Typed receipts need actual browser consumers and recovery
+
+A native Goal pursuit and a TypeScript receipt field do not establish visible progress, approval
+reachability or reload recovery. Exercise a cold Goal link without a catalog cache, persist the
+native Ask receipt ID, follow the existing approval workspace and reload after canonical closure.
+Keep authorized pursuit progress independent of a temporarily unavailable child Work read. The
+new web regressions and [actual browser case](../reports/goal-ask-browser-20261117.md) cover these
+boundaries; they do not establish a clean full UX audit or universal Goal reliability.
+
+## 2026-11-17 — Hold the publication window when testing a published identifier
+
+A recovery reservation can exist before the referenced object. Test the producer while held
+between durable intent and issuance, then run the real consumer across polling, reload, launch
+and recovery. A missing-object fallback plus eventual completion does not prove correct
+publication consumption. Goal handoff now has native HTTP and browser regression proof of
+that distinction. [Proof](../reports/work-detail-publication-20261117.md).

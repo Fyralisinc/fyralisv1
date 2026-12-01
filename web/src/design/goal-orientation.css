@@ -1,0 +1,684 @@
+/* The visual describes recorded checks, never a prediction or percentage of effort. */
+.goal-forward-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+}
+.goal-forward-icon.down {
+  transform: rotate(90deg);
+  transition: transform 180ms ease-out;
+}
+.goal-check-icon {
+  width: 23px;
+  height: 23px;
+  flex: 0 0 23px;
+  color: var(--muted);
+}
+.goal-check-icon[data-status="blocked"] {
+  color: #a34232;
+}
+.goal-check-icon[data-status="satisfied"] {
+  color: var(--accent);
+}
+.goal-check-icon[data-status="unknown"] {
+  color: #896022;
+}
+.goal-check-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 130px;
+  max-width: 320px;
+}
+.goal-check-track {
+  display: flex;
+  gap: 4px;
+  height: 5px;
+}
+.goal-check-track > span {
+  flex: 1;
+  border-radius: 2px;
+  background: #dce2de;
+}
+.goal-check-track > [data-status="satisfied"] {
+  background: #49725e;
+}
+.goal-check-track > [data-status="blocked"] {
+  background: #dce2de;
+}
+.goal-check-track > [data-status="unknown"] {
+  background: #dce2de;
+}
+.goal-check-count {
+  color: var(--muted);
+  font-size: var(--type-meta);
+  font-weight: 450;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.goal-check-progress[data-historical="true"] .goal-check-track > span {
+  background: #c4cbc6;
+}
+
+/* Home: goal navigation and the action have visibly different jobs. */
+.app-shell .founder-home .home-action-card.home-work-card {
+  padding: 22px 24px;
+}
+.app-shell .founder-home .home-work-card h2 {
+  margin: 0 0 7px;
+}
+.app-shell .founder-home .home-work-card .home-request-goal {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  min-height: 44px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: left;
+  line-height: 1.4;
+}
+.app-shell .founder-home .home-work-card .home-request-goal svg {
+  color: var(--muted);
+}
+.app-shell .founder-home .home-work-request {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+.app-shell .founder-home .home-work-request p {
+  flex: 1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.app-shell .founder-home .home-work-request .home-request-action {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 44px;
+  padding: 8px 12px;
+  gap: 9px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.app-shell .founder-home .home-work-card .home-related-items {
+  margin-top: 10px;
+}
+
+/* Catalog: a consistent scan line, with prose and provenance inside Preview. */
+.app-shell .goal-catalog .goal-home-inner {
+  max-width: 1040px;
+}
+.app-shell .goal-catalog .goal-overview-heading p:empty {
+  display: none;
+}
+.app-shell .goal-directory.goal-scan-list .goal-card-focus {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 130px 160px 94px;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 22px 6px;
+}
+.app-shell .goal-directory.goal-scan-list .goal-card-focus h2 {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+}
+.app-shell .goal-directory.goal-scan-list .goal-card-meta {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+}
+.app-shell .goal-directory.goal-scan-list .goal-check-progress {
+  grid-column: 3;
+  grid-row: 1;
+}
+.app-shell .goal-directory.goal-scan-list .goal-open-label {
+  grid-column: 4;
+  grid-row: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 550;
+  white-space: nowrap;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.app-shell .goal-directory.goal-scan-list .goal-open-label::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.app-shell .goal-directory.goal-scan-list .goal-open-label:focus-visible {
+  outline: none;
+}
+.app-shell
+  .goal-directory.goal-scan-list
+  .goal-open-label:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+.app-shell .goal-directory.goal-scan-list .goal-reply-receipt {
+  grid-column: 1 / -1;
+}
+.app-shell .goal-directory.goal-scan-list .goal-directory-context {
+  padding: 0 22px 7px;
+}
+.app-shell .goal-directory.goal-scan-list .goal-directory-context > summary {
+  width: fit-content;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--type-meta);
+  color: var(--accent);
+}
+.app-shell .goal-directory.goal-scan-list .goal-card-assessment {
+  display: block;
+  max-width: 70ch;
+  margin: 0 0 12px;
+}
+
+/* Goal: first establish the position, then pair the remaining checks with contribution. */
+.app-shell .workspace.home-goal-focus .inspector.goal-overview-workspace {
+  max-width: 1140px;
+  padding: 20px 32px 32px;
+}
+.app-shell .inspector .goal-orientation .brief-header h1 {
+  max-width: 900px;
+  margin-bottom: 10px;
+}
+.app-shell .inspector .goal-orientation .brief-header {
+  margin-bottom: 24px;
+}
+.app-shell .inspector .goal-orientation .brief-position {
+  padding: 20px 24px;
+  border: 0;
+  background: var(--surface);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.app-shell .inspector .goal-orientation .brief-position .brief-answer {
+  max-width: 75ch;
+  font-size: 16px;
+  line-height: 1.65;
+  margin: 16px 0 8px;
+}
+.app-shell .inspector .goal-orientation .brief-goal-map {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: 36px;
+  margin: 30px 0;
+}
+.app-shell .inspector .goal-orientation .brief-goal-map h2 {
+  font-size: 15px;
+  margin: 0 0 14px;
+}
+.app-shell .inspector .goal-orientation .brief-completion ol {
+  display: block;
+  margin: 0;
+}
+.app-shell .inspector .goal-orientation .brief-completion li {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  margin: 0;
+  background: transparent;
+}
+.app-shell .inspector .goal-orientation .brief-check-row > summary {
+  display: grid;
+  grid-template-columns: 23px minmax(0, 1fr) auto 18px;
+  align-items: center;
+  gap: 12px;
+  min-height: 74px;
+  padding: 16px 0;
+  list-style: none;
+  cursor: pointer;
+}
+.app-shell
+  .inspector
+  .goal-orientation
+  .brief-check-row
+  > summary::-webkit-details-marker {
+  display: none;
+}
+.app-shell .inspector .goal-orientation .brief-check-row > summary strong {
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.5;
+}
+.app-shell .inspector .goal-orientation .brief-check-row > summary small {
+  font-size: var(--type-meta);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.app-shell
+  .inspector
+  .goal-orientation
+  li[data-status="blocked"]
+  .brief-check-row
+  > summary
+  small {
+  color: #a34232;
+}
+.app-shell .inspector .goal-orientation .brief-check-row[open] > summary .down {
+  transform: rotate(-90deg);
+}
+.app-shell .inspector .goal-orientation .brief-condition-content {
+  margin: 0 0 12px 35px;
+}
+.app-shell .inspector .goal-orientation .brief-condition-content p {
+  font-size: 14px;
+  line-height: 1.65;
+  margin: 0;
+  max-width: 70ch;
+}
+.app-shell .inspector .goal-orientation .brief-established {
+  margin: 12px 0 0;
+}
+.app-shell .inspector .goal-orientation .brief-established > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: var(--type-meta);
+  color: var(--accent);
+}
+.app-shell .inspector .goal-orientation .brief-established li {
+  display: flex;
+  gap: 12px;
+  padding: 16px 0;
+}
+.app-shell .inspector .goal-orientation .brief-contribution {
+  padding-left: 28px;
+  border-left: 1px solid var(--line);
+  min-width: 0;
+}
+.app-shell .inspector .goal-orientation .brief-next-move {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+}
+.app-shell .inspector .goal-orientation .brief-next-move .brief-request-row {
+  display: block;
+  padding: 0 0 14px;
+}
+.app-shell .inspector .goal-orientation .brief-request-action {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.app-shell .inspector .goal-orientation .brief-request-context {
+  margin: 0;
+}
+.app-shell .inspector .goal-orientation .brief-request-context > summary {
+  min-height: 44px;
+  padding: 8px 0;
+  font-size: var(--type-meta);
+}
+.app-shell .inspector .goal-orientation .brief-additional-request {
+  margin-top: 16px;
+  padding-top: 0;
+  border-top: 0;
+}
+.app-shell .inspector .goal-orientation .brief-recorded-work {
+  margin-top: 24px;
+}
+@media (max-width: 900px) {
+  .app-shell .goal-directory.goal-scan-list .goal-card-focus {
+    grid-template-columns: minmax(0, 1fr) 155px 94px;
+    gap: 12px;
+  }
+  .app-shell .goal-directory.goal-scan-list .goal-card-meta {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .app-shell .goal-directory.goal-scan-list .goal-check-progress {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+  .app-shell .goal-directory.goal-scan-list .goal-open-label {
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
+  .app-shell .inspector .goal-orientation .brief-goal-map {
+    gap: 24px;
+    grid-template-columns: minmax(0, 1.25fr) minmax(250px, 1fr);
+  }
+  .app-shell .inspector .goal-orientation .brief-contribution {
+    padding-left: 20px;
+  }
+}
+@media (max-width: 700px) {
+  .app-shell .workspace.home-goal-focus .inspector.goal-overview-workspace {
+    padding: 20px;
+  }
+  .app-shell .inspector .goal-orientation .brief-header h1 {
+  }
+  .app-shell .inspector .goal-orientation .brief-position {
+    padding: 20px;
+  }
+  .app-shell .inspector .goal-orientation .brief-goal-map {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    margin-top: 26px;
+  }
+  .app-shell .inspector .goal-orientation .brief-contribution {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 24px 0 0;
+  }
+  .app-shell .inspector .goal-orientation .brief-check-row > summary {
+    grid-template-columns: 23px minmax(0, 1fr) 18px;
+    gap: 10px;
+  }
+  .app-shell .inspector .goal-orientation .brief-check-row > summary small {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: -7px;
+  }
+  .app-shell
+    .inspector
+    .goal-orientation
+    .brief-check-row
+    > summary
+    > .goal-forward-icon {
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
+  .app-shell .founder-home .home-action-card.home-work-card {
+    padding: 18px 20px;
+  }
+  .app-shell .founder-home .home-work-request {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .app-shell .founder-home .home-work-card .home-request-goal {
+    font-size: 17px;
+  }
+  .app-shell .goal-directory.goal-scan-list .goal-card-focus {
+    grid-template-columns: minmax(0, 1fr) 94px;
+    padding: 18px 18px 2px;
+  }
+  .app-shell .goal-directory.goal-scan-list .goal-check-progress {
+    grid-column: 1;
+    grid-row: 3;
+    margin-top: 4px;
+    max-width: 210px;
+  }
+  .app-shell .goal-directory.goal-scan-list .goal-open-label {
+    grid-column: 2;
+  }
+  .app-shell .goal-directory.goal-scan-list .goal-directory-context {
+    padding-inline: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .goal-forward-icon.down {
+    transition: none;
+  }
+}
+/* The expanded overview uses its own working width; the reading surfaces stay narrow. */
+.app-shell .goal-overview-workspace .cockpit-content {
+  max-width: none;
+}
+.app-shell .inspector .goal-orientation .brief-position .goal-reading {
+  display: contents;
+}
+.app-shell
+  .inspector
+  .goal-orientation
+  .brief-position
+  .goal-conversation:not([hidden]) {
+  flex: 0 0 100%;
+}
+.app-shell .inspector .goal-orientation .brief-position .brief-explain {
+  margin: 0;
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+}
+.app-shell .inspector .goal-orientation .goal-assessment-details {
+  margin: 0;
+}
+.app-shell .inspector .goal-orientation .goal-assessment-details > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding-block: 8px;
+}
+.app-shell .inspector .goal-orientation .goal-assessment-details[open] {
+  flex: 0 0 100%;
+}
+.app-shell .inspector .goal-orientation .brief-completion {
+  padding: 0;
+}
+.app-shell .inspector .goal-orientation .brief-goal-map .brief-section-top h2 {
+  margin-bottom: 0;
+}
+.app-shell .inspector .goal-orientation .brief-check-row > summary {
+  min-height: 64px;
+}
+.app-shell .founder-home .home-action-card.home-work-card {
+  padding-block: 15px;
+}
+.app-shell .founder-home .home-work-card h2 {
+  margin-bottom: 0;
+}
+@media (max-width: 700px) {
+  .app-shell .inspector .goal-orientation .brief-position {
+    padding: 18px;
+    column-gap: 18px;
+  }
+  .app-shell .inspector .goal-orientation .brief-position .brief-answer {
+    font-size: 15px;
+  }
+  .app-shell .founder-home .home-action-card.home-work-card {
+    padding-block: 18px;
+  }
+}
+.app-shell .inspector .goal-orientation p.brief-request-title {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+.app-shell .inspector .goal-orientation .brief-request-action {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--type-meta);
+  font-weight: 600;
+}
+.app-shell .inspector .goal-orientation .brief-request-context {
+  display: inline-block;
+  vertical-align: top;
+  margin-left: 14px;
+}
+.app-shell .inspector .goal-orientation .brief-request-context[open] {
+  display: block;
+  margin-left: 0;
+}
+.app-shell
+  .inspector
+  .goal-orientation
+  .brief-completion[data-historical="true"]
+  .goal-check-icon,
+.app-shell
+  .inspector
+  .goal-orientation
+  .brief-completion[data-historical="true"]
+  .brief-check-row
+  > summary
+  small {
+  color: var(--muted);
+}
+.app-shell .inspector .goal-orientation .brief-position {
+  display: block;
+}
+.app-shell .inspector .goal-orientation .brief-position-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 24px;
+}
+.app-shell .inspector .goal-orientation .brief-check-row > summary strong {
+  color: var(--ink);
+}
+.app-shell .inspector .goal-orientation .brief-check-row > summary:hover {
+  background: var(--surface-soft);
+}
+.app-shell .inspector .goal-orientation .brief-position > .brief-section-top {
+  gap: 14px;
+}
+.app-shell
+  .inspector
+  .goal-orientation
+  .brief-position
+  > .brief-section-top
+  h2 {
+  margin-right: auto;
+}
+.app-shell
+  .inspector
+  .goal-orientation
+  .brief-position
+  .brief-section-top
+  .goal-check-progress {
+  width: 180px;
+  min-width: 130px;
+}
+@media (max-width: 700px) {
+  .app-shell
+    .inspector
+    .goal-orientation
+    .brief-position
+    .brief-section-top
+    .goal-check-progress {
+    flex: 0 0 100%;
+    max-width: 240px;
+  }
+}
+.app-shell
+  .goal-directory.goal-scan-list
+  .goal-directory-context
+  > summary
+  .goal-forward-icon {
+  width: 14px;
+  height: 14px;
+  flex-basis: 14px;
+}
+.app-shell
+  .goal-directory.goal-scan-list
+  .goal-directory-context[open]
+  > summary
+  .down,
+.app-shell
+  .inspector
+  .goal-orientation
+  .brief-established[open]
+  > summary
+  .down {
+  transform: rotate(-90deg);
+}
+.app-shell .inspector .goal-orientation .brief-established > summary {
+  gap: 6px;
+}
+.app-shell .founder-home .goal-home-inner {
+  padding-top: 32px;
+}
+.app-shell .founder-home .home-focus-heading {
+  margin-bottom: 18px;
+}
+.app-shell .founder-home .home-focus-heading h1 {
+  margin: 0;
+}
+.app-shell .founder-home .home-filters {
+  margin: 0 0 20px;
+}
+.app-shell .inspector .goal-orientation .brief-header {
+  margin-bottom: 16px;
+}
+.app-shell .inspector .goal-orientation .brief-header h1 {
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+.app-shell .inspector .goal-orientation .brief-check-row {
+  margin-top: 0;
+}
+.app-shell .goal-directory.goal-scan-list .goal-card-meta {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+.app-shell .goal-directory.goal-scan-list .goal-card-condition {
+  max-width: 100%;
+  white-space: normal;
+}
+
+.app-shell .inspector .goal-orientation .brief-full-outcome {
+  display: inline-block;
+  vertical-align: top;
+  min-height: 44px;
+}
+.app-shell .inspector .goal-orientation .brief-full-outcome > summary {
+  min-height: 44px;
+  padding-block: 12px;
+}
+.app-shell .inspector .goal-orientation .brief-full-outcome[open] {
+  display: block;
+}
+.goal-check-progress[data-unconfirmed="true"] {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+.goal-check-progress[data-unconfirmed="true"] .goal-check-icon {
+  width: 18px;
+  height: 18px;
+  flex-basis: 18px;
+}
+.goal-check-progress[data-historical="true"] .goal-check-icon {
+  color: var(--muted);
+}
+.app-shell .inspector .goal-orientation .brief-contribution .brief-reassurance {
+  background: transparent;
+  border: 0;
+  padding: 6px 0 14px;
+  margin: 0;
+}
+.app-shell
+  .inspector
+  .goal-orientation
+  .brief-contribution
+  .brief-reassurance
+  strong {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 450;
+}

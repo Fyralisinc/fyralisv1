@@ -1,9 +1,0 @@
-{
-  "candidate_head": "04b85722d85c62c34213607636162e3c7f3081c4",
-  "database": "fyralis_goal_frontend_matrix_20260918",
-  "hard_physical_call_limit": 10,
-  "model": "gpt-5.6-sol",
-  "origin": "http://127.0.0.1:5173",
-  "reasoning_effort": "medium",
-  "reported_input_token_limit": 300000
-}

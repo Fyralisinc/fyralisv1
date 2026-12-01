@@ -1,0 +1,7 @@
+{
+  "fixture_id": "fyralis-code-index-rust-go-v1",
+  "files": {
+    "consensus.rs": "d56218e68ef34266389ec8b2e7d95fe751372e96aa2a87e750a6459ad6ca6be8",
+    "verifier.go": "0c9fbc1581c882f6af3b016b757ce29e9643eb93f46353a6a724734b029b8b7a"
+  }
+}

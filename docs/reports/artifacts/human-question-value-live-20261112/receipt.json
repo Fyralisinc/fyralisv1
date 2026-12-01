@@ -1,0 +1,71 @@
+{
+  "completed": true,
+  "phases": [
+    {
+      "phase": "negative-question-selection",
+      "elapsed_seconds": 0.9319362498354167
+    },
+    {
+      "phase": "positive-question-selection",
+      "elapsed_seconds": 63.6865792919416
+    },
+    {
+      "phase": "separate-simulated-employee",
+      "elapsed_seconds": 135.64301449991763
+    },
+    {
+      "phase": "authenticated-save-first-reply",
+      "elapsed_seconds": 144.37112079188228
+    },
+    {
+      "phase": "native-answer-intake-and-same-inquiry-review",
+      "elapsed_seconds": 144.74804266681895
+    },
+    {
+      "phase": "cited-colleague-answer",
+      "elapsed_seconds": 260.0001115000341
+    },
+    {
+      "phase": "model-disabled-cold-replay",
+      "elapsed_seconds": 276.71677158284
+    },
+    {
+      "phase": "independent-value-review",
+      "elapsed_seconds": 277.6563629999291
+    }
+  ],
+  "review": {
+    "negative_no_contact": true,
+    "initial_question_useful": true,
+    "reply_responsive_and_new": true,
+    "company_understanding_improved": true,
+    "attribution_and_unknowns_preserved": true,
+    "followup_worth_attention_or_absent": true,
+    "reasons": [
+      "Negative case: the actual run asked no human question. It retained Maya\u2019s attributed 15.5 metric tonnes reading, her correction of the unchecked 16 figure, and the unsettled hold. It directed attention to the original R-41 and B-017 records instead of asking Maya again for a location she had already supplied.",
+      "Positive case: the authored initial State contained timestamps and Maya\u2019s participation, but no account of the interval. The actual question asked what work or waiting occurred, without assuming a cause. Maya\u2019s reply added the pending acceptance, reserved partner test window, integration checks, and deployment sequence.",
+      "The updated State and cited answer use Maya\u2019s account to explain A-204 while distinguishing issue completion from release acceptance. They leave check results, approval, exact calendar dates, and the causes of the A-197 and A-201 gaps unresolved. The proposed milestone visibility is a coordination direction, not a certified rule.",
+      "No follow-up was sent. After Maya answered the A-204 question and stated her calendar limit, another interruption had little demonstrated value."
+    ],
+    "remaining_limits": "These are two synthetic cases starting from authored, source-backed State. They do not prove fresh source ingestion, live employee behavior, connected Slack use, or production reliability. The cited answer also reports incomplete semantic processing. Original calendar and release records were not inspected."
+  },
+  "elapsed_seconds": 298.5284982919693,
+  "usage": {
+    "physical_calls": 7,
+    "prompt_bytes": 346885,
+    "response_schema_bytes": 3280,
+    "mcp_response_bytes": 780529,
+    "output_bytes": 4385,
+    "reported_turns": 7,
+    "input_tokens": 1240866,
+    "cached_input_tokens": 1030272,
+    "output_tokens": 10597,
+    "reasoning_output_tokens": 1732,
+    "reserved_input_tokens": 0,
+    "reported_input_calls": 7,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0
+  },
+  "allowance_closed": true,
+  "native_loop_and_cold_complete": true
+}

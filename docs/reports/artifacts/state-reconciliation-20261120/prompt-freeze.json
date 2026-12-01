@@ -1,0 +1,8 @@
+{
+  "native_version": "native-subject-state-v13-state-reconciliation",
+  "native_policy_sha256": "9fa4d5f596bf7f1c1d7c77b44996c8b17c78eaeed2926bf2081042a7cd51202f",
+  "shared_guidance_sha256": "74c75aa000e823727c4b18b9e5ce00a22128df3f51e0b0111458887037188f51",
+  "frozen_before_first_model_output": true,
+  "read_gap_added_from_saved_failure_before_model_execution": true,
+  "new_case_records_and_rubric_unchanged": true
+}

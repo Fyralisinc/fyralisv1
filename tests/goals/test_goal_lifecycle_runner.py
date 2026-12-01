@@ -9,7 +9,9 @@ from tests.goals.test_goal_runtime import GoalProvider
 def test_lifecycle_screen_setup_and_replays(connection_factory):
     class Scripted(GoalProvider):
         def deliberate(self, request):
-            self.operation = ("add", "revise", "close", "reopen")[len(self.requests)]
+            # Reopening first looks up the closed Goal; multiple turns retain one event.
+            event = int(str(request.context.snapshot.scope_id).rsplit("-", 1)[1])
+            self.operation = ("add", "revise", "close", "reopen")[event - 1]
             return super().deliberate(request)
 
     provider = Scripted()
@@ -22,5 +24,12 @@ def test_lifecycle_screen_setup_and_replays(connection_factory):
     receipts = {}
     results = run_lifecycle(app, receipts.__setitem__, ask=False)
     assert [row["operation"] for row in results] == ["add", "revise", "close", "reopen"]
-    assert len(provider.requests) == 4  # Replays make no extra model calls.
+    assert len(provider.requests) == 5  # One closed-Goal lookup, no replay model calls.
+    assert [str(r.context.snapshot.scope_id) for r in provider.requests] == [
+        "goal-lifecycle-1",
+        "goal-lifecycle-2",
+        "goal-lifecycle-3",
+        "goal-lifecycle-4",
+        "goal-lifecycle-4",
+    ]
     assert "step-4-state-history.json" in receipts

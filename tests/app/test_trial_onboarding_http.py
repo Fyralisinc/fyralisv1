@@ -106,6 +106,8 @@ def test_operator_bootstrap_is_one_time_and_ui_escapes_provider_names() -> None:
     assert "Plan &amp; risks" in text
     assert "operator-secret" not in text
     assert "session-secret" not in text
+    assert '<html lang="en">' in text
+    assert text.count("<main>") == text.count("</main>") == 1
 
 
 def test_authenticated_start_callback_and_origin_checked_selection() -> None:
@@ -164,3 +166,108 @@ def test_onboarding_server_is_loopback_only() -> None:
         assert "loopback" in str(error)
     else:
         raise AssertionError("non-loopback bind was accepted")
+
+
+def test_selection_correction_saved_receipt_revisit_and_idempotent_private_files(tmp_path):
+    import json
+    from types import SimpleNamespace
+
+    from fyralis.app.trial_onboarding import TrialOnboardingConfigV1, TrialOnboardingService
+    from fyralis.app.trial_onboarding_oauth import TrialOAuthSettingsV1
+    from fyralis.connectors import EnvironmentSecretReferenceV1
+    from fyralis.foundation import TenantId
+
+    configuration = TrialOnboardingConfigV1(
+        oauth=TrialOAuthSettingsV1(
+            public_base_url="https://trial.example",
+            slack_client_id="synthetic-client",
+            slack_client_secret_reference=EnvironmentSecretReferenceV1(
+                variable_name="TEST_UNUSED_SLACK_SECRET"
+            ),
+            notion_client_id="synthetic-client",
+            notion_client_secret_reference=EnvironmentSecretReferenceV1(
+                variable_name="TEST_UNUSED_NOTION_SECRET"
+            ),
+        ),
+        tenant_id=TenantId("tenant-trial"),
+        output_directory=tmp_path / "private",
+        slack_oldest_timestamp="1.000000",
+    )
+    # The tested lifecycle starts after discovery. No OAuth, vault or provider is constructed.
+    service = TrialOnboardingService(configuration, SimpleNamespace(), SimpleNamespace())
+    discovered = FakeService().snapshot()
+    service._slack, service._notion = discovered.slack, discovered.notion
+    service._slack = service._slack.model_copy(
+        update={
+            "conversations": (
+                *service._slack.conversations,
+                SlackDiscoveredConversationV1(
+                    conversation_id="D-2",
+                    display_name="Other discovered conversation",
+                    kind="direct_message",
+                    is_member=True,
+                ),
+            )
+        }
+    )
+    app = TrialOnboardingWebApp(
+        service,
+        public_base_url="https://trial.example",
+        operator_access_token=SecretStr("synthetic-operator"),
+        session_token_factory=lambda: "synthetic-session",
+    )
+    bootstrap = app.handle("GET", "/?access=synthetic-operator", {}, b"")
+    auth = {"Cookie": bootstrap.headers["Set-Cookie"].split(";", 1)[0]}
+    headers = {
+        **auth,
+        "Origin": "https://trial.example",
+        "Content-Type": "application/x-www-form-urlencoded",
+    }
+    assert (
+        app.handle(
+            "POST", "/selection", {**headers, "Origin": "https://evil.invalid"}, b"slack=D-1"
+        ).status
+        == 403
+    )
+    invalid = app.handle("POST", "/selection", headers, b"slack=unseen")
+    assert invalid.status == 400
+    assert b"Choose only resources listed" in invalid.body
+    assert not configuration.output_directory.exists()
+    body = b"slack=D-1&notion=page-1"
+    saved = app.handle("POST", "/selection", headers, body)
+    assert saved.status == 303
+    paths = [
+        configuration.output_directory / name
+        for name in ("slack-installation.json", "notion-installation.json")
+    ]
+    before = {path: path.read_bytes() for path in paths}
+    for raw in before.values():
+        assert json.loads(raw)["enabled"] is False
+    assert json.loads(before[paths[0]])["allowed_channel_ids"] == ["D-1"]
+    assert json.loads(before[paths[1]])["allowed_page_ids"] == ["page-1"]
+    for _ in range(2):
+        receipt = app.handle("GET", "/", auth, b"")
+        assert receipt.status == 200
+        assert b"Disabled trial configurations saved" in receipt.body
+        assert b"DM with &lt;Alice&gt;" in receipt.body
+        assert b"Plan &amp; risks" in receipt.body
+        assert b"slack-installation.json" in receipt.body
+        assert b"notion-installation.json" in receipt.body
+        assert b"This save has not run source capture, ingestion or activation" in receipt.body
+        assert b"Stop this setup service" in receipt.body
+        assert b"<form" not in receipt.body
+        assert str(tmp_path).encode() not in receipt.body
+    assert app.handle("POST", "/selection", headers, body).status == 303
+    assert {path: path.read_bytes() for path in paths} == before
+    conflict = app.handle("POST", "/selection", headers, b"slack=D-2&notion=page-1")
+    assert conflict.status == 400
+    assert b"already exists with different selections" in conflict.body
+    assert b"DM with &lt;Alice&gt;" in conflict.body
+    assert b"Other discovered conversation" not in conflict.body
+    assert {path: path.read_bytes() for path in paths} == before
+    empty = app.handle("POST", "/selection", headers, b"")
+    assert empty.status == 400
+    assert b"Disabled trial configurations saved" in empty.body
+    assert {path: path.read_bytes() for path in paths} == before
+    assert app.handle("POST", "/selection", headers, body).status == 303
+    assert app.handle("GET", "/", {}, b"").status == 401

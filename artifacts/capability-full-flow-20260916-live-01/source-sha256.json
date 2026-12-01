@@ -1,7 +1,0 @@
-{
-  "src/fyralis/providers/codex_cli.py": "f474b1e5029834c255315927fafeba0d75e768f27943bf5f33a8ccfb868d0739",
-  "src/fyralis/providers/codex_search_mcp.py": "93510e619f70ccb44ae4bb427f904c777594338bc77a5063e8cf977a6bd06ab2",
-  "src/fyralis/providers/codex_transport.py": "e76103cac19c6609b39f58f8f6fef87fefc401e2e541508e7700da1fca5022f5",
-  "src/fyralis/semantic_loop/belief_reconciliation.py": "dd4afcc3a62339b9bb1d95183a4447def1035473f1f2551ede508009c2f792b8",
-  "src/fyralis/semantic_loop/errors.py": "365ca3288d8f9dbf4a2435c6887376fd10888fa86f4374f0ec7c984ac1b25564"
-}

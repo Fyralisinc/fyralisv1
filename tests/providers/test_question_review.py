@@ -20,6 +20,42 @@ from fyralis.semantic_loop.belief_reconciliation import compile_reconciliation
 from tests.support.providers_question_review import fixture
 
 
+@pytest.mark.parametrize("issued_reference", [False, True])
+def test_new_answer_owner_reports_reference_vs_write_scope(issued_reference):
+    from fyralis.foundation import HandleKind, RunHandle
+
+    req, payload = fixture()
+    reference = RunHandle(kind=HandleKind.OBJECT, token="h_reference_only")
+    if issued_reference:
+        req = req.model_copy(
+            update={
+                "object_catalog": (
+                    *req.object_catalog,
+                    req.object_catalog[0].model_copy(update={"object": reference}),
+                )
+            }
+        )
+    candidate = payload["source_reviews"][0]["candidates"][0]
+    candidate["object"] = reference.token
+    original = copy.deepcopy(payload)
+    expected = "issued catalog reference" if issued_reference else "unissued opaque handle"
+    with pytest.raises(ValueError, match=expected) as error:
+        normalized = question_review.normalize(payload, req)
+        _parse_belief_reconciliation_response(
+            req, json.dumps({"response": normalized["response"]}).encode()
+        )
+    if issued_reference:
+        assert reference.token in str(error.value)
+        assert "request.objects" in str(error.value)
+    assert payload == original
+    candidate["object"] = req.objects[0].object.token
+    normalized = question_review.normalize(payload, req)
+    parsed = _parse_belief_reconciliation_response(
+        req, json.dumps({"response": normalized["response"]}).encode()
+    )
+    assert compile_reconciliation(req, parsed).calls
+
+
 @pytest.mark.parametrize("scope", ["direct", "affected_existing"])
 def test_reviewed_state_compiles_once_without_repeating_the_answer(scope):
     req, payload = fixture()
@@ -500,9 +536,7 @@ def test_exact_rook_proposals_survive_without_duplicate_comparison_lists():
         for candidate in row["candidates"]:
             candidate["inherit_prior_support"] = candidate.pop("retains_existing_meaning")
     for opening in payload["response"].get("open_investigations", []):
-        opening.update(
-            reviewed_investigation_ids=[], novelty_reason=None, reuse_investigation_id=None
-        )
+        opening.update(novelty_reason=None, reuse_investigation_id=None)
     req, _ = fixture()
     req = req.model_copy(
         update={
@@ -631,8 +665,7 @@ def test_unissued_owner_recovers_only_from_exact_existing_entry():
         )
 
 
-def test_candidate_schema_reserves_host_qualification_prefix():
-    from fyralis.semantic_loop.object_states import MAX_OBJECT_STATE_ENTRY_CHARACTERS
+def test_candidate_schema_has_no_statement_length_cap():
 
     req, _ = fixture()
     result = question_review.schema(
@@ -641,7 +674,4 @@ def test_candidate_schema_reserves_host_qualification_prefix():
     for variant in result["$defs"]["_QuestionCandidate"]["anyOf"]:
         field = variant["properties"]["current_answer"]
         if field["type"] == "string":
-            assert (
-                field["maxLength"] + len("Qualified synthesis: ")
-                <= MAX_OBJECT_STATE_ENTRY_CHARACTERS
-            )
+            assert "maxLength" not in field

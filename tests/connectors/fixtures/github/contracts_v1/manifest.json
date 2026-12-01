@@ -1,0 +1,8 @@
+{
+  "fixture_set": "sanitized-github-contracts-v1",
+  "files": {
+    "installation_authority.json": "46c476ec08f37fd7de48e7cf208e5d396ad291a7879f60f4ebd46a6dc5a1c6f6",
+    "pull_request.json": "5dbd9fe9e96716243e46a188a721fb66198e3d5fdda8fae948c62d0f82ba2078"
+  },
+  "source": "synthetic sanitized GitHub-shaped contract values; no provider or customer data"
+}

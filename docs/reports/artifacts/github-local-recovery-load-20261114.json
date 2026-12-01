@@ -1,0 +1,28 @@
+{
+  "scope": "synthetic_bounded_local_real_transport_not_provider_or_company_load",
+  "database": "fyralis_github_load_9afc8b8a31eb",
+  "bucket": "fyralis-github-recovery-9afc8b8a31eb",
+  "faults": {
+    "s3_failure": "RawCustodyError",
+    "s3_recovery_without_cursor_loss": true,
+    "kafka_failure": "KafkaAdapterError",
+    "kafka_recovery_without_cursor_loss": true,
+    "postgres_failure_before_provider_read": true,
+    "postgres_recovery_preserves_checkpoints": true
+  },
+  "input_items": 200,
+  "pages": 10,
+  "raw_bytes": 1023390,
+  "raw_duplicate_out_of_order_pages": 2,
+  "normalized_deliveries": 480,
+  "canonical_evidence_items": 400,
+  "reverse_replay_preserves_item_and_append_counts": true,
+  "load_elapsed_seconds": 34.954,
+  "total_elapsed_seconds": 58.047,
+  "peak_process_rss_kib": 212244,
+  "consumer_group_rebalance_qualified": false,
+  "design_partner_slo_qualified": false,
+  "think_enabled": false,
+  "all_200_generated_titles_verified_in_canonical_content": true,
+  "supervisor_automatic_recovery_qualified": false
+}

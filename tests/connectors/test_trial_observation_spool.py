@@ -9,7 +9,7 @@ from fyralis.connectors.runtime import (
     TrialSpoolConflict,
 )
 from fyralis.ingestion import observation_identity_digest_v1
-from tests.support.ingestion_trial_observation import observation
+from tests.ingestion.test_trial_observation import observation
 
 
 def authority() -> TrialCaptureAuthorityV1:

@@ -2,8 +2,10 @@ from unittest.mock import patch
 
 import pytest
 
+from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.errors import SemanticJournalError, SemanticRunConflict
 from fyralis.semantic_loop.learning import LearningRunIndeterminate
+from tests.goals.test_unified_goal_reasoning import postgres_database_url as postgres_database_url
 from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
 
 
@@ -33,6 +35,7 @@ class NativeModel(ScientificModel):
     def test_learning_hypothesis_with_tools(
         self, request, search, submit, current, *, reject_result=None
     ):
+        assert not request.capability_review_required  # This path has no capability tools.
         self.conversations += 1
         if self.search_first:
             questions = ("Which releases had assigned rollback ownership?",)
@@ -65,7 +68,7 @@ def native_runtime(connection_factory, instant, evidence_ledger, object_registry
             fallback_owner=True,
             connected=connected,
         )
-        seeds = loop.run_frontier_once(frontier)
+        seeds = learning_compat.run_frontier_once(loop, frontier)
         request = request.model_copy(update={"seed_id": seeds.seed_ids[0]})
         return loop, request, model
 
@@ -75,12 +78,12 @@ def native_runtime(connection_factory, instant, evidence_ledger, object_registry
 def test_native_search_publication_and_call_free_replay(native_runtime):
     loop, request, model = native_runtime(search_first=True, write=True)
     with patch.object(loop, "search_question", wraps=loop.search_question) as search:
-        outcome = loop.run_next_seed_with_tools(request)
+        outcome = learning_compat.run_next_seed_with_tools(loop, request)
         assert search.call_count == 1
     assert outcome.disposition == "learned_belief"
     assert outcome.provider_calls == 1 and outcome.search_count == 1
     with patch.object(loop, "prepare_question", side_effect=AssertionError("no reload")):
-        replay = loop.run_next_seed_with_tools(request)
+        replay = learning_compat.run_next_seed_with_tools(loop, request)
     assert replay.replayed and replay.state_write == outcome.state_write
     assert model.conversations == 1
 
@@ -104,16 +107,16 @@ def test_native_acknowledged_output_recovers_without_model_or_search(
         patch.object(loop._state_writer, "apply", side_effect=interrupted),
         pytest.raises(RuntimeError, match="publication interrupted"),
     ):
-        loop.run_next_seed_with_tools(request)
+        learning_compat.run_next_seed_with_tools(loop, request)
     with pytest.raises(SemanticRunConflict, match="Resume this native"):
-        loop.run_next_seed(request)
+        learning_compat.run_next_seed(loop, request)
     with (
         patch.object(
             loop, "prepare_question", side_effect=AssertionError("must use frozen context")
         ),
         patch.object(loop, "search_question", side_effect=AssertionError("must not rerank")),
     ):
-        recovered = loop.run_next_seed_with_tools(request)
+        recovered = learning_compat.run_next_seed_with_tools(loop, request)
     assert recovered.disposition == "learned_belief"
     assert recovered.provider_calls == 1 and recovered.search_count == 1
     assert model.conversations == 1
@@ -135,24 +138,28 @@ def test_native_acknowledged_output_recovers_without_model_or_search(
 def test_native_unacknowledged_interruption_never_relaunches(native_runtime):
     loop, request, model = native_runtime(search_first=True, stop="before_submit")
     with pytest.raises(RuntimeError, match="before submission"):
-        loop.run_next_seed_with_tools(request)
+        learning_compat.run_next_seed_with_tools(loop, request)
     with pytest.raises(LearningRunIndeterminate, match="no acknowledged submission"):
-        loop.run_next_seed_with_tools(request)
+        learning_compat.run_next_seed_with_tools(loop, request)
     assert model.conversations == 1
 
 
-def test_native_completion_survives_lost_provider_tail(native_runtime):
-    loop, request, model = native_runtime(stop="after_submit")
-    outcome = loop.run_next_seed_with_tools(request)
-    assert outcome.disposition == "no_candidate"
-    assert loop.run_next_seed_with_tools(request).replayed
+@pytest.mark.parametrize("write", [False, True])
+def test_native_completion_survives_lost_provider_tail(native_runtime, write):
+    loop, request, model = native_runtime(stop="after_submit", write=write)
+    with pytest.raises(RuntimeError, match="interrupted after submission"):
+        learning_compat.run_next_seed_with_tools(loop, request)
+    outcome = learning_compat.run_next_seed_with_tools(loop, request)
+    assert outcome.disposition == ("learned_belief" if write else "no_candidate")
+    assert outcome.replayed
+    assert learning_compat.run_next_seed_with_tools(loop, request).replayed
     assert model.conversations == 1
 
 
 def test_native_corrupt_context_blocks_recovery(native_runtime, connection_factory, tenant):
     loop, request, model = native_runtime(stop="before_submit")
     with pytest.raises(RuntimeError):
-        loop.run_next_seed_with_tools(request)
+        learning_compat.run_next_seed_with_tools(loop, request)
     with connection_factory() as connection:
         connection.execute(
             "UPDATE semantic_runs.learning_conversations SET issued_digest=%s "
@@ -160,7 +167,7 @@ def test_native_corrupt_context_blocks_recovery(native_runtime, connection_facto
             ("0" * 64, str(tenant), request.seed_id),
         )
     with pytest.raises(SemanticJournalError, match="context receipt changed"):
-        loop.run_next_seed_with_tools(request)
+        learning_compat.run_next_seed_with_tools(loop, request)
     assert model.conversations == 1
 
 
@@ -217,8 +224,12 @@ def test_real_mcp_tools_publish_through_native_runtime(native_runtime, repair_re
                 assert context == saved_issued
                 output = ScientificModel.test_learning_hypothesis(model, context)
                 wire = output.model_dump(
-                    mode="json", include={"decision", "reason", "assessment", "proposal"}
+                    mode="json",
+                    include={"decision", "reason", "assessment", "proposal", "search_questions"},
                 )
+                # Match the advertised standalone wire, retaining actual non-null values.
+                for field in ("capability", "novelty_reason", "reuse_investigation_id"):
+                    wire["proposal"].setdefault(field, None)
                 if repair_reference:
                     invalid = json.loads(json.dumps(wire))
                     invalid["assessment"]["cases"][0]["observations"][0]["entry_version_id"] = (
@@ -249,9 +260,9 @@ def test_real_mcp_tools_publish_through_native_runtime(native_runtime, repair_re
     with patch.object(
         model, "test_learning_hypothesis_with_tools", provider.test_learning_hypothesis_with_tools
     ):
-        outcome = loop.run_next_seed_with_tools(request)
+        outcome = learning_compat.run_next_seed_with_tools(loop, request)
         assert outcome.disposition == "learned_belief"
-        assert loop.run_next_seed_with_tools(request).replayed
+        assert learning_compat.run_next_seed_with_tools(loop, request).replayed
     assert conversations == 1
 
 
@@ -270,10 +281,10 @@ def test_native_recovers_after_ack_before_any_publication(native_runtime, invest
         patch.object(loop, "_acknowledge_batched_hypothesis_outputs", side_effect=lose_ack),
         pytest.raises(RuntimeError, match="acknowledgement response lost"),
     ):
-        loop.run_next_seed_with_tools(request)
+        learning_compat.run_next_seed_with_tools(loop, request)
     # Recovery uses receipts even if the provider is no longer configured.
     with patch.object(model, "test_learning_hypothesis_with_tools", None):
-        outcome = loop.run_next_seed_with_tools(request)
+        outcome = learning_compat.run_next_seed_with_tools(loop, request)
         assert outcome.disposition == disposition
-        assert loop.run_next_seed_with_tools(request).replayed
+        assert learning_compat.run_next_seed_with_tools(loop, request).replayed
     assert model.conversations == 1

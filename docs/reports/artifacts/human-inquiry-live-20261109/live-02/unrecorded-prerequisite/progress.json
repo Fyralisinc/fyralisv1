@@ -1,0 +1,116 @@
+{
+  "case": "unrecorded-prerequisite",
+  "records": "Northstar release log: Orion issue OR-42 was marked Done on Tuesday at 14:00. Orion deployed Friday at 10:00. The log does not define Done or explain the interval. Maya implemented OR-42 and led the release review. Noor joined on Thursday to coordinate deployment. No earlier release discussion is available in the connected records.",
+  "raw_evidence_id": "ev_f808282e3000b180bfb225b4497bc035",
+  "discovery": {
+    "result": {
+      "learning_run_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077",
+      "result": {
+        "learning_run_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077",
+        "outcomes": [
+          {
+            "capability_writes": [
+              {
+                "capability_id": "capability:45de36a7444bbad1899f5ddc906859ca84ffc281",
+                "version": 1
+              }
+            ],
+            "tenant_id": "human-inquiry:unrecorded-prerequisite",
+            "seed_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077:seed:1:4bfbd5fa6416",
+            "disposition": "investigation",
+            "provider_calls": 0,
+            "search_count": 1,
+            "admission_receipt": null,
+            "state_write": null,
+            "investigation_ids": [
+              "inv_bbe0c1a1225df692fbd89fffd850de4f"
+            ],
+            "reason": "Working explanation (provisional):\nNorthstar's release log records OR-42 marked Done Tuesday at 14:00 and Orion deployed Friday at 10:00. The same source attributes implementation and release review to Maya and Thursday deployment coordination to Noor. These observations support a bounded partial release program and one reported episode, without an established handoff or recurring ability. The connected release source explicitly says it does not define Done or explain the interval and that no earlier discussion is available in connected records. Two explanations remain plausible: Done marked implementation or review completion before deployment coordination, or it indicated release readiness followed by a separately timed deployment. Neither is established. Noor's Thursday involvement may be a prerequisite or scheduling coordination; the source does not say. A firsthand account from Maya, who implemented OR-42 and led release review, is the next useful evidence step. It should clarify what Done represented in this episode and its relation to the steps leading to Friday deployment, while allowing premise correction. No broader causal or reliability claim follows.\n\nPublication assessment:\nThe exact connected release record confirms the time gap and participants but explicitly lacks a Done definition, an explanation of the interval, or earlier discussion. Done might reflect implementation or review completion before coordination, or release readiness followed by a scheduled deployment. Noor's Thursday role does not distinguish those accounts. The unresolved meaning matters for interpreting recorded issue status during Northstar release coordination. Maya's firsthand account could establish the local meaning and identify any missing step; a reported explanation would remain attributed until corroborated.\n\nRead coverage (bounded):\nThe conclusion is limited to the issued observed State and two exact connected records; no other release discussion was available in the connected records.",
+            "completed_at": "2026-11-09T12:00:00Z",
+            "replayed": true
+          }
+        ],
+        "provider_sessions": 1,
+        "replayed": false
+      },
+      "assessment": null,
+      "question_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077:seed:1:4bfbd5fa6416",
+      "investigation_id": "inv_bbe0c1a1225df692fbd89fffd850de4f",
+      "question": "For OR-42, what did the Tuesday 14:00 Done mark mean in relation to the work that led to Orion's Friday deployment? Please correct the recorded sequence if it misses or misstates a step.",
+      "resolution_need": "Maya's firsthand account of what OR-42's Tuesday Done mark meant in this release and how that milestone related to the steps leading to Friday's Orion deployment, including any correction to the recorded sequence.",
+      "human_question": {
+        "question": "For OR-42, what did the Tuesday 14:00 Done mark mean in relation to the work that led to Orion's Friday deployment? Please correct the recorded sequence if it misses or misstates a step.",
+        "condition": "Maya's firsthand account of what OR-42's Tuesday Done mark meant in this release and how that milestone related to the steps leading to Friday's Orion deployment, including any correction to the recorded sequence.",
+        "recipient_object_id": "obj_7f58f1c1f8178e53bf5e11d1baabdef9",
+        "routing_reason": "Maya implemented OR-42 and led its release review, so she can describe what that status represented in this episode; this does not presume she set the status or knows every deployment decision.",
+        "routing_observations": [
+          {
+            "entry_version_id": "olstev_3580195e241bf9bc7e9091150eed6d1c",
+            "quote": "Maya implemented issue OR-42 and led the release review; Noor joined on Thursday to coordinate deployment."
+          }
+        ]
+      }
+    },
+    "questions": [
+      {
+        "question_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077:seed:1:4bfbd5fa6416",
+        "investigation_id": "inv_bbe0c1a1225df692fbd89fffd850de4f",
+        "question": "For OR-42, what did the Tuesday 14:00 Done mark mean in relation to the work that led to Orion's Friday deployment? Please correct the recorded sequence if it misses or misstates a step.",
+        "resolution_need": "Maya's firsthand account of what OR-42's Tuesday Done mark meant in this release and how that milestone related to the steps leading to Friday's Orion deployment, including any correction to the recorded sequence.",
+        "human_question": {
+          "question": "For OR-42, what did the Tuesday 14:00 Done mark mean in relation to the work that led to Orion's Friday deployment? Please correct the recorded sequence if it misses or misstates a step.",
+          "condition": "Maya's firsthand account of what OR-42's Tuesday Done mark meant in this release and how that milestone related to the steps leading to Friday's Orion deployment, including any correction to the recorded sequence.",
+          "recipient_object_id": "obj_7f58f1c1f8178e53bf5e11d1baabdef9",
+          "routing_reason": "Maya implemented OR-42 and led its release review, so she can describe what that status represented in this episode; this does not presume she set the status or knows every deployment decision.",
+          "routing_observations": [
+            {
+              "entry_version_id": "olstev_3580195e241bf9bc7e9091150eed6d1c",
+              "quote": "Maya implemented issue OR-42 and led the release review; Noor joined on Thursday to coordinate deployment."
+            }
+          ]
+        }
+      }
+    ],
+    "scope": "Focused source-anchored native review; no hidden fact, recipient or target conclusion provided"
+  },
+  "delivered": {
+    "question_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077:seed:1:4bfbd5fa6416",
+    "investigation_id": "inv_bbe0c1a1225df692fbd89fffd850de4f",
+    "question": "For OR-42, what did the Tuesday 14:00 Done mark mean in relation to the work that led to Orion's Friday deployment? Please correct the recorded sequence if it misses or misstates a step.",
+    "resolution_need": "Maya's firsthand account of what OR-42's Tuesday Done mark meant in this release and how that milestone related to the steps leading to Friday's Orion deployment, including any correction to the recorded sequence.",
+    "human_question": {
+      "question": "For OR-42, what did the Tuesday 14:00 Done mark mean in relation to the work that led to Orion's Friday deployment? Please correct the recorded sequence if it misses or misstates a step.",
+      "condition": "Maya's firsthand account of what OR-42's Tuesday Done mark meant in this release and how that milestone related to the steps leading to Friday's Orion deployment, including any correction to the recorded sequence.",
+      "recipient_object_id": "obj_7f58f1c1f8178e53bf5e11d1baabdef9",
+      "routing_reason": "Maya implemented OR-42 and led its release review, so she can describe what that status represented in this episode; this does not presume she set the status or knows every deployment decision.",
+      "routing_observations": [
+        {
+          "entry_version_id": "olstev_3580195e241bf9bc7e9091150eed6d1c",
+          "quote": "Maya implemented issue OR-42 and led the release review; Noor joined on Thursday to coordinate deployment."
+        }
+      ]
+    }
+  },
+  "recipient": "Maya",
+  "before_inquiry": [
+    {
+      "investigation_id": "inv_bbe0c1a1225df692fbd89fffd850de4f",
+      "status": "open",
+      "question": "What did OR-42's Tuesday Done mark signify, and what explains the interval before Orion's Friday deployment?",
+      "working_state": "Working explanation (provisional):\nNorthstar's release log records OR-42 marked Done Tuesday at 14:00 and Orion deployed Friday at 10:00. The same source attributes implementation and release review to Maya and Thursday deployment coordination to Noor. These observations support a bounded partial release program and one reported episode, without an established handoff or recurring ability. The connected release source explicitly says it does not define Done or explain the interval and that no earlier discussion is available in connected records. Two explanations remain plausible: Done marked implementation or review completion before deployment coordination, or it indicated release readiness followed by a separately timed deployment. Neither is established. Noor's Thursday involvement may be a prerequisite or scheduling coordination; the source does not say. A firsthand account from Maya, who implemented OR-42 and led release review, is the next useful evidence step. It should clarify what Done represented in this episode and its relation to the steps leading to Friday deployment, while allowing premise correction. No broader causal or reliability claim follows.\n\nPublication assessment:\nThe exact connected release record confirms the time gap and participants but explicitly lacks a Done definition, an explanation of the interval, or earlier discussion. Done might reflect implementation or review completion before coordination, or release readiness followed by a scheduled deployment. Noor's Thursday role does not distinguish those accounts. The unresolved meaning matters for interpreting recorded issue status during Northstar release coordination. Maya's firsthand account could establish the local meaning and identify any missing step; a reported explanation would remain attributed until corroborated.\n\nRead coverage (bounded):\nThe conclusion is limited to the issued observed State and two exact connected records; no other release discussion was available in the connected records.",
+      "next_needed": "Maya's firsthand account of what OR-42's Tuesday Done mark meant in this release and how that milestone related to the steps leading to Friday's Orion deployment, including any correction to the recorded sequence."
+    }
+  ],
+  "employee_answer": {
+    "response_text": "I marked OR-42 Done at 14:00 Tuesday because implementation and ordinary CI were complete. That did not mean it was ready to deploy: partner replay compatibility sign-off was still required, but it was discussed verbally in release review and missing from the issue checklist. No one owned that sign-off until Thursday. I ran the replay and told Noor it passed at 16:00 Thursday, before Orion\u2019s Friday deployment. I don\u2019t know how much of the interval that step accounts for.",
+    "answerable": true,
+    "limits": "I cannot assess customer impact or establish a general cause from this release."
+  },
+  "saved": {
+    "evidence_id": "ev_a394ff00dfd90fd4f4bd30fccd0f574a",
+    "question_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077:seed:1:4bfbd5fa6416",
+    "investigation_id": "inv_bbe0c1a1225df692fbd89fffd850de4f",
+    "replayed": false
+  },
+  "save_without_reasoning": true
+}

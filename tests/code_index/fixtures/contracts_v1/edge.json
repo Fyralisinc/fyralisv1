@@ -1,0 +1,17 @@
+{
+  "edge_id": "edge_v1_6666666666666666666666666666666666666666666666666666666666666666",
+  "generation_id": "gix_v1_e9023a4e1217f739db3a47286e229ea5670ad7d8282d5d672ad8930391968278",
+  "source": {
+    "node_kind": "symbol",
+    "node_key": "symbol_v1_7777777777777777777777777777777777777777777777777777777777777777"
+  },
+  "relationship": "references",
+  "target": {
+    "node_kind": "symbol",
+    "node_key": "symbol_v1_8888888888888888888888888888888888888888888888888888888888888888"
+  },
+  "unresolved_target_locator": null,
+  "authority": "scip_exact",
+  "producer": "synthetic-scip",
+  "producer_version": "v1"
+}

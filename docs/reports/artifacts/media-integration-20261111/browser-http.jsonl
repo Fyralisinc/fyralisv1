@@ -1,0 +1,8 @@
+{"method": "PUT", "path": "/media/uploads/b1d65256-2331-4a3c-a998-9192546044f0-d1789b6b-ebbf-4a0f-a379-734c39b502dc", "status": 200}
+{"method": "PUT", "path": "/media/uploads/b1d65256-2331-4a3c-a998-9192546044f0-351e8525-a733-46cb-a6ea-077ad347ef3b", "status": 200}
+{"method": "POST", "path": "/media/contributions", "status": 200}
+{"method": "GET", "path": "/media/contributions/b1d65256-2331-4a3c-a998-9192546044f0", "status": 200}
+{"method": "GET", "path": "/media/contributions/b1d65256-2331-4a3c-a998-9192546044f0", "status": 200}
+{"method": "GET", "path": "/media/contributions", "status": 200}
+{"method": "GET", "path": "/media/uploads/b1d65256-2331-4a3c-a998-9192546044f0-d1789b6b-ebbf-4a0f-a379-734c39b502dc/original", "status": 200}
+{"method": "GET", "path": "/media/uploads/b1d65256-2331-4a3c-a998-9192546044f0-351e8525-a733-46cb-a6ea-077ad347ef3b/original", "status": 200}

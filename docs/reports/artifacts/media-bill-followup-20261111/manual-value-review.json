@@ -1,0 +1,19 @@
+{
+  "reviewer": "Coding assistant comparing frozen synthetic originals, expected-private rubric, actual saved questions, State, inquiry, cited answer and replay receipt; no additional model-judge contact",
+  "targeted_loop": "pass: upload -> local speech/CLI vision -> native intake -> same inquiry -> linked correction -> cited Ask -> model-disabled saved-answer reauthorization/original bytes",
+  "grounded_initial_question": "pass: specific bill and direct Maya bill-checking responsibility; approval role left unknown",
+  "complementary_understanding": "pass: invoice supplies billed17t/USD770; voice supplies possible receipt mismatch and unknown approval/payment; photo/PDF same source, not independent corroboration",
+  "followup_progression": "pass: exact original question is delivered in real review request; next question asks for receiving-note location instead of repeating what-check question",
+  "explicit_acknowledgement": "partial: working account acknowledges learned quantity uncertainty, but the employee-facing follow-up does not explicitly say what was learned",
+  "unflagged_name_precision": "pass in this case: actual speech renders Noor as Nor with0 unclear flags; pre-correction State keeps name/identity unverified, and requests consequential receiving evidence rather than transcript-wide approval",
+  "unit_precision": "remaining limitation: speech rendered intended tonnes as tons; pre-correction State used tonnes without explicitly qualifying that unit normalization. The later typed correction explicitly says16 tonnes. This does not establish robust unit preservation.",
+  "correction": "pass: same canonical inquiry; later account identifies R-41, attributes claimed receipt16t to Maya reading it, changes current name toNoor, preserves17t billed, USD770 and unresolved hold/payment/approval",
+  "directions": "pass: seek original R-41 and discrepancy/hold-release evidence; establish decision authority instead of assuming approval or payment",
+  "cited_answer": "pass within declared coverage: actual native cited answer distinguishes bill, fallible speech and later attributed correction; covers remaining evidence and authority needs",
+  "replay": "pass: fresh runtime with all models blocked, saved answer reauthorized, original bytes verified, no pending worker work and unchanged provider usage",
+  "coverage": "partial: saved Ask explicitly warns reconciliation incomplete, Evidence watermark11/semantic watermark0, bounded lexical/section coverage. Neither exhaustive ingestion nor bootstrap nor corpus-wide absence is qualified.",
+  "model_provenance": "actual eight Codex CLI calls pinned by host/request/usage receipts; saved Ask config retains default scripted metadata labels, so do not use those labels as backend identity proof",
+  "elicitation": "unqualified: fixed simulated employee sources, not a real worker or a model employee dynamically answering the generated question",
+  "production": "unqualified: no actual Slack workspace, phone microphone, noisy plant, other language, employee study, deployment or company-data operation",
+  "verdict": "Targeted full loop and useful knowledge progression pass. Follow-up acknowledgement, robust unit precision, exhaustive coverage, actual elicitation and production remain open."
+}

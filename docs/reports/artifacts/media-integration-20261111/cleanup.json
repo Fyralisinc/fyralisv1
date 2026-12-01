@@ -1,0 +1,9 @@
+{
+  "owned_browser_hosts": "both exited with passing pytest fixture cleanup",
+  "owned_synthetic_databases": "each fixture verifies exact OID and no active clients before DROP, then checks absence",
+  "final_test_database_catalog": [],
+  "free_bytes": 19228422144,
+  "company_copies_created": 0,
+  "company_pauses_or_allowances_changed": false,
+  "paid_provider_contacts": 0
+}

@@ -1,8 +1,0 @@
-Testing corrected luis generic
-Traceback (most recent call last):
-  File "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main-optional-keep/artifacts/evaluation/employee-focus-v1/correct_owners.py", line 35, in <module>
-    try:out=provider.test_learning_hypothesis(q)
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main-optional-keep/src/fyralis/providers/codex_cli.py", line 472, in test_learning_hypothesis
-    raise CodexCliProtocolError(
-fyralis.providers.codex_cli.CodexCliProtocolError: Codex CLI Learning hypothesis violated the contract: Learning assessment contains an unissued observation or unsupported quote

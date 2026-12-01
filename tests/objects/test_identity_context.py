@@ -128,23 +128,26 @@ def test_candidate_excerpts_are_separate_exact_sources_not_synthetic_joined_text
         anchor_identity_output(ctx, IdentityModelOutput(proposals=(p,)))
 
 
-def test_same_named_people_are_not_a_collective_without_collective_reference():
+def test_same_named_people_can_participate_in_a_supported_collective():
     ctx = IdentityContext(
-        trigger=IdentitySource(evidence_id=EvidenceId("s"), text="Alex"),
+        trigger=IdentitySource(
+            evidence_id=EvidenceId("s"), text="Both Alex and Alex need approval."
+        ),
         candidates=tuple(
             IdentityCandidate(object_id=ObjectId(key), name="Alex", kind=ObjectKind.PERSON)
             for key in ("one", "two")
         ),
     )
     p = IdentityModelProposal(
-        mention=IdentityMention(text="Alex", quote="Alex"),
+        mention=IdentityMention(text="Both", quote="Both Alex and Alex need approval."),
         action="match",
         targets=("one", "two"),
-        support=(IdentitySupport(evidence_id=EvidenceId("s"), quote="Alex"),),
-        reason="Unsupported attempt to turn alternatives into a group.",
+        support=(IdentitySupport(evidence_id=EvidenceId("s"), quote=ctx.trigger.text),),
+        reason="Both explicitly refers to the two distinct people named Alex.",
     )
-    with pytest.raises(IdentityValidationError, match="collective"):
-        anchor_identity_output(ctx, IdentityModelOutput(proposals=(p,)))
+    assert anchor_identity_output(ctx, IdentityModelOutput(proposals=(p,))).proposals[
+        0
+    ].targets == ("one", "two")
 
 
 @pytest.mark.parametrize("start,expected", [(3, True), (5, True), (6, False)])

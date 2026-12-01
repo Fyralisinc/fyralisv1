@@ -1,0 +1,46 @@
+{
+  "submission_id": "original-media",
+  "state": "published",
+  "understanding_state": "blocked",
+  "uploads": [
+    {
+      "upload_id": "original-media-0",
+      "state": "captured",
+      "kind": "audio",
+      "content_digest": "5b71bfb009b8d47a5f5d8ede2aaf3b5e9924b8fd2beec99a10f6cd905fe44640",
+      "original_url": "/media/uploads/original-media-0/original"
+    },
+    {
+      "upload_id": "original-media-1",
+      "state": "captured",
+      "kind": "image",
+      "content_digest": "9fa49f4bd3420a6d55c40fb5c826e2f9290e0b03a7d85c166d01970dba729f65",
+      "original_url": "/media/uploads/original-media-1/original"
+    },
+    {
+      "upload_id": "original-media-2",
+      "state": "captured",
+      "kind": "pdf",
+      "content_digest": "1eab5f0213592f5cea6eac456310d685bb8f6b5599fc41e492ba37d40fc3df10",
+      "original_url": "/media/uploads/original-media-2/original"
+    }
+  ],
+  "evidence_ids": [
+    "ev_d5e86fb4a4d1936f001dcba0791bcedb",
+    "ev_58a835cb1d043858188041b1ebd187dd",
+    "ev_67e1c538ccdddbc61c1cdc5b6d82146d",
+    "ev_67cce2cfb937a42ef3c61b129ab77a69",
+    "ev_0bded65afb6f1ca96e55064c84913f07",
+    "ev_458989d2c8eae6643870460f7226ceae",
+    "ev_f8978617709a194b13e6fc302ad3127c",
+    "ev_7a467a569773036acbf893b54fb976ef",
+    "ev_197ba21c8dd443a8e2bfec6192a0507f"
+  ],
+  "issue": null,
+  "question_id": null,
+  "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+  "subject_object_ids": [],
+  "occurred_at": null,
+  "caption": "CementCo: I am Maya and handle supplier-bill checks against delivery records. My voice note explains the pending check for this supplier bill B-017. The photo and PDF show the same bill, not independent corroboration. Please keep what I heard separate from what the documents actually show.",
+  "current": []
+}

@@ -1,7 +1,45 @@
 import pytest
 
-from fyralis.foundation import ObjectId
-from fyralis.semantic_loop.inquiry_lookup import (
+
+def test_inquiry_lookup_obeys_the_shared_pursuit_tool_cap():
+    from types import SimpleNamespace
+
+    from fyralis.providers.pursuit_dispatch import PursuitDispatch, pursuit_dispatch
+    from fyralis.semantic_loop.runtime import SemanticLoop
+    from tests.support.providers_native_belief_search import native_turn
+
+    context = native_turn().context
+    searches, reserved = [], set()
+
+    def reserve(key, kind):
+        if key not in reserved and reserved:
+            raise PermissionError("Shared tool allowance exhausted")
+        reserved.add(key)
+
+    def search(*args, **kwargs):
+        searches.append(args)
+        return SimpleNamespace(items=(), model_dump=lambda **kwargs: {"items": []})
+
+    loop = SimpleNamespace(
+        _investigation_store=SimpleNamespace(search_open=search),
+        _exposure_resolver=SimpleNamespace(expose=lambda *args: SimpleNamespace(objects=())),
+        preview_identity_turn=lambda request: SimpleNamespace(context=context, search_results=()),
+    )
+    request = SimpleNamespace(
+        tenant_id=context.tenant_id, principal=None, context=context, semantic_run_id="lookup-cap"
+    )
+    scope = PursuitDispatch("bounded", reserve, lambda *a, **k: None, lambda: None, True)
+    with pursuit_dispatch(scope):
+        SemanticLoop.lookup_investigations(loop, request, {"question": "Which route is approved?"})
+        with pytest.raises(PermissionError, match="allowance exhausted"):
+            SemanticLoop.lookup_investigations(
+                loop, request, {"question": "Which owner is available?"}
+            )
+    assert len(searches) == 1
+
+
+from fyralis.foundation import ObjectId  # noqa: E402
+from fyralis.semantic_loop.inquiry_lookup import (  # noqa: E402
     InvestigationLookupItem,
     rank_open_inquiries,
     review_inquiry_opening,
@@ -173,3 +211,34 @@ def test_lookup_uses_state_and_search_issued_catalog_not_only_bootstrap():
     assert captured == [(ObjectId("Rook Systems"), ObjectId("Loom"), ObjectId("Juniper Fleet"))]
     with pytest.raises(ValueError, match="issued Object handles"):
         SemanticLoop.lookup_investigations(loop, request, {**query, "focus_objects": ["h_forged"]})
+
+
+def test_novelty_review_allows_a_missed_fuzzy_candidate_without_faking_coverage():
+    delivered = item("known", "What governs backup deletion?", "Verify backup purge timing.")
+    later = item("later", "What governs cache deletion?", "Measure cache expiry timing.")
+    assert (
+        review_inquiry_opening(
+            (delivered, later),
+            reviewed_ids=("known",),
+            novelty_reason="This asks about recovery after deletion rather than purge timing.",
+            reuse_id=None,
+            access_compartments=(),
+        )
+        is None
+    )
+    with pytest.raises(ValueError, match="reviewing"):
+        review_inquiry_opening(
+            (delivered, later),
+            reviewed_ids=(),
+            novelty_reason="A distinct recovery question.",
+            reuse_id=None,
+            access_compartments=(),
+        )
+    with pytest.raises(ValueError, match="reviewed open candidate"):
+        review_inquiry_opening(
+            (delivered, later),
+            reviewed_ids=("known",),
+            novelty_reason=None,
+            reuse_id="later",
+            access_compartments=(),
+        )

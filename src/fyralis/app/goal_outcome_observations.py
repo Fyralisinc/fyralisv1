@@ -14,7 +14,7 @@ from fyralis.answering import (
 from fyralis.app.goal_declarations import GoalDeclarationAuthorizer
 from fyralis.app.goal_feedback import lock_feedback, next_inputs, release_inputs, unique_inputs
 from fyralis.app.goal_outcomes import GoalOutcomeService
-from fyralis.app.human_goal_evidence import append_goal_report
+from fyralis.app.human_goal_evidence import append_human_report
 from fyralis.evidence import EvidenceCommandConflict, EvidenceLedger
 from fyralis.foundation import Clock, PrincipalContext, RunId
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
@@ -110,7 +110,7 @@ def submit_observation(
                 ("corrects_evidence_id", str(request.corrects_evidence_id or "")),
                 ("response_kind", "attributed_outcome_observation_not_goal_revision"),
             )
-            appended = append_goal_report(
+            appended = append_human_report(
                 cast(Any, borrowed),
                 conn,
                 principal,

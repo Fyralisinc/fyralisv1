@@ -1,0 +1,1532 @@
+{
+  "sources": {
+    "manufacturing": "74d08367",
+    "founder": "9bc03608",
+    "Goal to Work": "91d49403",
+    "native WhatsApp": "29dbc766"
+  },
+  "scope": "Static preservation and contract comparison. See the pilot report for executable package and flow results. Historical fixtures and checkers are distinct from a fresh performance or model qualification.",
+  "guarantees": {
+    "manufacturing": 109,
+    "founder": 106,
+    "distinct": 109,
+    "manufacturing_additions": [
+      "qualified-product-answer-preservation",
+      "native-state-source-assessment",
+      "learning-source-read-correction-contract"
+    ],
+    "founder_independent_witness": "tests/execution/test_work_provider.py::test_native_local_tool_defaults_are_closed_after_composing_the_full_work_wire",
+    "divergent_records": [
+      {
+        "id": "active-path-lifecycle-and-learning-delivery",
+        "changed_sections": [
+          "contextual_report_review",
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 12
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "ask-material-coverage-identity-support",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 4
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "assimilation-boundary-correction-laws",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "body_sha256": 9,
+          "fixture_files": 17
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "assimilation-goal-reference-correction",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 1,
+          "body_sha256": 1
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "assimilation-known-source-review-recovery",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 13,
+          "body_sha256": 2,
+          "assertions": 1
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Approval is recorded before the source-support assessment. Require an unsettled approved result that requests support, then require settled acknowledgement and restore the approved review on replay."
+      },
+      {
+        "id": "assimilation-learning-graceful-settlement",
+        "changed_sections": [
+          "contextual_report_review",
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 15
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "atomic-author-host-owned-references",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "body_sha256": 5,
+          "review": 1,
+          "reject_assertions": 1,
+          "assertions": 1,
+          "setup": 1
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Native author version v14-state-normalization replaces v5-host-owned-selections in live selection and exact cold publication replay. The selected handle, saved response, and no-second-contact replay assertions survive."
+      },
+      {
+        "id": "author-only-core-assimilation",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "review": 3,
+          "setup": 3,
+          "reject_assertions": 1,
+          "assertions": 1,
+          "body_sha256": 1
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Native author version v14-state-normalization replaces v5-host-owned-selections in live selection and exact cold publication replay. The selected handle, saved response, and no-second-contact replay assertions survive."
+      },
+      {
+        "id": "bounded-related-hydration",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "review": 2
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "company-learning-intent-conformance",
+        "changed_sections": [
+          "contextual_report_review",
+          "implementations",
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 42
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "HumanInquiryService now owns both process_answer and authorize_capability_disclosure instead of the older CapabilityInquiryService name. Retain the access, reply, recovery and publication proofs."
+      },
+      {
+        "id": "current-reference-binding",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "body_sha256": 1,
+          "fixture_files": 1
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "document-continuation",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "body_sha256": 1
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "exact-authored-context-and-checked-original-acquisition",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "body_sha256": 2,
+          "setup": 2
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "explicit-state-lookup-handoff",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "body_sha256": 1,
+          "fixture_files": 1
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "goal-basis-original-read",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "body_sha256": 1
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "goal-completed-chat-history-recovery",
+        "changed_sections": [
+          "contextual_report_review",
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 4
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "goal-dominant-host-work",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 7
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "goal-flow-core-continuity",
+        "changed_sections": [
+          "contextual_report_review",
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 21
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "goal-host-work-owned-boundaries",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 9
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "goal-native-identity-continuity",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 10
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "goal-read-citation-flow",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "body_sha256": 1,
+          "fixture_files": 1
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "host-owned-model-bookkeeping",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "body_sha256": 4,
+          "fixture_files": 5,
+          "review": 2,
+          "reject_assertions": 1,
+          "assertions": 1
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Native author version v14-state-normalization replaces v5-host-owned-selections in live selection and exact cold publication replay. The selected handle, saved response, and no-second-contact replay assertions survive."
+      },
+      {
+        "id": "incremental-batch-workspace",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "body_sha256": 1
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "learning-audit-closure",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 1
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "learning-complete-authorization-batching",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 5
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "learning-complete-host-performance-qualification",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 9
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "learning-complete-operation-reuse",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 10
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "learning-cross-cycle-core-closure",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 1
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "learning-host-contact-checkpoint-and-page-reuse",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 5
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "learning-provider-callback-phase-continuity",
+        "changed_sections": [
+          "contextual_report_review",
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 25
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "learning-provider-inquiry-complete-operation-batching",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 3
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "learning-publication-prerequisites",
+        "changed_sections": [
+          "implementations"
+        ],
+        "test_contract_fields": {},
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "The current _learning_source_read_feedback implementation covers unavailable and ambiguous addresses. Keep the gated native repair and publication checks."
+      },
+      {
+        "id": "learning-verified-receipt-and-source-work",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 16
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "model-host-bookkeeping-ownership",
+        "changed_sections": [
+          "contextual_report_review",
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 4,
+          "body_sha256": 1
+        },
+        "founder_only_targets": [
+          "tests/execution/test_work_provider.py::test_native_local_tool_defaults_are_closed_after_composing_the_full_work_wire"
+        ],
+        "manufacturing_only_targets": [],
+        "rule": "Add founder-only full composed Work tool closure plus invocation. Keep the manufacturing native host fields, permissions, receipt identity, restart and bounded transport regressions."
+      },
+      {
+        "id": "native-goal-read-ownership",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 5
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "native-host-operation-work",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 14
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "native-read-identity-publication-work",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "body_sha256": 2,
+          "fixture_files": 1
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "native-staging-composed-work",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "body_sha256": 1
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "pilot-native-interaction-qualification",
+        "changed_sections": [
+          "contextual_report_review",
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 13
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "product-comparison-packet-delivery",
+        "changed_sections": [
+          "contextual_report_review",
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 2
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "product-context-budget-discoverability",
+        "changed_sections": [
+          "contextual_report_review",
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 5
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "product-original-source-input-boundary",
+        "changed_sections": [
+          "contextual_report_review",
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 5
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "scoped-goal-and-context-work",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "body_sha256": 6,
+          "review": 1
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "search-budget-envelope",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "review": 1,
+          "fixture_files": 1
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "semantic-contract-ownership",
+        "changed_sections": [
+          "contextual_report_review",
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 17,
+          "body_sha256": 1
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "single-admission-and-draft-identity",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "body_sha256": 3,
+          "review": 1,
+          "reject_assertions": 1,
+          "assertions": 1
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Native author version v14-state-normalization replaces v5-host-owned-selections in live selection and exact cold publication replay. The selected handle, saved response, and no-second-contact replay assertions survive."
+      },
+      {
+        "id": "single-final-state-selection-and-selected-hydration",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "body_sha256": 1
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "single-original-budget-correction",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 2
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "structural-host-work-owner-bounds",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 24
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      },
+      {
+        "id": "validated-provider-completion-and-native-fault-settlement",
+        "changed_sections": [
+          "tests"
+        ],
+        "test_contract_fields": {
+          "fixture_files": 7
+        },
+        "founder_only_targets": [],
+        "manufacturing_only_targets": [],
+        "rule": "Keep manufacturing current inputs, the merged implementation and both donors\u2019 executable assertions."
+      }
+    ],
+    "all_changed_donor_test_bodies": "Compared every assert and with/raises expression in the 37 differing shared test targets (36 distinct function bodies), alongside the additional founder-only native wire witness, beyond the selected manifest expressions. Only three founder expressions differ from the current implementation, all inherited from the common base. Their author version and source-approval replacements are listed per guarantee.",
+    "assertion_comparison": [
+      {
+        "lane": "P",
+        "target": "tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay",
+        "kind": "assertions",
+        "expr": "saved['request']['native_author_contract'] == 'native-subject-state-v5-host-owned-selections'",
+        "introduced_post_base": false
+      },
+      {
+        "lane": "P",
+        "target": "tests/app/test_host_owned_author_version.py::test_current_author_policy_names_the_host_owned_wire_boundary",
+        "kind": "assertions",
+        "expr": "VERSION == 'native-subject-state-v5-host-owned-selections'",
+        "introduced_post_base": false
+      },
+      {
+        "lane": "P",
+        "target": "tests/app/test_source_review_native_recovery.py::test_source_review_sdk_correction_publication_and_cold_recovery",
+        "kind": "assertions",
+        "expr": "approved['settled']",
+        "introduced_post_base": false
+      }
+    ]
+  },
+  "reviewed_current_constraints": {
+    "fixture_files": {
+      "architecture/runtime_paths.json": {
+        "review": "architecture",
+        "prior_sha256": [
+          "c6730f155912bca6e6dc4eebafbb4d0737a43f167d4ccc74baedb52e6946f9ae"
+        ],
+        "candidate_sha256": "e143a9ffcf8fafb85eda1b4f8a4acb48b793e73c9f8933f180835ef63d978fc5"
+      },
+      "migrations/manifest.json": {
+        "review": "migrations",
+        "prior_sha256": [
+          "01e963a3743ef26dd1cf3b97f62b0b52fb130890d112bea4e5b367208da3abb1"
+        ],
+        "candidate_sha256": "07b7c92d621be8b0cc7b57d0817a6b8dc487acb6b6949db574a2bba05ab9effb"
+      },
+      "scripts/serve_company_preview.py": {
+        "review": "host",
+        "prior_sha256": [
+          "a13f543b4410a716c72d07ffc72347b40ba09297a5bbc426a5dd0201a1df5862"
+        ],
+        "candidate_sha256": "1ba5f40bfc65c5e00d5823c54710edfa8fe274dfb6d82f829560063148de5066"
+      },
+      "src/fyralis/answering/goal_gap_store.py": {
+        "review": "goals",
+        "prior_sha256": [
+          "fe1ac52525060bf2eb6e88e378e0d39d1241b48e43f7d283e6c36af937d2272b"
+        ],
+        "candidate_sha256": "743f7dff82aea3c434363876c54c94662a419b3178d1055c198c83bb70773cb1"
+      },
+      "src/fyralis/answering/product_requests.py": {
+        "review": "ask",
+        "prior_sha256": [
+          "82e66c2d78cee5c2514d73c092c0cd1ab9efe4f64025ae3591a27768e8968bc4"
+        ],
+        "candidate_sha256": "71e7d92c461784e78bc78fe7a0fffa9535337b1e8bbeb09b7da3684534b8199a"
+      },
+      "src/fyralis/answering/service.py": {
+        "review": "ask",
+        "prior_sha256": [
+          "d63b93a82b6582e40a2d08a7df20fe444bfbcc6f1c06482a314d64dc89b16f14"
+        ],
+        "candidate_sha256": "210d9180d6b45d6e058f7b88bfe866722a56d732707207d992c0fbd1b7c8b8f9"
+      },
+      "src/fyralis/answering/types.py": {
+        "review": "ask",
+        "prior_sha256": [
+          "ade53290428246ae0f54e922705557bd2c02fb08510747bbf9f9073db3ece735"
+        ],
+        "candidate_sha256": "b79168435ee1c814e2c908a5d88b9597b7f599f0341816190dfdfc783dd76cb8"
+      },
+      "src/fyralis/app/capability_execution.py": {
+        "review": "work",
+        "prior_sha256": [
+          "2cc21a2ca37996a4cc18e3000eab408276238719d2177c0e06b943c06f2a57b5"
+        ],
+        "candidate_sha256": "d567cd2d8ec316462650d99f06babf41482686e14a6b5addafd28660e3d7d915"
+      },
+      "src/fyralis/app/compose.py": {
+        "review": "host",
+        "prior_sha256": [
+          "f7186b32af69951f51e828a028eff3eefaa18a558e10868db56b6f1e594cd949"
+        ],
+        "candidate_sha256": "910743184c225fbe8c7405db2047268166ee0be7c47de2932b5b34bd8a0efb0f"
+      },
+      "src/fyralis/app/goal_gaps.py": {
+        "review": "goals",
+        "prior_sha256": [
+          "d45ddc6d7af49c218ef57dc44020a050a6a8ac43a31d8da964c7a5d8633e15b4"
+        ],
+        "candidate_sha256": "6c83bc2b47b88f03045eb51034738d1d99bb3efe53aedc5170d7964be5ddf50a"
+      },
+      "src/fyralis/app/goal_next.py": {
+        "review": "goals",
+        "prior_sha256": [
+          "91faa7649b7aeb29d1ea5d85e0967ecbfb7304e993f5ff2a4e4469862a4430fb"
+        ],
+        "candidate_sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c"
+      },
+      "src/fyralis/app/goal_next_acceptance.py": {
+        "review": "goals",
+        "prior_sha256": [
+          "32effaa46e74e57301227e0310d19420610803b867d4c4f6274660d3de706fea"
+        ],
+        "candidate_sha256": "9250bc5c36a3268358a1f0172f49801928cd6b8629799fc120fe418b3e33fd2f"
+      },
+      "src/fyralis/app/goal_outcomes.py": {
+        "review": "goals",
+        "prior_sha256": [
+          "21b83339416a51c57a1e9bfe87150bf3e4a139599a6ce3e105f17d0c25749348"
+        ],
+        "candidate_sha256": "e2f612018dd612b614dae269d793fae1ca0718a401f1b3fb2f8888fb51c091a0"
+      },
+      "src/fyralis/app/goal_reasoning.py": {
+        "review": "goals",
+        "prior_sha256": [
+          "13fb994acb8211bef9f51ba65ae93df2b91e0f2a77625b1fe0214b8762a6e64f"
+        ],
+        "candidate_sha256": "2b434df4e4a26d9b4bc37e32d2a2697c8e5824bfd34592ab9e359b345548043b"
+      },
+      "src/fyralis/connectors/notion/client.py": {
+        "review": "sources",
+        "prior_sha256": [
+          "78da45bd91141f9fa993b9bf49a2b1a9097dadc42e0534ce37d6fe2e69897445"
+        ],
+        "candidate_sha256": "d09e7eb803f6c5c85cee734273f810a17f133aaf888b13975767c6533a803904"
+      },
+      "src/fyralis/evidence/api.py": {
+        "review": "permissions",
+        "prior_sha256": [
+          "d42d5a40b2c0f5dd9314fd0e78c5580d26a0f7e08f6ccb3feeb9c7075b7337ac"
+        ],
+        "candidate_sha256": "1d3fa46b4e4ad669ff73c784411a083c56f612b34da8114756edf8f5fd0c0bab"
+      },
+      "src/fyralis/evidence/postgres.py": {
+        "review": "permissions",
+        "prior_sha256": [
+          "d04b0d73894fa3d7d5b901cee0c22d5f8f7245d63a42e7260a1a98334bda9c52"
+        ],
+        "candidate_sha256": "1b38ac6dc5207defb9bdc0b7588b1ddd3dbbfc3d5fc7a524a23f339bb4fabbd7"
+      },
+      "src/fyralis/ingestion/__init__.py": {
+        "review": "sources",
+        "prior_sha256": [
+          "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9"
+        ],
+        "candidate_sha256": "82b8b2d4450c8758e9038ed55e2b2ae7dce869f597640f105faef95c0be2baa7"
+      },
+      "src/fyralis/product/ask.py": {
+        "review": "ask",
+        "prior_sha256": [
+          "42f73161ac941ce76ee0e1e93139cd8dc66b90f28dc7ca86c8f214d50051efb8"
+        ],
+        "candidate_sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78"
+      },
+      "src/fyralis/product/goals.py": {
+        "review": "goals",
+        "prior_sha256": [
+          "ace99e907e061ba98166f2855b1f09c3babd232071e6e750e70f457496bb822d"
+        ],
+        "candidate_sha256": "95088711653194a474b988ff6bb05f40cd186a4cf31d7b09f0cde4808d6f4b7a"
+      },
+      "src/fyralis/providers/answer_wire.py": {
+        "review": "ask",
+        "prior_sha256": [
+          "6f4d380e0cde90dc240e7607417183c75a2ae5cd1e2ceefdba509c8fc2daf831"
+        ],
+        "candidate_sha256": "5690bdb03a55dfc6b5e3b728ab8da2c2bd3ad96c6a3644e85571dc85099b778d"
+      },
+      "src/fyralis/providers/codex_cli.py": {
+        "review": "ask",
+        "prior_sha256": [
+          "612fdb62b211320f771cdee4b92526e18d7ef968d651f6f43b10f6e913579fb2"
+        ],
+        "candidate_sha256": "945d25f0cb956500aef229f206dee2c0fdc54fdc73ff4fee7c82610a3277e165"
+      },
+      "src/fyralis/providers/codex_transport.py": {
+        "review": "ask",
+        "prior_sha256": [
+          "a22cec96e4ab502915036ac04c67470276bef5df0d58763a75c4d1e363273161"
+        ],
+        "candidate_sha256": "71069f02e3ee8dc015ccd39bb04dc4ec48fad5b677f3236e18673393d26ab578"
+      },
+      "src/fyralis/providers/goal_gap_wire.py": {
+        "review": "goals",
+        "prior_sha256": [
+          "07de023f401ba5500df64e36cb11557d5a2114aaea4862bb19ccf03692abf018"
+        ],
+        "candidate_sha256": "e555adb37b91af8c98e6c140320a6fb699c7544163aeec70c4351d06c0340a13"
+      },
+      "src/fyralis/providers/goal_next_wire.py": {
+        "review": "goals",
+        "prior_sha256": [
+          "dd4aca8ffa07535ab37e2d4c8cc467626873003d460cc03777782dfbe04f9e16"
+        ],
+        "candidate_sha256": "5b55d47035cba867240ca67d991d8e8ca627b5f32b32063b640f756d583515ae"
+      },
+      "src/fyralis/providers/product_ask_cli.py": {
+        "review": "ask",
+        "prior_sha256": [
+          "e6a440a5aa77d89e05949458701c6cae480258d59481c8328add8d03d10ee618"
+        ],
+        "candidate_sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a"
+      },
+      "src/fyralis/providers/work.py": {
+        "review": "work",
+        "prior_sha256": [
+          "0baccf7166e8da40b7769788044d577fdcb6db72ad05deffbe00c677ee2071d3",
+          "da23b185381c6b417ed45fa829493e9e1fbc1a97c4db84f0000717244a517abf"
+        ],
+        "candidate_sha256": "c1401525e82d1b9cea4997f52c7a7e8ee71fc19f5e34860eb8607c78e348a4e7"
+      },
+      "src/fyralis/retrieval/postgres.py": {
+        "review": "permissions",
+        "prior_sha256": [
+          "9d2bd30a02a6c9140f1df6fc1aae06a92bc983119f25f58ad1dda44f491217ee"
+        ],
+        "candidate_sha256": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5"
+      },
+      "src/fyralis/semantic_loop/__init__.py": {
+        "review": "ask",
+        "prior_sha256": [
+          "0b04e30283f257efa62c9c1ce3cc1b5d3f5e44808cb276748a431fe7d1670064"
+        ],
+        "candidate_sha256": "301ed0b5e75951e0ca2a17a151af3930939edd9742caeac8a6e378a1252279de"
+      },
+      "src/fyralis/semantic_loop/goal_gap_admission.py": {
+        "review": "goals",
+        "prior_sha256": [
+          "bc9fb61c675573c2aff04f37d5071b0a030205eb683d3644da1d06c6443ab487"
+        ],
+        "candidate_sha256": "c51ac75dd1491a74764c18375f58bbe05759d29723aa34f8a93628056d9b1580"
+      },
+      "src/fyralis/semantic_loop/investigations.py": {
+        "review": "permissions",
+        "prior_sha256": [
+          "637c4c68eb74a1202be32087bbac5f671610c0b5d7490c517cb11d5f687176bc"
+        ],
+        "candidate_sha256": "5894bb60de1db1b2650d73cf1d0844af5bf4dc78b1d5047eb703a85694e33470"
+      },
+      "src/fyralis/semantic_loop/prompts.py": {
+        "review": "ask",
+        "prior_sha256": [
+          "a5e8610f11e9dc64fb8993938add6f1c9baca891a5d0c514a9ffefbb9f32fd7a"
+        ],
+        "candidate_sha256": "d0497e23338b68599b92ba75d9d3f190f3152b49a75357011c8d21fc7b736b48"
+      },
+      "src/fyralis/semantic_loop/runtime.py": {
+        "review": "ask",
+        "prior_sha256": [
+          "e3aa6be1945dd59635a0e24932a838f6bda326b6d3980b1fe1836f126e9fd4ea"
+        ],
+        "candidate_sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150"
+      },
+      "src/fyralis/semantic_loop/types.py": {
+        "review": "ask",
+        "prior_sha256": [
+          "bf0c1a218cb059fef7dd35e89d1cfabe6015f67b8d977310707745c7e69cbe74"
+        ],
+        "candidate_sha256": "0d6b1a42945ddd1838540cf7dbc8ffb55a46438eba922b4db6202b40e2396966"
+      },
+      "tests/conftest.py": {
+        "review": "migrations",
+        "prior_sha256": [
+          "14535f74889cd150516a6a84918013ad88e42d088c438f1013cdee7d7df456ff"
+        ],
+        "candidate_sha256": "db2d3a140be26289a1ce74310bce0857a4e43745dafcb7f14cf5f7b3cf64f070"
+      },
+      "tests/evidence/test_citation_metadata_reads.py": {
+        "review": "permissions",
+        "prior_sha256": [
+          "34fc53b2af0af780d68e049af4c839290d83d8314e63d4b32e5e097c204250b2"
+        ],
+        "candidate_sha256": "6bbc4224a7f1cfc2474bb8fdfbbe080b1b934684020dc68504de06c2fd06b397"
+      },
+      "tests/execution/test_work_identities.py": {
+        "review": "work",
+        "prior_sha256": [
+          "3fcee8c5ce8f5c85dd9330d425e27b12dd6999df3c37375909c49ab36b31cd58"
+        ],
+        "candidate_sha256": "b713bfecd62fef2e58e8560dfb2345a9c5b20344df3a3f9be297056aee654779"
+      },
+      "tests/execution/test_work_provider.py": {
+        "review": "work",
+        "prior_sha256": [
+          "0d527fee4364db314426b4f5aea1905a70e45f3f712d5379634da253b8b8ca36",
+          "0e97ad11a572ba2a90c31b871fad9fa40f16a92f5f00b87e28ec7dccbcd60ff1"
+        ],
+        "candidate_sha256": "d830a3227b0777b6b42ca2b9174c46d0076e09371921c44976e9fbce30de6bc6"
+      },
+      "tests/goals/test_current_inquiries.py": {
+        "review": "permissions",
+        "prior_sha256": [
+          "831fc9f3cbba7f4dad4733c982ac040b42f81c163348938c00c737346be3e9ef"
+        ],
+        "candidate_sha256": "9968c0d0aad47a8d9750eb7b00899a1cdde9a3f6d849be8df63c52600ef49d1f"
+      },
+      "tests/goals/test_goal_gap_store.py": {
+        "review": "goals",
+        "prior_sha256": [
+          "42057b1962c3f0f1fdc01b6fec831b3ea7202fbb058a787b242210e38eee5236"
+        ],
+        "candidate_sha256": "9c98c881723bfa4e7f2797e16dc0538323c925fb783c6bdfdd8df9f9af892e2d"
+      },
+      "tests/goals/test_goal_next_core.py": {
+        "review": "goals",
+        "prior_sha256": [
+          "589322666aab3835aca940903a62dcbc11adc70bc319ab66f7b14c63506226fb"
+        ],
+        "candidate_sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec"
+      },
+      "tests/goals/test_goal_next_maintenance.py": {
+        "review": "goals",
+        "prior_sha256": [
+          "0c58c4ede1eaeacb2a98528a38b39af682ea007e6168fbb873b82a39ea725dd6"
+        ],
+        "candidate_sha256": "58a3f43cbb06946b3833cf4bfabdaf1cf3249445c83f93e7466cda29fc2bfa02"
+      },
+      "tests/goals/test_saved_next_denial.py": {
+        "review": "permissions",
+        "prior_sha256": [
+          "3cce5c695ed311af3938628a581ad96e7a06565be268b8d0e4a8a304e64b4272"
+        ],
+        "candidate_sha256": "0804bd4ab922d50d4aefd4f3790310bd489eea1829eca725f225d41d9da39bba"
+      },
+      "tests/product/test_ask_http.py": {
+        "review": "ask",
+        "prior_sha256": [
+          "559ea2a3a010c9d8fcb1e8613775f57616919dc8e1742bbcbcad8d2ff1fbc383"
+        ],
+        "candidate_sha256": "7393fc7db4d5c9c0ac93c4cb72090744f896af1c775e69b179e73dcf5aba306f"
+      },
+      "tests/product/test_company_preview.py": {
+        "review": "host",
+        "prior_sha256": [
+          "77a151ec9c83d23c8e88f6d9ec48fc4a3f4a5775b6d2bbd131f585035cef6f85"
+        ],
+        "candidate_sha256": "b11c3a053ec74e764d5e5c9c7c1f044f08d5f0b762a14ef1b8203aa602cfdefb"
+      },
+      "tests/providers/test_goal_gap_answer.py": {
+        "review": "goals",
+        "prior_sha256": [
+          "1c7a500604bf49089bb600504b0564428260d4372e544ea5959b96653339cdbc"
+        ],
+        "candidate_sha256": "f4a88a8dc2fd283a2a0daba368732f454613bc572895afe8abc6b4744c9a1b5b"
+      },
+      "tests/providers/test_goal_next_answer.py": {
+        "review": "goals",
+        "prior_sha256": [
+          "8cb21d609a084a4155200f9d9cbc3995b2aba12a4eb74ebbbb1d5d6a2a6bfa92"
+        ],
+        "candidate_sha256": "bd1a88a49b66daf0a5414dc90cae9923d9cece572a37e256461ceeea0809c90f"
+      },
+      "tests/providers/test_model_host_ownership.py": {
+        "review": "work",
+        "prior_sha256": [
+          "8e8116e27b8b377fc5c540d2096da2b7e61524ea9f5272b5e31dd27ff10b6123"
+        ],
+        "candidate_sha256": "5b7a69f2026b10b6c56c0e5d9701d58773da0f73a47ef23047b706a3051b4f94"
+      },
+      "tests/providers/test_product_ask_host_contract.py": {
+        "review": "ask",
+        "prior_sha256": [
+          "29128d2917de6d01248213cc1e8febc9f4bf9c2847a5fa15d89a5592eaae6fa0"
+        ],
+        "candidate_sha256": "4eb2099d72c0b26ae86416c50cbfcfdc0986c185d57b3a9a98b6e0bd6c043488"
+      },
+      "web/src/api/client.ts": {
+        "review": "frontend",
+        "prior_sha256": [
+          "942f97274c9e1a6e18032b39670c90500f433946a8aa715e98bf0fc46a4319e4"
+        ],
+        "candidate_sha256": "cc8d9a050c9e8c71da71895627fe1596489ed9164f1e5d3656bdbb4a22a020b1"
+      },
+      "web/src/app/GoalConversation.tsx": {
+        "review": "frontend",
+        "prior_sha256": [
+          "a9b7fb62a4c49f9a6ad33062a5d21db2771a3df70a2180170814d46d9ed8778f"
+        ],
+        "candidate_sha256": "3bd3a33bbe600949f75e24be10ba95284d4d394334bef73f6ba507e9ede4dc26"
+      }
+    },
+    "reviewed_test_bodies": {
+      "tests/product/test_ask_http.py::test_ask_requires_authentication_and_projects_only_released_answer": {
+        "before": "90e15a2e4a7fa02c47610417cacc3e6120b65303830e87efb174a3a48583dc02",
+        "candidate": "0f349356ace5607443d0c813c5c516d20e0bb2f9d23a47aff774db386d52263a",
+        "review": "Adds explicit manufacturing-original context/config parity across text and HTTP Ask while retaining normal authenticated release."
+      },
+      "tests/execution/test_work_identities.py::test_reserved_context_replay_keeps_identity_and_next_reservation_changes_it": {
+        "before": "266dd116293cd80e0c129c40d779f208ba7c543b509834f61fb8311b483dc43b",
+        "candidate": "78aedc9fd6fd76b0bc0364e1f0309e72d344600e265195886502212ac8c19963",
+        "review": "Use the public build_work_context projection while verifying reservation identity, replay and the next distinct reservation."
+      },
+      "tests/execution/test_work_identities.py::test_native_uncertain_write_reconciles_original_identity_after_cold_restart": {
+        "before": "238dd2f47bbb7956dfaaa854840bd257d0a878de5aa1f70215265234a61a03a8",
+        "candidate": "222ce70863c35fc0cec984ccc9f608c4b48e26524f2d2903e68089d7e2eccd2a",
+        "review": "The tool reconciliation fixture now returns a typed confirmed_readback receipt bound to the original uncertain command. Cold restart, one native effect and exact recovery assertions remain."
+      },
+      "tests/execution/test_work_identities.py::test_native_wait_episode_keys_replay_and_stale_reply_controls": {
+        "before": "f36d2e19130fdd1c92725d7b006e7d7e15ec883ce651181fdcfacd0f6e830edf",
+        "candidate": "b6578917b8fd7ae64d2539ae45fdc1452fadf8aa9dad531d4504bd85c778f813",
+        "review": "Use current Work projection while preserving host-owned wait episode keys, replay and stale reply checks."
+      },
+      "tests/providers/test_model_host_ownership.py::test_work_completion_does_not_request_already_computed_receipt_list": {
+        "before": "5cbc9791946c09aaf1e57f55a5aa7f30ce608af1f8c6ca0084d627a1bef7aade",
+        "candidate": "4e1c6d0d93a40b22689277a6025192596f4e0242735048d0d052bc3cc76345f7",
+        "review": "Build the native model WorkFrameView through the host projection and retain required wire omissions."
+      },
+      "tests/execution/test_work_provider.py::test_host_owned_fields_complete_on_first_attempt_through_native_transport_and_runner": {
+        "before": "3227af9495b55dd4f3fa910d8a644d4285ed0bce673c2c622c03ea1be053e57c",
+        "candidate": "cbdb3367e8f00ab46de9af89b1c487a667aa1c9137735350147664059c52ab82",
+        "review": "Initial wire now has exactly two unique options, plan and inspect. Replayed plan, host-owned fields, one actual effect and three model calls are still required."
+      },
+      "tests/execution/test_work_provider.py::test_current_bound_tools_and_host_owned_handoffs_complete_first_attempt": {
+        "before": "3f23dc6bed2c225b2057c5348d99f942b5b85e981c92675f3f934e6986c137dc",
+        "candidate": "077c247768f60dc8b80b76b5da463a694cd095ad0035fc6fef3273d2894b9c7b",
+        "review": "Use the current issued Work projection while retaining handoff, binding, first-attempt and native dispatch assertions."
+      },
+      "tests/execution/test_work_provider.py::test_native_local_tool_defaults_are_closed_after_composing_the_full_work_wire": {
+        "before": "18dfc5a887c6edefde6bec9ebc6fa9255300b9fbfd19713877af50695a649f5f",
+        "candidate": "8fbb818955cb975bbf5e8275342d42a56d8821fd28e522a32dcedb11459be599",
+        "review": "Founder source contributed this independent full-wire native invocation. build_work_context now supplies the projection. Ref closure, all properties required, no defaults, one contact and the actual issued tool remain asserted."
+      },
+      "tests/goals/test_saved_next_denial.py::test_saved_next_uncited_inquiry_withdrawal_maps_denial_and_restores_exact_answer": {
+        "before": "7300f0848f8f77b28aade787ecc41a47d39e143307f592b752f43157f5dd7fa9",
+        "candidate": "f722b622fb9d596fa1d17fcba52197db0608bd8c92484c42f1e6c236d4c370f2",
+        "review": "Saved-answer custody maps the typed SemanticInputDenied (a SemanticRunConflict) to QuestionNotAnswered before GoalNextDenied. Both cause layers, HTTP rejection and exact restored answer are retained."
+      },
+      "tests/app/test_source_onboarding_runtime.py::test_composed_hub_authenticates_and_mounts_only_jira": {
+        "before": "a33804341273cc9e41b9347de8507c28ffc9a1c2fc4a5bd2a72e73384ae0c1a3",
+        "candidate": "f82a1bee8fe2f334571853e37061767712ef3b88752f2fd4f9929c96ee5eff0e",
+        "review": "Current OAuth callback durably stages the grant. Before mount correction the native site operation fails 400 with actionable Secret projection feedback; zero source calls and no active install. The same grant succeeds after projection, avoiding the old redundant second OAuth operation; five required native reads and restart checks are bound."
+      },
+      "tests/deployment/test_migration_bundle.py::test_source_migration_bundle_matches_the_immutable_hash_lock": {
+        "before": "3a5d0c3ddc0c3aa34fb8d721066367c3f35a08007fa29dfd697b34558287f5a8",
+        "candidate": "03a7186968271ec3aea62545c73f0c85bdb54920d56fe11cbbecbfcc9b9dce82",
+        "review": "Only the manifest count changed from 224 to 276. Exact origin, immutable file hashes and file membership assertions survive."
+      },
+      "tests/deployment/test_migration_bundle.py::test_fresh_wheel_runs_outside_the_checkout": {
+        "before": "a8a8182916108545724a6ec90379437789b9b0f31cc145253c3f749f0afd5493",
+        "candidate": "1886152b120a04875a3ca8ab214a8d16cf6da6641f841bd9bcba24dd9e1765f8",
+        "review": "Only the two CLI counts changed from 224 to 276. Installed package origin, version, release and independent import remain required."
+      }
+    },
+    "reviewed_assertion_replacements": {
+      "len(choices) == 1": [
+        "len(choices) == len(options) == 2",
+        "set(options) == {\"inspect\", \"plan\"}"
+      ],
+      "isinstance(denied.value.__cause__, SemanticRunConflict)": [
+        "isinstance(denied.value.__cause__, QuestionNotAnswered)",
+        "isinstance(denied.value.__cause__.__cause__, SemanticInputDenied)"
+      ],
+      "stale.status == 409": [
+        "stale.status == 400",
+        "b\"Wait for the Secret projection\" in stale.body",
+        "not (tmp_path / \"active/jira-installation.json\").exists()"
+      ],
+      "authorize().status == 303": [
+        "grant.status == 303"
+      ],
+      "len(oauth_requests) == 4 and len(requests) == 4": [
+        "len(oauth_requests) == 2 and len(requests) == 5"
+      ],
+      "bundle.migration_count == 224": [
+        "bundle.migration_count == 276"
+      ],
+      "'\"migration_count\":224' in inspection.stdout": [
+        "'\"migration_count\":276' in inspection.stdout"
+      ],
+      "'\"migration_count\":224' in release.stdout": [
+        "'\"migration_count\":276' in release.stdout"
+      ]
+    },
+    "affected_ids": [
+      "active-path-lifecycle-and-learning-delivery",
+      "ask-material-coverage-identity-support",
+      "assimilation-boundary-correction-laws",
+      "assimilation-learning-graceful-settlement",
+      "assimilation-selective-state-originals",
+      "company-learning-intent-conformance",
+      "goal-callback-and-source-work",
+      "goal-completed-chat-history-recovery",
+      "goal-dominant-host-work",
+      "goal-flow-core-continuity",
+      "goal-host-work-owned-boundaries",
+      "goal-native-identity-continuity",
+      "goal-proposal-scoped-inquiry-bookkeeping",
+      "goal-read-citation-flow",
+      "goal-saved-next-denial",
+      "host-owned-model-bookkeeping",
+      "learning-audit-closure",
+      "learning-complete-operation-reuse",
+      "learning-cross-cycle-core-closure",
+      "learning-host-contact-checkpoint-and-page-reuse",
+      "learning-provider-callback-phase-continuity",
+      "learning-verified-receipt-and-source-work",
+      "model-host-bookkeeping-ownership",
+      "native-goal-read-ownership",
+      "native-host-operation-work",
+      "pilot-combined-migration-artifact",
+      "pilot-native-interaction-qualification",
+      "pilot-source-oauth-projection-correction",
+      "product-comparison-packet-delivery",
+      "product-context-budget-discoverability",
+      "product-original-source-input-boundary",
+      "qualified-product-answer-preservation",
+      "search-budget-envelope",
+      "semantic-contract-ownership",
+      "single-original-budget-correction",
+      "structural-host-work-owner-bounds",
+      "validated-provider-completion-and-native-fault-settlement"
+    ],
+    "reviews": {
+      "architecture": "The provider and composition inventory gained qualified pursuit dispatch, workflow binding and the explicitly enabled WhatsApp gateway. Required constructors, provider policies and prior lifecycle classifications remain checked.",
+      "migrations": "The 224-file manufacturing bundle grew to 276. The immutable-file lock and fresh-wheel test compare exact inventories. The shared pytest fixture delegates database ownership to an empty-database fixture and still applies migrations before yielding the original fixture.",
+      "host": "The preview HTTP fixture now follows a native 202 job to the terminal events response before asserting the same released answer, evidence and canonical write counts. The integrated host attaches current Ask transport, company profile, signed Goal pursuit controls and Work dispatch. Existing authenticated initialization, durable settings and gated allowances are retained.",
+      "sources": "Restricted native source identity, retry/withdrawal handling, metadata and source normalization coexist with manufacturing media ingestion.",
+      "permissions": "Current Inquiry reauthorization checks the public QuestionInputsChanged error and its specific reason. Historical authorized reads still succeed without changing frozen state. Current, historical and partial-focus custody use bounded database reads. A saved withdrawn Inquiry denies access through QuestionNotAnswered caused by SemanticInputDenied, and restores the same answer when authorized. Historical accepted/rejected Inquiry evidence remains on inquiry_admission while current projection only exposes eligible support.",
+      "ask": "Manufacturing qualified claims, source wording and product configuration coexist with private, actor-scoped Ask history, source-context reads, goal replies and Work issuance. The current finalizer handles unissued Work wording correction before it issues a Work ID.",
+      "goals": "Gap and Next retain native evidence, saved-answer recovery and binding semantics, with pursuit-owned commands, executable route context, publication custody and durable Goal completion. Frozen decoder and live prompt versions are independently exercised.",
+      "work": "Composed Work tools retain required closed properties, bounded first-attempt and replay behavior. The current projection uses build_work_context and supports a separate inspect option before planning, with host-owned step and receipt identities.",
+      "frontend": "Founder conversation layout and typed client coexist with authorized thread recovery, Work pursuit navigation and current Work progress/decision controls."
+    }
+  },
+  "preparation_implementation": {
+    "before": "src/fyralis/execution/preparation_validation.py::PreparationSchemaValidation.schema_at",
+    "now": "src/fyralis/foundation/schema_fields.py::declared_schema_at",
+    "proof": "Complete AST function bodies match. The public class alias still delegates directly through staticmethod, retaining existing callers, local-reference rules and decoded pointer paths."
+  },
+  "selected_test_renames": [
+    {
+      "path": "tests/connectors/test_local_speech.py",
+      "name": "test_asr_has_no_company_hints_and_marks_unclear",
+      "donors": [
+        "W"
+      ],
+      "successors_in_same_file": [
+        "test_asr_uses_original_language_no_company_hints_and_marks_unclear"
+      ]
+    },
+    {
+      "path": "tests/connectors/test_local_speech.py",
+      "name": "test_missing_local_weights_never_falls_back_to_codex",
+      "donors": [
+        "W"
+      ],
+      "successors_in_same_file": [
+        "test_missing_weights_feedback_then_explicit_preparation_completes_native_read",
+        "test_voice_is_never_sent_to_codex"
+      ]
+    },
+    {
+      "path": "tests/connectors/test_media_reading_core.py",
+      "name": "test_bad_or_mislabeled_bytes_are_rejected",
+      "donors": [
+        "W"
+      ],
+      "successors_in_same_file": [
+        "test_bad_or_mislabeled_bytes_are_not_media"
+      ]
+    },
+    {
+      "path": "tests/connectors/test_media_reading_core.py",
+      "name": "test_capture_is_idempotent_per_occurrence_but_does_not_merge_equal_uploads",
+      "donors": [
+        "W"
+      ],
+      "successors_in_same_file": [
+        "test_capture_replay_reuses_bytes_without_merging_occurrences"
+      ]
+    },
+    {
+      "path": "tests/connectors/test_media_reading_core.py",
+      "name": "test_changed_bytes_fail_before_cli_and_malformed_output_is_not_retried",
+      "donors": [
+        "W"
+      ],
+      "successors_in_same_file": [
+        "test_changed_bytes_fail_before_cli_and_plain_text_pages_keep_citations",
+        "test_bad_cli_reading_keeps_usage_then_explicit_correction_completes"
+      ]
+    },
+    {
+      "path": "tests/connectors/test_media_reading_core.py",
+      "name": "test_media_bounds_are_enforced_before_reading",
+      "donors": [
+        "W"
+      ],
+      "successors_in_same_file": [
+        "test_decoded_duration_pages_and_image_pixels_are_bounded"
+      ]
+    },
+    {
+      "path": "tests/connectors/test_media_reading_core.py",
+      "name": "test_visual_reader_uses_original_or_every_pdf_page_and_preserves_citations",
+      "donors": [
+        "W"
+      ],
+      "successors_in_same_file": [
+        "test_visual_cli_receives_original_or_every_rendered_page",
+        "test_changed_bytes_fail_before_cli_and_plain_text_pages_keep_citations"
+      ]
+    },
+    {
+      "path": "tests/goals/test_goal_next_core.py",
+      "name": "test_next_cannot_release_uncited_recommendation_basis",
+      "donors": [
+        "C"
+      ],
+      "successors_in_same_file": [
+        "test_next_cannot_release_unissued_recommendation_basis"
+      ]
+    },
+    {
+      "path": "tests/goals/test_goal_next_core.py",
+      "name": "test_uncited_next_basis_receives_feedback_corrects_and_publishes",
+      "donors": [
+        "C"
+      ],
+      "successors_in_same_file": [
+        "test_unissued_next_basis_receives_feedback_corrects_and_publishes"
+      ]
+    },
+    {
+      "path": "tests/providers/test_codex_media.py",
+      "name": "test_allowance_reservation_occurs_only_after_modality_admission",
+      "donors": [
+        "W"
+      ],
+      "successors_in_same_file": [
+        "test_dispatch_reservation_occurs_only_after_modality_admission"
+      ]
+    }
+  ],
+  "public_contracts": {
+    "source_counts": {
+      "M": 888,
+      "P": 870,
+      "C": 570,
+      "W": 834
+    },
+    "source_union": 909,
+    "candidate_models": 921,
+    "missing": [],
+    "additional_exports": [
+      "fyralis.connectors.github.webhooks.GitHubWebhookControlV1",
+      "fyralis.connectors.google_drive.types.GoogleDriveDirectoryBindingV1",
+      "fyralis.connectors.google_drive.types.GoogleDriveOnboardingTemplateV1",
+      "fyralis.connectors.notion.managed_types.ManagedNotionInstallationConfigV2",
+      "fyralis.connectors.telegram.managed.TelegramManagedControlV2",
+      "fyralis.connectors.telegram.types.TelegramAccountResponseV1",
+      "fyralis.connectors.telegram.types.TelegramAuthorizationResponseV1",
+      "fyralis.execution.preparation_contracts.BindingProposal",
+      "fyralis.execution.preparation_contracts.BindingRequest",
+      "fyralis.execution.preparation_contracts.PreparationInputs",
+      "fyralis.execution.workflow_authoring.WorkflowComponent",
+      "fyralis.semantic_loop.types.HumanReplyTarget"
+    ],
+    "field_review": [
+      {
+        "source": "M",
+        "model": "fyralis.connectors.aws.native.AwsBootstrapCredentialsV1",
+        "field": "access_key_id",
+        "rule": "The role external ID is required. Production can supply workload credentials. Legacy explicit credentials remain admitted as an all-or-none triple."
+      },
+      {
+        "source": "M",
+        "model": "fyralis.connectors.aws.native.AwsBootstrapCredentialsV1",
+        "field": "secret_access_key",
+        "rule": "The role external ID is required. Production can supply workload credentials. Legacy explicit credentials remain admitted as an all-or-none triple."
+      },
+      {
+        "source": "M",
+        "model": "fyralis.connectors.aws.native.AwsBootstrapCredentialsV1",
+        "field": "session_token",
+        "rule": "The role external ID is required. Production can supply workload credentials. Legacy explicit credentials remain admitted as an all-or-none triple."
+      },
+      {
+        "source": "M",
+        "model": "fyralis.connectors.document_projection.DocumentNormalizationControlV1",
+        "field": "source",
+        "additional_enum_values": [
+          "google_drive"
+        ]
+      },
+      {
+        "source": "M",
+        "model": "fyralis.connectors.runtime.types.DurableDeliveryReceiptV1",
+        "field": "outcome",
+        "additional_enum_values": [
+          "WORK_STORED_PENDING_EXECUTION"
+        ]
+      },
+      {
+        "source": "M",
+        "model": "fyralis.execution.contracts.WorkContext",
+        "field": "frame",
+        "rule": "Public WorkFrameView is the model projection. Durable WorkFrame state remains separate. The native runner, handoff and cold-restart witnesses use build_work_context."
+      },
+      {
+        "source": "M",
+        "model": "fyralis.execution.contracts.WorkDecision",
+        "field": "kind",
+        "additional_enum_values": [
+          "inspect",
+          "invoke_parallel"
+        ]
+      },
+      {
+        "source": "M",
+        "model": "fyralis.execution.contracts.WorkDecision",
+        "field": "step_key",
+        "rule": "The initial planning menu now explicitly exposes inspect. The complete and plan decisions still have host-owned step identities. Invoke remains constrained to issued tools. The native Work fixture checks unique options and actual completion."
+      },
+      {
+        "source": "M",
+        "model": "fyralis.execution.contracts.WorkInput",
+        "field": "kind",
+        "additional_enum_values": [
+          "goal_next"
+        ]
+      },
+      {
+        "source": "M",
+        "model": "fyralis.execution.contracts.WorkRequest",
+        "field": "step_bindings",
+        "rule": "Additive tagged variant: PursuitBoundStep or GoalCompletionPreparationContext. Original tags and native types remain available."
+      },
+      {
+        "source": "M",
+        "model": "fyralis.execution.preparation_contracts.PreparationCommand",
+        "field": "context",
+        "rule": "Additive tagged variant: PursuitBoundStep or GoalCompletionPreparationContext. Original tags and native types remain available."
+      },
+      {
+        "source": "M",
+        "model": "fyralis.execution.preparation_contracts.SlotValue",
+        "field": "field",
+        "additional_enum_values": [],
+        "description": "For a declared reference slot select native_id, canonical_id or revision explicitly; value is only for scalar slots. Workspace resource_id arguments use native_id."
+      },
+      {
+        "source": "M",
+        "model": "fyralis.ingestion.types.DocumentProjectionPayloadV1",
+        "field": "projection_contract",
+        "additional_enum_values": [
+          "google_drive.document.v1",
+          "google_drive.mixed_content.v1"
+        ]
+      },
+      {
+        "source": "M",
+        "model": "fyralis.ingestion.types.SourceGroundedPrimaryObjectClaimV1",
+        "field": "reference_namespace",
+        "additional_enum_values": [
+          "telegram.dialog.identity.v2"
+        ]
+      },
+      {
+        "source": "M",
+        "model": "fyralis.ingestion.types.TrustedNativeChatReferenceV1",
+        "field": "reference_namespace",
+        "additional_enum_values": [
+          "telegram.dialog.identity.v2"
+        ]
+      },
+      {
+        "source": "M",
+        "model": "fyralis.semantic_loop.goal_next.GoalNextContext",
+        "field": "decision_authorities",
+        "rule": "Review and route construction authorize each issued record. The 17th authority remains usable by native binding. The separate native caps cover 16 discovery plus 32 managed destinations and 64 execution bindings. tests/product/test_goal_next_host_offer.py covers the authority boundary."
+      },
+      {
+        "source": "M",
+        "model": "fyralis.semantic_loop.goal_next.GoalNextContext",
+        "field": "execution_bindings",
+        "rule": "Review and route construction authorize each issued record. The 17th authority remains usable by native binding. The separate native caps cover 16 discovery plus 32 managed destinations and 64 execution bindings. tests/product/test_goal_next_host_offer.py covers the authority boundary."
+      },
+      {
+        "source": "M",
+        "model": "fyralis.semantic_loop.goal_next.GoalNextContext",
+        "field": "related_goals",
+        "rule": "Review and route construction authorize each issued record. The 17th authority remains usable by native binding. The separate native caps cover 16 discovery plus 32 managed destinations and 64 execution bindings. tests/product/test_goal_next_host_offer.py covers the authority boundary."
+      },
+      {
+        "source": "M",
+        "model": "fyralis.semantic_loop.types.SemanticExecutionConfig",
+        "field": "bootstrap_max_characters",
+        "rule": "The configuration now supports the larger bounded combined-input context. Existing default and lower bound remain unchanged; a new package does not authorize a larger live budget."
+      },
+      {
+        "source": "C",
+        "model": "fyralis.execution.goal_pursuit.GoalPursuit",
+        "field": "phase",
+        "additional_enum_values": [
+          "verify"
+        ]
+      },
+      {
+        "source": "W",
+        "model": "fyralis.connectors.runtime.types.DurableDeliveryReceiptV1",
+        "field": "outcome",
+        "additional_enum_values": [
+          "WORK_STORED_PENDING_EXECUTION"
+        ]
+      },
+      {
+        "source": "W",
+        "model": "fyralis.ingestion.types.DocumentProjectionPayloadV1",
+        "field": "projection_contract",
+        "additional_enum_values": [
+          "google_drive.document.v1",
+          "google_drive.mixed_content.v1"
+        ]
+      },
+      {
+        "source": "W",
+        "model": "fyralis.ingestion.types.SourceGroundedPrimaryObjectClaimV1",
+        "field": "reference_namespace",
+        "additional_enum_values": [
+          "telegram.dialog.identity.v2"
+        ]
+      },
+      {
+        "source": "W",
+        "model": "fyralis.ingestion.types.TrustedNativeChatReferenceV1",
+        "field": "reference_namespace",
+        "additional_enum_values": [
+          "telegram.dialog.identity.v2"
+        ]
+      }
+    ],
+    "method": "Compared the manufacturing public field shapes and required status, plus new or modified public field shapes from each remaining source against its selected base. Candidate contracts were generated from the actual exported implementation. Existing model names are preserved across all four sources."
+  },
+  "architecture": {
+    "method": "Run the candidate checker and policy over each original source inventory. Match failures by source path, imported module, diagnostic and multiplicity, independent of line numbers.",
+    "counts": {
+      "M": 0,
+      "P": 2,
+      "C": 245,
+      "W": 563,
+      "T": 533
+    },
+    "candidate_outside_each_frozen_source": [],
+    "scope": "The repository-wide import checker remains red. The active-provider/composition gate is independently checked by make consolidation-check."
+  },
+  "late_reviews": {
+    "source_paging": "tests/app/test_knowledge_tools.py::test_native_discovery_corrected_selection_paging_restart_and_checked_completion uses issued result references when the bounded Work projection evicts a previous page. The actor explicitly inspects /data/next_offset. The provider-free native test passed with all 26 distinct records. The successful journey crosses denial and corrected selection, bounded page inspection, cold restart and checked completion while retaining exact IDs, labels and currentness. The separate 35-case native run passed.",
+    "notion": "The page and row regression fixtures accept volatile provider decoration only on validated top-level hosted cover/icon fields. Source bodies, nested and external metadata, malformed URLs and governance bindings remain checked. The native legacy timestamp correction preserves established operator provenance across restart.",
+    "founder_ask": "Founder control views retain their historical v35 configuration; actual shared browser and WhatsApp question runs use manufacturing v37. The host rechecks original custody when reopening and continuing a private thread. Founders\u2019 Work navigation and thread draft owners are covered by the packaged journey.",
+    "rebound_fixture_evidence": [
+      "tests/goals/test_current_inquiries.py::test_two_goals_share_current_progress_and_keep_history_through_restart",
+      "tests/product/test_company_preview.py::test_preview_normal_question_releases_real_evidence_without_company_mutation"
+    ]
+  },
+  "executed_gates": {
+    "static_consolidation": [
+      "Active paths: 35 provider entries, 44 MCP registrations and 42 composition roots classified and checked",
+      "Current Makefile pytest targets and focused implementation/assertion mappings exist.",
+      "This static check does not execute those tests or prove semantic/performance parity."
+    ],
+    "public_contracts": "contracts: PASS"
+  },
+  "remaining_evidence": "The pilot report records packaged provider-free interaction and migration rehearsal. No new customer traffic, paid model call, company-scale comparison or production deployment was authorized or executed."
+}

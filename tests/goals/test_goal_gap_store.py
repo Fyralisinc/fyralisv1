@@ -26,6 +26,7 @@ from fyralis.retrieval import (
 )
 from fyralis.semantic_loop.types import QuestionInputClosure
 from tests.goals.test_goal_store import scenario as scenario
+from tests.retrieval.conftest import register_object
 
 
 @pytest.fixture
@@ -110,6 +111,30 @@ def gap(scenario, connection_factory, instant):
     return store, goal, principal, freeze, scenario
 
 
+def test_contextual_goal_participant_is_watched_without_becoming_grounding(
+    scenario, connection_factory, instant
+):
+    tenant, principal, _, _, goals, _, op, _, registry, _ = scenario
+    partner = register_object(registry, tenant, "OL", "gap-context")
+    goal = goals.apply(
+        tenant,
+        RunId("first"),
+        principal,
+        (op(contextual_object_ids=(partner.object_id,)),),
+        expected_publication_sequence=0,
+    ).versions[0]
+    store = PostgresGoalGapStore(connection_factory, clock=FrozenClock(instant))
+    view = store.ensure_view(principal, goal)
+    with connection_factory() as connection:
+        rows = connection.execute(
+            """SELECT kind, key FROM semantic_runs.goal_gap_watches
+            WHERE tenant_id=%s AND view_id=%s""",
+            (str(tenant), view.view_id),
+        ).fetchall()
+    assert ("object", str(partner.object_id)) in rows
+    assert partner.object_id not in goal.grounded_object_ids
+
+
 def test_scope_command_alias_and_changed_target_conflict(gap):
     store, goal, principal, _, _ = gap
     view = store.ensure_view(principal, goal)
@@ -152,6 +177,23 @@ def test_publish_replay_alias_receipt_and_history(gap):
     assert store.get_assessment(principal, assessment.assessment_id) == assessment
     assert store.history(principal, goal.goal_id).assessments == (assessment,)
     assert store.pending(principal) == ()
+
+
+def test_pursuit_refreshes_keep_exact_command_ownership(gap):
+    store, goal, principal, _, _ = gap
+    first = store.enqueue(principal, goal, "pursuit:admission-one:assessment")
+    manual = store.enqueue(principal, goal, "external:refresh-for-operator")
+    automatic = store.enqueue(principal, goal, "automatic:refresh-after-evidence")
+    second = store.enqueue(principal, goal, "pursuit:admission-two:assessment")
+    assert automatic.canonical_refresh_id == manual.refresh_id
+    assert len({first.refresh_id, second.refresh_id, manual.refresh_id}) == 3
+    assert first.refresh_id == first.canonical_refresh_id
+    assert second.refresh_id == second.canonical_refresh_id
+    assert store.enqueue(principal, goal, second.command_id) == second
+    assert store.pending(principal) == (manual,)
+    lease = store.claim(principal, second.refresh_id)
+    assert lease is not None and lease.refresh_id == second.refresh_id
+    assert store.claim(principal, manual.refresh_id) is None
 
 
 def test_new_dirty_generation_preserves_pending_and_obsolete_history(gap):

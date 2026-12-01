@@ -1,0 +1,40 @@
+{
+  "owned": [
+    {
+      "database": "fyralis_human_live_b9f5d517cc36",
+      "oid": 657024216,
+      "label": "archived-real-Alpen-inquiry",
+      "source": "fresh empty database; selected archived real Alpen records; no source database copy",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_950311093a17",
+      "oid": 657029421,
+      "label": "archived-real-Alpen-inquiry",
+      "source": "fresh empty database; selected archived real Alpen records; no source database copy",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_aa1ede18ddda",
+      "oid": 657095407,
+      "label": "archived-real-Alpen-inquiry",
+      "source": "fresh empty database; selected archived real Alpen records; no source database copy",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_24e6daffe9da",
+      "oid": 657084369,
+      "label": "archived-real-Alpen-inquiry",
+      "source": "fresh empty database; selected archived real Alpen records; no source database copy",
+      "retired": true,
+      "clients_before_drop": []
+    }
+  ],
+  "all_absent": true,
+  "retained_owned": [],
+  "free_bytes": 17811267584,
+  "prior_files_unchanged": true
+}

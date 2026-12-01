@@ -1,0 +1,20 @@
+{
+  "image": {
+    "repository": "ghcr.io/fyralisinc/fyralis",
+    "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "gates": {
+    "sourceIntake": false,
+    "routeRelease": false,
+    "think": false
+  },
+  "migration": {
+    "enabled": true,
+    "attemptId": "0123456789abcdef0123456789abcdef",
+    "migrationSetDigest": "bce15e8422d32f5d757d3a2c78111a0897bc4139c91d3950bc6325b8869c5ebe",
+    "databaseNetwork": {
+      "namespace": "fyralis-database-proof",
+      "podLabel": "fyralis-postgresql-proof"
+    }
+  }
+}

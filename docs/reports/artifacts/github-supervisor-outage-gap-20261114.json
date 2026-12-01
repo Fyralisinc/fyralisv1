@@ -1,0 +1,22 @@
+{
+  "scope": "provider_free_actual_supervisor_boundary",
+  "results": [
+    {
+      "error_class": "KafkaAdapterError",
+      "state": "action_required",
+      "automatic_recovery_after_failure": false
+    },
+    {
+      "error_class": "RawCustodyError",
+      "state": "action_required",
+      "automatic_recovery_after_failure": false
+    },
+    {
+      "error_class": "OperationalError",
+      "state": "action_required",
+      "automatic_recovery_after_failure": false
+    }
+  ],
+  "requirement": "transient_transport_recovery_without_provider_reauthorization",
+  "requirement_met": false
+}

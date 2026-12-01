@@ -1,6 +1,6 @@
 # Fyralis signal types
 
-Catalog-Version: `signal-types-v11`
+Catalog-Version: `signal-types-v16`
 
 Each definition describes the exact native content projection admitted as Evidence. It is
 interpretation context, not Evidence, State basis or a source-wide trust score.
@@ -42,6 +42,57 @@ context; words such as complete or blocked do not by themselves establish broade
 
 A human-authored GitHub pull-request review body. It records the reviewer's assessment in that code
 review and does not automatically establish company-wide delivery or Project status.
+
+## `github.issue.authored_content`
+
+The title, description, labels and displayed context of a GitHub issue. It establishes what the
+issue and its author report; lifecycle words in authored prose or duplicated display fields remain
+attributed and do not independently establish provider lifecycle truth.
+
+## `github.issue.provider_lifecycle`
+
+Epistemic-Ceiling: `governing_fact`
+The current open-or-closed lifecycle value returned by GitHub for one identified issue and
+Repository at the captured revision. It establishes only that provider-owned lifecycle value, not
+the truth of the issue's authored description, completion of mentioned work or broader Project
+status.
+
+## `github.issue_comment.authored_content`
+
+A human-authored GitHub issue comment. It establishes that the identified author communicated the
+content in that issue thread; claims about code, delivery or company state remain attributed.
+
+## `github.pull_request.authored_content`
+
+The title, description, labels and displayed context of a GitHub pull request. It establishes what
+the pull request and its author report; it does not prove that described code works, was deployed or
+changed a broader Project state.
+
+## `github.pull_request.provider_lifecycle`
+
+Epistemic-Ceiling: `governing_fact`
+The current open-or-closed lifecycle value returned by GitHub for one identified pull request and
+Repository at the captured revision. It establishes only that provider-owned lifecycle value, not
+merge correctness, deployment, described implementation behavior or broader Project status.
+
+## `github.pull_request_review.authored_content`
+
+The human-authored body and displayed context of a submitted GitHub pull-request review. It records
+the reviewer's assessment and preserves its attribution; it does not prove implementation behavior
+or company-wide delivery status.
+
+## `github.pull_request_review.provider_disposition`
+
+Epistemic-Ceiling: `governing_fact`
+The submitted review disposition and commit identifier returned by GitHub for one identified review
+and pull request. It establishes that source-local disposition at the captured revision, not the
+truth of the review body, implementation correctness, merge or deployment.
+
+## `github.pull_request_review_comment.authored_content`
+
+A human-authored GitHub inline pull-request review comment with its source path and line context. It
+establishes that the identified author communicated the comment there; requested changes and code
+claims remain attributed and do not prove that the implementation changed.
 
 ## `ci_cd.build.message`
 
@@ -381,3 +432,114 @@ prospective Goal expectation. Preserve the original wording, author, event timin
 reference. It is an attributed claim, not verified execution, causal proof, a machine capability
 rating or revised Goal intent. A correction supersedes the referenced claim only as supported by
 its source authority and evidence; it does not erase historical reports or force an assessment.
+
+## `human_goal_decision.event.content`
+
+Epistemic-Ceiling: `attributed_report`
+
+An immutable event recorded atomically with an authorized Decision commit. It names the
+authenticated Person, exact question, chosen declared option and related goals. Preserve the
+choice and attribution. The choice does not establish execution, goal achievement, causal impact,
+or authority beyond the original governed request.
+
+## `human_feedback.event.content`
+
+An authenticated human update, correction or suggestion submitted through Fyralis. It establishes
+that the identified author reported or proposed the text. A suggestion is not an approved decision
+or revised Goal; quoted reading context is not independently verified evidence. Event dates inside
+the report retain their stated scope; the submission timestamp dates authorship only.
+
+## `human_capability_clarification.event.content`
+
+Epistemic-Ceiling: `attributed_report`
+
+An immutable authenticated reply from the named recipient of a capability inquiry. Preserve the
+person's exact report, date, quantity, conditions and uncertainty. It may establish a qualified
+operating description or a remaining evidence need. It does not verify performance, reserve
+capacity, authorize execution, or change Goal intent. Reassess against the original requested
+outcome and retain unresolved conditions; an answer is not automatic inquiry resolution.
+
+## `human_demonstration.event.content`
+
+Epistemic-Ceiling: `attributed_report`
+
+An explicitly shared scoped walkthrough, attributed to an authenticated Person, with the raw
+source custody, observed steps and artifact versions, narrated rationale and correction lineage.
+One demonstration remains one case. Preserve whether a statement describes observed practice,
+personal preference, workaround, inference or authorized policy; narration alone does not establish
+that policy was authorized. A captured action is not independent confirmation of its effect.
+Corrections revise applicability without erasing the earlier trace or becoming universal rules.
+
+## `human_capability_operation.event.content`
+
+Epistemic-Ceiling: `attributed_report`
+
+An authenticated human work-request declaration, scoped commitment, progress/correction report,
+or delivery acceptance/rejection tied to exact request terms. Preserve the actor, quantity/unit,
+observed versus reported time, reservation references and original evidence. The requester’s
+intent applies to this work order, not standing company Goal intent. A planner commitment is
+not execution; reported completion is not verification; authorized acceptance is the named
+person’s acceptance under the recorded criteria, not independent measurement or causal benefit.
+Explicit corrected reports supersede their named report without erasing history. Model
+assessments and generated capability descriptions are not original human operational evidence.
+
+## `gmail.message.document`
+
+Epistemic-Ceiling: `attributed_report`
+
+A section of one authorized Gmail message occurrence: captured headers, authored body and marked
+quoted material. Preserve the named sender, recipient, date and quotation boundaries. A customer
+request is not acceptance; draft or quoted text does not establish that a message was sent or work
+completed. Mailbox access is checked independently of this content description.
+
+## `fireflies.analysis.content`
+
+Epistemic-Ceiling: `attributed_report`
+
+Provider-generated meeting analysis tied to an identified transcript revision. It is derived
+summary or interpretation, not a participant's verbatim statement, independent corroboration or
+proof that a proposed action occurred. Verify important claims against the original transcript.
+
+## `google_calendar.event.snapshot`
+
+Epistemic-Ceiling: `attributed_report`
+
+A captured calendar-event copy with organizer, participant, schedule and authored description.
+Preserve the captured response and cancellation state. An invitation, accepted RSVP or scheduled
+slot does not establish attendance, a completed meeting, approval or delivered work.
+
+## `google_drive.file.content`
+
+Epistemic-Ceiling: `attributed_report`
+
+Authorized content extracted from a captured Drive file revision, including native documents,
+spreadsheets or supported binary formats. Keep the file, section/page and extraction scope. Text
+may describe plans, policy, reports or third-party material; preserve its attribution and uncertainty.
+Document presence or a stated plan does not establish actual execution.
+
+## `slack.message.authored_content`
+
+Epistemic-Ceiling: `attributed_report`
+
+The authored text of one current native Slack message with its captured author and conversation
+context. Preserve reported uncertainty and quotations. A proposed action, mentioned owner or
+reported outcome is not independent proof of assignment, acceptance or execution.
+
+## `human_inquiry_answer.event.content`
+
+Epistemic-Ceiling: `attributed_report`
+
+An authenticated person's exact answer or correction to an issued company inquiry. Preserve the
+speaker, question, event scope and uncertainty. It is an attributed source claim, not independent
+verification, a causal rule, an instruction to execute work or revised company intent.
+
+## `media.derived_source.reading`
+
+Epistemic-Ceiling: `attributed_report`
+
+A fallible machine reading of a captured recording, image or PDF, with original revision,
+coverage and source position. It is not verbatim human-authored text or an independent witness.
+Transcription confidence does not certify names, numbers, negation, speaker identity or event
+scope. Uploader, channel and work context do not locate an incident. Printed bills do not prove
+receipt, payment or approval. Inspect the original or seek targeted clarification when a
+consequential claim depends on ambiguous speech or pixels; never silently repair it from context.

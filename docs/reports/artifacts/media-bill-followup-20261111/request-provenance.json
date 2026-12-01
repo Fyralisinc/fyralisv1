@@ -1,0 +1,71 @@
+{
+  "requests": [
+    {
+      "file": "calls/call-0001-request.json",
+      "sha256": "516353cf4ab14220f13f04ae4db53f5f344df6a3fa406d38e08a7153cbc6c9a4",
+      "has_shared_speech_precision": true,
+      "has_followup_policy": true,
+      "has_answered_question": true,
+      "has_exact_original_question": false
+    },
+    {
+      "file": "calls/call-0002-request.json",
+      "sha256": "70ac3b1cba00781123eea67259c9de1ad5c4f5fc24c7526baab65c224fabc013",
+      "has_shared_speech_precision": false,
+      "has_followup_policy": false,
+      "has_answered_question": false,
+      "has_exact_original_question": false
+    },
+    {
+      "file": "calls/call-0003-request.json",
+      "sha256": "f7517ab51959d8cdefd97e572be6726bc9460f4e4e8f6375e1ea4400bd386783",
+      "has_shared_speech_precision": false,
+      "has_followup_policy": false,
+      "has_answered_question": false,
+      "has_exact_original_question": false
+    },
+    {
+      "file": "calls/call-0004-request.json",
+      "sha256": "a8e71678c98d15509b1cf45c3c1ed0818b99fdffdb50b2fc7be51851a927ebec",
+      "has_shared_speech_precision": true,
+      "has_followup_policy": false,
+      "has_answered_question": false,
+      "has_exact_original_question": false
+    },
+    {
+      "file": "calls/call-0005-request.json",
+      "sha256": "836a617769c330f43900b251b0c1377643b9a9f1b40cb291d3e945e0fb712003",
+      "has_shared_speech_precision": true,
+      "has_followup_policy": true,
+      "has_answered_question": true,
+      "has_exact_original_question": true
+    },
+    {
+      "file": "calls/call-0006-request.json",
+      "sha256": "12f403ebf93ca1f3d913acb7c25c33c9246424d64a6f2f8d5b8d828fb16cce4c",
+      "has_shared_speech_precision": true,
+      "has_followup_policy": false,
+      "has_answered_question": false,
+      "has_exact_original_question": false
+    },
+    {
+      "file": "calls/call-0007-request.json",
+      "sha256": "74115ab1e013c98173ac2bccf2bb8b133d6f38b974a21f9f6ce79a53e015c1d5",
+      "has_shared_speech_precision": true,
+      "has_followup_policy": true,
+      "has_answered_question": true,
+      "has_exact_original_question": true
+    },
+    {
+      "file": "calls/call-0008-request.json",
+      "sha256": "5e91baa8bb6c29e6bf66b32bf47a9b44e81311563190b55cf56f474a0780f6c9",
+      "has_shared_speech_precision": true,
+      "has_followup_policy": false,
+      "has_answered_question": false,
+      "has_exact_original_question": false
+    }
+  ],
+  "configured_model": "gpt-6-sol",
+  "effort": "medium",
+  "note": "Actual shared CLI ledger and requests establish real-model use. Saved Ask request config retains default scripted labels; do not infer backend identity from those labels."
+}

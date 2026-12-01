@@ -1,0 +1,89 @@
+{
+  "runtime_commit": "a6526499",
+  "runtime_unchanged_during_study": true,
+  "branch": "codex/multimodal-ingestion-20261111",
+  "receipt": {
+    "limits": {
+      "calls": 6,
+      "wall_seconds": 600,
+      "input_tokens": 1000000,
+      "input_bytes": 10000000
+    },
+    "profile": {
+      "model": "gpt-6-sol",
+      "reasoning_effort": "medium",
+      "timeout_seconds": 180
+    },
+    "database": "fyralis_human_live_bcc2ffc4d6d6",
+    "completed": true,
+    "saved_account_preparation": {
+      "saved_native_contacts_replayed_without_inference": 3,
+      "state_meaning_and_support_exact": true
+    },
+    "checks": {
+      "actual_product_http_persistence": true,
+      "current_prompt_and_wire": true,
+      "important_state_delivered": true,
+      "unchanged_meaning": true,
+      "fresh_process_replay": true
+    },
+    "usage": {
+      "physical_calls": 2,
+      "prompt_bytes": 169715,
+      "response_schema_bytes": 8366,
+      "mcp_response_bytes": 0,
+      "output_bytes": 5032,
+      "reported_turns": 2,
+      "input_tokens": 72856,
+      "cached_input_tokens": 12800,
+      "output_tokens": 1633,
+      "reasoning_output_tokens": 388,
+      "reserved_input_tokens": 0,
+      "reported_input_calls": 2,
+      "in_flight_calls": 0,
+      "unknown_input_calls": 0
+    },
+    "elapsed_seconds": 55.668980083893985
+  },
+  "quality": "PARTIAL: later-direction selection is corrected; material-condition/decision retention still fails the full criterion.",
+  "allowance_closed": true,
+  "reentry_refused_before_allowance_provider_database": true,
+  "protected_run_files": {
+    ".fyralis-local/qualified-findings-core-20261112/candidate-canary/live-01/calls/call-0001-response.json": "4c834f0a778b04d9776fe86476a1ac2f53615fece1b4949c24d23398311def2b",
+    ".fyralis-local/qualified-findings-core-20261112/candidate-canary/live-01/calls/usage.json": "4e4cc6c79de76b45342d9edeb3d72c42d2fc28d9ea35ccdba42da083f2c627aa",
+    ".fyralis-local/qualified-findings-core-20261112/candidate-canary/live-01/calls/call-0002-response.json": "2bc141d9478ebefd6c1f0a9593ee9b6c32ff66edd1a24cc158559462cf1ac977",
+    ".fyralis-local/qualified-findings-core-20261112/candidate-canary/live-01/calls/call-0002-request.json": "3f09736c3016c1e32bb0b25654e8fda4b09065ad4d80f31695174a142305add5",
+    ".fyralis-local/qualified-findings-core-20261112/candidate-canary/live-01/calls/budget-status.json": "6cc41443c4cac3c9dbe3b8f140e1b107c9d4f3e3c9590529f7f5175db704bd98",
+    ".fyralis-local/qualified-findings-core-20261112/candidate-canary/live-01/calls/call-0001-request.json": "41517f77a189d88cca0cb3d6f21d2775ebea0b4c085c077aac23cbfdc04c946f",
+    ".fyralis-local/qualified-findings-core-20261112/candidate-canary/live-01/calls/allowance.json": "e227136adc60be2326487069e28e9ca8c2e494b5e5b6c9d7d045bf77edd1f99b",
+    ".fyralis-local/qualified-findings-core-20261112/candidate-canary/live-01/calls/events.jsonl": "95dc8c9564a1c2a9276ac5b11489a7bc583c65d0c2649281b94612a5403391ad",
+    ".fyralis-local/qualified-findings-core-20261112/candidate-canary/live-01/receipt.json": "c7141008e8d1b41e8a1dd5b41c9c45844f355cc4601da4ab43c032b5e8f3e8fe",
+    ".fyralis-local/qualified-findings-core-20261112/candidate-canary/approval.json": "aaf58da765bf400caf8c8a2fe3f070be84c17611dc8fb7bc001a89279d35083c",
+    ".fyralis-local/qualified-findings-core-20261112/candidate-canary/closed.json": "011084aaa1fa436d5367bc18cf7da9c8c02f4806dd6fed37b3f91944abea0da6"
+  },
+  "all_contacts_settled": true,
+  "all_owned_live_copies_retired_and_absent": {
+    "databases": [
+      {
+        "database": "fyralis_human_live_bcc2ffc4d6d6",
+        "oid": 661684004,
+        "label": "Isolated product Ask fixture: saved current State over existing Alpen originals",
+        "source": "fyralis_human_live_b6d1160343f6",
+        "retired": true,
+        "clients_before_drop": []
+      }
+    ],
+    "free_bytes": 16274587648
+  },
+  "original_eight_table_snapshot_and_prior_closed_files_unchanged": true,
+  "retained_original": {
+    "database": "fyralis_human_live_b6d1160343f6",
+    "oid": 657215504,
+    "use": "Current archived dataset and protected failed checkpoint for the still-open answer-materiality case; held/closed work untouched."
+  },
+  "no_source_lookups_or_failed_lookup_retries": true,
+  "bounded_protocol_corrections": 1,
+  "protocol_correction": "First answer marked a State-cited recommendation nonfactual. Native typed validation rejected it; second corrected under response:value_error. This is a recoverable answer-shape error, not source-read failure.",
+  "no_new_runtime_or_prompt_change": true,
+  "no_spend_after_close": true
+}

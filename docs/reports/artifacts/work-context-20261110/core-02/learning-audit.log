@@ -1,0 +1,24 @@
+python3 scripts/check_active_paths.py
+Active paths: 33 provider entries, 44 MCP registrations and 40 composition roots classified and checked
+python3 scripts/check_consolidation_preservation.py
+Consolidation preservation check failed:
+- active-path-lifecycle-and-learning-delivery: witness input file changed: architecture/runtime_paths.json
+- active-path-lifecycle-and-learning-delivery: witness input file changed: architecture/runtime_paths.json
+- active-path-lifecycle-and-learning-delivery: witness input file changed: architecture/runtime_paths.json
+- active-path-lifecycle-and-learning-delivery: witness input file changed: architecture/runtime_paths.json
+- active-path-lifecycle-and-learning-delivery: witness input file changed: architecture/runtime_paths.json
+- active-path-lifecycle-and-learning-delivery: witness input file changed: architecture/runtime_paths.json
+- active-path-lifecycle-and-learning-delivery: witness input file changed: architecture/runtime_paths.json
+- active-path-lifecycle-and-learning-delivery: witness input file changed: architecture/runtime_paths.json
+- active-path-lifecycle-and-learning-delivery: witness input file changed: architecture/runtime_paths.json
+- active-path-lifecycle-and-learning-delivery: witness input file changed: architecture/runtime_paths.json
+- active-path-lifecycle-and-learning-delivery: witness input file changed: architecture/runtime_paths.json
+- active-path-lifecycle-and-learning-delivery: witness input file changed: architecture/runtime_paths.json
+- semantic-contract-ownership: witness input file changed: architecture/runtime_paths.json
+- semantic-contract-ownership: witness input file changed: architecture/runtime_paths.json
+- semantic-contract-ownership: witness input file changed: architecture/runtime_paths.json
+- semantic-contract-ownership: witness input file changed: architecture/runtime_paths.json
+- semantic-contract-ownership: witness input file changed: architecture/runtime_paths.json
+- semantic-contract-ownership: witness input file changed: architecture/runtime_paths.json
+- semantic-contract-ownership: witness input file changed: architecture/runtime_paths.json
+make: *** [consolidation-check] Error 1

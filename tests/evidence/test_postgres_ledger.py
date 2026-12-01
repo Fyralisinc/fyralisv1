@@ -336,6 +336,29 @@ def test_exact_outbox_claim_recovers_only_requested_events(
     assert tuple(item.event_id for item in fresh) == event_ids[2:]
 
 
+def test_outbox_release_is_scoped_to_the_current_claim_owner(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tenant: TenantId,
+) -> None:
+    ledger = EvidenceLedger(connection_factory, clock=FrozenClock(instant))
+    ledger.register_source(source_descriptor(tenant, "owned-release"))
+    ledger.append(candidate(tenant, "owned-release", "item", "r1", order=1), "owned-release")
+    claimed = ledger.claim_outbox(tenant, "owner", 1, instant + timedelta(minutes=1))
+    event_ids = (claimed[0].event_id,)
+
+    ledger.release_outbox_batch(tenant, event_ids, "stale-owner")
+    assert (
+        ledger.claim_outbox_events(tenant, event_ids, "other", instant + timedelta(minutes=1)) == ()
+    )
+
+    ledger.release_outbox_batch(tenant, event_ids, "owner")
+    reclaimed = ledger.claim_outbox_events(
+        tenant, event_ids, "other", instant + timedelta(minutes=1)
+    )
+    assert tuple(item.event_id for item in reclaimed) == event_ids
+
+
 def test_outbox_claim_can_isolate_semantic_routes(
     evidence_ledger: EvidenceLedger,
     instant: datetime,

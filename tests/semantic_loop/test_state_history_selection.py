@@ -51,7 +51,19 @@ def test_same_object_selector_expands_ranked_anchors_into_one_replayable_window(
     assert first.receipt_digest != "0" * 64
 
 
-def test_same_object_selector_suppresses_duplicate_current_and_zero_signal_history() -> None:
+def test_same_object_selector_suppresses_duplicate_current_and_zero_signal_history(
+    monkeypatch,
+) -> None:
+    from fyralis.semantic_loop import state_history
+
+    normalized = state_history._normalized
+    calls = []
+
+    def count(value):
+        calls.append(value)
+        return normalized(value)
+
+    monkeypatch.setattr(state_history, "_normalized", count)
     receipt = select_same_object_state_history(
         object_id=ObjectId("atlas"),
         trigger="Atlas confirms the Friday versus Monday schedule conflict remains open.",
@@ -76,6 +88,7 @@ def test_same_object_selector_suppresses_duplicate_current_and_zero_signal_histo
         10: "duplicate_current",
         11: "zero_lexical_signal",
     }
+    assert len(calls) == 3  # Current once, plus only the two non-duplicate candidates.
 
 
 def test_same_object_selector_keeps_distinguishing_terms_with_one_candidate() -> None:

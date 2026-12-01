@@ -39,7 +39,22 @@ def validate_jira_cloud_site_url(value: str) -> str:
     return value.rstrip("/")
 
 
-def validate_jira_cloud_discovery_base_url(value: str, *, site_url: str) -> str:
+def validate_jira_cloud_discovery_base_url(
+    value: str, *, site_url: str, cloud_id: str | None = None
+) -> str:
+    parsed = urlsplit(value)
+    if (
+        cloud_id is not None
+        and parsed.scheme == "https"
+        and parsed.hostname == "api.atlassian.com"
+        and parsed.port is None
+        and parsed.path == f"/ex/jira/{cloud_id}"
+        and parsed.username is None
+        and parsed.password is None
+        and not parsed.query
+        and not parsed.fragment
+    ):
+        return value.rstrip("/")
     normalized = validate_trial_base_url(value)
     if normalized == site_url:
         return normalized
@@ -53,14 +68,31 @@ def validate_jira_cloud_discovery_base_url(value: str, *, site_url: str) -> str:
     return normalized
 
 
+def jira_cloud_http_route(
+    value: str, *, site_url: str, cloud_id: str | None = None
+) -> tuple[str, str]:
+    """Return a strict HTTP origin plus the Jira OAuth gateway path prefix, if present."""
+
+    normalized = validate_jira_cloud_discovery_base_url(value, site_url=site_url, cloud_id=cloud_id)
+    parsed = urlsplit(normalized)
+    if parsed.hostname == "api.atlassian.com":
+        return "https://api.atlassian.com", parsed.path.rstrip("/")
+    return normalized, ""
+
+
 class JiraAuthModeV1(StrEnum):
     BASIC_API_TOKEN = "basic_api_token"
+    OAUTH_BEARER = "oauth_bearer"
 
 
 class JiraCloudDiscoveryConfigV1(Contract):
     base_url: NonBlank
     site_url: NonBlank
-    account_email: Annotated[str, Field(pattern=r"^[^\s:@]+@[^\s:@]+$")]
+    cloud_id: Annotated[str, Field(min_length=1, max_length=256, pattern=r"^[A-Za-z0-9-]+$")] = (
+        "legacy-basic"
+    )
+    account_email: Annotated[str, Field(pattern=r"^[^\s:@]+@[^\s:@]+$")] | None = None
+    auth_mode: JiraAuthModeV1 = JiraAuthModeV1.BASIC_API_TOKEN
     http_limits: SourceHttpLimitsV1
     max_project_pages: Annotated[int, Field(ge=1, le=10_000)] = 100
     page_size: Annotated[int, Field(ge=1, le=100)] = 50
@@ -72,7 +104,11 @@ class JiraCloudDiscoveryConfigV1(Contract):
 
     @model_validator(mode="after")
     def base_is_site_or_provider_free_loopback(self) -> "JiraCloudDiscoveryConfigV1":
-        validate_jira_cloud_discovery_base_url(self.base_url, site_url=self.site_url)
+        validate_jira_cloud_discovery_base_url(
+            self.base_url, site_url=self.site_url, cloud_id=self.cloud_id
+        )
+        if self.auth_mode is JiraAuthModeV1.BASIC_API_TOKEN and self.account_email is None:
+            raise ValueError("Jira Basic compatibility mode requires an account email")
         return self
 
 
@@ -85,9 +121,10 @@ class JiraCloudDiscoveredProjectV1(Contract):
 
 class JiraCloudDiscoveryResultV1(Contract):
     site_url: NonBlank
+    cloud_id: NonBlank = "legacy-basic"
     account_id: NonBlank
     account_display_name: NonBlank
-    account_email_digest: Sha256Hex
+    account_email_digest: Sha256Hex | None = None
     projects: tuple[JiraCloudDiscoveredProjectV1, ...]
 
     @field_validator("site_url")
@@ -103,7 +140,9 @@ class JiraCloudTrialInstallationConfigV1(Contract):
     installation_generation: PositiveInteger
     enabled: bool = False
     site_url: NonBlank
-    account_email: Annotated[str, Field(pattern=r"^[^\s:@]+@[^\s:@]+$")]
+    cloud_id: NonBlank = "legacy-basic"
+    account_email: Annotated[str, Field(pattern=r"^[^\s:@]+@[^\s:@]+$")] | None = None
+    auth_mode: JiraAuthModeV1 = JiraAuthModeV1.BASIC_API_TOKEN
     expected_account_id: NonBlank
     credential_reference: EnvironmentSecretReferenceV1
     allowed_project_ids: Annotated[frozenset[JiraProjectId], Field(min_length=1, max_length=10_000)]
@@ -179,7 +218,7 @@ class JiraAcquisitionLimitsV1(Contract):
 
 
 class JiraInstallationConfigV1(Contract):
-    """Provider-free Jira acquisition configuration, restricted to literal loopback IPs."""
+    """Jira acquisition authority for either local qualification or Jira Cloud OAuth."""
 
     tenant_id: TenantId
     source_instance_id: SourceInstanceId
@@ -187,10 +226,13 @@ class JiraInstallationConfigV1(Contract):
     installation_generation: PositiveInteger
     enabled: bool = False
     base_url: NonBlank
-    account_email: Annotated[str, Field(pattern=r"^[^\s:@]+@[^\s:@]+$")]
+    cloud_id: Annotated[str, Field(min_length=1, max_length=256, pattern=r"^[A-Za-z0-9-]+$")] = (
+        "legacy-basic"
+    )
+    account_email: Annotated[str, Field(pattern=r"^[^\s:@]+@[^\s:@]+$")] | None = None
     auth_mode: JiraAuthModeV1
     credential_reference: JiraSecretReferenceV1
-    allowed_project_ids: Annotated[frozenset[JiraProjectId], Field(min_length=1, max_length=100)]
+    allowed_project_ids: Annotated[frozenset[JiraProjectId], Field(min_length=1, max_length=10_000)]
     limits: JiraAcquisitionLimitsV1
 
     @field_validator("tenant_id", "source_instance_id", "connector_installation_id")
@@ -201,9 +243,9 @@ class JiraInstallationConfigV1(Contract):
             raise ValueError("identity cannot be blank")
         return normalized
 
-    @field_validator("base_url")
-    @classmethod
-    def local_base_url_only(cls, value: str) -> str:
+    @model_validator(mode="after")
+    def provider_authority_is_exact(self) -> "JiraInstallationConfigV1":
+        value = self.base_url
         parsed = urlsplit(value)
         if (
             parsed.scheme not in {"http", "https"}
@@ -213,16 +255,33 @@ class JiraInstallationConfigV1(Contract):
             or parsed.query
             or parsed.fragment
             or parsed.path not in {"", "/"}
-            or parsed.port is None
         ):
-            raise ValueError("local Jira base URL must be an unambiguous HTTP(S) origin")
+            raise ValueError("Jira base URL must be an unambiguous HTTP(S) origin")
+        if parsed.hostname == "api.atlassian.com":
+            if (
+                parsed.scheme != "https"
+                or parsed.port is not None
+                or self.auth_mode is not JiraAuthModeV1.OAUTH_BEARER
+                or self.cloud_id == "legacy-basic"
+            ):
+                raise ValueError("Jira Cloud acquisition requires OAuth and an explicit cloud ID")
+            return self
+        if parsed.port is None:
+            raise ValueError("local Jira base URL must include an explicit port")
         try:
             address = ipaddress.ip_address(parsed.hostname)
         except ValueError as error:
             raise ValueError("local Jira base URL must use a literal loopback IP") from error
         if not address.is_loopback:
             raise ValueError("local Jira base URL must use a loopback address")
-        return value.rstrip("/")
+        return self
+
+    def provider_path(self, path: str) -> str:
+        if not path.startswith("/"):
+            raise ValueError("Jira provider path must be absolute")
+        if urlsplit(self.base_url).hostname == "api.atlassian.com":
+            return f"/ex/jira/{self.cloud_id}{path}"
+        return path
 
     def validate_backfill_start(self, value: datetime, *, now: datetime) -> datetime:
         if value.tzinfo is None or now.tzinfo is None:

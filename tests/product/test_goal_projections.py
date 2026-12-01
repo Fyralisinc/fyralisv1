@@ -2,20 +2,80 @@
 
 import asyncio
 import json
+from datetime import UTC, datetime
+from urllib.parse import urlencode
 
+import pytest
 from pydantic import SecretStr
 
 from fyralis.app import GoalHostPolicy, compose_runtime
 from fyralis.foundation import TenantId
 from fyralis.objects import ObjectKind
 from fyralis.product import ProductGoalApiHttpApp
+from fyralis.retrieval import RetrievalSnapshot
 from tests.goals.test_goal_runtime import GoalProvider
 from tests.retrieval.conftest import principal, register_object
 
 TOKEN = "product-goal-host-token-0123456789"
 
 
-def invoke(app, *, path, method="GET", body=None, query=b""):
+@pytest.mark.parametrize("dates", ["missing", "created", "updated", "same", "distinct"])
+def test_original_source_dates_survive_http_and_access_restoration(connection_factory, dates):
+    from tests.retrieval.conftest import commit_evidence
+
+    tenant = TenantId("source-date-projection")
+    viewer = principal(tenant)
+    runtime = compose_runtime(connection_factory, GoalProvider())
+    owner = register_object(
+        runtime.objects, tenant, "Company", "dated-source-company", kind=ObjectKind.ORGANIZATION
+    )
+    created = None if dates in {"missing", "updated"} else datetime(2026, 6, 9, 12, tzinfo=UTC)
+    updated = (
+        (created if dates == "same" else datetime(2026, 7, 21, 12, tzinfo=UTC))
+        if dates in {"same", "distinct", "updated"}
+        else None
+    )
+    original = commit_evidence(
+        runtime.evidence,
+        tenant,
+        source="dated-ticket",
+        item="ticket",
+        content="The ticket snapshot reports Done; this is not a completion-event timestamp.",
+        source_created_at=created,
+        source_updated_at=updated,
+    )
+    app = ProductGoalApiHttpApp(
+        runtime,
+        bearer_secret=SecretStr(TOKEN),
+        policy=GoalHostPolicy(
+            principal=viewer,
+            product_goal_owner_object_ids=frozenset({owner.object_id}),
+        ),
+    )
+    path = f"/evidence/{original.evidence_id}"
+    status, body = invoke(app, path=path)
+    assert status == 200 and body["content"] == original.candidate.content
+    for field, expected in (("source_created_at", created), ("source_updated_at", updated)):
+        assert field in body
+        assert (datetime.fromisoformat(body[field]) if body[field] else None) == expected
+    assert datetime.fromisoformat(body["recorded_at"]) == original.recorded_at
+    with connection_factory() as connection:
+        connection.execute(
+            "UPDATE evidence.items SET access_compartments=ARRAY['private'] "
+            "WHERE tenant_id=%s AND evidence_id=%s",
+            (str(tenant), str(original.evidence_id)),
+        )
+    assert invoke(app, path=path) == (404, {"error": "source_not_found"})
+    with connection_factory() as connection:
+        connection.execute(
+            "UPDATE evidence.items SET access_compartments=ARRAY[]::text[] "
+            "WHERE tenant_id=%s AND evidence_id=%s",
+            (str(tenant), str(original.evidence_id)),
+        )
+    assert invoke(app, path=path) == (status, body)
+
+
+def invoke(app, *, path, method="GET", body=None, query=b"", token=TOKEN):
     sent = []
 
     async def receive():
@@ -33,7 +93,7 @@ def invoke(app, *, path, method="GET", body=None, query=b""):
                 "query_string": query,
                 "headers": [
                     (b"content-type", b"application/json"),
-                    (b"authorization", ("Bearer " + TOKEN).encode()),
+                    (b"authorization", ("Bearer " + token).encode()),
                 ],
             },
             receive,
@@ -69,7 +129,7 @@ def invoke_raw(app, *, path, method="GET"):
     return sent[0]["status"], headers, sent[1]["body"].decode()
 
 
-def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_factory):
+def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_factory, monkeypatch):
     tenant = TenantId("product-goal-projection")
     viewer = principal(tenant)
     provider = GoalProvider()
@@ -112,6 +172,18 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
     )
     assert created_status == 201
     goal_id = created["goal"]["goal_id"]
+    source_status, source = invoke(app, path=f"/evidence/{created['evidence_id']}")
+    assert source_status == 200
+    assert source["evidence_id"] == created["evidence_id"]
+    assert "Atlas is live for enterprise customers" in source["content"]
+    assert invoke(app, path=f"/evidence/{created['evidence_id']}", token="wrong") == (
+        401,
+        {"error": "authentication_required"},
+    )
+    assert invoke(app, path="/evidence/unknown-evidence") == (
+        404,
+        {"error": "source_not_found"},
+    )
 
     child_status, child = invoke(
         app,
@@ -245,6 +317,14 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
     assert [item["item_id"] for item in invoke(app, path="/waiting-on-you")[1]["items"]] == [
         "atlas-release"
     ]
+    ask_status, ask_attention = invoke(
+        app, path="/ask", method="POST", body={"question": "What needs my attention?"}
+    )
+    assert ask_status == 200, ask_attention
+    assert ask_attention["visual_result"]["goal_ids"] == [goal_id]
+    assert ask_attention["visual_result"]["goals"] == [
+        {"goal_id": goal_id, "title": "Atlas is live for enterprise customers."}
+    ]
     commit_status, committed = invoke(
         app,
         path="/decisions/atlas-release/commit",
@@ -280,7 +360,79 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
     }
     atlas_summary = next(item for item in index["goals"] if item["goal_id"] == goal_id)
     assert atlas_summary["desired_state"] == "Atlas is live for enterprise customers."
+    assert atlas_summary["creation_method"] == "externally_declared"
+    assert atlas_summary["last_supported_at"] is not None
+    assert atlas_summary["source_evidence_ids"] == [created["evidence_id"]]
     assert index["next_cursor"] is None
+
+    def no_overview_state_read(*args, **kwargs):
+        raise AssertionError("Card and invalidation reads must not expand State history")
+
+    def no_read_acquisition(*args, **kwargs):
+        raise AssertionError("Saved Goal reads must not acquire a new company context")
+
+    def bounded_connect():
+        connection = connection_factory()
+        connection.execute("SET statement_timeout='500ms'")
+        return connection
+
+    with connection_factory() as writer, monkeypatch.context() as patch:
+        writer.execute(
+            "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
+            (f"goal-publication:{tenant}",),
+        )
+        patch.setattr(runtime.goals, "_connect", bounded_connect)
+        patch.setattr(runtime.object_states, "load", no_overview_state_read)
+        patch.setattr(runtime.retrieval, "_bounded_bootstrap", no_read_acquisition)
+        connection_reads = []
+        original_connections = runtime.goal_gaps._connection_reader
+
+        def record_connections(principal, selected_goal_id):
+            connection_reads.append(selected_goal_id)
+            return original_connections(principal, selected_goal_id)
+
+        patch.setattr(runtime.goal_gaps, "_connection_reader", record_connections)
+        cards_status, cards = invoke(app, path="/company/cards")
+        assert cards_status == 200
+        assert cards["goal_index"]["goals"] == index["goals"]
+        assert cards["state_changes"] == []
+        assert {item["gap"]["freshness"] for item in cards["goal_gaps"]} == {"unassessed"}
+        assert connection_reads == []
+        event_status, _, event_body = invoke_raw(app, path="/events")
+        assert event_status == 200
+        token = json.loads(event_body.split("data: ", 1)[1])["publication_sequence"]
+        assert isinstance(token, str) and len(token) == 64
+        brief_status, brief = invoke(app, path=f"/goals/{goal_id}/focus", query=b"context=brief")
+        assert brief_status == 200
+        assert brief["trajectory"] is None
+        assert brief["goal"]["source_evidence_ids"] == [created["evidence_id"]]
+        assert connection_reads == [goal_id, child["goal"]["goal_id"]]
+        first_status, first_page = invoke(app, path="/company/cards", query=b"limit=1")
+        assert first_status == 200
+        next_status, next_page = invoke(
+            app,
+            path="/company/cards",
+            query=urlencode(
+                {"limit": 1, "cursor": first_page["goal_index"]["next_cursor"]}
+            ).encode(),
+        )
+        assert next_status == 200
+        assert next_page["goal_index"]["next_cursor"] is None
+        snapshot = RetrievalSnapshot.model_validate_json(json.dumps(index["snapshot"]))
+        current = runtime.goals.load(tenant, viewer, snapshot, goal_ids=(goal_id,))
+        history = runtime.goals.history(
+            tenant,
+            viewer,
+            snapshot,
+            goal_id=goal_id,
+            publication_sequence=index["publication_sequence"],
+        )
+        assert current.goals[0].version_id == atlas_summary["version_id"]
+        assert history[0].version_id == atlas_summary["version_id"]
+        exact = runtime.goals.load_versions(
+            tenant, viewer, snapshot, (atlas_summary["version_id"],)
+        )
+        assert exact[0].version_id == atlas_summary["version_id"]
 
     queue_status, queue = invoke(app, path="/company/review-queue")
     assert queue_status == 200
@@ -299,8 +451,17 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
     ]
     assert [item["route_id"] for item in company["graph"]["routes"]] == ["atlas-security-route"]
     assert company["company_name"] == "Rook Systems"
-    assert {item["reason"] for item in company["attention"]} == {"unassessed"}
+    assert {item["reason"] for item in company["attention"]} == {
+        "Current Gap has not been assessed."
+    }
+    assert {item["source"] for item in company["attention"]} == {"fyralis"}
     assert len(company["material_changes"]) == 2
+    assert company["state_changes"] == []
+    assert {item["goal_id"] for item in company["goal_gaps"]} == {
+        goal_id,
+        child["goal"]["goal_id"],
+    }
+    assert {item["gap"]["freshness"] for item in company["goal_gaps"]} == {"unassessed"}
     assert all(item["unread"] for item in company["material_changes"])
     notification_id = company["material_changes"][0]["change_id"]
     assert invoke(app, path="/notifications/goal:forged-version/read", method="POST") == (
@@ -323,6 +484,32 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
     assert home["company_name"] == company["company_name"]
     assert home["attention"] == company["attention"]
     assert home["graph"] == company["graph"]
+    pin_status, pin = invoke(
+        app,
+        path=f"/goals/{goal_id}/home-preference",
+        method="PUT",
+        body={"goal_id": goal_id, "pinned": True},
+    )
+    assert pin_status == 200
+    assert pin == {"goal_id": goal_id, "pinned": True}
+    pinned_home = invoke(app, path="/company/home")[1]
+    assert next(item for item in pinned_home["attention"] if item["goal_id"] == goal_id) == {
+        "goal_id": goal_id,
+        "source": "pinned",
+        "reason": "Pinned by you.",
+    }
+    assert invoke(
+        app,
+        path=f"/goals/{goal_id}/home-preference",
+        method="PUT",
+        body={"goal_id": goal_id, "pinned": False},
+    ) == (200, {"goal_id": goal_id, "pinned": False})
+    assert invoke(
+        app,
+        path="/goals/forged/home-preference",
+        method="PUT",
+        body={"goal_id": "forged", "pinned": True},
+    ) == (403, {"error": "goal_read_denied"})
     event_status, event_headers, event_body = invoke_raw(app, path="/events")
     assert event_status == 200
     assert event_headers["content-type"] == "text/event-stream"
@@ -333,6 +520,17 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
     assert status == 200
     assert focus["goal"]["goal_id"] == goal_id
     assert focus["gap"]["freshness"] == "unassessed"
+    assert focus["latest_next"] is None
+    assert focus["decision_updates"][0]["decision_id"] == "atlas-release"
+    assert focus["decision_updates"][0]["chosen_option_id"] == "approve"
+    assert focus["decision_updates"][0]["evidence_id"]
+    assert len(focus["workstreams"]) == 1
+    assert focus["workstreams"][0]["workstream_id"] == "goal-work:" + child["goal"]["goal_id"]
+    assert focus["workstreams"][0]["title"] == child["goal"]["desired_state"]
+    assert focus["execution_coverage"] == []
+    assert focus["trajectory"]["baseline_status"] == "unavailable"
+    assert focus["trajectory"]["start_states"] == []
+    assert focus["trajectory"]["current_states"] == []
     assert [item["version_id"] for item in focus["history"]] == [focus["goal"]["version_id"]]
     assert [item["relation_id"] for item in focus["graph"]["relations"]] == ["atlas-needs-security"]
     assert [item["route_id"] for item in focus["graph"]["routes"]] == ["atlas-security-route"]

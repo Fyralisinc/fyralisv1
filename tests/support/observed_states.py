@@ -50,7 +50,18 @@ def _seed_connected_observed_states(
             f"learning-runtime-project-{index}",
         )
         for index, name in enumerate(
-            ("Atlas", "Beacon", "Comet", "Delta", "Echo", "Foxtrot")[:owner_count], start=1
+            (
+                (
+                    "Atlas",
+                    "Beacon",
+                    "Comet",
+                    "Delta",
+                    "Echo",
+                    "Foxtrot",
+                    *tuple(f"Project {n}" for n in range(7, owner_count + 1)),
+                )
+            )[:owner_count],
+            start=1,
         )
     )
     connectors = (
@@ -130,7 +141,7 @@ def _seed_connected_observed_states(
             active_entry_version_ids=(mutation.entry_version_id,),
             access_scope_digest=context.snapshot.access_scope_digest,
             formation_context=ObjectLocalStateFormationContext(
-                turn_request_digest=str(index) * 64,
+                turn_request_digest=(str(index) * 64)[:64],
                 model_evidence_ids=(evidence.evidence_id,),
                 trigger_evidence_ids=(evidence.evidence_id,),
             ),
@@ -184,7 +195,7 @@ def _seed_connected_observed_states(
             ),
             access_scope_digest=context.snapshot.access_scope_digest,
             formation_context=ObjectLocalStateFormationContext(
-                turn_request_digest=str(index) * 64,
+                turn_request_digest=(str(index) * 64)[:64],
                 model_evidence_ids=(evidence.evidence_id,),
                 trigger_evidence_ids=(evidence.evidence_id,),
             ),
@@ -273,7 +284,7 @@ def _append_connected_observed_states(
             active_entry_version_ids=(mutation.entry_version_id,),
             access_scope_digest=context.snapshot.access_scope_digest,
             formation_context=ObjectLocalStateFormationContext(
-                turn_request_digest=str(index) * 64,
+                turn_request_digest=(str(index) * 64)[:64],
                 model_evidence_ids=(evidence.evidence_id,),
                 trigger_evidence_ids=(evidence.evidence_id,),
                 governing_synthesized_entry_version_ids=tuple(

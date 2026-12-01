@@ -20,7 +20,7 @@ from fyralis.connectors.runtime import (
     capture_raw_page_v1,
     raw_broker_message_bytes_v1,
 )
-from tests.support.connectors_jira_acquisition_runtime import client, config, fixture, mock_jira
+from tests.connectors.test_jira_acquisition_runtime import client, config, fixture, mock_jira
 
 NOW = datetime(2026, 9, 3, 8, 0, tzinfo=UTC)
 

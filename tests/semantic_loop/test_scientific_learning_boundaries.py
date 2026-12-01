@@ -118,7 +118,8 @@ def test_search_merge_at_capacity_preserves_every_original_trajectory() -> None:
 
     merged = loop._merge_search_trajectories(request, search)
 
-    assert merged.trajectories == originals
+    assert merged.trajectories == (discovered, *originals)
+    assert LearningHypothesisRequest.model_validate_json(merged.model_dump_json()) == merged
 
 
 def test_learned_close_uses_a_compact_retirement_proposal() -> None:

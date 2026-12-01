@@ -19,13 +19,38 @@ from fyralis.app.source_trial import (
 )
 from fyralis.app.source_trial_jira import JiraTrialSourceImporterV3
 from fyralis.foundation import FrozenClock, PrincipalContext, PrincipalId, TenantId
+from fyralis.ingestion import NormalizedObservationV2
 from fyralis.semantic_loop import NoChangeCall, SemanticTurnRequest, SemanticTurnResponse
-from tests.support.app_jira_trial_import_postgres import _observation, _replace, _spool
-from tests.support.app_jira_trial_think_postgres import _comment_copy
+from tests.app.test_jira_trial_import_postgres import _observation, _replace, _spool
 
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _comment_copy(value: NormalizedObservationV2, ordinal: int) -> NormalizedObservationV2:
+    payload = value.payload
+    if payload.kind != "jira_comment":
+        raise AssertionError("comment fixture required")
+    updated_at = payload.updated_at + timedelta(seconds=ordinal)
+    comment_id = str(30_001 + ordinal)
+    revision = updated_at.isoformat(timespec="microseconds")
+    data = value.model_dump(mode="python")
+    data.update(
+        provider_item_id=f"jira:comment:{comment_id}",
+        provider_revision_id=revision,
+        immutable_event_id=f"jira:comment:{comment_id}:{revision}",
+        source_created_at=updated_at,
+        source_updated_at=updated_at,
+        payload=payload.model_copy(
+            update={
+                "comment_id": comment_id,
+                "created_at": updated_at,
+                "updated_at": updated_at,
+            }
+        ),
+    )
+    return NormalizedObservationV2.model_validate(data, strict=True)
 
 
 def _route_counts(database_url: str) -> tuple[int, int]:
@@ -172,11 +197,11 @@ def test_jira_scripted_think_exposes_project_issue_and_actor_context_and_resumes
         item.canonical_name for request in requests for item in request.context.resolved_objects
     }
     assert names == {
-        "Jira Project 10001",
-        "Jira Issue 20001",
-        "Jira user account-assignee",
-        "Jira user account-commenter",
-        "Jira user account-reporter",
+        "Safety Platform",
+        "SAFE-1 Café deployment",
+        "Maya Example",
+        "Ravi Example",
+        "Sora Example",
     }
     assert all(
         evidence.bound_object_handles

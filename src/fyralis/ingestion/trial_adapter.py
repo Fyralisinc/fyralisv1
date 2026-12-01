@@ -16,12 +16,15 @@ from fyralis.evidence import (
 from fyralis.foundation import AccessLabel
 
 from .observation import (
+    FirefliesTranscriptObservationPayloadV1,
     JiraCommentObservationPayloadV2,
     JiraIssueObservationPayloadV2,
     NormalizedObservationV1,
     NormalizedObservationV2,
     NotionDocumentObservationPayloadV1,
+    NotionDocumentObservationPayloadV2,
     SlackMessageObservationPayloadV1,
+    WebDocumentObservationPayloadV1,
 )
 
 _TRIAL_ATTRIBUTE_PREFIX = "trial_"
@@ -47,11 +50,12 @@ def _attributes(value: NormalizedObservationV1) -> tuple[tuple[str, str], ...]:
                 *value.attributes,
                 (
                     "native_signal_type",
-                    (
-                        "slack.conversations.message.text"
-                        if value.source_type == "slack"
-                        else "notion.page.blocks"
-                    ),
+                    {
+                        "slack": "slack.conversations.message.text",
+                        "notion": "notion.page.blocks",
+                        "fireflies": "fireflies.transcript.sentences",
+                        "web": "web.public.document",
+                    }[value.source_type],
                 ),
                 ("trial_container_namespace", value.container_claim.reference_namespace),
                 ("trial_container_reference", value.container_claim.reference_value),
@@ -70,9 +74,12 @@ def trial_source_descriptor_v1(value: NormalizedObservationV1) -> SourceDescript
         source_instance_id=value.authority_assertion.source_instance_id,
         descriptor_version=1,
         source_type=source_type,
-        semantic_role=(
-            "company communication" if source_type == "slack" else "company knowledge document"
-        ),
+        semantic_role={
+            "slack": "company communication",
+            "notion": "company knowledge document",
+            "fireflies": "company meeting transcript",
+            "web": "public company material",
+        }[source_type],
         authority_notes="source-provided content captured by the expedited read-only trial lane",
         freshness_notes="one sealed immutable trial snapshot; continuous freshness is not claimed",
         revision_capability=(
@@ -233,16 +240,215 @@ def adapt_trial_notion_document_v1(
         value.payload, NotionDocumentObservationPayloadV1
     ):
         raise ValueError("Notion trial adapter requires a Notion observation")
+    return _adapt_trial_notion_document(value, access)
+
+
+def _adapt_trial_notion_document(
+    value: NormalizedObservationV1, access: AccessLabel
+) -> DocumentOccurrence:
+    assert isinstance(
+        value.payload, (NotionDocumentObservationPayloadV1, NotionDocumentObservationPayloadV2)
+    )
     _assert_tenant_wide_access(value, access)
     observed_at = value.source_updated_at or value.source_created_at
     if observed_at is None:
         raise ValueError("Notion trial observation requires a source timestamp")
     actor = "" if value.author_locator is None else f"\nNotion last editor: {value.author_locator}"
+    blocks = (
+        [
+            DocumentBlock(
+                kind=DocumentBlockKind.HEADING,
+                text=f"{value.payload.title}{actor}",
+                native_block_id=f"trial-title:{value.payload.page_id}",
+                heading_level=1,
+                source_locator=value.source_locator,
+            )
+        ]
+        if not (
+            isinstance(value.payload, NotionDocumentObservationPayloadV2)
+            and value.payload.is_deleted
+        )
+        else []
+    )
+    for block in value.payload.blocks:
+        blocks.append(
+            DocumentBlock(
+                kind=DocumentBlockKind(block.kind),
+                text=block.text,
+                native_block_id=block.block_id,
+                parent_native_block_id=block.parent_block_id,
+                heading_level=(
+                    None if block.heading_level is None else min(block.heading_level + 1, 6)
+                ),
+                source_locator=(
+                    None
+                    if isinstance(value.payload, NotionDocumentObservationPayloadV2)
+                    else value.source_locator
+                ),
+            )
+        )
+    raw_basis = [
+        [item.content_digest, item.content_length]
+        for item in sorted(value.raw_objects, key=lambda item: item.object_key)
+    ]
+    raw_digest = hashlib.sha256(
+        json.dumps(raw_basis, ensure_ascii=False, separators=(",", ":")).encode()
+    ).hexdigest()
+    return DocumentOccurrence(
+        tenant_id=value.authority_assertion.tenant_id,
+        source_instance_id=value.authority_assertion.source_instance_id,
+        # Corrected normalization is a new local occurrence, not a source edit.
+        # Preserve old immutable Evidence and its currently readable citations.
+        document_key=(
+            f"{value.immutable_event_id}:{value.normalizer_version}"
+            if value.normalizer_version == "notion-offline-normalizer-v2"
+            else value.immutable_event_id
+        ),
+        revision_key=value.provider_revision_id,
+        revision_order=1,
+        title=value.payload.title,
+        source_locator=value.source_locator,
+        mime_type="application/vnd.notion.document",
+        source_created_at=value.source_created_at,
+        source_updated_at=value.source_updated_at,
+        author_locator=value.author_locator,
+        access=access,
+        entitlement=DocumentEntitlement(
+            capability=EntitlementCapability.COARSE_ORGANIZATION,
+            tenant_visible=True,
+            observed_at=observed_at,
+            source_acl_version=f"trial-capture-generation-{value.authority_assertion.installation_generation}",
+        ),
+        raw_content_digest=raw_digest,
+        blocks=tuple(blocks),
+        is_deleted=isinstance(value.payload, NotionDocumentObservationPayloadV2)
+        and value.payload.is_deleted,
+        attributes=_attributes(value),
+    )
+
+
+def adapt_trial_notion_document_v2(
+    value: NormalizedObservationV1,
+    access: AccessLabel,
+) -> DocumentOccurrence:
+    """Native page identity survives edits; historical v1 occurrences stay unchanged."""
+    if (
+        value.source_type != "notion"
+        or not isinstance(value.payload, NotionDocumentObservationPayloadV2)
+        or value.normalizer_version != "trial-notion-normalizer-v2"
+    ):
+        raise ValueError("Notion v2 adapter requires a current Notion page observation")
+    _assert_tenant_wide_access(value, access)
+    updated = value.source_updated_at
+    if updated is None or value.provider_revision_id != updated.astimezone(UTC).isoformat(
+        timespec="microseconds"
+    ):
+        raise ValueError("Notion v2 revision must be its exact UTC source update time")
+    rendered = _adapt_trial_notion_document(value, access)
+    epoch = datetime(1970, 1, 1, tzinfo=UTC)
+    delta = updated.astimezone(UTC) - epoch
+    order = (delta.days * 86400 + delta.seconds) * 1_000_000 + delta.microseconds
+    return rendered.model_copy(
+        update={
+            "document_key": f"notion:{value.payload.page_id}",
+            "revision_order": order,
+            "is_deleted": value.payload.is_deleted,
+            "is_complete": not value.payload.truncated,
+            "blocks": () if value.payload.is_deleted else rendered.blocks,
+        }
+    )
+
+
+def adapt_trial_fireflies_transcript_v1(
+    value: NormalizedObservationV1,
+    access: AccessLabel,
+) -> DocumentOccurrence:
+    if value.source_type != "fireflies" or not isinstance(
+        value.payload, FirefliesTranscriptObservationPayloadV1
+    ):
+        raise ValueError("Fireflies trial adapter requires a transcript observation")
+    _assert_tenant_wide_access(value, access)
+    observed_at = value.source_updated_at or value.source_created_at
+    if observed_at is None:
+        raise ValueError("Fireflies transcript requires a meeting timestamp")
+    metadata = []
+    if value.payload.host_email is not None:
+        metadata.append(f"Host: {value.payload.host_email}")
+    if value.payload.participants:
+        metadata.append(f"Participants: {', '.join(value.payload.participants)}")
+    title = value.payload.title
+    heading = title if not metadata else f"{title}\n" + "\n".join(metadata)
     blocks = [
         DocumentBlock(
             kind=DocumentBlockKind.HEADING,
-            text=f"{value.payload.title}{actor}",
-            native_block_id=f"trial-title:{value.payload.page_id}",
+            text=heading,
+            native_block_id=f"fireflies-title:{value.payload.transcript_id}",
+            heading_level=1,
+            source_locator=value.source_locator,
+        )
+    ]
+    for block in value.payload.blocks:
+        blocks.append(
+            DocumentBlock(
+                kind=DocumentBlockKind(block.kind),
+                text=block.text,
+                native_block_id=block.block_id,
+                parent_native_block_id=block.parent_block_id,
+                heading_level=(
+                    None if block.heading_level is None else min(block.heading_level + 1, 6)
+                ),
+                source_locator=value.source_locator,
+            )
+        )
+    raw_basis = [
+        [item.content_digest, item.content_length]
+        for item in sorted(value.raw_objects, key=lambda item: item.object_key)
+    ]
+    raw_digest = hashlib.sha256(
+        json.dumps(raw_basis, ensure_ascii=False, separators=(",", ":")).encode()
+    ).hexdigest()
+    return DocumentOccurrence(
+        tenant_id=value.authority_assertion.tenant_id,
+        source_instance_id=value.authority_assertion.source_instance_id,
+        document_key=value.immutable_event_id,
+        revision_key=value.provider_revision_id,
+        revision_order=1,
+        title=title,
+        source_locator=value.source_locator,
+        mime_type="application/vnd.fireflies.transcript+json",
+        source_created_at=value.source_created_at,
+        source_updated_at=value.source_updated_at,
+        author_locator=None,
+        access=access,
+        entitlement=DocumentEntitlement(
+            capability=EntitlementCapability.COARSE_ORGANIZATION,
+            tenant_visible=True,
+            observed_at=observed_at,
+            source_acl_version=(
+                f"trial-capture-generation-{value.authority_assertion.installation_generation}"
+            ),
+        ),
+        raw_content_digest=raw_digest,
+        blocks=tuple(blocks),
+        attributes=_attributes(value),
+    )
+
+
+def adapt_trial_web_document_v1(
+    value: NormalizedObservationV1,
+    access: AccessLabel,
+) -> DocumentOccurrence:
+    if value.source_type != "web" or not isinstance(value.payload, WebDocumentObservationPayloadV1):
+        raise ValueError("Web trial adapter requires a web document observation")
+    _assert_tenant_wide_access(value, access)
+    observed_at = value.source_updated_at or value.source_created_at
+    if observed_at is None:
+        raise ValueError("Web document requires an observation timestamp")
+    blocks = [
+        DocumentBlock(
+            kind=DocumentBlockKind.HEADING,
+            text=value.payload.title,
+            native_block_id=f"web-title:{value.provider_item_id}",
             heading_level=1,
             source_locator=value.source_locator,
         )
@@ -275,16 +481,18 @@ def adapt_trial_notion_document_v1(
         revision_order=1,
         title=value.payload.title,
         source_locator=value.source_locator,
-        mime_type="application/vnd.notion.document",
+        mime_type="text/html",
         source_created_at=value.source_created_at,
         source_updated_at=value.source_updated_at,
-        author_locator=value.author_locator,
+        author_locator=None,
         access=access,
         entitlement=DocumentEntitlement(
             capability=EntitlementCapability.COARSE_ORGANIZATION,
             tenant_visible=True,
             observed_at=observed_at,
-            source_acl_version=f"trial-capture-generation-{value.authority_assertion.installation_generation}",
+            source_acl_version=(
+                f"trial-capture-generation-{value.authority_assertion.installation_generation}"
+            ),
         ),
         raw_content_digest=raw_digest,
         blocks=tuple(blocks),

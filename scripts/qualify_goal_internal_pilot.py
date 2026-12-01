@@ -31,7 +31,6 @@ from fyralis.semantic_loop import (
     RunCapability,
     SemanticExecutionConfig,
 )
-from fyralis.workflows import SharedIdentitySessions
 from scripts.migrate import apply_migrations
 
 
@@ -43,8 +42,16 @@ def campaign_budget(prior_usage=None):
         raw = prior_usage.read_bytes()
         saved = json.loads(raw)
         defaults = asdict(ConversationUsage())
-        if not isinstance(saved, dict) or set(saved) != set(defaults):
+        old_fields = set(defaults) - {
+            "reported_input_calls",
+            "in_flight_calls",
+            "unknown_input_calls",
+        }
+        if not isinstance(saved, dict) or set(saved) not in (old_fields, set(defaults)):
             raise ValueError("Prior usage must contain the exact measured counter fields")
+        # Preserve the old wire/readable totals; omitted invocation coverage defaults
+        # remain unproven and ConversationBudget refuses dispatch rather than inferring 0.
+        saved = {**defaults, **saved}
         for name, default in defaults.items():
             value = saved[name]
             if value is None and default is None:
@@ -503,7 +510,7 @@ def main():
         initial = stage_records(
             app, viewer, [r for r in corpus["records"] if r["phase"] == "initial"]
         )
-        runner = SharedIdentityBatchRunner(app, SharedIdentitySessions(connect), model, config)
+        runner = SharedIdentityBatchRunner(app, model, config)
         initial_calls_before = budget.snapshot()["physical_calls"]
         initial_result = runner.run(viewer, initial)
         save("initial-assimilation.json", initial_result.model_dump(mode="json"))
@@ -620,7 +627,7 @@ def main():
         followup = stage_records(
             app, viewer, [r for r in corpus["records"] if r["phase"] == "followup"]
         )
-        runner = SharedIdentityBatchRunner(app, SharedIdentitySessions(connect), model, config)
+        runner = SharedIdentityBatchRunner(app, model, config)
         updated = runner.run(viewer, (*omitted, *followup))
         save("followup-assimilation.json", updated.model_dump(mode="json"))
         if not updated.acknowledged:

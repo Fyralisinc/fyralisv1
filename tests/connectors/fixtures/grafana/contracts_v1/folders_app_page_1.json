@@ -1,0 +1,1 @@
+{"apiVersion":"folder.grafana.app/v1","items":[{"apiVersion":"folder.grafana.app/v1","kind":"Folder","metadata":{"name":"folder-ops","namespace":"default"},"spec":{"title":"Operations"}}],"kind":"FolderList","metadata":{"continue":"folder-cursor-2"}}

@@ -1,0 +1,29 @@
+{
+  "model_calls": 0,
+  "exact_saved_question": {
+    "question_id": "capability-review:9f5134217a80977601eb9544ac3e0ed1:seed:1:9471a1a6db1b",
+    "investigation_id": "inv_e065492fc13852aee153369889c3529c",
+    "question": "Can you recall one Packing Line 2 run marked complete on the output sheet that was still not ready for the next shift? What remained before it was ready, and who made that readiness call? Please correct the premise or point me to someone who would know if needed.",
+    "resolution_need": "A specific Packing Line 2 run or handover marked complete on the output sheet but not ready for the next shift, identifying what remained and who made the readiness decision; then check how that decision reached the next shift.",
+    "human_question": {
+      "question": "Can you recall one Packing Line 2 run marked complete on the output sheet that was still not ready for the next shift? What remained before it was ready, and who made that readiness call? Please correct the premise or point me to someone who would know if needed.",
+      "condition": "A specific Packing Line 2 run or handover marked complete on the output sheet but not ready for the next shift, identifying what remained and who made the readiness decision; then check how that decision reached the next shift.",
+      "recipient_object_id": "obj_05581965663a8835f534abde84955af1",
+      "routing_reason": "Maya reports preparing this handover and identifying the sheet/readiness mismatch; she may know a concrete example or the right person to ask.",
+      "routing_observations": [
+        {
+          "entry_version_id": "olstev_59ebd00d175da975bf5289da34bdd9ed",
+          "quote": "Maya reports that she prepares the Packing Line 2 shift handover by reading the output sheet and maintenance board, then speaking with the outgoing operator."
+        },
+        {
+          "entry_version_id": "olstev_45e0ac45c70dc2590e275c3d2b4a6168",
+          "quote": "Maya reports that a packing run marked complete on the output sheet is sometimes not ready for the next shift."
+        }
+      ]
+    }
+  },
+  "review_replayed": true,
+  "original_report_owner": "obj_2394d2d4bffd570ebbbfd359a8e823cc",
+  "reasoning_subject": "obj_6206e1c56fafc01c916a0bead5a8d2c8",
+  "grant_scope_corrected_without_changing_native_receipts": true
+}

@@ -1,0 +1,159 @@
+{
+  "schema_version": "raw-exact-uncommitted-retry-v48-v1",
+  "recorded_at": "2026-11-18T07:58:04.821364+00:00",
+  "current_position": "Exact uncommitted raw retry is component/PostgreSQL/isolated actual-Kafka qualified and raw-only v48 deployed. Actual post-rollout RESUMED control completes; same new raw pod remains READY with zero lifetime restarts. Scope closed without a live pending-branch, rate/load or full-production claim.",
+  "requirement": "A source-normalizer pending-custody hold must retry the exact uncommitted wire through ordinary native polling, preserving ownership, boundedness and no early output/ACK.",
+  "implementation": {
+    "runtime_files": [
+      "src/fyralis/app/raw_normalizer.py",
+      "src/fyralis/connectors/runtime/kafka.py"
+    ],
+    "source_normalizer_SourceHttpUnavailable_only": true,
+    "private_worker_signal": true,
+    "sole_exact_pending_native_consumer_retry": true,
+    "active_assignment_and_ownership_required": true,
+    "local_uncommitted_seek_then_ordinary_poll": true,
+    "rebalance_callbacks_idle_wait_and_shutdown_preserved": true,
+    "held_payload_queue": false,
+    "timing_budget_configuration_or_schema_change": false,
+    "rejection_controls": [
+      "closed consumer",
+      "revoked or reassigned partition",
+      "multiple pending deliveries",
+      "changed offset or wire digest",
+      "failed native seek",
+      "ownership revoked after seek"
+    ],
+    "unrelated_faults_propagate": [
+      "object reader",
+      "normalization publisher",
+      "offset commit",
+      "unknown normalizer"
+    ],
+    "retry_method_group_offset_commit_store_or_reset": false
+  },
+  "provider_free_proof": {
+    "freeze": "raw-exact-uncommitted-retry-freeze-20261118T075237261632Z.json",
+    "app_cases_passed": 7,
+    "adapter_cases_passed": 11,
+    "native_Postgres_cases_passed": 4,
+    "native_Postgres_receipts": [
+      "hr-authority-core-receipt-20261118T074813.925146Z.json",
+      "hr-authority-core-receipt-20261118T074917.747807Z.json"
+    ],
+    "typing_and_ruff_passed": true,
+    "actual_frozen_Kafka": {
+      "freeze": "isolated-kafka-raw-retry-v48-freeze-20261118T075007277426Z.json",
+      "receipt_sha256": "1c23cb8b1c60031c861b6193e10faee38ced5db041fee6de7bf80d75732bd834",
+      "client_version": "2.14.2",
+      "delivery_attempt_offsets": [
+        0,
+        0,
+        1
+      ],
+      "pending_original_exact_bytes_preserved": true,
+      "no_early_publication_or_ACK": true,
+      "final_group_committed_offset": 2,
+      "actual_assignment_and_revoke_callbacks": true,
+      "normalization_output_publisher": "in_memory_confirmed_fixture",
+      "new_isolated_infrastructure_removed": true,
+      "live_broker_access": false,
+      "provider_calls": 0,
+      "Postgres_S3_source_race_claim": false
+    },
+    "native_fault_injection_not_live_reliability": true
+  },
+  "deployment": {
+    "image": "fyralis-collaboration-qualification:v48",
+    "digest": "sha256:369d7d24346449ca78d2466176218fd0eb52c23a4ea69553d150ccd6c931e651",
+    "base_image": "fyralis-collaboration-qualification:v47",
+    "overlay_sha256": {
+      "src/fyralis/app/raw_normalizer.py": "4d3e8855a53ee53bdd9c832b7cbeb30996183bc3ea22bbf1d79fba7acbac4fe3",
+      "src/fyralis/connectors/runtime/kafka.py": "887868e5fa2fa6076c8b69357283d95cfbdf38e15a8cc45d85e9674e9ead4909"
+    },
+    "affected_roles": [
+      "raw"
+    ],
+    "role_images": {
+      "document-projection": "fyralis-collaboration-qualification:v31",
+      "document-routes": "fyralis-collaboration-qualification:v31",
+      "evidence": "fyralis-collaboration-qualification:v46",
+      "notion-aggregate": "fyralis-collaboration-qualification:v31",
+      "onboarding": "fyralis-collaboration-qualification:v46",
+      "poll": "fyralis-collaboration-qualification:v47",
+      "prethink": "fyralis-collaboration-qualification:v46",
+      "raw": "fyralis-collaboration-qualification:v48",
+      "webhook": "fyralis-collaboration-qualification:v31"
+    },
+    "rollout_status": "DEPLOYED_READY",
+    "all_nine_ready": true,
+    "observed_at": "2026-11-18T07:52:16Z",
+    "receipt": "discord-v48-rollout-20261118T075131073392Z/receipt.json",
+    "other_eight_specs_preserved": true,
+    "discord_generation": 5,
+    "discord_lifecycle": "healthy",
+    "telegram_generation": 1,
+    "telegram_scope_configuration_credential_version_preserved": true,
+    "schema_policy_or_cursor_reset": false,
+    "receipt_generation_field_refers_to": "Telegram generation1, not Discord5"
+  },
+  "controlled_live_resume": {
+    "status": "QUALIFIED_SINGLE_REAL_RESUMED_CONTROL_AND_RAW_LIFETIME_STABILITY",
+    "new_human_provider_content_requested": false,
+    "raw_pod_created_at": "2026-11-18T07:51:35Z",
+    "mid_resume_ready": true,
+    "mid_resume_cumulative_restarts": 0,
+    "strict_pre_resume_baseline_captured": false,
+    "recovered_observation": "v48-raw-controlled-resume-recovered-observation.json",
+    "initial_observer_failure": "reported-image normalization omitted docker.io/library prefix; no application fault or repair",
+    "actual_RESUMED_control_completion": true,
+    "final_raw_lifetime_restarts": 0,
+    "final_receipt": "v48-real-resumed-control-and-raw-stability.json",
+    "observed_at": "2026-11-18T07:55:36.755050+00:00",
+    "original_raw_integrity_verified": true,
+    "capture_created_after_controlled_restart_began": true,
+    "capture_identity_sha256": "361f003c3d21ce2f886dedee4923175924fc2f4d0f8e2c78c4203053bb594823",
+    "source_generation": 5,
+    "source_lifecycle": "healthy",
+    "same_authority_preserved": true,
+    "current_authorized_READY_count": 2,
+    "D3_marker_current": true,
+    "raw_same_pod_created_before_restart": true,
+    "raw_ready": true,
+    "raw_zero_cumulative_lifetime_restarts": true,
+    "original_control_observer_receipt": "discord-deployed-readonly-20261118T075441325565Z/receipt.json",
+    "original_control_observer_bounded_raw_GETs": 10,
+    "controlled_restart_receipt": "discord-managed-restart-20261118T075304303229Z/receipt.json",
+    "session_digest_preserved": true,
+    "Gateway_sequence_before": 6,
+    "Gateway_sequence_after": 6,
+    "cursor_version_before": 5,
+    "cursor_version_after": 5,
+    "offset_or_cursor_resets": false,
+    "actual_pending_branch_in_live_event_observed": false
+  },
+  "retained_source_qualification": "discord-live-qualified-proof-20261118-v47.json",
+  "historical_pending_custody_restarts": 2,
+  "remaining": [
+    "Representative load/SLO and provider failure-incidence measurement remain unqualified; the actual pending branch was forced natively and was not directly observed in the live event.",
+    "Broader revocation/rotation/access narrowing, target-cloud/security/release and hard-death custody completeness remain open."
+  ],
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "model_calls": 0,
+  "batch_creation_or_claims": 0,
+  "all_source_pre_think_closed": false,
+  "design_partner_ready": false,
+  "cloud_production_ready": false,
+  "human_deferred": [
+    "employee access",
+    "domain/Cloudflare"
+  ],
+  "claims_excluded": [
+    "No committed Kafka offset reset or source cursor reset.",
+    "No live injected provider/S3/DB custody race from the isolated broker gate.",
+    "The corrected mid-resume snapshot is not a captured strict pre-resume baseline; final same-pod lifetime zero and event timing support only the stated bounded observation.",
+    "No lower restart/failure incidence, general reliability/SLO or full lifecycle/cloud/all-source closure."
+  ],
+  "scoped_raw_retry_engineering_gap": "CLOSED_FOR_NATIVE_INJECTED_PENDING_CORRECTION_DEPLOYMENT_AND_ONE_REAL_CONTROL_DELIVERY"
+}

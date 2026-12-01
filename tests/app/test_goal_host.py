@@ -100,8 +100,26 @@ def test_policy_defaults_are_denied_and_immutable():
     assert not policy.next_authorizer(PRINCIPAL, goal)
     assert not policy.next_inquiry_authorizer(PRINCIPAL, goal)
     assert not policy.worker_authorizer(PRINCIPAL)
+    assert not policy.review_authorizer(PRINCIPAL, goal)
+    assert not policy.consolidation_authorizer(PRINCIPAL, goal)
     with pytest.raises(ValidationError):
         policy.actor_object_id = "forged"
+
+
+def test_goal_maintenance_requires_separate_owner_grants():
+    goal = SimpleNamespace(tenant_id=PRINCIPAL.tenant_id, owner_object_id="company")
+    review = GoalHostPolicy(
+        principal=PRINCIPAL,
+        refresh_owner_object_ids=frozenset({"company"}),
+        review_owner_object_ids=frozenset({"company"}),
+    )
+    assert review.review_authorizer(PRINCIPAL, goal)
+    assert not review.consolidation_authorizer(PRINCIPAL, goal)
+    consolidate = review.model_copy(update={"consolidate_owner_object_ids": frozenset({"company"})})
+    assert consolidate.consolidation_authorizer(PRINCIPAL, goal)
+    assert not consolidate.review_authorizer(
+        PRINCIPAL.model_copy(update={"policy_version": 2}), goal
+    )
 
 
 @pytest.mark.parametrize(

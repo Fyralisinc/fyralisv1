@@ -1,4 +1,4 @@
-"""Continuous executor under the actual worker lifecycle; no default adoption."""
+"""Continuous executor under the actual default worker lifecycle."""
 
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import FrozenClock
@@ -58,3 +58,79 @@ def test_native_worker_due_publication_restart_and_lost_worker_ack(
     assert model.sessions == 1
     assert again["fallback_owner_object_id"] == result["fallback_owner_object_id"]
     assert worker.run_once(request.principal)["status"] == "not_due"
+
+
+def test_default_worker_preserves_accepted_sibling_after_native_interruption(
+    connection_factory,
+    instant,
+    tenant,
+):
+    from fyralis.app.learning_worker import BackgroundLearningWorker
+
+    ledger = EvidenceLedger(connection_factory, clock=FrozenClock(instant))
+    registry = ObjectRegistry(connection_factory, ledger, clock=FrozenClock(instant))
+    model = PassModel(stop="before_second")
+    loop, _, request = _runtime(
+        connection_factory,
+        instant,
+        ledger,
+        registry,
+        tenant,
+        model,
+        fallback_owner=True,
+    )
+    worker = BackgroundLearningWorker(
+        connection_factory, loop, PostgresRetrieval(connection_factory)
+    )
+    _batches(connection_factory, request.principal, 1, 5)
+    result = worker.run_once(
+        request.principal, fallback_owner_object_id=request.fallback_owner_object_id
+    )
+    assert result["status"] == "failed"
+    assert [item["disposition"] for item in result["seed_outcomes"]] == ["learned_belief"]
+    assert not worker.inspect_job(request.principal, result["job_id"])["resumable"]
+    assert worker.run_once(request.principal)["status"] == "not_due"
+    assert model.sessions == 1
+
+
+def test_worker_recovers_acknowledged_publication_without_restarting_model(
+    connection_factory,
+    instant,
+    tenant,
+    monkeypatch,
+):
+    from fyralis.app.learning_worker import BackgroundLearningWorker
+
+    ledger = EvidenceLedger(connection_factory, clock=FrozenClock(instant))
+    registry = ObjectRegistry(connection_factory, ledger, clock=FrozenClock(instant))
+    model = PassModel()
+    model.seed_count = 1
+    loop, _, request = _runtime(
+        connection_factory,
+        instant,
+        ledger,
+        registry,
+        tenant,
+        model,
+        fallback_owner=True,
+    )
+    worker = BackgroundLearningWorker(
+        connection_factory, loop, PostgresRetrieval(connection_factory)
+    )
+    _batches(connection_factory, request.principal, 1, 5)
+    original = loop.submit_question
+
+    def fail(*args, **kwargs):
+        raise ValueError("publication adapter rejected acknowledged output")
+
+    monkeypatch.setattr(loop, "submit_question", fail)
+    failed = worker.run_once(
+        request.principal, fallback_owner_object_id=request.fallback_owner_object_id
+    )
+    assert failed["status"] == "failed"
+    assert worker.inspect_job(request.principal, failed["job_id"])["resumable"]
+    monkeypatch.setattr(loop, "submit_question", original)
+    recovered = worker.resume_failed(request.principal, failed["job_id"])
+    assert recovered["status"] == "completed", recovered
+    assert recovered["seed_outcomes"][0]["disposition"] == "learned_belief"
+    assert model.sessions == 1

@@ -1,0 +1,81 @@
+{
+  "fingerprint": {
+    "runner": "2db8bdc873ddca83dee6ec8b87184956f6d98d5862a8dbe2e6b2987dbcdf487c",
+    "cases": "c9f97d9cb9e1e070ea175af1ade3dc18ee2f5802b3b239b4e84501c30f2e0407",
+    "profile": {
+      "model": "gpt-6-sol",
+      "reasoning_effort": "medium",
+      "timeout_seconds": 240.0,
+      "learning_goal_timeout_seconds": 240.0,
+      "calls": 16,
+      "input_tokens": 1000000,
+      "input_bytes": 20000000,
+      "wall_seconds": 1800
+    },
+    "semantic_config": {
+      "provider_id": "codex-cli",
+      "model_version": "gpt-6-sol:medium",
+      "prompt_version": "semantic-object-state-only-v145-host-inquiry-coverage",
+      "protocol_version": "capability-calls-v56",
+      "retrieval_version": "deterministic-algebra-v2",
+      "investigation_frontier_version": "investigation-frontier-v2",
+      "bootstrap_max_characters": 20000,
+      "max_search_rounds": 2,
+      "max_questions_per_search": 4,
+      "search_max_results": 40,
+      "search_max_characters": 40000,
+      "max_protocol_corrections": 1,
+      "max_semantic_repairs": 1,
+      "max_actions_per_finalization": 16,
+      "max_evidence_references_per_finalization": 64,
+      "max_basis_evidence_per_action": 8,
+      "max_new_investigations_per_run": 2,
+      "max_activated_investigations_per_run": 3,
+      "max_seed_evidence_per_investigation": 8,
+      "max_open_investigations_per_tenant": 1000,
+      "investigation_inactivity_window": 5000,
+      "investigation_focus_suppression_after_no_progress": 3
+    },
+    "native_proof": "fab86e5dfafb164c14b66334153bbaf005be963890bf1ef716050481eb1d3c2b"
+  },
+  "cases": [],
+  "quality_qualified": false,
+  "failure": {
+    "type": "PermissionError",
+    "message": "Not an issued targeted inquiry review",
+    "traceback": "Traceback (most recent call last):\n  File \"/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/scripts/run_human_inquiry_live.py\", line 593, in run\n    run_case(\n  File \"/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/scripts/run_human_inquiry_live.py\", line 342, in run_case\n    receipt[\"guide_ablation\"] = discover(baseline_app, origin, \"ordinary-discovery\")\n                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/scripts/run_human_inquiry_live.py\", line 283, in discover\n    app.human_inquiries.get_question(origin, outcome.seed_id).model_dump(mode=\"json\")\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/app/capability_inquiries.py\", line 769, in get_question\n    _context, output = self._issued(principal, question_id)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/app/capability_inquiries.py\", line 317, in _issued\n    requests = self._saved_requests(principal, RunId(row[0]))\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/app/capability_inquiries.py\", line 240, in _saved_requests\n    raise PermissionError(\"Not an issued targeted inquiry review\")\nPermissionError: Not an issued targeted inquiry review\n"
+  },
+  "usage": {
+    "physical_calls": 2,
+    "prompt_bytes": 124159,
+    "response_schema_bytes": 328,
+    "mcp_response_bytes": 299728,
+    "output_bytes": 26,
+    "reported_turns": 2,
+    "input_tokens": 483284,
+    "cached_input_tokens": 403840,
+    "output_tokens": 5949,
+    "reasoning_output_tokens": 1992,
+    "reserved_input_tokens": 0,
+    "reported_input_calls": 2,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0
+  },
+  "dispatch": {
+    "dispatch": "available",
+    "reason": null,
+    "remaining_calls": 14,
+    "token_enforcement": "reported usage and reservations before dispatch; backend in-flight inference is not observable or hard-capped",
+    "native_context_work": {
+      "scope": "current_host_only",
+      "prior_calls_unmeasured": 0,
+      "complete": true,
+      "delivered_context_bytes": 424215,
+      "cumulative_tool_context_bytes": 2368387,
+      "completed_tool_operations": 11,
+      "unattributed_context_bytes": 0,
+      "is_backend_token_usage": false,
+      "meaning": "Initial delivered bytes plus visible context at each completed MCP operation. Batched operations may share inference; hidden backend overhead is unavailable. This is a work ledger, not a token estimate or cap."
+    }
+  }
+}

@@ -1,0 +1,371 @@
+{
+  "introduced": [],
+  "preexisting": [
+    {
+      "path": "src/fyralis/answering/service.py",
+      "code": "I001",
+      "line": 310,
+      "message": "Import block is un-sorted or un-formatted"
+    },
+    {
+      "path": "src/fyralis/product/ask.py",
+      "code": "E402",
+      "line": 49,
+      "message": "Module level import not at top of file"
+    },
+    {
+      "path": "src/fyralis/product/ask.py",
+      "code": "E501",
+      "line": 489,
+      "message": "Line too long (108 > 100)"
+    },
+    {
+      "path": "src/fyralis/product/goals.py",
+      "code": "E501",
+      "line": 835,
+      "message": "Line too long (106 > 100)"
+    },
+    {
+      "path": "src/fyralis/product/goals.py",
+      "code": "E501",
+      "line": 848,
+      "message": "Line too long (102 > 100)"
+    },
+    {
+      "path": "src/fyralis/product/goals.py",
+      "code": "E501",
+      "line": 3088,
+      "message": "Line too long (104 > 100)"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "I001",
+      "line": 1,
+      "message": "Import block is un-sorted or un-formatted"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "RUF022",
+      "line": 501,
+      "message": "`__all__` is not sorted"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 908,
+      "message": "Redefinition of unused `question_review` from line 6: `question_review` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 910,
+      "message": "Redefinition of unused `resolve_initial_state` from line 63: `resolve_initial_state` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 912,
+      "message": "Redefinition of unused `admit_goal_declaration` from line 136: `admit_goal_declaration` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 914,
+      "message": "Redefinition of unused `GoalAdoptionSelection` from line 138: `GoalAdoptionSelection` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 915,
+      "message": "Redefinition of unused `ReviewedGoalDuplicate` from line 139: `ReviewedGoalDuplicate` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 916,
+      "message": "Redefinition of unused `adopt_reviewed_goal_duplicates` from line 140: `adopt_reviewed_goal_duplicates` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 918,
+      "message": "Redefinition of unused `GoalLookupReceipt` from line 166: `GoalLookupReceipt` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 918,
+      "message": "Redefinition of unused `verify_goal_lookup_receipt` from line 166: `verify_goal_lookup_receipt` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 920,
+      "message": "Redefinition of unused `GoalNextAction` from line 168: `GoalNextAction` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 921,
+      "message": "Redefinition of unused `GoalNextAnswer` from line 169: `GoalNextAnswer` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 922,
+      "message": "Redefinition of unused `GoalNextConditionCandidate` from line 170: `GoalNextConditionCandidate` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 923,
+      "message": "Redefinition of unused `GoalNextContext` from line 171: `GoalNextContext` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 924,
+      "message": "Redefinition of unused `GoalNextDecisionAuthority` from line 172: `GoalNextDecisionAuthority` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 925,
+      "message": "Redefinition of unused `GoalNextDecisionRequest` from line 173: `GoalNextDecisionRequest` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 926,
+      "message": "Redefinition of unused `GoalNextExecutionRef` from line 174: `GoalNextExecutionRef` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 927,
+      "message": "Redefinition of unused `GoalNextGoal` from line 175: `GoalNextGoal` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 928,
+      "message": "Redefinition of unused `GoalNextGoalCandidate` from line 176: `GoalNextGoalCandidate` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 929,
+      "message": "Redefinition of unused `GoalNextQuestion` from line 177: `GoalNextQuestion` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 931,
+      "message": "Redefinition of unused `validate_goal_next` from line 179: `validate_goal_next` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 932,
+      "message": "Redefinition of unused `GOAL_READING_GUIDANCE` from line 189: `GOAL_READING_GUIDANCE` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 934,
+      "message": "Redefinition of unused `GOAL_REVIEW_PROMPT` from line 191: `GOAL_REVIEW_PROMPT` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 935,
+      "message": "Redefinition of unused `GOAL_REVIEW_TOOL_LIMIT` from line 192: `GOAL_REVIEW_TOOL_LIMIT` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 936,
+      "message": "Redefinition of unused `GOAL_REVIEW_VERSION` from line 193: `GOAL_REVIEW_VERSION` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 937,
+      "message": "Redefinition of unused `GoalReviewModel` from line 194: `GoalReviewModel` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 938,
+      "message": "Redefinition of unused `GoalReviewOutput` from line 195: `GoalReviewOutput` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 939,
+      "message": "Redefinition of unused `GoalReviewSession` from line 196: `GoalReviewSession` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 941,
+      "message": "Redefinition of unused `PostgresGoalStore` from line 198: `PostgresGoalStore` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 943,
+      "message": "Redefinition of unused `GoalContext` from line 200: `GoalContext` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 944,
+      "message": "Redefinition of unused `GoalDisposition` from line 201: `GoalDisposition` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 945,
+      "message": "Redefinition of unused `GoalHandle` from line 202: `GoalHandle` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 946,
+      "message": "Redefinition of unused `GoalLookupCall` from line 203: `GoalLookupCall` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 947,
+      "message": "Redefinition of unused `GoalOperation` from line 204: `GoalOperation` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 948,
+      "message": "Redefinition of unused `GoalReceipt` from line 205: `GoalReceipt` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 949,
+      "message": "Redefinition of unused `GoalRejection` from line 206: `GoalRejection` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 950,
+      "message": "Redefinition of unused `GoalSnapshot` from line 207: `GoalSnapshot` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 951,
+      "message": "Redefinition of unused `GoalStoreConflict` from line 208: `GoalStoreConflict` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 952,
+      "message": "Redefinition of unused `GoalUpdateCall` from line 209: `GoalUpdateCall` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 953,
+      "message": "Redefinition of unused `GoalVersion` from line 210: `GoalVersion` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 954,
+      "message": "Redefinition of unused `goal_digest` from line 211: `goal_digest` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 957,
+      "message": "Redefinition of unused `LearningGoalContext` from line 254: `LearningGoalContext` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 958,
+      "message": "Redefinition of unused `LearningGoalLead` from line 255: `LearningGoalLead` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 959,
+      "message": "Redefinition of unused `LearningGoalReader` from line 256: `LearningGoalReader` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 960,
+      "message": "Redefinition of unused `LearningRunInput` from line 257: `LearningRunInput` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 961,
+      "message": "Redefinition of unused `learning_model_payload` from line 258: `learning_model_payload` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 964,
+      "message": "Redefinition of unused `INQUIRY_BASIS_REPAIR_GUIDANCE` from line 261: `INQUIRY_BASIS_REPAIR_GUIDANCE` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 965,
+      "message": "Redefinition of unused `prepare_inquiry_basis_repair` from line 262: `prepare_inquiry_basis_repair` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 968,
+      "message": "Redefinition of unused `prepare_reference_repair` from line 276: `prepare_reference_repair` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "F811",
+      "line": 969,
+      "message": "Redefinition of unused `unsupported_quote_feedback` from line 278: `unsupported_quote_feedback` redefined here"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "code": "RUF022",
+      "line": 986,
+      "message": "`__all__` is not sorted"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/runtime.py",
+      "code": "B904",
+      "line": 1681,
+      "message": "Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from None` to distinguish them from errors in exception handling"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/runtime.py",
+      "code": "E501",
+      "line": 1909,
+      "message": "Line too long (101 > 100)"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/runtime.py",
+      "code": "E501",
+      "line": 2171,
+      "message": "Line too long (101 > 100)"
+    },
+    {
+      "path": "tests/app/test_author_only_assimilation.py",
+      "code": "E501",
+      "line": 125,
+      "message": "Line too long (123 > 100)"
+    }
+  ]
+}

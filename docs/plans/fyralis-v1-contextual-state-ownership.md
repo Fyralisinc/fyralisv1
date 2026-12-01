@@ -1,5 +1,16 @@
 # Contextual State ownership — 2026-09-09
 
+2026-09-24 follow-up: the selected non-person State owner may also supply a
+leading shorthand in its own cited sentence when lexical grounding finds only
+other Objects (for example, "bridge" for Bridge UI). Admission receives the
+owner's already exposed canonical name, requires cited Evidence to bind that
+owner, and leaves the shorthand unlinked to those other Objects. Person names,
+company fallback, unrelated ambiguity and competing cited bindings retain
+their existing guards. This changes the issued-Object admission context and
+focused tests only; no schema, migration, prompt, provider, configuration or
+historical receipt changes. A frozen live semantic/latency screen is still the
+promotion gate.
+
 User authorized relaxing mechanical ownership validation while keeping real, accessible citations.
 The observed S106 failure is the core gate: an issued project owner and real source must not be
 rejected merely because that source does not explicitly bind/name that owner. Contextual relevance

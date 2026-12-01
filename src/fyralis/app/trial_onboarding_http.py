@@ -64,6 +64,9 @@ class TrialOnboardingWebApp:
         self._session_token_factory = session_token_factory or (lambda: secrets.token_urlsafe(32))
         self._session_token: str | None = None
         self._session_lock = threading.Lock()
+        self._saved_selection: (
+            tuple[TrialOnboardingSaveResultV1, frozenset[str], frozenset[str]] | None
+        ) = None
 
     def handle(
         self,
@@ -120,18 +123,44 @@ class TrialOnboardingWebApp:
                 return self._response(415, b"unsupported request content type\n")
             if len(body) > 1_048_576:
                 return self._response(413, b"selection request exceeded byte bound\n")
+            slack_ids: frozenset[str] = frozenset()
+            notion_ids: frozenset[str] = frozenset()
             try:
                 form = parse_qs(
                     body.decode("utf-8"),
                     keep_blank_values=False,
                     max_num_fields=20_000,
                 )
-                self._service.save_selection(
-                    slack_conversation_ids=frozenset(form.get("slack", ())),
-                    notion_page_ids=frozenset(form.get("notion", ())),
+                slack_ids = frozenset(form.get("slack", ()))
+                notion_ids = frozenset(form.get("notion", ()))
+                result = self._service.save_selection(
+                    slack_conversation_ids=slack_ids,
+                    notion_page_ids=notion_ids,
                 )
-            except (UnicodeDecodeError, ValueError, TrialOnboardingError):
-                return self._response(400, b"resource selection failed safely\n")
+            except (UnicodeDecodeError, ValueError, TrialOnboardingError) as error:
+                if not slack_ids and not notion_ids:
+                    message = (
+                        "Choose at least one listed Slack conversation or Notion page, then save."
+                    )
+                elif isinstance(error, TrialOnboardingError) and "different bytes" in str(error):
+                    message = (
+                        "A disabled configuration already exists with different selections. "
+                        "It is unchanged. Ask the trial operator to review those files "
+                        "before starting another selection."
+                    )
+                else:
+                    message = (
+                        "Choose only resources listed on this page, then save again. "
+                        "Reconnect the source if a required resource is missing."
+                    )
+                return self._response(
+                    400,
+                    self._home(error=message, slack_ids=slack_ids, notion_ids=notion_ids),
+                    content_type="text/html; charset=utf-8",
+                )
+            with self._session_lock:
+                # Feedback belongs to this disposable operator session, never a new file/store.
+                self._saved_selection = (result, slack_ids, notion_ids)
             return self._redirect("/")
         return self._response(404, b"not found\n")
 
@@ -168,16 +197,76 @@ class TrialOnboardingWebApp:
         actual = cookies.get("fyralis_trial_session", "")
         return bool(actual) and secrets.compare_digest(actual, expected)
 
-    def _home(self) -> bytes:
+    def _home(
+        self,
+        *,
+        error: str | None = None,
+        slack_ids: frozenset[str] = frozenset(),
+        notion_ids: frozenset[str] = frozenset(),
+    ) -> bytes:
         snapshot = self._service.snapshot()
+        with self._session_lock:
+            saved = self._saved_selection
         parts = [
-            "<!doctype html><html><head><meta charset=utf-8>",
+            '<!doctype html><html lang="en"><head><meta charset=utf-8>',
+            '<meta name="viewport" content="width=device-width,initial-scale=1">',
             "<title>Fyralis trial onboarding</title></head><body>",
-            "<h1>Connect data sources</h1>",
-            '<p><a href="/oauth/slack/start">Connect Slack</a> ',
-            '<a href="/oauth/notion/start">Connect Notion</a></p>',
-            '<form method="post" action="/selection"><h2>Slack conversations</h2>',
+            "<main>",
+            "<h1>Trial setup saved</h1>" if saved else "<h1>Connect data sources</h1>",
         ]
+        if error:
+            parts.append(f'<p role="alert">{html.escape(error)}</p>')
+        if saved is not None:
+            result, saved_slack, saved_notion = saved
+            parts.extend(
+                [
+                    "<section aria-labelledby=selection-saved><h2 id=selection-saved>"
+                    "Disabled trial configurations saved</h2>",
+                    "<p>This save has not run source capture, ingestion or activation. "
+                    "These configuration files remain disabled.</p>",
+                ]
+            )
+            if result.slack_configuration_path is not None:
+                parts.append("<h3>Selected Slack conversations</h3><ul>")
+                for item in snapshot.slack.conversations if snapshot.slack else ():
+                    if item.conversation_id in saved_slack:
+                        parts.append(
+                            f"<li>{html.escape(item.display_name)} ({html.escape(item.kind)}) "
+                            f"— {html.escape(item.conversation_id)}</li>"
+                        )
+                parts.append("</ul>")
+            if result.notion_configuration_path is not None:
+                parts.append("<h3>Selected Notion pages</h3><ul>")
+                for page in snapshot.notion.pages if snapshot.notion else ():
+                    if page.page_id in saved_notion:
+                        parts.append(
+                            f"<li>{html.escape(page.display_name)} "
+                            f"— {html.escape(page.page_id)}</li>"
+                        )
+                parts.append("</ul>")
+            parts.append("<h3>Saved files</h3><ul>")
+            for path in (result.slack_configuration_path, result.notion_configuration_path):
+                if path is not None:
+                    parts.append(f"<li>{html.escape(path.name)}</li>")
+            parts.extend(
+                [
+                    "</ul><p>Review the protected configuration files before separately "
+                    "authorizing "
+                    "any capture or activation. This setup is a one-time selection, not an editor "
+                    "for an existing configuration.</p>",
+                    "<p>Stop this setup service and its temporary tunnel when your review "
+                    "is complete."
+                    "</p></section></main></body></html>",
+                ]
+            )
+            return "".join(parts).encode()
+        parts.extend(
+            [
+                '<p><a href="/oauth/slack/start">Connect Slack</a> ',
+                '<a href="/oauth/notion/start">Connect Notion</a></p>',
+                '<form method="post" action="/selection"><h2>Slack conversations</h2>',
+            ]
+        )
         if snapshot.slack is None:
             parts.append("<p>Slack is not connected.</p>")
         else:
@@ -185,7 +274,8 @@ class TrialOnboardingWebApp:
             for slack_item in snapshot.slack.conversations:
                 parts.append(
                     '<label><input type="checkbox" name="slack" '
-                    f'value="{html.escape(slack_item.conversation_id, quote=True)}">'
+                    f'value="{html.escape(slack_item.conversation_id, quote=True)}"'
+                    f"{' checked' if slack_item.conversation_id in slack_ids else ''}>"
                     f"{html.escape(slack_item.display_name)} "
                     f"({html.escape(slack_item.kind)})</label><br>"
                 )
@@ -197,11 +287,12 @@ class TrialOnboardingWebApp:
             for notion_item in snapshot.notion.pages:
                 parts.append(
                     '<label><input type="checkbox" name="notion" '
-                    f'value="{html.escape(notion_item.page_id, quote=True)}">'
+                    f'value="{html.escape(notion_item.page_id, quote=True)}"'
+                    f"{' checked' if notion_item.page_id in notion_ids else ''}>"
                     f"{html.escape(notion_item.display_name)}</label><br>"
                 )
         parts.append('<button type="submit">Save disabled trial configuration</button></form>')
-        parts.append("</body></html>")
+        parts.append("</main></body></html>")
         return "".join(parts).encode()
 
     @staticmethod

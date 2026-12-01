@@ -41,7 +41,9 @@ def invoke(app, *, method, path, headers=(), body=None):
     return sent[0]["status"], response_headers, response_body
 
 
-def test_browser_product_flow_uses_cookie_csrf_and_real_product_projections(connection_factory):
+def test_browser_product_flow_uses_cookie_csrf_and_real_product_projections(
+    connection_factory, monkeypatch
+):
     tenant = TenantId("browser-product-e2e")
     viewer = principal(tenant)
     provider = GoalProvider()
@@ -110,6 +112,32 @@ def test_browser_product_flow_uses_cookie_csrf_and_real_product_projections(conn
     )
     assert create_status == 201
     created = json.loads(create_body)
+
+    # Ask navigation/actions need the authorized Goal and assessment, not broad State history.
+    from fyralis.product.goals import ProductGoalService
+
+    def no_trajectory(*args, **kwargs):
+        raise AssertionError("Ask must not load the full Object-State trajectory")
+
+    monkeypatch.setattr(ProductGoalService, "_trajectory", no_trajectory)
+    for mode, extra in (
+        ("navigate", {}),
+        ("action", {"action": {"type": "set_goal_pin", "pinned": True}}),
+    ):
+        ask_status, _, ask_body = invoke(
+            app,
+            method="POST",
+            path="/ask",
+            headers=authorized_headers,
+            body={
+                "question": "Focus this Goal",
+                "goal_id": created["goal"]["goal_id"],
+                "mode": mode,
+                **extra,
+            },
+        )
+        assert ask_status == 200, ask_body
+        assert json.loads(ask_body)["mode"] == mode
 
     home_status, _, home_body = invoke(
         app,

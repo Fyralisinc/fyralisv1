@@ -1,0 +1,23 @@
+{
+  "transport": "offline-local-speech-v1",
+  "profile_digest": "4347867ad6f611232ef4a882a66713d776564dc3e5aabe8307be765f5b51c66d",
+  "model": "Systran/faster-whisper-small",
+  "model_revision": "536b0662742c02347bc0e980a01041f333bce120",
+  "model_file_sha256": {
+    "config.json": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+    "model.bin": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+    "tokenizer.json": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+    "vocabulary.txt": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+  },
+  "original_sha256": "48263b01ea525bca8fc09ca310517b8857a79eaf6c5bf029af5c76d1069f27b7",
+  "reading": {
+    "text": "I work on packing line too. Yesterday, a batch stopped, but I don't know which line. Quantity complete does not mean ready. After a grade change, Nor checks the label against the order. I don't know if this is approved procedure.",
+    "language": "en",
+    "uncertain_segments": 0,
+    "processor": "local-faster-whisper-v1"
+  },
+  "exit_code": 0,
+  "diagnostic": "<frozen runpy>:128: RuntimeWarning: 'fyralis.providers.local_speech' found in sys.modules after import of package 'fyralis.providers', but prior to execution of 'fyralis.providers.local_speech'; this may result in unpredictable behaviour\n[2026-11-11 16:39:52.157] [ctranslate2] [thread 123408433] [warning] Tip: experimental MPS backend is available and often 2x+ faster than CPU on Apple Silicon (varies by workload and hardware). Try device=\"mps\".\n",
+  "provider_contacts": 0,
+  "provider_tokens_applicable": false
+}

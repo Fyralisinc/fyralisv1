@@ -94,6 +94,7 @@ def _occurrence(
     predecessor: str | None = None,
     entitlement: DocumentEntitlement | None = None,
     deleted: bool = False,
+    attributes: tuple[tuple[str, str], ...] = (),
 ) -> DocumentOccurrence:
     return DocumentOccurrence(
         tenant_id=tenant,
@@ -111,6 +112,7 @@ def _occurrence(
         is_deleted=deleted,
         raw_content_digest=_digest(revision + "-raw"),
         blocks=blocks,
+        attributes=attributes,
     )
 
 
@@ -425,6 +427,15 @@ def test_document_occurrence_contract_and_store_require_total_revision_order(
         ledger.append_document_revision(normalize_document(unchecked), "doc-without-order")
 
 
+@pytest.mark.parametrize("attributes", [((" ", "value"),), (("key", " "),)])
+def test_document_occurrence_rejects_blank_lineage_attributes(
+    tenant: TenantId,
+    attributes: tuple[tuple[str, str], ...],
+) -> None:
+    with pytest.raises(ValidationError, match="document attributes cannot be blank"):
+        _occurrence(tenant, _first_blocks(), revision="r1", attributes=attributes)
+
+
 def test_document_revision_order_must_strictly_increase(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
@@ -459,6 +470,7 @@ def test_document_revision_order_must_strictly_increase(
     (
         "after_document_catalog_increment",
         "after_document_revision_insert",
+        "after_document_revision_attributes",
         "after_document_evidence_sequence",
         "after_document_evidence_insert",
         "after_document_manifest_insert",
@@ -485,10 +497,133 @@ def test_document_write_faults_leave_no_partial_revision(
         assert connection.execute(
             "SELECT count(*) FROM evidence.document_revisions"
         ).fetchone() == (0,)
+        assert connection.execute(
+            "SELECT count(*) FROM evidence.document_revision_attributes"
+        ).fetchone() == (0,)
         assert connection.execute("SELECT count(*) FROM evidence.document_heads").fetchone() == (0,)
         assert connection.execute(
             "SELECT count(*) FROM evidence.document_route_outbox"
         ).fetchone() == (0,)
+
+
+def test_current_document_attribute_lineage_is_atomic_and_tracks_the_head(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    postgres_database_url: str,
+    instant: datetime,
+    tenant: TenantId,
+) -> None:
+    ledger = _ledger(connection_factory, instant, tenant)
+    first = normalize_document(
+        _occurrence(
+            tenant,
+            _first_blocks(),
+            revision="r1",
+            attributes=(("provider_parent", "scope-a"),),
+        )
+    )
+    ledger.append_document_revision(first, "doc-r1")
+    other_tenant = TenantId("tenant-other")
+    other_ledger = _ledger(connection_factory, instant, other_tenant)
+    other_ledger.append_document_revision(
+        normalize_document(
+            _occurrence(
+                other_tenant,
+                _first_blocks(),
+                revision="r1",
+                attributes=(("provider_parent", "scope-a"),),
+            )
+        ),
+        "other-doc-r1",
+    )
+
+    assert ledger.current_document_keys_by_attribute(
+        tenant,
+        SourceInstanceId("docs"),
+        "provider_parent",
+        "scope-a",
+    ) == ("operating-plan",)
+    assert other_ledger.current_document_keys_by_attribute(
+        other_tenant,
+        SourceInstanceId("docs"),
+        "provider_parent",
+        "scope-a",
+    ) == ("operating-plan",)
+    with pytest.raises(ValueError, match="attribute_key cannot be blank"):
+        ledger.current_document_keys_by_attribute(tenant, SourceInstanceId("docs"), " ", "scope-a")
+    with pytest.raises(ValueError, match="attribute_value cannot be blank"):
+        ledger.current_document_keys_by_attribute(
+            tenant, SourceInstanceId("docs"), "provider_parent", " "
+        )
+
+    first_manifest = ledger.document_manifest(
+        tenant,
+        SourceInstanceId("docs"),
+        "operating-plan",
+        _principal(tenant),
+    )
+    assert first_manifest is not None
+    second = normalize_document(
+        _occurrence(
+            tenant,
+            _first_blocks(),
+            revision="r2",
+            predecessor="r1",
+            attributes=(("provider_parent", "scope-b"),),
+        ),
+        prior_sections=_prior(first_manifest),
+    )
+    ledger.append_document_revision(second, "doc-r2")
+
+    assert (
+        ledger.current_document_keys_by_attribute(
+            tenant,
+            SourceInstanceId("docs"),
+            "provider_parent",
+            "scope-a",
+        )
+        == ()
+    )
+    assert ledger.current_document_keys_by_attribute(
+        tenant,
+        SourceInstanceId("docs"),
+        "provider_parent",
+        "scope-b",
+    ) == ("operating-plan",)
+    skipped = ledger.append_document_entitlement_if_current_attribute(
+        tenant,
+        SourceInstanceId("docs"),
+        "operating-plan",
+        _entitlement(
+            capability=EntitlementCapability.UNAVAILABLE,
+            observed_at=datetime(2026, 8, 12, 0, 2, tzinfo=UTC),
+        ),
+        "stale-scope-a-restriction",
+        attribute_key="provider_parent",
+        attribute_value="scope-a",
+    )
+    assert skipped is None
+    assert (
+        ledger.document_manifest(
+            tenant,
+            SourceInstanceId("docs"),
+            "operating-plan",
+            _principal(tenant),
+        )
+        is not None
+    )
+    with psycopg.connect(postgres_database_url) as connection:
+        assert connection.execute(
+            """
+            SELECT revision_key, attribute_key, attribute_value
+            FROM evidence.document_revision_attributes
+            WHERE tenant_id = %s
+            ORDER BY revision_key, attribute_key
+            """,
+            (str(tenant),),
+        ).fetchall() == [
+            ("r1", "provider_parent", "scope-a"),
+            ("r2", "provider_parent", "scope-b"),
+        ]
 
 
 def test_permission_tightening_immediately_hides_document_evidence(
@@ -537,6 +672,126 @@ def test_permission_tightening_immediately_hides_document_evidence(
         is not None
     )
     assert ledger.get(tenant, evidence_id, _principal(tenant, "outsider")) is None
+
+
+def test_current_heads_match_historical_visibility_through_acl_and_revision_lifecycle(
+    connection_factory, instant, tenant
+):
+    ledger = _ledger(connection_factory, instant, tenant)
+    source = SourceInstanceId("docs")
+    receipt = ledger.append_document_revision(
+        normalize_document(_occurrence(tenant, _first_blocks(), revision="r1")), "heads-r1"
+    )
+    original = tuple(item.evidence_id for item in receipt.inserted_evidence)
+    readers = (
+        _principal(tenant),
+        _principal(tenant, "outsider"),
+        _principal(tenant, "support", "group:support"),
+    )
+    with connection_factory() as c:
+        frozen_catalog = c.execute(
+            "SELECT last_catalog_version FROM evidence.document_catalog_versions WHERE tenant_id=%s",
+            (str(tenant),),
+        ).fetchone()[0]
+        frozen_acl = c.execute(
+            "SELECT last_entitlement_version FROM evidence.document_entitlement_versions "
+            "WHERE tenant_id=%s",
+            (str(tenant),),
+        ).fetchone()[0]
+
+    def check(ids, allowed):
+        for reader, expected in zip(readers, allowed, strict=True):
+            with connection_factory() as c:
+                rows = c.execute(
+                    "SELECT evidence_id,evidence.current_document_evidence_visible("
+                    "tenant_id,evidence_id,%s,%s),evidence.document_evidence_visible_at("
+                    "tenant_id,evidence_id,%s,%s,"
+                    "(SELECT last_catalog_version FROM evidence.document_catalog_versions "
+                    "WHERE tenant_id=%s),(SELECT last_entitlement_version "
+                    "FROM evidence.document_entitlement_versions WHERE tenant_id=%s)) "
+                    "FROM evidence.items WHERE tenant_id=%s AND evidence_id=ANY(%s)",
+                    (
+                        str(reader.principal_id),
+                        sorted(reader.compartments),
+                        str(reader.principal_id),
+                        sorted(reader.compartments),
+                        str(tenant),
+                        str(tenant),
+                        str(tenant),
+                        list(ids),
+                    ),
+                ).fetchall()
+            assert len(rows) == len(ids)
+            assert all(current == historical == expected for _, current, historical in rows)
+            assert ledger.visible_ids(tenant, ids, reader) == (
+                frozenset(ids) if expected else set()
+            )
+            assert len(ledger.get_many(tenant, ids, reader)) == (len(ids) if expected else 0)
+
+    check(original, (True, False, False))
+    for minute, entitlement, expected in (
+        (1, _entitlement(capability=EntitlementCapability.UNAVAILABLE), (False, False, False)),
+        (2, _entitlement(principals=(), groups=("group:support",)), (False, False, True)),
+        (3, _entitlement(capability=EntitlementCapability.COARSE_ORGANIZATION), (True, True, True)),
+        (4, _entitlement(), (True, False, False)),
+    ):
+        ledger.append_document_entitlement(
+            tenant,
+            source,
+            "operating-plan",
+            entitlement.model_copy(
+                update={"observed_at": datetime(2026, 8, 12, 0, minute, tzinfo=UTC)}
+            ),
+            f"heads-acl-{minute}",
+        )
+        check(original, expected)
+    blocks = tuple(
+        block.model_copy(update={"text": block.text + " Revised."}) for block in _first_blocks()
+    )
+    first_manifest = ledger.document_manifest(tenant, source, "operating-plan", readers[0])
+    assert first_manifest is not None
+    revised = ledger.append_document_revision(
+        normalize_document(
+            _occurrence(
+                tenant,
+                blocks,
+                revision="r2",
+                predecessor="r1",
+                entitlement=_entitlement(observed_at=datetime(2026, 8, 12, 0, 5, tzinfo=UTC)),
+            ),
+            prior_sections=_prior(first_manifest),
+        ),
+        "heads-r2",
+    )
+    revised_ids = tuple(item.evidence_id for item in revised.inserted_evidence)
+    assert revised_ids and set(revised_ids).isdisjoint(original)
+    check(original, (False, False, False))
+    check(revised_ids, (True, False, False))
+    revised_manifest = ledger.document_manifest(tenant, source, "operating-plan", readers[0])
+    assert revised_manifest is not None
+    ledger.append_document_revision(
+        normalize_document(
+            _occurrence(
+                tenant,
+                (),
+                revision="r3",
+                predecessor="r2",
+                deleted=True,
+                entitlement=_entitlement(observed_at=datetime(2026, 8, 12, 0, 6, tzinfo=UTC)),
+            ),
+            prior_sections=_prior(revised_manifest),
+        ),
+        "heads-delete",
+    )
+    check(revised_ids, (False, False, False))
+    with connection_factory() as c:
+        assert c.execute(
+            "SELECT bool_and(evidence.document_evidence_visible_at(tenant_id,evidence_id,"
+            "%s,'{}',%s,%s)) FROM evidence.items WHERE tenant_id=%s AND evidence_id=ANY(%s)",
+            (str(readers[0].principal_id), frozen_catalog, frozen_acl, str(tenant), list(original)),
+        ).fetchone() == (True,)
+    assert not ledger.visible_ids(TenantId("other"), original, readers[0])
+    assert ledger.get(tenant, original[0], _principal(TenantId("other"))) is None
 
 
 def test_older_acl_observation_cannot_undo_a_newer_revocation(
@@ -1043,3 +1298,31 @@ def test_revision_must_advance_from_current_document_head(
     )
     with pytest.raises(DocumentHeadConflict, match="predecessor"):
         ledger.append_document_revision(invalid, "doc-r2")
+
+
+def test_document_coordinator_requires_event_and_source_to_match(
+    connection_factory, instant, tenant
+):
+    from fyralis.workflows import DocumentRouteCoordinator
+
+    ledger = _ledger(connection_factory, instant, tenant)
+    receipt = ledger.append_document_revision(
+        normalize_document(_occurrence(tenant, _first_blocks(), revision="r1")), "plant-document"
+    )
+    event_id = receipt.route_event_id
+    assert event_id is not None
+    coordinator = DocumentRouteCoordinator(ledger, clock=FrozenClock(instant))
+    source = SourceInstanceId("docs")
+    wrong_source = coordinator.run_once(
+        tenant, "route", event_ids=(event_id,), source_instance_id=SourceInstanceId("other")
+    )
+    assert wrong_source == ()
+    assert coordinator.run_once(tenant, "route", event_ids=(), source_instance_id=source) == ()
+    claimed = coordinator.run_once(
+        tenant, "route", event_ids=(event_id,), source_instance_id=source
+    )
+    assert tuple(event.event_id for event in claimed) == (event_id,)
+    replay = coordinator.run_once(
+        tenant, "restart", event_ids=(event_id,), source_instance_id=source
+    )
+    assert replay == ()

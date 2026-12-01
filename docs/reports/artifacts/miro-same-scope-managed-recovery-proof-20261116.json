@@ -1,0 +1,81 @@
+{
+  "schema_version": "miro-same-scope-managed-recovery-v1",
+  "recorded_on": "2026-11-16",
+  "image": "fyralis-collaboration-qualification:v27",
+  "image_digest": "sha256:2c3a43fac56d16b50acd56d33afd49b8dc9392af1da73fa45102b70baa036cc6",
+  "classification": "real_provider_existing_grant_verification_and_canary_at_managed_service_boundary_plus_ordinary_managed_ingestion_and_pod_replacement",
+  "operator_browser_session_qualification": false,
+  "operator_boundary_note": "Authorized service handler actions were exercised directly inside the managed onboarding pod with local CSRF; no bootstrap token was read and external operator authentication was not bypassed or changed.",
+  "generation": 2,
+  "selected_board_count": 1,
+  "same_authority_scope_and_credential_reference": true,
+  "new_OAuth_consent": false,
+  "provider_content_writes": 0,
+  "canary_item_count": 3,
+  "steps": [
+    "Fresh actual provider identity/discovery verification: ACTION_REQUIRED to SCOPE_SELECTED, canary cleared.",
+    "First canary attempt failed without a retained response code/body; no cause assigned.",
+    "Unchanged bounded canary retry passed, then ready and activation completed.",
+    "Ordinary polling completed the original retained cycle, with four durable contexts/captures recorded15:54:56..15:55:04 and four exact-key normalization receipts by15:55:05.",
+    "Actual active polling pod replacement becomes ready15:57:12; completed checkpoint, next eligibility and canonical identities remain unchanged."
+  ],
+  "capture_cycle_opened_at": "2026-11-16T14:58:29.578018Z",
+  "resumed_cycle_completed_at": "2026-11-16T15:55:04.393752+00:00",
+  "fresh_capture_checkpoint_count": 4,
+  "exact_generation_normalization_receipts": 4,
+  "current_head_count": 4,
+  "current_head_ids_digest": "8c667bba7a418c9c696952417f13a11b670e9ca436e8f929dc7ac50e23471192",
+  "current_native_reads_single_bulk_visible": 4,
+  "current_native_authority_valid": 4,
+  "authorized_ready_routes": 4,
+  "route_attempts": 0,
+  "raw_Kafka_lag_at_155600": 0,
+  "runtime_checkpoint_after_restart": {
+    "kind": "done",
+    "complete": true,
+    "payload_sha256": "a36961f34dfd124ef73b36d91cf99b7008201b5e0b462852bdbea0244f8eadb2",
+    "next_eligible_at": "2026-11-16T16:00:04.393752+00:00"
+  },
+  "restart_checkpoint_digest_unchanged": true,
+  "restart_capture_checkpoint_count_unchanged": true,
+  "provider_calls_by_metadata_observers": 0,
+  "s3_reads_by_metadata_observers": 0,
+  "database_writes_by_metadata_observers": 0,
+  "native_fault_proofs": [
+    "docs/reports/artifacts/miro-cycle-budget-native-proof-20261116.json",
+    "docs/reports/artifacts/miro-same-scope-recovery-native-proof-20261116.json"
+  ],
+  "retained_failed_approaches": [
+    "Diagnostic role SELECT left a transaction open; corrected helper now returns IDLE before lifecycle-store reads. No provider call or lifecycle transition occurred in that failed attempt.",
+    "First canary response was not captured; exact error/status and lower failure incidence are not claimed.",
+    "First post-activation observation preceded full readiness; later complete-cycle observation and post-restart observation pass unchanged controls."
+  ],
+  "private_receipt_sha256": {
+    "miro-v27-service-recovery-20261116T155341Z.json": "34240f8e78e86c0927f6633bc582d28aa671e912d5958018386ba9c4e28e8c3d",
+    "miro-v27-ordinary-cycle-metadata-20261116T155629Z.json": "6f739f6fbe501c493f259b30d091cc17f50916967d57c881c7a38393c0101e63",
+    "miro-v27-ordinary-cycle-metadata-20261116T155737Z.json": "a80ab68528a43f75f12e2947327d49c6e742c8381fa96cb6e54f857db55293be",
+    "miro-v27-service-recovery-20261116T155436Z.json": "c5f22281a49b8b923e96983f77c9ddf93c128e7d3cfa10278bcb2905ce867d36",
+    "miro-v27-ordinary-cycle-metadata-20261116T160118Z.json": "854019cce80e1bfe90aba393ddf5b651e0744db06f01e18d88f289606f47b989"
+  },
+  "limits": [
+    "Native four-cycle/request-cap proof is distinct from live resumed-cycle, active-pod restart and next ordinary scheduled-cycle proof.",
+    "No live provider outage/fault injection, natural expiry/unexpected remote revoke or representative load/SLO claim.",
+    "No new observer SHA read of S3 bodies; actual managed normalization consumed the retained raw keys.",
+    "Employee access/domain/Cloudflare remain human deferred; shared cloud/admin/secrets/release and other sources remain open."
+  ],
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "activation_completed_at": "2026-11-16T15:54:51.526062+00:00",
+  "next_scheduled_cycle_after_restart": {
+    "captured_at": "2026-11-16T16:00:04.580575Z",
+    "last_capture_recorded_at": "2026-11-16T16:00:13.517795+00:00",
+    "last_normalization_committed_at": "2026-11-16T16:00:14.029852+00:00",
+    "fresh_captures": 4,
+    "fresh_normalized_receipts": 4,
+    "total_capture_checkpoint_rows": 164,
+    "current_native_authorized_reads_and_READY_routes": 4,
+    "canonical_identity_digest_unchanged": true,
+    "next_eligible_at": "2026-11-16T16:05:13.517795+00:00",
+    "no_cadence_or_budget_change": true
+  }
+}

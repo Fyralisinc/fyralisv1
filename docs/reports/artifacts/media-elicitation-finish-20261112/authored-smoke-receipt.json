@@ -1,0 +1,19 @@
+{
+  "completed": true,
+  "phases": [
+    "native-reconsider-saved-report",
+    "generate-actual-inquiry",
+    "employee-answers-actual-question",
+    "intake-and-review-employee-answer",
+    "cited-colleague-answer",
+    "model-disabled-cold-recovery"
+  ],
+  "question_id": "capability-review:fc660048f8f3729ac785b58efbc130c0:seed:1:26be619b1936",
+  "cold_recovery": {
+    "models_blocked": true,
+    "current_saved_answer_reauthorized": true,
+    "originals_verified": true
+  },
+  "physical_calls": 0,
+  "qualification": "Authored/provider-forbidden, not semantic proof"
+}

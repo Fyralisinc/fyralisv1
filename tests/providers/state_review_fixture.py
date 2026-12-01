@@ -1,4 +1,4 @@
-"""Scripted provider compatibility: exercise real review callbacks for declared test decisions.
+"""Scripted provider compatibility: exercise mechanical State staging callbacks.
 
 Scripted choices are test intentions, never semantic quality evidence or runtime policy.
 """
@@ -46,6 +46,6 @@ def reviewed_terminal(provider, payload, schema):
         if "draft_digest" not in packet:
             raise AssertionError(packet)
         if packet["settled"]:
-            return {"result": {"reviewed_draft": packet["draft_digest"]}}
+            return {"result": {"done": True}}
         raise AssertionError(packet)
     return {"result": payload}

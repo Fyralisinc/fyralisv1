@@ -1,0 +1,30 @@
+{
+  "policy_exact": true,
+  "normalized_question_packet_exact": true,
+  "post_packet_suffix_exact": true,
+  "normalized_schema_value_equal": true,
+  "native_finding_property_order": [
+    [
+      "factual",
+      "claim",
+      "conditions",
+      "uncertainty",
+      "basis"
+    ]
+  ],
+  "diagnostic_finding_property_order": [
+    [
+      "basis",
+      "claim",
+      "conditions",
+      "factual",
+      "uncertainty"
+    ]
+  ],
+  "parsed_equality_does_not_preserve_serialization": true,
+  "diagnostic_schema_sha256": "ee69f2ca268ae35d3db127137dacbf270f7c7d67b19da3527ea860709135993e",
+  "fresh_native_schema_sha256": "613bcd79c37c2401542e9e7fb995b5f9ee481041104414abad9806c9b4dc9de1",
+  "receipt_writer": "scripts/serve_company_preview.py:AskCalls.save recursively sort_keys=True",
+  "production_writer": "src/fyralis/providers/codex_cli.py JSON schema write preserves insertion order",
+  "causal_claim": "Concrete replay discrepancy; no proven exclusive causal explanation of omissions. Actual-order-only real-model controls recorded separately."
+}

@@ -3,6 +3,10 @@ import pytest
 from fyralis.answering import GoalNextAcceptRequest, GoalNextResolveRequest
 from fyralis.answering.goal_outcome_types import GoalOutcomeConflict, GoalOutcomeEvaluateRequest
 from fyralis.app import compose_runtime
+from fyralis.semantic_loop import (
+    INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+    INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+)
 from fyralis_evaluation.goals.gap_cases import gap_config, seed_gap_case
 from fyralis_evaluation.goals.outcome_cases import BASELINE, OUTCOMES, source
 from tests.goals.test_goal_outcome_core import OutcomeModel
@@ -10,12 +14,20 @@ from tests.retrieval.conftest import principal
 
 
 @pytest.fixture
-def outcomes(connection_factory):
+def outcomes(connection_factory, request):
     model = OutcomeModel()
+    config = gap_config()
+    if getattr(request, "param", False):
+        config = config.model_copy(
+            update={
+                "prompt_version": INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+                "protocol_version": INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+            }
+        )
     app = compose_runtime(
         connection_factory,
         model,
-        semantic_config=gap_config(),
+        semantic_config=config,
         assimilation_batch_size=20,
         goal_gap_authorizer=lambda p, g: True,
         goal_next_authorizer=lambda p, g: True,
@@ -106,6 +118,18 @@ def test_atomic_expectation_assessment_feedback_and_replay(outcomes, connection_
         assert conn.execute("SELECT count(*) FROM semantic_runs.goal_expectations").fetchone() == (
             1,
         )
+
+
+@pytest.mark.parametrize("outcomes", [True], indirect=True)
+def test_goal_question_workflows_use_question_profile_under_inline_assimilation_host(
+    outcomes, connection_factory
+):
+    app, model, *_ = outcomes
+    assert app.config.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION
+    test_atomic_expectation_assessment_feedback_and_replay(outcomes, connection_factory)
+    assert all(
+        r.protocol_version != INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION for r in model.requests
+    )
 
 
 def test_expectation_failure_rolls_back_acceptance(outcomes, connection_factory, monkeypatch):

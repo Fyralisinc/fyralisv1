@@ -3,7 +3,15 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Annotated, Any, Literal, Protocol
 
-from pydantic import Field, TypeAdapter, field_serializer, model_validator
+from pydantic import (
+    Field,
+    JsonValue,
+    TypeAdapter,
+    ValidationInfo,
+    field_serializer,
+    field_validator,
+    model_validator,
+)
 
 from fyralis.foundation import (
     Contract,
@@ -16,6 +24,7 @@ from fyralis.foundation import (
     RunId,
     TenantId,
 )
+from fyralis.foundation.pursuit_allowance import PursuitAllowanceView
 from fyralis.memory import MemoryCommit
 from fyralis.retrieval import (
     BootstrapMode,
@@ -29,6 +38,8 @@ from fyralis.retrieval import (
     SearchRequest,
     make_run_handle,
 )
+from fyralis.semantic_loop.capabilities import CapabilityView
+from fyralis.semantic_loop.goal_assessment import GoalAssessmentContext
 from fyralis.semantic_loop.goal_gap import GoalGapAnswerDetails, GoalGapRejection
 from fyralis.semantic_loop.goal_lookup import GoalLookupReceipt
 from fyralis.semantic_loop.goal_next import GoalNextAnswer, GoalNextContext
@@ -44,6 +55,7 @@ from fyralis.semantic_loop.goals import (
     GoalRejection,
     GoalUpdateCall,
 )
+from fyralis.semantic_loop.learning_goals import LearningRunInput
 from fyralis.semantic_loop.object_states import (
     MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE,
     MAX_SYNTHESIZED_STATE_EVIDENCE,
@@ -66,6 +78,7 @@ from fyralis.semantic_loop.tools import (
 NonEmpty = Annotated[str, Field(min_length=1)]
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 OpaqueToken = Annotated[str, Field(min_length=1, pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]*$")]
+DEFAULT_MAX_OPEN_INVESTIGATIONS = 1_000
 
 
 class _HandledRecord(Protocol):
@@ -134,6 +147,21 @@ class InvestigationActivationRoute(StrEnum):
     EXACT_FOCUS = "exact_focus"
     FOCUS_RESOLUTION = "focus_resolution"
     DIRECT_LINEAGE = "direct_lineage"
+    MODEL_SELECTION = "model_selection"
+
+
+class InvestigationSelection(Contract):
+    """Trusted batch receipt for loading an existing inquiry against new Evidence."""
+
+    investigation_id: NonEmpty
+    evidence_ids: Annotated[tuple[EvidenceId, ...], Field(min_length=1)]
+    reason: Annotated[str, Field(min_length=1, max_length=2_000)]
+
+    @model_validator(mode="after")
+    def unique_evidence(self) -> "InvestigationSelection":
+        if len(self.evidence_ids) != len(set(self.evidence_ids)):
+            raise ValueError("inquiry selection Evidence must be unique")
+        return self
 
 
 class InquiryReadReceipt(Contract):
@@ -398,7 +426,145 @@ class AnswerSegment(Contract):
         return self
 
 
+class WorkflowControlBinding(Contract):
+    """A currently authorized workflow scene, supplied by its native owner."""
+
+    authoring_id: Annotated[str, Field(min_length=1, max_length=200)]
+    expected_revision: Annotated[int, Field(ge=1)]
+    target_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
+    description: Annotated[str, Field(min_length=1, max_length=2000)]
+
+
+class WorkflowControlProposal(Contract):
+    """Current-message proposal; native receipt custody and review checks remain authoritative."""
+
+    operation: Literal[
+        "answer", "revise_case", "revise_method", "approve_trial", "save_method", "cancel"
+    ]
+    authoring_id: Annotated[str, Field(min_length=1, max_length=200)]
+    expected_revision: Annotated[int, Field(ge=1)]
+    target_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
+    passage: Annotated[str, Field(min_length=1, max_length=4000)]
+
+
+class HumanReplyTarget(Contract):
+    """Host-issued question custody, frozen with Ask; never supplied by client prose."""
+
+    kind: Literal["work", "goal_pursuit"]
+    record_id: Annotated[str, Field(min_length=1, max_length=200)]
+    version: Annotated[int, Field(ge=1)]
+    question_key: Annotated[str, Field(min_length=1, max_length=200)]
+    question: Annotated[str, Field(min_length=1, max_length=16000)]
+    basis_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
+
+
+class GoalReplyProposal(Contract):
+    pursuit_id: Annotated[str, Field(min_length=1, max_length=200)]
+    passage: Annotated[str, Field(min_length=1, max_length=2000)]
+
+
+class MessageInterpretation(Contract):
+    """A proposed interpretation of the current user message, never write authority."""
+
+    report_kind: Literal["none", "update", "correction", "suggestion"] = "none"
+    report_passages: Annotated[
+        tuple[Annotated[str, Field(min_length=1, max_length=4000)], ...], Field(max_length=4)
+    ] = ()
+    action: Literal["pin", "unpin", "refresh_next", "open_goal"] | None = None
+    work_outcome: Annotated[str, Field(min_length=1, max_length=2000)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    complete_goal: bool = Field(default=False, exclude_if=lambda value: not value)
+    work_passage: Annotated[str, Field(min_length=1, max_length=4000)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    work_kind: (
+        Literal["execute", "build_tool", "learn_demonstration", "maintain_outcome"] | None
+    ) = Field(default=None, exclude_if=lambda value: value is None)
+    work_values: dict[Annotated[str, Field(min_length=1, max_length=200)], JsonValue] = Field(
+        default_factory=dict,
+        max_length=64,
+        exclude_if=lambda value: not value,
+    )
+    work_control: Literal["cancel", "resume", "reply", "steer"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    work_decision_choice: Literal["approve", "revise"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    goal_reply: GoalReplyProposal | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    work_id: Annotated[str, Field(min_length=1, max_length=200)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    workflow_control: WorkflowControlProposal | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def coherent(self) -> "MessageInterpretation":
+        if self.work_decision_choice is not None and self.work_control != "reply":
+            raise ValueError("Only a Work reply proposes a decision choice")
+        if self.goal_reply is not None and (
+            self.work_control is not None
+            or self.work_outcome is not None
+            or self.workflow_control is not None
+            or self.report_kind != "none"
+            or self.action is not None
+            or self.work_values
+            or self.complete_goal
+        ):
+            raise ValueError("A Goal answer cannot also issue another operation")
+        if self.complete_goal and (self.work_outcome is None or self.work_kind != "execute"):
+            raise ValueError("Goal completion requires an explicit execute work instruction")
+        if self.workflow_control is not None and (
+            self.work_outcome is not None
+            or self.work_control is not None
+            or self.work_values
+            or self.report_kind != "none"
+            or self.action is not None
+        ):
+            raise ValueError(
+                "Workflow teaching controls cannot also perform another native operation"
+            )
+        if self.work_control is not None:
+            if (
+                self.work_id is None
+                or self.work_passage is None
+                or self.work_outcome is not None
+                or self.work_kind is not None
+                or self.work_values
+            ):
+                raise ValueError(
+                    "Work control requires exact work identity and verbatim instruction"
+                )
+        elif self.work_id is not None:
+            raise ValueError("Only work control references an existing work identity")
+        elif sum(
+            value is not None for value in (self.work_outcome, self.work_passage, self.work_kind)
+        ) not in {0, 3}:
+            raise ValueError("A work proposal requires outcome, verbatim command and kind")
+        if self.work_values and self.work_outcome is None:
+            raise ValueError("Only a work proposal can propose typed input values")
+        if (
+            len(
+                json.dumps(
+                    self.work_values, ensure_ascii=False, allow_nan=False, separators=(",", ":")
+                ).encode()
+            )
+            > 64000
+        ):
+            raise ValueError("Proposed work input values exceed the native preparation boundary")
+        if (self.report_kind != "none") != bool(self.report_passages):
+            raise ValueError("Only a report has verbatim current-message passages")
+        return self
+
+
 class AnswerOutcome(Contract):
+    message_interpretation: MessageInterpretation | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     goal_outcome: GoalOutcomeAnswer | None = Field(default=None, exclude_if=lambda v: v is None)
     goal_next: GoalNextAnswer | None = Field(default=None, exclude_if=lambda v: v is None)
     segments: Annotated[tuple[AnswerSegment, ...], Field(min_length=1)]
@@ -426,6 +592,9 @@ class AbstainCall(Contract):
 
 
 class AnswerCall(Contract):
+    message_interpretation: MessageInterpretation | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     goal_outcome: GoalOutcomeAnswer | None = Field(default=None, exclude_if=lambda v: v is None)
     goal_next: GoalNextAnswer | None = Field(default=None, exclude_if=lambda v: v is None)
     tool: Literal["answer"] = "answer"
@@ -438,6 +607,7 @@ class AnswerCall(Contract):
 
     def outcome(self) -> AnswerOutcome:
         return AnswerOutcome(
+            message_interpretation=self.message_interpretation,
             segments=self.segments,
             coverage_statement=self.coverage_statement,
             goal_next=self.goal_next,
@@ -672,12 +842,22 @@ class ObjectLocalStateEntryContext(Contract):
         return self
 
 
+_STATE_CONTEXT_ENTRIES = TypeAdapter(tuple[ObjectLocalStateEntryContext, ...])
+_STATE_CONTEXT_HISTORY = TypeAdapter(tuple[HistoricalObjectStateContext, ...])
+
+
 class ObjectLocalStateContext(Contract):
     """Primary current semantic context for one issued Object; never source evidence."""
 
     object_handle: RunHandle
+    representative_object_handle: RunHandle | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     write_scope: ObjectLocalStateWriteScope = "direct"
     entries: tuple[ObjectLocalStateEntryContext, ...] = ()
+    state_entry_count: Annotated[int, Field(ge=0)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     legacy_orientation: Annotated[str, Field(min_length=1)] | None = None
     historical_states: Annotated[tuple[HistoricalObjectStateContext, ...], Field(max_length=8)] = ()
 
@@ -693,15 +873,41 @@ class ObjectLocalStateContext(Contract):
             value["legacy_orientation"] = value.pop("summary")
         return value
 
+    @field_validator("entries", "historical_states", mode="before")
+    @classmethod
+    def read_json_sequences(cls, value: Any, info: ValidationInfo) -> Any:
+        # The retained model-before reader receives Python containers even for
+        # JSON input. Validate nested arrays/enums on their strict JSON readers;
+        # Python input still requires tuples, and field errors keep their paths.
+        if info.mode == "json" and isinstance(value, list):
+            adapter = (
+                _STATE_CONTEXT_ENTRIES if info.field_name == "entries" else _STATE_CONTEXT_HISTORY
+            )
+            return adapter.validate_json(json.dumps(value))
+        return value
+
     @model_validator(mode="after")
     def object_target(self) -> "ObjectLocalStateContext":
         if self.object_handle.kind != HandleKind.OBJECT:
             raise ValueError("Object-local state context requires an Object handle")
-        if not self.entries and self.legacy_orientation is None:
+        if (
+            self.representative_object_handle is not None
+            and self.representative_object_handle.kind != HandleKind.OBJECT
+        ):
+            raise ValueError("State identity representative requires an Object handle")
+        if (
+            not self.entries
+            and self.legacy_orientation is None
+            and self.representative_object_handle is None
+            and self.write_scope == "direct"
+            and self.state_entry_count is None
+        ):
             raise ValueError("Object-local state context requires entries or legacy orientation")
         if self.entries and self.legacy_orientation is not None:
             raise ValueError("entry State and legacy orientation cannot share one current context")
         entry_tokens = tuple(item.entry.token for item in self.entries)
+        if self.state_entry_count is not None and self.state_entry_count < len(self.entries):
+            raise ValueError("selected State entries exceed the readable current State")
         if len(entry_tokens) != len(set(entry_tokens)):
             raise ValueError("Object-local State entry handles must be unique")
         versions = tuple(item.state_version for item in self.historical_states)
@@ -812,7 +1018,7 @@ class SemanticInformationNeed(Contract):
 class SemanticSearchResult(Contract):
     """Compact, cumulative-safe provider view of one trusted canonical Search result."""
 
-    ordinal: Annotated[int, Field(ge=1, le=4)]
+    ordinal: Annotated[int, Field(ge=1)]
     request: SemanticSearchRequest
     results: SemanticSearchContext
     information_needs: Annotated[
@@ -846,15 +1052,91 @@ class SemanticSignalType(Contract):
     epistemic_ceiling: Literal["attributed_report", "governing_fact"]
 
 
+class QuestionStateDiscoveryLead(Contract):
+    """An authorized omitted question and exact originals, never a learned answer."""
+
+    entry_version_id: NonEmpty
+    question: NonEmpty
+    original_references: Annotated[tuple[RunHandle, ...], Field(min_length=1)]
+
+    @model_validator(mode="after")
+    def evidence_references(self) -> "QuestionStateDiscoveryLead":
+        if any(handle.kind != HandleKind.EVIDENCE for handle in self.original_references):
+            raise ValueError("State discovery leads require Evidence references")
+        if len(set(self.original_references)) != len(self.original_references):
+            raise ValueError("State discovery lead Evidence references must be unique")
+        return self
+
+
+class SavedGoalRecord(Contract):
+    """A freshly authorized saved judgment, never original company Evidence."""
+
+    kind: Literal["assessment", "next"]
+    record_id: NonEmpty
+    freshness: Literal["current", "stale", "historical"]
+    text: NonEmpty
+
+
+class SavedGoalContext(Contract):
+    """Read-only orientation pinned to one selected Goal and exact saved records."""
+
+    goal_id: NonEmpty
+    goal_version_id: NonEmpty
+    records: Annotated[tuple[SavedGoalRecord, ...], Field(max_length=2)] = ()
+    not_supplied: Annotated[tuple[Literal["assessment", "next"], ...], Field(max_length=2)] = ()
+
+    @model_validator(mode="after")
+    def coherent_records(self) -> "SavedGoalContext":
+        kinds = tuple(record.kind for record in self.records)
+        if len(set(kinds)) != len(kinds) or len(set(self.not_supplied)) != len(self.not_supplied):
+            raise ValueError("Saved Goal records and missing kinds must be unique")
+        if set(kinds) & set(self.not_supplied) or set(kinds) | set(self.not_supplied) != {
+            "assessment",
+            "next",
+        }:
+            raise ValueError("Saved Goal coverage must identify each supplied or missing kind")
+        return self
+
+
 class SemanticTurnRequest(Contract):
+    # Versioned product authoring contract. Frozen older questions keep their wire.
+    question_findings: bool = Field(default=False, exclude_if=lambda value: not value)
+    question_state_answers: bool = Field(default=False, exclude_if=lambda value: not value)
+    question_state_composition: bool = Field(default=False, exclude_if=lambda value: not value)
+    pursuit_allowance: PursuitAllowanceView | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    question_user_message: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    question_reply_target: HumanReplyTarget | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    question_work_available: bool = Field(default=False, exclude_if=lambda v: not v)
+    question_work_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    question_workflow_controls: tuple[WorkflowControlBinding, ...] = Field(
+        default=(), exclude_if=lambda v: not v
+    )
+    capability_context: tuple[CapabilityView, ...] = Field(default=(), exclude_if=lambda v: not v)
+    question_state_entry_version_ids: tuple[str, ...] = Field(
+        default=(), exclude_if=lambda v: not v
+    )
+    max_input_characters: int | None = Field(default=None, exclude_if=lambda v: v is None)
+    search_max_results: int | None = Field(default=None, exclude_if=lambda v: v is None)
+    search_max_characters: int | None = Field(default=None, exclude_if=lambda v: v is None)
     goal_outcome_context: GoalOutcomeContext | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
     goal_feedback_context: GoalFeedbackContext | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
+    goal_saved_context: SavedGoalContext | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    goal_assessment_context: GoalAssessmentContext | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     goal_next_context: GoalNextContext | None = Field(default=None, exclude_if=lambda v: v is None)
     allow_goal_gap: bool = Field(default=False, exclude_if=lambda v: not v)
+    prompt_version: NonEmpty | None = Field(default=None, exclude=True)
     protocol_version: NonEmpty = Field(default="capability-calls-v38", exclude=True)
     provider_attempt_number: Annotated[int, Field(ge=1)] | None = Field(default=None, exclude=True)
     mode: RunMode
@@ -871,6 +1153,15 @@ class SemanticTurnRequest(Contract):
     corroboration_proposition_handles: tuple[RunHandle, ...] = ()
     activated_investigations: tuple[ActivatedInvestigation, ...] = ()
     question_uncertainties: tuple[QuestionUncertainty, ...] = ()
+    state_discovery_omissions: tuple[NonEmpty, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+    state_discovery_leads: tuple[QuestionStateDiscoveryLead, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+    state_entry_priority: tuple[NonEmpty, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
     question_state_selection_truncated: bool = Field(
         default=False, exclude_if=lambda value: not value
     )
@@ -894,6 +1185,9 @@ class SemanticTurnRequest(Contract):
     required_state_review_entry_handles: tuple[ObjectLocalStateEntryHandle, ...] = ()
     max_new_investigations_per_run: Annotated[int, Field(ge=0, le=8)] = Field(
         default=8, exclude=True
+    )
+    remaining_new_investigations: Annotated[int, Field(ge=0)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
     )
     max_questions_per_search: Annotated[int, Field(ge=1, le=4)] = 4
     remaining_search_rounds: Annotated[int, Field(ge=0, le=4)]
@@ -942,6 +1236,14 @@ class SemanticTurnRequest(Contract):
         }[self.mode]
         if self.context.mode != expected:
             raise ValueError("Semantic mode and Retrieval bootstrap mode must match")
+        if self.question_findings and (
+            self.mode != RunMode.QUESTION or self.max_input_characters is None
+        ):
+            raise ValueError("qualified findings require a bounded question turn")
+        if self.question_state_answers and not self.question_findings:
+            raise ValueError("State answer assembly requires the bounded finding contract")
+        if self.question_state_composition and not self.question_state_answers:
+            raise ValueError("State composition requires bounded State answer assembly")
         if self.prior_searches != tuple(item.request for item in self.search_results):
             raise ValueError("prior Search requests must match supplied Search results")
         if tuple(item.ordinal for item in self.search_results) != tuple(
@@ -1290,18 +1592,28 @@ def merge_context_evidence(
         and incoming.references == existing.references
     ):
         return existing
-    references = {(r.start, r.end): r for r in existing.references}
+    references = {(r.decision_key, r.start, r.end): r for r in existing.references}
     for reference in incoming.references:
-        key = (reference.start, reference.end)
+        key = (reference.decision_key, reference.start, reference.end)
         if key in references and references[key] != reference:
-            raise ValueError("one Evidence span exposes conflicting reference interpretations")
+            raise ValueError("one Evidence decision exposes conflicting reference interpretations")
         references[key] = reference
     return existing.model_copy(
         update={
             "bound_object_handles": tuple(
                 sorted({*existing.bound_object_handles, *incoming.bound_object_handles}, key=str)
             ),
-            "references": tuple(references[key] for key in sorted(references)),
+            "references": tuple(
+                references[key]
+                for key in sorted(
+                    references,
+                    key=lambda item: (
+                        -1 if item[1] is None else item[1],
+                        -1 if item[2] is None else item[2],
+                        item[0] or "",
+                    ),
+                )
+            ),
         }
     )
 
@@ -1374,21 +1686,25 @@ def _semantic_call_from_json(value: object) -> SemanticCall:
 
 
 class SemanticExecutionConfig(Contract):
+    native_context_characters: Annotated[int, Field(ge=256)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    product_question: bool = Field(default=False, exclude_if=lambda v: not v)
     goal_gap: bool = Field(default=False, exclude_if=lambda v: not v)
     company_state_owner_object_id: ObjectId | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
     provider_id: NonEmpty = "scripted"
     model_version: NonEmpty = "scripted-v1"
-    prompt_version: NonEmpty = "semantic-state-backed-answering-v75-compact-envelope"
+    prompt_version: NonEmpty = "semantic-state-backed-answering-v93-state-normalization"
     protocol_version: NonEmpty = "capability-calls-v38"
     retrieval_version: NonEmpty = "deterministic-algebra-v2"
     investigation_frontier_version: NonEmpty = "investigation-frontier-v2"
-    bootstrap_max_characters: Annotated[int, Field(ge=256, le=100_000)] = 20_000
+    bootstrap_max_characters: Annotated[int, Field(ge=256, le=500_000)] = 20_000
     max_search_rounds: Annotated[int, Field(ge=0, le=4)] = 2
     max_questions_per_search: Annotated[int, Field(ge=1, le=4)] = 4
-    search_max_results: Annotated[int, Field(ge=1, le=100)] = 20
-    search_max_characters: Annotated[int, Field(ge=256, le=100_000)] = 20_000
+    search_max_results: Annotated[int, Field(ge=1, le=100)] = 40
+    search_max_characters: Annotated[int, Field(ge=256, le=100_000)] = 40_000
     max_protocol_corrections: Annotated[int, Field(ge=0, le=1)] = 1
     # Bounded ordinary semantic admission repair.
     max_semantic_repairs: Annotated[int, Field(ge=0, le=1)] = 1
@@ -1398,9 +1714,20 @@ class SemanticExecutionConfig(Contract):
     max_new_investigations_per_run: Annotated[int, Field(ge=0, le=8)] = 2
     max_activated_investigations_per_run: Annotated[int, Field(ge=0, le=8)] = 3
     max_seed_evidence_per_investigation: Annotated[int, Field(ge=1, le=8)] = 8
-    max_open_investigations_per_tenant: Annotated[int, Field(ge=1, le=10_000)] = 100
+    max_open_investigations_per_tenant: Annotated[int, Field(ge=1, le=10_000)] = (
+        DEFAULT_MAX_OPEN_INVESTIGATIONS
+    )
     investigation_inactivity_window: Annotated[int, Field(ge=1)] = 5_000
     investigation_focus_suppression_after_no_progress: Annotated[int, Field(ge=1, le=100)] = 3
+
+    @model_validator(mode="after")
+    def bounded_combined_input(self) -> "SemanticExecutionConfig":
+        # Preserve the previous maximum: a 100k bootstrap plus four 100k Searches.
+        # Funding mandatory originals may move that allowance into the bootstrap.
+        total = self.bootstrap_max_characters + self.max_search_rounds * self.search_max_characters
+        if total > 500_000:
+            raise ValueError("Combined semantic input allowance exceeds 500000 characters")
+        return self
 
 
 class PriorSearch(Contract):
@@ -1411,10 +1738,37 @@ class PriorSearch(Contract):
 
 
 class SemanticRunRequest(Contract):
+    document_read_evidence_handles: tuple[RunHandle, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+    question_user_message: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    question_reply_target: HumanReplyTarget | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    question_work_available: bool = Field(default=False, exclude_if=lambda v: not v)
+    question_work_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    question_workflow_controls: tuple[WorkflowControlBinding, ...] = Field(
+        default=(), exclude_if=lambda v: not v
+    )
+    capability_context: tuple[CapabilityView, ...] = Field(default=(), exclude_if=lambda v: not v)
+    learning_run_inputs: tuple[LearningRunInput, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+    question_state_entry_version_ids: tuple[str, ...] = Field(
+        default=(), exclude_if=lambda v: not v
+    )
+    question_actor_context: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    question_actor_object_id: ObjectId | None = Field(default=None, exclude_if=lambda v: v is None)
     goal_outcome_context: GoalOutcomeContext | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
     goal_feedback_context: GoalFeedbackContext | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    goal_saved_context: SavedGoalContext | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    goal_assessment_context: GoalAssessmentContext | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
     goal_next_context: GoalNextContext | None = Field(default=None, exclude_if=lambda v: v is None)
@@ -1429,10 +1783,19 @@ class SemanticRunRequest(Contract):
     prior_goal_lookups: tuple[GoalLookupReceipt, ...] = Field(
         default=(), exclude_if=lambda value: not value
     )
+    prior_inquiry_lookup_ids: tuple[str, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+    prior_investigation_selections: tuple[InvestigationSelection, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
     retained_state_entry_handles: tuple[ObjectLocalStateEntryHandle, ...] = Field(
         default=(), exclude_if=lambda value: not value
     )
     direct_state_object_ids: tuple[ObjectId, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+    state_read_selections: tuple[tuple[EvidenceId, ObjectId], ...] = Field(
         default=(), exclude_if=lambda value: not value
     )
 
@@ -1444,6 +1807,14 @@ class SemanticRunRequest(Contract):
 
     @model_validator(mode="after")
     def valid_run(self) -> "SemanticRunRequest":
+        if (
+            len(self.document_read_evidence_handles)
+            != len(set(self.document_read_evidence_handles))
+            or any(h.kind != HandleKind.EVIDENCE for h in self.document_read_evidence_handles)
+            or not set(self.document_read_evidence_handles)
+            <= {e.handle for e in self.context.visible_evidence}
+        ):
+            raise ValueError("document read handles must be unique issued Evidence in context")
         if self.goal_outcome_context is not None and (
             self.mode != RunMode.QUESTION
             or self.goal_next_context is not None
@@ -1458,9 +1829,15 @@ class SemanticRunRequest(Contract):
             raise ValueError("Semantic run, Principal and context tenants must match")
         if self.context.snapshot.scope_id != self.semantic_run_id:
             raise ValueError("Semantic run ID must match the Retrieval snapshot scope")
-        if self.prior_goal_lookups and (
-            RunCapability.GOAL not in self.capabilities or len(self.prior_goal_lookups) > 8
+        selections = self.prior_investigation_selections
+        if selections and (
+            self.mode != RunMode.ASSIMILATE
+            or RunCapability.OBJECT_STATE not in self.capabilities
+            or len(selections) > self.config.max_activated_investigations_per_run
+            or len({item.investigation_id for item in selections}) != len(selections)
         ):
+            raise ValueError("inquiry selection requires bounded unique assimilation context")
+        if self.prior_goal_lookups and (RunCapability.GOAL not in self.capabilities):
             raise ValueError("prior Goal lookup requires capability and bounded receipts")
         if any(
             r.attempt_number != 0 or r.ordinal != index
@@ -1473,10 +1850,21 @@ class SemanticRunRequest(Contract):
             raise ValueError("prior Search requires Search capability")
         if len(self.retained_state_entry_handles) != len(set(self.retained_state_entry_handles)):
             raise ValueError("retained State-entry handles must be unique")
-        # The issued context below bounds the seeds. An arbitrary owner count can
-        # hide relevant State in a mixed-source batch even when every seed is issued.
+        # The base namespace or an explicit host-selected read pair bounds seeds.
+        # A pair is read intent: the State reader still checks identity/current
+        # access, and publication still requires independent source grounding.
         if len(self.direct_state_object_ids) != len(set(self.direct_state_object_ids)):
             raise ValueError("direct State Object seeds must be unique")
+        if len(self.state_read_selections) != len(set(self.state_read_selections)) or any(
+            make_run_handle(
+                self.tenant_id, self.context.snapshot, HandleKind.EVIDENCE, str(evidence_id)
+            )
+            not in self.context.trigger.evidence_handles
+            or object_id not in self.direct_state_object_ids
+            for evidence_id, object_id in self.state_read_selections
+        ):
+            raise ValueError("State read selections require unique issued source/owner pairs")
+        explicit_read_owners = {owner for _, owner in self.state_read_selections}
         if self.direct_state_object_ids and (
             self.mode != RunMode.ASSIMILATE
             or RunCapability.OBJECT_STATE not in self.capabilities
@@ -1488,6 +1876,7 @@ class SemanticRunRequest(Contract):
                     str(identifier),
                 )
                 for identifier in self.direct_state_object_ids
+                if identifier not in explicit_read_owners
             }
             <= {item.handle for item in self.context.resolved_objects}
         ):

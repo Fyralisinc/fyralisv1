@@ -1,0 +1,28 @@
+{
+  "occurrence_digest": "e86b34aa2601fd0eea4ff5d11c5d5f1ea8824efbed54aa1a79f21ecce984addd",
+  "profile_digest": "433f701b2c4c40f54c8645f0bdae10e362f6e506a2f5e656c42006e7bf6fcc76",
+  "processor": "codex-cli-media-v1",
+  "usage": {
+    "request_id": "01a1ccf3-9f16-7532-9c76-3ae4348c2c9b",
+    "model": "gpt-6-sol",
+    "reported_model": "gpt-6-sol",
+    "input_tokens": 38304,
+    "output_tokens": 214,
+    "audio_seconds": 9.856062500000007,
+    "image_count": 0,
+    "pdf_pages": 0
+  },
+  "units": [
+    {
+      "position": {
+        "kind": "whole",
+        "page": null
+      },
+      "coverage": "unreadable",
+      "limitations": [
+        "The recording\u2019s audio content was not available for listening or transcription."
+      ],
+      "fragments": []
+    }
+  ]
+}

@@ -5,6 +5,7 @@ from fyralis.evidence.document_types import (
     DocumentCitationMetadata,
     DocumentEntitlement,
     DocumentEntitlementReceipt,
+    DocumentHeadLineage,
     DocumentIngestReceipt,
     DocumentManifest,
     DocumentRouteEvent,
@@ -25,6 +26,14 @@ from fyralis.foundation import EvidenceId, PrincipalContext, SourceInstanceId, T
 
 
 class EvidenceReader(Protocol):
+    def visible_ids(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> frozenset[EvidenceId]: ...
+
+    def source_locators(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> dict[EvidenceId, str]: ...
+
     def get(
         self, tenant_id: TenantId, evidence_id: EvidenceId, principal: PrincipalContext
     ) -> Evidence | None: ...
@@ -46,7 +55,6 @@ class EvidenceWriter(Protocol):
         *,
         route_readiness_policy: RouteReadinessPolicy | None = None,
     ) -> AppendResult: ...
-
     def append_for_identity(
         self, candidate: EvidenceCandidate, command_id: str
     ) -> AppendResult: ...
@@ -66,7 +74,21 @@ class DocumentEvidenceWriter(Protocol):
         document_key: str,
         entitlement: DocumentEntitlement,
         command_id: str,
+        *,
+        legacy_command_id: str | None = None,
     ) -> DocumentEntitlementReceipt: ...
+
+    def append_document_entitlement_if_current_attribute(
+        self,
+        tenant_id: TenantId,
+        source_instance_id: SourceInstanceId,
+        document_key: str,
+        entitlement: DocumentEntitlement,
+        command_id: str,
+        *,
+        attribute_key: str,
+        attribute_value: str,
+    ) -> DocumentEntitlementReceipt | None: ...
 
     def prior_document_sections(
         self,
@@ -76,8 +98,23 @@ class DocumentEvidenceWriter(Protocol):
         revision_key: str | None,
     ) -> tuple[PriorDocumentSection, ...]: ...
 
+    def current_document_lineage(
+        self,
+        tenant_id: TenantId,
+        source_instance_id: SourceInstanceId,
+        document_key: str,
+    ) -> DocumentHeadLineage | None: ...
+
 
 class DocumentCatalog(Protocol):
+    def current_document_keys_by_attribute(
+        self,
+        tenant_id: TenantId,
+        source_instance_id: SourceInstanceId,
+        attribute_key: str,
+        attribute_value: str,
+    ) -> tuple[str, ...]: ...
+
     def document_manifest(
         self,
         tenant_id: TenantId,
@@ -126,6 +163,9 @@ class DocumentOutbox(Protocol):
         worker_id: str,
         limit: int,
         lease_until: datetime,
+        *,
+        event_ids: tuple[str, ...] | None = None,
+        source_instance_id: SourceInstanceId | None = None,
     ) -> tuple[DocumentRouteEvent, ...]: ...
 
     def acknowledge_document_outbox(
@@ -170,5 +210,9 @@ class EvidenceOutbox(Protocol):
     def acknowledge_outbox(self, tenant_id: TenantId, event_id: str, worker_id: str) -> None: ...
 
     def acknowledge_outbox_batch(
+        self, tenant_id: TenantId, event_ids: tuple[str, ...], worker_id: str
+    ) -> None: ...
+
+    def release_outbox_batch(
         self, tenant_id: TenantId, event_ids: tuple[str, ...], worker_id: str
     ) -> None: ...

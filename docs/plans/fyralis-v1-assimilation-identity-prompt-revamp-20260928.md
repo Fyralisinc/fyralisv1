@@ -1,37 +1,5 @@
 # Native Assimilation prompt and identity revamp
 
-2026-09-29 localized-repair follow-up: preserve the saved joint decision when
-canonical preflight or runtime identifies invalid call ordinals. Map the failed
-call to one State owner section, Goal row, Investigation opening or Investigation
-decision; repair that unit with a compact packet and rerun the full validator.
-Missing identity passages also use mention-only review. Unmapped scopes retain
-the counted full-repair path. Modify only the native runner, existing repair
-schema/prompt/merger, tests and learning records; preserve scripted execution,
-atomic publication, migrations, configuration, public API, original receipts
-and paused Alpen runs. No compatibility path or cleanup remains. See the
-[localized repair report](../reports/alpen-localized-semantic-repair-20260929.md).
-
-2026-09-29 repair follow-up: batch 43 exposed a pre-run Investigation catalog
-that included inquiries due to expire at actual runtime activation, plus an
-atomic wrapper that hid the runtime's exact repair issue. Project pending
-expiration into the first catalog, callable lookup and preview validation;
-pass canonical issue/call detail to repair, and treat newly unissued lookup
-candidates as changed host context. Preserve atomic publication, novelty
-judgment, prior receipts and both paused runs. No migration, configuration,
-public API or model prompt policy was added. The [repair audit](../reports/alpen-batch43-repair-boundary-20260929.md)
-records the 33-test and saved first-response replay gate; live answer quality
-and resumed-batch performance remain untested.
-
-Updated 2026-09-28: the user authorized integration and isolated Alpen
-continuation with mechanical monitoring only. The earlier semantic promotion
-gate failure remains evidence, not a passing result. Repair prevention now
-puts candidate-linked prior State and a bounded complete Investigation catalog
-into the first request, requires a concrete mention occurrence, and resolves
-only unambiguous optional reference noise locally. Duplicate State topics keep
-the canonical guard because combining different answers requires a semantic
-decision. Preserve all failed bundles and the paused v159 original. No new
-configuration or background worker is introduced.
-
 2026-09-28. Implementation branch: `codex/assimilation-identity-prompt-revamp`.
 This plan combines the independent prompt review and minimal identity design
 against the active `shared-identity-batch-v22-atomic-joint` path. The full Alpen

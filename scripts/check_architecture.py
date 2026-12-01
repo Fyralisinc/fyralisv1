@@ -2,12 +2,14 @@
 import ast
 import json
 import sys
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src" / "fyralis"
 RULES = json.loads((ROOT / "architecture" / "dependencies.json").read_text())
+BASELINE = ROOT / "architecture" / "dependency_violations.json"
 
 
 @dataclass(frozen=True)
@@ -36,7 +38,8 @@ def _monitored_import_prefixes() -> frozenset[str]:
         for prefixes in RULES.get("scoped_forbidden_imports", {}).values()
         for prefix in prefixes
     }
-    return frozenset(component_prefixes | forbidden_prefixes | scoped_prefixes)
+    external_prefixes = set(RULES.get("external_import_owners", {}))
+    return frozenset(component_prefixes | forbidden_prefixes | scoped_prefixes | external_prefixes)
 
 
 def _resolve_from_module(node: ast.ImportFrom, path: Path, source: Path) -> str:
@@ -118,10 +121,18 @@ def check_file(path: Path, source: Path = SOURCE) -> list[Violation]:
     core: list[str] = RULES["ordered_core"]
     adapters: dict[str, list[str]] = RULES["adapters"]
     forbidden_prefixes: list[str] = RULES.get("forbidden_runtime_import_prefixes", [])
+    external_import_owners: dict[str, list[str]] = RULES.get("external_import_owners", {})
     scoped_forbidden: dict[str, list[str]] = RULES.get("scoped_forbidden_imports", {})
     scoped_owner = _scoped_owner(path, source)
+    relative_path = path.relative_to(source).as_posix()
     violations: list[Violation] = []
     for line, module in _imports(path, source):
+        for prefix, allowed_paths in external_import_owners.items():
+            if _matches_module_prefix(module, prefix) and relative_path not in allowed_paths:
+                allowed = ", ".join(allowed_paths)
+                violations.append(
+                    Violation(path, line, f"external import {prefix} is restricted to {allowed}")
+                )
         for prefix in forbidden_prefixes:
             if _matches_module_prefix(module, prefix):
                 violations.append(
@@ -172,15 +183,49 @@ def check_tree(source: Path = SOURCE) -> list[Violation]:
     return [violation for path in source.rglob("*.py") for violation in check_file(path, source)]
 
 
+def load_violation_baseline(path: Path = BASELINE) -> Counter[tuple[str, str]]:
+    """Load exact known debt without binding it to formatting-sensitive line numbers."""
+    payload = json.loads(path.read_text())
+    if payload.get("format") != "fyralis-architecture-violations-v1":
+        raise ValueError("architecture violation baseline format is unsupported")
+    return Counter(
+        {(item["path"], item["message"]): item["count"] for item in payload.get("violations", [])}
+    )
+
+
+def unbaselined_violations(
+    violations: list[Violation], baseline: Counter[tuple[str, str]] | None = None
+) -> list[Violation]:
+    """Return only violations beyond the reviewed path/message multiplicities."""
+    remaining = (baseline or load_violation_baseline()).copy()
+    regressions: list[Violation] = []
+    for violation in violations:
+        key = (violation.path.relative_to(SOURCE).as_posix(), violation.message)
+        if remaining[key] > 0:
+            remaining[key] -= 1
+        else:
+            regressions.append(violation)
+    return regressions
+
+
 def main() -> int:
     paths = [Path(item).resolve() for item in sys.argv[1:]]
-    violations = [item for path in paths for item in check_file(path)] if paths else check_tree()
+    all_violations = (
+        [item for path in paths for item in check_file(path)] if paths else check_tree()
+    )
+    violations = all_violations if paths else unbaselined_violations(all_violations)
     for item in violations:
         print(f"{item.path}:{item.line}: {item.message}")
     if violations:
         print(f"architecture: FAILED ({len(violations)} violation(s))")
         return 1
-    print("architecture: PASS")
+    if paths:
+        print("architecture: PASS")
+    else:
+        print(
+            "architecture: PASS "
+            f"({len(all_violations)} reviewed baseline violation(s); no new violations)"
+        )
     return 0
 
 

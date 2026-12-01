@@ -116,12 +116,12 @@ def test_codex_cli_batches_two_hypotheses_in_one_strict_structured_invocation() 
         schema_path = Path(command[command.index("--output-schema") + 1])
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
         results = schema["properties"]["results"]
-        assert results["minItems"] == 1
-        assert results["maxItems"] == 4
-        result_schema = results["items"]["properties"]
-        assert result_schema["seed_id"] == {"type": "string", "minLength": 1}
+        assert results["minItems"] == results["maxItems"] == len(individual)
+        result_schema = results["items"]["anyOf"][0]["properties"]
+        assert result_schema["seed_id"] == {"type": "string", "const": "seed-1"}
+        assert "learned_belief" not in result_schema["output"]["properties"]["decision"]["enum"]
         assessment = result_schema["output"]["properties"]["assessment"]["anyOf"][0]
-        assert assessment["properties"]["cases"]["maxItems"] == 12
+        assert "maxItems" not in assessment["properties"]["cases"]
         assert "grounding_trajectory_ids" not in result_schema["output"]["properties"]
         response_path = Path(command[command.index("--output-last-message") + 1])
         response_path.write_text(expected.model_dump_json(), encoding="utf-8")
@@ -142,6 +142,14 @@ def _reference_request(ordinal: int) -> LearningHypothesisRequest:
     )
     return request.model_copy(
         update={
+            "search_rounds": (
+                LearningSearchRound(
+                    ordinal=1,
+                    questions=("What would contradict the approval association?",),
+                    trajectories=request.trajectories,
+                    result_digest="0" * 64,
+                ),
+            ),
             "active_synthesized_entries": (
                 ActiveSynthesizedEntry(
                     owner_object_id=ObjectId(f"workflow-{ordinal}"),
@@ -149,7 +157,7 @@ def _reference_request(ordinal: int) -> LearningHypothesisRequest:
                     dimension="approval condition",
                     statement="The condition is associated with approval.",
                 ),
-            )
+            ),
         }
     )
 
@@ -355,7 +363,12 @@ def test_assessment_schema_is_stable_and_authority_remains_request_relative() ->
             expected_prompt = (
                 render_learning_hypothesis_batch_prompt(batch)
                 if batched
-                else render_learning_hypothesis_prompt(selected[-1])
+                else render_learning_hypothesis_prompt(
+                    selected[-1],
+                    exploratory=not selected[-1].search_rounds
+                    and selected[-1].target_entry_version_id is None
+                    and selected[-1].repair is None,
+                )
             )
             raw = (
                 response.model_dump_json()
@@ -384,19 +397,19 @@ def test_assessment_schema_is_stable_and_authority_remains_request_relative() ->
             else:
                 provider.test_learning_hypothesis(selected[-1])
             schema = json.loads(schemas[batched][-1])
-            output = (
-                schema["properties"]["results"]["items"]["properties"]["output"]
-                if batched
-                else schema
-            )
+            if batched:
+                items = schema["properties"]["results"]["items"]
+                output = items.get("anyOf", [items])[0]["properties"]["output"]
+            else:
+                output = schema
             assert "assessment" in output["properties"]
             assert "grounding_trajectory_ids" not in output["properties"]
-            shapes[batched].append(json.dumps(schema, sort_keys=True))
+            shapes[batched].append(json.dumps(output["properties"]["assessment"], sort_keys=True))
         assert len(set(shapes[batched])) == 1
-        assert len(set(schemas[batched])) == 1
+        if not batched:
+            assert len(set(schemas[batched])) == 1
         for request in requests:
             for identifier in (
-                request.seed_id,
                 str(request.owner_candidates[0].object_id),
                 request.active_synthesized_entries[0].entry_version_id,
             ):

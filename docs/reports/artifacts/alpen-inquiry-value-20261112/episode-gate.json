@@ -1,0 +1,26 @@
+{
+  "passed": false,
+  "read_only": true,
+  "checks": [
+    {
+      "thread": "1788781120.808639",
+      "available_records": 4,
+      "loaded_records": 1,
+      "omitted_originals": [
+        {
+          "evidence_id": "ev_48dbc36d7d82e634a4d1d2c3613fcfc5",
+          "payload_digest": "f1905a6aa92481fca7f47b0f45fa52cb8a0411612cb3d5cdf5f07091486821c6"
+        },
+        {
+          "evidence_id": "ev_b2ae0b6d9ebff7f11ceb5c5fa5a28624",
+          "payload_digest": "6a5d5b5f03fed4c869bd2a08921b8e2c499d348fc59d31a73a7a61353105671f"
+        },
+        {
+          "evidence_id": "ev_85cee8f541a16412a53cf3727d132405",
+          "payload_digest": "1b71b2545e5d764c93e311f1524c748e63eff8f6fb23f225524ff497e1e8e153"
+        }
+      ]
+    }
+  ],
+  "meaning": "Current-record question quality requires the available episode context. This checks source membership, not model quality or new spending authority."
+}

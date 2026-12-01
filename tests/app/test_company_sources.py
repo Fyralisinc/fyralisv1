@@ -16,6 +16,8 @@ from fyralis.app.source_trial import (
 from fyralis.foundation import FrozenClock, PrincipalContext, PrincipalId, RunId
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.semantic_loop import (
+    INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+    INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
     AnswerCall,
     AnswerSegment,
     LearningDiscoveryOutput,
@@ -123,10 +125,24 @@ class SourceModel:
                 StateEntryKeep(entry=e.entry, reason="Other captured records remain unchanged.")
                 for e in (() if state is None else state.entries)
                 if e.formation_mode == "observed"
+                and e.presentation == "detailed"
+                and state.write_scope in {"direct", "affected_existing", "referenced_close_only"}
             )
             if entries or keep:
                 calls.append(UpdateObjectStateCall(object=owner, add=tuple(entries), keep=keep))
         return SemanticTurnResponse(calls=tuple(calls) or (NoChangeCall(reason="no targets"),))
+
+    def run_learning_pass_with_tools(self, request, select, prepare):
+        for seed_id in select(self.discover_learning(request)):
+            question = prepare(seed_id)
+            while True:
+                output = self.test_learning_hypothesis(question.current())
+                if output.decision != "search":
+                    assert question.explain is not None
+                    question.explain(output.reason)
+                    question.submit(output)
+                    break
+                question.search(output.search_questions, rationale=output.reason)
 
     def discover_learning(self, request):
         self.discovery_requests.append(request)
@@ -158,6 +174,65 @@ def test_three_sources_state_search_answer_learning_and_replay(
         plan_path,
     )
     assert set(e for b in plan.batches for e in b.evidence_ids) == set(imported.evidence_ids)
+    with connection_factory() as connection:
+        first_batch_sources = connection.execute(
+            "SELECT DISTINCT source_instance_id FROM evidence.items "
+            "WHERE tenant_id=%s AND evidence_id=ANY(%s)",
+            (str(imported.tenant_id), list(plan.batches[0].evidence_ids)),
+        ).fetchall()
+    assert len(first_batch_sources) == 2
+    tight_limit = plan.batches[0].mandatory_context_characters - 1
+    assert tight_limit >= 256
+    default_semantic = TrialThinkControlsV1().semantic_config
+    native_semantic = default_semantic.model_copy(
+        update={
+            "prompt_version": INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+            "protocol_version": INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+        }
+    )
+    native_plan = TrialThinkPlannerV1(connection_factory).freeze(
+        output,
+        sha(output),
+        TrialThinkControlsV1(
+            assimilation_batch_size=2,
+            rendered_prompt_character_limit=100_000,
+            semantic_config=native_semantic,
+        ),
+        tmp_path / "native-plan.json",
+    )
+    assert native_plan.maximum_physical_calls_per_batch == 3
+    tight_semantic = type(default_semantic).model_validate(
+        default_semantic.model_dump() | {"bootstrap_max_characters": tight_limit}
+    )
+    tight_plan = TrialThinkPlannerV1(connection_factory).freeze(
+        output,
+        sha(output),
+        TrialThinkControlsV1(
+            assimilation_batch_size=2,
+            rendered_prompt_character_limit=100_000,
+            semantic_config=tight_semantic,
+        ),
+        tmp_path / "tight-plan.json",
+    )
+    assert len(tight_plan.batches[0].evidence_ids) < len(plan.batches[0].evidence_ids)
+    assert all(batch.mandatory_context_characters <= tight_limit for batch in tight_plan.batches)
+    mismatched_path = tmp_path / "mismatched-model-plan.json"
+    mismatched_config = plan.controls.semantic_config.model_copy(
+        update={"provider_id": "codex-cli-v1", "model_version": "another-model:medium"}
+    )
+    mismatched_plan = plan.model_copy(
+        update={"controls": plan.controls.model_copy(update={"semantic_config": mismatched_config})}
+    )
+    mismatched_path.write_text(mismatched_plan.model_dump_json())
+    with pytest.raises(TrialSourceImportError, match="differ from the frozen preflight"):
+        TrialLiveThinkControllerV1(connection_factory, clock=clock, model=SourceModel()).run(
+            mismatched_path,
+            sha(mismatched_path),
+            tmp_path / "mismatched-think.json",
+            data_egress_acknowledged=True,
+            acknowledged_physical_call_ceiling=mismatched_plan.physical_call_ceiling,
+            batch_limit=1,
+        )
     model = SourceModel()
     controller = TrialLiveThinkControllerV1(connection_factory, clock=clock, model=model)
     receipt = controller.run(
@@ -180,7 +255,11 @@ def test_three_sources_state_search_answer_learning_and_replay(
     learning = app.learning_worker.run_once(principal)
     assert learning["status"] == "completed", learning
     assert learning["through_batch_count"] == 5
-    assert len(model.discovery_requests) == 1
+    assert len(model.discovery_requests) == len(learning["passes"])
+    assert len({r.learning_run_id for r in model.discovery_requests}) == len(learning["passes"])
+    assert [r.learning_run_id for r in model.discovery_requests] == [
+        p["learning_run_id"] for p in learning["passes"]
+    ]
     assert app.learning_worker.run_once(principal)["status"] == "not_due"
     controller.run(
         plan_path,
@@ -189,9 +268,11 @@ def test_three_sources_state_search_answer_learning_and_replay(
         data_egress_acknowledged=True,
         acknowledged_physical_call_ceiling=plan.physical_call_ceiling,
     )
-    assert company_source_status(connection_factory, plan)["routes"] == {
-        "published": imported.evidence_count
-    }
+    status = company_source_status(connection_factory, plan, through_batch=len(plan.batches))
+    assert status["routes"] == {"published": imported.evidence_count}
+    assert status["trigger_scope"]["evidence"] == imported.evidence_count
+    assert status["retrieval_context_support"]["current_state_entries_with_unprocessed_basis"] == 0
+    assert status["model_requested_searches"]["total"] == 0
     with connection_factory() as c:
         assert (
             c.execute("SELECT count(*) FROM semantic_runs.object_local_state_effects").fetchone()[0]
@@ -284,7 +365,7 @@ def test_frozen_batch_never_claims_unrelated_work_and_recovers_after_state_commi
     clock = FrozenClock(instant + app.workflow_lease_duration + timedelta(seconds=1))
     app = compose_runtime(connection_factory, model, clock=clock, assimilation_batch_size=2)
     recovered = app.assimilation.run_frozen_batch(
-        imported.tenant_id, principal, "restart", batch.route_event_ids
+        imported.tenant_id, principal, "restart", tuple(reversed(batch.route_event_ids))
     )
     assert recovered.acknowledged and recovered.replayed
     assert len(model.requests) == calls

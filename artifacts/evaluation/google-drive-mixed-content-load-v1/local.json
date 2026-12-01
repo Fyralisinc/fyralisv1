@@ -1,0 +1,39 @@
+{
+  "authorizes_live_google": false,
+  "authorizes_production_capacity": false,
+  "claim_boundary": "Local provider-free structural interpretation and replay at one representative mixed-content shape; not Google API, deployment, concurrency, OCR, or production-capacity qualification.",
+  "environment": {
+    "architecture": "x86_64",
+    "operating_system": "linux",
+    "pypdf": "6.21.3",
+    "python": "3.12.3"
+  },
+  "network_access_performed": false,
+  "observed": {
+    "aggregate_digest": "a806057e6e9c3cfcdbdde41e1523cf5ac1fbe96cf0ce07c710dc5934ddb64a8e",
+    "elapsed_milliseconds": 2502,
+    "maximum_rss_bytes": 148656128,
+    "normalized_files": 3,
+    "parked_files": 1,
+    "parked_status": "ocr_required",
+    "pdf_extracted_characters": 8642,
+    "raw_object_writes_for_text": 8,
+    "sheet_blocks": 3,
+    "sheet_nonempty_cells": 120000,
+    "text_status": "normalized"
+  },
+  "physical_model_calls": 0,
+  "provider_free": true,
+  "receipt_digest": "8b743c10c901dbfbc294725ed077aa099d1327b471ae4a9adf99694b0c2a7422",
+  "resource_ceiling": {
+    "elapsed_milliseconds": 60000,
+    "maximum_rss_bytes": 805306368
+  },
+  "schema_version": "google-drive-mixed-content-load-receipt-v1",
+  "workload": {
+    "pdf_pages": 250,
+    "sheet_columns": 12,
+    "sheet_rows": 10000,
+    "text_characters": 5000000
+  }
+}

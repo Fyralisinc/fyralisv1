@@ -1,0 +1,616 @@
+..FFFF....F.........F.............F..F.F.................F.F.......F.F.. [ 86%]
+.........FF                                                              [100%]
+=================================== FAILURES ===================================
+_ test_revision_retains_host_validation_with_direct_native_or_staged_submission[False-True-False] _
+  + Exception Group Traceback (most recent call last):
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 235, in test_revision_retains_host_validation_with_direct_native_or_staged_submission
+  |     result = run()
+  |              ^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 227, in run
+  |     return provider.reconcile_beliefs_with_search(
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2366, in reconcile_beliefs_with_search
+  |     response_bytes = self._run_structured_stage(
+  |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2566, in _run_structured_stage
+  |     completed = (runner or self._runner)(
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 624, in run
+  |     completed = self._tool_runner(
+  |                 ^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 199, in runner
+  |     asyncio.run(invoke())
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 140, in invoke
+  |     streamable_http_client(url, http_client=http) as streams,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 736, in streamable_http_client
+  |     anyio.create_task_group() as tg,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 753, in streamable_http_client
+    |     yield read_stream, write_stream
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 141, in invoke
+    |     ClientSession(*streams) as client,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 149, in invoke
+      |     assert set(wire["properties"]) == {"updates", "additions", "removals", "candidate"}
+      | AssertionError: assert {'additions',...s', 'updates'} == {'additions',...s', 'updates'}
+      |
+      |   Extra items in the left set:
+      |   'support_checks'
+      |   Use -v to get more diff
+      +------------------------------------
+_ test_revision_retains_host_validation_with_direct_native_or_staged_submission[True-False-False] _
+tests/providers/test_state_review_native.py:235: in test_revision_retains_host_validation_with_direct_native_or_staged_submission
+    result = run()
+             ^^^^^
+tests/providers/test_state_review_native.py:218: in run
+    return provider.reconcile_identity_batch(
+src/fyralis/providers/codex_cli.py:2076: in reconcile_identity_batch
+    raise CodexCliProtocolError(
+E   fyralis.providers.codex_transport.CodexCliProtocolError: native final proposal rejected after one repair: {'settled': False, 'admission_errors': ('Assess the current question and claim against original sources before publication. Qualify or remove unsupported connections, preserving useful meaning.',), 'repair_paths': [], 'instructions': "Choose issued edit_targets. Update one target with semantic fields, add one new row to an issued collection, or explicitly remove issued rows. The host preserves every untouched sibling and binds identities, positions and versions. Do not supply paths, indices or digests. After settled:true return result:{done:true}; a pending rejection requires explicit correction first. When identity is unfinished, correct its sources through the issued identity submission; the State draft is retained. Review new State and Goals before amending them.\nSOURCE SUPPORT BEFORE STATE PUBLICATION\nAn unchecked source connection must not become a fact by entering State or a question.\nAfter staging, compare each source_support_checks target with its referenced originals and\nprior answer. source_support_originals identifies the actual originals; use their already\ndelivered contents or the existing original readers, not a State paraphrase. Assess the complete\nresulting question and claim, including any added line,\nperson, episode, time, completion, cause or approval. A work area, selected Object, storage\nowner or nearby sentence does not identify an occurrence. A question or prior AI summary\ndoes not establish its premise; a reply echoing it is not independent corroboration.\nUse amend_state_changes(amendment:{support_checks:[{target:<issued choice>,\nassessment:'supported'|'unsupported',evidence:[<issued original handles>],reason:<why>}]}).\nExplain what supports the connection, not just the surrounding facts. If it is unsupported,\nqualify or remove that claim using the existing edit targets while preserving useful supported\nmeaning, then assess the new target. Keep a consequential missing link as an unknown or neutral\ninquiry, for example 'Which line and run was involved?', without assuming the answer.\nDo not mix assessments with semantic edits: read the resulting current target first. Actual\nlater evidence can establish a previously missing link; update it instead of freezing uncertainty.\nThis is the same author's assessment, not independent verification or publication authority.\n", 'source_support_required': True, 'repair_digest': 'd5fccf9c984be6db4141d5c0e3bb1aac75ed5c1502b79f03bd59c5a42b8ebc48', 'edit_targets': [{'target': 'Dc385ea6160bad5fe', 'kind': 'fields', 'label': 'proposal', 'fields': ['response', 'identity_batch']}, {'target': 'De6d4737c1cc4c17b', 'kind': 'fields', 'label': 'response', 'fields': ['kind', 'objects', 'open_investigations', 'investigation_decisions']}, {'target': 'D3f0ddeb0ee467a57', 'kind': 'collection', 'label': 'objects', 'entries': 1}, {'target': 'D3d148d0babdd02d4', 'kind': 'fields', 'label': 'objects', 'owner': 'h_object_1', 'fields': ['object', 'beliefs', 'remove'], 'owner_name': 'Atlas'}, {'target': 'D5ad9d326915018c7', 'kind': 'collection', 'label': 'beliefs', 'owner': 'h_object_1', 'entries': 1, 'owner_name': 'Atlas'}, {'target': 'D23f47ab658187cf3', 'kind': 'fields', 'label': 'What is the checkpoint milestone?', 'owner': 'h_object_1', 'belief': 'olste_milestone', 'fields': ['belief', 'decision', 'stable_question', 'current_answer', 'inherit_prior_support', 'admission_path', 'consequence', 'basis_evidence_handles'], 'owner_name': 'Atlas', 'question': 'What is the checkpoint milestone?'}, {'target': 'Da7196922e70d4c3f', 'kind': 'collection', 'label': 'remove', 'owner': 'h_object_1', 'entries': 0, 'owner_name': 'Atlas'}, {'target': 'Dcdbe104207c8ac51', 'kind': 'collection', 'label': 'open_investigations', 'entries': 0}, {'target': 'Dc29e88044ea9623b', 'kind': 'collection', 'label': 'investigation_decisions', 'entries': 0}], 'source_support_checks': [{'target': 'D23f47ab658187cf3', 'question_and_claim': {'current_answer': 'The checkpoint milestone is August 7; single-region scope only.', 'stable_question': 'What is the checkpoint milestone?'}, 'owner': 'h_object_1', 'basis_evidence_handles': ['h_trigger'], 'prior_answer': 'The checkpoint milestone is August 1; single-region scope only.'}], 'source_support_originals': [{'evidence': 'h_trigger', 'signal_type': 'issue_tracker.issue.fields.description'}]}
+_ test_revision_retains_host_validation_with_direct_native_or_staged_submission[True-True-False] _
+  + Exception Group Traceback (most recent call last):
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 235, in test_revision_retains_host_validation_with_direct_native_or_staged_submission
+  |     result = run()
+  |              ^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 218, in run
+  |     return provider.reconcile_identity_batch(
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2047, in reconcile_identity_batch
+  |     raw = self._run_structured_stage(
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2566, in _run_structured_stage
+  |     completed = (runner or self._runner)(
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 624, in run
+  |     completed = self._tool_runner(
+  |                 ^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 199, in runner
+  |     asyncio.run(invoke())
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 140, in invoke
+  |     streamable_http_client(url, http_client=http) as streams,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 736, in streamable_http_client
+  |     anyio.create_task_group() as tg,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 753, in streamable_http_client
+    |     yield read_stream, write_stream
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 141, in invoke
+    |     ClientSession(*streams) as client,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 149, in invoke
+      |     assert set(wire["properties"]) == {"updates", "additions", "removals", "candidate"}
+      | AssertionError: assert {'additions',...s', 'updates'} == {'additions',...s', 'updates'}
+      |
+      |   Extra items in the left set:
+      |   'support_checks'
+      |   Use -v to get more diff
+      +------------------------------------
+_ test_revision_retains_host_validation_with_direct_native_or_staged_submission[True-True-True] _
+  + Exception Group Traceback (most recent call last):
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 235, in test_revision_retains_host_validation_with_direct_native_or_staged_submission
+  |     result = run()
+  |              ^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 218, in run
+  |     return provider.reconcile_identity_batch(
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2047, in reconcile_identity_batch
+  |     raw = self._run_structured_stage(
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2566, in _run_structured_stage
+  |     completed = (runner or self._runner)(
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 624, in run
+  |     completed = self._tool_runner(
+  |                 ^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 199, in runner
+  |     asyncio.run(invoke())
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 140, in invoke
+  |     streamable_http_client(url, http_client=http) as streams,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 736, in streamable_http_client
+  |     anyio.create_task_group() as tg,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 753, in streamable_http_client
+    |     yield read_stream, write_stream
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 141, in invoke
+    |     ClientSession(*streams) as client,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 149, in invoke
+      |     assert set(wire["properties"]) == {"updates", "additions", "removals", "candidate"}
+      | AssertionError: assert {'additions',...s', 'updates'} == {'additions',...s', 'updates'}
+      |
+      |   Extra items in the left set:
+      |   'support_checks'
+      |   Use -v to get more diff
+      +------------------------------------
+____ test_native_terminal_goal_rejection_keeps_repair_digest_for_amendment _____
+tests/providers/test_state_review_native.py:556: in test_native_terminal_goal_rejection_keeps_repair_digest_for_amendment
+    assert len(validations) == 2
+E   AssertionError: assert 3 == 2
+E    +  where 3 = len([SemanticTurnResponse(calls=(UpdateObjectStateCall(tool='update_object_state', object=RunHandle(kind=<HandleKind.OBJEC...gger'),), contextual_objects=()),), revise=(), close=(), support=(), keep=(), withdraw_add=()),), goal_rejection=None)])
+_ test_shared_identity_acceptance_precedes_state_validation_in_same_cli_session _
+  + Exception Group Traceback (most recent call last):
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 743, in test_shared_identity_acceptance_precedes_state_validation_in_same_cli_session
+  |     provider.reconcile_identity_batch(
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2047, in reconcile_identity_batch
+  |     raw = self._run_structured_stage(
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2566, in _run_structured_stage
+  |     completed = (runner or self._runner)(
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 624, in run
+  |     completed = self._tool_runner(
+  |                 ^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 736, in runner
+  |     completed = asyncio.run(invoke())
+  |                 ^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 727, in invoke
+  |     streamable_http_client(url, http_client=http) as streams,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 736, in streamable_http_client
+  |     anyio.create_task_group() as tg,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 753, in streamable_http_client
+    |     yield read_stream, write_stream
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 728, in invoke
+    |     ClientSession(*streams) as client,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 733, in invoke
+      |     assert staged.structured_content["identity_result"]["state_ready"]
+      |            ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+      | KeyError: 'identity_result'
+      +------------------------------------
+______ test_atomic_corrector_exposes_the_selected_goal_replacement_schema ______
+tests/providers/test_atomic_joint_contract.py:358: in test_atomic_corrector_exposes_the_selected_goal_replacement_schema
+    corrected = provider.review_atomic_joint_proposal(
+src/fyralis/providers/codex_cli.py:1339: in review_atomic_joint_proposal
+    raw = self._run_structured_stage(
+src/fyralis/providers/codex_cli.py:2566: in _run_structured_stage
+    completed = (runner or self._runner)(
+src/fyralis/providers/codex_cli.py:624: in run
+    completed = self._tool_runner(
+tests/providers/test_atomic_joint_contract.py:318: in runner
+    assert "current_beliefs may be a keyed delta" in prompt
+E   AssertionError: assert 'current_beliefs may be a keyed delta' in 'References such as R1 are stable within this conversation. Copy issued references exactly; never invent or expand the...equired. If the correction cannot be expressed, finish result:{full_repair_required:true}; this grants no publication.'
+_ test_atomic_saved_checkpoint_recovers_through_native_read_and_empty_amendment[saved-full-wire-author] _
+tests/providers/test_atomic_joint_contract.py:526: in test_atomic_saved_checkpoint_recovers_through_native_read_and_empty_amendment
+    assert saved == checkpoints[-1]
+E   AssertionError: assert {'feedback': ...s': [], ...}}} == {'feedback': ...ount.', ...}}}
+E
+E     Omitting 2 identical items, use -vv to show
+E     Right contains 1 more item:
+E     {'source_support_assessments': {'Dd9fc7b27a4b8c98b': {'assessment': 'supported',
+E                                                           'binding': 'ff2fc64c1bfc9ba22004119ad0a92c3d673387b7f1b6d67de6753150acb450a8',
+E                                                           'evidence': ['h_trigger'],
+E                                                           'reason': 'Authored '...
+E
+E     ...Full output truncated (9 lines hidden), use '-vv' to show
+_ test_atomic_saved_checkpoint_recovers_through_native_read_and_empty_amendment[saved-direct-defaults-author] _
+tests/providers/test_atomic_joint_contract.py:526: in test_atomic_saved_checkpoint_recovers_through_native_read_and_empty_amendment
+    assert saved == checkpoints[-1]
+E   AssertionError: assert {'feedback': ...ations': []}}} == {'feedback': ...ount.', ...}}}
+E
+E     Omitting 2 identical items, use -vv to show
+E     Right contains 1 more item:
+E     {'source_support_assessments': {'Dd9fc7b27a4b8c98b': {'assessment': 'supported',
+E                                                           'binding': 'ff2fc64c1bfc9ba22004119ad0a92c3d673387b7f1b6d67de6753150acb450a8',
+E                                                           'evidence': ['h_trigger'],
+E                                                           'reason': 'Authored '...
+E
+E     ...Full output truncated (9 lines hidden), use '-vv' to show
+_ test_new_identity_in_same_session_and_final_reference_membership[False-False] _
+src/fyralis/providers/codex_cli.py:816: in reconcile_with_identity
+    raw = json.dumps(review_session.finalize(json.loads(raw))).encode()
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/fyralis/providers/state_review_session.py:1227: in finalize
+    raise ValueError("A source-support or admission correction is pending; "
+E   ValueError: A source-support or admission correction is pending; read_state_draft and amend the retained candidate
+
+The above exception was the direct cause of the following exception:
+tests/providers/test_shared_identity_core.py:120: in test_new_identity_in_same_session_and_final_reference_membership
+    output = p.reconcile_with_identity(
+src/fyralis/providers/codex_cli.py:821: in reconcile_with_identity
+    raise CodexCliProtocolError(
+E   fyralis.providers.codex_transport.CodexCliProtocolError: shared reconciliation failed issued-reference validation: A source-support or admission correction is pending; read_state_draft and amend the retained candidate
+_ test_new_identity_in_same_session_and_final_reference_membership[True-False] _
+src/fyralis/providers/codex_cli.py:816: in reconcile_with_identity
+    raw = json.dumps(review_session.finalize(json.loads(raw))).encode()
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/fyralis/providers/state_review_session.py:1227: in finalize
+    raise ValueError("A source-support or admission correction is pending; "
+E   ValueError: A source-support or admission correction is pending; read_state_draft and amend the retained candidate
+
+The above exception was the direct cause of the following exception:
+tests/providers/test_shared_identity_core.py:120: in test_new_identity_in_same_session_and_final_reference_membership
+    output = p.reconcile_with_identity(
+src/fyralis/providers/codex_cli.py:821: in reconcile_with_identity
+    raise CodexCliProtocolError(
+E   fyralis.providers.codex_transport.CodexCliProtocolError: shared reconciliation failed issued-reference validation: A source-support or admission correction is pending; read_state_draft and amend the retained candidate
+__ test_selected_new_state_becomes_existing_entry_without_rebuilding_sibling ___
+  + Exception Group Traceback (most recent call last):
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_native_structural_corrections.py", line 220, in test_selected_new_state_becomes_existing_entry_without_rebuilding_sibling
+  |     _exercise("state")
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_native_structural_corrections.py", line 172, in _exercise
+  |     invoke(first)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_native_structural_corrections.py", line 100, in invoke
+  |     return provider.review_atomic_joint_proposal(
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 1339, in review_atomic_joint_proposal
+  |     raw = self._run_structured_stage(
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2566, in _run_structured_stage
+  |     completed = (runner or self._runner)(
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 624, in run
+  |     completed = self._tool_runner(
+  |                 ^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_native_structural_corrections.py", line 167, in first
+  |     asyncio.run(correct())
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_native_structural_corrections.py", line 110, in correct
+  |     async with client(command, environment) as sdk:
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 45, in client
+  |     streamable_http_client(json.loads(config[prefix + ".url"]), http_client=http) as streams,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 736, in streamable_http_client
+  |     anyio.create_task_group() as tg,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 753, in streamable_http_client
+    |     yield read_stream, write_stream
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 46, in client
+    |     ClientSession(*streams, read_timeout_seconds=tool_timeout) as sdk,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 49, in client
+      |     yield sdk
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_native_structural_corrections.py", line 165, in correct
+      |     assert len(validations) == 1
+      | AssertionError: assert 2 == 1
+      |  +  where 2 = len([{'identity_batch': None, 'response': {'investigation_decisions': [], 'kind': 'finalize', 'objects': [{'beliefs': [{.....finalize', 'objects': [{'beliefs': [{...}, {...}], 'object': 'h_object_1', 'remove': []}], 'open_investigations': []}}])
+      +------------------------------------
+_ test_native_wrong_owner_correction_keeps_sibling_after_remove_append_and_cold_replay _
+  + Exception Group Traceback (most recent call last):
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_native_owner_correction.py", line 131, in test_native_wrong_owner_correction_keeps_sibling_after_remove_append_and_cold_replay
+  |     corrected = invoke()
+  |                 ^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_native_owner_correction.py", line 121, in invoke
+  |     return CodexCliProvider(CodexCliConfig(), tool_runner=runner).review_atomic_joint_proposal(
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 1339, in review_atomic_joint_proposal
+  |     raw = self._run_structured_stage(
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2566, in _run_structured_stage
+  |     completed = (runner or self._runner)(
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 624, in run
+  |     completed = self._tool_runner(
+  |                 ^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_native_owner_correction.py", line 117, in runner
+  |     json.dumps(asyncio.run(interact()))
+  |                ^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_native_owner_correction.py", line 73, in interact
+  |     async with client(command, environment) as sdk:
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 45, in client
+  |     streamable_http_client(json.loads(config[prefix + ".url"]), http_client=http) as streams,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 736, in streamable_http_client
+  |     anyio.create_task_group() as tg,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 753, in streamable_http_client
+    |     yield read_stream, write_stream
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 46, in client
+    |     ClientSession(*streams, read_timeout_seconds=tool_timeout) as sdk,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 49, in client
+      |     yield sdk
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_native_owner_correction.py", line 113, in interact
+      |     assert receipt.structured_content["settled"], receipt.structured_content
+      |            ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+      | KeyError: 'settled'
+      +------------------------------------
+__ test_source_review_sdk_correction_publication_and_cold_recovery[ordinary] ___
+  + Exception Group Traceback (most recent call last):
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_source_review_native_recovery.py", line 258, in test_source_review_sdk_correction_publication_and_cold_recovery
+  |     assert runner.run(viewer, ids).acknowledged
+  |            ^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/app/shared_identity_batch.py", line 1247, in run
+  |     return self._run_atomic_native(
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/app/shared_identity_batch.py", line 1867, in _run_atomic_native
+  |     proposal = propose(
+  |                ^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 1028, in propose_atomic_joint_batch
+  |     raw = self._run_structured_stage(
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2566, in _run_structured_stage
+  |     completed = (runner or self._runner)(
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 624, in run
+  |     completed = self._tool_runner(
+  |                 ^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_source_review_native_recovery.py", line 244, in transport
+  |     result = asyncio.run(drive())
+  |              ^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_source_review_native_recovery.py", line 181, in drive
+  |     async with client(command, environment) as sdk:
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 45, in client
+  |     streamable_http_client(json.loads(config[prefix + ".url"]), http_client=http) as streams,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 736, in streamable_http_client
+  |     anyio.create_task_group() as tg,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 753, in streamable_http_client
+    |     yield read_stream, write_stream
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 46, in client
+    |     ClientSession(*streams, read_timeout_seconds=tool_timeout) as sdk,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 49, in client
+      |     yield sdk
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_source_review_native_recovery.py", line 235, in drive
+      |     assert approved["settled"], approved
+      | AssertionError: {'admission_errors': ('Assess the current question and claim against original sources before publication. Qualify or r...or publication authority.
+      |   ", 'repair_digest': '034359137feeeceec1993971c75c6a3c82bc460a5c4b98fe7fccf59ccce1bf96', ...}
+      | assert False
+      +------------------------------------
+_ test_source_review_sdk_correction_publication_and_cold_recovery[publication-rollback] _
+  + Exception Group Traceback (most recent call last):
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_source_review_native_recovery.py", line 255, in test_source_review_sdk_correction_publication_and_cold_recovery
+  |     runner.run(viewer, ids)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/app/shared_identity_batch.py", line 1247, in run
+  |     return self._run_atomic_native(
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/app/shared_identity_batch.py", line 1867, in _run_atomic_native
+  |     proposal = propose(
+  |                ^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 1028, in propose_atomic_joint_batch
+  |     raw = self._run_structured_stage(
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2566, in _run_structured_stage
+  |     completed = (runner or self._runner)(
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 624, in run
+  |     completed = self._tool_runner(
+  |                 ^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_source_review_native_recovery.py", line 244, in transport
+  |     result = asyncio.run(drive())
+  |              ^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_source_review_native_recovery.py", line 181, in drive
+  |     async with client(command, environment) as sdk:
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 45, in client
+  |     streamable_http_client(json.loads(config[prefix + ".url"]), http_client=http) as streams,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 736, in streamable_http_client
+  |     anyio.create_task_group() as tg,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 753, in streamable_http_client
+    |     yield read_stream, write_stream
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 46, in client
+    |     ClientSession(*streams, read_timeout_seconds=tool_timeout) as sdk,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 49, in client
+      |     yield sdk
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_source_review_native_recovery.py", line 235, in drive
+      |     assert approved["settled"], approved
+      | AssertionError: {'admission_errors': ('Assess the current question and claim against original sources before publication. Qualify or r...or publication authority.
+      |   ", 'repair_digest': '034359137feeeceec1993971c75c6a3c82bc460a5c4b98fe7fccf59ccce1bf96', ...}
+      | assert False
+      +------------------------------------
+=========================== short test summary info ============================
+FAILED tests/providers/test_state_review_native.py::test_revision_retains_host_validation_with_direct_native_or_staged_submission[False-True-False]
+FAILED tests/providers/test_state_review_native.py::test_revision_retains_host_validation_with_direct_native_or_staged_submission[True-False-False]
+FAILED tests/providers/test_state_review_native.py::test_revision_retains_host_validation_with_direct_native_or_staged_submission[True-True-False]
+FAILED tests/providers/test_state_review_native.py::test_revision_retains_host_validation_with_direct_native_or_staged_submission[True-True-True]
+FAILED tests/providers/test_state_review_native.py::test_native_terminal_goal_rejection_keeps_repair_digest_for_amendment
+FAILED tests/providers/test_state_review_native.py::test_shared_identity_acceptance_precedes_state_validation_in_same_cli_session
+FAILED tests/providers/test_atomic_joint_contract.py::test_atomic_corrector_exposes_the_selected_goal_replacement_schema
+FAILED tests/providers/test_atomic_joint_contract.py::test_atomic_saved_checkpoint_recovers_through_native_read_and_empty_amendment[saved-full-wire-author]
+FAILED tests/providers/test_atomic_joint_contract.py::test_atomic_saved_checkpoint_recovers_through_native_read_and_empty_amendment[saved-direct-defaults-author]
+FAILED tests/providers/test_shared_identity_core.py::test_new_identity_in_same_session_and_final_reference_membership[False-False]
+FAILED tests/providers/test_shared_identity_core.py::test_new_identity_in_same_session_and_final_reference_membership[True-False]
+FAILED tests/providers/test_native_structural_corrections.py::test_selected_new_state_becomes_existing_entry_without_rebuilding_sibling
+FAILED tests/providers/test_native_owner_correction.py::test_native_wrong_owner_correction_keeps_sibling_after_remove_append_and_cold_replay
+FAILED tests/app/test_source_review_native_recovery.py::test_source_review_sdk_correction_publication_and_cold_recovery[ordinary]
+FAILED tests/app/test_source_review_native_recovery.py::test_source_review_sdk_correction_publication_and_cold_recovery[publication-rollback]

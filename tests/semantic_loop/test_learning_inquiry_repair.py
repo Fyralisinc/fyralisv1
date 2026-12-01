@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.learning_inquiry_repair import LearningInquiryBasisRepair
 from fyralis.semantic_loop.scientific_learning import validate_learning_assessment_references
 from tests.support.semantic_loop_learning_reference_repair import restart
@@ -46,12 +47,12 @@ def test_missing_basis_gets_one_informed_repair_and_replays_without_calls(
     loop, frontier_request, seed = _runtime(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
-    frontier = loop.run_frontier_once(frontier_request)
+    frontier = learning_compat.run_frontier_once(loop, frontier_request)
     seed = seed.model_copy(update={"seed_id": frontier.seed_ids[0]})
-    result = loop.run_next_seed(seed)
+    result = learning_compat.run_next_seed(loop, seed)
     assert result.disposition == "investigation"
     assert result.provider_calls == 2
-    assert restart(loop).run_next_seed(seed).replayed
+    assert learning_compat.run_next_seed(restart(loop), seed).replayed
     assert len(model.hypothesis_requests) == 2
     request = model.hypothesis_requests[-1]
     output = model.test_learning_hypothesis(request)

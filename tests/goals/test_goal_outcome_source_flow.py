@@ -6,11 +6,11 @@ import pytest
 
 from fyralis.answering import GoalNextAcceptRequest, GoalNextResolveRequest
 from fyralis.answering.goal_outcome_types import (
-    GoalOutcomeEvaluateRequest,
     GoalOutcomeObservationRequest,
 )
-from fyralis.app import compose_runtime
+from fyralis.app import SharedIdentityBatchRunner, compose_runtime
 from fyralis.app.goal_declarations import GoalDeclarationGrant
+from fyralis.app.goal_feedback_maintenance import GoalFeedbackMaintenance
 from fyralis.objects import ObjectKind
 from fyralis.providers import IdentityBatchDecisions, IdentityBatchLookup
 from fyralis.semantic_loop import (
@@ -129,7 +129,10 @@ class SourceOutcomeModel(SourceIdentityGoalModel):
         )
 
 
-def test_source_to_outcome_feedback_and_recovery(connection_factory):
+@pytest.mark.parametrize("empty_outcome_bootstrap", [False, True])
+def test_source_to_outcome_feedback_and_recovery(
+    connection_factory, monkeypatch, empty_outcome_bootstrap
+):
     identity, model = SourceOutcomeModel(), OutcomeModel()
     app = compose_runtime(
         connection_factory,
@@ -143,6 +146,7 @@ def test_source_to_outcome_feedback_and_recovery(connection_factory):
         goal_gap_authorizer=lambda p, g: True,
         goal_next_authorizer=lambda p, g: True,
         goal_outcome_authorizer=lambda p, g: True,
+        goal_gap_worker_authorizer=lambda p: True,
     )
     viewer, ids, _, _ = stage_source(app)
     source = run_source(app, connection_factory, identity, viewer, ids)
@@ -188,6 +192,52 @@ def test_source_to_outcome_feedback_and_recovery(connection_factory):
             ),
         ),
     )
+    if empty_outcome_bootstrap:
+        app.goal_outcomes._config = app.goal_outcomes._config.model_copy(
+            update={"bootstrap_max_characters": 100_000}
+        )
+        bootstrap = app.retrieval.bootstrap
+        deliberate = model.deliberate
+
+        def no_outcome_recall(*args, **kwargs):
+            context = bootstrap(*args, **kwargs)
+            if str(context.snapshot.scope_id).startswith("goal-outcome:"):
+                context = context.model_copy(
+                    update={
+                        "visible_evidence": (),
+                        "source_context": (),
+                        "resolved_objects": (),
+                        "current_propositions": (),
+                        "historical_predecessors": (),
+                        "directly_affected_propositions": (),
+                        "counterevidence_candidates": (),
+                        "why_retrieved": (),
+                        "retrieval_coverage": context.retrieval_coverage.model_copy(
+                            update={"searched_sources": ()}
+                        ),
+                        "budget_report": context.budget_report.model_copy(
+                            update={
+                                "consumed_results": 0,
+                                "consumed_characters": 0,
+                            }
+                        ),
+                    }
+                )
+            return context
+
+        def require_supplied_observation(turn):
+            if turn.goal_outcome_context is not None:
+                assert any(
+                    "October 30 Atlas" in e.content or "Atlas audit correction" in e.content
+                    for e in turn.context.visible_evidence
+                ), "The exact native observation must arrive before optional keyword Search"
+            return deliberate(turn)
+
+        monkeypatch.setattr(app.retrieval, "bootstrap", no_outcome_recall)
+        monkeypatch.setattr(model, "deliberate", require_supplied_observation)
+    before = len(model.requests)
+    assert app.goal_outcomes.maintain(viewer) == (0, 0)
+    assert len(model.requests) == before  # Human report still awaits identity admission.
     crashes = []
 
     def crash(point):
@@ -202,9 +252,38 @@ def test_source_to_outcome_feedback_and_recovery(connection_factory):
     )
     assert recovered.acknowledged and recovered.batch.terminal_outcome.object_state_receipt
     assert identity.shared_calls == 2
-    command = GoalOutcomeEvaluateRequest(command_id="evaluate", expected_assessment_id=None)
-    assessed = app.goal_outcomes.evaluate(viewer, goal.goal_id, eid, command)
+    maintained = app.goal_gap_worker.run_once(
+        viewer, goal_ids=(goal.goal_id,), maintain_outcomes=True
+    )
+    assert (maintained.outcome_processed, maintained.outcome_failed, maintained.processed) == (
+        1,
+        0,
+        1,
+    )
+    assessed = app.goal_outcomes.read(viewer, goal.goal_id, eid).latest_assessment
+    command = app.goal_outcomes._store.frozen(
+        app.goal_outcomes._store.assessment(viewer, assessed.assessment_id)
+    ).command
     assert assessed.status == "completed", assessed
+    from fyralis.app.goal_feedback import load_feedback_sources
+
+    assessed_snapshot = app.goal_outcomes._store.frozen(
+        app.goal_outcomes._store.assessment(viewer, assessed.assessment_id)
+    ).question.snapshot
+    own_sources = load_feedback_sources(
+        connection_factory, viewer, goal.goal_id, assessed_snapshot, expectation_id=eid
+    )
+    assert report["evidence_id"] in own_sources
+    assert (
+        load_feedback_sources(
+            connection_factory,
+            viewer,
+            goal.goal_id,
+            assessed_snapshot,
+            expectation_id=eid + ":another-expectation",
+        )
+        == ()
+    )
     assert assessed.answer.goal_outcome.parent_effect.status == "not_supported"
     assert report["evidence_id"] in {
         c.evidence_id for s in assessed.answer.segments for c in s.citations
@@ -243,21 +322,29 @@ def test_source_to_outcome_feedback_and_recovery(connection_factory):
             ),
         ),
     )
-    corrected_source = run_source(
-        app, connection_factory, identity, viewer, (corrected["evidence_id"],)
+    before = len(model.requests)
+    assert app.goal_outcomes.maintain(viewer) == (0, 0)
+    assert len(model.requests) == before
+    feedback = GoalFeedbackMaintenance(
+        app,
+        SharedIdentityBatchRunner(app, identity, app.config),
+        owner_object_ids=frozenset({goal.owner_object_id}),
+        authorizer=lambda p, g: True,
     )
-    assert (
-        corrected_source.acknowledged
-        and corrected_source.batch.terminal_outcome.object_state_receipt
+    corrected_source = feedback.run_once(viewer, goal_ids=(goal.goal_id,))
+    assert corrected_source.status == "completed" and corrected_source.evidence_ids == (
+        corrected["evidence_id"],
+    ), corrected_source
+    assert feedback.run_once(viewer, goal_ids=(goal.goal_id,)).status == "idle"
+    maintained = app.goal_gap_worker.run_once(
+        viewer, goal_ids=(goal.goal_id,), maintain_outcomes=True
     )
-    revised = app.goal_outcomes.evaluate(
-        viewer,
-        goal.goal_id,
-        eid,
-        GoalOutcomeEvaluateRequest(
-            command_id="review-correction", expected_assessment_id=assessed.assessment_id
-        ),
+    assert (maintained.outcome_processed, maintained.outcome_failed, maintained.processed) == (
+        1,
+        0,
+        1,
     )
+    revised = app.goal_outcomes.read(viewer, goal.goal_id, eid).latest_assessment
     assert revised.status == "completed", revised
     assert revised.answer.goal_outcome.parent_effect.status == "inconclusive"
     assert corrected["evidence_id"] in {

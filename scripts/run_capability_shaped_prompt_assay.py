@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """Qualify the reviewer prompt candidate before any production prompt replacement."""
 
-# ruff: noqa: E501, RUF001
-
 from __future__ import annotations
 
 import argparse
@@ -97,7 +95,7 @@ Independently ask: what reusable structure became newly established?
 - A dormant durable rule may be a Proposition while remaining absent from current State.
 
 If no State or Proposition change remains, use `no_change`.
-"""
+"""  # noqa: RUF001
 
 CANDIDATE_SEARCH_MODULE = """\
 SEARCH

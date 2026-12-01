@@ -21,6 +21,7 @@ from fyralis.semantic_loop.types import (
     InvestigationActivationRoute,
     InvestigationHandle,
 )
+from tests.support.draft_edit_choices import assess_fixture_support
 from tests.support.providers_native_belief_search import native_turn
 
 
@@ -100,14 +101,35 @@ def test_frozen_native_schema_accepts_later_inquiry_and_final_parser_checks_iden
                 "objects": [],
                 "open_investigations": [],
                 "investigation_decisions": [] if action == "covered_existing" else [decision],
-                "investigation_assessment": {
-                    "disposition": "covered_existing",
-                    "reason": "Existing inquiry covers approval.",
-                    "covered_investigation": token,
-                },
-                "no_change_evidence_handles": [initial.model_evidence_handles[0].token],
             }
         }
+        if action != "forged":
+
+            async def stage():
+                async with (
+                    httpx2.AsyncClient(
+                        headers={"Authorization": f"Bearer {next(iter(environment.values()))}"}
+                    ) as http,
+                    streamable_http_client(url, http_client=http) as streams,
+                    ClientSession(*streams) as session,
+                ):
+                    await session.initialize()
+                    candidate = await session.call_tool(
+                        "stage_state_changes", {"submission": result}
+                    )
+                    if action != "covered_existing":
+                        assert candidate.structured_content["source_support_required"]
+                        assert (
+                            "reason"
+                            in candidate.structured_content["source_support_checks"][0][
+                                "question_and_claim"
+                            ]
+                        )
+                    staged = await assess_fixture_support(session, candidate)
+                    assert staged.structured_content["settled"], staged
+                    return {"done": True}
+
+            result = asyncio.run(stage())
         schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
         if "result" in schema.get("properties", {}):
             result = {"result": result}

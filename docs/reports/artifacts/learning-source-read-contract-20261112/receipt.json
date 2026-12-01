@@ -1,0 +1,161 @@
+{
+  "passed": true,
+  "provider_contacts": 0,
+  "original_company_database_connections": 0,
+  "runtime_base": "925b96ee",
+  "branch": "codex/multimodal-ingestion-20261111",
+  "focused_controls": {
+    "result": "53 passed; only the two new fresh-process fixtures initially failed. Runtime unchanged for their successful 2-case rerun.",
+    "receipt": "focused-gate-02.log"
+  },
+  "correction_lifecycle": {
+    "result": "2 passed, native and standalone, with strict JSON replay correction and invalid-shorthand coverage.",
+    "receipt": "correction-complete.log"
+  },
+  "static_checks": {
+    "consolidation": "pass; final source pins and all 108 obligations checked",
+    "architecture": "pass",
+    "public_contracts": "pass; only source_reads pattern/description changed in seven existing model schemas",
+    "focused_lint": "pass",
+    "typing": "one identical preexisting attr-defined error at prepared_question.get in codex_search_mcp; baseline and seven selected candidate modules checked"
+  },
+  "owned_recorded_fixture_databases": [
+    {
+      "database": "fyralis_test_805cd46965e7",
+      "oid": 659265635,
+      "source": null,
+      "purpose": "empty native unification fixture"
+    },
+    {
+      "database": "fyralis_test_477cadb99a21",
+      "oid": 659270632,
+      "source": null,
+      "purpose": "empty native unification fixture"
+    },
+    {
+      "database": "fyralis_test_7197135c5cec",
+      "oid": 659275631,
+      "source": null,
+      "purpose": "empty native unification fixture"
+    },
+    {
+      "database": "fyralis_test_dd04d40d51e3",
+      "oid": 659280630,
+      "source": null,
+      "purpose": "empty native unification fixture"
+    },
+    {
+      "database": "fyralis_test_6f7fda371388",
+      "oid": 659285630,
+      "source": null,
+      "purpose": "empty native unification fixture"
+    },
+    {
+      "database": "fyralis_test_df1dab8e048c",
+      "oid": 659290640,
+      "source": null,
+      "purpose": "empty native unification fixture"
+    },
+    {
+      "database": "fyralis_test_ceca1e3ed99f",
+      "oid": 659295639,
+      "source": null,
+      "purpose": "empty native unification fixture"
+    },
+    {
+      "database": "fyralis_test_cfdcf0abe020",
+      "oid": 659300649,
+      "source": null,
+      "purpose": "empty native unification fixture"
+    },
+    {
+      "database": "fyralis_test_d78ded30a49a",
+      "oid": 659340634,
+      "source": null,
+      "purpose": "empty native unification fixture"
+    },
+    {
+      "database": "fyralis_test_d81dce9579d8",
+      "oid": 659345648,
+      "source": null,
+      "purpose": "empty native unification fixture"
+    },
+    {
+      "database": "fyralis_test_7f0f74e5d778",
+      "oid": 659370711,
+      "source": null,
+      "purpose": "empty native unification fixture"
+    },
+    {
+      "database": "fyralis_test_1288c02d912c",
+      "oid": 659390740,
+      "source": null,
+      "purpose": "empty native unification fixture"
+    },
+    {
+      "database": "fyralis_test_da99ebef7832",
+      "oid": 659395750,
+      "source": null,
+      "purpose": "empty native unification fixture"
+    },
+    {
+      "database": "fyralis_test_12d209797416",
+      "oid": 659403759,
+      "source": null,
+      "purpose": "empty native unification fixture"
+    },
+    {
+      "database": "fyralis_test_26e89f16f939",
+      "oid": 659408774,
+      "source": null,
+      "purpose": "empty native unification fixture"
+    }
+  ],
+  "recorded_owned_targets_absent": true,
+  "fixture_drop_controls": "Existing fixtures verify exact OID and no active clients, then DROP and absence; no template copy or original-company connection.",
+  "free_bytes": 15554539520,
+  "protected_prior_files": {
+    ".fyralis-local/company-quality-20261112/live-01/calls/usage.json": "266450143ff6a6cad41d14b285ab87e4f0867899351c5f100cae7694977db17a",
+    ".fyralis-local/company-quality-20261112/live-01/calls/events.jsonl": "7611b8533bb37499fc6dbdc7539deab5c1ffb6419c334555fb8a9af3770c0af0",
+    ".fyralis-local/company-quality-20261112/live-01/calls/allowance.json": "4b1c8041a060b81bdbec79c0d48f344280d57f5d3c7fb3eaecd392614708913d",
+    ".fyralis-local/company-quality-20261112/live-01/receipt.json": "92cc63120b0b629a910fdd02f7d7c0c9f89590331a2b0dde91401546132878aa",
+    ".fyralis-local/company-quality-20261112/approval.json": "3dc5cb5700d7c6f6965a678bfb2ef8a2bfc5c4a846b9e04608814c6c766d123b"
+  },
+  "source_sha256": {
+    "Makefile": "38caf08f9bb678f21c4f40fc2179890748fa348fd8ae2f712fc61114143a8926",
+    "architecture/public_api_snapshot.json": "f2df71018b9c5d7e378834ebebbf5bc00b4ecf21c58805f53f5d565a374445b1",
+    "scripts/check_consolidation_preservation.py": "13f0c9dbcbe3d9c4462890bf48a6a2fa60137e638186949eb8eba2383ad3b53a",
+    "scripts/consolidation_guarantees.json": "b81df20a6e74ce756f1ccb44b29d160070f96e8e4528597b8b807e5fba991d5f",
+    "src/fyralis/providers/codex_search_mcp.py": "7ed2b499f459b35183790773bb2749b4e0174a63835abed5e2dd1cb65798f038",
+    "src/fyralis/providers/learning_wire.py": "3deb0b2715f0c6588aea3542f07b87434c62293833d505c8ff1b533c43f0a1e7",
+    "src/fyralis/retrieval/__init__.py": "42e1db118275e072a353daa74b6b06bdb202d869d04d2c333126285cc707a1d2",
+    "src/fyralis/retrieval/errors.py": "14fa669fb416a097b96584e15051f9a3818c5b34355f9c1d2a39c089ad32191c",
+    "src/fyralis/retrieval/postgres.py": "9d2bd30a02a6c9140f1df6fc1aae06a92bc983119f25f58ad1dda44f491217ee",
+    "src/fyralis/retrieval/types.py": "35e23af45a5fed41fbefa0c69245558f8d7fbac3faf06ac93f11b2b826d94ae9",
+    "src/fyralis/semantic_loop/__init__.py": "f50c227ac06d85a6f01c63e57a65a46101f0f56748f5c98e159344b2f9cf394d",
+    "src/fyralis/semantic_loop/errors.py": "387e55cd9a9914e1959e7df5410ed9bff635d3e084dceb1121c315328c30754f",
+    "src/fyralis/semantic_loop/prompts.py": "a74085e565e26da4652aa0853e69908db79799a268d9931b1209aa887e6c7893",
+    "src/fyralis/semantic_loop/scientific_learning.py": "6ff640dfcdd22515d0c11cc91f5f067f1623c78c90525b85b9d79685863c09e7",
+    "tests/providers/test_learning_instruction_owner.py": "e91a64b66e58f520d4fd61b489261b9e7b8942a63c51518ccf66933e6da1844e",
+    "tests/retrieval/test_source_reference_contract.py": "1163af6a02abbe6eeadfbf06fda91df3c9860364f046dc4f45150e94ab342e3d",
+    "tests/semantic_loop/test_learning_source_read_contract.py": "0ed3f236c8e015bb364aa9479ca32d8d427e1b625526b9b83d59a47faf59f66e",
+    "src/fyralis/answering/service.py": "05373d294d2f5165340cea2ef6e1840230a46c4c74a8625dd0870eb4fb33c12a",
+    "tests/answering/test_product_exact_sources.py": "e83b1f2aa76307ba6c6030f0e20d184a8b693365b95e16a16b8a9cac2659da96"
+  },
+  "limits": "Authored/provider-free successful correction, canonical publication and fresh-process replay; no autonomous model-quality, latency or production qualification.",
+  "post_test_format_only_ast_identity": true,
+  "dependent_ask_consumer": {
+    "passed": true,
+    "cases": 5,
+    "scope": "ordinary, unavailable, ambiguous, bounded and invalid typed address -> explicit correction -> cited release -> replay -> withdrawal/restoration",
+    "receipt": "ask-dependent-final.log",
+    "initial_new_regression": "ask-typed-baseline.log: ValidationError escaped QuestionNotAnswered before source retrieval/model contact."
+  },
+  "executed_cases": {
+    "learning_controls": 53,
+    "full_correction_actors": 2,
+    "ask_consumer_cases": 5,
+    "total_unique_passing_cases": 60,
+    "reused_controls": "No unrelated or unchanged suite repeated after fixing the new cold fixture and the concrete Ask input producer."
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "chunk_overlap": 40,
+  "chunk_size": 180,
+  "min_chunk_size": 60,
+  "cases": [
+    {
+      "filename": "retry.py",
+      "expected_language": "python",
+      "expected_mode": "syntax_aware",
+      "required_chunk_fragments": ["def calculate_retry_delay", "def should_retry"],
+      "source": "def calculate_retry_delay(attempt: int, base_seconds: int) -> int:\n    capped_attempt = min(attempt, 8)\n    return base_seconds * (2 ** capped_attempt)\n\n\ndef should_retry(status_code: int) -> bool:\n    retryable_statuses = {408, 429, 500, 502, 503, 504}\n    return status_code in retryable_statuses\n"
+    },
+    {
+      "filename": "retry.rs",
+      "expected_language": "rust",
+      "expected_mode": "syntax_aware",
+      "required_chunk_fragments": ["pub fn calculate_retry_delay", "pub fn should_retry"],
+      "source": "pub fn calculate_retry_delay(attempt: u32, base_seconds: u64) -> u64 {\n    let capped_attempt = attempt.min(8);\n    base_seconds * 2_u64.pow(capped_attempt)\n}\n\npub fn should_retry(status_code: u16) -> bool {\n    matches!(status_code, 408 | 429 | 500 | 502 | 503 | 504)\n}\n"
+    },
+    {
+      "filename": "retry.go",
+      "expected_language": "go",
+      "expected_mode": "syntax_aware",
+      "required_chunk_fragments": ["func CalculateRetryDelay", "func ShouldRetry"],
+      "source": "package retry\n\nfunc CalculateRetryDelay(attempt uint, baseSeconds uint64) uint64 {\n    if attempt > 8 {\n        attempt = 8\n    }\n    return baseSeconds * (1 << attempt)\n}\n\nfunc ShouldRetry(statusCode int) bool {\n    return statusCode == 408 || statusCode == 429 || statusCode >= 500\n}\n"
+    },
+    {
+      "filename": "retry.ts",
+      "expected_language": "typescript",
+      "expected_mode": "syntax_aware",
+      "required_chunk_fragments": ["function calculateRetryDelay", "function shouldRetry"],
+      "source": "export function calculateRetryDelay(attempt: number, baseSeconds: number): number {\n  const cappedAttempt = Math.min(attempt, 8);\n  return baseSeconds * (2 ** cappedAttempt);\n}\n\nexport function shouldRetry(statusCode: number): boolean {\n  return [408, 429, 500, 502, 503, 504].includes(statusCode);\n}\n"
+    },
+    {
+      "filename": "RetryPolicy.java",
+      "expected_language": "java",
+      "expected_mode": "syntax_aware",
+      "required_chunk_fragments": ["calculateDelay", "shouldRetry"],
+      "source": "public final class RetryPolicy {\n    public long calculateDelay(int attempt, long baseSeconds) {\n        int cappedAttempt = Math.min(attempt, 8);\n        return baseSeconds * (1L << cappedAttempt);\n    }\n\n    public boolean shouldRetry(int statusCode) {\n        return statusCode == 408 || statusCode == 429 || statusCode >= 500;\n    }\n}\n"
+    },
+    {
+      "filename": "RetryVault.sol",
+      "expected_language": "solidity",
+      "expected_mode": "syntax_aware",
+      "required_chunk_fragments": ["function setRetryLimit", "function canRetry"],
+      "source": "pragma solidity ^0.8.20;\n\ncontract RetryVault {\n    uint256 public retryLimit = 8;\n\n    function setRetryLimit(uint256 nextLimit) external {\n        require(nextLimit > 0, \"limit must be positive\");\n        retryLimit = nextLimit;\n    }\n\n    function canRetry(uint256 attempt) external view returns (bool) {\n        return attempt < retryLimit;\n    }\n}\n"
+    },
+    {
+      "filename": "worker.tf",
+      "expected_language": "hcl",
+      "expected_mode": "syntax_aware",
+      "required_chunk_fragments": ["variable \"retry_limit\"", "resource \"example_worker\""],
+      "source": "variable \"retry_limit\" {\n  type        = number\n  description = \"Maximum attempts before parking work\"\n  default     = 8\n}\n\nresource \"example_worker\" \"ingestion\" {\n  name        = \"ingestion-worker\"\n  retry_limit = var.retry_limit\n  labels = {\n    component = \"github-ingestion\"\n    owner     = \"platform\"\n  }\n}\n"
+    },
+    {
+      "filename": "policy.unknownlang",
+      "expected_language": null,
+      "expected_mode": "separator_fallback",
+      "required_chunk_fragments": ["bounded exponential backoff", "parked for operator review"],
+      "source": "Retry policy overview.\n\nThe worker retries transient failures with bounded exponential backoff. The checkpoint remains unchanged until processing succeeds.\n\nPermanent failures are parked for operator review, and the receipt records the exact source revision that failed.\n"
+    }
+  ]
+}

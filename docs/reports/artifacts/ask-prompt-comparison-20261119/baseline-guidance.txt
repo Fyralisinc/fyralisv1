@@ -1,0 +1,17 @@
+
+Reconcile the requested parts before composing the answer. Use the complete qualified State
+answers together, including later decisions, conditions and contrary updates. A settled
+subdecision can coexist with an unsettled broader process. Reported success does not erase
+the prerequisites, alternatives or limits that explain it. A selected original is not the
+whole account when other supplied State answers change the conclusion.
+
+For this contract, each answer segment is ONE qualified finding with claim, conditions,
+uncertainty, factual and basis. Write the direct answer in claim. Put the short prerequisites,
+exceptions or alternatives that change that claim's practical meaning in conditions; put the
+remaining consequential limits in uncertainty. These are full plain sentences that Fyralis
+emits with the claim, in that order. They are not internal notes. Use an empty array only when
+no such qualification is material. Do not repeat the same qualification in claim as well.
+Give each requested material part its supported finding or explicit remaining gap. When a
+specific decision is known, retain it and qualify only what remains open. Choose the material
+findings first; shorten incidental history and identifiers, not decision-changing conditions.
+Keep the result readable and proportionate to the question. No separate summary is required.

@@ -6,7 +6,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
 
-from fyralis.foundation import ObjectId, TenantId
+from fyralis.foundation import ObjectId, PrincipalContext, TenantId
+from fyralis.objects import visible_identity_representatives
 
 
 @dataclass(frozen=True)
@@ -42,97 +43,49 @@ def resolve_object_scope(
     tenant_id: TenantId,
     object_cutoff_version: int,
     requested_ids: Iterable[ObjectId | str],
+    *,
+    principal: PrincipalContext,
+    evidence_cutoff_sequence: int,
 ) -> ObjectConstraintScope:
-    """Resolve forward representatives and reverse members at one registry cutoff."""
-
+    """Resolve only currently authorized identity paths at both frozen cutoffs."""
     requested = tuple(sorted({ObjectId(str(item)) for item in requested_ids}, key=str))
     if not requested:
         return ObjectConstraintScope()
-    raw_requested = [str(item) for item in requested]
-    cursor.execute(
-        """
-        SELECT object_id
-        FROM objects.objects
-        WHERE tenant_id = %s
-          AND object_id = ANY(%s::text[])
-          AND created_registry_version <= %s
-        ORDER BY object_id
-        """,
-        (str(tenant_id), raw_requested, object_cutoff_version),
+    representatives = visible_identity_representatives(
+        cursor, tenant_id, principal, requested, object_cutoff_version, evidence_cutoff_sequence
     )
-    visible = {ObjectId(row["object_id"]) for row in cursor.fetchall()}
-    if visible != set(requested):
-        raise ValueError("Object constraint is absent or outside the snapshot cutoff")
-
+    if set(representatives) != set(requested):
+        raise ValueError(
+            "Object constraint is absent, inaccessible, or outside the snapshot cutoff"
+        )
+    terminal_ids = tuple(sorted(set(representatives.values()), key=str))
     cursor.execute(
-        """
-        WITH RECURSIVE lineage(requested_id, object_id) AS (
-            SELECT requested_id, requested_id
-            FROM unnest(%s::text[]) AS requested(requested_id)
-            UNION
-            SELECT lineage.requested_id, merge.target_object_id
-            FROM lineage
-            JOIN objects.object_merges AS merge
-              ON merge.tenant_id = %s
-             AND merge.source_object_id = lineage.object_id
-             AND merge.object_registry_version <= %s
-        )
-        SELECT lineage.requested_id, lineage.object_id AS representative_id
-        FROM lineage
-        WHERE NOT EXISTS (
-            SELECT 1
-            FROM objects.object_merges AS merge
-            WHERE merge.tenant_id = %s
-              AND merge.source_object_id = lineage.object_id
-              AND merge.object_registry_version <= %s
-        )
-        ORDER BY lineage.requested_id, lineage.object_id
-        """,
-        (
-            raw_requested,
-            str(tenant_id),
-            object_cutoff_version,
-            str(tenant_id),
-            object_cutoff_version,
-        ),
-    )
-    terminal_rows = cursor.fetchall()
-    terminals: dict[ObjectId, list[ObjectId]] = {}
-    for row in terminal_rows:
-        terminals.setdefault(ObjectId(row["requested_id"]), []).append(
-            ObjectId(row["representative_id"])
-        )
-    if set(terminals) != set(requested) or any(len(values) != 1 for values in terminals.values()):
-        raise RuntimeError("Object merge lineage has no unique terminal representative")
-    requested_to_representative = tuple((item, terminals[item][0]) for item in requested)
-    representatives = tuple(
-        sorted({representative for _, representative in requested_to_representative}, key=str)
-    )
-
-    cursor.execute(
-        """
-        WITH RECURSIVE members(representative_id, object_id) AS (
+        """WITH RECURSIVE members(representative_id, object_id) AS (
             SELECT representative_id, representative_id
             FROM unnest(%s::text[]) AS representative(representative_id)
             UNION
             SELECT members.representative_id, merge.source_object_id
-            FROM members
-            JOIN objects.object_merges AS merge
-              ON merge.tenant_id = %s
-             AND merge.target_object_id = members.object_id
-             AND merge.object_registry_version <= %s
-        )
-        SELECT representative_id, object_id
-        FROM members
-        ORDER BY representative_id, object_id
-        """,
-        ([str(item) for item in representatives], str(tenant_id), object_cutoff_version),
+            FROM members JOIN objects.object_merges AS merge
+              ON merge.tenant_id=%s AND merge.target_object_id=members.object_id
+             AND merge.object_registry_version<=%s
+        ) SELECT DISTINCT object_id FROM members ORDER BY object_id""",
+        ([str(item) for item in terminal_ids], str(tenant_id), object_cutoff_version),
     )
-    member_map: dict[ObjectId, list[ObjectId]] = {item: [] for item in representatives}
-    for row in cursor.fetchall():
-        member_map[ObjectId(row["representative_id"])].append(ObjectId(row["object_id"]))
-    groups = tuple(
-        ObjectConstraintGroup(representative, tuple(member_map[representative]))
-        for representative in representatives
+    members = tuple(ObjectId(row["object_id"]) for row in cursor.fetchall())
+    member_representatives = visible_identity_representatives(
+        cursor, tenant_id, principal, members, object_cutoff_version, evidence_cutoff_sequence
     )
-    return ObjectConstraintScope(requested_to_representative, groups)
+    return ObjectConstraintScope(
+        requested_to_representative=tuple((item, representatives[item]) for item in requested),
+        groups=tuple(
+            ObjectConstraintGroup(
+                representative,
+                tuple(
+                    member
+                    for member in members
+                    if member_representatives.get(member) == representative
+                ),
+            )
+            for representative in terminal_ids
+        ),
+    )

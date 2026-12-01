@@ -4,7 +4,7 @@ import re
 import unicodedata
 from collections.abc import Callable
 from datetime import datetime
-from typing import Annotated, Any, Protocol
+from typing import Annotated, Any, Protocol, cast
 
 from psycopg import Connection
 from psycopg.rows import dict_row
@@ -21,17 +21,24 @@ from fyralis.foundation import (
     SystemClock,
     TenantId,
 )
+from fyralis.objects import (
+    visible_identity_family_members,
+    visible_identity_representatives,
+)
 from fyralis.retrieval import RetrievalSnapshot
 from fyralis.semantic_loop.inquiry_lookup import (
+    InquiryReviewRequired,
     InvestigationLookupItem,
     InvestigationLookupPage,
     rank_open_inquiries,
     review_inquiry_opening,
     validate_inquiry_supersession,
 )
+from fyralis.semantic_loop.inquiry_view import CurrentInquiry, current_inquiry
 from fyralis.semantic_loop.object_states import (
     _current_evidence_visible,
     _evidence_visible_at_snapshot,
+    _visible_evidence_ids,
 )
 from fyralis.semantic_loop.types import (
     InquiryReadReceipt,
@@ -40,6 +47,7 @@ from fyralis.semantic_loop.types import (
     InvestigationDurability,
     InvestigationEffectReceipt,
     InvestigationHandle,
+    InvestigationSelection,
     InvestigationSettlementReceipt,
     QuestionUncertainty,
 )
@@ -97,6 +105,18 @@ class InvestigationStoreConflict(InvestigationStoreError):
     """A replay or concurrent effect disagreed with durable frontier state."""
 
 
+class InvestigationReadDenied(InvestigationStoreConflict):
+    """A historical Inquiry's captured inputs are no longer visible to its reader."""
+
+
+class InvestigationReviewRequired(InvestigationStoreConflict):
+    """No opening committed; current candidate review is required before publication."""
+
+
+class InvestigationInputsChanged(InvestigationStoreConflict):
+    """The authorized inquiry state differs from the issued read."""
+
+
 class InvestigationCapacityExceeded(InvestigationStoreError):
     """The tenant's bounded open-investigation backlog is full."""
 
@@ -106,9 +126,9 @@ class InvestigationActivationRecord(Contract):
     handle: InvestigationHandle
     focus_object_ids: Annotated[tuple[ObjectId, ...], Field(min_length=1, max_length=8)]
     question: Annotated[str, Field(min_length=1, max_length=1_000)]
-    materiality: Annotated[str, Field(min_length=1, max_length=1_000)]
+    materiality: Annotated[str, Field(min_length=1)]
     resolution_need: Annotated[str, Field(min_length=1, max_length=2_000)]
-    working_state: Annotated[str, Field(min_length=1, max_length=2_000)] | None = None
+    working_state: Annotated[str, Field(min_length=1)] | None = None
     next_needed: Annotated[str, Field(min_length=1, max_length=2_000)] | None = None
     progress_count: Annotated[int, Field(ge=0)] = 0
     no_progress_count: Annotated[int, Field(ge=0)] = 0
@@ -155,11 +175,16 @@ class InvestigationOpenEffect(Contract):
     effect_ordinal: Annotated[int, Field(ge=1)]
     question: Annotated[str, Field(min_length=1, max_length=1_000)]
     normalized_question: NonEmpty
-    materiality: Annotated[str, Field(min_length=1, max_length=1_000)]
+    materiality: Annotated[str, Field(min_length=1)]
     resolution_need: Annotated[str, Field(min_length=1, max_length=2_000)]
     focus_object_ids: Annotated[tuple[ObjectId, ...], Field(min_length=1)]
     seed_evidence_ids: Annotated[tuple[EvidenceId, ...], Field(min_length=1, max_length=8)]
     access_compartments: tuple[str, ...] = ()
+
+    # Host-bound authorization provenance, distinct from semantic seed/focus. Omission
+    # preserves immutable historical opening digests and normal/Learning producers.
+    input_evidence_ids: tuple[EvidenceId, ...] = Field(default=(), exclude_if=lambda v: not v)
+    input_object_ids: tuple[ObjectId, ...] = Field(default=(), exclude_if=lambda v: not v)
 
     # Optional only for immutable pre-lookup receipts. Current candidates are checked at admission.
     reviewed_investigation_ids: tuple[str, ...] = ()
@@ -178,6 +203,15 @@ class InvestigationOpenEffect(Contract):
             raise ValueError("investigation focus Object IDs must be ordered")
         if tuple(sorted(set(self.access_compartments))) != self.access_compartments:
             raise ValueError("investigation access compartments must be sorted and unique")
+        for values in (self.input_evidence_ids, self.input_object_ids):
+            if tuple(sorted(set(values))) != values:
+                raise ValueError("investigation input IDs must be sorted and unique")
+        if self.input_evidence_ids and not set(self.seed_evidence_ids) <= set(
+            self.input_evidence_ids
+        ):
+            raise ValueError("investigation input Evidence must include its seeds")
+        if self.input_object_ids and not set(self.focus_object_ids) <= set(self.input_object_ids):
+            raise ValueError("investigation input Objects must include its focus")
         return self
 
 
@@ -188,7 +222,7 @@ class InvestigationDecisionEffect(Contract):
     reason: NonEmpty
     evidence_ids: tuple[EvidenceId, ...] = ()
     matched_evidence_sequence: Annotated[int, Field(ge=1)]
-    working_state: Annotated[str, Field(min_length=1, max_length=2_000)] | None = None
+    working_state: Annotated[str, Field(min_length=1)] | None = None
     next_needed: Annotated[str, Field(min_length=1, max_length=2_000)] | None = None
     durability: InvestigationDurability | None = None
     represented_by_proposition_id: PropositionId | None = None
@@ -216,6 +250,12 @@ class InvestigationDecisionEffect(Contract):
 
 
 class InvestigationStore(Protocol):
+    def read_current(
+        self, principal: PrincipalContext, investigation_ids: tuple[str, ...]
+    ) -> tuple[CurrentInquiry, ...]: ...
+
+    def open_count(self, tenant_id: TenantId, principal: PrincipalContext) -> int: ...
+
     def activate(
         self,
         tenant_id: TenantId,
@@ -228,7 +268,7 @@ class InvestigationStore(Protocol):
         inactivity_window: int,
         focus_suppression_after_no_progress: int = 3,
         snapshot: RetrievalSnapshot | None = None,
-        persist_expiration: bool = True,
+        selections: tuple[InvestigationSelection, ...] = (),
     ) -> InvestigationActivation: ...
 
     def read_for_question(
@@ -262,6 +302,8 @@ class InvestigationStore(Protocol):
         evidence_cutoff_sequence: int,
         snapshot: RetrievalSnapshot,
         historical: bool = False,
+        committed_run_id: RunId | None = None,
+        committed_effects: tuple[InvestigationDecisionEffect, ...] = (),
     ) -> None: ...
 
     def search_open(
@@ -276,7 +318,6 @@ class InvestigationStore(Protocol):
         offset: int = 0,
         limit: int = 20,
         snapshot: RetrievalSnapshot | None = None,
-        exclude_investigation_ids: tuple[str, ...] = (),
     ) -> InvestigationLookupPage: ...
 
     def validate_opening(
@@ -287,7 +328,6 @@ class InvestigationStore(Protocol):
         *,
         evidence_cutoff_sequence: int,
         snapshot: RetrievalSnapshot | None = None,
-        exclude_investigation_ids: tuple[str, ...] = (),
     ) -> None: ...
 
     def apply_effects(
@@ -312,6 +352,19 @@ class PostgresInvestigationStore:
         self._connect = connect
         self._clock = clock or SystemClock()
 
+    def open_count(self, tenant_id: TenantId, principal: PrincipalContext) -> int:
+        """Read tenant admission occupancy, including inaccessible inquiries, without text."""
+        if principal.tenant_id != tenant_id:
+            raise InvestigationStoreConflict("investigation Principal and tenant must match")
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT count(*) FROM semantic_runs.investigations "
+                "WHERE tenant_id=%s AND status='open'",
+                (str(tenant_id),),
+            ).fetchone()
+        assert row is not None
+        return int(row[0])
+
     def activate(
         self,
         tenant_id: TenantId,
@@ -324,10 +377,19 @@ class PostgresInvestigationStore:
         inactivity_window: int,
         focus_suppression_after_no_progress: int = 3,
         snapshot: RetrievalSnapshot | None = None,
-        persist_expiration: bool = True,
+        selections: tuple[InvestigationSelection, ...] = (),
     ) -> InvestigationActivation:
         if principal.tenant_id != tenant_id:
             raise InvestigationStoreConflict("investigation Principal and tenant must match")
+        selected = {item.investigation_id: item for item in selections}
+        if (
+            len(selected) != len(selections)
+            or len(selections) > max_results
+            or any(not set(item.evidence_ids) <= set(trigger_evidence_ids) for item in selections)
+        ):
+            raise InvestigationStoreConflict(
+                "inquiry selection exceeds its trigger scope or budget"
+            )
         if not trigger_evidence_ids or max_results == 0:
             return InvestigationActivation()
         if len(trigger_evidence_ids) != len(set(trigger_evidence_ids)):
@@ -390,47 +452,10 @@ class PostgresInvestigationStore:
                 raise InvestigationStoreConflict(
                     "open v1 investigations must be closed before frontier v2 activation"
                 )
-            if persist_expiration:
-                cursor.execute(
-                    """
-                    UPDATE semantic_runs.investigations
-                    SET status = 'expired',
-                        closed_by_run = %s,
-                        closed_at = %s,
-                        close_reason = 'inactivity_window_elapsed'
-                    WHERE tenant_id = %s
-                      AND status = 'open'
-                      AND frontier_contract_version = 2
-                      AND expires_after_evidence_sequence < %s
-                    """,
-                    (str(semantic_run_id), self._clock.now(), str(tenant_id), current_sequence),
-                )
-                cursor.execute(
-                    """
-                    SELECT investigation_id
-                    FROM semantic_runs.investigations
-                    WHERE tenant_id = %s
-                      AND status = 'expired'
-                      AND closed_by_run = %s
-                      AND close_reason = 'inactivity_window_elapsed'
-                    ORDER BY investigation_id
-                    """,
-                    (str(tenant_id), str(semantic_run_id)),
-                )
-            else:
-                cursor.execute(
-                    """
-                    SELECT investigation_id
-                    FROM semantic_runs.investigations
-                    WHERE tenant_id = %s
-                      AND status = 'open'
-                      AND frontier_contract_version = 2
-                      AND expires_after_evidence_sequence < %s
-                    ORDER BY investigation_id
-                    """,
-                    (str(tenant_id), current_sequence),
-                )
-            expired = tuple(row["investigation_id"] for row in cursor.fetchall())
+            # Global ingestion sequence is not inquiry inactivity: bulk source imports can
+            # jump thousands of unrelated records between two semantic evaluations.
+            # Preserve unresolved inquiries until an explicit semantic lifecycle decision.
+            expired: tuple[str, ...] = ()
             cursor.execute(
                 """
                 SELECT binding.evidence_id,
@@ -473,6 +498,7 @@ class PostgresInvestigationStore:
                        investigation.created_evidence_sequence,
                        investigation.last_evaluated_evidence_sequence,
                        investigation.state_evidence_ids,
+                       investigation.input_evidence_ids, investigation.input_object_ids,
                        ARRAY(SELECT seed.evidence_id
                          FROM semantic_runs.investigation_seed_evidence seed
                          WHERE seed.tenant_id=investigation.tenant_id
@@ -511,7 +537,6 @@ class PostgresInvestigationStore:
                   AND investigation.created_by_run <> %s
                   AND investigation.created_evidence_sequence <= %s
                   AND investigation.last_evaluated_evidence_sequence <= %s
-                  AND investigation.expires_after_evidence_sequence >= %s
                   AND (investigation.access_compartments || investigation.state_access_compartments)
                       <@ %s::text[]
                 ORDER BY investigation.last_evaluated_evidence_sequence,
@@ -522,15 +547,16 @@ class PostgresInvestigationStore:
                     str(semantic_run_id),
                     evidence_cutoff_sequence,
                     evidence_cutoff_sequence,
-                    current_sequence,
                     sorted(principal.compartments),
                 ),
             )
-            candidates = [
-                row
-                for row in cursor.fetchall()
-                if _support_visible(cursor, tenant_id, principal, _support_ids(row), snapshot)
-            ]
+            candidates = _visible_inquiry_rows(
+                cursor, tenant_id, principal, cursor.fetchall(), snapshot
+            )
+            if not set(selected) <= {row["investigation_id"] for row in candidates}:
+                raise InvestigationStoreConflict(
+                    "selected inquiry is not an open visible inquiry in the frozen snapshot"
+                )
             ranked: list[
                 tuple[
                     int,
@@ -570,16 +596,21 @@ class PostgresInvestigationStore:
                         matched_ids.add(evidence_id)
                         route_set.update(selected_routes)
                 matched = tuple(sorted(matched_ids, key=str))
-                if not matched:
-                    continue
                 routes = tuple(
                     route for route in InvestigationActivationRoute if route in route_set
                 )
+                selection = selected.get(row["investigation_id"])
+                if selection is not None:
+                    matched = tuple(sorted(set(matched) | set(selection.evidence_ids), key=str))
+                    routes = (*routes, InvestigationActivationRoute.MODEL_SELECTION)
+                if not matched:
+                    continue
                 lane = min(
                     {
                         InvestigationActivationRoute.EXACT_FOCUS: 0,
                         InvestigationActivationRoute.DIRECT_LINEAGE: 1,
                         InvestigationActivationRoute.FOCUS_RESOLUTION: 2,
+                        InvestigationActivationRoute.MODEL_SELECTION: -1,
                     }[route]
                     for route in routes
                 )
@@ -624,9 +655,8 @@ class PostgresInvestigationStore:
                 SELECT count(*)
                 FROM semantic_runs.investigations
                 WHERE tenant_id = %s AND status = 'open'
-                  AND expires_after_evidence_sequence >= %s
                 """,
-                (str(tenant_id), current_sequence),
+                (str(tenant_id),),
             )
             count_row = cursor.fetchone()
             assert count_row is not None
@@ -635,6 +665,50 @@ class PostgresInvestigationStore:
                 expired_investigation_ids=expired,
                 open_investigation_backlog=int(count_row["count"]),
             )
+
+    def read_current(
+        self, principal: PrincipalContext, investigation_ids: tuple[str, ...]
+    ) -> tuple[CurrentInquiry, ...]:
+        """Read exact canonical IDs with current authority; preserve historical receipts."""
+        identifiers = tuple(dict.fromkeys(investigation_ids))
+        if not identifiers:
+            return ()
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                """SELECT inquiry.*, ARRAY (
+                    SELECT seed.evidence_id FROM semantic_runs.investigation_seed_evidence seed
+                    WHERE seed.tenant_id=inquiry.tenant_id
+                      AND seed.investigation_id=inquiry.investigation_id
+                ) AS seed_evidence_ids
+                FROM semantic_runs.investigations inquiry
+                WHERE tenant_id=%s AND investigation_id=ANY(%s) AND frontier_contract_version=2
+                  AND (access_compartments || state_access_compartments)<@%s::text[]""",
+                (str(principal.tenant_id), list(identifiers), sorted(principal.compartments)),
+            )
+            rows = cursor.fetchall()
+            visible = {
+                row["investigation_id"]: row
+                for row in _visible_inquiry_rows(
+                    cursor, principal.tenant_id, principal, rows, None, include_focus=True
+                )
+            }
+        result = []
+        for identifier in identifiers:
+            row = visible.get(identifier)
+            if row is None:
+                result.append(CurrentInquiry(investigation_id=identifier, status="unavailable"))
+                continue
+            view = current_inquiry(row)
+            result.append(
+                CurrentInquiry(
+                    investigation_id=identifier,
+                    status=row["status"],
+                    question=row["question"],
+                    working_state=view["working_state"],
+                    next_needed=view["next_needed"],
+                )
+            )
+        return tuple(result)
 
     def read_for_question(
         self,
@@ -659,52 +733,22 @@ class PostgresInvestigationStore:
         if max_results == 0:
             return InvestigationActivation()
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
-            cursor.execute(
-                """
-                SELECT question, materiality, resolution_need, working_state, next_needed,
-                       focus_object_ids, investigation_id, last_evaluated_evidence_sequence,
-                       state_evidence_ids, access_compartments, state_access_compartments,
-                       ARRAY(SELECT seed.evidence_id
-                         FROM semantic_runs.investigation_seed_evidence seed
-                         WHERE seed.tenant_id=investigations.tenant_id
-                           AND seed.investigation_id=investigations.investigation_id
-                         ORDER BY seed.evidence_id) AS seed_evidence_ids
-                FROM semantic_runs.investigations
-                WHERE tenant_id = %s AND status = 'open' AND frontier_contract_version = 2
-                  AND (access_compartments || state_access_compartments) <@ %s::text[]
-                  AND created_evidence_sequence <= %s
-                  AND last_evaluated_evidence_sequence <= %s
-                  AND (%s OR investigation_id=ANY(%s))
-                ORDER BY last_evaluated_evidence_sequence DESC, investigation_id
-                """,
-                (
-                    str(tenant_id),
-                    sorted(principal.compartments),
-                    evidence_cutoff_sequence,
-                    evidence_cutoff_sequence,
-                    not investigation_ids,
-                    list(investigation_ids),
-                ),
+            object_ids = visible_identity_family_members(
+                cursor,
+                tenant_id,
+                principal,
+                object_ids,
+                None if snapshot is None else snapshot.object_cutoff_version,
             )
-            rows = [
-                row
-                for row in cursor.fetchall()
-                if (
-                    _current_evidence_visible(
-                        cursor, tenant_id, principal, _inquiry_read_receipt(row).evidence_ids
-                    )
-                    and (
-                        snapshot is None
-                        or _evidence_visible_at_snapshot(
-                            cursor,
-                            tenant_id,
-                            principal,
-                            snapshot,
-                            _inquiry_read_receipt(row).evidence_ids,
-                        )
-                    )
-                )
-            ]
+            rows = _visible_inquiry_rows(
+                cursor,
+                tenant_id,
+                principal,
+                _question_inquiry_rows(
+                    cursor, tenant_id, principal, evidence_cutoff_sequence, investigation_ids
+                ),
+                snapshot,
+            )
         terms = _terms(question)
         focus = set(map(str, object_ids))
         ranked = []
@@ -744,11 +788,10 @@ class PostgresInvestigationStore:
         identifiers = {item.investigation_id for item in activation.records}
         identifiers.update(item.investigation_id for item in activation.question_read_receipts)
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
-            for identifier in sorted(identifiers):
-                if not _inquiry_writer_visible(cursor, tenant_id, principal, identifier, snapshot):
-                    raise InvestigationStoreConflict(
-                        "saved inquiry activation is no longer authorized"
-                    )
+            if not _inquiry_writers_visible(
+                cursor, tenant_id, principal, tuple(identifiers), snapshot
+            ):
+                raise InvestigationStoreConflict("saved inquiry activation is no longer authorized")
 
     def reauthorize_question_reads(
         self,
@@ -759,45 +802,151 @@ class PostgresInvestigationStore:
         evidence_cutoff_sequence: int,
         snapshot: RetrievalSnapshot,
         historical: bool = False,
+        committed_run_id: RunId | None = None,
+        committed_effects: tuple[InvestigationDecisionEffect, ...] = (),
     ) -> None:
         if principal.tenant_id != tenant_id:
             raise InvestigationStoreConflict("investigation Principal and tenant must match")
+        if not receipts:
+            return
         if historical:
             # Receipts are frozen trusted inputs. Later resolution must not erase their history.
             with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+                cursor.execute(
+                    "SELECT investigation_id, access_compartments, state_access_compartments "
+                    "FROM semantic_runs.investigations "
+                    "WHERE tenant_id=%s AND investigation_id=ANY(%s) "
+                    "AND (access_compartments || state_access_compartments) <@ %s::text[]",
+                    (
+                        str(tenant_id),
+                        [r.investigation_id for r in receipts],
+                        sorted(principal.compartments),
+                    ),
+                )
+                current = {row["investigation_id"]: row for row in cursor.fetchall()}
+                frozen_rows = []
                 for receipt in receipts:
-                    cursor.execute(
-                        "SELECT access_compartments, state_access_compartments "
+                    row = current.get(receipt.investigation_id)
+                    if row is None:
+                        raise InvestigationReadDenied("historical inquiry input is inaccessible")
+                    frozen_rows.append(
+                        {
+                            **row,
+                            "state_evidence_ids": receipt.evidence_ids,
+                            "seed_evidence_ids": (),
+                            "input_evidence_ids": (),
+                            "input_object_ids": receipt.object_ids,
+                        }
+                    )
+                if len(
+                    _visible_inquiry_rows(cursor, tenant_id, principal, frozen_rows, snapshot)
+                ) != len(frozen_rows):
+                    raise InvestigationReadDenied("historical inquiry input is inaccessible")
+            return
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            rows = _visible_inquiry_rows(
+                cursor,
+                tenant_id,
+                principal,
+                _question_inquiry_rows(
+                    cursor,
+                    tenant_id,
+                    principal,
+                    evidence_cutoff_sequence,
+                    tuple(r.investigation_id for r in receipts),
+                ),
+                snapshot,
+                require_focus=True,
+            )
+            # Equality below binds every actual focus to the receipt's requested IDs.
+            # Scalar selection with question="" therefore overlaps a visible family iff
+            # at least one exact focus has a readable representative. Other receipts'
+            # visible identities cannot supply that missing per-row focus.
+            current_receipts = {row["investigation_id"]: _inquiry_read_receipt(row) for row in rows}
+        changed = tuple(
+            receipt
+            for receipt in receipts
+            if current_receipts.get(receipt.investigation_id) != receipt
+        )
+        if not changed:
+            return
+        # Current equality already proved the issued inputs visible. For changed or
+        # resolved rows, check their frozen support before distinguishing stale input
+        # from an access denial or accepting this run's own committed resolution.
+        self.reauthorize_question_reads(
+            tenant_id,
+            principal,
+            changed,
+            evidence_cutoff_sequence=evidence_cutoff_sequence,
+            snapshot=snapshot,
+            historical=True,
+        )
+        effects = {effect.investigation_id: effect for effect in committed_effects}
+        for receipt in changed:
+            effect = effects.get(receipt.investigation_id)
+            if (
+                committed_run_id is not None
+                and effect is not None
+                and effect.disposition == InvestigationDisposition.RESOLVED
+            ):
+                with (
+                    self._connect() as connection,
+                    connection.cursor(row_factory=dict_row) as cursor,
+                ):
+                    row = cursor.execute(
+                        "SELECT status,closed_by_run,last_effect_run,last_effect_ordinal,"
+                        "last_effect_disposition,last_effect_digest,close_reason "
                         "FROM semantic_runs.investigations "
                         "WHERE tenant_id=%s AND investigation_id=%s",
                         (str(tenant_id), receipt.investigation_id),
-                    )
-                    row = cursor.fetchone()
-                    if (
-                        row is None
-                        or not set((*row["access_compartments"], *row["state_access_compartments"]))
-                        <= principal.compartments
-                        or not _support_visible(
-                            cursor, tenant_id, principal, receipt.evidence_ids, snapshot
+                    ).fetchone()
+                    if row is not None and (
+                        row["status"] == "resolved"
+                        and row["closed_by_run"] == row["last_effect_run"] == str(committed_run_id)
+                        and row["last_effect_ordinal"] == effect.effect_ordinal
+                        and row["last_effect_disposition"] == "resolved"
+                        and row["last_effect_digest"] == _decision_digest(effect)
+                        and row["close_reason"] == effect.reason
+                        and _writer_support_visible(
+                            cursor, tenant_id, principal, effect.evidence_ids, snapshot
                         )
                     ):
-                        raise InvestigationStoreConflict("historical inquiry input is inaccessible")
-            return
-        for receipt in receipts:
-            current = self.read_for_question(
-                tenant_id,
-                principal,
-                "",
-                receipt.object_ids,
-                evidence_cutoff_sequence=evidence_cutoff_sequence,
-                max_results=1,
-                snapshot=snapshot,
-                investigation_ids=(receipt.investigation_id,),
+                        continue
+            raise InvestigationInputsChanged(
+                "question inquiry input changed or became inaccessible"
             )
-            if receipt not in current.question_read_receipts:
-                raise InvestigationStoreConflict(
-                    "question inquiry input changed or became inaccessible"
+
+    def lock_writer(self, tenant_id: TenantId, *, investigation_ids: tuple[str, ...] = ()) -> None:
+        """Caller owns the surrounding transaction and Goal/routing lock order."""
+        with self._connect() as connection, connection.cursor() as cursor:
+            _tenant_lock(cursor, tenant_id)
+            if investigation_ids:
+                cursor.execute(
+                    "SELECT investigation_id FROM semantic_runs.investigations "
+                    "WHERE tenant_id=%s AND investigation_id=ANY(%s) FOR SHARE",
+                    (str(tenant_id), list(investigation_ids)),
                 )
+
+    def current_open_ids(
+        self, principal: PrincipalContext, identifiers: tuple[str, ...]
+    ) -> frozenset[str]:
+        """Resolve known issued identities without ranking or changing inquiry state."""
+        if len(identifiers) > 32:
+            raise ValueError("Current inquiry lookup exceeds its bound")
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                "SELECT investigation_id FROM semantic_runs.investigations "
+                "WHERE tenant_id=%s AND investigation_id=ANY(%s) AND status='open'",
+                (str(principal.tenant_id), list(identifiers)),
+            )
+            rows = cursor.fetchall()
+            return frozenset(
+                row["investigation_id"]
+                for row in rows
+                if _inquiry_writers_visible(
+                    cursor, principal.tenant_id, principal, (row["investigation_id"],), None
+                )
+            )
 
     def search_open(
         self,
@@ -811,18 +960,54 @@ class PostgresInvestigationStore:
         offset: int = 0,
         limit: int = 20,
         snapshot: RetrievalSnapshot | None = None,
-        exclude_investigation_ids: tuple[str, ...] = (),
     ) -> InvestigationLookupPage:
         """Read the authorized backlog without changing the activation shortlist."""
         if tenant_id != principal.tenant_id:
             raise InvestigationStoreConflict("investigation Principal and tenant must match")
         if offset < 0 or not 1 <= limit <= 50:
             raise ValueError("Investigation lookup requires offset >= 0 and limit 1..50")
+        ranked = self._search_open_candidates(
+            tenant_id,
+            principal,
+            question,
+            resolution_need,
+            focus_object_ids,
+            evidence_cutoff_sequence=evidence_cutoff_sequence,
+            snapshot=snapshot,
+        )
+        stop = offset + limit
+        return InvestigationLookupPage(
+            items=ranked[offset:stop],
+            total=len(ranked),
+            next_offset=stop if stop < len(ranked) else None,
+        )
+
+    def _search_open_candidates(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        question: str,
+        resolution_need: str,
+        focus_object_ids: tuple[ObjectId, ...],
+        *,
+        evidence_cutoff_sequence: int,
+        snapshot: RetrievalSnapshot | None,
+    ) -> tuple[InvestigationLookupItem, ...]:
+        if tenant_id != principal.tenant_id:
+            raise InvestigationStoreConflict("investigation Principal and tenant must match")
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            focus_object_ids = visible_identity_family_members(
+                cursor,
+                tenant_id,
+                principal,
+                focus_object_ids,
+                None if snapshot is None else snapshot.object_cutoff_version,
+            )
             cursor.execute(
                 """SELECT investigation_id, question, resolution_need, focus_object_ids,
                           access_compartments || state_access_compartments
                           AS access_compartments, state_evidence_ids,
+                          input_evidence_ids, input_object_ids,
                           ARRAY(SELECT seed.evidence_id
                             FROM semantic_runs.investigation_seed_evidence seed
                             WHERE seed.tenant_id=investigations.tenant_id
@@ -830,13 +1015,11 @@ class PostgresInvestigationStore:
                             ORDER BY seed.evidence_id) AS seed_evidence_ids
                    FROM semantic_runs.investigations
                    WHERE tenant_id = %s AND status = 'open' AND frontier_contract_version = 2
-                     AND NOT (investigation_id = ANY(%s::text[]))
                      AND (access_compartments || state_access_compartments) <@ %s::text[]
                      AND created_evidence_sequence <= %s
                      AND last_evaluated_evidence_sequence <= %s""",
                 (
                     str(tenant_id),
-                    list(exclude_investigation_ids),
                     sorted(principal.compartments),
                     evidence_cutoff_sequence,
                     evidence_cutoff_sequence,
@@ -844,16 +1027,11 @@ class PostgresInvestigationStore:
             )
             candidates = tuple(
                 _lookup_item(row)
-                for row in cursor.fetchall()
-                if _support_visible(cursor, tenant_id, principal, _support_ids(row), snapshot)
+                for row in _visible_inquiry_rows(
+                    cursor, tenant_id, principal, cursor.fetchall(), snapshot
+                )
             )
-        ranked = rank_open_inquiries(candidates, question, resolution_need, focus_object_ids)
-        stop = offset + limit
-        return InvestigationLookupPage(
-            items=ranked[offset:stop],
-            total=len(ranked),
-            next_offset=stop if stop < len(ranked) else None,
-        )
+        return rank_open_inquiries(candidates, question, resolution_need, focus_object_ids)
 
     def validate_opening(
         self,
@@ -863,30 +1041,22 @@ class PostgresInvestigationStore:
         *,
         evidence_cutoff_sequence: int,
         snapshot: RetrievalSnapshot | None = None,
-        exclude_investigation_ids: tuple[str, ...] = (),
     ) -> None:
-        candidates: list[InvestigationLookupItem] = []
-        offset = 0
-        while True:
-            page = self.search_open(
-                tenant_id,
-                principal,
-                opening.question,
-                opening.resolution_need,
-                opening.focus_object_ids,
-                evidence_cutoff_sequence=evidence_cutoff_sequence,
-                offset=offset,
-                limit=50,
-                snapshot=snapshot,
-                exclude_investigation_ids=exclude_investigation_ids,
-            )
-            candidates.extend(page.items)
-            if page.next_offset is None:
-                break
-            offset = page.next_offset
-        if any(
+        # Admission needs the complete current ranking, not repeated page scans of it.
+        candidates = self._search_open_candidates(
+            tenant_id,
+            principal,
+            "" if opening.reuse_investigation_id else opening.question,
+            "" if opening.reuse_investigation_id else opening.resolution_need,
+            opening.focus_object_ids,
+            evidence_cutoff_sequence=evidence_cutoff_sequence,
+            snapshot=snapshot,
+        )
+        if opening.reuse_investigation_id is None and any(
             normalize_investigation_question(item.question) == opening.normalized_question
             and item.access_compartments == opening.access_compartments
+            and set(item.focus_object_ids) == set(opening.focus_object_ids)
+            and item.resolution_need == opening.resolution_need
             for item in candidates
         ):
             return
@@ -898,6 +1068,10 @@ class PostgresInvestigationStore:
                 reuse_id=opening.reuse_investigation_id,
                 access_compartments=opening.access_compartments,
             )
+        except InquiryReviewRequired as error:
+            raise InquiryReviewRequired(
+                str(error) + "; use lookup_investigations before opening"
+            ) from error
         except ValueError as error:
             raise ValueError(str(error) + "; use lookup_investigations before opening") from error
 
@@ -1011,16 +1185,25 @@ class PostgresInvestigationStore:
             _tenant_lock(cursor, tenant_id)
             for opening in openings:
                 seed_rows = _seed_rows(cursor, tenant_id, opening.seed_evidence_ids)
+                input_rows = _seed_rows(
+                    cursor, tenant_id, opening.input_evidence_ids or opening.seed_evidence_ids
+                )
                 if not _writer_support_visible(
-                    cursor, tenant_id, principal, opening.seed_evidence_ids, snapshot
+                    cursor,
+                    tenant_id,
+                    principal,
+                    opening.input_evidence_ids or opening.seed_evidence_ids,
+                    snapshot,
+                ) or not _input_objects_visible(
+                    cursor, tenant_id, principal, opening.input_object_ids, snapshot
                 ):
                     raise InvestigationStoreConflict("investigation admission unavailable")
                 derived_access = tuple(
-                    sorted(set().union(*(set(row["access_compartments"]) for row in seed_rows)))
+                    sorted(set().union(*(set(row["access_compartments"]) for row in input_rows)))
                 )
                 if derived_access != opening.access_compartments:
                     raise InvestigationStoreConflict(
-                        "investigation access must be derived from its seed Evidence"
+                        "investigation access must be derived from its complete input Evidence"
                     )
                 effect_digest = hashlib.sha256(opening.model_dump_json().encode()).hexdigest()
                 cursor.execute(
@@ -1043,7 +1226,7 @@ class PostgresInvestigationStore:
                     """
                     SELECT investigation_id, question, normalized_question, materiality,
                            resolution_need, focus_object_ids, access_compartments,
-                           frontier_contract_version
+                           frontier_contract_version, input_evidence_ids, input_object_ids
                     FROM semantic_runs.investigations
                     WHERE tenant_id = %s AND created_by_run = %s AND creation_ordinal = %s
                     """,
@@ -1073,6 +1256,8 @@ class PostgresInvestigationStore:
                         or int(replay["frontier_contract_version"]) != 2
                         or tuple(replay["access_compartments"]) != opening.access_compartments
                         or replay_seed_ids != opening.seed_evidence_ids
+                        or tuple(replay["input_evidence_ids"]) != opening.input_evidence_ids
+                        or tuple(replay["input_object_ids"]) != opening.input_object_ids
                     ):
                         raise InvestigationStoreConflict("investigation creation replay changed")
                     opened.append(replay["investigation_id"])
@@ -1084,15 +1269,19 @@ class PostgresInvestigationStore:
                     WHERE tenant_id = %s AND status = 'open'
                       AND normalized_question = %s
                       AND access_compartments = %s::text[]
+                      AND focus_object_ids = %s::text[]
+                      AND resolution_need = %s
                     """,
                     (
                         str(tenant_id),
                         opening.normalized_question,
                         list(opening.access_compartments),
+                        list(opening.focus_object_ids),
+                        opening.resolution_need,
                     ),
                 )
                 duplicate = cursor.fetchone()
-                if duplicate is not None:
+                if duplicate is not None and opening.reuse_investigation_id is None:
                     if not _inquiry_writer_visible(
                         cursor, tenant_id, principal, duplicate["investigation_id"], snapshot
                     ):
@@ -1111,23 +1300,36 @@ class PostgresInvestigationStore:
                 cursor.execute(
                     """SELECT investigation_id, question, resolution_need, focus_object_ids,
                               access_compartments || state_access_compartments
-                          AS access_compartments
-                       FROM semantic_runs.investigations
+                          AS access_compartments, state_evidence_ids, input_evidence_ids,
+                          input_object_ids,
+                          ARRAY(SELECT seed.evidence_id
+                            FROM semantic_runs.investigation_seed_evidence seed
+                            WHERE seed.tenant_id=inquiry.tenant_id
+                              AND seed.investigation_id=inquiry.investigation_id)
+                            AS seed_evidence_ids
+                       FROM semantic_runs.investigations inquiry
                        WHERE tenant_id = %s AND status = 'open' AND frontier_contract_version = 2
                          AND created_by_run <> %s
                          AND (access_compartments || state_access_compartments) <@ %s::text[]""",
                     (str(tenant_id), str(semantic_run_id), list(opening.access_compartments)),
                 )
-                candidates = rank_open_inquiries(
-                    tuple(
-                        _lookup_item(row)
-                        for row in cursor.fetchall()
+                rows = cursor.fetchall()
+                if principal is not None:
+                    # Fresh for each opening: an earlier admission may have changed state.
+                    # Writer eligibility requires all saved inputs, not visible focus.
+                    rows = _visible_inquiry_rows(cursor, tenant_id, principal, rows, snapshot)
+                else:
+                    rows = [
+                        row
+                        for row in rows
                         if _inquiry_writer_visible(
                             cursor, tenant_id, principal, row["investigation_id"], snapshot
                         )
-                    ),
-                    opening.question,
-                    opening.resolution_need,
+                    ]
+                candidates = rank_open_inquiries(
+                    tuple(_lookup_item(row) for row in rows),
+                    "" if opening.reuse_investigation_id else opening.question,
+                    "" if opening.reuse_investigation_id else opening.resolution_need,
                     opening.focus_object_ids,
                 )
                 try:
@@ -1138,6 +1340,8 @@ class PostgresInvestigationStore:
                         reuse_id=opening.reuse_investigation_id,
                         access_compartments=opening.access_compartments,
                     )
+                except InquiryReviewRequired as error:
+                    raise InvestigationReviewRequired(str(error)) from error
                 except ValueError as error:
                     raise InvestigationStoreConflict(str(error)) from error
                 if reused is not None:
@@ -1163,7 +1367,7 @@ class PostgresInvestigationStore:
                 investigation_id = _investigation_id(
                     tenant_id, semantic_run_id, opening.effect_ordinal
                 )
-                creation_sequence = max(int(row["evidence_sequence"]) for row in seed_rows)
+                creation_sequence = max(int(row["evidence_sequence"]) for row in input_rows)
                 cursor.execute(
                     """
                     INSERT INTO semantic_runs.investigations (
@@ -1171,10 +1375,11 @@ class PostgresInvestigationStore:
                         access_compartments, created_by_run, creation_ordinal, created_at,
                         created_evidence_sequence, last_matched_evidence_sequence,
                         last_evaluated_evidence_sequence, expires_after_evidence_sequence,
-                        frontier_contract_version, materiality, resolution_need, focus_object_ids
+                        frontier_contract_version, materiality, resolution_need, focus_object_ids,
+                        input_evidence_ids, input_object_ids
                     ) VALUES (
                         %s, %s, %s, %s, 'open', %s, %s, %s, %s,
-                        %s, %s, %s, %s, 2, %s, %s, %s
+                        %s, %s, %s, %s, 2, %s, %s, %s, %s, %s
                     )
                     """,
                     (
@@ -1193,6 +1398,8 @@ class PostgresInvestigationStore:
                         opening.materiality,
                         opening.resolution_need,
                         [str(item) for item in opening.focus_object_ids],
+                        list(opening.input_evidence_ids),
+                        list(opening.input_object_ids),
                     ),
                 )
                 cursor.executemany(
@@ -1316,7 +1523,7 @@ class PostgresInvestigationStore:
                             ),
                             expires_after_evidence_sequence = CASE
                                 WHEN %s THEN GREATEST(
-                                    expires_after_evidence_sequence, %s + %s
+                                    expires_after_evidence_sequence, %s
                                 )
                                 ELSE expires_after_evidence_sequence
                             END,
@@ -1341,8 +1548,7 @@ class PostgresInvestigationStore:
                             decision_effect.matched_evidence_sequence,
                             decision_effect.matched_evidence_sequence,
                             made_progress,
-                            decision_effect.matched_evidence_sequence,
-                            inactivity_window,
+                            decision_effect.matched_evidence_sequence + inactivity_window,
                             decision_effect.working_state,
                             decision_effect.next_needed,
                             [str(item) for item in state_evidence_ids],
@@ -1446,7 +1652,13 @@ class PostgresInvestigationStore:
             assert count_row is not None
             return InvestigationEffectReceipt(
                 opened_investigation_ids=tuple(opened),
-                deduplicated_investigation_ids=tuple(deduplicated),
+                # Reuse is an opening acknowledgement, not a second lifecycle effect.
+                # An activated inquiry may also be carried/updated in this transaction.
+                deduplicated_investigation_ids=tuple(
+                    identifier
+                    for identifier in dict.fromkeys(deduplicated)
+                    if identifier not in {*kept, *resolved, *rejected}
+                ),
                 kept_open_investigation_ids=tuple(kept),
                 resolved_investigation_ids=tuple(resolved),
                 rejected_investigation_ids=tuple(rejected),
@@ -1564,6 +1776,43 @@ def _record_opening_admission(
     )
 
 
+def _question_inquiry_rows(
+    cursor: Any,
+    tenant_id: TenantId,
+    principal: PrincipalContext,
+    evidence_cutoff_sequence: int,
+    investigation_ids: tuple[str, ...],
+) -> list[dict[str, Any]]:
+    """The same current question-read predicate, shared by selection and exact replay."""
+    cursor.execute(
+        """SELECT question, materiality, resolution_need, working_state, next_needed,
+                  focus_object_ids, investigation_id, last_evaluated_evidence_sequence,
+                  state_evidence_ids, access_compartments, state_access_compartments,
+                  input_evidence_ids, input_object_ids,
+                  ARRAY(SELECT seed.evidence_id
+                    FROM semantic_runs.investigation_seed_evidence seed
+                    WHERE seed.tenant_id=investigations.tenant_id
+                      AND seed.investigation_id=investigations.investigation_id
+                    ORDER BY seed.evidence_id) AS seed_evidence_ids
+           FROM semantic_runs.investigations
+           WHERE tenant_id = %s AND status = 'open' AND frontier_contract_version = 2
+             AND (access_compartments || state_access_compartments) <@ %s::text[]
+             AND created_evidence_sequence <= %s
+             AND last_evaluated_evidence_sequence <= %s
+             AND (%s OR investigation_id=ANY(%s))
+           ORDER BY last_evaluated_evidence_sequence DESC, investigation_id""",
+        (
+            str(tenant_id),
+            sorted(principal.compartments),
+            evidence_cutoff_sequence,
+            evidence_cutoff_sequence,
+            not investigation_ids,
+            list(investigation_ids),
+        ),
+    )
+    return cast(list[dict[str, Any]], cursor.fetchall())
+
+
 def _inquiry_read_receipt(row: dict[str, Any]) -> InquiryReadReceipt:
     payload = {
         key: row[key]
@@ -1582,19 +1831,120 @@ def _inquiry_read_receipt(row: dict[str, Any]) -> InquiryReadReceipt:
             "state_access_compartments",
         )
     }
+    # Empty defaults must not change immutable pre-provenance inquiry read digests.
+    payload.update(
+        {key: row[key] for key in ("input_evidence_ids", "input_object_ids") if row.get(key)}
+    )
     return InquiryReadReceipt(
         investigation_id=row["investigation_id"],
         digest=hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest(),
-        evidence_ids=tuple(sorted(set(row["state_evidence_ids"]) | set(row["seed_evidence_ids"]))),
-        object_ids=tuple(sorted(row["focus_object_ids"])),
+        evidence_ids=_support_ids(row),
+        object_ids=tuple(
+            sorted(set(row["focus_object_ids"]) | set(row.get("input_object_ids", ())))
+        ),
     )
 
 
 def _support_ids(row: dict[str, Any]) -> tuple[EvidenceId, ...]:
     return tuple(
         EvidenceId(value)
-        for value in sorted(set(row["state_evidence_ids"]) | set(row["seed_evidence_ids"]))
+        for value in sorted(
+            set(row["state_evidence_ids"])
+            | set(row["seed_evidence_ids"])
+            | set(row.get("input_evidence_ids", ()))
+        )
     )
+
+
+def _input_objects_visible(
+    cursor: Any,
+    tenant_id: TenantId,
+    principal: PrincipalContext | None,
+    object_ids: tuple[ObjectId, ...],
+    snapshot: RetrievalSnapshot | None,
+) -> bool:
+    if not object_ids:
+        return True
+    if principal is None or principal.tenant_id != tenant_id:
+        return False
+    return set(
+        visible_identity_representatives(
+            cursor,
+            tenant_id,
+            principal,
+            object_ids,
+            None if snapshot is None else snapshot.object_cutoff_version,
+        )
+    ) == set(object_ids)
+
+
+def _row_inputs_visible(
+    cursor: Any,
+    tenant_id: TenantId,
+    principal: PrincipalContext,
+    row: dict[str, Any],
+    snapshot: RetrievalSnapshot | None,
+) -> bool:
+    return _support_visible(cursor, tenant_id, principal, _support_ids(row), snapshot) and (
+        _input_objects_visible(
+            cursor, tenant_id, principal, tuple(row.get("input_object_ids", ())), snapshot
+        )
+    )
+
+
+def _visible_inquiry_rows(
+    cursor: Any,
+    tenant_id: TenantId,
+    principal: PrincipalContext,
+    rows: list[dict[str, Any]],
+    snapshot: RetrievalSnapshot | None,
+    *,
+    include_focus: bool = False,
+    require_focus: bool = False,
+) -> list[dict[str, Any]]:
+    """Authorize a fresh read's union once, retaining each inquiry's complete input scope.
+
+    A private or missing input hides only its own rows. The sets live for this read only;
+    later lookup pages, validation, publication and recovery still authorize independently.
+    Current projections additionally require visible focus Objects, as before.
+    """
+    if not rows:
+        return []
+    support = [_support_ids(row) for row in rows]
+    evidence_ids = tuple(sorted({identifier for ids in support for identifier in ids}))
+    visible_evidence = _visible_evidence_ids(cursor, tenant_id, principal, evidence_ids)
+    if snapshot is not None:
+        visible_evidence &= _visible_evidence_ids(
+            cursor, tenant_id, principal, evidence_ids, snapshot
+        )
+    objects = [
+        set(row.get("input_object_ids", ()))
+        | (set(row["focus_object_ids"]) if include_focus else set())
+        for row in rows
+    ]
+    object_ids = tuple(
+        sorted(
+            {
+                ObjectId(value)
+                for row, ids in zip(rows, objects, strict=True)
+                for value in (ids | (set(row["focus_object_ids"]) if require_focus else set()))
+            }
+        )
+    )
+    visible_objects = visible_identity_representatives(
+        cursor,
+        tenant_id,
+        principal,
+        object_ids,
+        None if snapshot is None else snapshot.object_cutoff_version,
+    )
+    return [
+        row
+        for row, evidence, identities in zip(rows, support, objects, strict=True)
+        if set(evidence) <= visible_evidence
+        and identities <= visible_objects.keys()
+        and (not require_focus or bool(set(row["focus_object_ids"]) & visible_objects.keys()))
+    ]
 
 
 def _support_visible(
@@ -1638,20 +1988,74 @@ def _inquiry_writer_visible(
     investigation_id: str,
     snapshot: RetrievalSnapshot | None,
 ) -> bool:
+    return _inquiry_writers_visible(cursor, tenant_id, principal, (investigation_id,), snapshot)
+
+
+def _inquiry_writers_visible(
+    cursor: Any,
+    tenant_id: TenantId,
+    principal: PrincipalContext | None,
+    investigation_ids: tuple[str, ...],
+    snapshot: RetrievalSnapshot | None,
+    *,
+    checked_inputs: set[str] | None = None,
+) -> bool:
+    """Authorize all saved inquiry inputs with one union of their required support."""
+    identifiers = set(investigation_ids)
+    if not identifiers:
+        return True
     cursor.execute(
-        """SELECT state_evidence_ids, access_compartments, state_access_compartments,
+        """SELECT investigation_id, state_evidence_ids,
+           access_compartments, state_access_compartments,
+           input_evidence_ids, input_object_ids,
            ARRAY(SELECT seed.evidence_id FROM semantic_runs.investigation_seed_evidence seed
              WHERE seed.tenant_id=inquiry.tenant_id
                AND seed.investigation_id=inquiry.investigation_id) AS seed_evidence_ids
            FROM semantic_runs.investigations inquiry
-           WHERE tenant_id=%s AND investigation_id=%s""",
-        (str(tenant_id), investigation_id),
+           WHERE tenant_id=%s AND investigation_id=ANY(%s)""",
+        (str(tenant_id), sorted(identifiers)),
     )
-    row = cursor.fetchone()
-    if row is None or (
+    rows = cursor.fetchall()
+    if {row["investigation_id"] for row in rows} != identifiers or (
         principal is not None
-        and not set((*row["access_compartments"], *row["state_access_compartments"]))
-        <= principal.compartments
+        and any(
+            not set((*row["access_compartments"], *row["state_access_compartments"]))
+            <= principal.compartments
+            for row in rows
+        )
     ):
         return False
-    return _writer_support_visible(cursor, tenant_id, principal, _support_ids(row), snapshot)
+    evidence_ids = tuple(sorted({identifier for row in rows for identifier in _support_ids(row)}))
+    object_ids = tuple(
+        sorted({ObjectId(value) for row in rows for value in row["input_object_ids"]})
+    )
+    if checked_inputs is None:
+        return _writer_support_visible(
+            cursor, tenant_id, principal, evidence_ids, snapshot
+        ) and _input_objects_visible(cursor, tenant_id, principal, object_ids, snapshot)
+    # Inquiry rows and their current compartments are always read above. Only the
+    # same support/identity predicates share an existing uninterrupted read boundary.
+    scope = hashlib.sha256(
+        json.dumps(
+            [
+                str(tenant_id),
+                principal.model_dump(mode="json") if principal is not None else None,
+                snapshot.model_dump(mode="json") if snapshot is not None else None,
+            ],
+            sort_keys=True,
+        ).encode()
+    ).hexdigest()
+    evidence_keys = {i: f"inquiry-evidence:{scope}:{i}" for i in evidence_ids}
+    object_keys = {i: f"inquiry-object:{scope}:{i}" for i in object_ids}
+    pending_evidence = tuple(i for i, key in evidence_keys.items() if key not in checked_inputs)
+    pending_objects = tuple(i for i, key in object_keys.items() if key not in checked_inputs)
+    if pending_evidence and not _writer_support_visible(
+        cursor, tenant_id, principal, pending_evidence, snapshot
+    ):
+        return False
+    if pending_objects and not _input_objects_visible(
+        cursor, tenant_id, principal, pending_objects, snapshot
+    ):
+        return False
+    checked_inputs.update((*evidence_keys.values(), *object_keys.values()))
+    return True

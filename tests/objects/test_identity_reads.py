@@ -2,7 +2,7 @@ import pytest
 
 from fyralis.connectors import normalize_document
 from fyralis.evidence import DocumentBlock, DocumentBlockKind
-from fyralis.foundation import HandleKind, RunHandle, RunId
+from fyralis.foundation import HandleKind, ObjectId, RunHandle, RunId, TenantId
 from fyralis.objects import (
     IdentityService,
     IdentityValidationError,
@@ -30,6 +30,10 @@ def test_hidden_identity_cannot_be_read_through_state_or_grounding(
     result = service.resolve(tenant, private, e.evidence_id, "private:1")
     obj = result.created_object_ids[0]
     public = _principal(tenant)
+    requested = (obj, obj, ObjectId("absent"))
+    assert object_registry.visible_ids(tenant, requested, private) == frozenset({obj})
+    assert object_registry.visible_ids(tenant, requested, public) == frozenset()
+    assert not object_registry.visible_ids(TenantId("another-tenant"), requested, private)
     snapshot = (
         PostgresRetrieval(connection_factory)
         .bootstrap(
@@ -126,6 +130,9 @@ def test_document_revocation_hides_binding_and_discovery_cache(connection_factor
         principal=viewer,
     )
     assert registry.current_binding(request) is not None
+    assert registry.visible_ids(tenant, result.created_object_ids, viewer) == frozenset(
+        result.created_object_ids
+    )
     snapshot = (
         PostgresRetrieval(connection_factory)
         .bootstrap(
@@ -183,6 +190,7 @@ def test_document_revocation_hides_binding_and_discovery_cache(connection_factor
         "revoke",
     )
     assert registry.get_binding(tenant, result.binding_ids[0], viewer) is None
+    assert registry.visible_ids(tenant, result.created_object_ids, viewer) == frozenset()
     before = vectors.calls
     with pytest.raises(ObjectLocalStateConflict, match="identity unavailable"):
         discover_state(connection_factory, vectors, tenant, viewer, snapshot, "Lantern", **options)

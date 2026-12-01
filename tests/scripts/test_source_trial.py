@@ -18,12 +18,12 @@ from fyralis.connectors.runtime import TrialFileCustody, TrialObservationSpool
 from fyralis.connectors.slack import SlackInstallationConfigV1
 from fyralis.foundation import FrozenClock
 from scripts.run_source_trial import build_parser, main
-from tests.support.app_source_trial_postgres import _slack_observation, _spool
-from tests.support.connectors_notion_trial_acquisition import config as notion_config
-from tests.support.connectors_notion_trial_acquisition import fixture as notion_fixture
-from tests.support.connectors_slack_trial_acquisition import config as slack_config
-from tests.support.connectors_slack_trial_acquisition import fixture as slack_fixture
-from tests.support.connectors_source_http import mock_source
+from tests.app.test_source_trial_postgres import _slack_observation, _spool
+from tests.connectors.test_notion_trial_acquisition import config as notion_config
+from tests.connectors.test_notion_trial_acquisition import fixture as notion_fixture
+from tests.connectors.test_slack_trial_acquisition import config as slack_config
+from tests.connectors.test_slack_trial_acquisition import fixture as slack_fixture
+from tests.connectors.test_source_http import mock_source
 
 ROOT = Path(__file__).parents[2]
 

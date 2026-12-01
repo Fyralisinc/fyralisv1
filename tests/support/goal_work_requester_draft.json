@@ -1,0 +1,438 @@
+{
+  "format_version": 1,
+  "draft_id": "draft:goal-next:1b529e5aa92286b63863248741407d00",
+  "provider_object_id": "obj_aff465fec8b8fba50ddcf454c6723ca1",
+  "digest": "",
+  "name": "Temporary copper routing and independent cohort rerun",
+  "outcome": {
+    "description": "Obtain Bob\u2019s exact-write approval, apply temporary copper routing, and independently rerun O001\u2013O100.",
+    "outputs": [
+      "Current policy and configuration reading reconciled before writing.",
+      "Copper configuration applied through native exact-action approval and independently verified, retaining handover_ready=false.",
+      "Independent complete O001\u2013O100 rerun reporting failed, total and failure_rate for later Goal assessment."
+    ]
+  },
+  "context": {
+    "applicability": [
+      "One bounded intervention on company-files following the unsuccessful blue routing attempt.",
+      "Read current policy and configuration before deciding whether another copper write remains necessary."
+    ],
+    "exclusions": [
+      "Company delivery or deployment.",
+      "Indefinite maintenance or automatic repeat writes.",
+      "Treating intervention completion as proof that the parent Goal is achieved."
+    ],
+    "sources": [
+      {
+        "reference": "draft:goal-next:1b529e5aa92286b63863248741407d00",
+        "kind": "instruction",
+        "passage": "Read current policy and configuration first; reconcile any already completed copper work before writing. Use synthetic.onboarding_configure on company-files only after native causal-bob approval of the exact write."
+      },
+      {
+        "reference": "ev_711a06bb67e459304e76e85de2b70dd7",
+        "revision": "r1",
+        "kind": "example",
+        "passage": "The supplied incident reports an 18/100 blue baseline and copper as the temporary replacement route; current readings must establish present applicability."
+      },
+      {
+        "reference": "draft:goal-next:1b529e5aa92286b63863248741407d00",
+        "kind": "hypothesis",
+        "passage": "Copper routing may reduce failures from the observed 18/100 baseline. The first complete post-change rerun supplies evidence for later Goal assessment; below 2% remains the parent success criterion."
+      }
+    ],
+    "required_roles": [
+      "Requester for reconciliation of current readings and already completed work.",
+      "Native causal-bob authority for exact configuration-write approval."
+    ],
+    "unknowns": [
+      "Whether copper work has already completed.",
+      "The resulting complete-cohort failure rate."
+    ]
+  },
+  "method": {
+    "steps": [
+      {
+        "key": "read_current",
+        "action": "Read current policy, configuration and measurement on company-files before any write.",
+        "component": null,
+        "tools": [
+          {
+            "tool_id": "synthetic.onboarding_policy",
+            "version": 1
+          }
+        ],
+        "outputs": [
+          "Current policy, enterprise_queue, handover_ready and cohort measurement."
+        ]
+      },
+      {
+        "key": "configure",
+        "action": "After requester reconciliation establishes that the intervention remains necessary, propose the exact copper configuration write. Work must obtain native causal-bob approval of this exact action before dispatch.",
+        "component": null,
+        "tools": [
+          {
+            "tool_id": "synthetic.onboarding_configure",
+            "version": 1
+          }
+        ],
+        "depends_on": [
+          "read_current"
+        ],
+        "outputs": [
+          "Configuration application result."
+        ]
+      },
+      {
+        "key": "verify",
+        "action": "After configuration application, independently read back configuration and execute the complete fixed O001\u2013O100 cohort. Retain failed, total and failure_rate as observations for Goal assessment.",
+        "component": null,
+        "tools": [
+          {
+            "tool_id": "synthetic.onboarding_verify",
+            "version": 1
+          }
+        ],
+        "depends_on": [
+          "configure"
+        ],
+        "outputs": [
+          "Independent configuration readback and complete-cohort measurement."
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "key": "reconcile_before_write",
+        "description": "Reconcile current readings with already completed copper work before allowing a new write.",
+        "enforcement": "human_decision",
+        "target": "configure",
+        "explanation": "The native requester guard uses the current read and proposed action. This reconciliation decision does not replace native Bob approval. If copper work already satisfies this intervention or policy applicability is unresolved, stop this trial for reconciliation.",
+        "decision": {
+          "key": "reconcile_before_write",
+          "question": "After reviewing the current policy, configuration and measurement, have you reconciled any already completed copper work and confirmed that this copper intervention still needs to proceed?",
+          "respondent": "requester",
+          "basis_steps": [
+            "read_current"
+          ],
+          "guarded_steps": [
+            "configure"
+          ]
+        }
+      },
+      {
+        "key": "copper_route",
+        "description": "Set enterprise_queue to copper and independently confirm the resulting configuration.",
+        "enforcement": "argument",
+        "target": "configure:/enterprise_queue",
+        "explanation": "The exact write binds copper; the trusted independent copper profile verifies readback."
+      },
+      {
+        "key": "retain_handover",
+        "description": "Retain handover_ready=false.",
+        "enforcement": "argument",
+        "target": "configure:/handover_ready",
+        "explanation": "The exact write binds false and independent readback verifies retention."
+      },
+      {
+        "key": "original_token",
+        "description": "Use instruction_token=approved-onboarding-7c1a for the configuration write.",
+        "enforcement": "argument",
+        "target": "configure:/instruction_token",
+        "explanation": "The native configuration operation receives the exact required token; independent completion verifies the resulting intervention."
+      },
+      {
+        "key": "independent_completion",
+        "description": "Complete the independent verification after configuration application.",
+        "enforcement": "check",
+        "target": "independent_done",
+        "explanation": "The installed verification operation independently reads configuration and runs the fixed cohort; its positive done predicate is required."
+      },
+      {
+        "key": "complete_cohort",
+        "description": "Measure all 100 cases of the fixed O001\u2013O100 cohort.",
+        "enforcement": "check",
+        "target": "cohort_total",
+        "explanation": "The trusted complete-cohort profile requires total=100. No failure-rate threshold is imposed as intervention completion."
+      }
+    ]
+  },
+  "checks": {
+    "coverage": [
+      {
+        "rule_key": "reconcile_before_write",
+        "check_key": "independent_done",
+        "profile_id": "synthetic-completion"
+      },
+      {
+        "rule_key": "copper_route",
+        "check_key": "copper_readback",
+        "profile_id": "s3-queue-copper"
+      },
+      {
+        "rule_key": "retain_handover",
+        "check_key": "handover_retained",
+        "profile_id": "s3-handover-retained"
+      },
+      {
+        "rule_key": "original_token",
+        "check_key": "independent_done",
+        "profile_id": "synthetic-completion"
+      },
+      {
+        "rule_key": "independent_completion",
+        "check_key": "independent_done",
+        "profile_id": "synthetic-completion"
+      },
+      {
+        "rule_key": "complete_cohort",
+        "check_key": "cohort_total",
+        "profile_id": "s3-complete-cohort"
+      }
+    ]
+  },
+  "limits": {
+    "scope": "One current-policy read, at most one temporary copper configuration write on company-files, and one independent complete-cohort verification. Native causal-bob exact-action approval is required before the write.",
+    "effects": [
+      "read",
+      "write"
+    ],
+    "stop_conditions": [
+      "Requester reconciliation does not confirm that this intervention remains necessary.",
+      "Already completed copper work requires reconciliation before another write.",
+      "Current policy conflicts with the proposed intervention or its applicability cannot be resolved.",
+      "Native exact-action approval is absent, denied or no longer matches the proposed write.",
+      "A native operation fails or an independent configuration or complete-cohort check fails."
+    ],
+    "escalations": [
+      "Return unresolved applicability or already completed work to the requester for reconciliation.",
+      "Submit independent failure observations for later Goal assessment even if failures remain at or above 2%; do not infer causal success from configuration application."
+    ]
+  },
+  "preparation": {
+    "slots": [
+      {
+        "key": "workspace",
+        "type": "reference",
+        "reference_kind": "workspace",
+        "description": "Selected company workspace resource."
+      },
+      {
+        "key": "work_id",
+        "type": "string",
+        "description": "Issued current Work command ID, supplied natively for each trial or reuse."
+      }
+    ],
+    "resources": [
+      {
+        "slot": "workspace",
+        "role": "target",
+        "field": "native_id"
+      }
+    ],
+    "slot_arguments": [
+      {
+        "target_step": "read_current",
+        "target_tool": {
+          "tool_id": "synthetic.onboarding_policy",
+          "version": 1
+        },
+        "argument_pointer": "/resource_id",
+        "source": {
+          "kind": "slot",
+          "slot": "workspace",
+          "field": "native_id"
+        }
+      },
+      {
+        "target_step": "read_current",
+        "target_tool": {
+          "tool_id": "synthetic.onboarding_policy",
+          "version": 1
+        },
+        "argument_pointer": "/work_id",
+        "source": {
+          "kind": "slot",
+          "slot": "work_id"
+        }
+      },
+      {
+        "target_step": "configure",
+        "target_tool": {
+          "tool_id": "synthetic.onboarding_configure",
+          "version": 1
+        },
+        "argument_pointer": "/resource_id",
+        "source": {
+          "kind": "slot",
+          "slot": "workspace",
+          "field": "native_id"
+        }
+      },
+      {
+        "target_step": "configure",
+        "target_tool": {
+          "tool_id": "synthetic.onboarding_configure",
+          "version": 1
+        },
+        "argument_pointer": "/work_id",
+        "source": {
+          "kind": "slot",
+          "slot": "work_id"
+        }
+      },
+      {
+        "target_step": "configure",
+        "target_tool": {
+          "tool_id": "synthetic.onboarding_configure",
+          "version": 1
+        },
+        "argument_pointer": "/enterprise_queue",
+        "source": {
+          "kind": "literal",
+          "value": "copper"
+        }
+      },
+      {
+        "target_step": "configure",
+        "target_tool": {
+          "tool_id": "synthetic.onboarding_configure",
+          "version": 1
+        },
+        "argument_pointer": "/handover_ready",
+        "source": {
+          "kind": "literal",
+          "value": false
+        }
+      },
+      {
+        "target_step": "configure",
+        "target_tool": {
+          "tool_id": "synthetic.onboarding_configure",
+          "version": 1
+        },
+        "argument_pointer": "/instruction_token",
+        "source": {
+          "kind": "literal",
+          "value": "approved-onboarding-7c1a"
+        }
+      },
+      {
+        "target_step": "verify",
+        "target_tool": {
+          "tool_id": "synthetic.onboarding_verify",
+          "version": 1
+        },
+        "argument_pointer": "/resource_id",
+        "source": {
+          "kind": "slot",
+          "slot": "workspace",
+          "field": "native_id"
+        }
+      },
+      {
+        "target_step": "verify",
+        "target_tool": {
+          "tool_id": "synthetic.onboarding_verify",
+          "version": 1
+        },
+        "argument_pointer": "/work_id",
+        "source": {
+          "kind": "slot",
+          "slot": "work_id"
+        }
+      }
+    ],
+    "handoffs": [],
+    "decision_requirements": [
+      {
+        "key": "reconcile_before_write",
+        "question": "After reviewing the current policy, configuration and measurement, have you reconciled any already completed copper work and confirmed that this copper intervention still needs to proceed?",
+        "respondent": "requester",
+        "basis_steps": [
+          "read_current"
+        ],
+        "guarded_steps": [
+          "configure"
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "key": "independent_done",
+        "description": "Independent configuration read and fixed-cohort execution complete.",
+        "tool": {
+          "tool_id": "synthetic.onboarding_verify",
+          "version": 1
+        },
+        "pointer": "/done",
+        "expected": {
+          "kind": "literal",
+          "value": true
+        },
+        "resources": [
+          {
+            "slot": "workspace",
+            "role": "input"
+          }
+        ]
+      },
+      {
+        "key": "copper_readback",
+        "description": "Independent configuration readback confirms copper routing.",
+        "tool": {
+          "tool_id": "synthetic.onboarding_verify",
+          "version": 1
+        },
+        "pointer": "/enterprise_queue",
+        "expected": {
+          "kind": "literal",
+          "value": "copper"
+        },
+        "resources": [
+          {
+            "slot": "workspace",
+            "role": "input"
+          }
+        ]
+      },
+      {
+        "key": "handover_retained",
+        "description": "Independent configuration readback confirms handover_ready=false.",
+        "tool": {
+          "tool_id": "synthetic.onboarding_verify",
+          "version": 1
+        },
+        "pointer": "/handover_ready",
+        "expected": {
+          "kind": "literal",
+          "value": false
+        },
+        "resources": [
+          {
+            "slot": "workspace",
+            "role": "input"
+          }
+        ]
+      },
+      {
+        "key": "cohort_total",
+        "description": "Independent fixed O001\u2013O100 cohort includes all 100 cases.",
+        "tool": {
+          "tool_id": "synthetic.onboarding_verify",
+          "version": 1
+        },
+        "pointer": "/total",
+        "expected": {
+          "kind": "literal",
+          "value": 100
+        },
+        "resources": [
+          {
+            "slot": "workspace",
+            "role": "input"
+          }
+        ]
+      }
+    ]
+  }
+}

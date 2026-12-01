@@ -5,7 +5,7 @@ import json
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import Field, model_validator
+from pydantic import AwareDatetime, Field, JsonValue, model_validator
 
 from fyralis.foundation import (
     Contract,
@@ -14,6 +14,7 @@ from fyralis.foundation import (
     ObjectId,
     RunHandle,
     RunId,
+    SourceInstanceId,
     TenantId,
 )
 
@@ -29,17 +30,23 @@ class GoalHandle(Contract):
 class GoalLookupCall(Contract):
     tool: Literal["lookup_goals"] = "lookup_goals"
     owner: RunHandle | None = None
-    objects: Annotated[tuple[RunHandle, ...], Field(max_length=8)] = ()
+    objects: tuple[RunHandle, ...] = ()
     goal: GoalHandle | None = None
     cursor: Annotated[str, Field(min_length=1, max_length=128)] | None = None
     limit: Annotated[int, Field(ge=1, le=32)] = 16
+    query: Annotated[str, Field(max_length=512)] = Field(
+        default="", exclude_if=lambda value: not value
+    )
+    status: Literal["active", "closed"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def coherent(self) -> "GoalLookupCall":
         if self.goal is not None:
-            if self.owner is not None or self.objects:
-                raise ValueError("Goal history lookup cannot mix catalog scopes")
-        elif self.owner is None and not self.objects:
+            if self.owner is not None or self.objects or self.query or self.status is not None:
+                raise ValueError("Goal history lookup cannot mix catalog scopes or filters")
+        elif self.owner is None and not self.objects and self.cursor is None:
             raise ValueError("Goal catalog lookup requires issued owner or Objects")
         if any(
             h.kind != HandleKind.OBJECT
@@ -52,6 +59,7 @@ class GoalLookupCall(Contract):
 
 
 class GoalContext(Contract):
+    superseded_by: GoalHandle | None = Field(default=None, exclude_if=lambda v: v is None)
     handle: GoalHandle
     owner: RunHandle
     desired_state: Annotated[str, Field(min_length=1, max_length=4000)]
@@ -116,7 +124,29 @@ class GoalRejection(Contract):
     proposal_digest: Digest
 
 
+class GoalSuccessCriterion(Contract):
+    key: Annotated[str, Field(min_length=1, max_length=200)]
+    statement: Annotated[str, Field(min_length=1, max_length=4000)]
+    proof_source: SourceInstanceId | None = None
+    proof_item_key: Annotated[str, Field(min_length=1, max_length=2000)] | None = None
+    occurred_by: AwareDatetime | None = None
+    proof_fields: dict[
+        Annotated[str, Field(max_length=500, pattern=r"^(?:/(?:[^~/]|~[01])*)+$")],
+        JsonValue,
+    ] = Field(default_factory=dict, max_length=16, exclude_if=lambda values: not values)
+
+    @model_validator(mode="after")
+    def exact_proof_route(self) -> "GoalSuccessCriterion":
+        if (
+            self.proof_item_key is not None or self.occurred_by is not None or self.proof_fields
+        ) and not self.proof_source:
+            raise ValueError("A scoped or timed criterion requires an original proof source")
+        json.dumps(self.proof_fields, allow_nan=False)
+        return self
+
+
 class GoalOperation(Contract):
+    superseded_by_goal_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
     goal_id: NonEmpty
     operation: Literal["add", "revise", "close", "reopen"]
     ordinal: Annotated[int, Field(ge=1)]
@@ -124,6 +154,9 @@ class GoalOperation(Contract):
     owner_object_id: ObjectId
     desired_state: Annotated[str, Field(min_length=1, max_length=4000)]
     standing: Literal["declared", "inferred"] = "declared"
+    success_criteria: tuple[GoalSuccessCriterion, ...] = Field(
+        default=(), max_length=8, exclude_if=lambda values: not values
+    )
     status: Literal["active", "closed"] = "active"
     close_reason: GoalCloseReason | None = None
     grounded_object_ids: tuple[ObjectId, ...] = ()
@@ -139,10 +172,18 @@ class GoalOperation(Contract):
 
     @model_validator(mode="after")
     def coherent(self) -> "GoalOperation":
+        if len({item.key for item in self.success_criteria}) != len(self.success_criteria):
+            raise ValueError("Goal success criteria must have unique keys")
+        if self.superseded_by_goal_id is not None and (
+            self.close_reason != "superseded" or self.superseded_by_goal_id == self.goal_id
+        ):
+            raise ValueError("Consolidation requires a different survivor and superseded closure")
         if (self.expected_version == 0) != (self.operation == "add"):
             raise ValueError("Goal ADD alone has no predecessor")
-        if (self.status == "closed") != (self.operation == "close"):
-            raise ValueError("only CLOSE produces closed Goal")
+        if (self.operation == "close" and self.status != "closed") or (
+            self.status == "closed" and self.operation not in {"close", "revise"}
+        ):
+            raise ValueError("only CLOSE or a closed-Goal metadata REVISE produces closed Goal")
         if (self.close_reason is not None) != (self.status == "closed"):
             raise ValueError("closed Goal requires reason")
         if not self.desired_state.strip():

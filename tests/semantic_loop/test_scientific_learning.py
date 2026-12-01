@@ -14,6 +14,7 @@ from fyralis.semantic_loop import (
     RunCapability,
     RunMode,
     SemanticRunRequest,
+    learning_compat,
 )
 from fyralis.semantic_loop.errors import SemanticRunConflict
 from fyralis.semantic_loop.learning import (
@@ -194,7 +195,7 @@ def test_discovery_prompt_exposes_open_questions_and_suppresses_reworded_duplica
 
     prompt = render_learning_discovery_prompt(request)
 
-    assert "suppress broader, narrower, or reworded duplicates" in prompt
+    assert "Suppress equivalent uncertainty with the same resolution need" in prompt
     assert request.open_investigation_questions[0] in prompt
 
 
@@ -486,14 +487,15 @@ def test_frontier_does_not_resend_dismissed_state_after_durable_subject_review(
         clock=FrozenClock(instant),
     )
 
-    first = loop.run_frontier_once(
+    first = learning_compat.run_frontier_once(
+        loop,
         ScientificLearningFrontierRequest(
             tenant_id=tenant,
             learning_run_id=RunId("carryover-frontier-1"),
             learning_scope="company",
             principal=viewer,
             max_meaningful_transitions=4,
-        )
+        ),
     )
     assert first.disposition == "queued"
     first_issued = {item.entry_version_id for item in model.discovery_requests[0].frontier_entries}
@@ -511,40 +513,44 @@ def test_frontier_does_not_resend_dismissed_state_after_durable_subject_review(
         projects,
         store,
     )
-    second = loop.run_frontier_once(
+    second = learning_compat.run_frontier_once(
+        loop,
         ScientificLearningFrontierRequest(
             tenant_id=tenant,
             learning_run_id=RunId("carryover-frontier-2"),
             learning_scope="company",
             principal=viewer,
             max_meaningful_transitions=4,
-        )
+        ),
     )
     assert second.disposition == "queued"
     second_issued = {item.entry_version_id for item in model.discovery_requests[1].frontier_entries}
     assert first_unselected.isdisjoint(second_issued)
     assert first.subject_opportunities  # Audited discovery decisions replace blind carryover.
 
-    third = loop.run_frontier_once(
+    third = learning_compat.run_frontier_once(
+        loop,
         ScientificLearningFrontierRequest(
             tenant_id=tenant,
             learning_run_id=RunId("carryover-frontier-3"),
             learning_scope="company",
             principal=viewer,
             max_meaningful_transitions=4,
-        )
+        ),
     )
     assert third.disposition == "queued"
     third_issued = {item.entry_version_id for item in model.discovery_requests[2].frontier_entries}
     assert first_unselected.isdisjoint(third_issued)
 
 
+@pytest.mark.parametrize("hidden_dependency", ["compartment", "input_source", "input_object"])
 def test_discovery_freezes_only_visible_open_questions_and_replays(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     tenant: TenantId,
+    hidden_dependency: str,
 ) -> None:
     model = ScientificModel()
     loop, frontier_request, _seed_request = _runtime(
@@ -610,13 +616,51 @@ def test_discovery_freezes_only_visible_open_questions_and_replays(
                 ),
             )
 
-    first = loop.run_frontier_once(frontier_request)
-    replay = loop.run_frontier_once(frontier_request)
+    if hidden_dependency != "compartment":
+        from fyralis.objects import IdentityService
+        from tests.support.objects_identity_service import NewProject
+
+        hidden_source = commit_evidence(
+            evidence_ledger,
+            tenant,
+            source="inquiry-input",
+            item="private",
+            content="Start Lantern.",
+            compartments=frozenset({"leadership"}),
+        )
+        hidden_objects = ()
+        if hidden_dependency == "input_object":
+            private = frontier_request.principal.model_copy(
+                update={"compartments": frozenset({"leadership"})}
+            )
+            identity = IdentityService(
+                connection_factory, evidence_ledger, object_registry, NewProject()
+            ).resolve(tenant, private, hidden_source.evidence_id, "inquiry-input-object")
+            hidden_objects = identity.created_object_ids
+        with connection_factory() as connection:
+            connection.execute(
+                "UPDATE semantic_runs.investigations SET access_compartments='{}', "
+                "input_evidence_ids=%s,input_object_ids=%s,frontier_contract_version=2, "
+                "materiality='The private input determines this question.', "
+                "resolution_need='An authorized answer.',focus_object_ids=ARRAY( "
+                "SELECT object_id FROM semantic_runs.object_local_state_entry_versions "
+                "WHERE tenant_id=%s ORDER BY learning_sequence LIMIT 1) WHERE tenant_id=%s "
+                "AND investigation_id='hidden-learning-discovery-question'",
+                (
+                    [str(hidden_source.evidence_id)] if hidden_dependency == "input_source" else [],
+                    list(hidden_objects),
+                    str(tenant),
+                    str(tenant),
+                ),
+            )
+    first = learning_compat.run_frontier_once(loop, frontier_request)
+    replay = learning_compat.run_frontier_once(loop, frontier_request)
 
     assert first.disposition == "queued"
     assert replay.replayed
     assert len(model.discovery_requests) == 1
     assert model.discovery_requests[0].open_investigation_questions == (visible_question,)
+    assert model.discovery_requests[0].resumable_investigations == ()
     with connection_factory() as connection:
         stored = connection.execute(
             """
@@ -779,21 +823,23 @@ def test_scientific_learning_consumes_closed_observed_trajectory(
         PostgresInvestigationStore(connection_factory, clock=FrozenClock(instant)),
         clock=FrozenClock(instant),
     )
-    frontier = loop.run_frontier_once(
+    frontier = learning_compat.run_frontier_once(
+        loop,
         ScientificLearningFrontierRequest(
             tenant_id=tenant,
             learning_run_id=RunId("scientific-learning-closure-frontier"),
             learning_scope="company",
             principal=viewer,
-        )
+        ),
     )
-    outcome = loop.run_next_seed(
+    outcome = learning_compat.run_next_seed(
+        loop,
         ScientificLearningSeedRequest(
             tenant_id=tenant,
             learning_scope="company",
             principal=viewer,
             snapshot=learning_context.snapshot,
-        )
+        ),
     )
 
     assert frontier.disposition == "queued"
@@ -809,14 +855,15 @@ def test_scientific_learning_consumes_closed_observed_trajectory(
         "Approval arrived and the readiness review ended."
     }
     calls_before_replay = len(model.hypothesis_requests)
-    replay = loop.run_next_seed(
+    replay = learning_compat.run_next_seed(
+        loop,
         ScientificLearningSeedRequest(
             tenant_id=tenant,
             learning_scope="company",
             principal=viewer,
             snapshot=learning_context.snapshot,
             seed_id=frontier.seed_ids[0],
-        )
+        ),
     )
     assert replay is not None and replay.replayed
     assert len(model.hypothesis_requests) == calls_before_replay
@@ -841,14 +888,14 @@ def test_discovery_normalizes_set_like_model_references() -> None:
     assert output.seeds[0].source_entry_version_ids == ("entry-a-v1", "entry-z-v1")
 
 
-def test_learning_seed_rejects_more_than_twelve_source_versions() -> None:
+def test_learning_seed_rejects_more_than_frontier_source_versions() -> None:
     with pytest.raises(ValueError):
         LearningSeedProposal(
             ordinal=1,
             hypothesis="Repeated readiness waits may share a condition.",
             why_useful="The condition could improve future interpretation.",
             focus_object_ids=(ObjectId("object-a"),),
-            source_entry_version_ids=tuple(f"entry-{index}-v1" for index in range(13)),
+            source_entry_version_ids=tuple(f"entry-{index}-v1" for index in range(65)),
         )
 
 
@@ -966,8 +1013,8 @@ def test_scientific_learning_frontier_searches_then_abstains_and_replays(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
 
-    frontier = loop.run_frontier_once(frontier_request)
-    outcome = loop.run_next_seed(seed_request)
+    frontier = learning_compat.run_frontier_once(loop, frontier_request)
+    outcome = learning_compat.run_next_seed(loop, seed_request)
 
     assert frontier.disposition == "queued" and len(frontier.seed_ids) == 1
     assert outcome is not None
@@ -978,6 +1025,7 @@ def test_scientific_learning_frontier_searches_then_abstains_and_replays(
     assert len(model.hypothesis_requests) == 2
     search_round = model.hypothesis_requests[1].search_rounds[0]
     assert search_round.trajectories
+    assert search_round.rationale == "Search for a disconfirming ownership case."
     assert not hasattr(search_round, "evidence")
     with connection_factory() as connection:
         response = connection.execute(
@@ -992,7 +1040,9 @@ def test_scientific_learning_frontier_searches_then_abstains_and_replays(
     assert not response[0]["grounding_trajectory_ids"]
     assert response[0]["proposal"] is None
 
-    replay = loop.run_next_seed(seed_request.model_copy(update={"seed_id": frontier.seed_ids[0]}))
+    replay = learning_compat.run_next_seed(
+        loop, seed_request.model_copy(update={"seed_id": frontier.seed_ids[0]})
+    )
     assert replay is not None and replay.replayed
     assert len(model.hypothesis_requests) == 2
 
@@ -1019,8 +1069,8 @@ def test_scientific_learning_writes_one_admitted_synthesized_belief(
         fallback_owner=True,
     )
 
-    frontier = loop.run_frontier_once(frontier_request)
-    outcome = loop.run_next_seed(seed_request)
+    frontier = learning_compat.run_frontier_once(loop, frontier_request)
+    outcome = learning_compat.run_next_seed(loop, seed_request)
 
     assert frontier.disposition == "queued"
     assert outcome is not None and outcome.disposition == "learned_belief"
@@ -1074,8 +1124,8 @@ def test_frontier_does_not_require_review_of_the_same_support_already_in_a_belie
         model,
         fallback_owner=True,
     )
-    loop.run_frontier_once(frontier)
-    outcome = loop.run_next_seed(request)
+    learning_compat.run_frontier_once(loop, frontier)
+    outcome = learning_compat.run_next_seed(loop, request)
     assert outcome is not None and outcome.disposition == "learned_belief"
     # A discovery consumer can encounter support already found through earlier history reads.
     probe = frontier.model_copy(
@@ -1107,8 +1157,8 @@ def test_scientific_learning_accepts_issued_semantic_owner_without_shared_connec
         connected=False,
     )
 
-    frontier = loop.run_frontier_once(frontier_request)
-    outcome = loop.run_next_seed(seed_request)
+    frontier = learning_compat.run_frontier_once(loop, frontier_request)
+    outcome = learning_compat.run_next_seed(loop, seed_request)
 
     assert frontier.disposition == "queued"
     assert outcome is not None and outcome.disposition == "learned_belief"
@@ -1154,8 +1204,8 @@ def test_scientific_learning_issues_company_owner_without_overriding_selected_su
         fallback_owner=True,
     )
 
-    frontier = loop.run_frontier_once(frontier_request)
-    outcome = loop.run_next_seed(seed_request)
+    frontier = learning_compat.run_frontier_once(loop, frontier_request)
+    outcome = learning_compat.run_next_seed(loop, seed_request)
 
     assert frontier.disposition == "queued"
     assert seed_request.fallback_owner_object_id is not None
@@ -1254,8 +1304,8 @@ def test_later_observed_state_revises_active_companyyear_belief_and_replays(
         fallback_owner_object_id=fallback.object_id,
     )
 
-    first_frontier = loop.run_frontier_once(first_frontier_request)
-    first_outcome = loop.run_next_seed(seed_base)
+    first_frontier = learning_compat.run_frontier_once(loop, first_frontier_request)
+    first_outcome = learning_compat.run_next_seed(loop, seed_base)
 
     assert first_frontier.disposition == "queued"
     assert first_outcome is not None and first_outcome.disposition == "learned_belief"
@@ -1377,11 +1427,11 @@ def test_later_observed_state_revises_active_companyyear_belief_and_replays(
     )
     second_seed_base = seed_base.model_copy(update={"snapshot": second_snapshot})
 
-    second_frontier = loop.run_frontier_once(second_frontier_request)
+    second_frontier = learning_compat.run_frontier_once(loop, second_frontier_request)
     if reject_basis:
         monkeypatch.setattr(loop, "_learned_basis_rejection", lambda *args: "basis_unavailable")
         with pytest.raises(SemanticRunConflict, match="targeted_learning_admission_unresolved"):
-            loop.run_next_seed(second_seed_base)
+            learning_compat.run_next_seed(loop, second_seed_base)
         with connection_factory() as connection:
             row = connection.execute(
                 "SELECT status FROM semantic_runs.learning_seeds WHERE tenant_id=%s AND seed_id=%s",
@@ -1401,10 +1451,10 @@ def test_later_observed_state_revises_active_companyyear_belief_and_replays(
 
         monkeypatch.setattr(loop._state_writer, "apply", interrupt_write)
         with pytest.raises(Interrupted):
-            loop.run_next_seed(second_seed_base)
+            learning_compat.run_next_seed(loop, second_seed_base)
         calls_before_resume = len(model.hypothesis_requests)
         monkeypatch.setattr(loop._state_writer, "apply", original_apply)
-    second_outcome = loop.run_next_seed(second_seed_base)
+    second_outcome = learning_compat.run_next_seed(loop, second_seed_base)
     if single_change:
         assert len(model.hypothesis_requests) == calls_before_resume
         assert len(model.discovery_requests[-1].frontier_entries) == 1
@@ -1455,9 +1505,9 @@ def test_later_observed_state_revises_active_companyyear_belief_and_replays(
 
     discovery_calls = len(model.discovery_requests)
     hypothesis_calls = len(model.hypothesis_requests)
-    frontier_replay = loop.run_frontier_once(second_frontier_request)
-    seed_replay = loop.run_next_seed(
-        second_seed_base.model_copy(update={"seed_id": second_frontier.seed_ids[0]})
+    frontier_replay = learning_compat.run_frontier_once(loop, second_frontier_request)
+    seed_replay = learning_compat.run_next_seed(
+        loop, second_seed_base.model_copy(update={"seed_id": second_frontier.seed_ids[0]})
     )
     assert frontier_replay.replayed
     assert seed_replay is not None and seed_replay.replayed
@@ -1482,7 +1532,7 @@ def test_scientific_learning_preserves_wide_evidence_union_and_replay(
     loop, frontier_request, seed_request = _runtime(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
-    frontier = loop.run_frontier_once(frontier_request)
+    frontier = learning_compat.run_frontier_once(loop, frontier_request)
     seed_row, _ = loop._claim_seed(seed_request)
     assert seed_row is not None
     seed = LearningSeedProposal.model_validate(seed_row["seed_json"])
@@ -1544,7 +1594,9 @@ def test_scientific_learning_preserves_wide_evidence_union_and_replay(
         search_count=0,
     )
     completed = loop._complete_seed(tenant, frontier.seed_ids[0], outcome)
-    replay = loop.run_next_seed(seed_request.model_copy(update={"seed_id": frontier.seed_ids[0]}))
+    replay = learning_compat.run_next_seed(
+        loop, seed_request.model_copy(update={"seed_id": frontier.seed_ids[0]})
+    )
 
     assert completed.disposition == "learned_belief"
     assert replay is not None and replay.replayed
@@ -1583,9 +1635,9 @@ def test_scientific_learning_exposes_completed_sibling_write_to_next_seed(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
 
-    frontier = loop.run_frontier_once(frontier_request)
-    first = loop.run_next_seed(seed_request)
-    second = loop.run_next_seed(seed_request)
+    frontier = learning_compat.run_frontier_once(loop, frontier_request)
+    first = learning_compat.run_next_seed(loop, seed_request)
+    second = learning_compat.run_next_seed(loop, seed_request)
 
     assert len(frontier.seed_ids) == 2
     assert first is not None and first.disposition == "learned_belief"
@@ -1599,7 +1651,9 @@ def test_scientific_learning_exposes_completed_sibling_write_to_next_seed(
         == first.state_write.object_state_receipt.updates[0].object_id
     )
     calls = len(model.hypothesis_requests)
-    replay = loop.run_next_seed(seed_request.model_copy(update={"seed_id": frontier.seed_ids[1]}))
+    replay = learning_compat.run_next_seed(
+        loop, seed_request.model_copy(update={"seed_id": frontier.seed_ids[1]})
+    )
     assert replay is not None and replay.replayed
     assert len(model.hypothesis_requests) == calls
 
@@ -1616,8 +1670,8 @@ def test_scientific_learning_opens_one_existing_investigation_type(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
 
-    loop.run_frontier_once(frontier_request)
-    outcome = loop.run_next_seed(seed_request)
+    learning_compat.run_frontier_once(loop, frontier_request)
+    outcome = learning_compat.run_next_seed(loop, seed_request)
 
     assert outcome is not None and outcome.disposition == "investigation"
     assert len(outcome.investigation_ids) == 1
@@ -1644,8 +1698,8 @@ def test_scientific_learning_derives_empty_investigation_focus_from_basis(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
 
-    loop.run_frontier_once(frontier_request)
-    outcome = loop.run_next_seed(seed_request)
+    learning_compat.run_frontier_once(loop, frontier_request)
+    outcome = learning_compat.run_next_seed(loop, seed_request)
 
     assert outcome is not None and outcome.disposition == "investigation"
     basis_owner = model.hypothesis_requests[-1].trajectories[0].entries[0].object_id
@@ -1672,7 +1726,7 @@ def test_scientific_learning_accepts_derived_focus_from_more_than_eight_trajecto
     loop, frontier_request, seed_request = _runtime(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
-    frontier = loop.run_frontier_once(frontier_request)
+    frontier = learning_compat.run_frontier_once(loop, frontier_request)
     seed_row, _ = loop._claim_seed(
         seed_request.model_copy(update={"seed_id": frontier.seed_ids[0]})
     )
@@ -1785,14 +1839,14 @@ def test_completed_seed_does_not_starve_the_next_queued_seed(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
 
-    frontier = loop.run_frontier_once(frontier_request)
-    first = loop.run_next_seed(seed_request)
-    second = loop.run_next_seed(seed_request)
+    frontier = learning_compat.run_frontier_once(loop, frontier_request)
+    first = learning_compat.run_next_seed(loop, seed_request)
+    second = learning_compat.run_next_seed(loop, seed_request)
 
     assert len(frontier.seed_ids) == 2
     assert first is not None and first.seed_id == frontier.seed_ids[0]
     assert second is not None and second.seed_id == frontier.seed_ids[1]
-    assert loop.run_next_seed(seed_request) is None
+    assert learning_compat.run_next_seed(loop, seed_request) is None
 
 
 def test_new_runtime_does_not_claim_a_queued_seed_from_the_old_contract(
@@ -1807,7 +1861,7 @@ def test_new_runtime_does_not_claim_a_queued_seed_from_the_old_contract(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
 
-    frontier = loop.run_frontier_once(frontier_request)
+    frontier = learning_compat.run_frontier_once(loop, frontier_request)
     with connection_factory() as connection, connection.transaction():
         connection.execute(
             """
@@ -1818,7 +1872,7 @@ def test_new_runtime_does_not_claim_a_queued_seed_from_the_old_contract(
         )
 
     assert frontier.disposition == "queued"
-    assert loop.run_next_seed(seed_request) is None
+    assert learning_compat.run_next_seed(loop, seed_request) is None
     assert model.hypothesis_requests == []
 
 
@@ -1833,9 +1887,9 @@ def test_completed_previous_contract_is_not_executable_and_receipt_is_unchanged(
     loop, frontier_request, seed_request = _runtime(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
-    frontier = loop.run_frontier_once(frontier_request)
+    frontier = learning_compat.run_frontier_once(loop, frontier_request)
     request = seed_request.model_copy(update={"seed_id": frontier.seed_ids[0]})
-    loop.run_next_seed(request)
+    learning_compat.run_next_seed(loop, request)
     calls = (len(model.discovery_requests), len(model.hypothesis_requests))
     with connection_factory() as connection, connection.transaction():
         connection.execute(
@@ -1849,10 +1903,10 @@ def test_completed_previous_contract_is_not_executable_and_receipt_is_unchanged(
             (str(tenant), request.seed_id),
         ).fetchone()
     with pytest.raises(SemanticRunConflict, match="different contract version"):
-        loop.run_frontier_once(frontier_request)
-    assert loop.run_next_seed(request) is None
+        learning_compat.run_frontier_once(loop, frontier_request)
+    assert learning_compat.run_next_seed(loop, request) is None
     assert calls == (len(model.discovery_requests), len(model.hypothesis_requests))
-    assert loop.run_next_seed(seed_request) is None
+    assert learning_compat.run_next_seed(loop, seed_request) is None
     with connection_factory() as connection:
         assert (
             connection.execute(
@@ -1863,6 +1917,6 @@ def test_completed_previous_contract_is_not_executable_and_receipt_is_unchanged(
             == before
         )
     with pytest.raises(SemanticRunConflict, match="different contract version"):
-        loop.run_frontier_once(
-            frontier_request.model_copy(update={"max_meaningful_transitions": 32})
+        learning_compat.run_frontier_once(
+            loop, frontier_request.model_copy(update={"max_meaningful_transitions": 32})
         )

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "tenant_id": "tenant-synthetic",
+  "source_instance_id": "github:synthetic",
+  "connector_installation_id": "github-installation-synthetic",
+  "installation_generation": 3,
+  "enabled": false,
+  "source_type": "github",
+  "github_cloud_api_base_url": "https://api.github.com",
+  "github_app_id": 4001,
+  "provider_installation_id": 7001,
+  "provider_account_id": 8001,
+  "provider_account_type": "organization",
+  "allowed_repository_ids": [902, 501],
+  "approved_closed_history_days": 365,
+  "enabled_capabilities": ["pull_requests", "metadata", "issues", "contents"],
+  "credential_private_key_reference": {
+    "secret_id": "vault://synthetic/github/app-key"
+  },
+  "webhook_secret_reference": {
+    "secret_id": "vault://synthetic/github/webhook-secret"
+  },
+  "github_api_version": "2022-11-28",
+  "normalizer_policy_version": "github-normalizer-v1",
+  "adapter_policy_version": "github-adapter-v1",
+  "graph_policy_version": "github-graph-v1"
+}

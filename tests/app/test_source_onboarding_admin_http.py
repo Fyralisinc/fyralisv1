@@ -1,0 +1,480 @@
+from collections.abc import Mapping
+from concurrent.futures import ThreadPoolExecutor, TimeoutError
+from dataclasses import replace
+from threading import Event
+from urllib.parse import urlencode
+
+import pytest
+from pydantic import SecretStr
+
+from fyralis.app.source_onboarding_admin_http import (
+    SourceCardView,
+    SourceDetailView,
+    SourceOnboardingAdminHttpApp,
+    SourceOnboardingAdminHttpResponse,
+    SourceOnboardingMountedApp,
+    build_source_onboarding_admin_server,
+)
+
+
+class FakeController:
+    def __init__(self) -> None:
+        self.actions: list[tuple[str, int, str]] = []
+        self.detail = SourceDetailView(
+            key="slack",
+            name="Slack <primary>",
+            status="needs setup",
+            prerequisites=("Workspace admin approval", "A & B"),
+            current_step="Authorize the workspace",
+            next_action="Begin the bounded canary",
+            generation=7,
+            actions=("authorize", "start canary"),
+            authorization_ownership="customer_owned_app",
+            official_documentation_url="https://api.slack.com/authentication/oauth-v2",
+        )
+
+    def list_sources(self) -> tuple[SourceCardView, ...]:
+        return (
+            SourceCardView(
+                key="slack",
+                name="Slack <primary>",
+                status=self.detail.status,
+                summary="No workspace authority yet.",
+            ),
+            SourceCardView(
+                key="notion",
+                name="Notion",
+                status="active",
+                summary="Bounded pages are active.",
+            ),
+        )
+
+    def get_source(self, source_key: str) -> SourceDetailView | None:
+        return self.detail if source_key == "slack" else None
+
+    def apply_action(self, *, source_key: str, generation: int, action: str) -> None:
+        self.actions.append((source_key, generation, action))
+
+
+def _app(
+    controller: FakeController,
+    *,
+    mounted_apps: dict[str, SourceOnboardingMountedApp] | None = None,
+) -> SourceOnboardingAdminHttpApp:
+    tokens = iter(("session-secret", "csrf-secret"))
+    return SourceOnboardingAdminHttpApp(
+        controller,
+        bootstrap_token=SecretStr("bootstrap-secret"),
+        origin="http://127.0.0.1:9080",
+        secure_cookie=False,
+        token_factory=lambda: next(tokens),
+        mounted_apps=mounted_apps,
+    )
+
+
+def _login(app: SourceOnboardingAdminHttpApp) -> tuple[str, str]:
+    response = app.handle(
+        "POST",
+        "/session",
+        {"Content-Type": "application/x-www-form-urlencoded"},
+        b"token=bootstrap-secret",
+    )
+    assert response.status == 303
+    cookie = response.headers["Set-Cookie"].split(";", 1)[0]
+    assert "HttpOnly" in response.headers["Set-Cookie"]
+    assert "SameSite=Lax" in response.headers["Set-Cookie"]
+    assert "SameSite=Strict" not in response.headers["Set-Cookie"]
+    return cookie, "csrf-secret"
+
+
+def test_bootstrap_token_is_accepted_only_as_exact_post_body_and_never_rendered() -> None:
+    app = _app(FakeController())
+
+    login = app.handle("GET", "/", {}, b"")
+    assert login.status == 200
+    assert 'type="password"' in login.body.decode()
+    assert "bootstrap-secret" not in login.body.decode()
+    query_attempt = app.handle("GET", "/sources?token=bootstrap-secret", {}, b"")
+    assert query_attempt.status == 401
+    assert app.handle("GET", "/session?token=bootstrap-secret", {}, b"").status == 405
+    assert (
+        app.handle(
+            "POST",
+            "/session?token=bootstrap-secret",
+            {"Content-Type": "application/x-www-form-urlencoded"},
+            b"token=bootstrap-secret",
+        ).status
+        == 400
+    )
+    assert (
+        app.handle(
+            "POST",
+            "/session",
+            {"Content-Type": "application/x-www-form-urlencoded"},
+            b"token=wrong",
+        ).status
+        == 401
+    )
+
+    cookie, _csrf = _login(app)
+    assert app.handle("GET", "/", {"Cookie": cookie}, b"").headers["Location"] == "/sources"
+    assert (
+        app.handle(
+            "POST",
+            "/session",
+            {"Content-Type": "application/x-www-form-urlencoded"},
+            b"token=bootstrap-secret",
+        ).status
+        == 401
+    )
+    sources = app.handle("GET", "/sources", {"Cookie": cookie}, b"")
+    assert sources.status == 200
+    text = sources.body.decode()
+    assert "Slack &lt;primary&gt;" in text
+    assert "needs setup" in text
+    assert "Notion" in text
+    assert "bootstrap-secret" not in text
+    assert "session-secret" not in text
+    assert "csrf-secret" not in text
+    assert "bootstrap-secret" not in repr(sources)
+    assert "Status: needs setup" in text
+    assert "Workspace admin approval" in text
+    assert "A &amp; B" in text
+    assert "Setup is unavailable in this server." in text
+    assert "/setup" not in text
+    assert "<main" in text
+    assert "<script" not in text
+
+
+def test_source_detail_is_accessible_escaped_and_carries_csrf_action_fields() -> None:
+    app = _app(FakeController())
+    cookie, csrf = _login(app)
+
+    detail = app.handle("GET", "/sources/slack", {"Cookie": cookie}, b"")
+    assert detail.status == 200
+    text = detail.body.decode()
+    assert "Slack &lt;primary&gt;" in text
+    assert "Workspace admin approval" in text
+    assert "A &amp; B" in text
+    assert "Authorize the workspace" in text
+    assert "Begin the bounded canary" in text
+    assert "Authorization ownership: <b>customer owned app</b>" in text
+    assert 'href="https://api.slack.com/authentication/oauth-v2"' in text
+    assert f'name="csrf_token" value="{csrf}"' in text
+    assert 'name="source_key" value="slack"' in text
+    assert 'name="generation" value="7"' in text
+    assert 'name="action" value="authorize"' in text
+    assert app.handle("GET", "/sources/missing", {"Cookie": cookie}, b"").status == 404
+
+
+def test_source_action_requires_session_origin_csrf_and_exact_form() -> None:
+    controller = FakeController()
+    app = _app(controller)
+    cookie, csrf = _login(app)
+    body = urlencode(
+        {
+            "csrf_token": csrf,
+            "source_key": "slack",
+            "generation": "7",
+            "action": "start canary",
+        }
+    ).encode()
+    headers = {
+        "Cookie": cookie,
+        "Origin": "http://127.0.0.1:9080",
+        "Content-Type": "application/x-www-form-urlencoded; charset=utf-8",
+    }
+
+    assert app.handle("POST", "/sources/action", {}, body).status == 401
+    assert (
+        app.handle(
+            "POST",
+            "/sources/action",
+            {**headers, "Origin": "https://evil.invalid"},
+            body,
+        ).status
+        == 403
+    )
+    bad_csrf = body.replace(b"csrf-secret", b"wrong")
+    assert app.handle("POST", "/sources/action", headers, bad_csrf).status == 403
+    assert (
+        app.handle(
+            "POST",
+            "/sources/action",
+            {**headers, "Content-Type": "application/json"},
+            body,
+        ).status
+        == 415
+    )
+
+    accepted = app.handle("POST", "/sources/action", headers, body)
+    assert accepted.status == 303
+    assert accepted.headers["Location"] == "/sources/slack"
+    assert controller.actions == [("slack", 7, "start canary")]
+
+
+@pytest.mark.parametrize(
+    ("status", "action"),
+    [
+        ("Needs setup", "Connect"),
+        ("Authority verified", "Continue setup"),
+        ("Scope selected", "Continue setup"),
+        ("Ready to activate", "Continue setup"),
+        ("Initial sync", "View connection"),
+        ("Healthy", "View connection"),
+        ("Paused", "Review connection"),
+        ("Action required", "Review connection"),
+        ("Disconnected", "Review connection"),
+    ],
+)
+def test_mounted_source_flow_reuses_hub_session_and_csrf_without_exposing_it(
+    status: str,
+    action: str,
+) -> None:
+    class Mounted:
+        def __init__(self) -> None:
+            self.calls: list[tuple[str, str, str]] = []
+
+        def allows_unauthenticated(self, method: str, path: str) -> bool:
+            return method == "GET" and path == "/oauth/callback?state=valid"
+
+        def handle(
+            self,
+            method: str,
+            path: str,
+            headers: Mapping[str, str],
+            body: bytes,
+            *,
+            csrf_token: str,
+        ) -> SourceOnboardingAdminHttpResponse:
+            del headers, body
+            self.calls.append((method, path, csrf_token))
+            return SourceOnboardingAdminHttpResponse(
+                200,
+                {"Content-Type": "text/plain", "Cache-Control": "no-store"},
+                b"mounted source setup\n",
+            )
+
+    mounted = Mounted()
+    controller = FakeController()
+    controller.detail = replace(controller.detail, status=status)
+    app = _app(controller, mounted_apps={"slack": mounted})
+
+    assert app.handle("GET", "/sources/slack/setup", {}, b"").status == 401
+    assert (
+        app.handle("GET", "/sources/slack/setup/oauth/callback?state=valid", {}, b"").status == 401
+    )
+    public_callback = app.handle("GET", "/oauth/slack/callback?state=valid", {}, b"")
+    assert public_callback.status == 200
+    cookie, _csrf = _login(app)
+    hub = app.handle("GET", "/sources", {"Cookie": cookie}, b"")
+    assert hub.status == 200
+    hub_html = hub.body.decode()
+    assert (
+        f'href="/sources/slack/setup" aria-label="{action}: Slack &lt;primary&gt;">{action}</a>'
+    ) in hub_html
+    assert f"Status: {status}" in hub_html
+    assert "Workspace admin approval" in hub_html
+    assert "/sources/notion/setup" not in hub_html
+    assert all(secret not in hub_html for secret in ("session-secret", "csrf-secret"))
+    setup = app.handle("GET", "/sources/slack/setup", {"Cookie": cookie}, b"")
+    assert setup.status == 200
+    assert setup.body == b"mounted source setup\n"
+    detail = app.handle("GET", "/sources/slack", {"Cookie": cookie}, b"")
+    assert '/sources/slack/setup">Continue setup</a>' in detail.body.decode()
+
+    response = app.handle("GET", "/sources/slack/setup/authorize", {"Cookie": cookie}, b"")
+    assert response.status == 200
+    assert response.body == b"mounted source setup\n"
+    assert mounted.calls == [
+        ("GET", "/oauth/callback?state=valid", ""),
+        ("GET", "/", "csrf-secret"),
+        ("GET", "/authorize", "csrf-secret"),
+    ]
+    assert app.handle("GET", "/sources/notion/setup", {"Cookie": cookie}, b"").status == 404
+
+
+def test_mounted_html_inherits_hub_security_headers_and_accessible_styles() -> None:
+    class Mounted:
+        def allows_unauthenticated(self, method: str, path: str) -> bool:
+            return False
+
+        def handle(
+            self,
+            method: str,
+            path: str,
+            headers: Mapping[str, str],
+            body: bytes,
+            *,
+            csrf_token: str,
+        ) -> SourceOnboardingAdminHttpResponse:
+            del method, path, headers, body, csrf_token
+            return SourceOnboardingAdminHttpResponse(
+                200,
+                {"Content-Type": "text/html; charset=utf-8"},
+                b"<!doctype html><html><head><title>Setup</title></head><body>setup</body></html>",
+            )
+
+    app = _app(FakeController(), mounted_apps={"slack": Mounted()})
+    cookie, _csrf = _login(app)
+    response = app.handle("GET", "/sources/slack/setup", {"Cookie": cookie}, b"")
+
+    assert response.status == 200
+    assert response.headers["Cache-Control"] == "no-store"
+    assert response.headers["X-Frame-Options"] == "DENY"
+    assert "default-src 'none'" in response.headers["Content-Security-Policy"]
+    assert b":focus-visible" in response.body
+
+
+def test_miro_provider_callback_reaches_mounted_app_without_hub_session() -> None:
+    class Mounted:
+        def allows_unauthenticated(self, method: str, path: str) -> bool:
+            return method == "GET" and path == "/oauth/callback?state=valid&code=code"
+
+        def handle(
+            self,
+            method: str,
+            path: str,
+            headers: Mapping[str, str],
+            body: bytes,
+            *,
+            csrf_token: str,
+        ) -> SourceOnboardingAdminHttpResponse:
+            del headers, body
+            assert (method, path, csrf_token) == (
+                "GET",
+                "/oauth/callback?state=valid&code=code",
+                "",
+            )
+            return SourceOnboardingAdminHttpResponse(200, {}, b"Miro connected")
+
+    app = _app(FakeController(), mounted_apps={"miro": Mounted()})
+
+    response = app.handle("GET", "/oauth/miro/callback?state=valid&code=code", {}, b"")
+
+    assert response.status == 200
+    assert response.body == b"Miro connected"
+
+
+def test_responses_have_secure_headers_body_bounds_and_loopback_server_default() -> None:
+    app = _app(FakeController())
+    cookie, _csrf = _login(app)
+    response = app.handle("GET", "/sources", {"Cookie": cookie}, b"")
+    assert response.headers["Cache-Control"] == "no-store"
+    assert response.headers["X-Content-Type-Options"] == "nosniff"
+    assert response.headers["X-Frame-Options"] == "DENY"
+    assert response.headers["Referrer-Policy"] == "same-origin"
+    assert "frame-ancestors 'none'" in response.headers["Content-Security-Policy"]
+    assert (
+        app.handle(
+            "POST",
+            "/session",
+            {"Content-Type": "application/x-www-form-urlencoded"},
+            b"x" * 65_537,
+        ).status
+        == 413
+    )
+
+    server = build_source_onboarding_admin_server(app)
+    assert server.server_address[0] == "127.0.0.1"
+    server.server_close()
+    try:
+        build_source_onboarding_admin_server(app, host="0.0.0.0")
+    except ValueError as error:
+        assert "loopback" in str(error)
+    else:
+        raise AssertionError("non-loopback bind was accepted")
+    tls_server = build_source_onboarding_admin_server(app, host="0.0.0.0", allow_non_loopback=True)
+    assert tls_server.server_address[0] == "0.0.0.0"
+    tls_server.server_close()
+
+
+@pytest.mark.parametrize(
+    ("method", "target"),
+    [
+        ("GET", "/sources/slack/setup"),
+        ("GET", "/oauth/slack/callback?state=valid"),
+        ("GET", "/sources/slack"),
+        ("GET", "/sources"),
+        ("POST", "/sources/action"),
+    ],
+)
+def test_mounted_source_mutation_serializes_callbacks_actions_and_reads(
+    method: str,
+    target: str,
+) -> None:
+    entered = Event()
+    release = Event()
+    second_started = Event()
+
+    class Mounted:
+        def allows_unauthenticated(self, method: str, path: str) -> bool:
+            return True
+
+        def handle(
+            self,
+            method: str,
+            path: str,
+            headers: Mapping[str, str],
+            body: bytes,
+            *,
+            csrf_token: str,
+        ) -> SourceOnboardingAdminHttpResponse:
+            if path == "/hold":
+                entered.set()
+                assert release.wait(5)
+            return SourceOnboardingAdminHttpResponse(200, {}, b"source result")
+
+    app = _app(FakeController(), mounted_apps={"slack": Mounted(), "notion": Mounted()})
+    cookie, csrf = _login(app)
+    headers = {
+        "Cookie": cookie,
+        "Origin": "http://127.0.0.1:9080",
+        "Content-Type": "application/x-www-form-urlencoded",
+    }
+    body = urlencode(
+        {
+            "csrf_token": csrf,
+            "source_key": "slack",
+            "generation": "7",
+            "action": "authorize",
+        }
+    ).encode()
+
+    def second_request() -> SourceOnboardingAdminHttpResponse:
+        second_started.set()
+        return app.handle(method, target, headers, body)
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        first = executor.submit(app.handle, "POST", "/sources/slack/setup/hold", headers, b"")
+        try:
+            assert entered.wait(5)
+            second = executor.submit(second_request)
+            assert second_started.wait(5)
+            with pytest.raises(TimeoutError):
+                second.result(timeout=0.05)
+            if target != "/sources":
+                # A source-local request does not block another source's callback.
+                assert app.handle("GET", "/oauth/notion/callback", {}, b"").status == 200
+        finally:
+            release.set()
+        assert first.result(timeout=5).status == 200
+        assert second.result(timeout=5).status in {200, 303}
+
+
+@pytest.mark.parametrize("target", ["/sources", "/sources/slack/setup"])
+def test_unauthenticated_get_guides_native_login_without_weakening_mutations(target: str) -> None:
+    controller = FakeController()
+    app = _app(controller)
+    denied = app.handle("GET", target, {}, b"")
+    assert denied.status == 401
+    assert b'<a href="/">Sign in' in denied.body
+    assert b"bootstrap-secret" not in denied.body
+    mutation = app.handle("POST", "/sources/action", {}, b"")
+    assert mutation.status == 401
+    assert controller.actions == []
+    login = app.handle("GET", "/", {}, b"")
+    assert login.status == 200 and b'form method="post" action="/session"' in login.body
+    cookie, _csrf = _login(app)
+    corrected = app.handle("GET", "/sources", {"Cookie": cookie}, b"")
+    assert corrected.status == 200 and b"Slack" in corrected.body

@@ -48,6 +48,7 @@ from fyralis.semantic_loop import (
     ScientificLearningFrontierRequest,
     ScientificLearningSeedRequest,
     SemanticRunRequest,
+    learning_compat,
     make_object_local_state_entry_effect,
     make_object_local_state_entry_mutation,
 )
@@ -141,6 +142,8 @@ class WorldModelLearningPhaseReceipt(Contract):
             "learned_belief",
             "admission_rejected",
             "reviewed_without_change",
+            "inquiry_resolved",
+            "inquiry_rejected",
         ],
         ...,
     ]
@@ -399,7 +402,7 @@ class ScientificLearningWorldModelRunner:
                 learning_scope="world-model-corpus",
                 principal=principal,
             )
-            frontier = self._loop.run_frontier_once(frontier_request)
+            frontier = learning_compat.run_frontier_once(self._loop, frontier_request)
             seed_requests = tuple(
                 ScientificLearningSeedRequest(
                     tenant_id=tenant_id,
@@ -411,14 +414,20 @@ class ScientificLearningWorldModelRunner:
                 )
                 for seed_id in frontier.seed_ids
             )
-            outcomes = () if not seed_requests else self._loop.run_seed_batch(seed_requests)
+            outcomes = (
+                ()
+                if not seed_requests
+                else learning_compat.run_seed_batch(self._loop, seed_requests)
+            )
             completed = tuple(item for item in outcomes if item is not None)
             after_calls = (
                 len(self._model.discovery_requests),
                 len(self._model.hypothesis_requests),
             )
-            frontier_replay = self._loop.run_frontier_once(frontier_request)
-            replayed_seeds = tuple(self._loop.run_next_seed(request) for request in seed_requests)
+            frontier_replay = learning_compat.run_frontier_once(self._loop, frontier_request)
+            replayed_seeds = tuple(
+                learning_compat.run_next_seed(self._loop, request) for request in seed_requests
+            )
             replay_call_free = (
                 after_calls
                 == (

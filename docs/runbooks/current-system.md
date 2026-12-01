@@ -32,9 +32,9 @@ Git. No database or model is automatically started by setup.
   `PYTHONPATH=.:src uv run python -m demo.rook.server --help`.
 - Rook ingestion/testing: `scripts/run_rook_demo.py` and its existing checkpoint controls.
 - Migrations: `PYTHONPATH=.:src uv run python scripts/migrate.py` against an explicitly selected
-  database. The manifest contains 80 unchanged historical migrations plus synthesized-provenance and Learning
-  recovery repairs (82 total). Only the declared current component order is supported. No retained
-  or cloud database was migrated during cleanup.
+  database. The current manifest contains 133 append-only migrations through Learning 088.
+  Only the declared component order is supported. This Learning repair migrated disposable test
+  databases; it did not migrate a retained/company database.
 
 The demonstration database is local state, not a portable database bundled with the repository.
 The existing preview process remains attached to its prior checkout. Launch a new process from
@@ -46,9 +46,45 @@ this checkout when testing the consolidated server; don't infer that the old pre
 caller-supplied; constructing the application makes no model call. An explicit empty capability
 set remains empty. The default capability set is applied only when the argument is omitted.
 
-The background Learning worker currently runs standalone frontier/seed passes. The continuous
-native conversation and shared-identity batch runner are available implementations selected by
-particular callers and qualification harnesses; they are not silently activated by cleanup.
+The background Learning worker uses a continuous native tool session per frozen pass. It retains
+accepted question outcomes independently, recovers acknowledged publication failures and replays
+completed passes without model calls, and never
+falls back to standalone calls after an interrupted session. Apply migrations through 088 before
+running the current Learning runtime (contract v47/prompt 59/native effect 7). The v44
+per-investigation conversation experiment failed its live completion/efficiency gate and is
+retired; historical receipts retain their original multi-session counts. The native pass saves
+its complete provisional account before publication rules/acknowledgment. After rules arrive,
+prefer combined account/effect submission for a new or refreshed account; an invalid effect
+retains that account. New material requires a refreshed account. The existing checkpoint tool
+remains an enabled adapter to the same save kernel. Standalone canonical wire 6 APIs remain
+explicit component/evaluation entry points; historical standalone journals are preserved and
+not adopted into a new native conversation. See the
+[provider-free redesign proof](../reports/learning-redesign-20261011.md) for qualified boundaries
+and the separate paid/autonomous/production gates. The
+shared-identity batch runner is selected by its caller. Native Search has no per-question
+three-round ceiling: four selected questions share the existing 128-tool allowance and provider
+deadline. Base Search breadth is independent of ordinal; explicit expand=true widens its
+bounded envelope when the information need calls for it. Complete selected history/source reads
+use `read_learning_history` / `read_learning_source` with exact cursors and full record bodies.
+Search acquisition issues authoritative source pages from its loaded material and records them
+only when complete evidence objects were delivered identically in the current question; partial coverage retains
+its pending cursor. History paging authorizes a visible page plus one continuation record.
+Goal orientation captures current retrieval cutoffs without acquiring an unused company Search
+packet. Author-support construction is batched within each operation and remains keyed by each
+Goal's own Evidence IDs; every Goal version/access and feedback dependency check remains active.
+Include both tools in the provider enabled-tools list. New pages require a refreshed explanation;
+unfinished selected scopes block submission. Historical v36 paused contexts retain their original
+semantics on explicit resumption. Tool exhaustion saves an explicit
+`budget_paused` checkpoint with issued context, explanation and the unexecuted next step;
+it does not publish a judgment or create an inquiry merely because resources ran out.
+If an acknowledged new inquiry cannot fit the tenant's existing 1,000-open cap, its seed stays
+unfinished and the pass/job reports `publication_pending`. Its research, sources and explanation
+remain in the existing journals; other selected questions can finish. Use the existing job
+inspection and explicit recovery command after space becomes available through supported closure
+or reuse. Recovery retries the same publication with current authorization and no model call.
+This is separate from `budget_paused`; normal polling does not retry the waiting job. Existing
+intake capacity enforcement is unchanged. See the
+[publication recovery report](../reports/learning-publication-pending-20261009.md).
 Source ingestion keeps its reviewed/provider-grounded identity and readiness boundaries.
 
 Runtime call budgets and receipts live in `fyralis.providers.model_budget`, with accounting in
@@ -84,6 +120,11 @@ Archived duplicate/evidence manifests provide checksums and recovery locations.
 
 ### Current-command selection and receipts
 
+State staging now uses mechanical validation (v94/v95). A valid stage is immediately ready; no
+semantic comparison acknowledgments are required or accepted. Restage a corrected complete proposal
+or amend candidate fields using its digest. Changes to issued context require a fresh digest.
+Prepare a new live preflight before using these prompt bytes; original Alpen remains paused.
+
 `run_current.py` uses the resolved `RuntimeApplication.config`, the current inline Search
 prompt/protocol pair and `SharedIdentityBatchRunner`. It consumes Evidence already staged through
 `append_for_identity`; it does not infer identity authority from an ordinary source import.
@@ -92,20 +133,34 @@ configuration, principal/source controls, actual prompts and response schemas, r
 receipts and provider diagnostics under a new private directory. Resume uses a new receipt
 directory with the same tenant, principal and source IDs; application journals own replay.
 
-Independent Learning explicitly selects standalone frontier/seed execution with the five-batch
-cadence. Continuous native Learning remains a qualified experimental service, not an implicit
-fallback or runtime flag. Its activation and real-account automatic-identity adoption have
-separate source-to-answer acceptance gates in the cleanup behavior-change plan.
+Soundness repair (2026-09-21): apply the registered workflow migration007 before running this
+updated application. Native v94/v95 staging requires a fresh company preflight; never reuse an
+older preflight as if its prompt contract changed. Interrupted nonterminal shared sessions preserve
+their run ID and archive the interruption on continuation; terminal semantic sessions require
+explicit reassessment. Inspect `partial_batches` as well as completed counts: a rejected Goal with
+valid sibling State is partial and stops the company canary. Company-v1 reserves physical calls
+against the frozen preflight across process/receipt-directory changes, including unknown usage.
+The original Alpen run remains paused; this repair does not authorize or perform its resume.
 
-### Failed Learning recovery
+Independent Learning uses the continuous native pass with the five-batch cadence. Explicit
+standalone frontier/seed APIs remain bounded component/evaluation entry points. They are never
+an automatic fallback after a native failure. Provider-free continuation gates do not qualify
+live insight quality, real-account source-to-answer behavior or production operation.
+
+### Failed or budget-paused Learning recovery
 
 Inspect a job without a model call or receipt-directory mutation:
 `PYTHONPATH=src:. uv run python scripts/run_current.py learning-status --tenant TENANT --principal PRINCIPAL --job-id JOB`.
 The same principal, access scope and workflow digest must own the job. The response lists recovery
-blockers and prior failures. `resume-learning` accepts the same scope/job arguments plus
+blockers and preserved prior results. `resume-learning` accepts the same scope/job arguments plus
 `--authorize-live --receipts NEW_DIRECTORY`. It takes the normal worker lock and preserves the
-failed result in `recovery_history` before reopening eligible work. Unfinished, indeterminate or
-native-pass work is refused. Ordinary polling never automatically retries failed jobs.
+previous result in `recovery_history` before reopening eligible work. A budget-paused native
+pass resumes only its unfinished selected questions under the same frozen snapshot, after
+reauthorizing saved material; discovery and completed siblings are not repeated. An ordinary
+timeout, transport interruption or unfinished uncheckpointed native session remains refused.
+Acknowledged publication can still recover without a new model call. Ordinary polling never
+automatically retries failed or budget-paused jobs. Historical standalone journals are not
+adopted into a new native conversation.
 
 Provider-aware composition sizes semantic leases above every allowed Search/finalization/repair
 call and workflow leases above semantic ownership. Explicit shorter settings are rejected.

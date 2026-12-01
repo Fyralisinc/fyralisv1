@@ -1,0 +1,19 @@
+{
+  "reason": "Existing prompt-version/default coherence regression caught the typed config default still on v91. Align default and its public snapshot; no field or schema shape change.",
+  "reviewed_exact_substitution": {
+    "semantic-state-backed-answering-v91-focused-state-answers": "semantic-state-backed-answering-v92-state-reconciliation"
+  },
+  "files": {
+    "src/fyralis/semantic_loop/types.py": {
+      "before": "4499a03c666f3c5d6749038099e41f6bc35eab1002684bafd7e1114295f00a4d",
+      "after": "eb071b2afcb7fbc1e25f41c0c4097b4fb0a8accca650797be126aa3c403d84d0"
+    },
+    "architecture/public_api_snapshot.json": {
+      "before": "b35e16da5af333cb9f34ee3533be77260ed8e3f779d7830ab31f38cab49ed472",
+      "after": "3968498ac71ffecdaf6ac8b56bc7e639f148dcc49f4327a5e000378fece9a75d"
+    }
+  },
+  "fingerprints_updated": 32,
+  "prior_assertions_preserved": true,
+  "interrupted_audit_not_passing_proof": true
+}

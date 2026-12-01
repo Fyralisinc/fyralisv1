@@ -1,0 +1,208 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: onboarding-state
+  namespace: local-qualification
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: notion-webhook
+  namespace: local-qualification
+rules:
+- apiGroups:
+  - ''
+  resourceNames:
+  - notion-webhook-signing
+  resources:
+  - secrets
+  verbs:
+  - patch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: onboarding
+  namespace: local-qualification
+rules:
+- apiGroups:
+  - ''
+  resourceNames:
+  - slack-app
+  - jira-publisher-app
+  - jira-token
+  - slack-token
+  - slack-signing-secret
+  - notion-token
+  - notion-webhook-signing
+  - miro-token
+  - fireflies-api-token
+  - fireflies-webhook
+  - grafana-api-token
+  - grafana-webhook
+  - figma-api-token
+  - figma-webhook
+  - discord-bot-token
+  - telegram-app-credentials
+  - ashby-api-token
+  - hibob-service-user
+  - ashby-webhook
+  - hibob-webhook
+  resources:
+  - secrets
+  verbs:
+  - patch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: onboarding-miro-app
+  namespace: local-qualification
+rules:
+- apiGroups:
+  - ''
+  resourceNames:
+  - miro-app
+  resources:
+  - secrets
+  verbs:
+  - patch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: onboarding-notion-app
+  namespace: local-qualification
+rules:
+- apiGroups:
+  - ''
+  resourceNames:
+  - notion-app
+  resources:
+  - secrets
+  verbs:
+  - patch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: source-runtime
+  namespace: local-qualification
+rules:
+- apiGroups:
+  - ''
+  resourceNames:
+  - jira-token
+  - slack-token
+  - notion-token
+  - miro-token
+  resources:
+  - secrets
+  verbs:
+  - patch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: notion-webhook
+  namespace: local-qualification
+subjects:
+- kind: ServiceAccount
+  name: notion-webhook
+  namespace: local-qualification
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: notion-webhook
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: onboarding
+  namespace: local-qualification
+subjects:
+- kind: ServiceAccount
+  name: onboarding
+  namespace: local-qualification
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: onboarding
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: onboarding-miro-app
+  namespace: local-qualification
+subjects:
+- kind: ServiceAccount
+  name: onboarding
+  namespace: local-qualification
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: onboarding-miro-app
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: onboarding-notion-app
+  namespace: local-qualification
+subjects:
+- kind: ServiceAccount
+  name: onboarding
+  namespace: local-qualification
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: onboarding-notion-app
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: source-runtime
+  namespace: local-qualification
+subjects:
+- kind: ServiceAccount
+  name: source-runtime
+  namespace: local-qualification
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: source-runtime
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: notion-webhook
+  namespace: local-qualification
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: onboarding
+  namespace: local-qualification
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: source-runtime
+  namespace: local-qualification
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: telegram-private
+  namespace: local-qualification
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

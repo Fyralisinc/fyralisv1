@@ -1,0 +1,81 @@
+{
+  "schema_version": "miro-safe-read-recovery-proof-v1",
+  "qualified_on": "2026-11-16",
+  "status": "provider-free-native-read-recovery-qualified-not-deployed",
+  "requirement": "Bounded safe GET outages recover through existing supervision; auth/authority/cursor and one-use OAuth ambiguity remain fenced.",
+  "affected_paths": [
+    "MiroReadOnlyClientV1.read",
+    "MiroNativeAcquisitionRunnerV1",
+    "PostgresMiroCheckpointStore",
+    "SourceActivationSupervisorV1",
+    "retryable_source_transport_failure"
+  ],
+  "native_gate": {
+    "test": "tests/app/test_miro_read_recovery_postgres.py",
+    "passed": true,
+    "nonowner_source_runtime": true,
+    "same_checkpoint_after_exhausted_429": true,
+    "validated_wait_before_retry": true,
+    "restart_from_persisted_page_one": true,
+    "complete_raw_captures": 4,
+    "healthy_after_completion": true,
+    "later_401_action_required_survives_restart": true,
+    "credential_found_in_private_child_output": false,
+    "receipt": "miro-read-recovery-receipt-20261116T072503Z.json"
+  },
+  "component_gate": {
+    "test": "tests/app/test_miro_read_transport_recovery.py",
+    "bounded_429_503_network_recovery": true,
+    "peer_progress": true,
+    "auth_access_cursor_fencing": true,
+    "nested_oauth_error_not_retryable": true,
+    "existing_http_retry_bound_and_one_refresh_compatibility": true,
+    "private_log": "miro-read-transport-green-20261116T072124Z.log"
+  },
+  "static": {
+    "ruff": true,
+    "mypy_source_files": 4
+  },
+  "source_sha256": {
+    "src/fyralis/connectors/miro/errors.py": "3076d89988438b8558a2a76a35d223f3fd22dc213ffda95bd46c70e46dca04b5",
+    "src/fyralis/connectors/miro/native.py": "47bee9fc5852dba1586cf7bec1203f8ee46c1c40916c8bd8d4d7dfef4c9b902c",
+    "src/fyralis/app/source_transport_recovery.py": "5297b8d642072981387a67945f54aba7988baea2117d0fe02bd4799414a3dcd9",
+    "src/fyralis/app/source_activation_supervisor.py": "88222e045420613315f05bc3122bfdd1f15c0eb58427b72e743af749ca9e2e60",
+    "tests/app/test_miro_read_transport_recovery.py": "1b57710608db7c1ecf42f7b34fddc78a48cd3d140321ea4bb3206a8542f682d2",
+    "tests/app/test_miro_read_recovery_postgres.py": "81560d73583cb436c1ada4c67d138825f1f10f7f439ffb7d38109a1968589b12"
+  },
+  "preserved": [
+    "SourceHttpError catch compatibility",
+    "existing request/page/byte/backoff limits",
+    "source generations and durable cursor identities",
+    "terminal authentication/authority errors",
+    "all historical raw/checkpoint receipts"
+  ],
+  "removed_now": [
+    "Miro safe read outages escaping as unclassified generic HTTP outages"
+  ],
+  "not_changed": [
+    "database schema/grants",
+    "runtime allowances",
+    "provider configuration",
+    "live credentials",
+    "production deployment"
+  ],
+  "failed_attempts_preserved": [
+    "miro-read-transport-red-20261116.log",
+    "miro-read-recovery-native-20261116T072347Z.log"
+  ],
+  "corrections_to_proof": [
+    "Fixture network opener must raise URLError rather than treat it as bytes.",
+    "503 uses the existing bounded shared backoff; only429 consumes its validated Retry-After.",
+    "The direct native provider rejects ACTION_REQUIRED authority; the role factory may filter it before construction."
+  ],
+  "remaining": [
+    "Actual Miro onboarding/canary/app custody integration and managed deployment.",
+    "Real provider authorization, backfill/live polling, current pre-Think and reviewed successor qualification.",
+    "Shared target-cloud release qualification."
+  ],
+  "provider_calls": 0,
+  "think_enabled": false,
+  "route_release_enabled": false
+}

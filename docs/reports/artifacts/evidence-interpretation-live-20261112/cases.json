@@ -1,0 +1,22 @@
+{
+  "negative": {
+    "company": "CementCo",
+    "state": "CementCo: Maya checks supplier bills against delivery records. Bill B-017 records 17 tonnes. In reply to 'Can you share the receiving note or point me to it?', Maya reports: 'I checked receiving note R-41 in the receiving binder after my voice note. It records 15.5 metric tonnes for B-017. I need to correct my earlier 16 figure; I had not checked it. I can point you to R-41, but I cannot supply the original. The quantity difference is still unsettled, and B-017 remains on hold.' The original receiving note has not been inspected by Fyralis; approval and payment remain unknown.",
+    "answered_question": "Can you share the receiving note or point me to it?",
+    "requested_outcome": "Update the quantity account and choose the next useful evidence step after Maya's reply.",
+    "materiality": "Keep the billed, reported received and verified quantities separate when explaining the held bill. Choose whether any additional human contact is worthwhile."
+  },
+  "positive": {
+    "company": "Alpen",
+    "state": "Alpen: Maya implemented release A-204. Its issue was marked complete Monday, but deployment happened Thursday. Two earlier releases A-197 and A-201 also had gaps between issue completion and deployment. The tracker records implementation completion and deployment timestamps but no intervening steps or explanation. Maya participated in implementation and deployment of A-204. The recorded statuses alone do not establish what was happening during the gap.",
+    "requested_outcome": "Understand the work represented by this release record and choose a useful next evidence step.",
+    "materiality": "Explain the recurring difference between issue completion and deployment so colleagues can interpret progress and coordination. There need not be a failure, Goal or immediate financial payoff."
+  },
+  "digital": {
+    "company": "AlpenTiming",
+    "state": "AlpenTiming: Maya checks reported request timings. The monitoring log reports 17 milliseconds for request R-17. In reply to 'Can you share the trace or point me to it?', Maya says: 'I checked trace T-08 after my initial note. It records 15.5 ms for R-17. I cannot provide the original trace. I do not know why the two readings differ or whether they used the same measurement boundary.' Fyralis has not inspected trace T-08. Incident cause, comparability of the measurements and a speed improvement remain unknown.",
+    "answered_question": "Can you share the trace or point me to it?",
+    "requested_outcome": "Update the timing account and choose the next useful evidence step after Maya's reply.",
+    "materiality": "Explain the recorded durations accurately without treating a reported difference as a verified incident or speed improvement. Choose whether any additional human contact is worthwhile."
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "tenant_id": "synthetic-media-reading",
+  "source_instance_id": "synthetic-media",
+  "document_key": "media/bill-photo.png",
+  "revision_key": "interpretation:fd981903394933415782549178c9e0b3e666076331fd49c0bccaf918cbe9cfce",
+  "predecessor_revision_key": null,
+  "revision_order": 1,
+  "title": "bill-photo.png",
+  "source_locator": "fyralis://synthetic-media/bill-photo.png",
+  "mime_type": "image/png",
+  "source_created_at": null,
+  "source_updated_at": null,
+  "author_locator": null,
+  "access": {
+    "tenant_id": "synthetic-media-reading",
+    "required_compartments": []
+  },
+  "entitlement": {
+    "capability": "fine_grained",
+    "tenant_visible": false,
+    "allowed_principal_ids": [
+      "synthetic-reader"
+    ],
+    "allowed_group_ids": [],
+    "source_acl_version": null,
+    "observed_at": "2026-11-11T23:31:31.018847Z"
+  },
+  "is_deleted": false,
+  "is_complete": true,
+  "raw_content_digest": "9fa49f4bd3420a6d55c40fb5c826e2f9290e0b03a7d85c166d01970dba729f65",
+  "blocks": [
+    {
+      "kind": "heading",
+      "text": "Machine-derived media: whole",
+      "native_block_id": "media:unit:1:heading",
+      "parent_native_block_id": null,
+      "heading_level": 1,
+      "source_locator": "fyralis://synthetic-media/bill-photo.png",
+      "attributes": []
+    },
+    {
+      "kind": "callout",
+      "text": "Machine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope.\nSource unit: whole ; coverage: complete.\nLimitations: The year is not stated beside the delivery-date correction.; The rate column does not explicitly state a per-unit basis.",
+      "native_block_id": "media:unit:1:coverage",
+      "parent_native_block_id": null,
+      "heading_level": null,
+      "source_locator": "fyralis://synthetic-media/bill-photo.png",
+      "attributes": []
+    },
+    {
+      "kind": "paragraph",
+      "text": "Derived text:\nSYNTHETIC BILL - Quarry Materials\nBill B-017\nDocument date: 2026-11-08",
+      "native_block_id": "media:unit:1:fragment:1",
+      "parent_native_block_id": null,
+      "heading_level": null,
+      "source_locator": "fyralis://synthetic-media/bill-photo.png",
+      "attributes": []
+    },
+    {
+      "kind": "table",
+      "text": "Derived table:\nItem | Quantity | Rate | Amount\nLimestone | 17 tonnes | USD 40 | USD 680\nFreight | 1 trip | USD 90 | USD 90\nTotal | | | USD 770",
+      "native_block_id": "media:unit:1:fragment:2",
+      "parent_native_block_id": null,
+      "heading_level": null,
+      "source_locator": "fyralis://synthetic-media/bill-photo.png",
+      "attributes": []
+    },
+    {
+      "kind": "paragraph",
+      "text": "Derived text:\nPayment status: not stated\nReceive approval separately\nDelivery date: 12 Nov [struck through] \u2192 14 Nov",
+      "native_block_id": "media:unit:1:fragment:3",
+      "parent_native_block_id": null,
+      "heading_level": null,
+      "source_locator": "fyralis://synthetic-media/bill-photo.png",
+      "attributes": []
+    },
+    {
+      "kind": "paragraph",
+      "text": "Derived observation:\nThe delivery-date line visibly crosses out \u201c12 Nov\u201d and points to \u201c14 Nov.\u201d",
+      "native_block_id": "media:unit:1:fragment:4",
+      "parent_native_block_id": null,
+      "heading_level": null,
+      "source_locator": "fyralis://synthetic-media/bill-photo.png",
+      "attributes": []
+    }
+  ],
+  "attributes": [
+    [
+      "media_occurrence_digest",
+      "ee4e911e0a1a7beb0809f26ceb628295f26585f817169f3d23b27140220deb03"
+    ],
+    [
+      "media_original_digest",
+      "9fa49f4bd3420a6d55c40fb5c826e2f9290e0b03a7d85c166d01970dba729f65"
+    ],
+    [
+      "media_source_revision",
+      "9fa49f4bd3420a6d55c40fb5c826e2f9290e0b03a7d85c166d01970dba729f65"
+    ],
+    [
+      "media_interpretation_digest",
+      "fd981903394933415782549178c9e0b3e666076331fd49c0bccaf918cbe9cfce"
+    ],
+    [
+      "media_profile_digest",
+      "433f701b2c4c40f54c8645f0bdae10e362f6e506a2f5e656c42006e7bf6fcc76"
+    ],
+    [
+      "media_processor",
+      "codex-cli-media-v1"
+    ],
+    [
+      "media_provenance",
+      "machine-derived; not human-authored text or independent witness"
+    ],
+    [
+      "media_original_locator",
+      "fyralis://synthetic-media/bill-photo.png"
+    ],
+    [
+      "media_uploader_locator",
+      "synthetic-uploader:unknown-speaker"
+    ]
+  ]
+}

@@ -1,0 +1,1 @@
+{"apiVersion":"dashboard.grafana.app/v1","items":[{"apiVersion":"dashboard.grafana.app/v1","kind":"Dashboard","metadata":{"annotations":{"grafana.app/folder":"folder-ops"},"name":"dashboard-checkout","namespace":"default"},"spec":{"title":"Checkout Overview","uid":"dashboard-checkout"}}],"kind":"DashboardList","metadata":{"continue":"dashboard-cursor-2"}}

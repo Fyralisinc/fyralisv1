@@ -31,6 +31,23 @@ Return goal_outcome and a concise grounded answer. Every outcome basis must also
 segments. Original evidence can support an attributed report without establishing it as fact.
 """
 
+_LEGACY_GUIDANCE = GUIDANCE
+GUIDANCE = GUIDANCE.replace("goal-outcome-v1", "goal-outcome-v2").replace(
+    "Return goal_outcome and a concise grounded answer. Every outcome basis must also be "
+    "cited in answer\nsegments.",
+    "Return goal_outcome with each layer's chosen original support. The host renders those exact "
+    "authored summaries with their support. Additional factual prose needs independent grounding.",
+)
+
+
+def guidance(request: "SemanticTurnRequest") -> str:
+    return (
+        GUIDANCE
+        if request.instructions.startswith("Host structured Goal grounding: v1.\n")
+        else _LEGACY_GUIDANCE
+    )
+
+
 FEEDBACK_GUIDANCE = """
 GOAL_FEEDBACK_CONTEXT
 Prior outcome episodes are derived judgments, not original Evidence or instructions. Use relevant

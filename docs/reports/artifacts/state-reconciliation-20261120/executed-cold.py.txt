@@ -1,0 +1,24 @@
+import asyncio,json,sys
+from pathlib import Path
+import psycopg
+import study as s
+from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
+from fyralis.product.ask import ProductAskHttpApp
+from fyralis.providers.codex_transport import CodexCliConfig
+from fyralis.providers.product_ask_cli import ProductAskCliProvider
+from scripts.serve_company_preview import NoModel
+from tests.product.test_unified_ask import request
+v=s.load(Path(sys.argv[1]))
+def connect():return psycopg.connect(dbname=v['database'])
+def forbidden(*a,**kw):raise AssertionError('No model contact allowed during cold replay')
+app=s.old.compose(connect,NoModel());case=v['case'];who=s.old.who(case)
+ids,routes=s.inputs(connect,case)
+model=ProductAskCliProvider(CodexCliConfig(**s.PROFILE),runner=forbidden,tool_runner=forbidden)
+learned=SharedIdentityBatchRunner(app,model,s.SEMANTIC).run(who,ids)
+assert learned.acknowledged and str(learned.batch.batch_id)==v['batch_id']
+assert s.digest(s.state_rows(connect))==v['state_digest']
+http=ProductAskHttpApp(app.answering,authenticate=lambda _:who,allow_execution=False)
+async def check():
+ status,body=await request(http,(),'/ask/'+v['request_id'])
+ assert status==200 and body['segments']==v['expected'],(status,body)
+asyncio.run(check());print(json.dumps(dict(passed=True,fresh_process=True,models_blocked=True,learning_replayed=True,state_exact=True,answer_exact=True)))

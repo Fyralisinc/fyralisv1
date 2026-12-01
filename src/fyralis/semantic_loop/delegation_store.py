@@ -11,7 +11,7 @@ from psycopg.types.json import Jsonb
 
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import ObjectId, PrincipalContext, TenantId
-from fyralis.objects import ObjectKind, ObjectRegistry
+from fyralis.objects import ObjectKind, ObjectPublicationFence, ObjectRegistry
 from fyralis.retrieval import RetrievalSnapshot
 from fyralis.semantic_loop.authority import AuthorityBindingVersion, authority_is_active
 from fyralis.semantic_loop.authority_store import PostgresAuthorityBindingStore
@@ -29,6 +29,40 @@ class PostgresDelegationStore:
         self._goals = PostgresGoalStore(connect)
         evidence = EvidenceLedger(connect)
         self._objects = ObjectRegistry(connect, evidence)
+
+    def display_metadata(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        delegation: DelegationVersion,
+    ) -> dict[str, Any]:
+        """Canonical labels retain the same native Goal and identity read authorization."""
+        goals = self._goals.load(
+            tenant_id,
+            principal,
+            snapshot,
+            goal_ids=delegation.target_goal_ids,
+            limit=len(delegation.target_goal_ids),
+        )
+        people = tuple(
+            self._objects.get(tenant_id, oid, principal)
+            for oid in (delegation.delegator_object_id, delegation.delegate_object_id)
+        )
+        if {goal.goal_id for goal in goals.goals} != set(delegation.target_goal_ids) or any(
+            person is None or person.kind != ObjectKind.PERSON for person in people
+        ):
+            raise DelegationConflict("Delegation references are absent or inaccessible")
+        delegator, delegate = people
+        assert delegator is not None and delegate is not None
+        titles = {goal.goal_id: goal.desired_state for goal in goals.goals}
+        return {
+            "delegator_name": delegator.canonical_name,
+            "delegate_name": delegate.canonical_name,
+            "target_goals": [
+                {"goal_id": gid, "title": titles[gid]} for gid in delegation.target_goal_ids
+            ],
+        }
 
     def propose(
         self,
@@ -139,6 +173,51 @@ class PostgresDelegationStore:
                 cursor, tenant_id, principal, command_id, delegation_id, version, digest
             )
             return self._version(cursor, tenant_id, delegation_id, version)
+
+    def allowed_actions(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        delegation: DelegationVersion,
+        *,
+        parent: AuthorityBindingVersion,
+        actor_object_id: ObjectId,
+        at: datetime,
+    ) -> tuple[str, ...]:
+        """Read advisory availability; transition rechecks these rules under its lock."""
+        current = self.current(
+            tenant_id, principal, snapshot, delegation_id=delegation.delegation_id
+        )
+        if current != delegation:
+            return ()
+        actions = []
+        for action in ("accept", "revoke"):
+            try:
+                self._validate(
+                    tenant_id,
+                    principal,
+                    snapshot,
+                    delegation,
+                    parent,
+                    at=at,
+                    require_active=action == "accept",
+                )
+            except DelegationConflict:
+                continue
+            if action == "accept":
+                allowed = (
+                    delegation.status == "proposed"
+                    and delegation.delegate_object_id == actor_object_id
+                )
+            else:
+                allowed = (
+                    delegation.status in {"proposed", "accepted"}
+                    and delegation.delegator_object_id == actor_object_id
+                )
+            if allowed:
+                actions.append(action)
+        return tuple(actions)
 
     def current(
         self,
@@ -304,6 +383,7 @@ class PostgresDelegationStore:
 
     @staticmethod
     def _lock(cursor: Any, tenant_id: TenantId) -> None:
+        ObjectPublicationFence.acquire(cursor, tenant_id, shared=True)
         cursor.execute(
             "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
             ("fyralis-authority:" + str(tenant_id),),
@@ -320,6 +400,9 @@ class PostgresDelegationStore:
 
     @staticmethod
     def _insert(cursor: Any, tenant_id: TenantId, value: Delegation, version: int) -> None:
+        ObjectPublicationFence.check(
+            cursor, tenant_id, value.model_dump(mode="json"), DelegationConflict
+        )
         cursor.execute(
             "INSERT INTO semantic_runs.delegation_versions "
             "(tenant_id,delegation_id,version,parent_binding_id,delegator_object_id,"

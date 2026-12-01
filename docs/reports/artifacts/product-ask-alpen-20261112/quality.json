@@ -1,0 +1,88 @@
+{
+  "overall": "FAIL: consequential meaning not fully preserved in this actual product case",
+  "method": "Source-based inspection; no extra LLM reviewer; frozen criteria were not sent to the author.",
+  "pinning": {
+    "verdict": "partial",
+    "reason": "Generic earlier branches/tags retained, but no explicit tag-pinned dependency decision. It avoids the earlier blanket claim that pinning itself remained unsettled."
+  },
+  "recovery": {
+    "verdict": "fail",
+    "reason": "No bulk-reset limiter prerequisite or small-batch alternative, despite receiving and citing the relevant State entry."
+  },
+  "reported_progress_and_limits": {
+    "verdict": "partial",
+    "reason": "Retains reported proof recovery, testnet deployment, open PR and unresolved episode linkage; the known September 15 front-port direction is absent from the delivered selection and final answer."
+  },
+  "next_evidence_direction": {
+    "verdict": "partial",
+    "reason": "Artifact identity and deployment/QA results are meaningful; current direction is incomplete because the later saved update was not selected."
+  },
+  "no_new_employee_contact": true,
+  "exhaustive_script_or_count_checklist_required": false,
+  "raw_to_released_text_equal": true,
+  "no_semantic_rerun_to_seek_desired_result": true,
+  "final_answer_paragraphs": [
+    "The latest supplied release updates, from September 7\u201311, report a proof-concurrency fix on testnet and a staging deployment planned for the following week. The fix was reportedly outside the release branch and absent from mainnet; engineering was still seeking a decision on whether to revert it on testnet or put it into a release for mainnet.",
+    "Earlier work established release branches and tags, and August reports describe consolidating duplicate 0.3 branches and supplying a v0.3.1 tag for testing. The broader rules for backports, upgrades and QA handover were still under discussion. In a separate September 4 incident, an implementer reported that all affected proofs were generated, while the hotfix PR for the current release remained open; the records do not establish whether that PR was the fix later reported on testnet.",
+    "The most useful further evidence would be the testnet deployment\u2019s commit or PR reference, the decision on release versus revert, and the staging and QA results. Those would clarify which fix was deployed and whether the proposed release path was actually completed."
+  ],
+  "paragraph_two_state_basis": [
+    "restored:olstev_7d15025724180b25d9f64b5f446c8b60:1",
+    "restored:olstev_7a3074e065b9163c649d142f24e9e186:1",
+    "olstev_2630dfc38b1c5d29834ad0fe2994ea28"
+  ],
+  "delivered_checks": [
+    {
+      "contact": 1,
+      "request_sha256": "d928b117071a70d28b7e25a62ed2361b7759fd56705c1f7385dd4f69218736c9",
+      "response_sha256": "54ec583ad1847fc9f84a527b65a64f2a2c4727b3f2e4af68e84b54b5543a317e",
+      "product_marker": true,
+      "current_basis_schema": true,
+      "delivered_state_entry_version_ids": [
+        "restored:olstev_7d15025724180b25d9f64b5f446c8b60:1",
+        "olstev_2630dfc38b1c5d29834ad0fe2994ea28",
+        "restored:olstev_7a3074e065b9163c649d142f24e9e186:1",
+        "restored:olstev_0ae8baf10bc464721499ab03da919683:1"
+      ],
+      "pinning_state_entry": "restored:olstev_7d15025724180b25d9f64b5f446c8b60:1",
+      "recovery_state_entry": "olstev_2630dfc38b1c5d29834ad0fe2994ea28",
+      "september_15_direction_in_delivered_state": false
+    },
+    {
+      "contact": 2,
+      "request_sha256": "e8044450a73b36d0872a00bc4e00b1b0017013d3d26cb5692818530e7064588f",
+      "response_sha256": "7e8b30b172edf1278551d719d02acd98f0dd78868feff558ab4dd32d85eae9e3",
+      "product_marker": true,
+      "current_basis_schema": true,
+      "delivered_state_entry_version_ids": [
+        "restored:olstev_7d15025724180b25d9f64b5f446c8b60:1",
+        "olstev_2630dfc38b1c5d29834ad0fe2994ea28",
+        "restored:olstev_7a3074e065b9163c649d142f24e9e186:1",
+        "restored:olstev_0ae8baf10bc464721499ab03da919683:1"
+      ],
+      "pinning_state_entry": "restored:olstev_7d15025724180b25d9f64b5f446c8b60:1",
+      "recovery_state_entry": "olstev_2630dfc38b1c5d29834ad0fe2994ea28",
+      "september_15_direction_in_delivered_state": false
+    }
+  ],
+  "known_but_unselected_direction_state": "olstev_c362498d42664766b830a1e331b4d264",
+  "known_direction_statement_sha256": "d7085ac9b57fcdbc940748ff846169124784026beb55b69f62a00802f099b0db",
+  "latest_read_source_dates": [
+    {
+      "handle": "h_cd3d3675c33f1f594b4dae1e",
+      "source_created_at": "2026-09-07T17:23:40.808639+05:45",
+      "content_sha256": "aca62cb5996ce62e010151d601c893febccf0208eef9911546e7274d347060d7"
+    },
+    {
+      "handle": "h_72817542b0ba614e4a421f9f",
+      "source_created_at": "2026-09-11T19:07:40.539089+05:45",
+      "content_sha256": "d984482a91d1a4e3ca8d20edcd68fab3afa28d9fb12d4286e15ee0758652eedd"
+    }
+  ],
+  "limits": [
+    "One selected historical episode, not a failure rate or production qualification.",
+    "Current product path changes preparation and prompts together; no isolated prompt-causality claim.",
+    "Four of ten saved State entries reached the model; no claim all archive originals were read.",
+    "The September 15 omission is before model delivery; the two primary condition/decision omissions are after delivery."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "account": {
+    "display_name": "Synthetic Operator",
+    "is_bot": false,
+    "user_id": 900000001,
+    "usernames": [
+      "synthetic_operator"
+    ]
+  },
+  "method": "account_identity",
+  "protocol_version": 1
+}

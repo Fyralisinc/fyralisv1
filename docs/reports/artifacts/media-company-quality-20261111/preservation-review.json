@@ -1,0 +1,10 @@
+{
+  "scope": "Legacy text usage receipt restoration; all guarantee IDs, body/setup fingerprints and substantive assertions retained. Original saved-trace exact equality unchanged. Runtime only omits an unused zero media counter from the wire; actual media accounting remains charged and reloadable.",
+  "input_fingerprints": {
+    "tests/providers/test_conversation_usage.py": {
+      "old_sha256": "4b5e0ca04ceb0c373ae77118e1746cf5378ad5818e29d88920fe83671a65527f",
+      "new_sha256": "76b7a06f09d336ecca926d525247bcef71a08334316ff92b1d18870d16b7c938"
+    }
+  },
+  "focused_proof": "36 accounting, saved historical trace and actual shared team processing tests passed; full source admission rerun separately."
+}

@@ -1,0 +1,5 @@
+name: Duplicate rejection fixture
+jobs:
+  verify:
+    uses: actions/checkout@v4
+    uses: attacker/overwritten@v1

@@ -10,14 +10,7 @@ from tests.support.providers_state_change_review import case
 
 
 def settle(review, packet):
-    receipt = review.amend(
-        packet["draft_digest"],
-        acknowledgements=[
-            {"review_id": row["review_id"], "reason": "Scripted semantic judgment for this test."}
-            for row in packet["review_items"]
-        ],
-    )
-    return review.finish(receipt["draft_digest"])
+    return review.finish(packet["draft_digest"])
 
 
 @pytest.mark.parametrize(
@@ -45,9 +38,8 @@ def test_review_preserves_exact_instruction_and_source_for_both_modality_judgmen
     original = copy.deepcopy(request)
     review = StateChangeReview()
     packet = review.stage(payload, request)
-    assert packet["review_items"][0]["before"] == before
-    assert "Retain its original output." in " ".join(packet["review_items"][0]["removed_text"])
-    assert packet["evidence"][0]["content"] == source
+    assert packet["settled"]
+    assert request.evidence[0].content == source
     candidate = copy.deepcopy(payload["source_reviews"][0]["candidates"][0])
     candidate["current_answer"] = answer
     packet = review.amend(
@@ -104,7 +96,11 @@ def test_implementation_and_acceptance_can_change_separately_with_scope_preserve
     original = copy.deepcopy(request)
     review = StateChangeReview()
     packet = review.stage(payload, request)
-    assert {r["belief"] for r in packet["review_items"]} == {"stale-entry", "acceptance-entry"}
+    assert packet["settled"]
+    assert {b.belief.token for b in request.objects[-1].beliefs} == {
+        "stale-entry",
+        "acceptance-entry",
+    }
     merged = settle(review, packet)
     assert len(merged["source_reviews"][0]["candidates"]) == 1
     assert request == original

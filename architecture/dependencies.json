@@ -1,6 +1,7 @@
 {
   "ordered_core": [
     "foundation",
+    "tools",
     "evidence",
     "objects",
     "memory",
@@ -8,6 +9,7 @@
     "semantic_loop",
     "workflows",
     "answering",
+    "execution",
     "app",
     "product"
   ],
@@ -19,12 +21,33 @@
     "connectors": [
       "foundation",
       "evidence",
-      "ingestion"
+      "ingestion",
+      "tools"
     ],
     "providers": [
       "foundation",
       "objects",
-      "semantic_loop"
+      "semantic_loop",
+      "execution",
+      "tools"
+    ],
+    "code_index": [
+      "foundation"
+    ],
+    "evaluation": [
+      "foundation",
+      "evidence",
+      "objects",
+      "memory",
+      "retrieval",
+      "semantic_loop",
+      "workflows",
+      "answering",
+      "execution",
+      "app",
+      "product",
+      "connectors",
+      "providers"
     ]
   },
   "forbidden_runtime_import_prefixes": [
@@ -33,7 +56,8 @@
     "lib.shared",
     "lib.observability",
     "fyralis_evaluation",
-    "fyralis.evaluation"
+    "fyralis.evaluation",
+    "fyralis.providers.ask_responses"
   ],
   "scoped_forbidden_imports": {
     "connectors/jira": [
@@ -50,7 +74,90 @@
       "fyralis.objects",
       "fyralis.workflows",
       "fyralis.app"
+    ],
+    "connectors/github": [
+      "fyralis.evidence",
+      "fyralis.objects",
+      "fyralis.workflows",
+      "fyralis.app",
+      "fyralis.code_index"
+    ],
+    "code_index": [
+      "fyralis.connectors",
+      "fyralis.evidence",
+      "fyralis.ingestion",
+      "fyralis.objects",
+      "fyralis.retrieval",
+      "fyralis.semantic_loop",
+      "fyralis.workflows",
+      "fyralis.app"
+    ],
+    "connectors/fireflies": [
+      "fyralis.evidence",
+      "fyralis.objects",
+      "fyralis.workflows",
+      "fyralis.app"
+    ],
+    "connectors/gmail": [
+      "fyralis.evidence",
+      "fyralis.objects",
+      "fyralis.workflows",
+      "fyralis.app"
+    ],
+    "connectors/google_calendar": [
+      "fyralis.evidence",
+      "fyralis.objects",
+      "fyralis.workflows",
+      "fyralis.app"
+    ],
+    "connectors/grafana": [
+      "fyralis.evidence",
+      "fyralis.objects",
+      "fyralis.workflows",
+      "fyralis.app"
+    ],
+    "connectors/hibob": [
+      "fyralis.evidence",
+      "fyralis.objects",
+      "fyralis.workflows",
+      "fyralis.app"
+    ],
+    "connectors/ashby": [
+      "fyralis.evidence",
+      "fyralis.objects",
+      "fyralis.workflows",
+      "fyralis.app"
+    ],
+    "connectors/telegram": [
+      "fyralis.evidence",
+      "fyralis.objects",
+      "fyralis.workflows",
+      "fyralis.app",
+      "fyralis.connectors.fireflies",
+      "fyralis.connectors.github",
+      "fyralis.connectors.gmail",
+      "fyralis.connectors.google_calendar",
+      "fyralis.connectors.google_drive",
+      "fyralis.connectors.jira",
+      "fyralis.connectors.notion",
+      "fyralis.connectors.slack"
     ]
   },
-  "public_import_rule": "Cross-component imports must target fyralis.<component>, never an internal module."
+  "public_import_rule": "Cross-component imports must target fyralis.<component>, never an internal module.",
+  "external_import_owners": {
+    "boto3": [
+      "connectors/runtime/aws_sdk.py",
+      "connectors/runtime/s3.py"
+    ],
+    "botocore": [
+      "connectors/runtime/aws_sdk.py",
+      "connectors/runtime/s3.py"
+    ],
+    "cocoindex": [
+      "code_index/cocoindex_adapter.py"
+    ],
+    "confluent_kafka": [
+      "connectors/runtime/kafka.py"
+    ]
+  }
 }

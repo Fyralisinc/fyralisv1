@@ -64,7 +64,11 @@ def test_browser_session_exchanges_bearer_and_forwards_only_server_owned_authent
         ((b"origin", ORIGIN.encode()), (b"authorization", f"Bearer {SECRET}".encode())),
     )
     assert bootstrap[0] == 201
-    assert bootstrap[2] == {"authenticated": True, "csrf_token": "csrf-token"}
+    from fyralis.product.session import BrowserSessionView
+
+    view = BrowserSessionView.model_validate_json(json.dumps(bootstrap[2]))
+    assert view.authenticated and view.csrf_token == "csrf-token"
+    assert view.schema_version == "product-browser-session-v1" and view.session_context
     assert "HttpOnly" in bootstrap[1]["set-cookie"]
     assert "Secure" in bootstrap[1]["set-cookie"]
     cookie = bootstrap[1]["set-cookie"].split(";", 1)[0]
@@ -216,10 +220,7 @@ def test_browser_sessions_are_isolated_and_do_not_survive_process_restart():
         origin=ORIGIN,
         secure_cookie=False,
     )
-    assert (
-        invoke(restarted, "GET", "/session", ((b"cookie", second_cookie.encode()),))[0]
-        == 401
-    )
+    assert invoke(restarted, "GET", "/session", ((b"cookie", second_cookie.encode()),))[0] == 401
 
 
 def test_browser_session_boundary_serves_real_http_over_loopback():

@@ -5,7 +5,12 @@ from typing import Any, Literal
 from pydantic import Field, model_validator
 
 from fyralis.foundation import Contract
-from fyralis.objects import IdentityModelOutput, IdentitySupport, ObjectKind
+from fyralis.objects import (
+    IdentityModelOutput,
+    IdentitySupport,
+    IdentityValidationError,
+    ObjectKind,
+)
 
 
 class IdentitySourceDecisions(Contract):
@@ -26,6 +31,14 @@ class IdentityBatchDecisions(Contract):
     finish: bool = True
 
 
+def creation_local_id(source: str, value: str) -> str:
+    """Use one source-local spelling at precheck and canonical conversion."""
+    local = value.removeprefix(f"{source}/")
+    if not local or "/" in local:
+        raise IdentityValidationError("creation local reference must belong to its source")
+    return local
+
+
 class IdentityWireMention(Contract):
     """The host locates a mention in an issued passage or a legacy quote."""
 
@@ -33,11 +46,14 @@ class IdentityWireMention(Contract):
     passage: str | None = Field(default=None, min_length=1)
     quote: str | None = Field(default=None, min_length=1)
     occurrence: int | None = Field(default=None, ge=1)
+    choice: str | None = Field(default=None, min_length=1, exclude_if=lambda value: value is None)
 
     @model_validator(mode="after")
     def anchored(self) -> "IdentityWireMention":
         if self.passage is not None and self.quote is not None:
             raise ValueError("select a passage or provide a legacy quote, not both")
+        if self.choice is not None and (self.passage is None or self.occurrence is not None):
+            raise ValueError("a mention choice needs its issued passage, without occurrence")
         if self.passage is None and self.quote is None and self.occurrence is None:
             raise ValueError("identity mention requires a source quote or occurrence, or passage")
         return self
@@ -53,6 +69,7 @@ class IdentityWireProposal(Contract):
     support: tuple[IdentitySupport, ...] = ()
     reason: str = Field(min_length=1)
     author_fallback: bool = False
+    distinct_from: tuple[str, ...] = ()
 
 
 class IdentityWireOutput(Contract):
@@ -66,15 +83,38 @@ class IdentityWireSourceDecisions(Contract):
 
 
 class IdentityWireBatchDecisions(Contract):
-    """Only this selector/occurrence shape is exposed by active shared-batch tools."""
+    """Canonical selector envelope, also decoding saved quote/occurrence proposals."""
 
     sources: tuple[IdentityWireSourceDecisions, ...] = Field(max_length=100)
     finish: bool = True
 
 
+def identity_wire_model_schema() -> dict[str, Any]:
+    """Current model choices; canonical validators still decode historical proposals."""
+    schema = IdentityWireBatchDecisions.model_json_schema()
+    mention = schema["$defs"]["IdentityWireMention"]
+    mention["properties"] = {
+        "text": {"type": "string", "minLength": 1},
+        "passage": {"type": "string", "minLength": 1},
+        "choice": {"type": "string", "minLength": 1},
+    }
+    mention["required"] = ["text", "passage"]
+    # The optional incremental adapter retains explicit finish=False prefix
+    # intent. Atomic joint issuance removes its operation-fixed finish=True in
+    # native_joint_wire.schema instead of changing this distinct operation.
+    return schema
+
+
 class IdentitySourceLookup(Contract):
     source: str
     names: tuple[str, ...] = Field(min_length=1, max_length=12)
+    questions: tuple[str, ...] = Field(
+        default=(),
+        max_length=8,
+        exclude_if=lambda value: not value,
+        description="Exact existing State questions to read for the named Objects, "
+        "even if their current answer does not match this source's topic.",
+    )
 
 
 class IdentityBatchLookup(Contract):
@@ -86,12 +126,23 @@ class IdentityBatchLookup(Contract):
         # ten-source request does not force another model round.
         if sum(len(source.names) for source in self.sources) > 64:
             raise ValueError("lookup_objects accepts at most 64 source/name pairs")
+        if sum(len(source.questions) for source in self.sources) > 8:
+            raise ValueError("lookup_objects accepts at most eight exact State questions")
+        if any(
+            not question.strip() or len(question) > 200
+            for source in self.sources
+            for question in source.questions
+        ):
+            raise ValueError("State questions must contain 1..200 characters")
         return self
 
 
 def joint_identity_schema(
-    schema: dict[str, Any], *, allow_terminal_identity: bool = True,
-    selector_mode: bool = False, passage_mode: bool = False
+    schema: dict[str, Any],
+    *,
+    allow_terminal_identity: bool = True,
+    selector_mode: bool = False,
+    passage_mode: bool = False,
 ) -> dict[str, Any]:
     """Extend the batch envelope without exposing unreachable terminal identity shapes."""
     if not allow_terminal_identity:
@@ -116,9 +167,7 @@ def joint_identity_schema(
                         fields["owner"] = {"type": "string", "minLength": 1}
                     fields["grounded_objects"]["items"] = {"type": "string", "minLength": 1}
                     if "contextual_objects" in fields:
-                        fields["contextual_objects"]["items"] = {
-                            "type": "string", "minLength": 1
-                        }
+                        fields["contextual_objects"]["items"] = {"type": "string", "minLength": 1}
     identity = (
         IdentityWireBatchDecisions.model_json_schema()
         if selector_mode
@@ -126,14 +175,25 @@ def joint_identity_schema(
     )
     if selector_mode and not passage_mode:
         identity["$defs"]["IdentityWireMention"]["properties"].pop("passage")
+        identity["$defs"]["IdentityWireMention"]["properties"].pop("choice")
     if passage_mode:
         mention = identity["$defs"]["IdentityWireMention"]["properties"]
         mention["passage"] = {"type": "string", "minLength": 1}
         mention["quote"] = {"type": "null"}
-        # The native result must select one occurrence even when the passage has
-        # only one. A nullable field lets ambiguous repeated names reach the host
-        # and consume a separate model repair call.
-        mention["occurrence"] = {"type": "integer", "minimum": 1}
+        # Canonical/saved decoding keeps historical occurrence numbers. The
+        # native model schema below exposes only the host-issued choice.
+        mention["occurrence"] = {
+            "anyOf": [
+                {"type": "integer", "minimum": 1},
+                {"type": "null"},
+            ]
+        }
+        mention["choice"] = {
+            "anyOf": [
+                {"type": "string", "minLength": 1},
+                {"type": "null"},
+            ]
+        }
 
     def strict(node: object) -> None:
         if isinstance(node, dict):
@@ -148,6 +208,9 @@ def joint_identity_schema(
                 strict(value)
 
     strict(identity)
+    if passage_mode:
+        # Old saved proposals predate the optional choice field.
+        identity["$defs"]["IdentityWireMention"]["required"].remove("choice")
     identity["properties"]["finish"] = {"type": "boolean", "const": True}
     schema["$defs"] = identity.pop("$defs")
     schema["properties"]["identity_batch"] = {"anyOf": [identity, {"type": "null"}]}

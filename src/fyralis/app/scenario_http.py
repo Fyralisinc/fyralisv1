@@ -3,7 +3,7 @@
 import asyncio
 import json
 from collections.abc import Awaitable, Callable, Mapping
-from typing import Any
+from typing import Any, cast
 
 from pydantic import ValidationError
 
@@ -94,11 +94,7 @@ class ScenarioHttpApp:
                         transition_request,
                         actor_object_id=self._actor,
                     )
-            payload = (
-                [item.model_dump(mode="json") for item in result]
-                if isinstance(result, tuple)
-                else result.model_dump(mode="json")
-            )
+            payload = await asyncio.to_thread(self._payload, principal, result, action)
             await self._send(send, 200, payload)
         except ValidationError:
             await self._send(send, 400, {"error": "invalid_scenario_command"})
@@ -108,6 +104,36 @@ class ScenarioHttpApp:
             await self._send(send, 409, {"error": "scenario_conflict"})
         except Exception:
             await self._send(send, 500, {"error": "scenario_unavailable"})
+
+    def _view(self, principal: PrincipalContext, scenario: Any) -> dict[str, Any]:
+        return cast(
+            dict[str, Any],
+            scenario.model_dump(mode="json")
+            | {
+                "allowed_actions": self._service.allowed_actions(
+                    principal, scenario, actor_object_id=self._actor
+                )
+            }
+            | self._service.display_metadata(principal, scenario),
+        )
+
+    def _payload(self, principal: PrincipalContext, result: Any, action: str) -> Any:
+        if isinstance(result, tuple):
+            return [self._view(principal, item) for item in result]
+        if action == "compare":
+            payload = result.model_dump(mode="json")
+            payload["comparison"]["scenario"] = self._view(principal, result.comparison.scenario)
+            goals = self._service.display_metadata(
+                principal,
+                result.comparison.scenario,
+                additional_goal_ids=result.comparison.affected_goal_ids,
+            )["target_goals"]
+            payload["target_goals"] = goals
+            titles = {goal["goal_id"]: goal["title"] for goal in goals}
+            for impact in payload["impacts"]:
+                impact["goal_title"] = titles.get(impact["goal_id"])
+            return payload
+        return self._view(principal, result)
 
     @staticmethod
     def _route(path: str, method: str) -> tuple[str, str | None] | None:

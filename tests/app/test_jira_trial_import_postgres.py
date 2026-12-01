@@ -2,7 +2,7 @@ import json
 import threading
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import psycopg
@@ -12,17 +12,102 @@ from psycopg import Connection
 from fyralis.app.source_trial import TrialImportLimitsV1
 from fyralis.app.source_trial_jira import JiraTrialSourceImporterV3
 from fyralis.connectors.runtime import (
+    JiraTrialObservationSpoolV2,
+    TrialCaptureAuthorityV1,
+    TrialCaptureManifestV1,
     TrialSpoolConflict,
 )
 from fyralis.foundation import FrozenClock
-from fyralis.ingestion import NormalizedObservationV2
-from tests.support.app_jira_trial_import_postgres import (
-    FIXTURES,
-    _authority,
-    _observation,
-    _replace,
-    _spool,
-)
+from fyralis.ingestion import NormalizedObservationV2, deserialize_normalized_observation_v2
+
+FIXTURES = Path(__file__).parents[1] / "ingestion" / "fixtures" / "jira" / "trial_observation_v2"
+
+
+def _observation(name: str) -> NormalizedObservationV2:
+    return deserialize_normalized_observation_v2((FIXTURES / name).read_bytes().rstrip(b"\n"))
+
+
+def _authority(value: NormalizedObservationV2, marker: str) -> TrialCaptureManifestV1:
+    assertion = value.authority_assertion
+    return TrialCaptureManifestV1(
+        authority=TrialCaptureAuthorityV1(
+            tenant_id=assertion.tenant_id,
+            source_instance_id=assertion.source_instance_id,
+            connector_installation_id=assertion.connector_installation_id,
+            installation_generation=assertion.installation_generation,
+            configuration_digest=marker * 64,
+        ),
+        source_type="jira",
+        resource_ids=("10001",),
+        receipt_digests=(marker * 64,),
+        raw_object_digests=(marker * 64,),
+        capture_digest=marker * 64,
+    )
+
+
+def _spool(
+    root: Path,
+    values: tuple[NormalizedObservationV2, ...],
+    *,
+    marker: str = "a",
+    skips: tuple[str, ...] = (),
+) -> JiraTrialObservationSpoolV2:
+    spool = JiraTrialObservationSpoolV2(root, _authority(values[0], marker))
+    for value in values:
+        spool.stage(value)
+    spool.seal(skips=skips, truncations=())
+    return spool
+
+
+def _replace(
+    value: NormalizedObservationV2,
+    *,
+    tenant_id: str | None = None,
+    issue_key: str | None = None,
+    updated_at: datetime | None = None,
+    actor_account_id: str | None = None,
+    actor_display_name: str | None = None,
+    source_instance_id: str | None = None,
+) -> NormalizedObservationV2:
+    data = value.model_dump(mode="python")
+    authority_changes: dict[str, object] = {}
+    if tenant_id is not None:
+        authority_changes["tenant_id"] = tenant_id
+    if source_instance_id is not None:
+        authority_changes.update(
+            source_instance_id=source_instance_id,
+            connector_installation_id=f"installation:{source_instance_id}",
+        )
+    if authority_changes:
+        data["authority_assertion"] = value.authority_assertion.model_copy(update=authority_changes)
+    payload = value.payload
+    changes: dict[str, object] = {}
+    if issue_key is not None:
+        changes["issue_key"] = issue_key
+        data["subject_claim"] = value.subject_claim.model_copy(
+            update={"display_name": f"{issue_key} Café deployment"}
+        )
+    if updated_at is not None:
+        changes["updated_at"] = updated_at
+        data["source_updated_at"] = updated_at
+        revision = updated_at.astimezone(UTC).isoformat(timespec="microseconds")
+        data["provider_revision_id"] = revision
+        data["immutable_event_id"] = f"{value.provider_item_id}:{revision}"
+    if actor_account_id is not None:
+        if payload.kind != "jira_comment":
+            raise AssertionError("actor replacement helper expects a comment")
+        if payload.author is None:
+            raise AssertionError("actor replacement helper expects an authored comment")
+        author = payload.author.model_copy(
+            update={
+                "account_id": actor_account_id,
+                "display_name": actor_display_name or payload.author.display_name,
+            }
+        )
+        changes["author"] = author
+        data["author_locator"] = f"jira:user:{actor_account_id}"
+    data["payload"] = payload.model_copy(update=changes)
+    return NormalizedObservationV2.model_validate(data, strict=True)
 
 
 def _db_counts(url: str, tenant_id: str = "tenant-synthetic") -> tuple[int, int, int, int]:
@@ -89,12 +174,48 @@ def test_jira_import_replays_with_exact_issue_project_actor_bindings(
             ("tenant-synthetic",),
         ).fetchall()
     assert references == [
+        ("author", "jira:user:account-assignee"),
+        ("author", "jira:user:account-commenter"),
+        ("author", "jira:user:account-reporter"),
         ("jira.issue.id", "20001"),
+        ("jira.issue.key", "SAFE-1"),
         ("jira.project.id", "10001"),
         ("jira.user.id", "account-assignee"),
         ("jira.user.id", "account-commenter"),
         ("jira.user.id", "account-reporter"),
     ]
+    with connection_factory() as connection:
+        assert (
+            connection.execute(
+                "SELECT count(*) FROM objects.object_source_refs n "
+                "JOIN objects.object_source_refs a USING (tenant_id,source_instance_id,object_id) "
+                "WHERE n.reference_namespace='jira.user.id' AND a.reference_namespace='author' "
+                "AND a.reference_value='jira:user:' || n.reference_value"
+            ).fetchone()[0]
+            == 3
+        )
+        names = dict(
+            connection.execute(
+                "SELECT r.reference_value,o.canonical_name FROM objects.object_source_refs r "
+                "JOIN objects.objects o USING(tenant_id,object_id) "
+                "WHERE r.reference_namespace IN ('jira.project.id','jira.issue.id','jira.user.id')"
+            ).fetchall()
+        )
+        assert names["10001"] == "Safety Platform"
+        assert names["20001"] == "SAFE-1 Café deployment"
+        assert names["account-reporter"] == "Maya Example"
+        assert names["account-assignee"] == "Ravi Example"
+        assert connection.execute(
+            "SELECT count(*) FROM objects.identity_definition_support"
+        ).fetchone() == (5,)
+        assert connection.execute(
+            "SELECT count(*) FROM objects.identity_reference_support"
+        ).fetchone() == (9,)
+        assert connection.execute(
+            "SELECT count(*) FROM objects.object_aliases a "
+            "JOIN objects.identity_alias_support s USING(tenant_id,object_id,normalized_alias) "
+            "WHERE a.alias='SAFE-1'"
+        ).fetchone() == (1,)
     assert "Café deployment" not in (tmp_path / "first.json").read_text(encoding="utf-8")
 
 
@@ -159,6 +280,13 @@ def test_jira_issue_key_rename_keeps_one_issue_object_and_two_revisions(
         assert connection.execute(
             "SELECT count(*) FROM evidence.items WHERE source_item_key = 'jira:issue:20001'"
         ).fetchone() == (2,)
+        assert connection.execute(
+            "SELECT a.alias FROM objects.object_aliases a "
+            "JOIN objects.object_source_refs r USING(tenant_id,object_id) "
+            "JOIN objects.identity_alias_support s USING(tenant_id,object_id,normalized_alias) "
+            "WHERE r.reference_namespace='jira.issue.id' AND r.reference_value='20001' "
+            "ORDER BY a.alias"
+        ).fetchall() == [("PLAT-41",), ("PLAT-41 Café deployment",), ("SAFE-1",)]
 
 
 def test_jira_actor_identity_is_source_scoped_and_tenant_scoped(
@@ -230,6 +358,7 @@ def test_jira_import_resumes_after_interruption_and_concurrent_replay(
         JiraTrialSourceImporterV3(
             connection_factory, clock=FrozenClock(instant), after_stage=interrupt
         ).run(spool, tmp_path / "interrupted.json")
+    assert _db_counts(postgres_database_url) == (1, 0, 0, 1)
 
     importer = JiraTrialSourceImporterV3(connection_factory, clock=FrozenClock(instant))
     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -275,7 +404,7 @@ def test_jira_import_workers_bind_concurrently_without_reordering_appends(
     instant: datetime,
     tmp_path: Path,
 ) -> None:
-    from tests.support.app_jira_trial_think_postgres import _comment_copy
+    from tests.app.test_jira_trial_think_postgres import _comment_copy
 
     comment = _observation("jira_comment.json")
     spool = _spool(

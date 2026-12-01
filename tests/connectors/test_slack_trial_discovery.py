@@ -9,7 +9,7 @@ from fyralis.connectors.slack import (
     SlackDiscoveryClientV1,
     SlackDiscoveryConfigV1,
 )
-from tests.support.connectors_source_http import mock_source
+from tests.connectors.test_source_http import mock_source
 
 
 def test_slack_discovers_user_visible_public_private_and_dm_resources() -> None:
@@ -117,3 +117,59 @@ def test_slack_discovery_requires_a_user_token_for_private_conversation_trial() 
             ),
             SourceRuntimeCredentialV1(secret=SecretStr("synthetic-bot-token")),
         ).discover()
+
+
+@pytest.mark.parametrize(
+    "code", ["invalid_auth", "token_revoked", "token_expired", "account_inactive"]
+)
+def test_auth_test_credential_denial_is_typed_and_redacted(code):
+    from fyralis.connectors.slack.discovery import SlackDiscoveryAuthenticationError
+
+    body = json.dumps({"ok": False, "error": code, "detail": "private-provider-detail"}).encode()
+    with mock_source([(200, {}, body)]) as (origin, requests):
+        with pytest.raises(SlackDiscoveryAuthenticationError) as error:
+            SlackDiscoveryClientV1(
+                SlackDiscoveryConfigV1(base_url=origin, http_limits=SourceHttpLimitsV1()),
+                SourceRuntimeCredentialV1(secret=SecretStr("secret-token")),
+            ).discover()
+        assert error.value.code == code
+        assert "private-provider-detail" not in str(error.value)
+        assert "secret-token" not in str(error.value)
+        assert len(requests) == 1
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"ok": False, "error": "service_unavailable"},
+        {"ok": False, "error": "private-unknown-error"},
+        {"ok": False, "error": ["invalid_auth"]},
+        {"ok": "false", "error": "invalid_auth"},
+    ],
+)
+def test_unknown_or_malformed_auth_denial_does_not_become_credential_failure(body):
+    from fyralis.connectors.slack.discovery import SlackDiscoveryAuthenticationError
+
+    with mock_source([(200, {}, json.dumps(body).encode())]) as (origin, _):
+        with pytest.raises(SlackAcquisitionError) as error:
+            SlackDiscoveryClientV1(
+                SlackDiscoveryConfigV1(base_url=origin, http_limits=SourceHttpLimitsV1()),
+                SourceRuntimeCredentialV1(secret=SecretStr("secret-token")),
+            ).discover()
+        assert not isinstance(error.value, SlackDiscoveryAuthenticationError)
+        assert "private-unknown-error" not in str(error.value)
+
+
+def test_auth_test_transport_failure_remains_retryable_not_credential_denial():
+    from fyralis.connectors.slack.discovery import SlackDiscoveryAuthenticationError
+
+    with mock_source([(503, {}, b'{"ok":false,"error":"invalid_auth"}')]) as (origin, requests):
+        with pytest.raises(SlackAcquisitionError) as error:
+            SlackDiscoveryClientV1(
+                SlackDiscoveryConfigV1(
+                    base_url=origin, http_limits=SourceHttpLimitsV1(max_attempts=1)
+                ),
+                SourceRuntimeCredentialV1(secret=SecretStr("secret-token")),
+            ).discover()
+        assert not isinstance(error.value, SlackDiscoveryAuthenticationError)
+        assert len(requests) == 1

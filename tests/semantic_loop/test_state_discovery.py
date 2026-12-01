@@ -1,3 +1,5 @@
+import hashlib
+
 from fyralis.app import compose_runtime
 from fyralis.foundation import RunId
 from fyralis.objects import AddAliasRequest
@@ -43,6 +45,9 @@ def test_state_semantic_discovery_history_reuse_and_no_evidence_embeddings(
         "harbor-later-alias",
     )
     assert found.discovered_entries[0].is_current
+    assert found.discovered_entries[0].semantic_query_digests == (
+        hashlib.sha256(b"handoff bottleneck").hexdigest(),
+    )
     assert model.calls[-1] == ("handoff bottleneck",)
     count = len(model.calls)
     assert (
@@ -55,8 +60,24 @@ def test_state_semantic_discovery_history_reuse_and_no_evidence_embeddings(
     # A second independent need embeds its own query, reusing unchanged State vectors.
     second = store.search(tenant, viewer, snap, "who receives the transfer?")
     assert second.targets[0].aliases == ("Harbor Ops",)
+    assert second.discovered_entries[0].semantic_query_digests == ()
+    from fyralis.semantic_loop.runtime import _merge_state_discovery
+
+    assert _merge_state_discovery(found, second).discovered_entries[0].semantic_query_digests == (
+        hashlib.sha256(b"handoff bottleneck").hexdigest(),
+    )
     assert len(model.calls) == count + 1
     assert model.calls[-1] == ("who receives the transfer?",)
+    third = store.search(tenant, viewer, snap, "handoff bottleneck followup")
+    assert third.discovered_entries[0].semantic_query_digests == (
+        hashlib.sha256(b"handoff bottleneck followup").hexdigest(),
+    )
+    assert set(
+        _merge_state_discovery(found, third).discovered_entries[0].semantic_query_digests
+    ) == {
+        hashlib.sha256(b"handoff bottleneck").hexdigest(),
+        hashlib.sha256(b"handoff bottleneck followup").hexdigest(),
+    }
     seed(
         connection_factory,
         evidence_ledger,
@@ -476,3 +497,107 @@ def test_discovery_pages_authorized_candidates_and_stops_before_embedding(
     with pytest.raises(ObjectLocalStateConflict, match="authorized-candidate work bound"):
         store.search(tenant, viewer, answer_snapshot(connection_factory, tenant, viewer), "review")
     assert model.calls == []
+
+
+def test_native_routing_credits_semantic_hit_only_to_its_discovering_trigger(
+    connection_factory, evidence_ledger, object_registry, tenant, monkeypatch
+):
+    from fyralis.semantic_loop import RunCapability, RunMode, SemanticRunRequest
+    from fyralis.semantic_loop import runtime as semantic_runtime
+
+    owner = register_object(object_registry, tenant, "Harbor", "handoff-owner")
+    seed(
+        connection_factory,
+        evidence_ledger,
+        object_registry,
+        tenant,
+        owner,
+        "Waiting for the receiving reviewer.",
+    )
+    viewer = principal(tenant)
+    records = tuple(
+        commit_evidence(evidence_ledger, tenant, source="routing", item=str(index), content=text)
+        for index, text in enumerate(("Harbor handoff bottleneck", "Harbor finance audit"))
+    )
+    for record in records:
+        bind_objects(object_registry, record, (owner,), viewer)
+    app = compose_runtime(
+        connection_factory, ScriptedProvider(()), state_embedding_transport=MeaningVectors()
+    )
+    context = app.retrieval.bootstrap(
+        tenant,
+        viewer,
+        BootstrapRequest(
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=RunId("two-independent-needs"),
+            trigger_evidence_ids=tuple(record.evidence_id for record in records),
+        ),
+    )
+    request = SemanticRunRequest(
+        tenant_id=tenant,
+        principal=viewer,
+        semantic_run_id=context.snapshot.scope_id,
+        mode=RunMode.ASSIMILATE,
+        context=context,
+        capabilities=frozenset({RunCapability.OBJECT_STATE}),
+    )
+    route = semantic_runtime._score_active_state_entries
+    mappings = []
+
+    def traced(*args, **kwargs):
+        mappings.append(kwargs["semantic_entries_by_signal"])
+        return route(*args, **kwargs)
+
+    monkeypatch.setattr(semantic_runtime, "_score_active_state_entries", traced)
+    turn = app.semantic_loop.preview_identity_turn(request)
+    assert turn.object_local_states and mappings
+    attributed = mappings[-1]
+    assert len(attributed[str(records[0].evidence_id)]) == 1
+    assert attributed[str(records[1].evidence_id)] == ()
+    assert any(
+        entry.statement == "Waiting for the receiving reviewer."
+        for state in turn.object_local_states
+        for entry in state.entries
+    )
+
+
+def test_product_discovery_rank_merge_keeps_each_distinct_choice_without_duplicate_slots():
+    from fyralis.semantic_loop.object_states import ObjectLocalStateSnapshot
+    from fyralis.semantic_loop.runtime import _merge_state_discovery
+
+    empty = ObjectLocalStateSnapshot(access_scope_digest="0" * 64)
+    found_only = empty.model_copy(update={"entry_priority": ("new-A", "new-B")})
+    assert _merge_state_discovery(None, found_only) is found_only
+    cases = (
+        ((), (), ()),
+        ((), ("new-A", "new-B"), ("new-A", "new-B")),
+        (("old-A", "old-B"), (), ("old-A", "old-B")),
+        (
+            ("old-A", "old-B", "old-C"),
+            ("new-A", "new-B"),
+            ("old-A", "new-A", "old-B", "new-B", "old-C"),
+        ),
+        # A shared first entry must not use Search's first distinct choice slot.
+        (("A", "B", "C"), ("A", "D", "C", "E"), ("A", "D", "B", "C", "E")),
+        (("A", "B", "C"), ("B", "D", "A"), ("A", "B", "C", "D")),
+        (("A", "A", "B"), ("A", "A", "D"), ("A", "D", "B")),
+        (("A", "A", "A"), ("A", "A"), ("A",)),
+        ((), ("A", "A", "B"), ("A", "B")),
+        (("A", "A", "B"), (), ("A", "B")),
+    )
+    for prior_rank, search_rank, expected in cases:
+        base = empty.model_copy(update={"entry_priority": prior_rank})
+        found = empty.model_copy(update={"entry_priority": search_rank})
+        merged = _merge_state_discovery(base, found)
+        assert merged.entry_priority == expected, (prior_rank, search_rank)
+        assert len(merged.entry_priority) == len(set(merged.entry_priority))
+        assert set(merged.entry_priority) == set(prior_rank) | set(search_rank)
+        assert merged.model_copy(update={"entry_priority": ()}) == empty
+        assert base.entry_priority == prior_rank and found.entry_priority == search_rank
+        if prior_rank and search_rank:
+            first_distinct_search = next(
+                (version for version in search_rank if version != prior_rank[0]),
+                None,
+            )
+            if first_distinct_search is not None:
+                assert merged.entry_priority[:2] == (prior_rank[0], first_distinct_search)

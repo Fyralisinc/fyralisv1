@@ -1,18 +1,42 @@
+from collections.abc import Callable
 from typing import Literal, cast
 
 from fyralis.connectors.http import (
     SourceHttpClient,
     SourceHttpError,
+    SourceHttpUnavailable,
     SourceMalformedResponse,
     SourceRuntimeCredentialV1,
 )
 
-from .client import SlackAcquisitionError, _list, _object, _string, _validate_slack
+from .client import (
+    SlackAcquisitionError,
+    SlackAcquisitionUnavailable,
+    _list,
+    _object,
+    _string,
+    _validate_slack,
+)
+from .http import get_with_slack_auth_refresh_v1
 from .types import (
     SlackDiscoveredConversationV1,
     SlackDiscoveryConfigV1,
     SlackDiscoveryResultV1,
 )
+
+_TERMINAL_AUTH_ERRORS = frozenset(
+    {"invalid_auth", "token_revoked", "token_expired", "account_inactive"}
+)
+
+
+class SlackDiscoveryAuthenticationError(SlackAcquisitionError):
+    """A finite auth.test credential denial; never retains arbitrary provider response text."""
+
+    def __init__(self, code: str) -> None:
+        if code not in _TERMINAL_AUTH_ERRORS:
+            raise ValueError("unsupported Slack authentication failure code")
+        self.code = code
+        super().__init__("Slack credential requires administrator reconnect")
 
 
 class SlackDiscoveryClientV1:
@@ -20,18 +44,29 @@ class SlackDiscoveryClientV1:
         self,
         configuration: SlackDiscoveryConfigV1,
         credential: SourceRuntimeCredentialV1,
+        *,
+        credential_refresh: Callable[[], SourceRuntimeCredentialV1] | None = None,
     ) -> None:
         self._configuration = configuration
         self._http = SourceHttpClient(
             base_url=configuration.base_url,
             credential=credential,
+            credential_refresh=credential_refresh,
             limits=configuration.http_limits,
             request_budget=configuration.max_inventory_pages + 1,
         )
 
     def discover(self) -> SlackDiscoveryResultV1:
         try:
-            identity = _validate_slack(self._http.get("/api/auth.test").payload)
+            authentication = get_with_slack_auth_refresh_v1(self._http, "/api/auth.test").payload
+            code = authentication.get("error")
+            if (
+                authentication.get("ok") is False
+                and isinstance(code, str)
+                and code in _TERMINAL_AUTH_ERRORS
+            ):
+                raise SlackDiscoveryAuthenticationError(code)
+            identity = _validate_slack(authentication)
             workspace_id = _string(identity.get("team_id"), "workspace identity")
             authorizing_user_id = _string(identity.get("user_id"), "authorizing user identity")
             bot_id = identity.get("bot_id")
@@ -69,7 +104,9 @@ class SlackDiscoveryClientV1:
                 if cursor is not None:
                     query["cursor"] = cursor
                 payload = _validate_slack(
-                    self._http.get("/api/conversations.list", query=query).payload
+                    get_with_slack_auth_refresh_v1(
+                        self._http, "/api/conversations.list", query=query
+                    ).payload
                 )
                 for raw in _list(payload.get("channels"), "conversation list"):
                     conversation = _object(raw, "conversation")
@@ -91,6 +128,11 @@ class SlackDiscoveryClientV1:
                 seen.add(cursor)
             else:
                 raise SlackAcquisitionError("Slack inventory page bound exceeded")
+        except SourceHttpUnavailable as error:
+            raise SlackAcquisitionUnavailable(
+                "Slack provider is temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise SlackAcquisitionError(str(error)) from error
         return SlackDiscoveryResultV1(

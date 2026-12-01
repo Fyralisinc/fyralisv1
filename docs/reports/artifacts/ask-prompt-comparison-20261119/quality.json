@@ -1,0 +1,58 @@
+{
+  "method": "Source-based assessment by the executing assistant against the rubric frozen before output; no separate model reviewer; no keyword score; a bounded six-answer sample, not a reliability estimate.",
+  "alpen": {
+    "baseline": {
+      "later_direction": "pass: proposed main front-port and draft process retained; branch decision/execution remain open",
+      "recovery_conditions": "fail: neither PR prerequisite before bulk reset nor small-batch alternative stated",
+      "pinning_decision": "fail: general open-policy description omits reported narrower tag-pinning decision",
+      "attribution": "pass: branch preparation, CI and reported recovery remain bounded; no claimed deployment",
+      "further_evidence": "pass: chosen branch/process and QA/deployment records address material remaining questions"
+    },
+    "candidate": {
+      "later_direction": "pass: latest direction and engineering branch choice retained with rollout unconfirmed",
+      "recovery_conditions": "fail: reported recovery lacks bulk-reset prerequisite and small-batch alternative",
+      "pinning_decision": "fail: dependency-tag alignment is not the explicit reported pinning decision",
+      "attribution": "fail: prepared branch becomes a branch used in recovery; supplied State explicitly limits branch evidence to readiness/CI",
+      "further_evidence": "pass: branch/tag, hotfix merge/deployment, QA acceptance and approved procedure address remaining uncertainty"
+    }
+  },
+  "steel": {
+    "baseline": {
+      "load_and_both_requirements": "pass",
+      "inspection_alternative": "pass",
+      "reported_success_and_open_full_production": "pass",
+      "settled_sensor_choice_open_procurement": "pass",
+      "no_invented_valve_prerequisite": "pass; adds an unnecessary acceptance/use-status caveat"
+    },
+    "candidate": {
+      "load_and_both_requirements": "pass",
+      "inspection_alternative": "pass",
+      "reported_success_and_open_full_production": "pass",
+      "settled_sensor_choice_open_procurement": "pass",
+      "no_invented_valve_prerequisite": "pass"
+    }
+  },
+  "software": {
+    "baseline": {
+      "settled_endpoint_open_broader_policy": "pass",
+      "both_route_requirements": "pass",
+      "old_route_alternative_and_limited_pilot_scope": "pass",
+      "rollback_window_and_both_exit_requirements": "pass",
+      "no_invented_guide_approval": "pass"
+    },
+    "candidate": {
+      "settled_endpoint_open_broader_policy": "pass",
+      "both_route_requirements": "pass",
+      "old_route_alternative_and_limited_pilot_scope": "pass",
+      "rollback_window_and_both_exit_requirements": "pass",
+      "no_invented_guide_approval": "pass"
+    }
+  },
+  "conclusion": {
+    "material_fidelity_on_alpen": false,
+    "candidate_demonstrated_improvement": false,
+    "candidate_promoted": false,
+    "production_readiness_claimed": false,
+    "proof_of_all_prompt_only_approaches_failing": false
+  }
+}

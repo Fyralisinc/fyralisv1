@@ -165,7 +165,7 @@ def test_cited_finalization_binds_and_commits_clean_canonical_memory(
     assert proposition.basis_evidence_ids == frozenset({evidence.evidence_id})
 
 
-def test_investigation_requires_trigger_seed_and_action_local_person_identity(
+def test_investigation_requires_visible_issued_seed_and_focus_not_prose_identity(
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     tenant: TenantId,
@@ -201,9 +201,7 @@ def test_investigation_requires_trigger_seed_and_action_local_person_identity(
         resolution_need="Obtain the later accountable review and linked native records.",
         seed_evidence_handles=(_evidence_handle("e1"),),
     )
-    with pytest.raises(GroundingAdmissionError) as unauthorized:
-        admission.bind_investigations((call,), context)
-    assert unauthorized.value.code == "person_identity_not_authorized"
+    assert admission.bind_investigations((call,), context)[0].focus_object_ids == (atlas.object_id,)
 
     authorized = context.model_copy(
         update={
@@ -225,8 +223,14 @@ def test_investigation_requires_trigger_seed_and_action_local_person_identity(
     assert not_issued.value.code == "investigation_focus_not_issued"
 
     no_trigger = authorized.model_copy(update={"trigger_evidence_handles": ()})
-    with pytest.raises(HandleAdmissionError, match="current trigger Evidence"):
-        admission.bind_investigations((call,), no_trigger)
+    assert admission.bind_investigations((call,), no_trigger)[0].seed_evidence_ids == (
+        trigger.evidence_id,
+    )
+    invented_seed = call.model_copy(
+        update={"seed_evidence_handles": (_evidence_handle("not-issued"),)}
+    )
+    with pytest.raises(HandleAdmissionError, match="not issued"):
+        admission.bind_investigations((invented_seed,), no_trigger)
 
 
 def test_object_state_derives_formation_evidence_with_contextual_owner(
@@ -593,7 +597,78 @@ def test_object_state_add_allows_a_distinct_dimension_above_the_old_six_entry_li
         )
 
 
-def test_object_state_grounds_an_ambiguous_alias_only_when_basis_binding_is_unique(
+def test_wallet_infrastructure_literal_does_not_link_unrelated_source_containers(
+    evidence_ledger: EvidenceLedger,
+    object_registry: ObjectRegistry,
+    tenant: TenantId,
+) -> None:
+    alpen = register_object(
+        object_registry, tenant, "Alpen Labs", "wallet-alpen", kind=ObjectKind.ORGANIZATION
+    )
+    document = register_object(
+        object_registry, tenant, "Infrastructure", "wallet-document", kind=ObjectKind.DOCUMENT
+    )
+    channel = register_object(
+        object_registry, tenant, "infrastructure", "wallet-channel", kind=ObjectKind.OTHER
+    )
+    statement = (
+        "David Seroy described a potential mystery integration partner seeking a finished "
+        "Bitcoin backed borrowing product with wallet infrastructure."
+    )
+    evidence = commit_evidence(
+        evidence_ledger,
+        tenant,
+        "wallet-infrastructure-meeting",
+        "David Seroy said the finished borrowing product involves wallet infrastructure.",
+    )
+    context = _context(
+        tenant,
+        object_registry,
+        "wallet-infrastructure-run",
+        evidence=(("source", evidence),),
+        objects=(
+            ("alpen", alpen.object_id),
+            ("document", document.object_id),
+            ("channel", channel.object_id),
+        ),
+        bound_objects_by_evidence_token={"source": (alpen.object_id,)},
+        trigger_evidence_token="source",
+    )
+    effect = TrustedAdmission(evidence_ledger, object_registry).bind_object_states(
+        (
+            UpdateObjectStateCall(
+                object=_object_handle("alpen"),
+                add=(
+                    StateEntryAdd(
+                        dimension="potential borrowing integration",
+                        epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
+                        statement=statement,
+                        basis_evidence_handles=(_evidence_handle("source"),),
+                    ),
+                ),
+            ),
+        ),
+        context,
+        ObjectLocalStateSnapshot(
+            access_scope_digest="0" * 64,
+            targets=(
+                ObjectLocalStateTarget(
+                    object_id=alpen.object_id, object_version=alpen.object_version
+                ),
+            ),
+        ),
+        ObjectLocalStateFormationContext(
+            turn_request_digest="1" * 64,
+            model_evidence_ids=(evidence.evidence_id,),
+            trigger_evidence_ids=(evidence.evidence_id,),
+        ),
+    )[0]
+    assert effect.entry_mutations[0].statement == "Attributed report: " + statement
+    assert document.object_id not in effect.grounded_object_ids
+    assert channel.object_id not in effect.grounded_object_ids
+
+
+def test_object_state_links_an_ambiguous_alias_only_when_basis_binding_is_unique(
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     tenant: TenantId,
@@ -686,18 +761,16 @@ def test_object_state_grounds_an_ambiguous_alias_only_when_basis_binding_is_uniq
             )
         }
     )
-    with pytest.raises(GroundingAdmissionError) as ambiguous:
-        admission.bind_object_states(
-            (UpdateObjectStateCall(object=_object_handle("atlas"), add=(addition,)),),
-            multiply_bound,
-            snapshot,
-            formation,
-        )
-    assert ambiguous.value.code == "ambiguous_object"
-    assert ambiguous.value.spans == ("Elena Okafor",)
+    effect = admission.bind_object_states(
+        (UpdateObjectStateCall(object=_object_handle("atlas"), add=(addition,)),),
+        multiply_bound,
+        snapshot,
+        formation,
+    )[0]
+    assert effect.entry_mutations[0].grounded_object_ids == (atlas.object_id,)
 
 
-def test_native_signal_authority_bounds_state_epistemic_form(
+def test_state_epistemic_form_is_model_chosen_and_keeps_qualification(
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     tenant: TenantId,
@@ -771,7 +844,7 @@ def test_native_signal_authority_bounds_state_epistemic_form(
             formation,
         )[0]
 
-    with pytest.raises(GroundingAdmissionError, match="object_state_epistemic_overclaim"):
+    assert (
         bind(
             "meeting-overclaim",
             (("meeting", meeting_one),),
@@ -782,6 +855,10 @@ def test_native_signal_authority_bounds_state_epistemic_form(
                 basis_evidence_handles=(_evidence_handle("meeting"),),
             ),
         )
+        .entry_mutations[0]
+        .statement
+        == "Atlas will be approved on Friday."
+    )
 
     attributed = bind(
         "meeting-attributed",
@@ -797,23 +874,20 @@ def test_native_signal_authority_bounds_state_epistemic_form(
         "Attributed report: The meeting records a commitment to approve Atlas on Friday."
     )
 
-    with pytest.raises(
-        GroundingAdmissionError,
-        match="object_state_synthesis_requires_independent_sources",
-    ):
-        bind(
-            "same-source-synthesis",
-            (("first", meeting_one), ("second", meeting_two_same_source)),
-            StateEntryAdd(
-                epistemic_form=StateEntryEpistemicForm.QUALIFIED_SYNTHESIS,
-                dimension="delivery condition",
-                statement="Available records agree on the commitment to approve Atlas on Friday.",
-                basis_evidence_handles=(
-                    _evidence_handle("first"),
-                    _evidence_handle("second"),
-                ),
+    same_source = bind(
+        "same-source-synthesis",
+        (("first", meeting_one), ("second", meeting_two_same_source)),
+        StateEntryAdd(
+            epistemic_form=StateEntryEpistemicForm.QUALIFIED_SYNTHESIS,
+            dimension="delivery condition",
+            statement="Available records agree on the commitment to approve Atlas on Friday.",
+            basis_evidence_handles=(
+                _evidence_handle("first"),
+                _evidence_handle("second"),
             ),
-        )
+        ),
+    )
+    assert same_source.entry_mutations[0].statement.startswith("Qualified synthesis: ")
 
     synthesized = bind(
         "independent-synthesis",
@@ -952,7 +1026,7 @@ def test_extend_synthesis_counts_independent_predecessor_support(
     assert mutation.statement.startswith("Qualified synthesis: Atlas's reported delivery status")
 
 
-def test_object_state_admission_repairs_weak_temporal_updates_before_persistence(
+def test_state_admission_preserves_model_decisions_across_source_timestamps(
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     tenant: TenantId,
@@ -1082,9 +1156,7 @@ def test_object_state_admission_repairs_weak_temporal_updates_before_persistence
         "r1",
         current_time - timedelta(days=10),
     )
-    with pytest.raises(GroundingAdmissionError) as temporal_error:
-        bind(older, "temporal-admission-older")
-    assert temporal_error.value.code == "object_state_temporal_regression"
+    bind(older, "temporal-admission-older")
 
     stale = append(
         "temporal-admission-stale",
@@ -1093,9 +1165,7 @@ def test_object_state_admission_repairs_weak_temporal_updates_before_persistence
         current_time + timedelta(days=1),
         attributes=(("quality.stale_replica", "true"),),
     )
-    with pytest.raises(GroundingAdmissionError) as stale_error:
-        bind(stale, "temporal-admission-stale")
-    assert stale_error.value.code == "object_state_stale_basis"
+    bind(stale, "temporal-admission-stale")
 
     correction = append(
         "temporal-admission-current",
@@ -1216,27 +1286,25 @@ def test_extend_revision_may_retain_a_person_only_from_predecessor_support(
     assert effect.entry_mutations[0].support_mode == (ObjectLocalStateRevisionSupportMode.EXTEND)
     assert elena.object_id in effect.entry_mutations[0].grounded_object_ids
 
-    with pytest.raises(GroundingAdmissionError) as rejected:
-        admission.bind_object_states(
-            (
-                UpdateObjectStateCall(
-                    object=_object_handle("atlas"),
-                    revise=(
-                        StateEntryRevision(
-                            entry=current_entry.handle,
-                            support_mode=ObjectLocalStateRevisionSupportMode.REPLACE,
-                            statement=language,
-                            basis_evidence_handles=(_evidence_handle("current"),),
-                        ),
+    replaced = admission.bind_object_states(
+        (
+            UpdateObjectStateCall(
+                object=_object_handle("atlas"),
+                revise=(
+                    StateEntryRevision(
+                        entry=current_entry.handle,
+                        support_mode=ObjectLocalStateRevisionSupportMode.REPLACE,
+                        statement=language,
+                        basis_evidence_handles=(_evidence_handle("current"),),
                     ),
                 ),
             ),
-            context,
-            snapshot,
-            formation,
-        )
-    assert rejected.value.code == "object_state_revision_requires_extend"
-    assert rejected.value.spans == ("elena",)
+        ),
+        context,
+        snapshot,
+        formation,
+    )[0]
+    assert elena.object_id not in replaced.entry_mutations[0].grounded_object_ids
 
 
 @pytest.mark.parametrize("write_scope", ["direct", "affected_existing", "referenced_close_only"])
@@ -2728,30 +2796,24 @@ def test_add_origin_allows_governed_fact_with_generic_dimension(
 
 
 @pytest.mark.parametrize("signal_type", [None, "unknown.projection"])
-def test_qualified_add_rejects_missing_and_unknown_types(
+def test_qualified_add_does_not_require_a_source_type_catalog_entry(
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     tenant: TenantId,
     signal_type: str | None,
 ) -> None:
-    with pytest.raises(GroundingAdmissionError) as raised:
-        _bind_named_dimension_add(
-            evidence_ledger,
-            object_registry,
-            tenant,
-            slug="add-origin-denied",
-            dimension="release readiness",
-            evidence_content="Atlas release readiness status is blocked.",
-            statement="Atlas release readiness status is blocked.",
-            signal_types=(signal_type,),
-            epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
-        )
-
-    assert raised.value.code in {
-        "object_state_signal_type_missing",
-        "object_state_signal_type_unknown",
-    }
-    assert raised.value.spans == ()
+    effects = _bind_named_dimension_add(
+        evidence_ledger,
+        object_registry,
+        tenant,
+        slug="add-origin-unclassified",
+        dimension="release readiness",
+        evidence_content="Atlas release readiness status is blocked.",
+        statement="Atlas release readiness status is blocked.",
+        signal_types=(signal_type,),
+        epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
+    )
+    assert effects[0].entry_mutations[0].statement.startswith("Attributed report: ")
 
 
 def test_add_origin_allows_attributed_explicit_commitment(
@@ -2782,24 +2844,24 @@ def test_add_origin_allows_attributed_explicit_commitment(
         ("issue_tracker.issue.fields.description", "architecture_decisions.adr.decision"),
     ],
 )
-def test_governing_add_respects_every_basis_items_ceiling(
+def test_governing_add_does_not_infer_claim_strength_from_source_kind(
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     tenant: TenantId,
     signal_types: tuple[str, ...],
 ) -> None:
-    with pytest.raises(GroundingAdmissionError, match="object_state_epistemic_overclaim"):
-        _bind_named_dimension_add(
-            evidence_ledger,
-            object_registry,
-            tenant,
-            slug="add-mixed-origin",
-            dimension="release readiness",
-            evidence_content="Atlas release readiness is approved.",
-            statement="Atlas release readiness is approved.",
-            signal_types=signal_types,
-            epistemic_form=StateEntryEpistemicForm.GOVERNING_FACT,
-        )
+    effects = _bind_named_dimension_add(
+        evidence_ledger,
+        object_registry,
+        tenant,
+        slug="add-mixed-origin",
+        dimension="release readiness",
+        evidence_content="Atlas release readiness is approved.",
+        statement="Atlas release readiness is approved.",
+        signal_types=signal_types,
+        epistemic_form=StateEntryEpistemicForm.GOVERNING_FACT,
+    )
+    assert effects[0].entry_mutations[0].statement == "Atlas release readiness is approved."
 
 
 def test_revision_basis_explicitly_addresses_named_dimension(
@@ -2963,21 +3025,7 @@ def test_company_uncertainty_matches_candidate_sets_not_words(
             trigger_evidence_ids=(evidence.evidence_id,),
         ),
     )
-    if supported:
-        assert admission.bind_object_states(*args)
-    else:
-        with pytest.raises(GroundingAdmissionError) as error:
-            admission.bind_object_states(*args)
-        assert error.value.code == (
-            "state_uncertainty_not_supported_by_basis" if fallback else "ambiguous_object"
-        )
-        from fyralis.semantic_loop.runtime import _admission_error_code
-
-        assert _admission_error_code(error.value) == (
-            "state_uncertainty_not_supported_by_basis[handbook]"
-            if fallback
-            else "ambiguous_object[handbook]"
-        )
+    assert admission.bind_object_states(*args)
     investigation = InvestigateCall(
         focus_objects=(_object_handle("company"),),
         question="Does the handbook reference identify Kestrel or Vector?",
@@ -3076,9 +3124,7 @@ def test_observed_state_person_pronoun_keeps_explicit_name_authority(
         ),
     )
     admission = TrustedAdmission(evidence_ledger, object_registry)
-    if authorized:
-        effects = admission.bind_object_states(*args)
-        assert set(effects[0].grounded_object_ids) == {atlas.object_id, alex.object_id}
-    else:
-        with pytest.raises(GroundingAdmissionError, match="person_identity_not_authorized"):
-            admission.bind_object_states(*args)
+    effects = admission.bind_object_states(*args)
+    assert set(effects[0].grounded_object_ids) == (
+        {atlas.object_id, alex.object_id} if authorized else {atlas.object_id}
+    )

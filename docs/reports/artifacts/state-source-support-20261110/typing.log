@@ -1,0 +1,2 @@
+src/fyralis/app/shared_identity_batch.py:3680: error: Argument 1 to "get" of "dict" has incompatible type "tuple[str, str | None]"; expected "tuple[str, str]"  [arg-type]
+Found 1 error in 1 file (checked 4 source files)

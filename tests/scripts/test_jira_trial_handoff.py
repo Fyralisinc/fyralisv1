@@ -16,8 +16,8 @@ from fyralis.connectors import (
 )
 from fyralis.connectors.jira import JiraAcquisitionError
 from scripts import run_jira_trial_handoff
-from tests.support.connectors_jira_trial_capture_normalize import _config, _responses
-from tests.support.connectors_source_http import mock_source
+from tests.connectors.test_jira_trial_capture_normalize import _config, _responses
+from tests.connectors.test_source_http import mock_source
 
 
 def _inventory(path: Path) -> Path:
@@ -45,6 +45,31 @@ def _inventory(path: Path) -> Path:
         ),
     )
     return path
+
+
+def test_jira_preflight_accepts_an_explicit_bounded_bootstrap_budget() -> None:
+    args = run_jira_trial_handoff._parser().parse_args(
+        [
+            "think-preflight",
+            "--database-url-env",
+            "FYRALIS_TEST_DATABASE_URL",
+            "--import-receipt",
+            "/tmp/import.json",
+            "--import-receipt-sha256",
+            "0" * 64,
+            "--output",
+            "/tmp/preflight.json",
+            "--bootstrap-max-characters",
+            "25000",
+        ]
+    )
+
+    controls = run_jira_trial_handoff._think_controls(args)
+    defaults = TrialThinkControlsV1()
+
+    assert controls.semantic_config.bootstrap_max_characters == 25_000
+    assert controls.semantic_config.prompt_version == defaults.semantic_config.prompt_version
+    assert controls.semantic_config.protocol_version == defaults.semantic_config.protocol_version
 
 
 def test_jira_selection_is_discovery_bound_disabled_then_explicitly_activated(
@@ -368,6 +393,8 @@ def test_jira_provider_free_operator_sequence_reaches_scripted_think(
                 str(preflight_receipt),
                 "--batch-size",
                 "2",
+                "--bootstrap-max-characters",
+                "25000",
             ]
         )
         == 0
@@ -392,9 +419,11 @@ def test_jira_provider_free_operator_sequence_reaches_scripted_think(
     )
 
     import_value = json.loads(import_receipt.read_text(encoding="utf-8"))
+    preflight_value = json.loads(preflight_receipt.read_text(encoding="utf-8"))
     think_value = json.loads(think_receipt.read_text(encoding="utf-8"))
     assert import_value["schema_version"] == "trial-canonical-import-v3"
     assert import_value["evidence_count"] == 2
+    assert preflight_value["controls"]["semantic_config"]["bootstrap_max_characters"] == 25_000
     assert think_value["remaining_planned_batches"] == 0
     assert think_value["model_calls_external"] == 0
     output = capsys.readouterr().out
@@ -402,28 +431,3 @@ def test_jira_provider_free_operator_sequence_reaches_scripted_think(
     assert '"normalized":"sealed"' in output
     assert token not in output
     assert "Café deployment" not in output
-
-
-def test_jira_preflight_accepts_an_explicit_bounded_bootstrap_budget() -> None:
-    args = run_jira_trial_handoff._parser().parse_args(
-        [
-            "think-preflight",
-            "--database-url-env",
-            "FYRALIS_TEST_DATABASE_URL",
-            "--import-receipt",
-            "/tmp/import.json",
-            "--import-receipt-sha256",
-            "0" * 64,
-            "--output",
-            "/tmp/preflight.json",
-            "--bootstrap-max-characters",
-            "25000",
-        ]
-    )
-
-    controls = run_jira_trial_handoff._think_controls(args)
-    defaults = TrialThinkControlsV1()
-
-    assert controls.semantic_config.bootstrap_max_characters == 25_000
-    assert controls.semantic_config.prompt_version == defaults.semantic_config.prompt_version
-    assert controls.semantic_config.protocol_version == defaults.semantic_config.protocol_version

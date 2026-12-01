@@ -1,6 +1,6 @@
 from typing import Protocol
 
-from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext, TenantId
+from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext, RunId, TenantId
 from fyralis.retrieval.types import (
     BootstrapRequest,
     CandidateBackendResult,
@@ -16,6 +16,15 @@ from fyralis.retrieval.types import (
 
 
 class Bootstrapper(Protocol):
+    def freeze_snapshot(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        scope_id: RunId,
+        *,
+        snapshot: RetrievalSnapshot | None = None,
+    ) -> RetrievalSnapshot: ...
+
     def bootstrap(
         self,
         tenant_id: TenantId,

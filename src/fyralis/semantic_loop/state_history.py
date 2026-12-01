@@ -155,6 +155,97 @@ class _ScoredCandidate:
     duplicate: bool
 
 
+@dataclass(frozen=True)
+class _PreparedStateHistoryText:
+    current_state: str
+    candidates: tuple[StateHistoryCandidate, ...]
+    candidate_tokens: dict[int, frozenset[str]]
+    normalized_candidates: dict[int, str | None]
+    current_tokens: frozenset[str]
+    common_terms: frozenset[str]
+    normalized_current: str
+    candidate_set_digest: str
+
+
+def _prepare_state_history_text(
+    current_state: str,
+    candidates: tuple[StateHistoryCandidate, ...],
+    previous: _PreparedStateHistoryText | None = None,
+) -> _PreparedStateHistoryText:
+    """Prepare content only; neither this value nor its reuse grants read authority."""
+    ordered = tuple(sorted(candidates, key=lambda item: item.state_version))
+    if (
+        previous is not None
+        and previous.current_state == current_state
+        and previous.candidates == ordered
+    ):
+        return previous
+    old_text = (
+        {item.state_version: item.summary for item in previous.candidates} if previous else {}
+    )
+    # Historical snapshots repeat most entry lines. The word expression cannot
+    # cross a newline, so their exact token union can share lexical work without
+    # changing full-text normalization, candidate digests or read authority.
+    line_tokens: dict[str, frozenset[str]] = {}
+
+    def shared_tokens(value: str) -> frozenset[str]:
+        result: set[str] = set()
+        for line in value.split("\n"):
+            if line not in line_tokens:
+                line_tokens[line] = _tokens(line)
+            result.update(line_tokens[line])
+        return frozenset(result)
+
+    candidate_tokens = {
+        item.state_version: (
+            previous.candidate_tokens[item.state_version]
+            if previous is not None and old_text.get(item.state_version) == item.summary
+            else shared_tokens(item.summary)
+        )
+        for item in ordered
+    }
+    current_tokens = (
+        previous.current_tokens
+        if previous is not None and previous.current_state == current_state
+        else shared_tokens(current_state)
+    )
+    normalized_current = (
+        previous.normalized_current
+        if previous is not None and previous.current_state == current_state
+        else _normalized(current_state)
+    )
+    normalized = {
+        item.state_version: (
+            None
+            if candidate_tokens[item.state_version]
+            and candidate_tokens[item.state_version] <= current_tokens
+            else previous.normalized_candidates[item.state_version]
+            if previous is not None
+            and old_text.get(item.state_version) == item.summary
+            and previous.normalized_candidates[item.state_version] is not None
+            else normalized_current
+            if item.summary == current_state
+            else _normalized(item.summary)
+        )
+        for item in ordered
+    }
+    common = (
+        frozenset.intersection(current_tokens, *candidate_tokens.values())
+        if ordered
+        else frozenset()
+    )
+    return _PreparedStateHistoryText(
+        current_state=current_state,
+        candidates=ordered,
+        candidate_tokens=candidate_tokens,
+        normalized_candidates=normalized,
+        current_tokens=current_tokens,
+        common_terms=common,
+        normalized_current=normalized_current,
+        candidate_set_digest=_digest([item.model_dump(mode="json") for item in ordered]),
+    )
+
+
 def select_same_object_state_history(
     *,
     object_id: ObjectId,
@@ -164,6 +255,24 @@ def select_same_object_state_history(
     config: StateHistorySelectorConfig | None = None,
 ) -> StateHistorySelectionReceipt:
     """Select at most two lexical anchors and their bounded adjacent State windows."""
+    return _select_prepared_state_history(
+        object_id=object_id,
+        trigger=trigger,
+        current_state=current_state,
+        candidates=candidates,
+        config=config,
+    )
+
+
+def _select_prepared_state_history(
+    *,
+    object_id: ObjectId,
+    trigger: str,
+    current_state: str,
+    candidates: tuple[StateHistoryCandidate, ...],
+    config: StateHistorySelectorConfig | None = None,
+    prepared: _PreparedStateHistoryText | None = None,
+) -> StateHistorySelectionReceipt:
 
     if not trigger.strip() or not current_state.strip():
         raise ValueError("State-history selection requires trigger and current State text")
@@ -175,32 +284,27 @@ def select_same_object_state_history(
     versions = tuple(item.state_version for item in candidates)
     if len(versions) != len(set(versions)):
         raise ValueError("State-history selection candidate versions must be unique")
-    ordered = tuple(sorted(candidates, key=lambda item: item.state_version))
-    candidate_tokens = {item.state_version: _tokens(item.summary) for item in ordered}
-    current_tokens = _tokens(current_state)
-    common_terms = (
-        frozenset.intersection(
-            current_tokens,
-            *(candidate_tokens[item.state_version] for item in ordered),
-        )
-        if ordered
-        else frozenset()
-    )
+    prepared = _prepare_state_history_text(current_state, candidates, prepared)
+    ordered = prepared.candidates
+    candidate_tokens = prepared.candidate_tokens
+    current_tokens = prepared.current_tokens
+    common_terms = prepared.common_terms
     trigger_terms = _tokens(trigger) - common_terms
     current_query_terms = current_tokens - common_terms
     novel_terms = trigger_terms - current_query_terms
     shared_terms = trigger_terms & current_query_terms
 
+    normalized_current = prepared.normalized_current
     raw: list[_ScoredCandidate] = []
     for candidate_item in ordered:
         terms = candidate_tokens[candidate_item.state_version]
         similarity = _jaccard(terms, current_tokens)
-        duplicate = _normalized(candidate_item.summary) == _normalized(current_state) or (
+        duplicate = (
             bool(terms)
             and (
                 terms <= current_tokens or similarity >= selector_config.duplicate_jaccard_threshold
             )
-        )
+        ) or prepared.normalized_candidates[candidate_item.state_version] == normalized_current
         novel_matches = tuple(sorted(terms & novel_terms))
         shared_matches = tuple(sorted(terms & shared_terms))
         score = 4 * len(novel_matches) + 2 * len(shared_matches)
@@ -316,7 +420,7 @@ def select_same_object_state_history(
                 "config": selector_config.model_dump(mode="json"),
             }
         ),
-        candidate_set_digest=_digest([item.model_dump(mode="json") for item in ordered]),
+        candidate_set_digest=prepared.candidate_set_digest,
         config=selector_config,
         novel_trigger_terms=tuple(sorted(novel_terms)),
         shared_trigger_terms=tuple(sorted(shared_terms)),
@@ -339,7 +443,7 @@ def select_same_object_state_history(
 def _tokens(value: str) -> frozenset[str]:
     return frozenset(
         token
-        for token in (item.casefold() for item in _WORD.findall(value))
+        for token in (item.casefold() for item in set(_WORD.findall(value)))
         if len(token) >= 2 and token not in _STOP_WORDS
     )
 

@@ -151,7 +151,12 @@ def normalize_slack_capture_v1(
             if parent_timestamp is not None and message.get("ts") == parent_timestamp:
                 skipped["thread_parent_duplicate"] += 1
                 continue
-            if message.get("type", "message") != "message" or message.get("subtype") is not None:
+            if message.get("files"):
+                skipped["attachments_require_governed_ingestion"] += len(message["files"])
+            if message.get("type", "message") != "message" or message.get("subtype") not in (
+                None,
+                "file_share",
+            ):
                 skipped["unsupported_message"] += 1
                 continue
             if message.get("bot_id") is not None:

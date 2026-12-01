@@ -1,0 +1,13 @@
+{
+  "databases": [
+    {
+      "database": "fyralis_human_live_546965830ac9",
+      "oid": 643623289,
+      "label": "Fresh empty synthetic precision/value study; no company copy",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    }
+  ],
+  "free_bytes": 25623113728
+}

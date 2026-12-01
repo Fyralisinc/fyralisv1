@@ -1,0 +1,498 @@
+{
+  "reviewed_against": "f14ef66e",
+  "scope": "Product v35 finding emission, its bounded current view, and preservation of older producer/consumer contracts.",
+  "files": {
+    "src/fyralis/answering/service.py": {
+      "before_sha256": "05373d294d2f5165340cea2ef6e1840230a46c4c74a8625dd0870eb4fb33c12a",
+      "after_sha256": "75cbf967c1d896c44686fc8d91db8e60bce509b862032a610dd6afbfae6a8075",
+      "changed_symbols": [
+        "_product_source_references"
+      ],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "unmodified_existing_symbols": 26
+    },
+    "src/fyralis/product/ask.py": {
+      "before_sha256": "3e673d315b9ce1bd0c4b9e44dcafa3ce6def21df45e88ab9157c67eac68a0427",
+      "after_sha256": "e3fcb49fb148688ec2964ab6d298069ce48d6740822515f60c0077992ef9c8f8",
+      "changed_symbols": [
+        "ProductAskHttpApp.__call__"
+      ],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "unmodified_existing_symbols": 10
+    },
+    "src/fyralis/product/goals.py": {
+      "before_sha256": "8031cf8526cad108554a5a0b6c2dfc6d4f65bb2c7d9ddbce5e592e95c5035d3e",
+      "after_sha256": "a7fd039ae270615c106e51ab6f0ec5ab077cdee9f25a5f0f01ad87cd4bcf5781",
+      "changed_symbols": [
+        "ProductGoalService.enrich_question"
+      ],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "unmodified_existing_symbols": 52
+    },
+    "src/fyralis/providers/answer_wire.py": {
+      "before_sha256": "7f8ced4b71badcc1f715406f7edf514c436fd2600e3832b23667a896fbdbeb5d",
+      "after_sha256": "c3e10d45c96272a88088aec8046583157ec8c80c86a41240d48d1d5c37ad0e9b",
+      "changed_symbols": [
+        "segment_schema",
+        "compile_segment"
+      ],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "unmodified_existing_symbols": 1
+    },
+    "src/fyralis/providers/product_ask_cli.py": {
+      "before_sha256": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4",
+      "after_sha256": "c58182a90e9f68bd98c48b20c5f4fb6f5d6e5e2d639a2cce16e6867bbef264e6",
+      "changed_symbols": [
+        "ProductAskCliProvider._build_question"
+      ],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "unmodified_existing_symbols": 10
+    },
+    "src/fyralis/providers/question_quotes.py": {
+      "before_sha256": "f14fa45b7745d07235f8eafaf7c1c4eebea3624b2ee3b2a0f13b9a5d00c09b13",
+      "after_sha256": "4eed88c37c4c3b70680c48b2e2c9369af670b52160be4fbab4ad6ea0f7beb7e5",
+      "changed_symbols": [
+        "bind_citations"
+      ],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "unmodified_existing_symbols": 6
+    },
+    "src/fyralis/semantic_loop/runtime.py": {
+      "before_sha256": "f9c07068d0289294d516b2131e98ded2ab41c1ee782d5ffacee2a37f83eb89f4",
+      "after_sha256": "4cd2023ccad4a33378462fd2c0f0a8fbeb668e16e8951ea4bc7b6ca29d0168a1",
+      "changed_symbols": [
+        "SemanticLoop._read_initial_object_state",
+        "SemanticLoop._turn_request",
+        "SemanticLoop._search"
+      ],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "unmodified_existing_symbols": 145
+    },
+    "src/fyralis/semantic_loop/types.py": {
+      "before_sha256": "bd84115c06e2a1c8aff265ab07def279a9dcaebf640f2718cdc1fbad54440383",
+      "after_sha256": "4ca096ecb93c949d2bafb9dd36507f6a7ccafdf0316023801a6f79cfa08abfc3",
+      "changed_symbols": [
+        "SemanticTurnRequest.coherent_turn"
+      ],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "unmodified_existing_symbols": 44
+    },
+    "tests/product/test_saved_goal_assessment_ask.py": {
+      "before_sha256": "a6ad061ceb24d239a1247332dcc5a33ab31c697606eeabd54912c62b1873a29d",
+      "after_sha256": "87f6fa44d3c66eff90281e423e74c4cc7fe6d16371c443108378719a33a5ce2d",
+      "changed_symbols": [
+        "product_request"
+      ],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "unmodified_existing_symbols": 9
+    },
+    "tests/support/answer_basis.py": {
+      "before_sha256": "0e6b10d5c240996b90434f6a41bf608eaf0e52995af87e1c4ca9969d2ee820af",
+      "after_sha256": "ee3d1a2526806a4dd3822421fe2bae90dffb919be8668201d1ec275721b05f4e",
+      "changed_symbols": [
+        "authored_answer"
+      ],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "unmodified_existing_symbols": 0
+    }
+  },
+  "legacy_wire_parity": [
+    {
+      "question": "What is known about Atlas?",
+      "prompt_schema_and_typed_request_exact": true
+    },
+    {
+      "question": "Quote the original Atlas record.",
+      "prompt_schema_and_typed_request_exact": true
+    }
+  ],
+  "reviewed_guarantees": {
+    "model-host-bookkeeping-ownership": {
+      "reviewed_input_pins": 2,
+      "retained_test_targets": [
+        "tests/providers/test_model_host_ownership.py::test_capability_authoring_does_not_request_publication_identity_or_flat_metadata",
+        "tests/providers/test_model_host_ownership.py::test_historical_canonical_publication_keeps_its_command_and_exact_bytes",
+        "tests/providers/test_model_host_ownership.py::test_capability_selection_binds_exact_issued_version_without_model_copying_it",
+        "tests/providers/test_model_host_ownership.py::test_work_completion_does_not_request_already_computed_receipt_list",
+        "tests/providers/test_model_host_ownership.py::test_goal_choices_bind_execution_versions_and_authority_scope",
+        "tests/providers/test_model_host_ownership.py::test_structured_presentation_keeps_authored_claims_and_extra_prose_separate",
+        "tests/providers/test_model_host_ownership.py::test_outcome_renders_each_authored_layer_with_only_its_selected_support",
+        "tests/providers/test_model_host_ownership.py::test_goal_review_readers_advance_cursors_only_after_successful_read",
+        "tests/providers/test_model_host_ownership.py::test_advertised_source_routes_exact_acquisition_and_host_owned_pages",
+        "tests/providers/test_model_host_ownership.py::test_request_assessment_uses_its_fixed_issued_target",
+        "tests/providers/test_host_owned_learning_native.py::test_native_semantic_only_publication_finalization_and_cold_replay",
+        "tests/providers/test_host_owned_goal_acquisition.py::test_advertised_original_uses_canonical_acquisition_without_model_cursor",
+        "tests/providers/test_learning_capability_authoring_contract.py::test_reference_only_support_retains_withdrawal_and_atomic_rollback_controls",
+        "tests/providers/test_learning_support_continuity.py::test_required_support_survives_real_capability_pressure_then_immediate_next_and_cold",
+        "tests/providers/test_shared_learning_native_hardening.py::test_shared_sdk_learning_capability_gap_next_and_fresh_cold_replay",
+        "tests/semantic_loop/test_learning_standalone_read_contract.py::test_standalone_native_source_and_history_continuation_complete_and_cold_replay",
+        "tests/semantic_loop/test_learning_saved_model_flow.py::test_saved_model_requests_publish_through_native_boundaries",
+        "tests/providers/test_learning_qualification_harness.py::test_frozen_harness_reconstructs_saved_model_flow_replays_then_retires",
+        "tests/execution/test_work_provider.py::test_host_owned_fields_complete_on_first_attempt_through_native_transport_and_runner",
+        "tests/execution/test_work_provider.py::test_current_bound_tools_and_host_owned_handoffs_complete_first_attempt",
+        "tests/capabilities/test_partial_alpen.py::test_actual_alpen_partial_capabilities_and_inquiry_publish_update_and_recover",
+        "tests/capabilities/test_inquiry_loop.py::test_gap_question_human_intake_capability_revision_and_reassessment",
+        "tests/providers/test_model_host_ownership.py::test_learning_authors_never_declare_a_publication_receipt",
+        "tests/providers/test_host_owned_goal_acquisition.py::test_structured_outcome_publishes_and_replays_without_duplicate_citations"
+      ],
+      "reason": "Current v35 branch is additive; prior versions, assertions, lookup authority, Goal writers and Learning paths are retained. Only the named product selection/authoring branch changes."
+    },
+    "learning-cross-cycle-core-closure": {
+      "reviewed_input_pins": 1,
+      "retained_test_targets": [
+        "tests/capabilities/test_cross_cycle_admission.py::test_later_question_finalizes_exact_committed_receipt_without_reissuing_old_support",
+        "tests/capabilities/test_cross_cycle_admission.py::test_committed_support_exception_does_not_authorize_forged_review_or_missing_receipt",
+        "tests/capabilities/test_cross_cycle_admission.py::test_inherited_definition_does_not_exempt_new_assessment_episode_or_explicit_definition",
+        "tests/capabilities/test_cross_cycle_admission.py::test_assessment_only_revision_preserves_component_closure_consistency_checks",
+        "tests/capabilities/test_cross_cycle_admission.py::test_local_graph_rejection_precedes_historical_basis_and_new_write",
+        "tests/providers/test_learning_restore.py::test_restore_resends_full_projection_without_rebuilding_acquired_records",
+        "tests/providers/test_learning_restore.py::test_native_restore_recovers_contracts_then_corrects_without_resetting_allowance",
+        "tests/providers/test_learning_restore.py::test_native_binding_selects_delivered_observed_bodies_without_attaching_unread_tail",
+        "tests/providers/test_learning_restore.py::test_publication_review_restore_reissues_only_its_closed_research_contract",
+        "tests/providers/test_learning_restore.py::test_invalid_restore_view_does_not_clear_existing_delivery",
+        "tests/answering/test_feedback_visibility_work.py::test_complete_feedback_ids_are_batched_and_reused_only_inside_one_boundary",
+        "tests/answering/test_feedback_visibility_work.py::test_uncited_withdrawal_rejects_then_restores_without_loading_bodies",
+        "tests/answering/test_feedback_visibility_work.py::test_failed_nested_consistency_check_clears_tentative_access_before_correction",
+        "tests/answering/test_feedback_visibility_work.py::test_feedback_cross_principal_is_rejected_before_acquiring_inputs",
+        "tests/answering/test_feedback_visibility_work.py::test_permission_deduplication_does_not_share_a_grant_with_another_principal",
+        "tests/answering/test_feedback_visibility_work.py::test_original_read_access_uses_exact_visibility_and_recovers_after_withdrawal",
+        "tests/evidence/test_citation_metadata_reads.py::test_source_locators_match_full_reads_and_recover_after_current_revocation",
+        "tests/semantic_loop/test_learning_boundary_closure.py::test_late_failure_preserves_completed_research_but_initiator_fails_and_replays",
+        "tests/semantic_loop/test_learning_boundary_closure.py::test_primary_dispatch_failure_survives_secondary_completion_and_worker_receipt_errors",
+        "tests/semantic_loop/test_learning_boundary_closure.py::test_exact_known_material_binding_lookup_filter_and_withdrawal_use_fresh_authority",
+        "tests/semantic_loop/test_learning_boundary_closure.py::test_completed_input_reuse_checks_once_per_operation_and_invalid_digest_never_grants",
+        "tests/semantic_loop/test_learning_boundary_closure.py::test_goal_input_reuse_is_principal_context_and_purpose_scoped_not_outer_learning_scope",
+        "tests/providers/test_learning_cross_cycle_native.py::test_cross_cycle_capability_updates_correct_finalize_and_cold_replay",
+        "tests/providers/test_learning_restore.py::test_binding_metadata_growth_preserves_every_selected_complete_body",
+        "tests/answering/test_feedback_visibility_work.py::test_learning_denial_translates_after_native_cleanup_and_restores",
+        "tests/answering/test_feedback_visibility_work.py::test_question_authorization_preserves_actual_faults"
+      ],
+      "reason": "Current v35 branch is additive; prior versions, assertions, lookup authority, Goal writers and Learning paths are retained. Only the named product selection/authoring branch changes."
+    },
+    "company-learning-intent-conformance": {
+      "reviewed_input_pins": 42,
+      "retained_test_targets": [
+        "tests/system/test_company_learning_conformance.py::test_cement_company_learning_preserves_gaps_history_and_execution_fences",
+        "tests/goals/test_goal_temporal_conformance.py::test_late_processing_warning_marks_history_stale_and_can_be_reassessed",
+        "tests/goals/test_goal_temporal_conformance.py::test_reassessment_retains_authorized_prior_originals_after_new_intake",
+        "tests/goals/test_goal_temporal_conformance.py::test_new_intake_retains_old_next_but_blocks_acceptance_and_allows_reassessment",
+        "tests/goals/test_goal_coverage_product_gap.py::test_new_intake_retains_authorized_assessment_as_historical",
+        "tests/providers/test_learning_intent_boundaries.py::test_native_terminal_bytes_are_checked_after_acknowledgement",
+        "tests/providers/test_learning_intent_boundaries.py::test_standalone_targeted_mistake_receives_actionable_correction_then_accepts",
+        "tests/providers/test_learning_intent_boundaries.py::test_inquiry_lookup_model_mistake_can_correct_in_same_native_contact",
+        "tests/providers/test_learning_intent_boundaries.py::test_staged_wire_fixture_omits_absent_optional_coverage_but_keeps_required_nulls",
+        "tests/providers/test_learning_capability_material_handoff.py::test_native_capability_reference_hydrates_once_then_binds_only_delivered_tail",
+        "tests/providers/test_learning_capability_material_handoff.py::test_native_legal_wide_capability_reads_omitted_support_then_assesses_and_cold_replays",
+        "tests/semantic_loop/test_learning_intent_dispositions.py::test_targeted_decline_is_issued_as_correctable_disposition_not_acknowledged",
+        "tests/semantic_loop/test_learning_intent_dispositions.py::test_untargeted_decline_remains_valid_and_batch_cannot_acknowledge_targeted_decline",
+        "tests/semantic_loop/test_learning_intent_dispositions.py::test_native_schema_offers_settlement_only_for_issued_open_untargeted_inquiry",
+        "tests/app/test_learning_intent_host_progress.py::test_actual_pilot_preserves_pending_publication_and_learns_new_batches",
+        "tests/app/test_learning_intent_host_progress.py::test_pilot_still_stops_at_real_failure_or_budget_pause",
+        "tests/app/test_learning_intent_host_progress.py::test_durable_budget_control_is_distinct_from_a_physical_failure_after_checkpoint",
+        "tests/semantic_loop/test_capability_frontier_selection.py::test_targeted_frontier_selects_relevant_state_and_keeps_exact_answer",
+        "tests/semantic_loop/test_capability_frontier_selection.py::test_targeted_answer_state_is_priority_selected_without_requiring_every_body",
+        "tests/capabilities/test_human_loop_conformance.py::test_later_named_answer_learns_after_inquiry_resolution_without_reopening",
+        "tests/capabilities/test_human_loop_conformance.py::test_capability_disclosure_checks_earlier_uncited_original_for_recipient",
+        "tests/capabilities/test_human_loop_conformance.py::test_gap_work_stops_after_independent_answer_updates_capability_then_reassesses",
+        "tests/capabilities/test_human_loop_conformance.py::test_work_answer_retries_saved_review_after_resolving_inquiry_and_access_restore",
+        "tests/capabilities/test_retired_need_conformance.py::test_latest_issued_retirement_cannot_fall_back_to_an_older_active_version",
+        "tests/capabilities/test_retired_need_conformance.py::test_native_host_binding_corrects_to_latest_retired_target_without_changing_saved_context",
+        "tests/capabilities/test_retired_need_native.py::test_native_retired_need_corrects_without_reopening_execution_then_cold_replays",
+        "tests/capabilities/test_design_program_conformance.py::test_saved_program_keeps_design_submission_distinct_from_acceptance_or_operation",
+        "tests/capabilities/test_design_program_conformance.py::test_well_formed_unsupported_upgrades_fail_the_case_specific_semantic_witness",
+        "tests/execution/test_retired_capability_work_history.py::test_completed_work_stays_readable_after_operational_retirement",
+        "tests/semantic_loop/test_learning_historical_sources.py::test_completed_source_receipt_keeps_history_but_rechecks_actual_document_access",
+        "tests/connectors/test_notion_trial_lifecycle.py::test_v2_active_revision_retains_stable_page_identity_and_complete_raw_lineage",
+        "tests/connectors/test_notion_trial_lifecycle.py::test_archived_metadata_is_captured_without_body_fetch_and_v2_stages_tombstone",
+        "tests/connectors/test_notion_trial_lifecycle.py::test_legacy_v1_normalizer_wire_is_exact_after_lifecycle_addition",
+        "tests/connectors/test_notion_trial_lifecycle.py::test_current_command_creates_v2_then_preserves_sealed_spool_without_recapture",
+        "tests/connectors/test_notion_trial_lifecycle.py::test_payload_version_cannot_be_relabelled_as_another_normalizer",
+        "tests/app/test_notion_revision_import.py::test_captured_legacy_upgrade_edit_archive_is_atomic_selective_and_cold_replayable",
+        "tests/app/test_notion_revision_import.py::test_first_capture_archive_has_honest_zero_body_receipt_and_no_invented_identity",
+        "tests/app/test_notion_revision_import.py::test_v2_revisions_reuse_sections_and_restore_without_retiring_unrelated_native_page",
+        "tests/app/test_notion_revision_import.py::test_incomplete_current_capture_cannot_replace_a_complete_native_head",
+        "tests/app/test_notion_revision_import.py::test_captured_archive_upgrades_legacy_identity_without_any_new_body",
+        "tests/app/test_notion_revision_import.py::test_company_snapshot_accepts_explicit_metadata_only_import_without_model_plan",
+        "tests/semantic_loop/test_learning_hydration_scope.py::test_known_uncached_other_question_reference_does_not_hydrate_current_capability",
+        "tests/app/test_company_sources.py::test_three_sources_state_search_answer_learning_and_replay"
+      ],
+      "reason": "Current v35 branch is additive; prior versions, assertions, lookup authority, Goal writers and Learning paths are retained. Only the named product selection/authoring branch changes."
+    },
+    "goal-native-identity-continuity": {
+      "reviewed_input_pins": 10,
+      "retained_test_targets": [
+        "tests/answering/test_selected_goal_identity_context.py::test_selected_identity_metadata_is_in_current_context_without_extra_acquisition",
+        "tests/answering/test_selected_goal_identity_context.py::test_fresh_phase_reissues_exact_same_people_and_revocation_restoration_is_fresh",
+        "tests/providers/test_goal_identity_choices.py::test_goal_correction_labels_every_current_eligible_identity",
+        "tests/providers/test_goal_object_reference_continuity.py::test_sdk_prior_object_rebinds_to_same_current_identity_for_each_next_branch",
+        "tests/providers/test_goal_object_reference_continuity.py::test_same_identity_person_alias_is_typed_and_permission_is_fresh_at_submission",
+        "tests/providers/test_goal_object_reference_continuity.py::test_identity_alias_never_promotes_absent_wrong_kind_or_unissued_reference",
+        "tests/providers/test_goal_object_reference_continuity.py::test_object_aliases_do_not_rewrite_versioned_next_conditions",
+        "tests/providers/test_goal_object_reference_continuity.py::test_unemitted_candidate_does_not_gain_identity_continuity_from_current_visibility",
+        "tests/providers/test_goal_object_reference_continuity.py::test_failed_packet_does_not_register_identity_choices_that_were_never_emitted",
+        "tests/goals/test_goal_identity_continuity.py::test_native_gap_next_preserves_canonical_person_without_reselection_and_cold"
+      ],
+      "reason": "Current v35 branch is additive; prior versions, assertions, lookup authority, Goal writers and Learning paths are retained. Only the named product selection/authoring branch changes."
+    },
+    "learning-complete-operation-reuse": {
+      "reviewed_input_pins": 20,
+      "retained_test_targets": [
+        "tests/goals/test_learning_operation_reuse.py::test_acquisition_checks_original_bases_once_and_preserves_actual_context",
+        "tests/goals/test_learning_operation_reuse.py::test_current_state_support_is_shared_across_seed_snapshots_but_not_fresh_operations",
+        "tests/goals/test_learning_operation_reuse.py::test_saved_goal_uses_known_exposure_and_still_rechecks_withdrawal",
+        "tests/goals/test_learning_operation_reuse.py::test_reuse_key_cannot_hide_a_changed_request_snapshot",
+        "tests/answering/test_feedback_visibility_work.py::test_complete_feedback_ids_are_batched_and_reused_only_inside_one_boundary",
+        "tests/answering/test_feedback_visibility_work.py::test_failed_input_verification_cannot_authorize_a_later_correction",
+        "tests/semantic_loop/test_learning_authorization_work.py::test_unchanged_native_capability_read_checks_cas_without_journaling_again",
+        "tests/semantic_loop/test_learning_authorization_work.py::test_capability_read_owns_returned_authority_and_publication_keeps_full_uncited_input",
+        "tests/providers/test_learning_material.py::test_known_capability_catalog_reuses_delivery_but_exact_reads_and_restore_stay_complete",
+        "tests/providers/test_shared_learning_native_hardening.py::test_shared_sdk_learning_capability_gap_next_and_fresh_cold_replay"
+      ],
+      "reason": "Current v35 branch is additive; prior versions, assertions, lookup authority, Goal writers and Learning paths are retained. Only the named product selection/authoring branch changes."
+    },
+    "product-original-source-input-boundary": {
+      "reviewed_input_pins": 5,
+      "retained_test_targets": [
+        "tests/providers/test_product_original_boundary.py::test_original_packet_excludes_derived_premises_and_preserves_sources_and_choices",
+        "tests/providers/test_product_original_boundary.py::test_normal_state_answer_and_native_learning_goal_prompt_remain_unchanged",
+        "tests/providers/test_ask_responses.py::test_source_navigation_reserves_a_read_without_truncating_originals",
+        "tests/product/test_preview_cli_ask.py::test_actual_entrypoint_cli_ask_saved_source_withdrawal_and_restoration",
+        "tests/product/test_pilot_settings_wiring.py::test_actual_host_applies_saved_defaults_to_all_stages_and_sealed_allowance"
+      ],
+      "reason": "Current v35 branch is additive; prior versions, assertions, lookup authority, Goal writers and Learning paths are retained. Only the named product selection/authoring branch changes."
+    },
+    "native-goal-read-ownership": {
+      "reviewed_input_pins": 5,
+      "retained_test_targets": [
+        "tests/goals/test_goal_read_ownership.py::test_actual_reference_and_selective_authorization_ports_do_not_refresh_the_turn",
+        "tests/goals/test_goal_source_handoff.py::test_internal_original_reissue_preserves_cutoff_and_does_not_issue_wire_guesses",
+        "tests/goals/test_goal_source_handoff.py::test_native_old_source_reacquires_without_discovery_and_preserves_authority_and_replay",
+        "tests/providers/test_goal_prior_original.py::test_real_exact_acquisition_port_rebinds_prior_original_without_research",
+        "tests/providers/test_goal_prior_original.py::test_changed_body_does_not_inherit_credit_then_explicit_current_read_completes"
+      ],
+      "reason": "Current v35 branch is additive; prior versions, assertions, lookup authority, Goal writers and Learning paths are retained. Only the named product selection/authoring branch changes."
+    },
+    "native-host-operation-work": {
+      "reviewed_input_pins": 14,
+      "retained_test_targets": [
+        "tests/app/test_inquiry_delivery_work.py::test_native_inquiry_pages_bound_state_history_work_and_publish_reuse",
+        "tests/app/test_inquiry_delivery_work.py::test_inquiry_delivery_advancement_preserves_governing_scope_and_failed_transaction_controls",
+        "tests/app/test_inquiry_delivery_work.py::test_inquiry_delivery_keeps_fresh_authority_and_restores_after_withdrawal",
+        "tests/semantic_loop/test_inquiry_lookup_visibility_work.py::test_lookup_104_inputs_preserves_exact_pages_and_bounds_each_fresh_read",
+        "tests/semantic_loop/test_inquiry_lookup_visibility_work.py::test_lookup_document_current_and_frozen_grants_filter_only_their_rows",
+        "tests/semantic_loop/test_inquiry_lookup_visibility_work.py::test_readers_preserve_focus_distinction_and_merged_identity_cutoff",
+        "tests/semantic_loop/test_native_search_shared_discovery.py::test_native_goal_multi_question_search_publication_and_fresh_replay",
+        "tests/semantic_loop/test_native_search_shared_discovery.py::test_native_product_multi_question_search_keeps_embedding_policy_and_replays",
+        "tests/goals/test_goal_watch_work.py::test_bulk_watch_publication_current_saved_replay_and_rollback",
+        "tests/goals/test_goal_watch_work.py::test_bulk_watch_conflicts_catch_up_only_newly_inserted_keys",
+        "tests/goals/test_goal_watch_work.py::test_bulk_watch_catches_late_lower_and_out_of_order_snapshot_commits",
+        "tests/goals/test_goal_watch_work.py::test_bulk_watch_catchup_limit_preserves_atomic_registration",
+        "tests/goals/test_goal_watch_work.py::test_bulk_watch_invalid_snapshot_or_isolation_rolls_back_then_corrects",
+        "tests/goals/test_goal_watch_work.py::test_bulk_watch_document_source_keys_preserve_scoped_delivery"
+      ],
+      "reason": "Current v35 branch is additive; prior versions, assertions, lookup authority, Goal writers and Learning paths are retained. Only the named product selection/authoring branch changes."
+    },
+    "product-comparison-packet-delivery": {
+      "reviewed_input_pins": 8,
+      "retained_test_targets": [
+        "tests/answering/test_product_comparison_packet.py::test_comparison_packing_covers_subjects_in_ordinary_and_original_modes",
+        "tests/answering/test_product_comparison_packet.py::test_cli_comparison_survives_real_packet_pressure_search_release_and_replay"
+      ],
+      "reason": "Current v35 branch is additive; prior versions, assertions, lookup authority, Goal writers and Learning paths are retained. Only the named product selection/authoring branch changes."
+    },
+    "product-context-budget-discoverability": {
+      "reviewed_input_pins": 17,
+      "retained_test_targets": [
+        "tests/answering/test_product_context_budget.py::test_real_cli_overflow_preserves_subjects_and_retrieves_omitted_original",
+        "tests/answering/test_product_context_budget.py::test_candidate_omission_keeps_authorized_relevance_and_complete_source_leads",
+        "tests/answering/test_product_context_budget.py::test_candidate_omission_exact_read_answers_and_authorizes_unread_leads",
+        "tests/answering/test_product_context_budget.py::test_many_candidate_leads_preserve_selected_answers_and_report_unlisted_coverage",
+        "tests/providers/test_ask_responses.py::test_api_overflow_uses_prepared_state_for_prompt_schema_and_answer_decoder"
+      ],
+      "reason": "Current v35 branch is additive; prior versions, assertions, lookup authority, Goal writers and Learning paths are retained. Only the named product selection/authoring branch changes."
+    },
+    "pilot-native-interaction-qualification": {
+      "reviewed_input_pins": 36,
+      "retained_test_targets": [
+        "tests/app/test_pilot_automation.py::test_custom_saved_cadence_executes_each_prefix_once",
+        "tests/app/test_pilot_automation.py::test_automatic_prefixes_are_isolated_across_tenants",
+        "tests/app/test_pilot_automation.py::test_automatic_outcome_matrix_prevents_unapproved_redispatch",
+        "tests/product/test_pilot_tenant_scope.py::test_foreign_goal_denial_then_own_goal_and_purpose_correction_succeed",
+        "tests/answering/test_product_context_budget.py::test_irreducible_request_corrects_to_narrower_native_answer_without_limit_increase",
+        "tests/product/test_company_preview.py::test_parallel_cli_reservations_preserve_ordinals_limits_and_unknown_holds",
+        "tests/product/test_goal_ask_cli_journey.py::test_current_cli_goal_ask_source_correction_reassessment_and_recovery",
+        "tests/answering/test_product_context_budget.py::test_new_search_facet_keeps_relevance_through_merge_and_overflow",
+        "tests/app/test_pilot_automation.py::test_automatic_status_storage_failure_holds_next_dispatch",
+        "tests/product/test_company_preview.py::test_parallel_cli_reported_token_overrun_preserves_charge_and_holds_dispatch",
+        "tests/app/test_learning_intent_host_progress.py::test_actual_pilot_preserves_pending_publication_and_learns_new_batches",
+        "tests/app/test_learning_pending_recovery_contract.py::test_cli_watch_continues_only_acknowledged_publication_waiters",
+        "tests/app/test_pilot_cadence_migration.py::test_cadence_upgrade_preserves_old_jobs_checksums_and_other_constraints",
+        "tests/semantic_loop/test_state_discovery.py::test_product_discovery_rank_merge_keeps_each_distinct_choice_without_duplicate_slots"
+      ],
+      "reason": "Current v35 branch is additive; prior versions, assertions, lookup authority, Goal writers and Learning paths are retained. Only the named product selection/authoring branch changes."
+    },
+    "goal-flow-core-continuity": {
+      "reviewed_input_pins": 133,
+      "retained_test_targets": [
+        "tests/providers/test_goal_handoff_correction.py::test_submit_rebinds_only_an_actually_read_prior_original_without_model_readdressing",
+        "tests/providers/test_goal_handoff_correction.py::test_submit_prior_original_withdrawal_then_restore_and_changed_body_explicit_reread",
+        "tests/providers/test_goal_handoff_correction.py::test_actual_mcp_preflights_every_handoff_acquisition_before_native_work",
+        "tests/providers/test_goal_handoff_correction.py::test_sdk_narrow_reference_repair_preserves_every_valid_draft_sibling",
+        "tests/providers/test_goal_handoff_correction.py::test_narrow_repair_expires_on_new_question_or_replaced_full_draft",
+        "tests/providers/test_goal_handoff_correction.py::test_narrow_reference_corrections_chain_then_preserve_complete_result",
+        "tests/providers/test_goal_handoff_correction.py::test_changed_current_eligibility_denies_old_repair_choice_then_explicit_draft_completes",
+        "tests/providers/test_goal_handoff_correction.py::test_arbitrary_extra_dictionary_cannot_trigger_a_prior_original_acquisition",
+        "tests/providers/test_goal_handoff_correction.py::test_exhausted_format_allowance_precedes_any_implicit_original_acquisition",
+        "tests/providers/test_goal_deadlines.py::test_actual_session_clock_precedes_native_preparation_and_start_is_idempotent",
+        "tests/providers/test_goal_deadlines.py::test_sdk_goal_deadline_includes_prior_preparation_setup_and_preflight",
+        "tests/providers/test_goal_deadlines.py::test_sdk_goal_reserve_blocks_new_research_then_required_read_correction_completes",
+        "tests/providers/test_goal_deadlines.py::test_goal_setup_exhaustion_never_starts_the_transport",
+        "tests/product/test_saved_goal_assessment_ask.py::test_absent_saved_context_retains_frozen_question_and_turn_json",
+        "tests/product/test_saved_goal_assessment_ask.py::test_irreducible_saved_context_stops_before_cli_contact",
+        "tests/product/test_saved_goal_assessment_ask.py::test_post_replay_reads_frozen_request_before_new_goal_enrichment",
+        "tests/product/test_saved_goal_assessment_ask.py::test_saved_context_survives_actual_complete_cli_overflow_with_original_support",
+        "tests/product/test_saved_goal_assessment_ask.py::test_saved_assessment_is_labeled_derived_in_cli_and_inherited_api",
+        "tests/product/test_saved_goal_assessment_ask.py::test_native_enrichment_preserves_uncited_closure_withdrawal_and_principal_scope",
+        "tests/product/test_saved_goal_assessment_ask.py::test_native_saved_context_freezes_freshness_and_old_requests_do_not_enrich",
+        "tests/system/test_goal_flow_core.py::test_goal_handoff_correction_saved_assessment_ask_and_recovery"
+      ],
+      "reason": "Current v35 branch is additive; prior versions, assertions, lookup authority, Goal writers and Learning paths are retained. Only the named product selection/authoring branch changes."
+    },
+    "goal-dominant-host-work": {
+      "reviewed_input_pins": 2,
+      "retained_test_targets": [
+        "tests/retrieval/test_candidate_visibility_work.py::test_ordinary_candidate_programs_skip_document_work_and_recheck_access",
+        "tests/retrieval/test_candidate_visibility_work.py::test_lexical_document_visibility_matches_function_and_bounds_document_work",
+        "tests/retrieval/test_source_lexicon_work.py::test_visible_source_lexicon_needs_one_permission_check_not_full_source_history",
+        "tests/retrieval/test_source_lexicon_work.py::test_source_lexicon_keeps_versions_frozen_cutoff_frames_and_fresh_access",
+        "tests/semantic_loop/test_inquiry_admission_authorization_work.py::test_canonical_admission_batches_candidate_authority_and_rechecks_after_rollback",
+        "tests/semantic_loop/test_goal_parallel_search.py::test_goal_search_overlaps_fresh_reads_with_sequential_result_parity",
+        "tests/semantic_loop/test_goal_parallel_search.py::test_goal_search_preserves_failure_order_and_sequential_fallback"
+      ],
+      "reason": "Current v35 branch is additive; prior versions, assertions, lookup authority, Goal writers and Learning paths are retained. Only the named product selection/authoring branch changes."
+    },
+    "ask-material-coverage-identity-support": {
+      "reviewed_input_pins": 3,
+      "retained_test_targets": [
+        "tests/semantic_loop/test_comparison_content_coverage.py::test_broad_title_update_and_old_facet_survive_named_subject_pressure_and_reauthorization",
+        "tests/semantic_loop/test_state_identity_support.py::test_source_binding_support_reaches_native_revision_and_legacy_saved_input",
+        "tests/answering/test_product_context_budget.py::test_real_cli_overflow_preserves_subjects_and_retrieves_omitted_original",
+        "tests/semantic_loop/test_state_identity_support_admission.py::test_add_carries_issued_mapping_proof_and_rejects_its_withdrawal"
+      ],
+      "reason": "Current v35 branch is additive; prior versions, assertions, lookup authority, Goal writers and Learning paths are retained. Only the named product selection/authoring branch changes."
+    },
+    "single-original-budget-correction": {
+      "reviewed_input_pins": 4,
+      "retained_test_targets": [
+        "tests/providers/test_search_budget_feedback.py::test_one_exact_original_overflow_has_actionable_rendered_correction",
+        "tests/answering/test_product_state_first.py::test_full_packet_search_budget_corrects_before_consuming_search_allowance"
+      ],
+      "reason": "Current v35 branch is additive; prior versions, assertions, lookup authority, Goal writers and Learning paths are retained. Only the named product selection/authoring branch changes."
+    },
+    "goal-completed-chat-history-recovery": {
+      "reviewed_input_pins": 4,
+      "retained_test_targets": [
+        "tests/product/test_goal_conversation_history.py::test_history_discovers_ids_after_exact_goal_read_without_answers_or_execution",
+        "tests/product/test_goal_conversation_history.py::test_history_denies_wrong_purpose_or_goal_version_before_journal_discovery",
+        "tests/product/test_goal_conversation_history.py::test_history_authentication_and_invalid_scope_do_not_read_journal",
+        "tests/product/test_goal_conversation_history.py::test_history_cursor_scope_and_saved_source_withdrawal_remain_native_denials"
+      ],
+      "reason": "Current v35 branch is additive; prior versions, assertions, lookup authority, Goal writers and Learning paths are retained. Only the named product selection/authoring branch changes."
+    },
+    "semantic-contract-ownership": {
+      "reviewed_input_pins": 21,
+      "retained_test_targets": [
+        "tests/providers/test_learning_effective_contract.py::test_actual_sdk_uses_current_phase_schema_for_validation_feedback_and_correction",
+        "tests/providers/test_learning_effect_phase_contract.py::test_strict_admission_phase_feedback_matches_decoder_without_decoding_raw_handles",
+        "tests/providers/test_learning_restore.py::test_native_binding_selects_delivered_observed_bodies_without_attaching_unread_tail",
+        "tests/providers/test_product_ask_host_contract.py::test_product_direct_and_inherited_search_use_same_prepared_schema_and_state_compiler",
+        "tests/providers/test_product_ask_host_contract.py::test_quote_choice_binds_its_own_citation_without_recopying_source_and_keeps_bad_refs",
+        "tests/providers/test_assimilation_intent_ownership.py::test_typed_native_correction_preserves_siblings_and_current_authority",
+        "tests/app/test_state_original_selection_postgres.py::test_native_changed_entry_body_reference_resolves_and_rechecks_full_source_authority",
+        "tests/semantic_loop/test_native_learning_pass.py::test_actual_mcp_question_contacts_preserve_whole_pass",
+        "tests/providers/test_goal_fixed_fields.py::test_actual_mcp_no_people_omission_then_explicit_copied_field_correction_completes",
+        "tests/providers/test_product_ask_host_contract.py::test_current_next_state_support_does_not_require_model_to_classify_capability_storage",
+        "tests/system/test_connected_company_flow.py::test_source_learning_goal_ask_share_one_native_company_and_recover",
+        "tests/providers/test_local_observation_choices.py::test_local_effect_whole_record_and_explicit_clause_have_identical_canonical_meaning",
+        "tests/providers/test_local_observation_choices.py::test_missing_quote_does_not_bind_synthesized_or_unissued_records_and_corrects",
+        "tests/providers/test_local_observation_choices.py::test_long_record_requires_explicit_clause_and_never_truncates",
+        "tests/providers/test_local_observation_choices.py::test_positive_scientific_cases_keep_their_explicit_quotation_contract",
+        "tests/product/test_saved_goal_decision_content.py::test_saved_next_keeps_the_complete_typed_decision_and_actual_recommendation",
+        "tests/product/test_saved_goal_decision_content.py::test_saved_no_recommendation_preserves_the_actual_native_outcome",
+        "tests/product/test_ask_qualification_stream.py::test_qualification_client_reads_terminal_answer_after_optional_heartbeats"
+      ],
+      "reason": "Current v35 branch is additive; prior versions, assertions, lookup authority, Goal writers and Learning paths are retained. Only the named product selection/authoring branch changes."
+    },
+    "structural-host-work-owner-bounds": {
+      "reviewed_input_pins": 5,
+      "retained_test_targets": [
+        "tests/semantic_loop/test_capability_graph_work.py::test_sibling_references_share_one_preparation_across_fresh_reads",
+        "tests/semantic_loop/test_capability_graph_work.py::test_unrelated_cached_publications_do_not_expand_requested_header_work",
+        "tests/semantic_loop/test_capability_graph_work.py::test_component_review_evaluates_vertices_and_edges_once",
+        "tests/semantic_loop/test_capability_graph_work.py::test_cold_publication_work_is_linear_independent_of_warm_cache_capacity",
+        "tests/semantic_loop/test_capability_graph_work.py::test_cycle_tainted_reviews_do_not_become_path_independent_memo_entries",
+        "tests/semantic_loop/test_capability_graph_work.py::test_operation_preparation_survives_lru_eviction_before_a_later_sibling",
+        "tests/semantic_loop/test_capability_graph_work.py::test_single_requested_member_does_not_fill_all_siblings_into_operation_records",
+        "tests/semantic_loop/test_capability_graph_work.py::test_deep_review_uses_one_push_pop_stack_and_copies_only_public_outputs",
+        "tests/semantic_loop/test_capability_graph_work.py::test_warm_declared_dependency_closure_primes_one_reachable_batch",
+        "tests/semantic_loop/test_capability_graph_work.py::test_catalog_primes_its_actual_frontier_once_and_keeps_per_row_denial_filter",
+        "tests/app/test_state_original_batching.py::test_distinct_bases_union_acquisition_once_with_serial_output_parity",
+        "tests/app/test_state_original_batching.py::test_native_navigation_duplicate_selections_keep_constant_work_and_exact_output",
+        "tests/app/test_state_original_batching.py::test_group_failure_preserves_every_ledger_then_explicit_correction_completes",
+        "tests/app/test_state_original_batching.py::test_multiple_pages_of_one_basis_hash_full_support_once",
+        "tests/providers/test_native_projection_work.py::test_native_joint_builds_zero_discarded_previews_and_preserves_exact_material",
+        "tests/providers/test_native_projection_work.py::test_every_native_original_reader_producer_forwards_the_batch_owner",
+        "tests/providers/test_product_preparation_owner.py::test_one_actual_product_preparation_per_contact_with_exact_fitted_accounting",
+        "tests/providers/test_product_preparation_owner.py::test_full_request_nested_input_and_excluded_protocol_and_config_invalidate_preparation",
+        "tests/providers/test_product_preparation_owner.py::test_failed_contact_clears_preparation_before_explicit_correction",
+        "tests/providers/test_product_preparation_owner.py::test_failed_preparation_and_failed_preflight_leave_no_pending_artifact",
+        "tests/semantic_loop/test_capability_verified_receipts.py::test_native_cold_reads_wide_once_and_warm_dependency_headers_batch_once",
+        "tests/semantic_loop/test_capability_verified_receipts.py::test_fresh_requested_version_membership_and_metadata_survive_private_reuse",
+        "tests/app/test_state_original_selection_postgres.py::test_native_changed_entry_body_reference_resolves_and_rechecks_full_source_authority",
+        "tests/goals/test_goal_callback_read_boundaries.py::test_history_checks_shared_input_once_per_page_and_freshly_after_withdrawal"
+      ],
+      "reason": "Current v35 branch is additive; prior versions, assertions, lookup authority, Goal writers and Learning paths are retained. Only the named product selection/authoring branch changes."
+    }
+  },
+  "changed_contract": "Current product wire uses claim/conditions/uncertainty/factual/basis; host joins typed parts before canonical AnswerSegment construction. Stored/public answers keep text/citations.",
+  "preserved": "All old conditional branches remain for frozen requests. Specialized Goal and Learning turns do not opt into finding emission. Source-only projections and fresh authority remain unchanged.",
+  "source_only_runtime_guarantees": "Their underlying implementation symbols and test bodies are unchanged outside the explicit new product branch; no broad live/performance claim is made.",
+  "proof": "Source-bound saved-Alpen native replay/view/emission/cold proof, actual product correction/cold regression, shared CLI/API/quote tests and unchanged canonical admission controls.",
+  "limits": "No claim that schema validity proves materiality. No new model contacts, independent reviewer, global Learning audit, performance or production qualification.",
+  "added_acceptance_gate": "make test-qualified-findings PILOT_PYTHON=.venv/bin/python",
+  "added_required_guarantee": "qualified-product-answer-preservation",
+  "gate_wiring_review": {
+    "existing_required_obligations_removed": false,
+    "existing_make_targets_changed": false,
+    "checker_before_sha256": "13f0c9dbcbe3d9c4462890bf48a6a2fa60137e638186949eb8eba2383ad3b53a",
+    "checker_after_sha256": "55455b3757fec0e1a8f6c8f8862d7389fe52bc0a66bb1e0bab57b0dfef269d89",
+    "reason": "Add one non-removable current-product correction/view/emission/replay obligation; retain all older assertion bodies and targets.",
+    "affected_existing_guarantees": [
+      "active-path-lifecycle-and-learning-delivery",
+      "ask-material-coverage-identity-support",
+      "company-learning-intent-conformance",
+      "goal-native-identity-continuity",
+      "learning-complete-authorization-batching",
+      "learning-complete-host-performance-qualification",
+      "learning-complete-operation-reuse",
+      "learning-host-contact-checkpoint-and-page-reuse",
+      "learning-provider-callback-phase-continuity",
+      "learning-provider-inquiry-complete-operation-batching",
+      "learning-verified-receipt-and-source-work",
+      "pilot-native-interaction-qualification",
+      "product-comparison-packet-delivery",
+      "product-context-budget-discoverability",
+      "structural-host-work-owner-bounds"
+    ]
+  }
+}

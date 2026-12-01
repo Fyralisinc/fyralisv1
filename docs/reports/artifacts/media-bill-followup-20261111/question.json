@@ -1,0 +1,18 @@
+{
+  "question_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:0068077e4472",
+  "investigation_id": "inv_510319b546d589665416afe3b2e6702f",
+  "question": "The status says Quarry Materials bill B-017 was awaiting a delivery-record check. What specifically needed checking, if that account is right?",
+  "resolution_need": "Maya's firsthand identification of what B-017 needed checked against its delivery record, or the bill and delivery record showing the issue; then identify the release evidence and decision role.",
+  "human_question": {
+    "question": "The status says Quarry Materials bill B-017 was awaiting a delivery-record check. What specifically needed checking, if that account is right?",
+    "condition": "Maya's firsthand identification of what B-017 needed checked against its delivery record, or the bill and delivery record showing the issue; then identify the release evidence and decision role.",
+    "recipient_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+    "routing_reason": "The issued status directly assigns Maya the supplier-bill checks, making her a relevant firsthand contact; it does not establish that she can approve or release this bill.",
+    "routing_observations": [
+      {
+        "entry_version_id": "controlled-initial-record:1",
+        "quote": "Maya handles supplier-bill checks against delivery records."
+      }
+    ]
+  }
+}

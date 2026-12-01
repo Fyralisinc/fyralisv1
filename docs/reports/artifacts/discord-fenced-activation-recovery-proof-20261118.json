@@ -1,0 +1,92 @@
+{
+  "schema_version": "discord-fenced-activation-recovery-v1",
+  "recorded_at": "2026-11-18T05:31:14.647819+00:00",
+  "requirement": "Keep fenced source frames out of publication without crashing shared raw ingestion; retain safe asynchronous Gateway failure facts before reviewed recovery.",
+  "live_activation": {
+    "generation": 1,
+    "approved_channels": 1,
+    "positive_canary_items": 1,
+    "REST_capture_completed": true,
+    "Gateway_READY_or_RESUMED_captures": 0,
+    "Gateway_cursor_version": 0,
+    "Gateway_live_lease_released": true,
+    "lifecycle": "action_required",
+    "original_Gateway_cause": "unknown_not_persisted",
+    "read_only_observer": "discord-deployed-readonly-20261118T050956138969Z/receipt.json",
+    "metadata_receipt": "discord-gateway-health-readonly-20261118T051242.358381Z.json",
+    "provider_current_READY_qualified": false
+  },
+  "raw_fix": {
+    "scope": "Discord factory PermissionError only \u2192 existing typed normalization DLQ",
+    "freeze": "discord-raw-authority-factory-freeze-20261118T051815665440Z.json",
+    "component_checks_passed": 10,
+    "native_factory_correction_checks_passed": 1,
+    "old_generation_original_redrive": "still parked; never relabeled as successor READY",
+    "fresh_reviewed_successor_provider_item": "provider-free actual factory/current READY qualified",
+    "hold_transport_faults": "preserved no-ACK/no-publication propagation",
+    "live_original_frame_DLQ_outcome_directly_observed": false
+  },
+  "diagnostics": {
+    "freeze": "discord-gateway-safe-diagnostics-freeze-20261118T052305.496793Z.json",
+    "scoped_checks_passed": 23,
+    "only_closed_class_code_phase_counts_trace_boolean": true,
+    "strict_READY_input_acceptance_unchanged": true,
+    "original_live_Gateway_failure_fixed": false,
+    "actual_next_reviewed_provider_attempt": "pending_human_UI_reconnect"
+  },
+  "deployment": {
+    "image": "fyralis-collaboration-qualification:v43",
+    "digest": "sha256:90c8bff593f7534674050e3fa83a661ba22f9d7f9b19ee79cd5f7b6615a9178a",
+    "overlay": {
+      "src/fyralis/app/source_raw_normalizer_runtime_environment.py": "a1ec804937f2bda20cd3d20b2d0a46cf087eee8411aa8c5f18e367b9c431f985",
+      "src/fyralis/app/discord_gateway_core.py": "3158ad1db2330a1a8e9bef2e1f7679434242a58e39692540c6de430fdce96a52",
+      "src/fyralis/app/source_activation_discord_gateway.py": "f792ba9d50b5f5b9c28e8a5e163a116fc77546aad13f92e4b7dd7b8fb3d758b6"
+    },
+    "rollout": {
+      "status": "v43_raw_recovered_diagnostic_ready",
+      "earlier_raw_rollout_wait_expired_without_pod_error": true,
+      "prior_bundle": "discord-v43-rollout-20261118T052527654644Z",
+      "observed_at": "2026-11-18T05:28:12.237025+00:00",
+      "image": "fyralis-collaboration-qualification:v43",
+      "digest": "sha256:90c8bff593f7534674050e3fa83a661ba22f9d7f9b19ee79cd5f7b6615a9178a",
+      "replaced_roles": [
+        "raw",
+        "poll"
+      ],
+      "other_seven_specs_unchanged": true,
+      "discord_remains_action_required": true,
+      "provider_failure_cause_known": false,
+      "generation": 1,
+      "selected_scope_preserved": true,
+      "configuration_and_telegram_credential_version_preserved": true,
+      "schema_policy_or_cursor_reset": false,
+      "think_enabled": false,
+      "route_release_enabled": false
+    },
+    "all_nine_ready_at_checkpoint": true,
+    "prior_bounded_wait_failure_preserved": "discord-v43-rollout-20261118T052527654644Z",
+    "no_pod_restart_or_source_reset_for_wait_timeout": true
+  },
+  "role_images": {
+    "raw": "fyralis-collaboration-qualification:v43",
+    "poll": "fyralis-collaboration-qualification:v43",
+    "evidence": "fyralis-collaboration-qualification:v42",
+    "onboarding": "fyralis-collaboration-qualification:v41",
+    "prethink": "fyralis-collaboration-qualification:v31",
+    "webhook": "fyralis-collaboration-qualification:v31",
+    "notion-aggregate": "fyralis-collaboration-qualification:v31",
+    "document-routes": "fyralis-collaboration-qualification:v31",
+    "document-projection": "fyralis-collaboration-qualification:v31"
+  },
+  "schema_grant_credential_scope_policy_or_offset_reset": false,
+  "provider_retry_by_agent": false,
+  "human_reconnect_requested": true,
+  "human_steps": "Reconnect and review same bot/token/server/channel; disabled canary; review; activation.",
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "all_source_pre_think_closed": false,
+  "human_deferred": [
+    "employee access",
+    "domain/Cloudflare"
+  ]
+}

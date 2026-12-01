@@ -1,0 +1,64 @@
+{
+  "account_user_id": 900000001,
+  "complete": true,
+  "dialogs": [
+    {
+      "archived": false,
+      "chat_id": 101,
+      "has_protected_content": false,
+      "is_forum": false,
+      "kind": "private",
+      "title": "Synthetic Partner",
+      "username": "synthetic_partner"
+    },
+    {
+      "archived": false,
+      "chat_id": -102,
+      "has_protected_content": false,
+      "is_forum": false,
+      "kind": "basic_group",
+      "title": "Atlas Operations",
+      "username": null
+    },
+    {
+      "archived": false,
+      "chat_id": -100103,
+      "has_protected_content": false,
+      "is_forum": true,
+      "kind": "supergroup",
+      "title": "Atlas Partnerships",
+      "username": "atlas_partnerships"
+    },
+    {
+      "archived": false,
+      "chat_id": -100104,
+      "has_protected_content": true,
+      "is_forum": false,
+      "kind": "channel",
+      "title": "Atlas Announcements",
+      "username": "atlas_announcements"
+    },
+    {
+      "archived": false,
+      "chat_id": 105,
+      "has_protected_content": false,
+      "is_forum": false,
+      "kind": "secret",
+      "title": "Unsupported Secret Chat",
+      "username": null
+    },
+    {
+      "archived": true,
+      "chat_id": -106,
+      "has_protected_content": false,
+      "is_forum": false,
+      "kind": "basic_group",
+      "title": "Archived Investor Group",
+      "username": null
+    }
+  ],
+  "method": "dialog_page",
+  "next_cursor": null,
+  "protocol_version": 1,
+  "request_cursor": null
+}

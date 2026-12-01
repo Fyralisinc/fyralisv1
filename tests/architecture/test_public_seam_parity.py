@@ -1,0 +1,61 @@
+"""Owner facades must retain persisted identities and the exact native codec."""
+
+import hashlib
+import importlib
+
+import pytest
+
+from fyralis.foundation import PrincipalContext
+from fyralis.semantic_loop import scientific_learning_digest, state_access_scope_digest
+
+
+@pytest.mark.parametrize(
+    ("owner", "public", "module", "internal"),
+    [
+        ("semantic_loop", "scientific_learning_digest", "scientific_learning", "_digest"),
+        ("semantic_loop", "state_access_scope_digest", "object_states", "_access_scope_digest"),
+        ("semantic_loop", "validate_state_vectors", "state_discovery", "_vectors"),
+        ("semantic_loop", "inquiry_writers_visible", "investigations", "_inquiry_writers_visible"),
+        ("semantic_loop", "repair_diagnostic_guidance", "prompts", "_repair_diagnostic_guidance"),
+        (
+            "providers",
+            "belief_reconciliation_output_schema",
+            "codex_cli",
+            "_belief_reconciliation_output_schema",
+        ),
+        (
+            "providers",
+            "belief_reconciliation_payload",
+            "codex_cli",
+            "_belief_reconciliation_payload",
+        ),
+        (
+            "providers",
+            "parse_belief_reconciliation_response",
+            "codex_cli",
+            "_parse_belief_reconciliation_response",
+        ),
+    ],
+)
+def test_public_seam_retains_exact_owner_implementation(owner, public, module, internal):
+    facade = importlib.import_module(f"fyralis.{owner}")
+    implementation = importlib.import_module(f"fyralis.{owner}.{module}")
+    assert getattr(facade, public) is getattr(implementation, internal)
+
+
+def test_learning_digest_preserves_unicode_receipt_bytes():
+    # A superficially similar Goal digest escapes Unicode and changes saved commands.
+    value = {"z": ["café", "नेपाल"], "a": "Δ"}
+    expected = hashlib.sha256('{"a":"Δ","z":["café","नेपाल"]}'.encode()).hexdigest()
+    assert scientific_learning_digest(value) == expected
+
+
+def test_access_scope_digest_retains_order_and_unicode_bytes():
+    principal = PrincipalContext(
+        tenant_id="tenant-élan",
+        principal_id="person-Δ",
+        policy_version=1,
+        compartments=frozenset({"z", "café"}),
+    )
+    expected = hashlib.sha256('["tenant-élan","person-Δ",1,["café","z"]]'.encode()).hexdigest()
+    assert state_access_scope_digest(principal) == expected

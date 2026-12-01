@@ -1,0 +1,257 @@
+{
+  "component_checks": {
+    "existing_ledger_claims_reads": "6 passed / 17 unrelated cases deselected",
+    "managed_github_postgres": "13 passed, including non-owner/RLS, generation monotonicity and native successor correction",
+    "migration_packaging_policy": "29 passed after 032; reproducible wheel and outside-checkout execution included",
+    "native_entrypoint": "11 passed",
+    "real_transport_opt_in_cases": "2 skipped in earlier affected baseline, not production proof",
+    "static": "scoped Ruff/mypy and diff checks pass",
+    "successor_and_authorization_postgres": "17 passed, including historical scope digest and NULL receipt replay"
+  },
+  "development_image_manifest": "sha256:93efe30bd5ce7b587591bb0e4ea57ccfcf8348f7ca78560fc352465cdd450a48",
+  "domain_cloudflare": "human_deferred",
+  "final_deployment": {
+    "at": "2026-11-14T13:40:06.529749+00:00",
+    "image": "fyralis-github-qualification:managed-v8",
+    "image_manifest": "sha256:6b171b7ee2d0b34ffbc5456dff369a26008bbdaf5bbda79b0c328c9060d5e3ca",
+    "migration_count": 223,
+    "native_cli_ready_probe": {
+      "kind": "ready",
+      "ok": true,
+      "role": "identity-repair-redrive",
+      "schema_version": "fyralis-role-probe-v1",
+      "status": "ready"
+    },
+    "prethink_pod_uid": "04658651-3425-492f-8c5e-3dfc910b11af",
+    "status": {
+      "eligible": 43,
+      "items_appends": [
+        47,
+        47
+      ],
+      "pending": 47,
+      "predecessor_captures": 123,
+      "semantic_batches": 0,
+      "states": [
+        [
+          "ACCESS_PARKED",
+          4
+        ],
+        [
+          "READY_FOR_THINK",
+          43
+        ]
+      ],
+      "verified_successor_original_work": 41
+    }
+  },
+  "forward_unknown_state_correction": {
+    "all_live_routes_pending": 47,
+    "eligible_after": 43,
+    "migration": "connector_runtime/031_native_authority_unknown_state.sql",
+    "prior_030_bytes_preserved": true,
+    "reason": "fault injection proved a missing state passed a nullable NOT IN guard; COALESCE now denies unknown state",
+    "sha256": "15fccdd5a90c30dcdaddc66ddf76c9f4099fbbab56573161f5899b6263bb8db9"
+  },
+  "forward_unrouted_correction": {
+    "all_live_routes_pending": 47,
+    "eligible_after": 43,
+    "migration": "connector_runtime/032_native_unrouted_authority.sql",
+    "prior_030_031_bytes_preserved": true,
+    "reason": "native historical NO_ROUTE custody has no work row; it must not bypass managed source access checks",
+    "sha256": "e4127805f766483dbd3afb4c552f9849280713715c0e652c3b8ae494b1d65196"
+  },
+  "fresh_marker": "FYRALIS-PRETHINK-20261114-B9F2",
+  "fresh_marker_evidence_id": "ev_414c6e459c73e8ce36fb6284d37b1ab0",
+  "fresh_provider_revision": {
+    "acquisition": "actual provider poll after user edit; not synthetic or archived replay",
+    "capture_id": "bc5dc07a83bdbe1b5bd3d4de86ce673b",
+    "evidence_id": "ev_414c6e459c73e8ce36fb6284d37b1ab0",
+    "generation": 2,
+    "grounding_attempts": 1,
+    "normalized_coordinates": [
+      "fyralis.v1.normalized.github",
+      2,
+      970
+    ],
+    "normalized_kafka_digest_verified": true,
+    "provider_bytes_contain_marker": true,
+    "raw_kafka_digest_verified": true,
+    "raw_object_digest_verified": true,
+    "state": "READY_FOR_THINK"
+  },
+  "historical_receipts_backfilled": 0,
+  "isolated_restored_batch_eligibility": {
+    "all_routes_pending_after_release": 47,
+    "eligible_current_routes": 43,
+    "exact_members_survive_restart_and_lease_recovery": true,
+    "minimum_44_rejected": true,
+    "native_batch_claim_size": 4,
+    "old_owner_acknowledgment_and_release_fenced": true,
+    "paused_recovery_fenced": true,
+    "restored_canonical_items": 47,
+    "route_release_enabled": false,
+    "scope": "isolated restored copy of actual local provider data; no live route claims or model calls",
+    "semantic_batches_started": 0,
+    "think_enabled": false
+  },
+  "live_pause_with_worker_absent": {
+    "backfill_checkpoints_unchanged": true,
+    "batch_boundaries_denied": [
+      "minimum_count_claim",
+      "exact_event_claim"
+    ],
+    "before": {
+      "eligible": 43,
+      "items_appends": [
+        47,
+        47
+      ],
+      "outbox": [
+        [
+          "pending",
+          47
+        ]
+      ],
+      "predecessor_captures": 123,
+      "states": [
+        [
+          "ACCESS_PARKED",
+          4
+        ],
+        [
+          "READY_FOR_THINK",
+          43
+        ]
+      ]
+    },
+    "canonical_identity_unchanged": true,
+    "paused": {
+      "eligible": 0,
+      "items_appends": [
+        47,
+        47
+      ],
+      "outbox": [
+        [
+          "pending",
+          47
+        ]
+      ],
+      "predecessor_captures": 123,
+      "states": [
+        [
+          "ACCESS_PARKED",
+          4
+        ],
+        [
+          "READY_FOR_THINK",
+          43
+        ]
+      ]
+    },
+    "read_boundaries_denied": [
+      "get",
+      "get_many",
+      "visible_ids",
+      "through_sequence"
+    ],
+    "resumed": {
+      "eligible": 43,
+      "items_appends": [
+        47,
+        47
+      ],
+      "outbox": [
+        [
+          "pending",
+          47
+        ]
+      ],
+      "predecessor_captures": 123,
+      "states": [
+        [
+          "ACCESS_PARKED",
+          4
+        ],
+        [
+          "READY_FOR_THINK",
+          43
+        ]
+      ]
+    }
+  },
+  "managed_restart": {
+    "all_47_live_routes_pending": true,
+    "eligible_routes": 43,
+    "ready": true,
+    "replacement_pod_uid": "db6d2ea4-d7b7-447f-bb51-c2f260c39f5b",
+    "semantic_batches_started": 0,
+    "work_states_by_original_generation": [
+      [
+        1,
+        "ACCESS_PARKED",
+        2
+      ],
+      [
+        1,
+        "READY_FOR_THINK",
+        41
+      ],
+      [
+        2,
+        "ACCESS_PARKED",
+        2
+      ],
+      [
+        2,
+        "READY_FOR_THINK",
+        2
+      ]
+    ]
+  },
+  "migration_immutable_tables_after": {
+    "evidence.append_receipts": {
+      "rows": 45,
+      "sha256": "46c3480f0615f6693748407f0f5a87389f1da2d561cff8c67024657e676d852b"
+    },
+    "evidence.items": {
+      "rows": 45,
+      "sha256": "ac4bb3196cde337620edacd68fc90666b128bbf29650f1495bea71a2fdc920a3"
+    },
+    "ingestion.normalized_delivery_receipts": {
+      "rows": 3777,
+      "sha256": "445bc9be5eb9078419694e515d0e97e42719b1126e866e2bf5021d76aecd9b31"
+    }
+  },
+  "migration_immutable_tables_before": {
+    "evidence.append_receipts": {
+      "rows": 45,
+      "sha256": "46c3480f0615f6693748407f0f5a87389f1da2d561cff8c67024657e676d852b"
+    },
+    "evidence.items": {
+      "rows": 45,
+      "sha256": "ac4bb3196cde337620edacd68fc90666b128bbf29650f1495bea71a2fdc920a3"
+    },
+    "ingestion.normalized_delivery_receipts": {
+      "rows": 3777,
+      "sha256": "445bc9be5eb9078419694e515d0e97e42719b1126e866e2bf5021d76aecd9b31"
+    }
+  },
+  "original_work_generations": [
+    [
+      1,
+      43
+    ],
+    [
+      2,
+      2
+    ]
+  ],
+  "pod_before_restart_uid": "71710177-2d2b-4707-be7a-493d43860b46",
+  "qualified_at": "2026-11-14T12:24:59.108900+00:00",
+  "route_release_enabled": false,
+  "schema_version": "github-managed-prethink-v1",
+  "started_at": "2026-11-14T12:13:56.844416+00:00",
+  "think_enabled": false
+}

@@ -1,0 +1,80 @@
+{
+  "source_gate": "native-proof.json",
+  "native_full_loop": {
+    "state": "pass",
+    "receipt": "native-proof.json",
+    "transport": "authored; external inference forbidden",
+    "scope": "Native ledger/identity/Assimilation -> ordinary Learning -> named person save -> targeted review -> current inquiry + cited colleague Ask -> correction/restart; capability loop retained"
+  },
+  "learning_audit": {
+    "initial_command": "make test-learning-audit",
+    "initial_receipt": "learning-audit-initial.log",
+    "initial_result": "360 passed; 14 failures",
+    "initial_failed_nodes": [
+      "tests/providers/test_learning_instruction_owner.py::test_current_native_policy_preserves_each_existing_phase[False-False-2958295c4c6c5be0715783e42d588895ec69ac87483e8395818ad31158a8c8dd]",
+      "tests/providers/test_learning_instruction_owner.py::test_current_native_policy_preserves_each_existing_phase[False-True-3f09f1f07aa41cd8def6af1fa76803ab4e477423be5bd8df42e9f42d11397bcc]",
+      "tests/providers/test_learning_instruction_owner.py::test_current_native_policy_preserves_each_existing_phase[True-False-06f8a92abd848dae50bfc3b046d2e6993f11a12c0351a7bb989efe2636fecf24]",
+      "tests/providers/test_learning_instruction_owner.py::test_current_native_policy_preserves_each_existing_phase[True-True-a0724bd96cdda56fa297a3c28502211cbd13e18bdede982a7d1ff771649a6dbb]",
+      "tests/semantic_loop/test_learning_first_attempt_contract.py::test_first_valid_combined_submission_publishes_without_schema_unlock_resubmission",
+      "tests/semantic_loop/test_learning_first_attempt_contract.py::test_malformed_combined_arguments_retain_account_and_correct_to_publication_and_cold_replay",
+      "tests/semantic_loop/test_learning_first_attempt_contract.py::test_capability_first_combined_account_publishes_and_corrects_without_checkpoint[valid]",
+      "tests/semantic_loop/test_learning_first_attempt_contract.py::test_capability_first_combined_account_publishes_and_corrects_without_checkpoint[malformed]",
+      "tests/semantic_loop/test_learning_first_attempt_contract.py::test_nested_capability_error_delivers_schema_corrects_and_cold_replays",
+      "tests/semantic_loop/test_learning_first_attempt_contract.py::test_capability_exhaustion_preserves_valid_scientific_publication_and_replay",
+      "tests/semantic_loop/test_learning_first_attempt_contract.py::test_applicable_effect_schema_only_offers_current_target_and_need_contract[False-True-False]",
+      "tests/semantic_loop/test_learning_first_attempt_contract.py::test_applicable_effect_schema_only_offers_current_target_and_need_contract[False-True-True]",
+      "tests/semantic_loop/test_learning_first_attempt_contract.py::test_applicable_effect_schema_only_offers_current_target_and_need_contract[True-True-False]",
+      "tests/semantic_loop/test_learning_first_attempt_contract.py::test_applicable_effect_schema_only_offers_current_target_and_need_contract[True-True-True]"
+    ],
+    "corrections": "Phase-policy invariant retains previous hashes after checking v75 guide; wire schema retains old capability contexts and omits ordinary questions without recipients. All failed original targets are included in the passing final native source gate; other unchanged proof is reused.",
+    "current_receipt": "native-proof.json"
+  },
+  "preserved_source_flow": {
+    "command": "PYTHONPATH=.:src .venv/bin/python -m pytest -q tests/system/test_simulated_founder_sources.py tests/system/test_simulated_founder_journey.py -x --tb=short",
+    "exit_code": 0,
+    "receipt": "preserved-source-flow.log",
+    "scope": "Fictional native sources/authority, State/Learning/Goal/Ask, update/withdrawal and fresh-process/restore"
+  },
+  "affected_native": {
+    "command": "PYTHONPATH=.:src .venv/bin/python -m pytest -q tests/providers/test_learning_effect_phase_contract.py tests/semantic_loop/test_native_learning_pass.py tests/product/test_company_operator_host.py tests/product/test_product_human_feedback.py tests/app/test_grafana_authorization.py tests/semantic_loop/test_question_inquiry_authorization_work.py --tb=short",
+    "exit_code": 0,
+    "receipt": "affected-native.log"
+  },
+  "frontend_build": {
+    "command": "npm --prefix web run test -- src/app/HumanQuestions.test.tsx; npm --prefix web run build",
+    "exit_code": 0,
+    "receipt": "frontend-build.log",
+    "limit": "React interactions + TypeScript/build; no actual device/browser walkthrough claimed. Existing chunk-size warning retained."
+  },
+  "typing": {
+    "exit_code": 0,
+    "receipt": "typing.log",
+    "scope": "Ten affected modules; native source gate also checks four core modules"
+  },
+  "lint": {
+    "exit_code": 0,
+    "receipt": "lint.log",
+    "scope": "New runtime/coordinator modules and qualification runner"
+  },
+  "contact_regression": {
+    "before": "contact-regression-before.log",
+    "after": "contact-regression-after.log",
+    "current_receipt": "native-proof.json",
+    "scope": "Suppressed delivery reconsideration, decline replay and concurrent issuance"
+  },
+  "authority": "No live model/source contact or paid calls, company DB copies, old pause/allowance changes, deployment or external messages",
+  "open": "Autonomous semantic inquiry/answer-value comparison, independent company/employee review, actual sources/devices and production operation remain unqualified",
+  "artifact_hashes": {
+    "preserved-source-flow.log": "7040371af15613c02e821ec0eecc1d1330f691ace4cef93a41bfa358822c4103",
+    "learning-contract-recheck.log": "0caf379acbcb845c31b98bf4efeffb865a66d527d27d5bb4f34018bea0099078",
+    "prompt-policy-recheck.log": "83a1593c5b5783693fe3006d1f6597bcb4f3a5968f23b59481ee09a0477f910a",
+    "lint.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "contact-regression-after.log": "423b1d0e014eb1eab96f4420f7b344c2615be505dd574b756ac884826ca74f2d",
+    "contact-regression-before.log": "5b9ece9911f0dbd9ef3065f81d59bb9c62a5591837b26991b9c2968c0578c956",
+    "native-proof.json": "fab86e5dfafb164c14b66334153bbaf005be963890bf1ef716050481eb1d3c2b",
+    "affected-native.log": "e8ca89320215100aa98af0253237bf6f46c62048fbacd0ca2bf547d0f2ee2c58",
+    "frontend-build.log": "9fccb3ac958759acdd938d5b67e42a89c85629eefc8ab9813dcbedab403cd281",
+    "typing.log": "14fdf673bd175fe32ef42df34666481bb15e465313f7dbef32d0aea2ba76a26e",
+    "learning-audit-initial.log": "c99f064cb7cad14415ce52bb9da04c9cb3dd3694c11709b7e8af3cb9487df0a6"
+  }
+}

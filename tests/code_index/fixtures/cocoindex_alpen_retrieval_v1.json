@@ -1,0 +1,32 @@
+[
+  {
+    "name": "prover_retry_schedule",
+    "query": "retry_after_secs",
+    "expected_path": "bin/strata-dbtool/src/output/prover_task.rs"
+  },
+  {
+    "name": "prover_service_builder",
+    "query": "ProverServiceBuilder",
+    "expected_path": "crates/paas/src/service.rs"
+  },
+  {
+    "name": "finalized_checkpoint_state",
+    "query": "last_finalized_checkpoint",
+    "expected_path": "bin/strata-dbtool/src/output/client_state.rs"
+  },
+  {
+    "name": "python_dependency_groups",
+    "query": "dependency-groups",
+    "expected_path": "functional-tests/pyproject.toml"
+  },
+  {
+    "name": "workspace_resolver_members",
+    "query": "workspace resolver members",
+    "expected_path": "Cargo.toml"
+  },
+  {
+    "name": "functional_test_logging",
+    "query": "RUST_LOG",
+    "expected_path": "functional-tests/run_tests.sh"
+  }
+]

@@ -82,12 +82,14 @@ def test_learning_contract_accepts_two_trajectories_and_twelve_basis_episodes() 
     assert len(request.trajectories) == 2
     assert len(output.basis_trajectory_ids) == 12
     assert (
-        ShadowLearningProposal.model_json_schema()["properties"]["basis_trajectory_ids"]["maxItems"]
-        == 12
+        "maxItems"
+        not in (ShadowLearningProposal.model_json_schema()["properties"]["basis_trajectory_ids"])
     )
     assert (
-        ShadowLearningReceipt.model_json_schema()["properties"]["independent_episode_count"][
-            "anyOf"
-        ][0]["maximum"]
-        == 12
+        "maximum"
+        not in (
+            ShadowLearningReceipt.model_json_schema()["properties"]["independent_episode_count"][
+                "anyOf"
+            ][0]
+        )
     )

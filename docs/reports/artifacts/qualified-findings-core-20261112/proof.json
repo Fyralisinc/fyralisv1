@@ -1,0 +1,162 @@
+{
+  "requirement": "Current knowledge and authored consequential qualifications survive actual product answering, correction, persistence and recovery.",
+  "candidate_source_manifest_sha256": "758ae9ca3eb74e7b3d53e318c8c214beae74041c5cd9c4dfd698f3d68b7c4fbb",
+  "source_files": 2935,
+  "published_gate": {
+    "command": "make test-qualified-findings PILOT_PYTHON=.venv/bin/python",
+    "exit_code": 0,
+    "elapsed_seconds": 70.97788841719739,
+    "sources_unchanged": true,
+    "source_manifest_sha256": "758ae9ca3eb74e7b3d53e318c8c214beae74041c5cd9c4dfd698f3d68b7c4fbb",
+    "source_files": 2935,
+    "targets": [
+      "tests/providers/test_answer_findings.py",
+      "tests/answering/test_product_finding_context.py",
+      "tests/product/test_qualified_findings_loop.py",
+      "tests/providers/test_product_ask_cli.py",
+      "tests/product/test_saved_goal_assessment_ask.py",
+      "tests/answering/test_followup_current_version.py",
+      "tests/answering/test_product_state_first.py",
+      "tests/architecture/test_contract_snapshot.py",
+      "tests/product/test_configured_ask.py"
+    ],
+    "log_tail": "python3 scripts/check_active_paths.py\nActive paths: 33 provider entries, 44 MCP registrations and 40 composition roots classified and checked\npython3 scripts/check_consolidation_preservation.py\nCurrent Makefile pytest targets and focused implementation/assertion mappings exist.\nThis static check does not execute those tests or prove semantic/performance parity.\nPYTHONPATH=src:. .venv/bin/python -m pytest -q \\\n\t  tests/providers/test_answer_findings.py \\\n\t  tests/answering/test_product_finding_context.py \\\n\t  tests/product/test_qualified_findings_loop.py \\\n\t  tests/providers/test_product_ask_cli.py \\\n\t  tests/product/test_saved_goal_assessment_ask.py \\\n\t  tests/answering/test_followup_current_version.py \\\n\t  tests/answering/test_product_state_first.py \\\n\t  tests/architecture/test_contract_snapshot.py \\\n\t  tests/product/test_configured_ask.py\n...........................................................              [100%]\n"
+  },
+  "source_bound_saved_alpen_native": {
+    "passed": true,
+    "source_manifest_sha256": "758ae9ca3eb74e7b3d53e318c8c214beae74041c5cd9c4dfd698f3d68b7c4fbb",
+    "source_files": 2935,
+    "reconstruction": {
+      "saved_native_contacts_replayed_without_inference": 3,
+      "state_meaning_and_support_exact": true
+    },
+    "selected_current_entries": 10,
+    "actual_product_v35": true,
+    "qualified_parts_released": true,
+    "fresh_process_models_disabled": true,
+    "ask_left_current_meaning_unchanged": true,
+    "old_source_gate_blocks_current_dispatch": true,
+    "original_database_and_closed_receipts_unchanged": true,
+    "provider_contacts": 0,
+    "native_scripted_author_invocations": 1,
+    "owned_database_retired": true,
+    "limits": "Scripted reconstruction and scripted finding content do not establish real-model materiality or fidelity."
+  },
+  "cold_reader": {
+    "exit_code": 0,
+    "stdout": "{\"passed\": true, \"fresh_process\": true, \"models_blocked\": true}\n",
+    "stderr": ""
+  },
+  "delivery": {
+    "selected_entries": 10,
+    "selected_ids": [
+      "restored:olstev_7d15025724180b25d9f64b5f446c8b60:1",
+      "olstev_c362498d42664766b830a1e331b4d264",
+      "olstev_2630dfc38b1c5d29834ad0fe2994ea28",
+      "olstev_0a361dd07229473e8bbf8664af34181f",
+      "restored:olstev_7a3074e065b9163c649d142f24e9e186:1",
+      "restored:olstev_84973b624e69661c627006f247131556:1",
+      "restored:olstev_0ae8baf10bc464721499ab03da919683:1",
+      "restored:olstev_ad4c668adb0a1a4fce12bf56c1d534df:1",
+      "restored:olstev_b0c4ea62a9fd9a3926506616a5247950:1",
+      "restored:olstev_d48e25b81715efa6c313e33829f81edc:1"
+    ],
+    "pinning": "restored:olstev_7d15025724180b25d9f64b5f446c8b60:1",
+    "recovery": "olstev_2630dfc38b1c5d29834ad0fe2994ea28",
+    "direction": "olstev_c362498d42664766b830a1e331b4d264",
+    "prompt_sha256": "f2a63a29b03e90f9475b59d6cdd6c189215bcc6a1590aea59ae78172d4495ac8"
+  },
+  "retired_owned_copies": [
+    {
+      "database": "fyralis_human_live_f56db8de72f0",
+      "oid": 661238557,
+      "label": "Provider-free current product fidelity regression using saved native account",
+      "source": "fyralis_human_live_b6d1160343f6",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_3c88b93c715e",
+      "oid": 661513263,
+      "label": "Provider-free current product fidelity regression using saved native account",
+      "source": "fyralis_human_live_b6d1160343f6",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_fa843ade563d",
+      "oid": 661503988,
+      "label": "Isolated product Ask fixture: saved current State over existing Alpen originals",
+      "source": "fyralis_human_live_b6d1160343f6",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_3d38d0cc0c2f",
+      "oid": 661668393,
+      "label": "Isolated product Ask fixture: saved current State over existing Alpen originals",
+      "source": "fyralis_human_live_b6d1160343f6",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_abc253812bb1",
+      "oid": 661668544,
+      "label": "Isolated product Ask fixture: saved current State over existing Alpen originals",
+      "source": "fyralis_human_live_b6d1160343f6",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_a162d6806e0d",
+      "oid": 661674650,
+      "label": "Isolated product Ask fixture: saved current State over existing Alpen originals",
+      "source": "fyralis_human_live_b6d1160343f6",
+      "retired": true,
+      "clients_before_drop": []
+    }
+  ],
+  "all_retired_targets_absent": true,
+  "free_bytes": 16328527872,
+  "original_retained": {
+    "database": "fyralis_human_live_b6d1160343f6",
+    "oid": 657215504,
+    "current_use": "Working saved-Alpen source and preserved failed checkpoint for the pending semantic comparison; held/closed work untouched."
+  },
+  "real_model_contacts_in_this_implementation": 0,
+  "semantic_quality": "Unqualified. Scripted finding content and valid schemas do not establish that a model selects all important facts or conditions.",
+  "static_checks": {
+    "provider_mypy": "3 source files pass with --follow-imports=silent",
+    "provider_and_new_test_ruff": "pass",
+    "neighboring_ruff": {
+      "src/fyralis/answering/service.py": {
+        "baseline": 1,
+        "candidate": 1,
+        "introduced": 0
+      },
+      "src/fyralis/product/ask.py": {
+        "baseline": 2,
+        "candidate": 2,
+        "introduced": 0
+      },
+      "src/fyralis/product/goals.py": {
+        "baseline": 3,
+        "candidate": 3,
+        "introduced": 0
+      },
+      "src/fyralis/semantic_loop/runtime.py": {
+        "baseline": 3,
+        "candidate": 3,
+        "introduced": 0
+      },
+      "src/fyralis/semantic_loop/types.py": {
+        "baseline": 0,
+        "candidate": 0,
+        "introduced": 0
+      }
+    }
+  },
+  "no_frontend_or_migration_change": true,
+  "no_independent_reviewer": true,
+  "no_paid_allowance_approved_or_spent": true
+}

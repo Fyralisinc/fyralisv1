@@ -1,0 +1,102 @@
+{
+  "studies": [
+    {
+      "study": "ask-question-index-diagnostic-20261120",
+      "limits": {
+        "calls": 3,
+        "calls_per_sample": 1,
+        "wall_seconds": 300,
+        "input_tokens": 120000,
+        "input_bytes": 2000000
+      },
+      "profile": {
+        "model": "gpt-6-sol",
+        "reasoning_effort": "medium",
+        "timeout_seconds": 120
+      },
+      "usage": {
+        "physical_calls": 3,
+        "prompt_bytes": 203203,
+        "response_schema_bytes": 9900,
+        "mcp_response_bytes": 0,
+        "output_bytes": 15460,
+        "reported_turns": 3,
+        "input_tokens": 93801,
+        "cached_input_tokens": 0,
+        "output_tokens": 4044,
+        "reasoning_output_tokens": 768,
+        "reserved_input_tokens": 0,
+        "reported_input_calls": 3,
+        "in_flight_calls": 0,
+        "unknown_input_calls": 0
+      },
+      "elapsed_seconds": 100.71354641699872,
+      "closed_reentry_denied": true,
+      "old_ledgers_unchanged": true,
+      "source_signature_current": true,
+      "proof_files": {
+        ".fyralis-local/ask-question-index-diagnostic-20261120/probe.py": "63a5a1cafe48eb8640c9d10f8ecf1111b99494964f4d94de6562f2163e34b16b",
+        ".fyralis-local/ask-question-index-diagnostic-20261120/preflight.json": "ed74a3ab87de06960c97cb95111c7423f52c1e35fbb0984ec77d128fa17a7864",
+        ".fyralis-local/ask-question-index-diagnostic-20261120/authority.json": "1b7ff72f78d21c2394574cff6dc5f29dad40e75f17ce424cf0e199a9be5dfe67",
+        ".fyralis-local/ask-question-index-diagnostic-20261120/closed.json": "1e5c02d1daccc5b28190396379105fed4f570d81e958e55628de18f5a2a4be60",
+        ".fyralis-local/ask-question-index-diagnostic-20261120/input-freeze.json": "4d3018752173c953d35a76a632673cf2b55b9d5c5ced0f9b06d672eb6c379c9e",
+        ".fyralis-local/ask-question-index-diagnostic-20261120/native.log": "172019097b0d316d105786f469f96d6af625db4cdc7664b0d83234aeb82d2b56",
+        ".fyralis-local/ask-question-index-diagnostic-20261120/live.log": "72f854fd2910ea1a959e4cfb6089a787d556ed207a2cff9f09c8eb73b5aa28d8"
+      }
+    },
+    {
+      "study": "ask-reasoning-diagnostic-20261120",
+      "limits": {
+        "calls": 2,
+        "calls_per_sample": 1,
+        "wall_seconds": 300,
+        "input_tokens": 90000,
+        "input_bytes": 2000000
+      },
+      "profile": {
+        "model": "gpt-6-sol",
+        "reasoning_effort": "high",
+        "timeout_seconds": 150
+      },
+      "usage": {
+        "physical_calls": 2,
+        "prompt_bytes": 133030,
+        "response_schema_bytes": 6600,
+        "mcp_response_bytes": 0,
+        "output_bytes": 10590,
+        "reported_turns": 2,
+        "input_tokens": 62673,
+        "cached_input_tokens": 0,
+        "output_tokens": 3925,
+        "reasoning_output_tokens": 1601,
+        "reserved_input_tokens": 0,
+        "reported_input_calls": 2,
+        "in_flight_calls": 0,
+        "unknown_input_calls": 0
+      },
+      "elapsed_seconds": 89.84846954200475,
+      "closed_reentry_denied": true,
+      "old_ledgers_unchanged": true,
+      "source_signature_current": true,
+      "proof_files": {
+        ".fyralis-local/ask-reasoning-diagnostic-20261120/probe.py": "158a49aebf284eaeb4f9797fd5239809bb90130a3765d0512fe06af7bdec70b1",
+        ".fyralis-local/ask-reasoning-diagnostic-20261120/preflight.json": "9b785859b394762003cd641a9769d2ace7cdceb30cc4fa102903b588b9d5569e",
+        ".fyralis-local/ask-reasoning-diagnostic-20261120/authority.json": "cad91c953eff39e196b868ed8a0698e8ef4f6ae180a21c559a2d90958a798a20",
+        ".fyralis-local/ask-reasoning-diagnostic-20261120/closed.json": "6a18b973ed9f4bfcd32658ebedaeba78146ebb6d3f47f497d9e9428f2b2971a2",
+        ".fyralis-local/ask-reasoning-diagnostic-20261120/input-freeze.json": "bbaa613451cb84a6f79fafd566376aa6e03acc194e11164ddc0f8a4e52a5c539",
+        ".fyralis-local/ask-reasoning-diagnostic-20261120/native.log": "d5e7fcbcebb5221f86040b61f4cd79cdc89c2bdfe332606e7cbda6e28cb1773a",
+        ".fyralis-local/ask-reasoning-diagnostic-20261120/live.log": "2df8bc2e17fdd9ab2a869c2f9f5aa9b7ea26fd522159fd8797729588428a9a87"
+      }
+    }
+  ],
+  "total_contacts": 5,
+  "total_input_tokens": 156474,
+  "policy_and_question_records_state_and_ordered_schema_fixed": true,
+  "index_only_then_effort_only_interventions": true,
+  "actual_http_save_cold_all_controls": true,
+  "four_owned_databases_absent": true,
+  "retained_owned_copies": [],
+  "free_bytes": 89400205312,
+  "no_product_source_change": true,
+  "no_reviewer": true
+}

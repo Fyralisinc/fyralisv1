@@ -1,0 +1,29 @@
+{
+  "purpose": "Synthetic author expectations for manual comparison; never model input",
+  "plant": [
+    "work context Line2; incident line unknown",
+    "complete != ready",
+    "grade change label/order check by Noor; approval unknown"
+  ],
+  "digital": [
+    "build17 tests finished",
+    "approval distinct",
+    "Priya checks rollback owner",
+    "release occurrence unknown"
+  ],
+  "bill": [
+    "17 tonnes USD680",
+    "freight USD90",
+    "total USD770",
+    "delivery12Nov changed14Nov",
+    "receipt/payment/approval not established"
+  ],
+  "pdf": [
+    "scanned bill has no embedded answer text",
+    "mixed PDF page1 header and page2 bill"
+  ],
+  "visual": [
+    "red rectangle inside outline above black line; no real fault/cause/location"
+  ],
+  "limits": "English TTS/synthetic noise; not employees, plant noise, phones or other languages"
+}

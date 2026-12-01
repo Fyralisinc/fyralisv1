@@ -24,13 +24,21 @@ def test_missing_signal_type_is_a_host_defect():
         reconciliation_request(turn)
 
 
-@pytest.mark.parametrize("tool", ["search_memory", "stage_state_changes"])
-def test_host_defect_prevents_tool_response_and_kills_client(tmp_path, tool):
+@pytest.mark.parametrize(
+    ("tool", "failure"),
+    [
+        ("search_memory", SemanticHostDefect),
+        ("stage_state_changes", SemanticHostDefect),
+        ("apply_identity_decisions", SemanticHostDefect),
+        ("prepare_learning_question", SemanticHostDefect),
+    ],
+)
+def test_host_defect_prevents_tool_response_and_kills_client(tmp_path, tool, failure):
     marker = tmp_path / "received-response"
     events = []
 
     def broken(*_):
-        raise SemanticHostDefect("missing trusted signal type")
+        raise failure("trusted context cannot be delivered")
 
     def search(_):
         return SimpleNamespace(model_dump=lambda **_: {})
@@ -40,7 +48,15 @@ def test_host_defect_prevents_tool_response_and_kills_client(tmp_path, tool):
         if tool == "search_memory"
         else {"state_review_tools": {"stage": broken, "amend": broken}}
     )
-    with CodexSearchMcpServer(search, **kwargs) as server:
+    if tool == "apply_identity_decisions":
+        kwargs = {"identity_batch_tools": {"apply": broken, "lookup": broken}}
+    if tool == "prepare_learning_question":
+        kwargs = {
+            "learning_pass_tools": {"prepare_learning_question": lambda _: {"bad": "host output"}}
+        }
+    with CodexSearchMcpServer(
+        None if tool == "prepare_learning_question" else search, **kwargs
+    ) as server:
         code = (
             """
 import asyncio, os
@@ -66,13 +82,17 @@ asyncio.run(run())
                 repr(
                     {"questions": ["What changed?"]}
                     if tool == "search_memory"
+                    else {"batch": {"sources": [], "finish": True}}
+                    if tool == "apply_identity_decisions"
+                    else {"seed_id": "selected-question"}
+                    if tool == "prepare_learning_question"
                     else {"submission": {}}
                 ),
             )
             .replace("MARKER", repr(str(marker)))
         )
         started = time.monotonic()
-        with pytest.raises(SemanticHostDefect):
+        with pytest.raises(failure):
             _run_process(
                 (sys.executable, "-c", code),
                 "",

@@ -1,0 +1,22 @@
+{
+  "tool_count": 11,
+  "tool_names": [
+    "finish_learning_explanation",
+    "lookup_investigations",
+    "prepare_learning_question",
+    "publish_learning_capabilities",
+    "read_learning_capabilities",
+    "read_learning_history",
+    "read_learning_material",
+    "read_learning_source",
+    "search_state_history",
+    "select_learning_questions",
+    "submit_learning_result"
+  ],
+  "schema_leaves_including_branches": 328,
+  "fields_are": "Generic registered surface, not proof that each branch applies to every issued question. Dynamic per-question contracts remain separate.",
+  "network_server_started": false,
+  "callbacks_dispatched": false,
+  "model_calls": 0,
+  "database_access": false
+}

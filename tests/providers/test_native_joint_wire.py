@@ -34,10 +34,22 @@ def _schema(request):
 
 def test_native_identity_requires_a_specific_passage_occurrence() -> None:
     request, _ = fixture()
-    full, _ = _schema(request)
-    mention = full["$defs"]["IdentityWireMention"]
-    assert mention["properties"]["occurrence"] == {"type": "integer", "minimum": 1}
-    assert "occurrence" in mention["required"]
+    full, compact = _schema(request)
+    mention = compact["$defs"]["IdentityWireMention"]
+    assert set(mention["properties"]) == {"text", "passage", "choice"}
+    assert set(mention["required"]) == {"text", "passage"}
+    jsonschema.validate({"text": "Atlas", "passage": "S1/P1"}, mention)
+    jsonschema.validate({"text": "Atlas", "passage": "S1/P1", "choice": "S1/P1/M2"}, mention)
+    # Historical occurrence decoding remains positive-only and accepts null for new choices.
+    saved = full["$defs"]["IdentityWireMention"]
+    assert saved["properties"]["occurrence"] == {
+        "anyOf": [{"type": "integer", "minimum": 1}, {"type": "null"}]
+    }
+    assert "choice" not in saved["required"]
+    assert all(
+        "finish" not in branch.get("properties", {})
+        for branch in compact["properties"]["identity_batch"]["anyOf"]
+    )
 
 
 def test_new_state_compact_wire_expands_to_full_canonical_shape() -> None:
@@ -128,16 +140,18 @@ def test_native_wire_deduplicates_set_like_object_and_evidence_references() -> N
             "objects": [],
             "open_investigations": [],
             "investigation_decisions": [],
-            "goal_updates": [{
-                "operation": "add",
-                "owner": owner,
-                "desired_state": "Launch Atlas.",
-                "standing": "inferred",
-                "grounded_objects": [owner, owner],
-                "contextual_objects": [owner, owner],
-                "basis_evidence": ["h_e2", "h_e2"],
-                "reason": "The source describes the launch.",
-            }],
+            "goal_updates": [
+                {
+                    "operation": "add",
+                    "owner": owner,
+                    "desired_state": "Launch Atlas.",
+                    "standing": "inferred",
+                    "grounded_objects": [owner, owner],
+                    "contextual_objects": [owner, owner],
+                    "basis_evidence": ["h_e2", "h_e2"],
+                    "reason": "The source describes the launch.",
+                }
+            ],
         },
     }
     goal = expand(proposal)["response"]["goal_updates"][0]
@@ -161,19 +175,15 @@ def test_identity_match_omits_create_fields_but_retains_referent_choice() -> Non
                                 "mention": {
                                     "text": "Atlas",
                                     "passage": "S1/P1",
-                                    "occurrence": 1,
                                 },
                                 "targets": ["S1/C1"],
-                                "support": [],
                                 "reason": "The source refers to the issued Atlas project.",
-                                "author_fallback": False,
                             }
                         ]
                     },
                     "withdrawal_reason": None,
                 }
             ],
-            "finish": True,
         },
         "response": {
             "kind": "finalize",
@@ -189,17 +199,23 @@ def test_identity_match_omits_create_fields_but_retains_referent_choice() -> Non
     assert row["targets"] == ["S1/C1"]
     assert row["mention"]["quote"] is None
     assert row["local_id"] is None
+    assert row["distinct_from"] == []
+    assert row["support"] == [] and row["author_fallback"] is False
+    assert expanded["identity_batch"]["finish"] is True
     bad = copy.deepcopy(proposal)
     del bad["identity_batch"]["sources"][0]["decisions"]["proposals"][0]["targets"]
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate(bad, compact)
 
 
-def test_other_identity_actions_expand_only_their_fixed_fields() -> None:
+@pytest.mark.parametrize(
+    "distinct_from", [None, [], ["S1/C1"]], ids=["omitted", "empty", "namesake"]
+)
+def test_other_identity_actions_expand_only_their_fixed_fields(distinct_from) -> None:
     request, _ = fixture()
     full, compact = _schema(request)
     common = {
-        "mention": {"text": "Atlas", "passage": "S1/P1", "occurrence": 1},
+        "mention": {"text": "Atlas", "passage": "S1/P1"},
         "support": [],
         "reason": "The source context distinguishes the reference.",
         "author_fallback": False,
@@ -210,6 +226,8 @@ def test_other_identity_actions_expand_only_their_fixed_fields() -> None:
         {"action": "unresolved", **common},
         {"action": "not_entity", **common},
     ]
+    if distinct_from is not None:
+        rows[0]["distinct_from"] = distinct_from
     proposal = {
         "identity_batch": {
             "sources": [
@@ -219,7 +237,6 @@ def test_other_identity_actions_expand_only_their_fixed_fields() -> None:
                     "withdrawal_reason": None,
                 }
             ],
-            "finish": True,
         },
         "response": {
             "kind": "finalize",
@@ -229,13 +246,39 @@ def test_other_identity_actions_expand_only_their_fixed_fields() -> None:
         },
     }
     jsonschema.validate(proposal, compact)
+    original = copy.deepcopy(proposal)
     expanded = expand(proposal)
+    assert proposal == original
     jsonschema.validate(expanded, full)
     completed = expanded["identity_batch"]["sources"][0]["decisions"]["proposals"]
     assert completed[0]["targets"] == []
     assert completed[1]["targets"] == ["S1/C1", "S1/C2"]
     assert completed[2]["targets"] == completed[3]["targets"] == []
     assert all(row["mention"]["quote"] is None for row in completed)
+    assert completed[0]["distinct_from"] == (distinct_from or [])
+    assert all(row["distinct_from"] == [] for row in completed[1:])
+
+    # Default only an absent field; malformed explicit input remains for admission
+    # to reject, and non-create decisions cannot distinguish a namesake.
+    malformed = copy.deepcopy(proposal)
+    malformed["identity_batch"]["sources"][0]["decisions"]["proposals"][0]["distinct_from"] = None
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(malformed, compact)
+    malformed_expanded = expand(malformed)
+    assert (
+        malformed_expanded["identity_batch"]["sources"][0]["decisions"]["proposals"][0][
+            "distinct_from"
+        ]
+        is None
+    )
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(malformed_expanded, full)
+    noncreate = copy.deepcopy(proposal)
+    noncreate["identity_batch"]["sources"][0]["decisions"]["proposals"][1]["distinct_from"] = [
+        "S1/C1"
+    ]
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(noncreate, compact)
 
 
 def test_goal_lifecycle_wire_expands_without_changing_meaning() -> None:

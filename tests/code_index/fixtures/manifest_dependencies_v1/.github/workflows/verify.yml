@@ -1,0 +1,14 @@
+name: Verify Café
+on: [push]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: fyralisinc/platform-workflows/.github/actions/verify@v2
+      - uses: ./local-action
+      - uses: docker://alpine:3.20
+      - uses: ${{ matrix.dynamic_action }}
+      - name: Do not parse shell text as workflow structure
+        run: |
+          printf '%s\n' 'uses: attacker/not-an-action@v1'

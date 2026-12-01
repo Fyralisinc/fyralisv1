@@ -1,0 +1,90 @@
+[
+  {
+    "ordinal": 1,
+    "purpose": "inquiry",
+    "usage": {
+      "cached_input_tokens": 305536,
+      "input_tokens": 351893,
+      "output_tokens": 2311,
+      "reasoning_output_tokens": 554
+    },
+    "elapsed_seconds": 65.441,
+    "completion_source": "ordinary process completion"
+  },
+  {
+    "ordinal": 2,
+    "purpose": "photo",
+    "usage": {
+      "input_tokens": 15267,
+      "output_tokens": 342
+    }
+  },
+  {
+    "ordinal": 3,
+    "purpose": "mixed-pdf",
+    "usage": {
+      "input_tokens": 16832,
+      "output_tokens": 345
+    }
+  },
+  {
+    "ordinal": 4,
+    "purpose": "media-intake",
+    "usage": {
+      "cached_input_tokens": 132096,
+      "input_tokens": 212755,
+      "output_tokens": 2052,
+      "reasoning_output_tokens": 550
+    },
+    "elapsed_seconds": 51.895,
+    "completion_source": "ordinary process completion"
+  },
+  {
+    "ordinal": 5,
+    "purpose": "same-inquiry-review",
+    "usage": {
+      "cached_input_tokens": 303616,
+      "input_tokens": 347198,
+      "output_tokens": 2578,
+      "reasoning_output_tokens": 390
+    },
+    "elapsed_seconds": 69.575,
+    "completion_source": "ordinary process completion"
+  },
+  {
+    "ordinal": 6,
+    "purpose": "correction-intake",
+    "usage": {
+      "cached_input_tokens": 228224,
+      "input_tokens": 261711,
+      "output_tokens": 2813,
+      "reasoning_output_tokens": 288
+    },
+    "elapsed_seconds": 68.193,
+    "completion_source": "validated_terminal_response"
+  },
+  {
+    "ordinal": 7,
+    "purpose": "correction-review",
+    "usage": {
+      "cached_input_tokens": 417664,
+      "input_tokens": 461193,
+      "output_tokens": 3761,
+      "reasoning_output_tokens": 855
+    },
+    "elapsed_seconds": 104.082,
+    "completion_source": "ordinary process completion"
+  },
+  {
+    "ordinal": 8,
+    "purpose": "cited-ask",
+    "usage": {
+      "cached_input_tokens": 0,
+      "input_tokens": 21910,
+      "output_tokens": 901,
+      "reasoning_output_tokens": 201
+    },
+    "elapsed_seconds": 21.065,
+    "completion_source": "validated_terminal_response"
+  }
+]

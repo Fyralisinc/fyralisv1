@@ -1,0 +1,8 @@
+{
+  "node": "tests/semantic_loop/test_runtime_loop.py::test_object_state_synthesis_uses_authorized_bootstrap_and_search_evidence",
+  "status": "preexisting stale catalog-version expectation",
+  "expected_in_HEAD": "signal-types-v15",
+  "current_unchanged_catalog": "signal-types-v16",
+  "other_changed_version_nodes_passed": 4,
+  "runtime_or_fixture_behavior_modified_for_this_failure": false
+}

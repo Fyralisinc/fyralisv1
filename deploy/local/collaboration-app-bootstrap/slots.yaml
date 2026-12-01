@@ -1,0 +1,16 @@
+# OPTIONAL create-only bootstrap. Never apply over existing app credentials.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: slack-app
+  namespace: local-qualification
+type: Opaque
+data: {}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: jira-publisher-app
+  namespace: local-qualification
+type: Opaque
+data: {}

@@ -1,0 +1,176 @@
+{
+  "run": "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/media-elicitation-20261111/finish-run-01",
+  "files": [
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/after-answer.json",
+      "sha256": "121b23db135a4f897dd6c62eb6c9842709929f8e7b8395856da4391ca1da6d29",
+      "bytes": 13790
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/after-inquiry.json",
+      "sha256": "2b7b6c1ba1e01facfe27b28de27dba5752e8955b27dea07f1e303d6c4ed7f50e",
+      "bytes": 11734
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/answer-saved.json",
+      "sha256": "d705f18ac68c032860a622345ba2c2cbcfad88dc27c71badb9316a377a5a20e4",
+      "bytes": 233
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/answer-worker.json",
+      "sha256": "9a242758b353a6bbed22073afafb220e11d0ddbdb19471be528f4dd73f355ffc",
+      "bytes": 145
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/authority.json",
+      "sha256": "0ea1368244e559ccf0f5de723544908a93f1edb844d1e20c2c00e1cbc81c4865",
+      "bytes": 3225
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/before.json",
+      "sha256": "fe0de31cad4f91903bf20f515ec1dcdcd711df059c5494d91a8ac712b95d245e",
+      "bytes": 6142
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/calls/allowance.json",
+      "sha256": "8ad06237844c4fd2f38716bb7ddd52b03b07af36cb26be1365f19cb9561a06be",
+      "bytes": 71
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/calls/budget-status.json",
+      "sha256": "d9a28a019b23f553623e3c4b6573714f25df9881e60a18bd1264d1489b3c8e81",
+      "bytes": 752
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/calls/call-0001-request.json",
+      "sha256": "92c70dbc5c2e1aba9923348cd9d75a8e3825e1798a1c21abd785359c43de1d0c",
+      "bytes": 75240
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/calls/call-0001-response.json",
+      "sha256": "d166761248dec8f09d2af184e9189f1002ed31d6a6bb9b2ecffadb07d2353cc0",
+      "bytes": 19
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/calls/call-0002-request.json",
+      "sha256": "23e8c4f4bef66f05a0ee4c6dbd0f5e1857e482c741a68e7ab84bdc82772fee11",
+      "bytes": 2092
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/calls/call-0002-response.json",
+      "sha256": "b8e31c70c3ec1c9fc796568eb36657d509253de22ba76011b5b26b13794fc9db",
+      "bytes": 466
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/calls/call-0003-request.json",
+      "sha256": "7b37b00c96a05ade6e9699f42c03f312f4ab5e63fa1358887244034dfd328bb8",
+      "bytes": 66366
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/calls/call-0003-response.json",
+      "sha256": "f4dbbb5b005e38b4081741aef4ccf4ffb94b9a3702b36adab905a0c5ddd1e459",
+      "bytes": 45
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/calls/call-0004-request.json",
+      "sha256": "878f7890758257c9543323e0e1ab07d5e215b14dc584eba87777e8a4d0cbe30d",
+      "bytes": 76309
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/calls/call-0004-response.json",
+      "sha256": "d166761248dec8f09d2af184e9189f1002ed31d6a6bb9b2ecffadb07d2353cc0",
+      "bytes": 19
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/calls/call-0005-request.json",
+      "sha256": "cc73229c2aaaf01a1414a071fd7549d6a8b3ef174bf2d1d70ca904a71a95749d",
+      "bytes": 42884
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/calls/call-0005-response.json",
+      "sha256": "34fce9e9062f2d0c5802b253f227c0ecfd1f9891e2aa724940898ba08c5eedbc",
+      "bytes": 2257
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/calls/events.jsonl",
+      "sha256": "79e4081eafc4b8d556bc7bf82ba72ae0fc02a71624878bf95ba51835924cf93b",
+      "bytes": 1065657
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/calls/host.json",
+      "sha256": "e2a133a08e32e532dab573d59ad2c71ee934511bf4c52ccc827e893c8883c2f6",
+      "bytes": 2198
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/calls/host.lock",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/calls/usage.json",
+      "sha256": "8cdb025df3c35109e7e0517234a552154f48cfb04eb7adbb09fe146ea3be53a0",
+      "bytes": 396
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/coverage.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/employee-reply.json",
+      "sha256": "d90bf207124ad7509db89844bf25f75493bc7bae8d688a3858e96920d9815bf8",
+      "bytes": 453
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/followups.json",
+      "sha256": "a32535904d81257eaaf43cb7de9f27657af7e806c62754823137d921ecb4f29e",
+      "bytes": 1935
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/native-final.json",
+      "sha256": "a5f929f28a086363821b668843352bdd29233f314197810f7181965699e6b634",
+      "bytes": 387880
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/phase.json",
+      "sha256": "1706774b61722e5d3db00ce8186daa8586d7a49a8b8fd4652297956a0fbd348f",
+      "bytes": 280
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/question.json",
+      "sha256": "91de19bbee9eca8f8426bc148d08f5cf5a15443463888ef6a3620e45d6605b69",
+      "bytes": 1376
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/receipt.json",
+      "sha256": "4a955e3d489a706509f6b0ba28d780f989062d895641b9570b69595e34bad92f",
+      "bytes": 1027
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/released-answer.json",
+      "sha256": "9dd84ace77cfb4851f437f92e63e6e0ca28da121f13be88e7afa59d10cc86519",
+      "bytes": 55778
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/report-status.json",
+      "sha256": "4e854af9077f782f0d1e2a33f79a48ec20e643d4ae215845cf17938a7c15c4f6",
+      "bytes": 4874
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/report-worker.json",
+      "sha256": "ef70d3a93e5d507e9477b1e1345afde37931b4740da97c79ed89eff61568d908",
+      "bytes": 145
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/retirement/database-retirement.json",
+      "sha256": "8f604013d76a4f56e43b7b8f8574658d5a004234b44d8fa9cb2222fa70451c56",
+      "bytes": 316
+    },
+    {
+      "path": ".fyralis-local/media-elicitation-20261111/finish-run-01/retirement/fyralis_human_live_d2ce1960c447-native-final.json",
+      "sha256": "f78cbaaabce53730e9d6b112f15a4bdceaaee0d8e44071e0e842db3cb3b94c87",
+      "bytes": 103642
+    }
+  ],
+  "parent_manifest": "../media-elicitation-20261111/raw-bundle-manifest.json"
+}

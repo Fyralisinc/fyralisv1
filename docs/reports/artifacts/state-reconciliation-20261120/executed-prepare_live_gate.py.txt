@@ -1,0 +1,13 @@
+import hashlib,json
+from pathlib import Path
+import study as s
+R=s.R;current=s.source_files(s.ROOT);assert current==s.load(R/'candidate-source-files.json')
+checks={'qualified-complete.log':'[100%]','learning-audit-complete.log':'395 passed','version-boundaries-complete.log':'[100%]','native-smoke-complete.log':'Native fixture/learning/Ask/cold execution PASS','focused-lint-complete.log':'All checks passed!'}
+logs={}
+for name,marker in checks.items():
+ p=R/name;text=p.read_text();assert marker in text,(name,text[-500:]);assert 'FAILED' not in text and 'KeyboardInterrupt' not in text,name
+ logs[name]=dict(sha256=s.sha(p),passed=True)
+p=s.load(R/'native-execution.json');assert p['passed'] and p['source_files']==current and p['result']['completed']
+for rel,digest in s.load(R/'protected-prior-ledgers.json').items():assert s.sha(s.ROOT/rel)==digest,rel
+s.save(R/'gates.json',dict(passed=True,source_files=current,logs=logs,qualified_cases=71,learning_audit_cases=395,new_regressions=2,native_study_cases=3,source_bound_native_study=True,known_prior_failed_runs_not_promoted=True))
+print('Exact candidate source, qualified gate, required audit, native/cold and prior custody PASS',flush=True)

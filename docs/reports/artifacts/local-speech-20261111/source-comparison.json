@@ -1,0 +1,35 @@
+{
+  "comparison_by": "Coding assistant against pre-existing synthetic author expectations; not independent employee review",
+  "originals": "../media-cli-live-20261111/{plant-voice.wav,digital-noisy-voice.wav}/original.wav",
+  "expected_answers_never_runtime_input": true,
+  "plant": {
+    "useful_preserved": [
+      "incident line explicitly unknown",
+      "quantity complete does not mean ready",
+      "grade-change label/order check",
+      "procedure approval unknown"
+    ],
+    "errors": {
+      "line two": "line too",
+      "Noor": "Nor"
+    },
+    "uncertain_segments_reported": 0,
+    "exact_source_fidelity_pass": false
+  },
+  "digital": {
+    "useful_preserved": [
+      "Alpen/build 17/tests finished",
+      "release approval distinct",
+      "Priya checks rollback owner",
+      "release occurrence unknown"
+    ],
+    "material_errors_observed": [],
+    "exact_source_fidelity_pass": true
+  },
+  "limits": [
+    "English synthetic TTS and synthetic noise only",
+    "No employee recordings, real factory noise, phone capture, languages or speaker identification qualified",
+    "Confidence did not detect the plant homophones",
+    "No company State, inquiry, Ask or production operation executed"
+  ]
+}

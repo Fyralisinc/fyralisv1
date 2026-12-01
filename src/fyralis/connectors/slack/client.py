@@ -1,5 +1,6 @@
 import hashlib
 import json
+import math
 import threading
 import time
 from collections.abc import Callable, Iterator, Mapping
@@ -8,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from fyralis.connectors.http import (
     SourceHttpClient,
     SourceHttpError,
+    SourceHttpUnavailable,
     SourceJsonResponseV1,
     SourceMalformedResponse,
     SourceRuntimeCredentialV1,
@@ -17,6 +19,7 @@ from fyralis.connectors.runtime import (
     TrialCustodyConflict,
     TrialFileCustody,
 )
+from fyralis.connectors.slack.http import get_with_slack_auth_refresh_v1
 from fyralis.connectors.slack.types import (
     PUBLIC_SLACK_CONVERSATION_KINDS,
     SlackCaptureSummaryV1,
@@ -27,6 +30,20 @@ from fyralis.connectors.slack.types import (
 
 class SlackAcquisitionError(Exception):
     """Safe Slack acquisition failure without credential or response content."""
+
+
+class SlackAcquisitionUnavailable(SlackAcquisitionError):
+    """An exhausted bounded provider outage; authentication and policy errors stay terminal."""
+
+    def __init__(self, message: str, *, retry_after_seconds: float = 0) -> None:
+        if (
+            type(retry_after_seconds) not in {int, float}
+            or not math.isfinite(retry_after_seconds)
+            or retry_after_seconds < 0
+        ):
+            raise ValueError("Slack retry delay must be finite and nonnegative")
+        super().__init__(message)
+        self.retry_after_seconds = float(retry_after_seconds)
 
 
 class _MessageBudget:
@@ -112,12 +129,14 @@ class SlackClientV1:
         configuration: SlackInstallationConfigV1,
         credential: SourceRuntimeCredentialV1,
         *,
+        credential_refresh: Callable[[], SourceRuntimeCredentialV1] | None = None,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self._configuration = configuration
         self._http = SourceHttpClient(
             base_url=configuration.base_url,
             credential=credential,
+            credential_refresh=credential_refresh,
             limits=configuration.http_limits,
             request_budget=configuration.limits.max_requests,
             sleep=sleep,
@@ -125,9 +144,71 @@ class SlackClientV1:
 
     def _get(self, path: str, query: Mapping[str, str | int] | None = None) -> SourceJsonResponseV1:
         try:
-            return self._http.get(path, query=query)
+            return get_with_slack_auth_refresh_v1(self._http, path, query=query)
+        except SourceHttpUnavailable as error:
+            raise SlackAcquisitionUnavailable(
+                "Slack provider is temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise SlackAcquisitionError(str(error)) from error
+
+    def probe_disabled_selection(self, *, item_limit: int) -> int:
+        """Verify one selected conversation without enabling or persisting acquisition.
+
+        This is the source-owned onboarding canary. It deliberately performs three logical provider
+        operations (each retaining the shared bounded retry policy): identity, metadata for the
+        first selected conversation, and one bounded history page. Full capture remains the only
+        ingestion path.
+        """
+
+        if self._configuration.enabled:
+            raise SlackAcquisitionError("Slack onboarding probe requires a disabled connector")
+        if type(item_limit) is not int or not 1 <= item_limit <= 200:
+            raise SlackAcquisitionError("Slack onboarding probe item bound is invalid")
+
+        identity = _validate_slack(self._get("/api/auth.test").payload)
+        workspace_id = _string(identity.get("team_id"), "workspace identity")
+        if workspace_id != self._configuration.expected_workspace_id:
+            raise SlackAcquisitionError("Slack workspace identity does not match configuration")
+        if (
+            self._configuration.conversation_kinds != PUBLIC_SLACK_CONVERSATION_KINDS
+            and isinstance(identity.get("bot_id"), str)
+            and identity["bot_id"]
+        ):
+            raise SlackAcquisitionError(
+                "Slack private-conversation capture requires a user OAuth token"
+            )
+
+        selected_id = min(self._configuration.allowed_channel_ids)
+        metadata = _validate_slack(
+            self._get("/api/conversations.info", {"channel": selected_id}).payload
+        )
+        conversation = _object(metadata.get("channel"), "conversation")
+        returned_id = _string(conversation.get("id"), "channel ID")
+        if returned_id != selected_id:
+            raise SlackAcquisitionError("Slack returned a different conversation than requested")
+        if _conversation_kind(conversation) not in self._configuration.conversation_kinds:
+            raise SlackAcquisitionError(
+                "Slack returned an allowlisted conversation outside configured kinds"
+            )
+
+        history = _validate_slack(
+            self._get(
+                "/api/conversations.history",
+                {
+                    "channel": selected_id,
+                    "inclusive": "true",
+                    "limit": item_limit,
+                    "oldest": self._configuration.oldest_timestamp,
+                },
+            ).payload
+        )
+        messages = _list(history.get("messages"), "message list")
+        if len(messages) > item_limit:
+            raise SlackAcquisitionError("Slack onboarding probe exceeded its item bound")
+        _next_cursor(history)
+        return len(messages)
 
     def _capture_paginated(
         self,
@@ -225,6 +306,11 @@ class SlackClientV1:
         try:
             auth = self._get("/api/auth.test")
             identity = _validate_slack(auth.payload)
+        except SourceHttpUnavailable as error:
+            raise SlackAcquisitionUnavailable(
+                "Slack provider is temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise SlackAcquisitionError(str(error)) from error
         workspace_id = _string(identity.get("team_id"), "workspace identity")

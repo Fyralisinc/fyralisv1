@@ -1,0 +1,226 @@
+{
+  "authorizes_runtime": false,
+  "candidate_configuration": {
+    "dimensions": 512,
+    "model_digest": "5e21a3f0d8914723088525a85566034db129d79bdff971410bf9487b2407d98d",
+    "model_id": "local-code-token-evaluation-v1"
+  },
+  "candidate_supply_chain": {
+    "existing_parser_dependencies": [
+      "tree-sitter==0.25.2",
+      "tree-sitter-python==0.25.0"
+    ],
+    "implementation": "Python standard-library alias and feature hashing",
+    "new_dependencies": []
+  },
+  "candidate_value_observed": true,
+  "claim_boundary": "Synthetic Python structural-chunk retrieval only; no provider, learned model, company code, canonical write, runtime activation, or production-quality claim.",
+  "fixture_sha256": "ea07aa2ff601b1a470b6694c1fad7ee3b3037f70adf9b78973592b3b4d104d9f",
+  "kind": "github_code_embedding_ablation_v1",
+  "physical_model_calls": 0,
+  "provider_free": true,
+  "receipt_digest": "26ec7c1895993c08c0e3c161b01c34d47c3d0f35a7ffc42801b203c69b4b3975",
+  "replay_verified": true,
+  "report": {
+    "authorizes_runtime": false,
+    "candidate_value_observed": true,
+    "dimensions": 512,
+    "limit": 1,
+    "model_digest": "5e21a3f0d8914723088525a85566034db129d79bdff971410bf9487b2407d98d",
+    "model_id": "local-code-token-evaluation-v1",
+    "replay_digest": "b577bd7da808dd940c787d593b071623989435c1db8891b22ae74b9665e7ae28",
+    "schema_version": "github-code-embedding-ablation-report-v1",
+    "scores": [
+      {
+        "cases": [
+          {
+            "case_id": "exact-symbol",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.rate_limit.RateWindow.restore_from_checkpoint"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.rate_limit.RateWindow.restore_from_checkpoint"
+          },
+          {
+            "case_id": "lexical-invoice",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.billing.calculate_invoice_total"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.billing.calculate_invoice_total"
+          },
+          {
+            "case_id": "lexical-permission",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.access.hide_revoked_repository"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.access.hide_revoked_repository"
+          },
+          {
+            "case_id": "semantic-access-revocation",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.rate_limit.RateWindow"
+            ],
+            "reciprocal_rank": 0.25,
+            "target_qualified_name": "src.access.hide_revoked_repository"
+          },
+          {
+            "case_id": "semantic-cursor-recovery",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.rate_limit.RateWindow"
+            ],
+            "reciprocal_rank": 0.25,
+            "target_qualified_name": "src.cursor_store.persist_cursor"
+          },
+          {
+            "case_id": "semantic-rate-resume",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.rate_limit.RateWindow"
+            ],
+            "reciprocal_rank": 0.5,
+            "target_qualified_name": "src.rate_limit.RateWindow.restore_from_checkpoint"
+          }
+        ],
+        "control_recall_at_k": 1.0,
+        "lane": "text_structural",
+        "mean_reciprocal_rank": 0.6666666666666666,
+        "overall_recall_at_k": 0.5,
+        "semantic_recall_at_k": 0.0
+      },
+      {
+        "cases": [
+          {
+            "case_id": "exact-symbol",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.rate_limit.RateWindow.restore_from_checkpoint"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.rate_limit.RateWindow.restore_from_checkpoint"
+          },
+          {
+            "case_id": "lexical-invoice",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.billing.calculate_invoice_total"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.billing.calculate_invoice_total"
+          },
+          {
+            "case_id": "lexical-permission",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.access.hide_revoked_repository"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.access.hide_revoked_repository"
+          },
+          {
+            "case_id": "semantic-access-revocation",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.access.hide_revoked_repository"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.access.hide_revoked_repository"
+          },
+          {
+            "case_id": "semantic-cursor-recovery",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.cursor_store.persist_cursor"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.cursor_store.persist_cursor"
+          },
+          {
+            "case_id": "semantic-rate-resume",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.rate_limit.RateWindow"
+            ],
+            "reciprocal_rank": 0.5,
+            "target_qualified_name": "src.rate_limit.RateWindow.restore_from_checkpoint"
+          }
+        ],
+        "control_recall_at_k": 1.0,
+        "lane": "local_vector_candidate",
+        "mean_reciprocal_rank": 0.9166666666666666,
+        "overall_recall_at_k": 0.8333333333333334,
+        "semantic_recall_at_k": 0.6666666666666666
+      },
+      {
+        "cases": [
+          {
+            "case_id": "exact-symbol",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.rate_limit.RateWindow.restore_from_checkpoint"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.rate_limit.RateWindow.restore_from_checkpoint"
+          },
+          {
+            "case_id": "lexical-invoice",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.billing.calculate_invoice_total"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.billing.calculate_invoice_total"
+          },
+          {
+            "case_id": "lexical-permission",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.access.hide_revoked_repository"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.access.hide_revoked_repository"
+          },
+          {
+            "case_id": "semantic-access-revocation",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.rate_limit.RateWindow"
+            ],
+            "reciprocal_rank": 0.5,
+            "target_qualified_name": "src.access.hide_revoked_repository"
+          },
+          {
+            "case_id": "semantic-cursor-recovery",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.cursor_store.persist_cursor"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.cursor_store.persist_cursor"
+          },
+          {
+            "case_id": "semantic-rate-resume",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.rate_limit.RateWindow"
+            ],
+            "reciprocal_rank": 0.5,
+            "target_qualified_name": "src.rate_limit.RateWindow.restore_from_checkpoint"
+          }
+        ],
+        "control_recall_at_k": 1.0,
+        "lane": "fused_candidate",
+        "mean_reciprocal_rank": 0.8333333333333334,
+        "overall_recall_at_k": 0.6666666666666666,
+        "semantic_recall_at_k": 0.3333333333333333
+      }
+    ]
+  },
+  "schema_version": 1
+}

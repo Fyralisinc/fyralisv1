@@ -54,11 +54,32 @@ class ScientificModel:
         self.discovery_requests: list[LearningDiscoveryRequest] = []
         self.hypothesis_requests: list[LearningHypothesisRequest] = []
 
+    def run_learning_pass_with_tools(self, request, select, prepare, *, resume_seed_ids=None):
+        ids = (
+            resume_seed_ids
+            if resume_seed_ids is not None
+            else select(self.discover_learning(request))
+        )
+        for seed_id in ids:
+            question = prepare(seed_id)
+            while True:
+                output = self.test_learning_hypothesis(question.current())
+                if output.decision != "search":
+                    assert question.explain is not None
+                    question.explain(output.reason)
+                    question.submit(output)
+                    break
+                question.search(output.search_questions, rationale=output.reason)
+
     def discover_learning(self, request: LearningDiscoveryRequest) -> LearningDiscoveryOutput:
         self.discovery_requests.append(request)
         entry_ids = tuple(sorted(item.entry_version_id for item in request.frontier_entries))
         by_entry = {item.entry_version_id: item for item in request.frontier_entries}
-        groups = (entry_ids,) if self.seed_count == 1 else (entry_ids[:3], entry_ids[3:])
+        groups = (
+            (entry_ids,)
+            if self.seed_count == 1 or request.max_questions == 1
+            else (entry_ids[:3], entry_ids[3:])
+        )
         return LearningDiscoveryOutput(
             seeds=tuple(
                 LearningSeedProposal(
@@ -77,6 +98,14 @@ class ScientificModel:
     def test_learning_hypothesis(
         self, request: LearningHypothesisRequest
     ) -> LearningHypothesisOutput:
+        from tests.support.semantic_loop_native_learning_effect import capability_review
+
+        output = self._scientific_output(request)
+        if request.capability_review_required and output.decision != "search":
+            output = output.model_copy(update={"capability_review": capability_review(request)})
+        return output
+
+    def _scientific_output(self, request: LearningHypothesisRequest) -> LearningHypothesisOutput:
         self.hypothesis_requests.append(request)
         if self.search_first and not request.search_rounds:
             return fixture_output(

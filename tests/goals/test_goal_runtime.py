@@ -3,7 +3,7 @@
 import pytest
 
 from fyralis.app import compose_runtime
-from fyralis.foundation import RunId, TenantId
+from fyralis.foundation import HandleKind, RunHandle, RunId, TenantId
 from fyralis.objects import ObjectKind
 from fyralis.retrieval import BootstrapMode, BootstrapRequest
 from fyralis.semantic_loop import (
@@ -16,18 +16,19 @@ from fyralis.semantic_loop import (
     StateEntryAdd,
     UpdateObjectStateCall,
 )
-from fyralis.semantic_loop.goals import GoalUpdateCall
+from fyralis.semantic_loop.goals import GoalLookupCall, GoalUpdateCall
 from tests.retrieval.conftest import bind_objects, commit_evidence, principal, register_object
 
 CAPABILITIES = frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE, RunCapability.GOAL})
 
 
 class GoalProvider:
-    def __init__(self, *, sibling_state=False, inferred=False):
+    def __init__(self, *, sibling_state=False, inferred=False, invalid_owner=False):
         self.requests = []
         self.operation = "add"
         self.sibling_state = sibling_state
         self.inferred = inferred
+        self.invalid_owner = invalid_owner
 
     def deliberate(self, request):
         self.requests.append(request)
@@ -41,12 +42,18 @@ class GoalProvider:
             for item in request.context.resolved_objects
             if item.canonical_name == "Atlas"
         )
+        if self.operation == "reopen" and not request.goals:
+            return SemanticTurnResponse(calls=(GoalLookupCall(owner=owner),))
         source = request.context.trigger.evidence_handle
         assert source is not None
         existing = request.goals[0].handle if request.goals else None
         goal = GoalUpdateCall(
             operation=self.operation,
-            owner=owner if self.operation == "add" else None,
+            owner=(
+                RunHandle(kind=HandleKind.OBJECT, token="unissued") if self.invalid_owner else owner
+            )
+            if self.operation == "add"
+            else None,
             goal=None if self.operation == "add" else existing,
             desired_state=(
                 "Launch Atlas by October 15, 2026."
@@ -125,8 +132,9 @@ def request_for(app, tenant, viewer, owner, atlas, ordinal, content=None):
     )
 
 
-def test_goal_only_lifecycle_and_exact_replay(connection_factory):
-    provider = GoalProvider()
+@pytest.mark.parametrize("inferred", (False, True))
+def test_goal_only_lifecycle_and_exact_replay(connection_factory, inferred):
+    provider = GoalProvider(inferred=inferred)
     app, tenant, viewer, owner, atlas = prepare(connection_factory, provider)
     outcomes = []
     for ordinal, (operation, content) in enumerate(
@@ -153,19 +161,20 @@ def test_goal_only_lifecycle_and_exact_replay(connection_factory):
         assert outcome.goal_receipt is not None
         assert outcome.object_state_receipt is None
         version = outcome.goal_receipt.versions[0]
+        assert version.standing == ("inferred" if inferred else "declared")
         assert version.version == ordinal
         assert version.status == ("closed" if operation == "close" else "active")
         replay = app.semantic_loop.run(request)
         assert replay.replayed
         assert replay.goal_receipt == outcome.goal_receipt
         outcomes.append(outcome)
-    assert len(provider.requests) == 4
+    assert len(provider.requests) == 5
     assert len({outcome.goal_receipt.versions[0].goal_id for outcome in outcomes}) == 1
     assert len(outcomes[-1].goal_receipt.versions[0].supporting_evidence_ids) == 4
 
 
 def test_invalid_goal_preserves_valid_state_and_replays_rejection(connection_factory):
-    provider = GoalProvider(sibling_state=True, inferred=True)
+    provider = GoalProvider(sibling_state=True, invalid_owner=True)
     app, tenant, viewer, owner, atlas = prepare(connection_factory, provider)
     request = request_for(app, tenant, viewer, owner, atlas, 1)
     outcome = app.semantic_loop.run(request)
@@ -173,7 +182,7 @@ def test_invalid_goal_preserves_valid_state_and_replays_rejection(connection_fac
     assert outcome.object_state_receipt is not None
     assert outcome.goal_receipt is None
     assert outcome.goal_rejection is not None
-    assert outcome.goal_rejection.error_code == "inferred_goal_not_qualified"
+    assert outcome.goal_rejection.error_code == "goal_handle_not_issued"
     replay = app.semantic_loop.run(request)
     assert replay.replayed
     assert replay.goal_rejection == outcome.goal_rejection
@@ -181,7 +190,7 @@ def test_invalid_goal_preserves_valid_state_and_replays_rejection(connection_fac
 
 
 def test_rejected_goal_only_is_not_successful_processing(connection_factory):
-    provider = GoalProvider(inferred=True)
+    provider = GoalProvider(invalid_owner=True)
     app, tenant, viewer, owner, atlas = prepare(connection_factory, provider)
     outcome = app.semantic_loop.run(request_for(app, tenant, viewer, owner, atlas, 1))
     assert outcome.disposition == SemanticDisposition.UNRESOLVED_NO_WRITE
@@ -193,7 +202,7 @@ def test_rejected_goal_only_is_not_successful_processing(connection_factory):
 @pytest.mark.parametrize(
     "persist_first", (False, True), ids=("before-goal-write", "after-goal-write")
 )
-def test_goal_database_failure_recovers_after_state_without_recalling_provider(
+def test_goal_database_failure_rolls_back_state_and_recovers_without_recalling_provider(
     connection_factory, persist_first
 ):
     provider = GoalProvider(sibling_state=True)
@@ -224,7 +233,7 @@ def test_goal_database_failure_recovers_after_state_without_recalling_provider(
             "SELECT count(*) FROM semantic_runs.object_local_state_effects WHERE tenant_id=%s",
             (str(tenant),),
         ).fetchone()[0]
-    assert state_count == 1
+    assert state_count == 0
     recovered = app.semantic_loop.run(request)
     assert recovered.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
     assert recovered.object_state_receipt is not None
@@ -290,3 +299,15 @@ def test_catalog_concurrency_rejects_goal_after_state_and_replays_durable_reject
     assert rejected["rejection"]["error_code"] == "goal_publication_changed"
     assert rejected["operations"] == []
     assert versions == [("concurrent-goal",)]
+
+
+def test_inferred_goal_cannot_be_promoted_by_model_revision(connection_factory):
+    provider = GoalProvider(inferred=True)
+    app, tenant, viewer, owner, atlas = prepare(connection_factory, provider)
+    first = app.semantic_loop.run(request_for(app, tenant, viewer, owner, atlas, 1))
+    assert first.goal_receipt.versions[0].standing == "inferred"
+    provider.operation = "revise"
+    provider.inferred = False
+    outcome = app.semantic_loop.run(request_for(app, tenant, viewer, owner, atlas, 2))
+    assert outcome.goal_receipt is None
+    assert outcome.goal_rejection.error_code == "goal_standing_requires_explicit_adoption"

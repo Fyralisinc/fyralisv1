@@ -7,6 +7,7 @@ from pydantic import SecretStr, ValidationError
 
 from fyralis.connectors import (
     EnvironmentSecretReferenceV1,
+    JiraAuthModeV1,
     JiraCloudDiscoveryClientV1,
     JiraCloudDiscoveryConfigV1,
     JiraCloudTrialInstallationConfigV1,
@@ -14,7 +15,8 @@ from fyralis.connectors import (
     SourceRuntimeCredentialV1,
 )
 from fyralis.connectors.jira import JiraAcquisitionError
-from tests.support.connectors_source_http import mock_source
+from fyralis.connectors.jira.types import jira_cloud_http_route
+from tests.connectors.test_source_http import mock_source
 
 
 def test_jira_cloud_discovery_verifies_user_and_paginates_visible_projects() -> None:
@@ -84,6 +86,50 @@ def test_jira_cloud_discovery_verifies_user_and_paginates_visible_projects() -> 
     assert [item.project_id for item in result.projects] == ["10001", "10002", "10003"]
     assert token not in result.model_dump_json()
     assert "owner@example.invalid" not in result.model_dump_json()
+
+
+def test_jira_oauth_gateway_is_split_into_strict_origin_and_cloud_path() -> None:
+    assert jira_cloud_http_route(
+        "https://api.atlassian.com/ex/jira/cloud-123",
+        site_url="https://synthetic.atlassian.net",
+        cloud_id="cloud-123",
+    ) == ("https://api.atlassian.com", "/ex/jira/cloud-123")
+
+
+def test_jira_oauth_discovery_refreshes_once_after_authentication_failure() -> None:
+    identity = b'{"accountId":"account-owner","displayName":"Maya Example"}'
+    projects = b'{"isLast":true,"maxResults":50,"startAt":0,"total":0,"values":[]}'
+    refreshes: list[str] = []
+    with mock_source([(401, {}, b""), (200, {}, identity), (200, {}, projects)]) as (
+        base_url,
+        requests,
+    ):
+        result = JiraCloudDiscoveryClientV1(
+            JiraCloudDiscoveryConfigV1(
+                base_url=base_url,
+                site_url="https://synthetic.atlassian.net",
+                cloud_id="cloud-123",
+                auth_mode=JiraAuthModeV1.OAUTH_BEARER,
+                http_limits=SourceHttpLimitsV1(),
+                max_project_pages=2,
+            ),
+            SourceRuntimeCredentialV1(secret=SecretStr("prior-access")),
+            credential_refresh=lambda: (
+                refreshes.append("refresh")
+                or SourceRuntimeCredentialV1(secret=SecretStr("successor-access"))
+            ),
+        ).discover()
+
+    assert result.account_id == "account-owner"
+    assert refreshes == ["refresh"]
+    assert requests == [
+        ("/rest/api/3/myself", "Bearer prior-access"),
+        ("/rest/api/3/myself", "Bearer successor-access"),
+        (
+            "/rest/api/3/project/search?startAt=0&maxResults=50",
+            "Bearer successor-access",
+        ),
+    ]
 
 
 @pytest.mark.parametrize(

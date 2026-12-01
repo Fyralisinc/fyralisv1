@@ -1,0 +1,961 @@
+"""Explicit installation of local company powers on the existing execution runtime.
+
+Construction never starts a worker, issues a grant, or invokes a model. Hosts supply
+their native directory, reviewed admission policy, and company-specific verifiers.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import threading
+from collections.abc import Callable, Mapping
+from dataclasses import replace
+from datetime import datetime
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Literal, Protocol, cast
+
+from psycopg import Connection
+from pydantic import Field
+
+from fyralis.app.capability_execution import CapabilityExecutionBinding, CapabilityExecutionService
+from fyralis.app.condition_observer import ConditionEvidenceObserver, ConditionProbe
+from fyralis.app.demonstrations import DemonstrationService
+from fyralis.app.improvement import ImprovementResult, ImprovementService
+from fyralis.app.preparation import CompanyWorkPreparation
+from fyralis.app.work_artifacts import WorkArtifactService, digest
+from fyralis.app.work_deferred import DeferredJobIntake
+from fyralis.app.work_replies import WorkReplyIntake
+from fyralis.connectors import local_format_bindings, read_table
+from fyralis.evidence import (
+    Evidence,
+    EvidenceCandidate,
+    EvidenceKind,
+    EvidenceLedger,
+    RevisionCapability,
+    SourceDescriptor,
+)
+from fyralis.execution import (
+    ConditionAssessment,
+    GroundedReference,
+    MaintainedCondition,
+    NativeSlotResolver,
+    PostgresWorkStore,
+    PreparationAuthority,
+    PreparationCommand,
+    PreparationRecipe,
+    WorkConflict,
+    WorkFrame,
+    WorkModel,
+    WorkRunner,
+    WorkService,
+    WorkWorker,
+)
+from fyralis.foundation import (
+    AccessLabel,
+    Clock,
+    Contract,
+    EvidenceId,
+    PrincipalContext,
+    PrincipalId,
+    SourceInstanceId,
+    SystemClock,
+    TenantId,
+    can_read,
+)
+from fyralis.objects import ObjectPublicationFence
+from fyralis.semantic_loop import PostgresCapabilityStore
+from fyralis.tools import (
+    ArtifactOutput,
+    ArtifactQualificationService,
+    ArtifactRef,
+    PostgresActionExecutor,
+    PostgresToolAuthority,
+    TabularFixture,
+    ToolBinding,
+    ToolConnection,
+    ToolContext,
+    ToolDescription,
+    ToolDispatcher,
+    ToolGrant,
+    ToolInvocation,
+    ToolRef,
+    ToolRejected,
+    ToolResource,
+    ToolResult,
+    canonical_json,
+    qualification_bindings,
+)
+from fyralis.tools.reconciliation import (
+    ConfirmedReadback,
+    Reconciliation,
+    UnknownReadback,
+    confirmed_readback,
+)
+
+if TYPE_CHECKING:
+    from fyralis.app.compose import RuntimeApplication
+    from fyralis.app.goal_work import GoalWorkService
+    from fyralis.app.work_deferred import DeferredJobRoute
+    from fyralis.providers.workflow_authoring import WorkflowResourceReference
+
+
+class UploadRequest(Protocol):
+    command_id: str
+    resource_id: str
+    artifact_id: str
+    media_type: str
+    expected_revision: int | None
+
+
+class UploadIntent(Contract):
+    resource_id: str = Field(min_length=1, max_length=200)
+    artifact_id: str = Field(min_length=1, max_length=200)
+    sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    byte_count: int = Field(ge=0, le=16 * 1024 * 1024)
+    media_type: str = Field(min_length=1, max_length=150)
+    expected_revision: int | None = Field(default=None, ge=1)
+
+
+class CompanyWorkInstallation:
+    connection_id = "fyralis-local-company-work-v1"
+
+    def __init__(
+        self,
+        connect: Callable[[], Connection[Any]],
+        *,
+        tenant_id: TenantId,
+        model: WorkModel,
+        workspaces: Mapping[str, tuple[Path, AccessLabel]],
+        authority: Callable[[PrincipalContext, PreparationCommand], PreparationAuthority | None],
+        references: NativeSlotResolver,
+        reference_authorized: Callable[[PrincipalContext, GroundedReference], bool],
+        authorize_binding: Callable[[PrincipalContext, CapabilityExecutionBinding], bool],
+        can_manage: Callable[[PrincipalContext, TenantId], bool],
+        context: Callable[[PrincipalContext], dict[str, Any]] = lambda p: {},
+        profiles: Mapping[str, tuple[TabularFixture, ...]] | None = None,
+        probes: tuple[ConditionProbe, ...] = (),
+        gap_recipe: PreparationRecipe | None = None,
+        modules: tuple[Callable[[str, WorkArtifactService], tuple[ToolBinding, ...]], ...] = (),
+        clock: Clock | None = None,
+        workflow_authoring_policy: Any = None,
+        workflow_authoring_model: Any = None,
+        workflow_qualify: Any = None,
+        knowledge_scopes: Mapping[str, AccessLabel] | None = None,
+        reply_poll_seconds: int | None = None,
+        deferred_jobs: tuple[DeferredJobRoute, ...] = (),
+        goal_completion_scope: str | None = None,
+        goal_completion_approvals: Mapping[str, str] | None = None,
+        pursuit_gate: Callable[[], None] | None = None,
+        pursuit_provider_free: bool = False,
+        pursuit_restart_authorizer: Callable[..., Any] | None = None,
+        verification_recovery_seconds: int | None = None,
+    ):
+        self.connect, self.tenant_id, self.model = connect, tenant_id, model
+        self.clock, self.context = clock or SystemClock(), context
+        self.authority = PostgresToolAuthority(
+            connect,
+            can_manage=can_manage,
+            publication_fence=ObjectPublicationFence(),
+        )
+        self.host_authority, self.references = authority, references
+        self.reference_authorized, self.authorize_binding = reference_authorized, authorize_binding
+        self.profiles, self.probes, self.modules = profiles or {}, probes, modules
+        self.gap_recipe = gap_recipe
+        self.new_work_limits: tuple[int, int] | None = None
+        self.workflow_authoring_policy = workflow_authoring_policy
+        self.workflow_authoring_model = workflow_authoring_model
+        self.workflow_qualify = workflow_qualify
+        self.knowledge_scopes = dict(knowledge_scopes or {})
+        self.reply_poll_seconds = reply_poll_seconds
+        self.deferred_jobs = deferred_jobs
+        self.goal_completion_scope = goal_completion_scope
+        self.goal_completion: GoalWorkService | None = None
+        self.deferred_intake: DeferredJobIntake | None = None
+        self.reply_intake: WorkReplyIntake | None = None
+        self.pursuit_gate, self.pursuit_provider_free = pursuit_gate, pursuit_provider_free
+        self.pursuit_restart_authorizer = pursuit_restart_authorizer
+        if (
+            verification_recovery_seconds is not None
+            and not 1 <= verification_recovery_seconds <= 300
+        ):
+            raise ValueError("Verification recovery requires a window of at most five minutes")
+        self.verification_recovery_seconds = verification_recovery_seconds
+        self.goal_completion_approvals = dict(goal_completion_approvals or {})
+        if any(label.tenant_id != tenant_id for label in self.knowledge_scopes.values()):
+            raise ValueError("Company knowledge scopes must belong to the installation tenant")
+        self.runtime: RuntimeApplication | None = None
+        self.evidence: EvidenceLedger | None = None
+        self.improvement: ImprovementService | None = None
+        self._uploads: dict[tuple[str, str, str], bytes] = {}
+        self._upload_lock = threading.RLock()
+        self.artifacts = WorkArtifactService(
+            workspaces,
+            authorize=self._can_read_workspace,
+            authorize_evidence=self._artifact_evidence,
+            authorize_occurrence=self._artifact_occurrence,
+        )
+        self.dispatcher = ToolDispatcher(
+            connections=lambda key: self.authority.connection(tenant_id, key),
+            grants=self.authority.grant,
+            effects=PostgresActionExecutor(connect),
+            clock=self.clock,
+        )
+
+    def workflow_resource_references(
+        self, p: PrincipalContext, tools: tuple[ToolDescription, ...]
+    ) -> tuple[WorkflowResourceReference, ...]:
+        from fyralis.providers.workflow_authoring import WorkflowResourceReference
+
+        allowed = {
+            (tool.connection_id, resource) for tool in tools for resource in tool.resource_ids
+        }
+        if p.tenant_id != self.tenant_id or not allowed:
+            return ()
+        candidates = self.references.candidates(p)
+        if len(candidates) > 256:
+            raise ValueError("Native reference discovery must narrow its candidate population")
+        offers: dict[tuple[str, str, str], WorkflowResourceReference] = {}
+        for candidate in candidates:
+            ref = candidate.reference
+            if (
+                (ref.connection_id, ref.native_id) in allowed
+                and can_read(ref.access, p)
+                and self.references.current(p, ref)
+                and self.reference_authorized(p, ref)
+            ):
+                key = (ref.connection_id, ref.native_kind, ref.native_id)
+                offers.setdefault(
+                    key,
+                    WorkflowResourceReference(
+                        connection_id=ref.connection_id,
+                        reference_kind=ref.native_kind,
+                        native_id=ref.native_id,
+                        name=candidate.aliases[0],
+                    ),
+                )
+        return tuple(offers[key] for key in sorted(offers))
+
+    def _can_read_workspace(self, p: PrincipalContext, resource: str) -> bool:
+        if p.tenant_id != self.tenant_id:
+            return False
+        for binding in self.bindings:
+            if binding.effect == "read" and any(
+                resource in item.resource_ids
+                for item in self.dispatcher.discover(p, refs=frozenset({binding.ref}))
+            ):
+                return True
+        return False
+
+    def authorize_artifact_read(
+        self, p: PrincipalContext, resource: str, operation: Literal["index", "preview"]
+    ) -> bool:
+        if p.tenant_id != self.tenant_id:
+            return False
+        ref = ToolRef(tool_id="artifact." + operation, version=1)
+        return any(
+            resource in item.resource_ids
+            for item in self.dispatcher.discover(p, refs=frozenset({ref}))
+        )
+
+    @staticmethod
+    def artifact_source(resource: str) -> SourceInstanceId:
+        return SourceInstanceId(
+            "fyralis:workspace:" + hashlib.sha256(resource.encode()).hexdigest()[:32]
+        )
+
+    def _artifact_evidence(self, p: PrincipalContext, ref: ArtifactRef) -> bool:
+        if self.evidence is None or ref.evidence_id is None:
+            return False
+        item = self.evidence.get(p.tenant_id, EvidenceId(ref.evidence_id), p)
+        if item is None or item.stable_payload_digest != ref.payload_digest:
+            return False
+        try:
+            saved = ArtifactRef.model_validate(json.loads(item.candidate.content)["artifact"])
+            return saved == ref.model_copy(update={"evidence_id": None, "payload_digest": None})
+        except (KeyError, ValueError, TypeError):
+            return False
+
+    def _artifact_occurrence(self, p: PrincipalContext, ref: ArtifactRef) -> bool:
+        """Reauthorize a captured occurrence independently of caller annotations."""
+        if self.evidence is None or p.tenant_id != self.tenant_id:
+            return False
+        with self.connect() as conn:
+            saved = conn.execute(
+                "SELECT evidence_id FROM evidence.items WHERE tenant_id=%s "
+                "AND source_instance_id=%s AND source_item_key=%s AND revision_key=%s",
+                (
+                    str(p.tenant_id),
+                    str(self.artifact_source(ref.resource_id)),
+                    ref.artifact_id,
+                    f"{ref.logical_revision}:{ref.sha256}",
+                ),
+            ).fetchone()
+        if saved is None:
+            return True  # An uncaptured draft remains under workspace/source custody.
+        item = self.evidence.get(p.tenant_id, EvidenceId(saved[0]), p)
+        if item is None:
+            return False
+        try:
+            captured = ArtifactRef.model_validate(json.loads(item.candidate.content)["artifact"])
+            return captured == ref
+        except (KeyError, ValueError, TypeError):
+            return False
+
+    def capture(
+        self, p: PrincipalContext, ref: ArtifactRef, *, native_command: str | None = None
+    ) -> ArtifactRef:
+        """Server reads exact bytes before attributing a compact native source occurrence."""
+        if self.evidence is None:
+            raise RuntimeError("Company work has not been composed")
+        self.artifacts.read(p, ref)
+        base = ref.model_copy(update={"evidence_id": None, "payload_digest": None})
+        source = self.artifact_source(ref.resource_id)
+        with self.connect() as conn:
+            saved = conn.execute(
+                "SELECT evidence_id FROM evidence.items WHERE tenant_id=%s "
+                "AND source_instance_id=%s "
+                "AND source_item_key=%s AND revision_key=%s",
+                (
+                    str(p.tenant_id),
+                    str(source),
+                    ref.artifact_id,
+                    f"{ref.logical_revision}:{ref.sha256}",
+                ),
+            ).fetchone()
+        if saved is not None:
+            prior = self.evidence.get(p.tenant_id, EvidenceId(saved[0]), p)
+            if prior is None:
+                raise PermissionError("The artifact's original native evidence is inaccessible")
+            return base.model_copy(
+                update={
+                    "evidence_id": str(prior.evidence_id),
+                    "payload_digest": prior.stable_payload_digest,
+                }
+            )
+        self.evidence.register_source(
+            SourceDescriptor(
+                tenant_id=p.tenant_id,
+                source_instance_id=source,
+                descriptor_version=1,
+                source_type="local_artifact",
+                semantic_role="Exact company workspace artifact occurrence",
+                authority_notes="Native byte readback proves custody, not business correctness",
+                freshness_notes="Logical revision and current workspace head must both match",
+                revision_capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
+            )
+        )
+        item = self.evidence.append(
+            EvidenceCandidate(
+                tenant_id=p.tenant_id,
+                source_instance_id=source,
+                source_item_key=ref.artifact_id,
+                revision_key=f"{ref.logical_revision}:{ref.sha256}",
+                revision_order=ref.logical_revision,
+                kind=EvidenceKind.DOCUMENT,
+                content=canonical_json(
+                    {
+                        "artifact": base.model_dump(mode="json"),
+                        **(
+                            {
+                                "native_command": native_command,
+                                "native_principal": str(p.principal_id),
+                            }
+                            if native_command
+                            else {}
+                        ),
+                    }
+                ),
+                source_locator=f"workspace-artifact:{ref.resource_id}:{ref.artifact_id}:{ref.logical_revision}",
+                author_locator="fyralis:artifact-custody:v1",
+                access=self.artifacts.label(p, ref.resource_id),
+            ),
+            "artifact:"
+            + hashlib.sha256(canonical_json(base.model_dump(mode="json")).encode()).hexdigest(),
+        ).evidence
+        return base.model_copy(
+            update={
+                "evidence_id": str(item.evidence_id),
+                "payload_digest": item.stable_payload_digest,
+            }
+        )
+
+    def _source_current(self, p: PrincipalContext, item: Evidence) -> bool:
+        if item.candidate.source_instance_id not in {
+            self.artifact_source(resource) for resource in self.artifacts.workspaces
+        }:
+            return True
+        try:
+            ref = ArtifactRef.model_validate(json.loads(item.candidate.content)["artifact"])
+            if not self.artifacts.is_current(p, ref):
+                return False
+            command = json.loads(item.candidate.content).get("native_command")
+            if command is not None:
+                return self._shared_output_current(p, item, command, ref)
+            return True
+        except (PermissionError, ValueError, KeyError, ToolRejected, OSError):
+            return False
+
+    def _condition_source_current(self, p: PrincipalContext, item: Evidence) -> bool:
+        # An independent checker needs the current report bytes even when its old
+        # computation used a superseded input. That mismatch is the checker's finding,
+        # not missing observation. Execution/currentness readers still use the full
+        # original action and dependency checks above.
+        if item.candidate.source_instance_id not in {
+            self.artifact_source(resource) for resource in self.artifacts.workspaces
+        }:
+            return self._source_current(p, item)
+        try:
+            ref = ArtifactRef.model_validate(json.loads(item.candidate.content)["artifact"])
+            return self.artifacts.snapshot_is_current(p, ref)
+        except (PermissionError, ValueError, KeyError, ToolRejected, OSError):
+            return False
+
+    def _shared_output_current(
+        self, p: PrincipalContext, item: Evidence, command: str, ref: ArtifactRef
+    ) -> bool:
+        origin = json.loads(item.candidate.content).get("native_principal", str(p.principal_id))
+        with self.connect() as conn:
+            row = conn.execute(
+                "SELECT intent_json,output_json,authority_json,updated_at "
+                "FROM tool_execution.actions "
+                "WHERE tenant_id=%s AND principal_id=%s AND command_id=%s AND status='confirmed'",
+                (str(p.tenant_id), origin, command),
+            ).fetchone()
+        if row is None:
+            return False
+        intent, data, authority = json.loads(row[0]), row[1], json.loads(row[2])
+        output = json.loads(data)
+
+        def base(value: object) -> ArtifactRef:
+            return ArtifactRef.model_validate(value).model_copy(
+                update={"evidence_id": None, "payload_digest": None}
+            )
+
+        if not any(
+            base(value) == base(ref.model_dump(mode="json"))
+            for value in output.get("artifacts", ())
+        ):
+            return False
+        invocation = ToolInvocation(
+            command_id=command,
+            tool=ToolRef.model_validate(intent["tool"]),
+            arguments_json=canonical_json(intent["arguments"]),
+        )
+        resources = tuple(
+            ToolResource.model_validate_json(canonical_json(value))
+            for value in authority["resources"]
+        )
+        result = ToolResult(
+            command_id=command,
+            tool=invocation.tool,
+            status="completed",
+            observed_at=row[3],
+            access=AccessLabel(
+                tenant_id=p.tenant_id,
+                required_compartments=frozenset().union(
+                    *(resource.label.required_compartments for resource in resources)
+                ),
+            ),
+            resources=resources,
+            data_json=data,
+        )
+        # The creating principal selects the immutable receipt; the CURRENT VIEWER
+        # must independently pass every native tool/resource/output authorization.
+        return self.dispatcher.result_is_current(p, invocation, result)
+
+    def _upload_binding(self) -> ToolBinding:
+        def resolve(ctx: ToolContext, value: Contract) -> tuple[ToolResource, ...]:
+            args = cast(UploadIntent, value)
+            return (
+                ToolResource(
+                    connection_id=self.connection_id,
+                    resource_id=args.resource_id,
+                    role="destination",
+                    label=self.artifacts.label(ctx.principal, args.resource_id),
+                ),
+            )
+
+        def invoke(ctx: ToolContext, value: Contract) -> Contract:
+            args = cast(UploadIntent, value)
+            raw = self._uploads.get(
+                (str(ctx.principal.tenant_id), str(ctx.principal.principal_id), ctx.command_id)
+            )
+            if raw is None or len(raw) != args.byte_count or digest(raw) != args.sha256:
+                raise ToolRejected(
+                    "upload_missing", "Select the file again under a new upload command."
+                )
+            ctx.check_dispatch()
+            ref = self.artifacts.put(
+                ctx.principal,
+                ctx.command_id,
+                args.resource_id,
+                args.artifact_id,
+                raw,
+                args.media_type,
+                expected_revision=args.expected_revision,
+            )
+            ctx.acknowledge(ref.model_dump_json())
+            return ArtifactOutput(artifacts=(ref,))
+
+        def saved(ctx: ToolContext, value: Contract) -> Contract | None:
+            value = cast(UploadIntent, value)
+            ref = self.artifacts.receipt(ctx.principal, value.resource_id, ctx.command_id)
+            if ref is None:
+                return None
+            if (
+                ref.sha256 != value.sha256
+                or ref.byte_count != value.byte_count
+                or ref.artifact_id != value.artifact_id
+            ):
+                raise PermissionError("Upload readback differs from its native intent")
+            return ArtifactOutput(artifacts=(ref,))
+
+        return ToolBinding(
+            ToolRef(tool_id="artifact.upload", version=1),
+            "Import a selected local file",
+            "write",
+            self.connection_id,
+            UploadIntent,
+            ArtifactOutput,
+            resolve,
+            invoke,
+            confirmed_readback(saved),
+            lambda c, a, o: all(
+                bool(self.artifacts.read(c.principal, r)) or r.byte_count == 0
+                for r in cast(ArtifactOutput, o).artifacts
+            ),
+            lambda c, a, o: all(
+                self.artifacts.is_current(c.principal, r) for r in cast(ArtifactOutput, o).artifacts
+            ),
+        )
+
+    def upload(self, p: PrincipalContext, args: UploadRequest, raw: bytes) -> ArtifactRef:
+        intent = UploadIntent(
+            resource_id=args.resource_id,
+            artifact_id=args.artifact_id,
+            sha256=digest(raw),
+            byte_count=len(raw),
+            media_type=args.media_type,
+            expected_revision=args.expected_revision,
+        )
+        key = (str(p.tenant_id), str(p.principal_id), args.command_id)
+        with self._upload_lock:
+            self._uploads[key] = raw
+            try:
+                result = self.dispatcher.invoke(
+                    p,
+                    ToolInvocation(
+                        command_id=args.command_id,
+                        tool=ToolRef(tool_id="artifact.upload", version=1),
+                        arguments_json=intent.model_dump_json(),
+                    ),
+                )
+            finally:
+                self._uploads.pop(key, None)
+        if result.status != "completed":
+            raise (
+                ToolRejected(result.feedback.code, result.feedback.message)
+                if result.feedback
+                else PermissionError("Upload is unconfirmed")
+            )
+        assert result.data_json is not None
+        return ArtifactOutput.model_validate_json(result.data_json).artifacts[0]
+
+    def work_factory(
+        self, evidence: EvidenceLedger, capabilities: PostgresCapabilityStore
+    ) -> tuple[WorkService, CapabilityExecutionService]:
+        from fyralis.connectors import (
+            artifact_bindings,
+            document_handoff_bindings,
+        )
+
+        self.evidence = evidence
+        qualification = ArtifactQualificationService(
+            self.connect,
+            artifacts=self.artifacts,
+            profiles=self.profiles,
+            authorize=lambda p, r, a: self._can_read_workspace(p, r),
+            decode_table=read_table,
+        )
+        self.bindings = (
+            self._upload_binding(),
+            *artifact_bindings(
+                self.connection_id,
+                self.artifacts,
+                {key: value[0] for key, value in self.artifacts.workspaces.items()},
+            ),
+            *local_format_bindings(self.connection_id, self.artifacts),
+            *document_handoff_bindings(
+                self.connection_id,
+                self.artifacts,
+                read_work=lambda p, key: self.work.read_source_custody(p, key),
+            ),
+            *qualification_bindings(self.connection_id, qualification),
+        )
+        self.bindings = tuple(self._capture_outputs(binding) for binding in self.bindings)
+        for binding in self.bindings:
+            self.dispatcher.register(binding)
+        for module in self.modules:
+            additions = tuple(
+                self._capture_outputs(binding)
+                for binding in module(self.connection_id, self.artifacts)
+            )
+            for binding in additions:
+                self.dispatcher.register(binding)
+            self.bindings = (*self.bindings, *additions)
+        self.observer = ConditionEvidenceObserver(
+            evidence, source_current=self._condition_source_current, probes=self.probes
+        )
+        self.work = WorkService(
+            PostgresWorkStore(self.connect),
+            WorkRunner(self.dispatcher, self.model, clock=self.clock),
+            authorize=lambda p, r: False,
+            authorize_input=self.observer.authorize_input,
+            input_is_current=self.observer.input_is_current,
+        )
+        self.execution = CapabilityExecutionService(
+            self.connect,
+            capabilities=capabilities,
+            work=self.work,
+            tools=self.dispatcher,
+            authorize=self.authorize_binding,
+            read_demonstration=self._read_demonstration,
+            demonstration_basis=lambda p, e: self._demonstrations().basis(p, e),
+            authorize_demonstration_basis=lambda p, b: self._demonstrations().authorize_basis(p, b),
+            demonstration_basis_is_current=lambda p, b: self._demonstrations().basis_is_current(
+                p, b
+            ),
+        )
+        self.preparation = CompanyWorkPreparation(
+            self.connect,
+            new_work_limits=self.new_work_limits,
+            execution=self.execution,
+            authority=self.host_authority,
+            references=self.references,
+            reference_authorized=self.reference_authorized,
+            gap_recipe=self.gap_recipe,
+        )
+        self.preparation.install()
+
+        self.deferred_intake = (
+            DeferredJobIntake(self, self.deferred_jobs) if self.deferred_jobs else None
+        )
+        if self.deferred_intake is not None:
+            self.work.runner.is_deferred_wait = self.deferred_intake.is_deferred_wait
+        self.reply_intake = None
+        if self.reply_poll_seconds is not None:
+            self.reply_intake = WorkReplyIntake(self, interval_seconds=self.reply_poll_seconds)
+            intake = self.reply_intake
+            self.work.runner.resolve_external_wait = intake.resolve_wait
+            previous_input, previous_current = self.work.authorize_input, self.work.input_is_current
+            self.work.authorize_input = lambda p, i: (
+                intake.authorize_input(p, i)
+                if i.key.startswith("provider-reply:")
+                else previous_input(p, i)
+            )
+            self.work.input_is_current = lambda p, i: (
+                intake.authorize_input(p, i)
+                if i.key.startswith("provider-reply:")
+                else previous_current(p, i)
+            )
+        return self.work, self.execution
+
+    def _capture_outputs(self, binding: ToolBinding) -> ToolBinding:
+        if not issubclass(binding.output_type, ArtifactOutput):
+            return binding
+
+        def captured(ctx: ToolContext, value: Contract) -> Contract:
+            result = cast(ArtifactOutput, binding.invoke(ctx, value))
+            return result.model_copy(
+                update={
+                    "artifacts": tuple(
+                        self.capture(
+                            ctx.principal,
+                            r,
+                            native_command=ctx.command_id if binding.effect == "write" else None,
+                        )
+                        for r in result.artifacts
+                    )
+                }
+            )
+
+        def reconciled(ctx: ToolContext, value: Contract) -> Reconciliation:
+            result = binding.reconcile(ctx, value) if binding.reconcile else UnknownReadback()
+            if not isinstance(result, ConfirmedReadback):
+                return result
+            output = cast(ArtifactOutput, result.output)
+            return ConfirmedReadback(
+                output.model_copy(
+                    update={
+                        "artifacts": tuple(
+                            self.capture(
+                                ctx.principal,
+                                r,
+                                native_command=ctx.command_id
+                                if binding.effect == "write"
+                                else None,
+                            )
+                            for r in output.artifacts
+                        )
+                    }
+                )
+            )
+
+        return replace(
+            binding, invoke=captured, reconcile=reconciled if binding.reconcile else None
+        )
+
+    def _read_demonstration(self, p: PrincipalContext, evidence_id: EvidenceId) -> None:
+        self._demonstrations().read(p, evidence_id)
+
+    def _demonstrations(self) -> DemonstrationService:
+        if self.runtime is None or self.runtime.demonstrations is None:
+            raise PermissionError("Native demonstration readers are not installed")
+        return self.runtime.demonstrations
+
+    def bind(self, runtime: RuntimeApplication) -> RuntimeApplication:
+        self.runtime = runtime
+        if self.knowledge_scopes:
+            from fyralis.app.knowledge_tools import knowledge_bindings
+
+            knowledge = knowledge_bindings(
+                runtime.retrieval,
+                runtime.evidence,
+                runtime.memory,
+                connection_id=self.connection_id,
+                scopes=self.knowledge_scopes,
+                read_work=self.work.read_source_custody,
+            )
+            for binding in knowledge:
+                self.dispatcher.register(binding)
+            self.bindings = (*self.bindings, *knowledge)
+        self.preparation.install_origins(runtime.goal_next, runtime.capability_request_work)
+        self.goal_completion = None
+        if self.goal_completion_scope is not None:
+            from fyralis.app.goal_work import GoalWorkService
+
+            self.goal_completion = GoalWorkService(self, runtime, self.goal_completion_scope)
+            self.goal_completion.install()
+        if runtime.demonstrations is not None:
+            runtime.demonstrations.read_artifact = self.artifacts.read
+            runtime.demonstrations.capture_artifact = self._capture_evidence
+            runtime.demonstrations.read_action = self.read_action
+        workflow_authoring = None
+        if self.workflow_authoring_policy is not None:
+            if self.workflow_authoring_model is None:
+                raise ValueError(
+                    "An explicit workflow proposer is required by the authoring policy"
+                )
+            from fyralis.app.workflow_authoring import WorkflowAuthoringService
+
+            workflow_authoring = WorkflowAuthoringService(
+                self,
+                runtime,
+                policy=self.workflow_authoring_policy,
+                model=self.workflow_authoring_model,
+                qualify=self.workflow_qualify,
+            )
+        return replace(runtime, work_installation=self, workflow_authoring=workflow_authoring)
+
+    def _capture_evidence(self, p: PrincipalContext, ref: ArtifactRef, raw: bytes) -> Evidence:
+        if raw != self.artifacts.read(p, ref) or self.evidence is None:
+            raise PermissionError("Teaching artifact changed during capture")
+        saved = self.capture(p, ref)
+        assert saved.evidence_id is not None
+        item = self.evidence.get(p.tenant_id, EvidenceId(saved.evidence_id), p)
+        if item is None:
+            raise PermissionError("Artifact evidence is unavailable")
+        return item
+
+    def grant_local_tools(
+        self,
+        issuer: PrincipalContext,
+        principals: tuple[PrincipalContext, ...],
+        *,
+        valid_until: datetime,
+    ) -> None:
+        connection = ToolConnection(
+            connection_id=self.connection_id,
+            tenant_id=self.tenant_id,
+            provider="local_workspace",
+            actor_id=str(issuer.principal_id),
+            generation=1,
+        )
+        self.authority.put_connection(issuer, connection)
+        for p in principals:
+            if p.tenant_id != self.tenant_id:
+                raise PermissionError("Company tool grants cannot cross tenants")
+            for binding in self.bindings:
+                if binding.connection_id != self.connection_id:
+                    continue
+                old = self.authority.grant(p, binding.ref)
+                grant = ToolGrant(
+                    grant_id="local:"
+                    + hashlib.sha256(
+                        canonical_json([str(p.principal_id), binding.ref.model_dump()]).encode()
+                    ).hexdigest(),
+                    issuer_id=str(issuer.principal_id),
+                    tenant_id=p.tenant_id,
+                    principal_id=p.principal_id,
+                    tool=binding.ref,
+                    connection_id=self.connection_id,
+                    connection_generation=1,
+                    effect=binding.effect,
+                    resource_ids=frozenset(self.artifacts.workspaces),
+                    valid_until=valid_until,
+                )
+                self.authority.put_grant(issuer, grant, expected=old)
+
+    def _action_invocation(self, p: PrincipalContext, command: str) -> ToolInvocation:
+        with self.connect() as conn:
+            row = conn.execute(
+                "SELECT intent_json,output_json FROM tool_execution.actions "
+                "WHERE tenant_id=%s AND principal_id=%s AND command_id=%s AND status='confirmed'",
+                (str(p.tenant_id), str(p.principal_id), command),
+            ).fetchone()
+        if row is None:
+            raise PermissionError("The selected action is not a confirmed native command")
+        intent = json.loads(row[0])
+        invocation = ToolInvocation(
+            command_id=command,
+            tool=ToolRef.model_validate(intent["tool"]),
+            arguments_json=canonical_json(intent["arguments"]),
+        )
+        return invocation
+
+    def read_action(self, p: PrincipalContext, command: str) -> ToolResult:
+        try:
+            invocation = self._action_invocation(p, command)
+        except PermissionError:
+            return self._read_work_result(p, command)
+        result = self.dispatcher.invoke(p, invocation, reconcile=True)
+        if result.status != "completed":
+            raise PermissionError("The selected action cannot currently be disclosed")
+        return result
+
+    def _read_work_result(self, p: PrincipalContext, command: str) -> ToolResult:
+        with self.connect() as conn:
+            rows = conn.execute(
+                "SELECT work_id FROM tool_execution.work WHERE tenant_id=%s AND principal_id=%s "
+                "AND frame_json::jsonb->'results' @> %s::jsonb LIMIT 2",
+                (
+                    str(p.tenant_id),
+                    str(p.principal_id),
+                    canonical_json([{"command_id": command, "status": "completed"}]),
+                ),
+            ).fetchall()
+        if len(rows) != 1:
+            raise PermissionError("The command has no unique confirmed native work receipt")
+        frame = self.work.read_saved(p, rows[0][0])
+        invocation = next((i for i in frame.invocations if i.command_id == command), None)
+        result = next(
+            (r for r in frame.results if r.command_id == command and r.status == "completed"), None
+        )
+        if invocation is None or result is None:
+            raise PermissionError("The command's native invocation/output is unavailable")
+        self.dispatcher.reauthorize(
+            p, invocation, result=result, resource_ids=frame.request.resource_ids
+        )
+        return result
+
+    def observe(self, p: PrincipalContext, work_id: str) -> WorkFrame:
+        frame = self.work.store.read(p, work_id)
+        if not isinstance(frame.request.maintenance, MaintainedCondition):
+            return frame
+        previous = (
+            frame.outcome.observations if isinstance(frame.outcome, ConditionAssessment) else ()
+        )
+        probes = tuple(
+            probe
+            for probe in self.probes
+            if probe.subject_id in frame.request.maintenance.subject_ids
+            and any(
+                check.key == probe.check_key and check.tool == probe.checker
+                for check in frame.request.checks
+            )
+        )
+        observations = tuple(
+            self.observer.read(
+                p,
+                probe,
+                next(
+                    (
+                        old
+                        for old in previous
+                        if old.subject_id == probe.subject_id and old.check_key == probe.check_key
+                    ),
+                    None,
+                ),
+            )
+            for probe in probes
+        )
+        if observations == previous:
+            return self.work.read(p, work_id)
+        command_id = (
+            "conditions:"
+            + hashlib.sha256(
+                canonical_json([o.model_dump(mode="json") for o in observations]).encode()
+            ).hexdigest()
+        )
+        return self.work.observe(
+            p,
+            work_id,
+            command_id=command_id,
+            expected_version=frame.version,
+            observations=observations,
+            authorize_observation=lambda actor, observation: (
+                self.observer.authorize_observation(actor, observation)
+                and all(self.observer.receipt_is_current(actor, r) for r in observation.sources)
+            ),
+            inputs=tuple(
+                item
+                for observation in observations
+                if (item := self.observer.work_input(observation)) is not None
+            ),
+        )
+
+    def read_improvement(self, p: PrincipalContext, identifier: str) -> ImprovementResult:
+        if self.improvement is None:
+            raise ValueError("A native evaluation manifest has not been installed")
+        return self.improvement.read(p, identifier)
+
+    def worker(
+        self, *, principal: Callable[[TenantId, PrincipalId], PrincipalContext | None]
+    ) -> WorkWorker:
+        from fyralis.execution import WorkPoll
+
+        poll = WorkPoll(self.connect)
+
+        def poll_conditions(limit: int) -> None:
+            rows = poll.page(
+                "(frame_json::jsonb#>>'{request,maintenance,format_version}'='2' "
+                "OR frame_json::jsonb->'request'->'goal_completion' IS NOT NULL "
+                "OR frame_json::jsonb->'request'->'goal_step' IS NOT NULL "
+                "OR (%s AND frame_json::jsonb#>>'{wait,reason}'='external_event') "
+                "OR (%s AND frame_json::jsonb ? 'deferred_waits')) "
+                "AND frame_json::jsonb->>'status' IN ('queued','running','waiting') ",
+                (
+                    self.reply_intake is not None or self.deferred_intake is not None,
+                    self.deferred_intake is not None,
+                ),
+                limit,
+            )
+            for _, tenant, actor, work_id in rows:
+                p = principal(TenantId(tenant), PrincipalId(actor))
+                if p is not None:
+                    try:
+                        self.observe(p, work_id)
+                        if self.goal_completion is not None:
+                            self.goal_completion.poll(p, work_id)
+                        deferred = self.deferred_intake is not None and self.deferred_intake.poll(
+                            p, work_id
+                        )
+                        if self.reply_intake is not None and not deferred:
+                            self.reply_intake.poll(p, work_id)
+                    except (PermissionError, KeyError, WorkConflict):
+                        pass
+            if self.goal_completion is not None:
+                self.goal_completion.maintain_pursuits(principal, limit=limit)
+
+        return WorkWorker(self.work, principal=principal, before_poll=poll_conditions)

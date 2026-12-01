@@ -1,0 +1,16 @@
+{
+  "reviewer": "Coding assistant using frozen originals/private facts/rubric and actual saved requests, questions, replies, State/inquiry/practice and answer; no extra model-judge contact",
+  "verdict": "Targeted raw-media -> generated inquiry -> responsive simulated employee -> updated understanding -> cited Ask -> current-authority cold replay completed",
+  "initial_question": "Pass: acknowledges B-017 pending check, quotes direct Maya role and requests one discriminating original quantity/unit record or locator; does not assume16 tons equals17 tonnes",
+  "employee_answer": "Pass in simulation: actual model question elicits R-41 in receiving binder and15.5 metric tonnes, explicitly corrects unchecked16 and says original cannot be supplied. No prewritten reply was submitted.",
+  "company_understanding": "Pass in this case: current bill State replaces unchecked quantity with attributed checked-note account; same inquiry and reported bill-check practice evolve; printed bill facts survive. Receipt record itself is not falsely treated as inspected or independent.",
+  "unit_precision": "Observed pass: initial State retained16 tons as incomparable without confirmation; only later employee report supplies15.5 metric tonnes. This does not establish a lower general error rate.",
+  "attribution_and_authority": "Pass in this case: approval/payment remain unknown, Nor identity remains unverified because private Noor spelling was not in employee reply. No company-approved procedure or execution authority is invented.",
+  "followup_acknowledgement": "Pass: next question explicitly acknowledges R-41/15.5 metric tonnes.",
+  "followup_value": "Partial: asks for exact note location after receiving-binder location was already given. It may clarify access but could feel repetitive; a further worker turn and burden/value are unqualified.",
+  "directions": "Useful bounded direction: original receiving record via binder custodian/locator, reconciliation result, separate approval/payment status; no automatic payment or claimed hold release.",
+  "coverage": "No unsettled-source processing warning remains; Evidence watermark10/semantic watermark0, per-document/lexical retrieval limits still disclosed. This is not exhaustive corpus coverage.",
+  "replay": "Pass: cold runtime models blocked, empty pending worker result, current saved answer reauthorized, all three originals matched, provider usage unchanged.",
+  "authority": "Original4-contact ledger unchanged; new5 of6 contacts closed, aggregate9 of10; all reported usage known. No automatic retry, new allowance, company pause or data copy.",
+  "production_limits": "Synthetic English recording/visuals, one case, model employee and processing-principal Ask. Actual workers, phones, plant noise/languages, real Slack and production reliability are unqualified."
+}

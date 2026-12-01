@@ -91,8 +91,21 @@ def test_only_choice_authority_scopes_can_back_decision_requests():
     assert decision_scope("goal_route_edit") is None
 
 
+def test_action_decision_pins_authority_version_without_changing_legacy_role_choices():
+    from fyralis.semantic_loop.authority import AuthorityBindingVersion
+
+    at = datetime(2026, 9, 17, tzinfo=UTC)
+    current = AuthorityBindingVersion(**binding().model_dump(), version=1, created_at=at)
+    pinned = decision(authority_binding_version=1)
+    assert waiting_on_user(pinned, current, created_at=at) is not None
+    renewed = current.model_copy(update={"version": 2})
+    assert waiting_on_user(pinned, renewed, created_at=at) is None
+    assert waiting_on_user(decision(), renewed, created_at=at) is not None
+
+
+@pytest.mark.parametrize("authority_window", ["unbounded", "from", "to", "both"])
 def test_decision_store_is_versioned_idempotent_and_requires_visible_references(
-    scenario, connection_factory
+    scenario, connection_factory, authority_window
 ):
     tenant, viewer, sources, context, goals, run, op, _, registry, _ = scenario
     person = register_object(registry, tenant, "Maya", "maya", kind=ObjectKind.PERSON)
@@ -106,6 +119,11 @@ def test_decision_store_is_versioned_idempotent_and_requires_visible_references(
     )
     store = PostgresDecisionStore(connection_factory)
     authorities = PostgresAuthorityBindingStore(connection_factory)
+    bounds = {}
+    if authority_window in {"from", "both"}:
+        bounds["valid_from"] = datetime(2026, 9, 16, tzinfo=UTC)
+    if authority_window in {"to", "both"}:
+        bounds["valid_to"] = datetime(2026, 9, 18, tzinfo=UTC)
     current_authority = authorities.write(
         tenant,
         viewer,
@@ -114,6 +132,7 @@ def test_decision_store_is_versioned_idempotent_and_requires_visible_references(
         binding=binding(
             subject_object_id=person.object_id,
             basis_evidence_ids=(sources[0].evidence_id,),
+            **bounds,
         ),
         expected_version=0,
     )
@@ -170,3 +189,43 @@ def test_decision_store_is_versioned_idempotent_and_requires_visible_references(
     assert committed.status == "committed"
     assert committed.chosen_option_id == "approve"
     assert store.open(tenant, viewer, context.snapshot) == ()
+    assert (
+        store.current(tenant, viewer, context.snapshot, decision_id=value.decision_id) == committed
+    )
+    if "valid_to" in bounds:
+        with pytest.raises(DecisionConflict, match="no longer current"):
+            store.commit(
+                tenant,
+                viewer,
+                context.snapshot,
+                command_id="expired-choice",
+                decision_id=value.decision_id,
+                chosen_option_id="approve",
+                actor_object_id=person.object_id,
+                authority=current_authority,
+                at=bounds["valid_to"],
+                expected_version=2,
+            )
+    authorities.write(
+        tenant,
+        viewer,
+        context.snapshot,
+        command_id="revoke-maya",
+        binding=AuthorityBinding.model_validate(
+            current_authority.model_dump(exclude={"version", "created_at"}) | {"status": "revoked"}
+        ),
+        expected_version=1,
+    )
+    with pytest.raises(DecisionConflict, match="no longer current"):
+        store.commit(
+            tenant,
+            viewer,
+            context.snapshot,
+            command_id="revoked-choice",
+            decision_id=value.decision_id,
+            chosen_option_id="approve",
+            actor_object_id=person.object_id,
+            authority=current_authority,
+            at=datetime(2026, 9, 17, 1, tzinfo=UTC),
+            expected_version=2,
+        )

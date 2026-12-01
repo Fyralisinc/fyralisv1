@@ -72,7 +72,8 @@ def test_direct_compiler_keeps_model_wording_independent_of_signal_type():
         request, json.dumps({"response": direct["response"]}).encode()
     )
     call = next(
-        call for call in compile_reconciliation(request, output).calls
+        call
+        for call in compile_reconciliation(request, output).calls
         if isinstance(call, UpdateObjectStateCall)
     )
     assert call.add[0].statement == answer
@@ -102,7 +103,8 @@ def test_optional_contextual_handle_corrects_one_extra_trailing_character():
         request, json.dumps({"response": direct["response"]}).encode()
     )
     call = next(
-        call for call in compile_reconciliation(request, output).calls
+        call
+        for call in compile_reconciliation(request, output).calls
         if isinstance(call, UpdateObjectStateCall)
     )
     assert call.add[0].contextual_objects[0].token == handle

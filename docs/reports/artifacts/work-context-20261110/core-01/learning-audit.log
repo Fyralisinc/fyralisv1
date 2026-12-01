@@ -1,0 +1,4 @@
+python3 scripts/check_active_paths.py
+Unclassified composition root: scripts/run_alpen_human_inquiry.py
+Unclassified composition root: scripts/run_human_inquiry_live.py
+make: *** [active-paths-check] Error 1

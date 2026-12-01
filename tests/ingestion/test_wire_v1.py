@@ -90,13 +90,14 @@ def test_envelope_schema_is_discriminated_by_record_kind() -> None:
     assert schema["discriminator"] == {
         "mapping": {
             "access_transition": "#/$defs/AccessTransitionEnvelopeV1",
+            "document_projection": "#/$defs/DocumentProjectionEnvelopeV1",
             "evidence_snapshot": "#/$defs/EvidenceSnapshotEnvelopeV1",
             "item_lifecycle_transition": "#/$defs/ItemLifecycleTransitionEnvelopeV1",
             "project_lifecycle_transition": "#/$defs/ProjectLifecycleTransitionEnvelopeV1",
         },
         "propertyName": "record_kind",
     }
-    assert len(schema["oneOf"]) == 4
+    assert len(schema["oneOf"]) == 5
     snapshot_properties = schema["$defs"]["EvidenceSnapshotPayloadV1"]["properties"]
     assert snapshot_properties["kind"]["enum"] == ["message", "document", "ticket", "event"]
     assert snapshot_properties["revision_capability"]["enum"] == [

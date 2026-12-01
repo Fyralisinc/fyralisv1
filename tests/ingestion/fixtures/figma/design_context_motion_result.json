@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "# Checkout flow\n\nAnimated transition between checkout steps."
+    }
+  ],
+  "isError": false
+}

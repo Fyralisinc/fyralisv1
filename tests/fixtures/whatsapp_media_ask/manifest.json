@@ -1,0 +1,67 @@
+{
+  "audio_inspection": {
+    "audio_seconds": 3.7700000000000027,
+    "content_digest": "3c018cbe0dabe0cf62d3b17b7ba29d9c482d86d00aad007aa10c8491864a8baf",
+    "content_length": 120718,
+    "extension": "wav",
+    "kind": "audio",
+    "mime_type": "audio/wav",
+    "unit_count": 1
+  },
+  "constraints": {
+    "answers_present_in_captions": false,
+    "maximum_audio_seconds": 180,
+    "maximum_media_bytes": 12000000,
+    "maximum_pdf_pages": 8,
+    "media_question_trigger": "explicit caption only",
+    "provider_free_audio_is_fidelity_evidence": false
+  },
+  "files": {
+    "audio_document": {
+      "byte_count": 120718,
+      "path": "audio_document.wav",
+      "sha256": "3c018cbe0dabe0cf62d3b17b7ba29d9c482d86d00aad007aa10c8491864a8baf"
+    },
+    "bounded_pdf": {
+      "byte_count": 2135,
+      "path": "bounded.pdf",
+      "sha256": "269500d70190096b774a5cc35650aaa7fd8c38d7ba348edf3bd8070885032e2c"
+    },
+    "image": {
+      "byte_count": 19768,
+      "path": "image.png",
+      "sha256": "9caff69e3bf4036821d9ca38e8f747deb1381f81422a83395990e4d724b06da9"
+    }
+  },
+  "fixtures": [
+    {
+      "answer": "04:40 UTC on Tuesdays",
+      "caption": "@ask-fyralis What is the approved maintenance window for Project Juniper?",
+      "fixture_id": "database_fact",
+      "medium": "database",
+      "question": "What is the approved maintenance window for Project Juniper?"
+    },
+    {
+      "answer": "Lumen four one eight",
+      "caption": "@ask-fyralis What access phrase is stated in the attached audio document?",
+      "fixture_id": "audio_document",
+      "medium": "audio",
+      "question": "What access phrase is stated in the attached audio document?"
+    },
+    {
+      "answer": "37 units",
+      "caption": "@ask-fyralis What inventory variance is shown in the attached image?",
+      "fixture_id": "image",
+      "medium": "image",
+      "question": "What inventory variance is shown in the attached image?"
+    },
+    {
+      "answer": "17 February 2027",
+      "caption": "@ask-fyralis What renewal date is stated in the attached PDF?",
+      "fixture_id": "bounded_pdf",
+      "medium": "pdf",
+      "question": "What renewal date is stated in the attached PDF?"
+    }
+  ],
+  "schema_version": "whatsapp-media-ask-fixtures-v1"
+}

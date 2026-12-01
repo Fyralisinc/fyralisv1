@@ -1,3 +1,4 @@
+import re
 import unicodedata
 
 from fyralis.evidence import (
@@ -65,10 +66,32 @@ def adapt_jira_snapshot_v1(
         or descriptor.revision_capability != payload.revision_capability
     ):
         return _rejected(AdapterRejectionReasonV1.SOURCE_DESCRIPTOR_MISMATCH)
-    if payload.kind != EvidenceKind.TICKET:
+    if payload.kind not in {EvidenceKind.TICKET, EvidenceKind.MESSAGE}:
         return _rejected(AdapterRejectionReasonV1.UNSUPPORTED_EVIDENCE_KIND)
+    if payload.kind == EvidenceKind.MESSAGE:
+        comment = re.fullmatch(r"comment:([1-9][0-9]*)", payload.source_item_key)
+        issue_id = dict(payload.attributes).get("jira_issue_id", "")
+        if (
+            comment is None
+            or re.fullmatch(r"[1-9][0-9]*", issue_id) is None
+            or payload.source_locator != f"jira:issue:{issue_id}:comment:{comment[1]}"
+            or trusted.native_signal_type not in {None, "jira.comment.body"}
+        ):
+            return _rejected(AdapterRejectionReasonV1.NATIVE_SIGNAL_SEMANTICS_MISMATCH)
+    elif (
+        payload.source_item_key.startswith("comment:")
+        or trusted.native_signal_type == "jira.comment.body"
+    ):
+        return _rejected(AdapterRejectionReasonV1.NATIVE_SIGNAL_SEMANTICS_MISMATCH)
 
-    project_id = payload.primary_object_claim.reference_value
+    claim = payload.primary_object_claim
+    if (
+        claim.relationship != "issue_belongs_to_project"
+        or claim.object_kind != "project"
+        or claim.reference_namespace != "jira.project.id"
+    ):
+        return _rejected(AdapterRejectionReasonV1.PRIMARY_OBJECT_CLAIM_MISMATCH)
+    project_id = claim.reference_value
     if project_id not in trusted.allowed_project_ids:
         return _rejected(AdapterRejectionReasonV1.PRIMARY_PROJECT_NOT_ALLOWLISTED)
     accepted_access = next(
@@ -93,7 +116,6 @@ def adapt_jira_snapshot_v1(
         for key, _ in source_attributes
     ):
         return _rejected(AdapterRejectionReasonV1.RESERVED_ATTRIBUTE_NAMESPACE_COLLISION)
-    claim = payload.primary_object_claim
     adapter_attributes = [
         ("source_primary_claim_kind", claim.claim_kind),
         ("source_primary_relationship", claim.relationship),

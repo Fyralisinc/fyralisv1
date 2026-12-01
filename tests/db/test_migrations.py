@@ -5,6 +5,7 @@ import psycopg
 import pytest
 from psycopg import Connection
 
+from fyralis.app.migrations import load_migration_bundle
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import (
     FrozenClock,
@@ -61,7 +62,41 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         count = connection.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
         ).fetchone()
-        assert count is not None and count[0] == 99
+        bundle = load_migration_bundle(MIGRATIONS)
+        assert count is not None and count[0] == bundle.migration_count
+        assert {
+            (component, path): checksum
+            for component, path, checksum in connection.execute(
+                "SELECT component,migration_id,checksum FROM fyralis_migrations.applied_migrations"
+            )
+        } == {
+            (component.name, path): bundle.file_digests[path]
+            for component in bundle.components
+            for path in component.migrations
+        }
+        pull_overlay_table = connection.execute(
+            "SELECT to_regclass('retrieval.code_pull_overlays')"
+        ).fetchone()
+        assert pull_overlay_table == ("retrieval.code_pull_overlays",)
+        search_replay_columns = connection.execute(
+            """
+            SELECT column_name, is_nullable
+            FROM information_schema.columns
+            WHERE table_schema = 'semantic_runs'
+              AND table_name = 'searches'
+              AND column_name IN (
+                  'replay_payload_version', 'replay_payload', 'tool_result_digest',
+                  'elapsed_milliseconds'
+              )
+            ORDER BY column_name
+            """
+        ).fetchall()
+        assert search_replay_columns == [
+            ("elapsed_milliseconds", "YES"),
+            ("replay_payload", "YES"),
+            ("replay_payload_version", "YES"),
+            ("tool_result_digest", "YES"),
+        ]
         assert connection.execute(
             "SELECT to_regclass('semantic_runs.learning_conversations')"
         ).fetchone() == ("semantic_runs.learning_conversations",)
@@ -220,6 +255,8 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
                 "scientific-learning-v17",
                 "scientific-learning-v18",
                 "scientific-learning-v19",
+                "scientific-learning-v46",
+                "scientific-learning-v47",
             )
         )
         state_entry_columns = connection.execute(
@@ -305,6 +342,64 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         ).fetchone()
         assert connector_checkpoints is not None
         assert connector_checkpoints[0] == "connector_runtime.document_checkpoints"
+        acquisition_tables = connection.execute(
+            """
+            SELECT to_regclass('connector_runtime.ingestion_installations'),
+                   to_regclass('connector_runtime.ingestion_resources'),
+                   to_regclass('connector_runtime.raw_capture_attempts'),
+                   to_regclass('connector_runtime.ingestion_operator_events'),
+                   to_regclass('connector_runtime.jira_installation_authorities'),
+                   to_regclass('connector_runtime.slack_installation_authorities'),
+                   to_regclass('connector_runtime.notion_installation_authorities'),
+                   to_regclass('connector_runtime.notion_single_operator_authorizations'),
+                   to_regclass('connector_runtime.github_installation_authorities')
+            """
+        ).fetchone()
+        assert acquisition_tables == (
+            "connector_runtime.ingestion_installations",
+            "connector_runtime.ingestion_resources",
+            "connector_runtime.raw_capture_attempts",
+            "connector_runtime.ingestion_operator_events",
+            "connector_runtime.jira_installation_authorities",
+            "connector_runtime.slack_installation_authorities",
+            "connector_runtime.notion_installation_authorities",
+            "connector_runtime.notion_single_operator_authorizations",
+            "connector_runtime.github_installation_authorities",
+        )
+        drive_custody_tables = connection.execute(
+            """
+            SELECT to_regclass('connector_runtime.google_drive_root_custody'),
+                   to_regclass('connector_runtime.current_google_drive_root_custody'),
+                   to_regclass('connector_runtime.google_drive_document_state'),
+                   to_regclass('connector_runtime.current_google_drive_document_state')
+            """
+        ).fetchone()
+        assert drive_custody_tables == (
+            "connector_runtime.google_drive_root_custody",
+            "connector_runtime.current_google_drive_root_custody",
+            "connector_runtime.google_drive_document_state",
+            "connector_runtime.current_google_drive_document_state",
+        )
+        drive_state_rls = connection.execute(
+            """
+            SELECT relation.relname, relation.relrowsecurity, count(policy.polname)
+            FROM pg_class AS relation
+            JOIN pg_namespace AS namespace ON namespace.oid=relation.relnamespace
+            LEFT JOIN pg_policy AS policy
+              ON policy.polrelid=relation.oid AND policy.polname='fyralis_tenant_isolation'
+            WHERE namespace.nspname='connector_runtime'
+              AND relation.relname IN (
+                  'google_drive_document_state',
+                  'current_google_drive_document_state'
+              )
+            GROUP BY relation.relname, relation.relrowsecurity
+            ORDER BY relation.relname
+            """
+        ).fetchall()
+        assert drive_state_rls == [
+            ("current_google_drive_document_state", True, 1),
+            ("google_drive_document_state", True, 1),
+        ]
         settlement = connection.execute(
             """
             SELECT
@@ -336,6 +431,27 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         ).fetchone()
         assert postings is not None
         assert postings[0] == "objects.evidence_object_postings"
+
+
+@pytest.mark.postgres
+def test_document_revision_attributes_have_tenant_policy(
+    postgres_database_url: str,
+) -> None:
+    with psycopg.connect(postgres_database_url) as connection:
+        assert connection.execute(
+            """
+            SELECT relation.relrowsecurity, count(policy.policyname)
+            FROM pg_class AS relation
+            JOIN pg_namespace AS namespace ON namespace.oid = relation.relnamespace
+            LEFT JOIN pg_policies AS policy
+              ON policy.schemaname = namespace.nspname
+             AND policy.tablename = relation.relname
+             AND policy.policyname = 'fyralis_tenant_isolation'
+            WHERE namespace.nspname = 'evidence'
+              AND relation.relname = 'document_revision_attributes'
+            GROUP BY relation.relrowsecurity
+            """
+        ).fetchone() == (True, 1)
 
 
 def test_object_posting_migration_rebuilds_populated_binding_history(
@@ -380,6 +496,56 @@ def test_object_posting_migration_rebuilds_populated_binding_history(
             """
         ).fetchall()
     assert rebuilt == expected
+
+
+def test_repository_kind_migration_preserves_populated_objects(
+    postgres_database_url: str,
+) -> None:
+    with psycopg.connect(postgres_database_url) as connection:
+        connection.execute("ALTER TABLE objects.objects DROP CONSTRAINT objects_object_kind_check")
+        connection.execute(
+            """
+            ALTER TABLE objects.objects ADD CONSTRAINT objects_object_kind_check CHECK (
+                object_kind IN (
+                    'person', 'organization', 'project', 'system', 'document', 'other'
+                )
+            )
+            """
+        )
+        connection.execute(
+            "INSERT INTO objects.registry_versions (tenant_id, last_object_version) "
+            "VALUES ('migration-tenant', 1)"
+        )
+        connection.execute(
+            """
+            INSERT INTO objects.objects (
+                tenant_id, object_id, object_kind, canonical_name, normalized_name,
+                object_version, created_at, created_registry_version
+            ) VALUES (
+                'migration-tenant', 'project-before', 'project', 'Project before',
+                'project before', 1, '2026-09-16T00:00:00Z', 1
+            )
+            """
+        )
+
+        connection.execute((MIGRATIONS / "objects/007_repository_kind.sql").read_text())
+        connection.execute(
+            """
+            INSERT INTO objects.objects (
+                tenant_id, object_id, object_kind, canonical_name, normalized_name,
+                object_version, created_at, created_registry_version
+            ) VALUES (
+                'migration-tenant', 'repository-after', 'repository', 'Repository after',
+                'repository after', 2, '2026-09-16T00:00:01Z', 2
+            )
+            """
+        )
+        kinds = connection.execute(
+            "SELECT object_kind FROM objects.objects "
+            "WHERE tenant_id = 'migration-tenant' ORDER BY object_id"
+        ).fetchall()
+
+    assert kinds == [("project",), ("repository",)]
 
 
 def test_document_integrity_migration_backfills_valid_populated_state(

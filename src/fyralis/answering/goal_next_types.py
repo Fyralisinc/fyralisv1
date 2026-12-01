@@ -7,13 +7,16 @@ from pydantic import Field
 from fyralis.answering.goal_gap_types import GapAssessment
 from fyralis.answering.types import GroundedAnswer, QuestionRequest, ReleasedQuestionAnswer
 from fyralis.foundation import Contract
-from fyralis.semantic_loop import GoalVersion
+from fyralis.semantic_loop import CurrentInquiry, GoalVersion
 
 
 class GoalNextResolveRequest(Contract):
     command_id: Annotated[str, Field(min_length=1, max_length=200, pattern=r"\S")]
     expected_goal_version_id: Annotated[str, Field(min_length=1)]
     expected_gap_assessment_id: Annotated[str, Field(min_length=1)]
+    correction_feedback: Annotated[str, Field(max_length=4000)] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
 
 
 class FrozenGoalNext(Contract):
@@ -57,6 +60,12 @@ class GoalNextAcceptance(Contract):
     rejection_code: str | None = None
 
 
+class GoalNextOwnerChoice(Contract):
+    status: Literal["ready", "missing_requirements", "recorded"]
+    missing_requirements: tuple[str, ...] = ()
+    decision_id: str | None = None
+
+
 class GoalNextRun(Contract):
     goal_id: str
     goal_version_id: str
@@ -70,3 +79,6 @@ class GoalNextRun(Contract):
     acceptance: GoalNextAcceptance | None = None
     followup_pending: bool = False
     replayed: bool = False
+    owner_choice: GoalNextOwnerChoice | None = Field(default=None, exclude_if=lambda v: v is None)
+
+    current_inquiry: CurrentInquiry | None = Field(default=None, exclude_if=lambda v: v is None)

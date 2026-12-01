@@ -15,12 +15,13 @@ from fyralis.app.goal_gaps import GoalGapService
 from fyralis.objects import ObjectKind
 from fyralis.semantic_loop import AnswerCall, AnswerSegment, SearchCall, SemanticTurnResponse
 from fyralis_evaluation.goals.gap_cases import CASES, gap_config, seed_gap_case
+from tests.goals.test_unified_goal_reasoning import postgres_database_url as postgres_database_url
 from tests.retrieval.conftest import principal, register_object
 
 
 @pytest.fixture
 def clarifications(connection_factory):
-    def prepare(*, private_document=False):
+    def prepare(*, private_document=False, inquiry=False):
         case = CASES[0]
 
         class Provider:
@@ -34,10 +35,57 @@ def clarifications(connection_factory):
                     )
                 source = next(
                     item
-                    for result in turn.search_results
-                    for item in result.results.visible_evidence
+                    for page in (turn.context, *(result.results for result in turn.search_results))
+                    for item in page.visible_evidence
                     if case.marker in item.content
                 )
+                details = None
+                if inquiry:
+                    from fyralis.semantic_loop import (
+                        GoalGapAnswerDetails,
+                        GoalGapCondition,
+                        GoalGapInquiryProposal,
+                    )
+                    from fyralis.semantic_loop.goal_gap import GoalGapIntervention
+
+                    person = next(
+                        obj.handle
+                        for page in turn.search_results
+                        for obj in page.results.resolved_objects
+                        if obj.canonical_name == "Mara"
+                    )
+                    details = GoalGapAnswerDetails(
+                        conditions=(
+                            GoalGapCondition(
+                                label="Certificate confirmation",
+                                summary=source.content,
+                                status="unknown",
+                                basis_evidence=(source.handle,),
+                                interventions=(
+                                    GoalGapIntervention(
+                                        person=person,
+                                        kind="confirm",
+                                        reason="Certificate confirmation is needed.",
+                                        action="Confirm the certificate issue date.",
+                                        intended_effect="Establish release readiness.",
+                                        priority="next",
+                                        priority_reason="Readiness remains uncertain.",
+                                        basis_evidence=(source.handle,),
+                                    ),
+                                ),
+                            ),
+                        ),
+                        supporting_inquiries=(
+                            GoalGapInquiryProposal(
+                                question="When was the certificate issued?",
+                                materiality="Release readiness depends on it.",
+                                resolution_need="An authenticated issuance date.",
+                                focus_objects=(person,),
+                                basis_evidence=(source.handle,),
+                                novelty_reason="No existing question asks for this date.",
+                            ),
+                        ),
+                    )
                 return SemanticTurnResponse(
                     calls=(
                         AnswerCall(
@@ -49,6 +97,7 @@ def clarifications(connection_factory):
                                 ),
                             ),
                             coverage_statement="ignored",
+                            goal_gap=details,
                         ),
                     )
                 )
@@ -60,6 +109,18 @@ def clarifications(connection_factory):
         actor = register_object(
             app.objects, goal.tenant_id, "Mara", "reply-author", kind=ObjectKind.PERSON
         )
+        if inquiry:
+            from tests.retrieval.conftest import bind_objects, commit_evidence
+
+            evidence = commit_evidence(
+                app.evidence,
+                goal.tenant_id,
+                source="reply-context",
+                item="1",
+                content=f"Atlas requires Mara to confirm the certificate. {case.withheld}",
+            )
+            project = app.objects.get(goal.tenant_id, goal.grounded_object_ids[-1], reader)
+            bind_objects(app.objects, evidence, (actor, project), reader)
         document = None
         if private_document:
             from fyralis.connectors import normalize_document
@@ -107,13 +168,16 @@ def clarifications(connection_factory):
             connection_factory,
             answering=app.answering,
             store=store,
+            gaps=gaps,
             authorizer=lambda p, o: GoalDeclarationGrant(actor_object_id=actor.object_id),
         )
+        admission = gaps.get(reader, goal.goal_id).current_gap.inquiry_admission
         request = HumanGoalClarificationRequest(
             command_id="reply-1",
             assessment_id=assessment.assessment_id,
             goal_version_id=goal.version_id,
-            question_id=assessment.root_id,
+            question_id=admission.questions[0].investigation_id if inquiry else assessment.root_id,
+            request_key=f"{assessment.assessment_id}:condition:1:0" if inquiry else None,
             response_text=(
                 "  The export certificate was issued on September 25.\nExact human wording.  "
             ),
@@ -132,6 +196,7 @@ def test_reply_is_original_pending_source_and_idempotent_not_goal_change(
             0
         ]
     calls = provider.calls
+    assert "request_key" not in request.model_dump(mode="json")  # preserve legacy command digest
     result = service.submit(reader, request, expected_goal_id=goal.goal_id)
     assert not result.replayed
     evidence = app.evidence.get(reader.tenant_id, result.evidence_id, reader)
@@ -158,20 +223,33 @@ def test_reply_is_original_pending_source_and_idempotent_not_goal_change(
         )
 
 
-@pytest.mark.parametrize("change", ["goal_path", "question", "version", "permission"])
+@pytest.mark.parametrize("change", ["goal_path", "version", "permission"])
 def test_reply_requires_current_authorized_assessment_and_grant(clarifications, change):
     _app, _provider, reader, _goal, _assessment, service, request = clarifications()
     kwargs = {}
     if change == "goal_path":
         kwargs["expected_goal_id"] = "different-goal"
-    elif change == "question":
-        request = request.model_copy(update={"question_id": "arbitrary-question"})
     elif change == "version":
         request = request.model_copy(update={"goal_version_id": "old-version"})
     else:
         service._authorizer = lambda p, o: None
     with pytest.raises(GoalClarificationDenied):
         service.submit(reader, request, **kwargs)
+
+
+def test_unissued_question_is_actionable_only_after_goal_write_authorization(clarifications):
+    _app, _provider, reader, _goal, _assessment, service, request = clarifications()
+    mistaken = request.model_copy(update={"question_id": "arbitrary-question"})
+    grant = service._authorizer
+    service._authorizer = None
+    with pytest.raises(GoalClarificationDenied, match="not authorized"):
+        service.submit(reader, mistaken)
+    service._authorizer = grant
+    with pytest.raises(GoalClarificationConflict, match="Reopen the Goal's current assessment"):
+        service.submit(reader, mistaken)
+    receipt = service.submit(reader, request)
+    assert not receipt.replayed
+    assert service.submit(reader, request).evidence_id == receipt.evidence_id
 
 
 def test_named_document_context_cannot_be_laundered_into_reply_source(clarifications):

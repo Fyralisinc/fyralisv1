@@ -1,0 +1,753 @@
+{
+  "active_local_roles": 9,
+  "all_source_pre_think_closed": false,
+  "audited_on": "2026-11-17",
+  "deployment_image": "fyralis-collaboration-qualification:v31",
+  "deployment_image_digest": "sha256:eb71eff9d7e3e776ee809f5df29f13a2b007b48f189a9e2dcb8c53c6bcd5d51c",
+  "domain_cloudflare": "human_deferred",
+  "dormant_local_roles": {},
+  "evidence_rule": "Module existence is implementation evidence only. Retained receipts prove only their stated local scope. Provider prerequisites are current catalog contracts, not fresh provider-policy verification.",
+  "google_real_account_availability": "human_confirmed_personal_gmail_only",
+  "historical_baseline": "docs/reports/artifacts/design-partner-source-readiness-baseline-20261108.json",
+  "human_deferred": [
+    "employee login/account linking/managed per-user credentials/employee serving access",
+    "domain and Cloudflare/public ingress"
+  ],
+  "onboarding_family_count": 15,
+  "other_source_entries": "Carried forward from v27 except Fireflies/Grafana/Figma checkpoint below. No fresh qualification of the other sources; enabled document owner serves configured Fireflies and does not imply Google DWD availability.",
+  "previous_matrix": "docs/reports/artifacts/design-partner-source-readiness-20261117-prethink-v31.json",
+  "reference_gate": "v31 frozen Chat/HR native paths deployed after backup/forward049 and consumer-first rollout; nine roles ready, exact owner boundaries verified. Existing Fireflies/Grafana reads survive. No new live-source success claimed. Telegram authorized UI attempt failed safely and is under diagnosis; Discord Gateway remains excluded until complete. Think/release false; Figma quota and human deferrals preserved. Producer-only v32 fixes actual-native option housekeeping overflow without changing content limit20/deadline; credential versions/config/other seven roles unchanged. Telegram UI retry remains pending.",
+  "route_release_enabled": false,
+  "schema_version": "design-partner-source-readiness-v3",
+  "shared_internal_remaining": [
+    "Production company-admin authentication/session recovery beyond local bootstrap token.",
+    "Target-cloud secret manager/KMS/workload identity, least-privilege roles, encrypted transport/storage/backups, credential rotation/redaction, restore and retention qualification.",
+    "Other offered sources need exact source-generation/current-authority read and admission fencing; employee serving is expressly deferred.",
+    "Release-pinned database qualification (local pgvector 0.8.7 differs from required 0.8.6), monitoring, representative load/SLO and final review/merge.",
+    "Local fourteen-row Notion freshness regression now qualified at about5.5minutes from provider minute-stamp without larger budgets. Representative partner load and agreed production freshness/SLO remain unqualified.",
+    "Source-specific native current document factory/route and least-privilege packaging proofs are not real Google company-admin DWD or target-cloud operation."
+  ],
+  "source_batch_proof": "docs/reports/artifacts/chat-hr-prethink-native-progress-20261117.json",
+  "source_count": 17,
+  "sources": {
+    "ashby": {
+      "activation_binding": "src/fyralis/app/source_activation_ashby.py",
+      "authority_boundary_and_prerequisites": [
+        "An Ashby administrator who can issue a jobs-read API key.",
+        "The jobs surface and access compartments approved for ingestion."
+      ],
+      "authorization_ownership": "customer_owned_credential",
+      "canonical_component": "src/fyralis/app/bounded_source_ingestion_capability.py",
+      "canonical_owner": "evidence",
+      "company_admin_required_by_current_catalog": true,
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "authorized Ashby administrator account"
+      ],
+      "internal_remaining": [],
+      "live_qualification_scope": "no_current_full_flow_live_qualification",
+      "onboarding": "guided_managed_v31_deployed_native_correction_qualified_live_check_pending",
+      "onboarding_family": "ashby",
+      "pre_think": "bounded_jobs_current_grounding_READY_factory_projection_successor_and_retained_normalized_recovery_qualified",
+      "provider_documentation": "https://developers.ashbyhq.com/docs/authentication",
+      "retained_live_receipts": [],
+      "live_qualified": false,
+      "current_live_blockers": [
+        "User confirmed no authorized test account."
+      ],
+      "native_progress_record": "chat-hr-prethink-native-progress-20261117.json",
+      "qualification_boundary": "Synthetic provider responses with real local PostgreSQL/nonowner roles; actual v31 workload/setup readiness and credential owner mounts; not live provider production proof."
+    },
+    "aws": {
+      "activation_binding": "src/fyralis/app/source_activation_aws.py",
+      "authority_boundary_and_prerequisites": [
+        "An AWS administrator who can configure least-privilege STS role access.",
+        "Accounts, regions, resource types, and tag filters approved for ingestion."
+      ],
+      "authorization_ownership": "customer_owned_credential",
+      "canonical_component": "src/fyralis/app/bounded_source_ingestion_capability.py",
+      "canonical_owner": "evidence",
+      "company_admin_required_by_current_catalog": true,
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "authorized AWS account or organization administrator"
+      ],
+      "internal_remaining": [
+        "Implement and qualify deterministic grounding for this source primary claim; default is now explicitly unconfigured rather than Jira.",
+        "Compose approved catalog/current-authority projection and supervised bounded grounding/authorization through durable route eligibility, including pause/removal/revocation.",
+        "Fresh final-composition proof of UI-to-live/backfill, pagination, restart/replay, credential expiry/revoke/reconnect, deletion/access narrowing and tenant isolation (employee serving human-deferred)."
+      ],
+      "live_qualification_scope": "no_current_full_flow_live_qualification",
+      "onboarding": "implemented_source_owned_surface_not_full_readiness",
+      "onboarding_family": "aws",
+      "pre_think": "not_closed",
+      "provider_documentation": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_third-party.html",
+      "retained_live_receipts": []
+    },
+    "discord": {
+      "activation_binding": "src/fyralis/app/source_activation_discord.py",
+      "authority_boundary_and_prerequisites": [
+        "A Discord guild administrator who can create the guided customer-owned app and install its least-privilege bot.",
+        "Guilds and channels approved for ingestion."
+      ],
+      "authorization_ownership": "customer_owned_app",
+      "canonical_component": "src/fyralis/app/native_chat_ingestion_capability.py",
+      "canonical_owner": "evidence",
+      "company_admin_required_by_current_catalog": true,
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "guild administrator and any applicable privileged-intent approval"
+      ],
+      "internal_remaining": [
+        "Complete durable Gateway message hydration and runtime composition.",
+        "Metadata/permission controls and complete Gateway successor/recovery qualification.",
+        "Frozen deployment and connected source qualification."
+      ],
+      "live_qualification_scope": "no_current_full_flow_live_qualification",
+      "onboarding": "guided_managed_v31_deployed_native_correction_qualified_live_check_pending",
+      "onboarding_family": "discord",
+      "pre_think": "bounded_REST_READY_current_reads_pause_successor_stable_identity_qualified",
+      "provider_documentation": "https://discord.com/developers/docs/quick-start/getting-started",
+      "retained_live_receipts": [],
+      "live_qualified": false,
+      "current_live_blockers": [
+        "Administrator-reviewed disposable selected channel and real content qualification outstanding; bot metadata only."
+      ],
+      "native_progress_record": "chat-hr-prethink-native-progress-20261117.json",
+      "qualification_boundary": "Synthetic provider responses with real local PostgreSQL/nonowner roles; actual v31 workload/setup readiness and credential owner mounts; not live provider production proof."
+    },
+    "figma": {
+      "activation_binding": "src/fyralis/app/source_activation_figma.py",
+      "authority_boundary_and_prerequisites": [
+        "A read-only Figma plan access token; personal tokens are qualification-only.",
+        "Files or projects approved as configured roots."
+      ],
+      "authorization_ownership": "customer_owned_credential",
+      "canonical_component": "src/fyralis/app/bounded_source_ingestion_capability.py",
+      "canonical_owner": "evidence",
+      "company_admin_required_by_current_catalog": false,
+      "confirmed_provider_blocker": {
+        "action": "wait for provider reset or explicitly authorize an eligible account/file; no automatic retry, plan purchase or token-based quota evasion",
+        "http_status": 429,
+        "rate_limit_type": "low",
+        "resource_plan_tier": "starter",
+        "retry_after_seconds_observed": 353149,
+        "retry_not_before_utc": "2026-11-21T06:35:24Z"
+      },
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "actual production raw custody through canonical/READY path blocked by provider quota",
+        "real company plan/admin authorization and folder qualification unverified",
+        "public webhook delivery deferred"
+      ],
+      "implemented_current_scope": "personal/plan scope and authority handling, managed credential projection, cold selection recovery, sealed private canary, native current file/folder pipeline and safe quota feedback",
+      "internal_remaining": [
+        "Target-cloud deployment/security, representative load and final release closure remain shared work; these local proofs do not close them."
+      ],
+      "live_qualification_scope": "approved personal file read/private canary and deployed activation only; no production raw capture or canonical/pre-Think delivery",
+      "onboarding": "deployed_source_owned_handlers_and_native_lifecycle_qualified_local",
+      "onboarding_family": "figma",
+      "pre_think": "externally_blocked_before_production_capture",
+      "pre_think_native": "provider_free_native_current_file_folder_pipeline_qualified; sealed_live_body_sdk_worker_replay_is_not_production_capture",
+      "provider_documentation": "https://developers.figma.com/docs/rest-api/authentication/",
+      "remaining_qualification": [
+        "actual production raw custody through canonical/READY path blocked by provider quota",
+        "real company plan/admin authorization and folder qualification unverified",
+        "public webhook delivery deferred"
+      ],
+      "retained_live_receipts": [
+        "docs/reports/artifacts/source-batch-local-prethink-qualification-20261117-v30.json"
+      ]
+    },
+    "fireflies": {
+      "activation_binding": "src/fyralis/app/source_activation_fireflies.py",
+      "authority_boundary_and_prerequisites": [
+        "A Fireflies API credential for an account with transcript access.",
+        "An approved meeting window and participant scope."
+      ],
+      "authorization_ownership": "customer_owned_credential",
+      "canonical_component": "src/fyralis/app/fireflies_ingestion_capability.py",
+      "canonical_owner": "document_projection",
+      "company_admin_required_by_current_catalog": false,
+      "coverage_mode": "principal_accessible; no company-wide/enterprise proof",
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "fresh postactivation transcript/provider webhook delivery not demonstrated",
+        "enterprise Super Admin/company-wide visibility and representative load not qualified",
+        "external operator-browser session was not exercised by maintenance-handler proof"
+      ],
+      "implemented_current_scope": "managed verified credential custody, current generation authority, private body canary, transcript custody, document normalization, canonical/current reads and pre-Think admission",
+      "internal_remaining": [
+        "Target-cloud deployment/security, representative load and final release closure remain shared work; these local proofs do not close them."
+      ],
+      "live_qualification_scope": "managed maintenance handlers through actual provider backfill, native custody/current canonical documents and published document routes; shutdown and v30 restart checkpoint recovery",
+      "onboarding": "deployed_source_owned_handlers_and_native_lifecycle_qualified_local",
+      "onboarding_family": "fireflies",
+      "pre_think": "live_scoped_local_qualified",
+      "provider_documentation": "https://docs.fireflies.ai/",
+      "remaining_qualification": [
+        "fresh postactivation transcript/provider webhook delivery not demonstrated",
+        "enterprise Super Admin/company-wide visibility and representative load not qualified",
+        "external operator-browser session was not exercised by maintenance-handler proof"
+      ],
+      "retained_live_receipts": [
+        "docs/reports/artifacts/source-batch-local-prethink-qualification-20261117-v30.json"
+      ]
+    },
+    "github": {
+      "activation_binding": "src/fyralis/app/source_activation_github.py",
+      "authority_boundary_and_prerequisites": [
+        "A GitHub organization owner who can install the Fyralis GitHub App.",
+        "Repositories and read-only permissions approved for the installation."
+      ],
+      "authorization_ownership": "customer_owned_app",
+      "bounded_grounding_receipt": "docs/reports/artifacts/github-bounded-grounding-20261114.json",
+      "canonical_component": "src/fyralis/app/github_ingestion_capability.py",
+      "canonical_owner": "evidence",
+      "code_pre_think": {
+        "core": "bounded_coverage_raw_and_JSON_decode_custody_checkpoint_restart_provider_free_qualified",
+        "live": "all_eligible_bodies_and_sealed_manifest_archive_verified_index_OOM_unqualified",
+        "managed": "dedicated_local_nonowner_Kubernetes_role",
+        "pinned_embeddings": "not_qualified",
+        "receipt": "docs/reports/artifacts/github-capture-index-check-20261115.json",
+        "report": "docs/reports/github-verified-code-recovery-20261114.md"
+      },
+      "company_admin_required_by_current_catalog": true,
+      "completed_this_run": [
+        "Verified current-generation canonical delivery attestations and successor reauthorization without rewriting original generations.",
+        "Managed catalog/grounding/current-authority worker and native CLI binding with Think and route release off.",
+        "Fresh user issue edit verified through S3/raw Kafka/normalized Kafka to exact grounding and READY; live pause/resume with worker absent; replacement pod preserves eligibility.",
+        "Durable native queue eligibility, minimum-count/exact batch claims, lease recovery and old-owner fencing in an isolated restored copy; no live claims or semantic batches.",
+        "Native exact Git-object code capture and custody-to-durable CocoIndex/minimal-tree/vector job core pass PostgreSQL proof; live App metadata reads succeed but full code capture is bounded out.",
+        "Durable per-request custody/checkpoints across 1,018 requests under ten-request ticks; managed default/PR core and nonowner/RLS pass; actual dedicated Kubernetes role replacement preserves four live checkpoints and failure/source fences.",
+        "Verified same-generation recovery via authenticated HTTP App/scope verification, fresh canary and approval; explicit oversized-file coverage with immutable manifest core; real-provider metadata and raw-body pod restart progress; 47 Evidence items preserved."
+      ],
+      "current_source_state": "healthy",
+      "derived_capabilities_not_closed": [
+        "code_index",
+        "code_embeddings",
+        "minimal_structural_graph"
+      ],
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "No new GitHub App consent established; target cloud and approved pinned model artifact remain deployment inputs."
+      ],
+      "grounding_qualification_scope": "managed scoped worker with fresh provider revision, restart and current-source fences",
+      "internal_remaining": [
+        "Repair representative full indexing at existing 2Gi memory budget; code role scaled to zero with durable queued job and zero visible heads. Then qualify lexical/minimal-tree/index replay.",
+        "Avoid full reacquisition on unchanged-head refresh and qualify branch-revert/current-head behavior; current schedule repeats bounded acquisition after its five-minute interval.",
+        "Target-cloud release/Helm configuration, workload identity/admin sessions and employee-to-provider ACL integration remain unqualified; the local proof uses the ingestion service principal.",
+        "Resolve retained DLQ/version findings without discarding failed evidence.",
+        "Fresh final-composition proof of UI-to-live/backfill, pagination, restart/replay, credential expiry/revoke/reconnect, deletion/access narrowing and tenant isolation (employee serving human-deferred).",
+        "PR overlay identity/rebinding for shared head across PRs, same-head base changes and reopen: inherited head-generation key does not qualify these cases.",
+        "Pinned Jina artifact plus locked ONNX/tokenizer runtime and representative resource/restart qualification.",
+        "Complete target-cloud Helm code configuration/mounts/egress, workload identity/IAM/KMS, source/employee ACL and code bucket/database-role/Secret restore qualification."
+      ],
+      "live_qualification_scope": "real_provider_collaboration_reference_preserved_full_eligible_code_capture_verified_index_unqualified",
+      "onboarding": "implemented_source_owned_surface_not_full_readiness",
+      "onboarding_family": "github",
+      "pre_think": "prior_local_managed_qualification_preserved_current_source_reverified",
+      "provider_documentation": "https://docs.github.com/en/apps/using-github-apps/installing-your-own-github-app",
+      "retained_live_receipts": [
+        "docs/reports/artifacts/github-live-delivery-20261114.json",
+        "docs/reports/artifacts/github-live-successor-webhook-20261114.json",
+        "docs/reports/artifacts/github-managed-role-recovery-20261114.json",
+        "docs/reports/artifacts/github-managed-ingress-20261114.json",
+        "docs/reports/artifacts/github-managed-prethink-20261114.json",
+        "docs/reports/artifacts/github-code-prethink-20261114.json",
+        "docs/reports/artifacts/github-durable-code-20261114.json",
+        "docs/reports/artifacts/github-verified-code-recovery-20261114.json",
+        "docs/reports/artifacts/github-capture-index-check-20261115.json"
+      ]
+    },
+    "gmail": {
+      "activation_binding": "src/fyralis/app/source_activation_google_workspace.py",
+      "audited_remaining_boundary": "Latest native scope/role/current document owner/routes and actual governed onboarding/delete/reconnect/replay now qualified locally. Integrated frozen Google deployment and real DWD remain.",
+      "authority_boundary_and_prerequisites": [
+        "A Workspace super administrator who can grant domain-wide delegation.",
+        "A service account, approved read-only Gmail, Calendar and Drive scopes, and explicit impersonated subjects."
+      ],
+      "authorization_ownership": "customer_owned_service_account_domain_wide_delegation",
+      "canonical_component": "src/fyralis/app/google_workspace_ingestion_capability.py",
+      "canonical_owner": "document_projection",
+      "company_admin_required_by_current_catalog": true,
+      "deployment": "frozen_integrated_v25_then_v26_forward241_policy_applied_google_unconfigured_document_owner_zero_replicas",
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "Representative Google Workspace organization and super administrator; user has personal Gmail only",
+        "Company-owned service account with approved minimal DWD scopes and explicitly authorized subjects/resources"
+      ],
+      "internal_remaining": [
+        "Shared target-cloud/admin identity/managed secrets/security/representative load/restore/release qualification; real approved Workspace profile must be configured and exercised."
+      ],
+      "live_qualification_scope": "externally_blocked_no_workspace_super_administrator_or_DWD_deployment",
+      "managed_deployment_runbook": "docs/runbooks/google-workspace-native-deployment-v1.md",
+      "managed_packaging_proof": "docs/reports/artifacts/google-managed-packaging-native-proof-20261116.json",
+      "native_implemented_scope": "Selected delegated mailboxes; actual governed wrapper/raw factory/canonical/current read/outbox/batch admission, latest generation, deletion, same-consumer retirement/lostACK/successor and restart.",
+      "native_qualification_receipt": "docs/reports/artifacts/google-workspace-document-native-proof-20261116.json",
+      "next_native_gate": "Final shared Google integration after Calendar/Drive mutable and queue recovery gates",
+      "onboarding": "native_company_admin_http_lifecycle_and_reviewed_successor_qualified_not_live",
+      "onboarding_family": "google_workspace",
+      "pre_think": "native_current_document_owner_mutable_replay_route_and_lifecycle_qualified_not_live",
+      "provider_documentation": "https://developers.google.com/identity/protocols/oauth2/service-account#delegatingauthority",
+      "retained_live_receipts": [],
+      "verification_approval_boundary": "Distribution-specific: Google lists internal use/domain-wide installation among verification exceptions; external multi-tenant OAuth deployment needs its own review assessment."
+    },
+    "google_calendar": {
+      "activation_binding": "src/fyralis/app/source_activation_google_workspace.py",
+      "audited_remaining_boundary": "Current native producer/read/routes and guided reconnect qualified; actual mutable event revision chronology and canonical predecessor/supersession are being repaired.",
+      "authority_boundary_and_prerequisites": [
+        "A Workspace super administrator who can grant domain-wide delegation.",
+        "A service account, approved read-only Gmail, Calendar and Drive scopes, and explicit impersonated subjects."
+      ],
+      "authorization_ownership": "customer_owned_service_account_domain_wide_delegation",
+      "canonical_component": "src/fyralis/app/google_workspace_ingestion_capability.py",
+      "canonical_owner": "document_projection",
+      "company_admin_required_by_current_catalog": true,
+      "deployment": "frozen_integrated_v25_then_v26_forward241_policy_applied_google_unconfigured_document_owner_zero_replicas",
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "Representative Google Workspace organization and super administrator; user has personal Gmail only",
+        "Company-owned service account with approved minimal DWD scopes and explicitly authorized subjects/resources"
+      ],
+      "internal_remaining": [
+        "Shared target-cloud/admin identity/managed secrets/security/representative load/restore/release qualification; real approved Workspace profile must be configured and exercised."
+      ],
+      "live_qualification_scope": "externally_blocked_no_workspace_super_administrator_or_DWD_deployment",
+      "managed_deployment_runbook": "docs/runbooks/google-workspace-native-deployment-v1.md",
+      "managed_packaging_proof": "docs/reports/artifacts/google-managed-packaging-native-proof-20261116.json",
+      "native_implemented_scope": "Explicit delegated subject/calendar copies, governed ACL/list/events, current removal/restoration, pause/successor, native structural read and route admission.",
+      "native_qualification_receipt": "docs/reports/artifacts/google-workspace-document-native-proof-20261116.json",
+      "next_native_gate": "Actual unchanged/new-offset, updated-only, changed-body, revert, restart and old-observation same-consumer progress",
+      "onboarding": "native_company_admin_http_lifecycle_and_reviewed_successor_qualified_not_live",
+      "onboarding_family": "google_workspace",
+      "pre_think": "native_current_document_owner_mutable_replay_route_and_lifecycle_qualified_not_live",
+      "provider_documentation": "https://developers.google.com/identity/protocols/oauth2/service-account#delegatingauthority",
+      "retained_live_receipts": [],
+      "verification_approval_boundary": "Distribution-specific: Google lists internal use/domain-wide installation among verification exceptions; external multi-tenant OAuth deployment needs its own review assessment."
+    },
+    "google_drive": {
+      "activation_binding": "src/fyralis/app/source_activation_google_workspace.py",
+      "audited_remaining_boundary": "Initial Docs/Sheets, permission restore, successor pointers and native current read/routes qualified. Genuine mutable Doc/Sheet update core passes; normalized supersession and root-refresh/hydration gates remain active.",
+      "authority_boundary_and_prerequisites": [
+        "A Workspace super administrator who can grant domain-wide delegation.",
+        "A service account, approved read-only Gmail, Calendar and Drive scopes, and explicit impersonated subjects."
+      ],
+      "authorization_ownership": "customer_owned_service_account_domain_wide_delegation",
+      "bounded_canary": "actual Doc or Sheet body plus permission/ancestry/closing fences; inventory-only success retired; one bounded supported sample does not qualify all resources",
+      "canonical_component": "src/fyralis/app/google_workspace_ingestion_capability.py",
+      "canonical_owner": "aggregate_and_document_projection",
+      "company_admin_required_by_current_catalog": true,
+      "coverage_boundary": "Selected roots for the configured impersonated subject; not automatic inventory of every employee private Drive.",
+      "deployment": "frozen_integrated_v25_then_v26_forward241_policy_applied_google_unconfigured_document_owner_zero_replicas",
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "Representative Google Workspace organization and super administrator; user has personal Gmail only",
+        "Company-owned service account with approved minimal DWD scopes and explicitly authorized subjects/resources"
+      ],
+      "internal_remaining": [
+        "Shared target-cloud/admin identity/managed secrets/security/representative load/restore/release qualification; real approved Workspace profile must be configured and exercised."
+      ],
+      "live_qualification_scope": "externally_blocked_no_workspace_super_administrator_or_DWD_deployment",
+      "managed_deployment_runbook": "docs/runbooks/google-workspace-native-deployment-v1.md",
+      "managed_packaging_proof": "docs/reports/artifacts/google-managed-packaging-native-proof-20261116.json",
+      "native_implemented_scope": "Selected roots accessible to the configured impersonated Drive subject; real SourceRuntime loopback Docs/Sheets capture, exact permission/content selection, unchanged-content policy reattestation, current native source-only reads/routes. No every-employee private-drive or live account claim.",
+      "native_qualification_receipt": "docs/reports/artifacts/google-workspace-document-native-proof-20261116.json",
+      "next_native_gate": "Same normalized consumer old selection/generation retirement then fresh peer, lostACK/successor; actual new stable root inventory and hydration/CAS progress",
+      "onboarding": "native_company_admin_http_lifecycle_and_reviewed_successor_qualified_not_live",
+      "onboarding_family": "google_workspace",
+      "pre_think": "native_current_document_owner_mutable_replay_route_and_lifecycle_qualified_not_live",
+      "provider_documentation": "https://developers.google.com/identity/protocols/oauth2/service-account#delegatingauthority",
+      "retained_live_receipts": [],
+      "verification_approval_boundary": "Distribution-specific: Google lists internal use/domain-wide installation among verification exceptions; external multi-tenant OAuth deployment needs its own review assessment."
+    },
+    "grafana": {
+      "activation_binding": "src/fyralis/app/source_activation_grafana.py",
+      "authority_boundary_and_prerequisites": [
+        "A Grafana organization administrator who can issue a read-only service account token.",
+        "Dashboard, alert-rule, and annotation scopes approved for ingestion."
+      ],
+      "authorization_ownership": "customer_owned_credential",
+      "canonical_component": "src/fyralis/ingestion/grafana.py",
+      "canonical_owner": "evidence",
+      "company_admin_required_by_current_catalog": true,
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "actual alert occurrences require public signed webhook configuration; domain/ingress deferred",
+        "saved G1 was absent from the approved one-day window; G2 is independently qualified",
+        "live provider revocation/expiry and representative load remain unqualified"
+      ],
+      "implemented_current_scope": "managed credential projection, cold selection recovery, exact scope, native annotations/canonical/grounding/current admission and versioned valid-empty completion",
+      "internal_remaining": [
+        "Target-cloud deployment/security, representative load and final release closure remain shared work; these local proofs do not close them."
+      ],
+      "live_qualification_scope": "human-created annotation through actual scheduled provider poll, raw custody, normalization, canonical native reads, primary grounding and READY route; ordinary postrestart recapture preserved canonical identity",
+      "onboarding": "deployed_source_owned_handlers_and_native_lifecycle_qualified_local",
+      "onboarding_family": "grafana",
+      "pre_think": "live_scoped_local_qualified",
+      "provider_documentation": "https://grafana.com/docs/grafana/latest/administration/service-accounts/",
+      "remaining_qualification": [
+        "actual alert occurrences require public signed webhook configuration; domain/ingress deferred",
+        "saved G1 was absent from the approved one-day window; G2 is independently qualified",
+        "live provider revocation/expiry and representative load remain unqualified"
+      ],
+      "retained_live_receipts": [
+        "docs/reports/artifacts/source-batch-local-prethink-qualification-20261117-v30.json"
+      ]
+    },
+    "hibob": {
+      "activation_binding": "src/fyralis/app/source_activation_hibob.py",
+      "authority_boundary_and_prerequisites": [
+        "A HiBob administrator who can create a read-only service user.",
+        "Employee profile fields and people scope approved for ingestion."
+      ],
+      "authorization_ownership": "customer_owned_credential",
+      "canonical_component": "src/fyralis/app/bounded_source_ingestion_capability.py",
+      "canonical_owner": "evidence",
+      "company_admin_required_by_current_catalog": true,
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "HiBob administrator account; partner approval only for distributed OAuth"
+      ],
+      "internal_remaining": [],
+      "live_qualification_scope": "no_current_full_flow_live_qualification",
+      "onboarding": "guided_managed_v31_deployed_native_correction_qualified_live_check_pending",
+      "onboarding_family": "hibob",
+      "pre_think": "selected_current_profiles_fields_grounding_READY_factory_projection_successor_and_retained_normalized_recovery_qualified",
+      "provider_documentation": "https://apidocs.hibob.com/docs/api-service-users",
+      "retained_live_receipts": [],
+      "live_qualified": false,
+      "current_live_blockers": [
+        "User confirmed no authorized test account."
+      ],
+      "native_progress_record": "chat-hr-prethink-native-progress-20261117.json",
+      "qualification_boundary": "Synthetic provider responses with real local PostgreSQL/nonowner roles; actual v31 workload/setup readiness and credential owner mounts; not live provider production proof."
+    },
+    "jira": {
+      "activation_binding": "src/fyralis/app/source_activation_jira.py",
+      "approved_admin_ingestion_scope_complete_locally": true,
+      "authority_boundary_and_prerequisites": [
+        "A Jira Cloud administrator who can authorize the Fyralis 3LO app.",
+        "The grant remains limited to projects and issues visible to that Atlassian user, including issue-security restrictions; choose the exact site and projects."
+      ],
+      "authorization_ownership": "customer_owned_app",
+      "canonical_component": "src/fyralis/app/jira_ingestion_capability.py",
+      "canonical_owner": "evidence",
+      "company_admin_required_by_current_catalog": true,
+      "completed_this_run": [
+        "Reuse sole canonical owner, exact grounding, governed authorization and native queue APIs; no Think execution.",
+        "Source-owned default authority projections and source-scoped managed catalog/grounding; exact-role tenant isolation and immediate current-use pause/read/claim fencing.",
+        "Persist typed authority before acquisition and bind enabled artifact to exact protected approved configuration.",
+        "Initialize absent shared project authority independently from issue revision ordering; retain explicit project/scope controls and atomic per-item snapshot projection.",
+        "Preserved original database, migrated213to228, native rotating refresh with staged/mounted successor and actual Administer Jira verification.",
+        "Native successor2 under pinned credential handoff retires predecessor; same3projects, fresh9-item rich-work canary, explicit approval and activation.",
+        "Managed generation-bound updated-watermark acquisition; preserved predecessor raw/checkpoints; provider metadata/ADF and canonical comment correction with audited bounded redrive.",
+        "Exact source-runtime database policy and native tenant-bound UI/poll factories; independently verified installation-generation head promotion.",
+        "Observed ADF code formatting corrected across issue/comment/legacy consumers; two original rejected description pages recovered through audited bounded redrive with original raw/DLQ/offsets preserved.",
+        "Actual initial A1 and post-activation A2 description markers reach current canonical READY;3predecessor and1superseded rows denied under native single/bulk/visible-ID/route reads.",
+        "Provider-free current-employee read core: exact nonowner native/HTTP allow\u2192employee-specific revocation/removal\u2192explicit correction, retaining service state; no employee endpoint composed.",
+        "Current containment checked before comments; bounded metadata403/404 and complete comment absence produce sealed UNKNOWN rather than fabricated deletion.",
+        "Verified durable issue ceilings, partial/replay/audited-reset history, captured-at comment access ordering, same-revision explicit restoration, BACKFILL/LIVE child ownership and dynamic initial completion.",
+        "Native ACTION_REQUIRED GET renders explicit reconnect/review and narrowed-scope canary/approval correction; actual generation2 automatic expiry refresh3to4 and six-role restart preserve current canonical content."
+      ],
+      "design_partner_ready": false,
+      "employee_access": {
+        "external_blocker": "no authorized disposable second employee account",
+        "implemented": "bounded uncached employee object verifier and native reader core; unwired",
+        "internal_remaining": [
+          "Compose authenticated employee sessions and verified provider-account linking with managed per-user OAuth custody/refresh/revocation/reconnect.",
+          "Route every employee-serving retrieval/read surface through verified current access; qualify least-privilege select-only serving role.",
+          "Extend and qualify private/DM/files/thread replies and representative Jira issue/comment security; no full employee-isolation or production readiness claim."
+        ],
+        "live_qualified": false,
+        "proof": "docs/reports/artifacts/jira-slack-employee-access-core-20261115.json",
+        "provider_free_qualified": true,
+        "qualified_core_objects": [
+          "issues",
+          "comments"
+        ],
+        "resume_requires_new_user_instruction": true,
+        "status": "human_deferred_preserved_unwired"
+      },
+      "external_requirements_not_verified_this_run": [
+        "App distribution/approval and representative partner account/access remain unverified; existing test grant refreshed successfully without new consent."
+      ],
+      "internal_remaining": [
+        "Shared target-cloud/admin identity/release/security/restore/representative-load qualification remains required before cloud production readiness."
+      ],
+      "live_qualification_scope": "generation2_real_provider_raw_SHA_normalization_canonical_current_READY_managed_restart",
+      "live_unqualified": [
+        "Representative partner permissions/removal/regrant and enterprise coverage; no second employee accounts."
+      ],
+      "onboarding": "native_UI_connected_scope_canary_approval_activation_recovery_qualified",
+      "onboarding_family": "jira",
+      "post_v15_current_read_and_raw_custody": "reverified_approved_local_scope",
+      "pre_think": "approved_scope_local_managed_current_service_principal_qualified_not_cloud_or_employee_acl",
+      "provider_documentation": "https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/",
+      "qualified_scope": "3 selected projects; one real known issue and its comments;7day initial history",
+      "retained_live_receipts": [
+        "docs/reports/jira-slack-connected-qualification-20261115.md",
+        "docs/reports/artifacts/jira-slack-connected-local-proof-20261115.json",
+        "docs/reports/jira-slack-admin-ingestion-closure-20261115.md",
+        "docs/reports/artifacts/jira-slack-admin-ingestion-proof-20261115.json"
+      ],
+      "typed_transport_recovery": "scoped_HTTP_and_native_worker_supervisor_qualified_after_wrapping_repair"
+    },
+    "miro": {
+      "activation_binding": "src/fyralis/app/source_activation_miro.py",
+      "authority_boundary_and_prerequisites": [
+        "A trusted company operator authorizes an installed Miro team; token team/user identity is verified, not an independent company-admin-role assertion.",
+        "Only authorizer-visible boards in that team and explicit reviewed board selection are ingested; one configured Miro team is currently supported.",
+        "Other teams/private boards require additional provider grants/sharing; Enterprise Content Admin metadata does not itself grant private content.",
+        "Customer-owned app uses expiring tokens chosen at creation, boards:read and the exact deployment callback; outside-developer-team installation may require sharing/team approval."
+      ],
+      "authorization_ownership": "customer_owned_app",
+      "budget_recovery": "v26 per-durable-cycle HTTP context renewal and v27 explicit provider-verified recovery deployed. Native4cycles preserve bounds/retry/auth; real originalcycle resumes to4normalization/currentREADY, active polling replacement preserves DONEcheckpoint and canonicalIDs. Long-duration production incidence not measured. Next ordinary post-restart cycle16:00:04..16:00:14 yields4new captures/normalization receipts, same4current authorizedREADY and unchanged canonicalIDs;164durable capture rows.",
+      "canonical_component": "src/fyralis/app/miro_ingestion_capability.py",
+      "canonical_identity_semantics": "Stable immutable canonical IDs and original grounding-work IDs are intentionally reused only after fresh exact generation2 raw/normalization witnesses and current generation2 authorization heads. Retired generation1 producer/checkpoint authority is still denied.",
+      "canonical_owner": "evidence",
+      "checkpoint_recovery": "v24 one-file existing-checkpoint-owner repair: native publish-before-advance and producer-crash/restart/new-offset idempotence, strict noACK negatives; real ordinary postdeploy cycle and4current native read/READY/authorized routes, zero raw lag/restarts at13:45UTC. No live fault injection claim.",
+      "company_admin_required_by_current_catalog": true,
+      "current_live_checkpoint": {
+        "M1_raw_and_current": true,
+        "authorized_ready_routes": 4,
+        "current_evidence": 4,
+        "generation": 2,
+        "normalized_receipts_current_generation": 4,
+        "prior_generation1_forced_rotation_and_actual_restart_qualified": true,
+        "raw_sha_verified_current_generation": 4,
+        "resolved_primary_groundings": 4,
+        "retired_generation1_producer_and_checkpoint_claims_denied": true,
+        "route_attempts": 0,
+        "same_canonical_ids_revalidated": true,
+        "selected_boards": 1,
+        "total_evidence_revisions": 7
+      },
+      "current_source_state": "healthy_generation2_same_reviewed_board_after_verified_recovery",
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "Applicable outside-developer-team distribution/team approval and enterprise visibility cases."
+      ],
+      "internal_remaining": [
+        "Available selected-board onboarding/backfill/live/update/forced refresh/projection/restart/reviewed successor correctness is live-qualified; natural expiry/unexpected external revocation and representative broader content/pagination/load remain separate unqualified cases.",
+        "Shared target-cloud/admin-auth/managed-secrets/security/restore/load/release closure remains."
+      ],
+      "live_qualification_scope": "local_kubernetes_real_one_board_generation1_onboarding_backfill_M1_refresh_restart_and_generation2_reviewed_successor_current_witness_fencing",
+      "native_recovery_proof": "docs/reports/artifacts/miro-publication-checkpoint-native-proof-20261116.json",
+      "onboarding": "guided_byoc_expiring_app_human_authorized_scope_canary_approval_activation_live_qualified",
+      "onboarding_family": "miro",
+      "pre_think": "live_qualified_bounded_same_board_successor_and_same_generation_verified_recovery_four_current_authorized_records",
+      "provider_documentation": "https://developers.miro.com/docs/getting-started-with-oauth",
+      "qualification_checkpoint": "docs/reports/artifacts/miro-guided-source-native-proof-20261116.json",
+      "retained_live_receipts": [
+        "docs/reports/artifacts/miro-live-baseline-prethink-proof-20261116.json",
+        "docs/reports/artifacts/miro-live-update-prethink-proof-20261116.json",
+        "docs/reports/artifacts/miro-live-credential-rotation-proof-20261116.json",
+        "docs/reports/artifacts/miro-live-reviewed-successor-prethink-proof-20261116.json",
+        "docs/reports/artifacts/miro-managed-checkpoint-recovery-proof-20261116.json",
+        "docs/reports/artifacts/miro-same-scope-managed-recovery-proof-20261116.json"
+      ],
+      "transport": "Bounded REST polling; experimental provider webhooks are retired."
+    },
+    "notion": {
+      "activation_binding": "src/fyralis/app/source_activation_notion.py",
+      "app_credential_profile": "Dedicated precreated Secret; onboarding named PATCH, poll read-only; explicit human app reuse and fresh consent, no startup import.",
+      "authority_boundary_and_prerequisites": [
+        "A Notion workspace owner who can approve the Fyralis public integration.",
+        "Notion does not grant an integration the whole workspace: select and share each approved page or data source during authorization."
+      ],
+      "authorization_ownership": "customer_owned_app",
+      "canonical_component": "src/fyralis/app/notion_ingestion_capability.py",
+      "canonical_owner": "aggregate_and_document_projection",
+      "capture_recovery": "Post-v27 active-poll replacement15:57:34UTC g9HEALTHY,14heads/18sections exact identities retained,2030complete raw attempts and18pending routes with0attempts.",
+      "company_admin_required_by_current_catalog": true,
+      "coverage_feedback": "Native typed coverage/current withdrawal/correction; formula/relation/rollup/literal/reference media and hosted block file custody supported; file columns explicit metadata-only references, no file-byte/extraction claim.",
+      "current_live_checkpoint": {
+        "M7_current_section_routes": 2,
+        "M7_raw_current_and_durable_handoff": true,
+        "N5_current_section_routes": 2,
+        "N5_raw_current_and_durable_handoff": true,
+        "current_documents": 14,
+        "current_documents_latest_formula_snapshot": 14,
+        "current_prethink_routes": 18,
+        "current_sections": 18,
+        "formula_number3_current_documents": 14,
+        "generation": 9,
+        "image": "fyralis-collaboration-qualification:v27",
+        "markers_n1_n4_current": true,
+        "observed_edit_to_handoff_seconds": 334.974875,
+        "old_generation7_fenced": true,
+        "provider_edit_precision": "minute",
+        "qualification_image": "fyralis-collaboration-qualification:v23",
+        "raw_sha_verified_at_snapshot": 4
+      },
+      "design_partner_ready": false,
+      "event_reconciliation": "Native signed metadata-only hints and durable REST reconciliation qualified; public provider event delivery remains human-deferred with ingress.",
+      "external_requirements_not_verified_this_run": [
+        "Representative partner workspace/account and broader provider authority",
+        "Public provider delivery awaits human-deferred domain/ingress"
+      ],
+      "internal_remaining": [
+        "Local fourteen-row freshness regression is qualified; representative partner load and agreed production freshness/SLO remain separate.",
+        "Remaining unoffered content types retain explicit typed coverage limits; arbitrary OCR/media extraction and a provider historical-version archive are not claimed.",
+        "Shared target-cloud/admin-auth/managed-secrets/security/restore/load/release closure remains.",
+        "Natural expiry and unexpected externally initiated revocation remain separate unqualified live cases; local successor retirement is distinct from provider revoke."
+      ],
+      "live_qualification_scope": "reviewed_generation9_selected_table_rich_v3_formula3_fourteen_current_documents_with_prior_text_table_restart_and_successor_proof",
+      "onboarding": "guided_customer_owned_app_and_projected_secret_live_qualified_generation9",
+      "onboarding_family": "notion",
+      "post_backfill_revision": "M7 true provider timestamp13:15UTC -> own closing13:20:32 -> canonical13:20:34 -> durable handoff13:20:34.975. Exact4SHA/formula3/2current section routes qualified.",
+      "pre_think": "live_qualified_current_text_table_generation9_native_rich_policy_qualified",
+      "provider_documentation": "https://developers.notion.com/guides/authorization/overview",
+      "qualification_checkpoint": "docs/reports/artifacts/notion-rich-source-closure-native-proof-20261116.json",
+      "qualification_report": "docs/reports/notion-coverage-recovery-qualification-20261116.md",
+      "remote_revocation": "live_human_product_disconnect_reauthorize_and_native_old_generation_fence_qualified; unexpected_remote_revocation_and_independent_old_token_probe_not_claimed",
+      "retained_live_receipts": [
+        "docs/reports/artifacts/notion-managed-live-prethink-proof-20261115.json",
+        "docs/reports/artifacts/notion-live-n5-formula-prethink-proof-20261116.json",
+        "docs/reports/artifacts/notion-live-freshness-prethink-proof-20261116.json"
+      ]
+    },
+    "signal": {
+      "activation_binding": null,
+      "authority_boundary_and_prerequisites": [
+        "A Signal account that can approve a dedicated signal-cli linked device.",
+        "Conversations approved for the bounded unofficial-client deployment."
+      ],
+      "authorization_ownership": "externally_unsupported",
+      "canonical_component": "src/fyralis/app/native_chat_ingestion_capability.py",
+      "canonical_owner": "evidence",
+      "company_admin_required_by_current_catalog": false,
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "no official enterprise or bot ingestion API"
+      ],
+      "internal_remaining": [
+        "Implement durable activation/acquisition and raw-to-canonical operational composition; setup UI/native components are insufficient.",
+        "Implement and qualify deterministic grounding for this source primary claim; default is now explicitly unconfigured rather than Jira.",
+        "Compose approved catalog/current-authority projection and supervised bounded grounding/authorization through durable route eligibility, including pause/removal/revocation.",
+        "Fresh final-composition proof of UI-to-live/backfill, pagination, restart/replay, credential expiry/revoke/reconnect, deletion/access narrowing and tenant isolation (employee serving human-deferred)."
+      ],
+      "live_qualification_scope": "no_current_full_flow_live_qualification",
+      "onboarding": "unavailable_unsupported",
+      "onboarding_family": "signal",
+      "pre_think": "not_closed",
+      "provider_documentation": "https://support.signal.org/hc/en-us/articles/360007320551-Linked-Devices",
+      "retained_live_receipts": []
+    },
+    "slack": {
+      "activation_binding": "src/fyralis/app/source_activation_slack.py",
+      "approved_admin_ingestion_scope_complete_locally": true,
+      "authority_boundary_and_prerequisites": [
+        "A Slack administrator who can approve the Fyralis app, followed by authorization from the member whose visible conversations will be discovered.",
+        "This user-token flow is not an Enterprise Discovery API grant: it cannot expose private channels or direct messages the authorizing member cannot access."
+      ],
+      "authorization_ownership": "customer_owned_app",
+      "broader_internal_remaining": [
+        "Private/DM earlier-message edit/delete and file lifecycle Events handlers are unsupported; qualify any expanded offered scope before claiming full Slack coverage."
+      ],
+      "canonical_component": "src/fyralis/app/slack_ingestion_capability.py",
+      "canonical_owner": "evidence",
+      "company_admin_required_by_current_catalog": true,
+      "completed_this_run": [
+        "Reuse sole canonical owner, exact grounding, governed authorization and native queue APIs; no Think execution.",
+        "Source-owned default authority projections and source-scoped managed catalog/grounding; exact-role tenant isolation and immediate current-use pause/read/claim fencing.",
+        "Required files:read with actionable fresh-authorization feedback; exact official file-download origin under unchanged byte/request and authority controls.",
+        "Customer completed rotating user authorization including files:read; real distinct Signing Secret projected and version1 mounted/active.",
+        "Native selection of6publicchannels, empty7day canary, approval/activation generation4; empty canary is configuration-only proof.",
+        "Actual fresh initial message traversed S3 custody, normalization, canonical persistence, managed grounding and current-authorized pre-Think reads.",
+        "Guided callback/rotation/signing configuration, actionable OAuth/projection errors and reachable Connect Slack; top-level user refresh parsing and one-use successor custody proof.",
+        "Actual post-activation new-message A3 reaches canonical READY after managed-role restart; initial A1 head hash unchanged.",
+        "Exact nonowner signed synthetic webhook composition covers HMAC/duplicate/pause/resume and foreign-artifact rejection+correction; public provider webhook remains unqualified.",
+        "Managed poll successor uptake and initial/forced-refresh old-generation fences pass actual nonowner store composition.",
+        "Provider-free current-employee read core: exact nonowner native/HTTP allow\u2192employee-specific revocation/removal\u2192explicit correction, retaining service state; no employee endpoint composed.",
+        "Actual native rotating grant1to2 under Secret custody confirmed by ordinary managed poll; finite HTTP200 auth errors share one refresh bound with HTTP401.",
+        "Native user completed successor5 OAuth,6publicchannels,2item canary/review/activation; two older-provenance work items freshly provider-recaptured to current READY.",
+        "Exact nonowner cold expired projection fences only failed source, explicit successor correction restores it; poll/webhook/preThink resolve latest protected approved generation without predecessor fallback.",
+        "Managed internal webhook verifies challenge/signature/retry and locally signed actual A2content replay, preserving canonical dedup; signed lifecycle signals are custody-only, not ambiguous predecessor revocation commands."
+      ],
+      "design_partner_ready": false,
+      "employee_access": {
+        "external_blocker": "no authorized disposable second employee account",
+        "implemented": "bounded uncached employee object verifier and native reader core; unwired",
+        "internal_remaining": [
+          "Compose authenticated employee sessions and verified provider-account linking with managed per-user OAuth custody/refresh/revocation/reconnect.",
+          "Route every employee-serving retrieval/read surface through verified current access; qualify least-privilege select-only serving role.",
+          "Extend and qualify private/DM/files/thread replies and representative Jira issue/comment security; no full employee-isolation or production readiness claim."
+        ],
+        "live_qualified": false,
+        "proof": "docs/reports/artifacts/jira-slack-employee-access-core-20261115.json",
+        "provider_free_qualified": true,
+        "qualified_core_objects": [
+          "public_channel_top_level_messages"
+        ],
+        "resume_requires_new_user_instruction": true,
+        "status": "human_deferred_preserved_unwired"
+      },
+      "external_requirements_not_verified_this_run": [
+        "Owned public endpoint/domain deferred by user; real Slack Events API challenge/edit/delete/retry delivery not qualified.",
+        "App distribution/enterprise discovery coverage not qualified; this run selects6publicchannels only."
+      ],
+      "internal_remaining": [
+        "Shared target-cloud/admin identity/release/security/restore/representative-load qualification remains required before cloud production readiness."
+      ],
+      "live_qualification_scope": "generation5_real_provider_raw_SHA_normalization_canonical_current_READY_managed_restart",
+      "live_unqualified": [
+        "Representative partner permissions/removal/regrant and enterprise coverage; no second employee accounts.",
+        "Actual public Events API push/challenge/retry/edit/delete remains human-deferred with domain.",
+        "Private/DM/files, enterprise discovery, real provider uninstall/revocation and12hour natural Slack expiry not live qualified; semantic recovery is native provider-free proof."
+      ],
+      "onboarding": "native_UI_connected_scope_canary_approval_activation_recovery_qualified",
+      "onboarding_family": "slack",
+      "post_v15_current_read_and_raw_custody": "reverified_approved_local_scope",
+      "pre_think": "approved_scope_local_managed_current_service_principal_qualified_not_cloud_or_employee_acl",
+      "provider_documentation": "https://api.slack.com/authentication/oauth-v2",
+      "qualified_scope": "6 public channels;2 actual current message heads; one superseded revision",
+      "retained_live_receipts": [
+        "docs/reports/jira-slack-connected-qualification-20261115.md",
+        "docs/reports/artifacts/jira-slack-connected-local-proof-20261115.json",
+        "docs/reports/jira-slack-admin-ingestion-closure-20261115.md",
+        "docs/reports/artifacts/jira-slack-admin-ingestion-proof-20261115.json"
+      ],
+      "typed_transport_recovery": "scoped_HTTP_and_native_worker_supervisor_qualified_after_wrapping_repair"
+    },
+    "telegram": {
+      "activation_binding": "src/fyralis/app/source_activation_telegram.py",
+      "authority_boundary_and_prerequisites": [
+        "A human Telegram account available for QR or phone verification.",
+        "Chats selected with the required audience and direct-message consent."
+      ],
+      "authorization_ownership": "customer_account_session",
+      "canonical_component": "src/fyralis/app/native_chat_ingestion_capability.py",
+      "canonical_owner": "evidence",
+      "company_admin_required_by_current_catalog": false,
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "explicit authorization by each account whose chats are selected"
+      ],
+      "internal_remaining": [
+        "Complete real UI retry through canonical/pre-Think and targeted worker restart; native startup fix is not live qualification."
+      ],
+      "live_qualification_scope": "earlier_local_live_canonical_not_current_deployment",
+      "onboarding": "guided_managed_v31_deployed_native_correction_qualified_live_check_pending",
+      "onboarding_family": "telegram",
+      "pre_think": "managed_V2_READY_controls_reviewed_successor_guided_app_custody_raw_normalized_control_retirement_and_active_mount_correction_qualified",
+      "provider_documentation": "https://core.telegram.org/tdlib/getting-started",
+      "retained_live_receipts": [],
+      "live_qualified": false,
+      "current_live_blockers": [
+        "User authorized own account and disposable content; UI account authentication, selected-context consent and connected qualification pending."
+      ],
+      "native_progress_record": "chat-hr-prethink-native-progress-20261117.json",
+      "qualification_boundary": "Synthetic provider responses with real local PostgreSQL/nonowner roles; actual v31 workload/setup readiness and credential owner mounts; not live provider production proof."
+    }
+  },
+  "think_enabled": false,
+  "deployed_migration_count": 245,
+  "deployed_role_images": {
+    "onboarding": "fyralis-collaboration-qualification:v32",
+    "poll": "fyralis-collaboration-qualification:v32",
+    "other_seven_roles": "fyralis-collaboration-qualification:v31"
+  },
+  "producer_image_digest": "sha256:3b53fb40570b67199db87bfcd9275d35624302ac5c313c2c0495a5b1c3ee3022"
+}

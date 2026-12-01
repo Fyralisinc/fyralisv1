@@ -1,0 +1,57 @@
+{
+  "artifact_sha256_basis": "content-safe qualification summary; private receipts remain outside Git",
+  "canonical_evidence": {
+    "access_compartments": 12,
+    "append_receipts": 150,
+    "evidence_count": 150,
+    "evidence_identity_digest": "b2f3bcfb1f079ccd23f083853d3dfb62e4b854689f08a1e0aeb5e6bbafd1c694",
+    "message_count": 150,
+    "source_descriptors": 1
+  },
+  "coordinator": {
+    "control_complete": 49,
+    "durable_delivery_count": 199,
+    "evidence_stored_pending_grounding": 150,
+    "normalized_delivery_receipts": 150,
+    "quarantined": 0
+  },
+  "coverage": {
+    "inaccessible": 8,
+    "observed": 53,
+    "unsupported": 4
+  },
+  "live_receipt_sha256": "a5a86df1de3405d9effc15cc234d9c8c2ea3823e5ee8421574b72966a77d4f0c",
+  "model_or_think_runs": 0,
+  "normalization": {
+    "controls": 49,
+    "dlq": 0,
+    "normalized_envelopes": 150,
+    "output_signature_digest": "31991ee6d46ef2ba0844166c55be5925482eb443aa2e3ab08d828e85dab6479c",
+    "raw_delivery_receipts": 49
+  },
+  "provider": {
+    "guild_count": 1,
+    "provider_identities_redacted": true,
+    "trusted_observed_message_channels": 13
+  },
+  "provider_off_replay": {
+    "credential_present": false,
+    "evidence_writes": 0,
+    "normalization_output_count": 199,
+    "provider_calls": 0,
+    "receipt_sha256": "2eb2bd3c67935b23c29e29ded926e58d38252c81b8fe4d28864f2212b2b0c19d"
+  },
+  "raw_custody": {
+    "confirmed_pages": 49,
+    "page_digest": "cd9d17e022d1d22d79d6c086ecbb470aabf2a32dbf7d5c7406bc4c4f50a374ad"
+  },
+  "route_state": {
+    "grounding_work_pending": 150,
+    "route_outbox_pending": 150,
+    "route_readiness": 150
+  },
+  "schema_version": "discord-native-coordinator-live-summary-v1",
+  "shared_coordinator_delivery": true,
+  "source": "discord",
+  "tenant_namespace": "native-ingestion-live-discord-coordinator-v1"
+}

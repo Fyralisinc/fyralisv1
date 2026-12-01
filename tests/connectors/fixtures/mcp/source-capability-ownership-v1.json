@@ -1,0 +1,123 @@
+{
+  "schema_version": "source-capability-ownership-v1",
+  "source": "fireflies",
+  "capabilities": [
+    {
+      "capability": "connection",
+      "active_owner": "native",
+      "shadow_owner": null,
+      "qualifications": [],
+      "selected_mcp_qualification_id": null,
+      "native_path_status": "preserved",
+      "native_retirement_approval": null
+    },
+    {
+      "capability": "resource_discovery",
+      "active_owner": "native",
+      "shadow_owner": null,
+      "qualifications": [],
+      "selected_mcp_qualification_id": null,
+      "native_path_status": "preserved",
+      "native_retirement_approval": null
+    },
+    {
+      "capability": "historical_backfill",
+      "active_owner": "native",
+      "shadow_owner": "mcp",
+      "qualifications": [
+        {
+          "schema_version": "capability-qualification-v1",
+          "qualification_id": "qualification-historical_backfill",
+          "source": "fireflies",
+          "capability": "historical_backfill",
+          "owner": "mcp",
+          "level": "provider_free",
+          "profiles": [
+            {
+              "service": "fireflies",
+              "profile_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "parity_proven": false,
+          "proof_reference": "proof://fireflies/historical_backfill",
+          "proof_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ],
+      "selected_mcp_qualification_id": "qualification-historical_backfill",
+      "native_path_status": "preserved",
+      "native_retirement_approval": null
+    },
+    {
+      "capability": "incremental_scan",
+      "active_owner": "native",
+      "shadow_owner": null,
+      "qualifications": [],
+      "selected_mcp_qualification_id": null,
+      "native_path_status": "preserved",
+      "native_retirement_approval": null
+    },
+    {
+      "capability": "live_wakeup",
+      "active_owner": "native",
+      "shadow_owner": null,
+      "qualifications": [],
+      "selected_mcp_qualification_id": null,
+      "native_path_status": "preserved",
+      "native_retirement_approval": null
+    },
+    {
+      "capability": "item_hydration",
+      "active_owner": "native",
+      "shadow_owner": null,
+      "qualifications": [],
+      "selected_mcp_qualification_id": null,
+      "native_path_status": "preserved",
+      "native_retirement_approval": null
+    },
+    {
+      "capability": "attachments",
+      "active_owner": "native",
+      "shadow_owner": null,
+      "qualifications": [],
+      "selected_mcp_qualification_id": null,
+      "native_path_status": "preserved",
+      "native_retirement_approval": null
+    },
+    {
+      "capability": "reconciliation",
+      "active_owner": "native",
+      "shadow_owner": null,
+      "qualifications": [],
+      "selected_mcp_qualification_id": null,
+      "native_path_status": "preserved",
+      "native_retirement_approval": null
+    },
+    {
+      "capability": "deletion_revocation",
+      "active_owner": "native",
+      "shadow_owner": null,
+      "qualifications": [],
+      "selected_mcp_qualification_id": null,
+      "native_path_status": "preserved",
+      "native_retirement_approval": null
+    },
+    {
+      "capability": "fresh_retrieval",
+      "active_owner": "native",
+      "shadow_owner": null,
+      "qualifications": [],
+      "selected_mcp_qualification_id": null,
+      "native_path_status": "preserved",
+      "native_retirement_approval": null
+    },
+    {
+      "capability": "canonical_writer",
+      "active_owner": "shared_pipeline",
+      "shadow_owner": null,
+      "qualifications": [],
+      "selected_mcp_qualification_id": null,
+      "native_path_status": "not_applicable",
+      "native_retirement_approval": null
+    }
+  ]
+}

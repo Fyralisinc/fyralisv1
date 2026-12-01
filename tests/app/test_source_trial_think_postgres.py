@@ -28,7 +28,7 @@ from fyralis.semantic_loop import (
     SemanticTurnRequest,
     SemanticTurnResponse,
 )
-from tests.support.app_source_trial_postgres import _slack_observation, _spool
+from tests.app.test_source_trial_postgres import _slack_observation, _spool
 
 
 def _sha256(path: Path) -> str:
@@ -131,7 +131,9 @@ def test_think_preflight_rejects_a_batch_that_cannot_fit_bootstrap_context(
     tmp_path: Path,
 ) -> None:
     observations = tuple(
-        value.model_copy(update={"payload": value.payload.model_copy(update={"text": "x" * 8000})})
+        value.model_copy(
+            update={"payload": value.payload.model_copy(update={"text": "x" * 30_000})}
+        )
         for value in (_slack_observation(i) for i in range(3))
     )
     spool = _spool(tmp_path / "spool", observations)
@@ -145,7 +147,7 @@ def test_think_preflight_rejects_a_batch_that_cannot_fit_bootstrap_context(
             assimilation_batch_size=3,
         ),
     )
-    with pytest.raises(TrialSourceImportError, match="mandatory bootstrap context"):
+    with pytest.raises(TrialSourceImportError, match="mandatory bootstrap limit"):
         TrialThinkPlannerV1(connection_factory).freeze(
             tmp_path / "import.json",
             _sha256(tmp_path / "import.json"),

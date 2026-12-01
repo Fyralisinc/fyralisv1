@@ -1,0 +1,42 @@
+{
+  "status": "prepared; no model contacts yet",
+  "profile": {
+    "model": "gpt-6-sol",
+    "reasoning_effort": "medium",
+    "calls": 10,
+    "reported_input_token_threshold": 2000000,
+    "input_bytes": 30000000,
+    "wall_seconds": 1500,
+    "per_contact_timeout_seconds": 240
+  },
+  "authority": "Direct user request to prove both precision fixes with real models and keep the run bounded",
+  "scope": "One fresh empty synthetic-company database and one inquiry with a separately simulated employee answer and later exact correction; no original company data, old allowance or paused run is modified",
+  "driver_sha256": "239859b6da7e3174a96d7483072476d8d5a1dcb24fe5f0938814511fd2d5319e",
+  "stages": [
+    "native initial report intake",
+    "model chooses useful primary inquiry",
+    "independent employee simulation with withheld notes",
+    "native reply intake and same-inquiry learning",
+    "colleague cited Ask",
+    "native exact correction intake and same-inquiry learning",
+    "colleague cited Ask after correction",
+    "fresh-process model-blocked saved review/answer authorization",
+    "one independent model precision/value review"
+  ],
+  "acceptance": [
+    "occurrence unassigned until explicit correction",
+    "reported practice not promoted to documented/approved procedure",
+    "correction identifies Line 3 without resolving unsupported completion/readiness claims",
+    "primary and follow-up questions remain useful",
+    "consequential knowledge gain survives into current State/inquiry and cited colleague answers"
+  ],
+  "limits": [
+    "simulated employee, not real employee elicitation",
+    "later correction supplied as new voluntary evidence, not claimed to be elicited by follow-up",
+    "one study cannot establish general reliability or measured factory value"
+  ],
+  "cleanup": "Preserve native/model/quality/cold receipts then retire owned synthetic DB after exact OID/client checks and final absence; no blind retry or allowance reopening",
+  "original_explanation_and_private_notes": "Exact same inputs as the prior independently reviewed walkthrough; the later explicit Line 3 correction is new withheld evidence",
+  "employee_simulation": "Same neutral instruction as the original walkthrough; original private notes withheld from inquiry author",
+  "exercise_requirement": "Independent reviewer must confirm each ambiguity actually reached the candidate; avoiding an unexercised error is not a passed regression"
+}

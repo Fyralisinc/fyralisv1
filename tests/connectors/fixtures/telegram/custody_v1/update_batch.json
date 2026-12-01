@@ -1,0 +1,15 @@
+{
+  "account_user_id": 900000001,
+  "chat_id": null,
+  "chat_ids": [
+    -100103
+  ],
+  "complete": true,
+  "item_count": 1,
+  "method": "update_batch",
+  "next_cursor": null,
+  "protocol_version": 1,
+  "provider_payload_base64": "eyJ1cGRhdGVzIjpbeyJjaGF0X2lkIjotMTAwMTAzLCJtZXNzYWdlX2lkIjo3MDAyLCJ0eXBlIjoibmV3X21lc3NhZ2UifV19",
+  "provider_payload_sha256": "1fbb7e902aeb12510262a47337df8602470df0a60884f2b06816a7b37ebaea73",
+  "request_cursor": "updates:41"
+}

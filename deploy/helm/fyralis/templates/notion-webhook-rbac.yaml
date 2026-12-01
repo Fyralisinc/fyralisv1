@@ -1,0 +1,32 @@
+{{- if .Values.notionWebhookSetup.enabled }}
+{{- $name := include "fyralis.resourceName" (dict "root" . "suffix" "webhook-api") }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "fyralis.labels" . | nindent 4 }}
+    fyralis.io/role: "webhook-api"
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: [{{ .Values.notionWebhookSetup.signingSecretName | quote }}]
+    verbs: ["patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "fyralis.labels" . | nindent 4 }}
+    fyralis.io/role: "webhook-api"
+subjects:
+  - kind: ServiceAccount
+    name: {{ $name }}
+    namespace: {{ .Release.Namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ $name }}
+{{- end }}

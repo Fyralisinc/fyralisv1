@@ -3,9 +3,8 @@ import pytest
 from fyralis.foundation import RunId
 from fyralis.semantic_loop import GoalGraphConflict, GoalRelation, GoalRoute, PostgresGoalGraphStore
 from fyralis.semantic_loop.goal_graph import GoalGraphError
+from tests.goals.test_goal_store import scenario as scenario
 from tests.retrieval.conftest import bind_objects, commit_evidence, principal
-
-pytest_plugins = ("tests.goals.test_goal_store",)
 
 
 def _publish_goals(store, tenant, viewer, run, op):
@@ -82,6 +81,27 @@ def test_graph_write_is_versioned_idempotent_and_scoped(scenario, connection_fac
             relation=relation,
             expected_version=0,
         )
+
+
+def test_empty_graph_authorizes_goal_without_reloading_absent_endpoints(
+    scenario, connection_factory, monkeypatch
+):
+    tenant, viewer, _, context, store, run, op, *_ = scenario
+    _publish_goals(store, tenant, viewer, run, op)
+    graph = PostgresGoalGraphStore(connection_factory)
+    original = graph._visible_goals
+    reads = []
+
+    def record_read(*args, **kwargs):
+        reads.append(args[3])
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(graph, "_visible_goals", record_read)
+    empty = graph.load(tenant, viewer, context.snapshot, goal_id="goal-atlas")
+    assert not empty.relations and not empty.routes
+    assert reads == [("goal-atlas",)]
+    with pytest.raises(GoalGraphConflict):
+        graph.load(tenant, viewer, context.snapshot, goal_id="absent-goal")
 
 
 def test_active_graph_cycles_are_rejected_at_persistence_boundary(scenario, connection_factory):

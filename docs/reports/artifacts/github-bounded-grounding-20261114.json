@@ -1,0 +1,79 @@
+{
+  "actor_objects_registered": 3,
+  "authorization_projection": "not_composed; no synthetic grants written",
+  "batches": [
+    {
+      "claimed": 10,
+      "completed_pending_authorization": 10,
+      "identity_parked": 0,
+      "quarantined": 0,
+      "retryable_failure": 0
+    },
+    {
+      "claimed": 10,
+      "completed_pending_authorization": 10,
+      "identity_parked": 0,
+      "quarantined": 0,
+      "retryable_failure": 0
+    },
+    {
+      "claimed": 10,
+      "completed_pending_authorization": 10,
+      "identity_parked": 0,
+      "quarantined": 0,
+      "retryable_failure": 0
+    },
+    {
+      "claimed": 10,
+      "completed_pending_authorization": 10,
+      "identity_parked": 0,
+      "quarantined": 0,
+      "retryable_failure": 0
+    },
+    {
+      "claimed": 5,
+      "completed_pending_authorization": 5,
+      "identity_parked": 0,
+      "quarantined": 0,
+      "retryable_failure": 0
+    }
+  ],
+  "coordinator_image_manifest": "sha256:b42e3bab02770ac018e97bdc6bc0f5684301b84a6dcda457ad40e9c9fdc3ced4",
+  "current_authority_generation": 2,
+  "fresh_normalized_deliveries_after_rollout": [
+    [
+      "EVIDENCE_STORED_PENDING_GROUNDING",
+      54
+    ]
+  ],
+  "harness_initial_failure": "string claim IDs compared with integer provider IDs; failed before object writes; compare canonical decimal IDs",
+  "pending_outbox": 45,
+  "performed_at": "2026-11-14T11:29:28.498367+00:00",
+  "pre_think_closed": false,
+  "ready_routes": 0,
+  "reference_outcomes": [
+    [
+      "actor",
+      "resolved",
+      23
+    ],
+    [
+      "primary",
+      "resolved",
+      45
+    ]
+  ],
+  "repository_objects_registered": 1,
+  "restart_claims": 0,
+  "route_release_enabled": false,
+  "schema_version": "github-bounded-grounding-qualification-v1",
+  "scope": "bounded deterministic pass over current local real-provider-origin canonical data; not supervised runtime or fresh provider revision",
+  "think_enabled": false,
+  "work_original_generations_preserved": true,
+  "work_states": [
+    [
+      "GROUNDING_COMPLETE_PENDING_AUTHORIZATION",
+      45
+    ]
+  ]
+}

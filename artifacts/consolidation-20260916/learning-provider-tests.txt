@@ -1,3 +1,0 @@
-...............................................                          [100%]
------- generated xml file: /tmp/fyralis-consolidation-learning-final.xml -------
-47 passed in 25.36s

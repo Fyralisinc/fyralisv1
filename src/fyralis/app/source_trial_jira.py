@@ -10,14 +10,15 @@ from fyralis.app.source_trial import (
     TrialCanonicalImportReceiptV3,
     TrialImportLimitsV1,
     TrialSourceImportError,
-    _atomic_receipt,
     _command,
+    _retain_import_receipt,
 )
 from fyralis.connectors import JiraTrialObservationSpoolV2
 from fyralis.evidence import Evidence, EvidenceLedger, stable_payload_digest
 from fyralis.foundation import (
     AccessLabel,
     Clock,
+    EvidenceId,
     ObjectId,
     PrincipalContext,
     PrincipalId,
@@ -35,11 +36,12 @@ from fyralis.ingestion import (
 from fyralis.objects import (
     BindEvidenceRequest,
     Mention,
+    NativeIdentityClaim,
     ObjectKind,
     ObjectRegistry,
-    RegisterObjectRequest,
     ResolutionKind,
     SourceReferenceInput,
+    admit_native_identity,
 )
 
 ConnectionFactory = Callable[[], Connection[Any]]
@@ -111,7 +113,6 @@ class JiraTrialSourceImporterV3:
             principal_id=PrincipalId("source-trial-jira-importer"),
             policy_version=1,
         )
-        registered = self._register_objects(observations, tenant_id, objects)
         corpus = hashlib.sha256()
         for candidate in candidates:
             corpus.update(stable_payload_digest(candidate).encode())
@@ -121,6 +122,8 @@ class JiraTrialSourceImporterV3:
             appended = ledger.append(candidate, str(append_command.command_id))
             appended_items.append((observation, appended.evidence))
             self._after_stage("evidence_appended")
+
+        registered = self._register_objects(tuple(appended_items), principal, objects)
 
         def bind_item(item: tuple[NormalizedObservationV2, Evidence]) -> None:
             observation, evidence = item
@@ -140,7 +143,9 @@ class JiraTrialSourceImporterV3:
                     tuple(pool.map(bind_item, batch))
         evidence_ids = [str(evidence.evidence_id) for _, evidence in appended_items]
 
-        pending, bindings, projects, issues, actors = self._audit(tenant_id, tuple(evidence_ids))
+        pending, bindings, projects, issues, actors, historical, published = self._audit(
+            tenant_id, tuple(evidence_ids)
+        )
         issue_count = sum(
             isinstance(value.payload, JiraIssueObservationPayloadV2) for value in observations
         )
@@ -164,13 +169,15 @@ class JiraTrialSourceImporterV3:
             ),
             deferred_content_count=sum(item.startswith("deferred_") for item in manifest.skips),
             pending_routes=pending,
+            historical_evidence_count=historical,
+            published_evidence_count=published,
+            evidence_ids=tuple(EvidenceId(value) for value in evidence_ids),
             planned_batches=(pending + selected.assimilation_batch_size - 1)
             // selected.assimilation_batch_size,
             assimilation_batch_size=selected.assimilation_batch_size,
             corpus_digest=corpus.hexdigest(),
         )
-        _atomic_receipt(receipt_path, receipt)
-        return receipt
+        return _retain_import_receipt(receipt_path, receipt)
 
     @staticmethod
     def _reference(
@@ -182,47 +189,68 @@ class JiraTrialSourceImporterV3:
             value=value,
         )
 
+    @classmethod
+    def _claims(cls, observation: NormalizedObservationV2) -> tuple[NativeIdentityClaim, ...]:
+        payload = observation.payload
+        claims = [
+            NativeIdentityClaim(
+                kind=ObjectKind.PROJECT,
+                canonical_name=observation.container_claim.display_name,
+                source_reference=cls._reference(observation, "jira.project.id", payload.project_id),
+            ),
+            NativeIdentityClaim(
+                kind=ObjectKind.OTHER,
+                canonical_name=observation.subject_claim.display_name,
+                source_reference=cls._reference(observation, "jira.issue.id", payload.issue_id),
+                aliases=(payload.issue_key,),
+                additional_references=(
+                    cls._reference(observation, "jira.issue.key", payload.issue_key),
+                ),
+            ),
+        ]
+        actors = (
+            (payload.reporter, payload.assignee)
+            if isinstance(payload, JiraIssueObservationPayloadV2)
+            else (payload.author,)
+        )
+        for actor in actors:
+            if actor is None:
+                continue
+            locator = f"jira:user:{actor.account_id}"
+            claims.append(
+                NativeIdentityClaim(
+                    kind=ObjectKind.PERSON,
+                    canonical_name=actor.display_name,
+                    source_reference=cls._reference(observation, "jira.user.id", actor.account_id),
+                    aliases=(locator, actor.account_id),
+                    additional_references=(cls._reference(observation, "author", locator),),
+                )
+            )
+        return tuple(claims)
+
     def _register_objects(
         self,
-        observations: tuple[NormalizedObservationV2, ...],
-        tenant_id: TenantId,
+        items: tuple[tuple[NormalizedObservationV2, Evidence], ...],
+        principal: PrincipalContext,
         objects: ObjectRegistry,
     ) -> dict[tuple[str, str], ObjectId]:
         registered: dict[tuple[str, str], ObjectId] = {}
-        for observation in observations:
-            payload = observation.payload
-            identities: list[tuple[str, str, ObjectKind, str]] = [
-                ("jira.project.id", payload.project_id, ObjectKind.PROJECT, "Jira Project"),
-                ("jira.issue.id", payload.issue_id, ObjectKind.OTHER, "Jira Issue"),
-            ]
-            if isinstance(payload, JiraIssueObservationPayloadV2):
-                identities.extend(
-                    ("jira.user.id", actor.account_id, ObjectKind.PERSON, "Jira user")
-                    for actor in (payload.reporter, payload.assignee)
-                    if actor is not None
-                )
-            elif payload.author is not None:
-                identities.append(
-                    ("jira.user.id", payload.author.account_id, ObjectKind.PERSON, "Jira user")
-                )
-            for namespace, value, kind, label in identities:
-                key = (namespace, value)
-                if key in registered:
-                    continue
-                reference = self._reference(observation, namespace, value)
-                result = objects.register(
-                    RegisterObjectRequest(
-                        tenant_id=tenant_id,
-                        kind=kind,
-                        canonical_name=f"{label} {value}",
-                        source_reference=reference,
-                    ),
+        for observation, evidence in items:
+            proof = adapt_trial_jira_evidence_v2(observation, evidence.candidate.access)
+            for claim in self._claims(observation):
+                reference = claim.source_reference
+                result = admit_native_identity(
+                    objects,
+                    evidence,
+                    principal,
+                    claim,
                     _command(
-                        "jira-register-object-v3",
-                        [str(tenant_id), str(reference.source_instance_id), namespace, value],
+                        "jira-native-identity-v1",
+                        [str(evidence.evidence_id), reference.namespace, reference.value],
                     ),
+                    source_proof=proof,
                 )
-                registered[key] = result.object.object_id
+                registered[(reference.namespace, reference.value)] = result.object.object_id
         return registered
 
     def _bind_observation(
@@ -298,13 +326,18 @@ class JiraTrialSourceImporterV3:
 
     def _audit(
         self, tenant_id: TenantId, evidence_ids: tuple[str, ...]
-    ) -> tuple[int, int, int, int, int]:
+    ) -> tuple[int, int, int, int, int, int, int]:
         with self._connect() as connection:
             rows = connection.execute(
                 """
                 SELECT route.status,
                        count(binding.binding_id) FILTER (
                            WHERE decision.resolution_kind = 'resolved'
+                             AND decision.resolver_version IN (
+                                 'trial-jira-project-source-reference-v1',
+                                 'trial-jira-issue-source-reference-v1',
+                                 'trial-jira-actor-source-reference-v1'
+                             )
                        ) AS binding_count,
                        count(binding.binding_id) FILTER (
                            WHERE decision.resolver_version =
@@ -317,31 +350,53 @@ class JiraTrialSourceImporterV3:
                        count(binding.binding_id) FILTER (
                            WHERE decision.resolver_version =
                                  'trial-jira-actor-source-reference-v1'
-                       ) AS actor_count
-                FROM evidence.route_outbox AS route
-                JOIN evidence.items AS item
-                  ON item.tenant_id = route.tenant_id AND item.evidence_id = route.evidence_id
+                       ) AS actor_count,
+                       route.event_id,
+                       (item.historical_no_semantic_route
+                        AND item.revision_order IS NOT NULL
+                        AND head.current_head_evidence_id <> item.evidence_id
+                        AND head.current_head_revision_order > item.revision_order)
+                           AS historical
+                FROM evidence.items AS item
+                JOIN evidence.source_items AS head
+                  ON head.tenant_id=item.tenant_id
+                 AND head.source_instance_id=item.source_instance_id
+                 AND head.source_item_key=item.source_item_key
+                LEFT JOIN evidence.route_outbox AS route
+                  ON item.tenant_id=route.tenant_id AND item.evidence_id=route.evidence_id
+                 AND route.reassessment_of_event_id IS NULL
                 LEFT JOIN objects.current_evidence_bindings AS binding
-                  ON binding.tenant_id = route.tenant_id
-                 AND binding.evidence_id = route.evidence_id
+                  ON binding.tenant_id = item.tenant_id
+                 AND binding.evidence_id = item.evidence_id
                 LEFT JOIN objects.evidence_binding_decisions AS decision
                   ON decision.tenant_id = binding.tenant_id
                  AND decision.binding_id = binding.binding_id
-                WHERE route.tenant_id = %s AND item.evidence_id = ANY(%s)
-                GROUP BY route.event_id, route.status
+                WHERE item.tenant_id = %s AND item.evidence_id = ANY(%s)
+                GROUP BY item.evidence_id, route.event_id, route.status,
+                         item.historical_no_semantic_route,item.revision_order,
+                         head.current_head_evidence_id,head.current_head_revision_order
                 """,
                 (str(tenant_id), list(evidence_ids)),
             ).fetchall()
         if len(rows) != len(evidence_ids):
-            raise TrialSourceImportError("Jira route count differs from imported Evidence")
-        if any(row[0] != "pending" or int(row[2]) != 1 or int(row[3]) != 1 for row in rows):
+            raise TrialSourceImportError("Jira audit does not cover exact imported Evidence")
+        if any(
+            int(row[2]) != 1
+            or int(row[3]) != 1
+            or (row[5] is None and row[6] is not True)
+            or (row[5] is not None and (row[0] not in {"pending", "published"} or row[6] is True))
+            for row in rows
+        ):
             raise TrialSourceImportError(
-                "Jira Evidence is not pending with exact Project and issue bindings"
+                "Jira Evidence requires exact Project/issue bindings and either a pending "
+                "route or proven historical suppression"
             )
         return (
-            len(rows),
+            sum(row[0] == "pending" for row in rows),
             sum(int(row[1]) for row in rows),
             sum(int(row[2]) for row in rows),
             sum(int(row[3]) for row in rows),
             sum(int(row[4]) for row in rows),
+            sum(row[5] is None for row in rows),
+            sum(row[0] == "published" for row in rows),
         )

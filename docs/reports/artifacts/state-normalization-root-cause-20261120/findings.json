@@ -1,0 +1,85 @@
+{
+  "provider_contacts": 0,
+  "database_connections": 0,
+  "production_source_changed": false,
+  "input_question": "What do the existing records establish about the release work and its current direction? Explain reported progress, relevant constraints and remaining uncertainty. What further evidence, if any, would materially improve that understanding?",
+  "saved_files": {
+    ".fyralis-local/state-normalization-reader-20261120/live-01/alpen/question-input-1.json": "ed15e2820b1582af5c5549f58332d3167a7789ae351663ae8a49cc3aa5f32ff5",
+    ".fyralis-local/state-normalization-reader-20261120/live-01/calls/call-0001-request.json": "436b006218f029c77528c5f502166085de88f78f1ae9b00ddf9d09c225dc3d40",
+    ".fyralis-local/state-normalization-reader-20261120/live-01/calls/call-0001-response.json": "88a5b09747475bcc6ea1f6c0790c49ae143e1a7b0c733c426fe3379f62dcc273",
+    ".fyralis-local/state-normalization-reader-20261120/live-01/alpen/http-answer.json": "bb727cf8c839d6b125ebf09702cf1f15d655827daab3fafd549fda5ddf453c6a",
+    ".fyralis-local/state-normalization-reader-20261120/quality.json": "d695d0db932ded86e91f860e1caa06843e0a48419012bf6414f917ccc7783002",
+    ".fyralis-local/state-normalization-reader-20261120/closed.json": "be3fad51afee1b13f0ae8cde95ec0b25665d63ead192f63d88e79d25c6229cf5"
+  },
+  "current_source": {
+    "src/fyralis/providers/answer_wire.py": "6f4d380e0cde90dc240e7607417183c75a2ae5cd1e2ceefdba509c8fc2daf831",
+    "src/fyralis/providers/product_ask_cli.py": "d2c14e2af02bc858a94e192fa80bdeedeec442c008d382346d7f3753e6d1b1bc",
+    "src/fyralis/semantic_loop/runtime.py": "e3aa6be1945dd59635a0e24932a838f6bda326b6d3980b1fe1836f126e9fd4ea",
+    "src/fyralis/semantic_loop/prompts.py": "a5e8610f11e9dc64fb8993938add6f1c9baca891a5d0c514a9ffefbb9f32fd7a"
+  },
+  "packet": {
+    "state_entries": 14,
+    "state_json_characters": 16482,
+    "raw_originals": 10,
+    "raw_original_json_characters": 39266,
+    "normalized_statement_word_counts": [
+      248,
+      148,
+      71,
+      127,
+      101,
+      41,
+      234,
+      80,
+      156,
+      107,
+      50,
+      53,
+      38,
+      135
+    ],
+    "saved_prompt_bytes": 74483,
+    "raw_history_influence": "Plausible contributor; no matched State-only live ablation has isolated its causal effect."
+  },
+  "delivered_material_witnesses": [
+    {
+      "entry": "frozen-6",
+      "dimension": "How were the 52 failed EE proof tasks to be recovered on September 4, and what outcome was reported?",
+      "statement": "On September 4, the implementer said 52 EE proof tasks were in PermanentFailure and proposed either merging PR #2273, resetting all 52 once to Pending with strata-dbtool and scaling the node up, or resetting about six at a time with scale-up, wait and scale-down cycles, estimated at eight iterations. They warned that resetting all 52 without the PR would make them fail again despite the existing concurrency budget. Their supplied recovery script required dry-run review before --force, scaling alpen-client-ee down before reset and back up after, then monitoring SP1 Explorer and node logs. If PermanentFailure recurred, operators were to scale down, export a fresh summary, identify the next head-blocking tasks and choose the next batch; the script's task keys must be refreshed before reuse. Later that day the implementer reported all proofs generated and an SAU posted to OL. The scoped recovery was reported, without independent confirmation of the exact reset path or later release merge.",
+      "status": "read_only_current_state",
+      "entry_version_id": "frozen-6-v1",
+      "effective_at": "2026-09-04T16:39:45+05:45",
+      "supporting_evidence_handles": [
+        "h_9aaf216badf30cbba5cee9fb",
+        "h_6e8d7571565c739e1061e204",
+        "h_fec0abed0dce99707c13bb2e",
+        "h_90eef16922b0d6fa3fd2f169",
+        "h_5b2aefc43b2cabb37381c9a6"
+      ]
+    },
+    {
+      "entry": "frozen-13",
+      "dimension": "How were cross-repository dependencies pinned for the 0.3 release in mid-2026?",
+      "statement": "At the July 7 core sync, Jose recapped that inter-repository dependencies were pinned by tags on both main and releases/0.3.0. His statement reports the pinning approach under discussion; the transcript does not itself establish an adopted general tagging or branch policy.",
+      "status": "read_only_current_state",
+      "entry_version_id": "frozen-13-v1",
+      "effective_at": "2026-07-07T17:45:00+05:45",
+      "supporting_evidence_handles": [
+        "h_0f7291c06fb0fd3c2b82a56a"
+      ]
+    }
+  ],
+  "observed": {
+    "recovery_selected_but_prerequisite_and_alternative_absent": true,
+    "pinning_answer_delivered_but_not_selected": true,
+    "draft_to_final_text_exact": true
+  },
+  "component_proof": {
+    "v37_condition_free_rewrite_accepted": true,
+    "complete_citations_request_no_repair": true,
+    "v36_same_rewrite_rejected": true,
+    "v36_verbatim_copy_preserves_selected_qualifications": true,
+    "v36_can_omit_other_issued_entry": true
+  },
+  "proof_limit": "Component acceptance is not native publication or a new autonomous/production trial. Saved live data locates the actual loss in the draft."
+}

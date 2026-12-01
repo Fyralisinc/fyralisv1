@@ -1,0 +1,260 @@
+{
+  "affected_guarantees": [
+    "model-host-bookkeeping-ownership",
+    "learning-provider-callback-phase-continuity",
+    "company-learning-intent-conformance",
+    "product-original-source-input-boundary",
+    "product-comparison-packet-delivery",
+    "product-context-budget-discoverability",
+    "pilot-native-interaction-qualification",
+    "goal-flow-core-continuity",
+    "goal-completed-chat-history-recovery",
+    "assimilation-learning-graceful-settlement",
+    "active-path-lifecycle-and-learning-delivery",
+    "semantic-contract-ownership"
+  ],
+  "baseline": "8467cca9",
+  "behavior_mapping": {
+    "Ask continuation and source disclosure": "Current selected owner authorized at submission, pending GET/SSE and before queue dispatch. Sources use native Evidence ACL; reporting-only profiles now have the original-reader admission their understanding view needs.",
+    "finite automation": "Default Work/Learning path preserved. Explicit reports-only mode uses same timer/settlement and stops on incomplete review; shared provider checks stop/lifetime/proof before reservation.",
+    "legacy report/request replay": "Exact legacy request digest; absent native/product Ask context excluded; historical completed results remain the same typed reader.",
+    "native inquiry and worker": "Same Identity intake, Scientific Learning, immutable report custody and canonical matching. New context hold is explicit; scoped team worker only consumes its configured owners and inquiry lineage.",
+    "old operator assertions": "Updated only no-write assertions to explicitly permit the newly installed read-only understanding operation. Identity, source withdrawal/restoration, session isolation, mutation denials and restart assertions remain.",
+    "verified team release": "NoModel default preserved; explicit processing identity, shared source cohort, named Ask grants and one bounded ledger. Installed proof closure matches the existing release inventory; full development proof additionally binds tests/evaluation."
+  },
+  "files": {
+    "scripts/company_release.py": {
+      "added_symbols": [],
+      "changed_symbols": [],
+      "removed_symbols": [],
+      "sha256": "af5c09701bfd61c9edafbbafc1352210ff2e977e1648e92b4b04579cc9fcfd04",
+      "unchanged_symbol_count": 7
+    },
+    "scripts/qualify_human_inquiries.py": {
+      "added_symbols": [],
+      "changed_symbols": [
+        "main"
+      ],
+      "removed_symbols": [],
+      "sha256": "ac49e5e1dc82877d2eee494fe626eb98e104af740d9ce7f43d22446944670780",
+      "unchanged_symbol_count": 0
+    },
+    "scripts/serve_company_preview.py": {
+      "added_symbols": [],
+      "changed_symbols": [
+        "compose_company_profile",
+        "main",
+        "preview_host",
+        "preview_host.host"
+      ],
+      "removed_symbols": [],
+      "sha256": "6a1ba141af38bc34f68e03e2bb8e6a633dd87c4be409ae06af706b9a45292780",
+      "unchanged_symbol_count": 16
+    },
+    "src/fyralis/answering/product_requests.py": {
+      "added_symbols": [],
+      "changed_symbols": [
+        "PostgresProductRequests",
+        "PostgresProductRequests._saved_answer"
+      ],
+      "removed_symbols": [],
+      "sha256": "82e66c2d78cee5c2514d73c092c0cd1ab9efe4f64025ae3591a27768e8968bc4",
+      "unchanged_symbol_count": 10
+    },
+    "src/fyralis/answering/types.py": {
+      "added_symbols": [],
+      "changed_symbols": [
+        "QuestionRequest"
+      ],
+      "removed_symbols": [],
+      "sha256": "ade53290428246ae0f54e922705557bd2c02fb08510747bbf9f9073db3ece735",
+      "unchanged_symbol_count": 12
+    },
+    "src/fyralis/app/__init__.py": {
+      "added_symbols": [],
+      "changed_symbols": [],
+      "removed_symbols": [],
+      "sha256": "93e1c8a7b9b55c763911a3a7b05da0efb8c1778deb9c9cc1f2cd01c4c2e31d40",
+      "unchanged_symbol_count": 0
+    },
+    "src/fyralis/app/capability_inquiries.py": {
+      "added_symbols": [
+        "HumanContextOption",
+        "HumanContextOptions",
+        "HumanInquiryService._open_report_inquiry",
+        "HumanInquiryService.authorize_report",
+        "HumanInquiryService.context_options",
+        "HumanInquiryService.reconsider_report",
+        "HumanProcessingHold",
+        "HumanReportNeedsContext"
+      ],
+      "changed_symbols": [
+        "HumanInquiryService.report_status",
+        "HumanInquiryService.reports",
+        "HumanInquiryService._question_owner",
+        "HumanContribution",
+        "HumanInquiryService.review_report",
+        "HumanInquiryService.process_answer",
+        "HumanReportStatus",
+        "HumanInquiryService"
+      ],
+      "removed_symbols": [],
+      "sha256": "d07ce1a3d186ceb98451c695f01992ecaaed24f102792f5b094887554128420d",
+      "unchanged_symbol_count": 25
+    },
+    "src/fyralis/app/compose.py": {
+      "added_symbols": [],
+      "changed_symbols": [
+        "compose_runtime"
+      ],
+      "removed_symbols": [],
+      "sha256": "a36c3262a280b2019d7fabb18025c82c9a4d163563064a927d41ed6ba1379480",
+      "unchanged_symbol_count": 1
+    },
+    "src/fyralis/app/goal_clarifications.py": {
+      "added_symbols": [
+        "HumanFeedbackRequest.request_digest"
+      ],
+      "changed_symbols": [
+        "HumanFeedbackRequest",
+        "HumanFeedbackRequest.meaningful",
+        "GoalClarificationService",
+        "GoalClarificationService.submit_feedback"
+      ],
+      "removed_symbols": [],
+      "sha256": "db7e6b5fd66761e343bf8f935b10f82e8e72ec4d799b711dbb01feaee24f836e",
+      "unchanged_symbol_count": 8
+    },
+    "src/fyralis/app/goal_host.py": {
+      "added_symbols": [],
+      "changed_symbols": [
+        "GoalHostPolicy"
+      ],
+      "removed_symbols": [],
+      "sha256": "c6baa3712489ff140fe017a100bc5e271e756564f85226ccab61bac816793bf4",
+      "unchanged_symbol_count": 26
+    },
+    "src/fyralis/app/human_inquiry_qualification.py": {
+      "added_symbols": [],
+      "changed_symbols": [
+        "HumanInquiryDispatchGate.__init__",
+        "source_files",
+        "HumanInquiryDispatchGate.__call__",
+        "HumanInquiryDispatchGate"
+      ],
+      "removed_symbols": [],
+      "sha256": "bc9e54a63caa4096602ebd20c888456e85c19f2a565c908202b15e08a76762e5",
+      "unchanged_symbol_count": 0
+    },
+    "src/fyralis/app/human_inquiry_worker.py": {
+      "added_symbols": [],
+      "changed_symbols": [
+        "HumanInquiryWorker.__init__",
+        "HumanInquiryWorker.run_once",
+        "HumanInquiryWorker"
+      ],
+      "removed_symbols": [],
+      "sha256": "2ebb4902cc804faf0b139440b1a45c9d884abd1d7b974be611c6bc53dec82eda",
+      "unchanged_symbol_count": 0
+    },
+    "src/fyralis/app/pilot_worker.py": {
+      "added_symbols": [],
+      "changed_symbols": [
+        "PilotAutomationLoop",
+        "PilotAutomationLoop.__init__",
+        "PilotAutomationLoop.run_once"
+      ],
+      "removed_symbols": [],
+      "sha256": "704edd53741a51bae5c8e1250ed6ddade33563b22fd6bcf5044308fdc8e05f29",
+      "unchanged_symbol_count": 4
+    },
+    "src/fyralis/product/ask.py": {
+      "added_symbols": [
+        "ProductAskHttpApp._authorize_understanding_receipt"
+      ],
+      "changed_symbols": [
+        "ProductAskRequest.coherent",
+        "ProductAskRequest",
+        "ProductAskHttpApp",
+        "ProductAskHttpApp._request_response",
+        "ProductAskHttpApp.__init__",
+        "ProductAskHttpApp.__call__",
+        "ProductAskHttpApp._start_request",
+        "ProductAskHttpApp._events"
+      ],
+      "removed_symbols": [],
+      "sha256": "3e673d315b9ce1bd0c4b9e44dcafa3ce6def21df45e88ab9157c67eac68a0427",
+      "unchanged_symbol_count": 6
+    },
+    "src/fyralis/product/availability.py": {
+      "added_symbols": [],
+      "changed_symbols": [
+        "product_availability"
+      ],
+      "removed_symbols": [],
+      "sha256": "9754f75fecc3c2abe8b568ff79226414880ab32f14c4c6f80fbf3f76921bb704",
+      "unchanged_symbol_count": 1
+    },
+    "src/fyralis/product/goals.py": {
+      "added_symbols": [],
+      "changed_symbols": [
+        "ProductGoalHttpApp.__call__",
+        "ProductGoalService",
+        "ProductGoalApiHttpApp",
+        "ProductGoalHttpApp",
+        "ProductGoalHttpApp.__init__",
+        "ProductGoalApiHttpApp.__init__",
+        "ProductGoalApiHttpApp.__call__",
+        "ProductGoalService.company_projection"
+      ],
+      "removed_symbols": [],
+      "sha256": "3a1bdb563f2ef99c02579c13b2c4a10d4cc8fd547f2d6ae7c738ce23f42eb399",
+      "unchanged_symbol_count": 77
+    },
+    "src/fyralis/product/human_inquiries.py": {
+      "added_symbols": [
+        "ProductUnderstandingHttpApp",
+        "ProductUnderstandingHttpApp.__call__",
+        "ProductUnderstandingHttpApp.__init__"
+      ],
+      "changed_symbols": [
+        "ProductHumanInquiryHttpApp",
+        "ProductHumanInquiryHttpApp.__init__",
+        "ProductHumanInquiryHttpApp.__call__"
+      ],
+      "removed_symbols": [],
+      "sha256": "c1e812304fbb59a9923f669f8afd9a491f79c1001b3f8ea36d25086dc1605c1a",
+      "unchanged_symbol_count": 1
+    },
+    "src/fyralis/semantic_loop/capability_inquiries.py": {
+      "added_symbols": [],
+      "changed_symbols": [
+        "HumanInquiryNeed"
+      ],
+      "removed_symbols": [],
+      "sha256": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "unchanged_symbol_count": 8
+    },
+    "tests/product/test_company_operator_host.py": {
+      "added_symbols": [],
+      "changed_symbols": [
+        "test_two_native_profiles_isolate_sources_correct_access_and_survive_restart",
+        "test_explicit_saved_next_read_scope_does_not_enable_native_writes"
+      ],
+      "removed_symbols": [],
+      "sha256": "b42bea7dab6902c9e0b26ca61e839ea267c22ad1c2b5eb4bf90fc83e94403c3f",
+      "unchanged_symbol_count": 9
+    },
+    "web/src/api/client.ts": {
+      "changed_symbols": [
+        "api.ask TypeScript option type only"
+      ],
+      "retained": "Runtime ask/finishAsk/recovery/pending/session/source implementations are byte-identical to baseline; only the optional typed understanding_context input is added.",
+      "sha256": "c1534bfbe174d9fc50ce953ad1cce9c4a1bf667991b3ead5055b49e6d6d511a9"
+    }
+  },
+  "gate": "scripts/qualify_human_inquiries.py includes native report/context/correction, inquiry/worker/replay, current reads/Ask authority, original-reader, contact, team/release and native Goal outcome paths. make test-learning-audit required separately before paid contact.",
+  "historical_assertions_setup_targets": "unchanged exactly after removing only whole-file fixture digests and review pointers",
+  "scope": "Context/correction, native holds, current authorized reading and Ask, agreed attention windows and explicit finite team composition. No historical migration or model/pause authority changes.",
+  "witness_file_bindings_reviewed": 356
+}

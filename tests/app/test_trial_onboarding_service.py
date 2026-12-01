@@ -1,10 +1,15 @@
 import json
 from pathlib import Path
+from typing import cast
 
 import pytest
 from pydantic import SecretStr, ValidationError
 
-from fyralis.app.source_onboarding import TrialOnboardingError
+from fyralis.app.source_onboarding import (
+    TrialOnboardingError,
+    build_slack_trial_configuration,
+    write_private_contract,
+)
 from fyralis.app.trial_onboarding import (
     TrialOnboardingConfigV1,
     TrialOnboardingService,
@@ -17,8 +22,12 @@ from fyralis.app.trial_onboarding_oauth import (
     TrialSecretStore,
 )
 from fyralis.connectors import EnvironmentSecretReferenceV1
+from fyralis.connectors.slack import (
+    SlackDiscoveredConversationV1,
+    SlackDiscoveryResultV1,
+)
 from fyralis.foundation import TenantId
-from tests.support.connectors_source_http import mock_source
+from tests.connectors.test_source_http import mock_source
 
 VAULT_PASSPHRASE = SecretStr("synthetic-vault-passphrase-for-tests")
 
@@ -72,6 +81,8 @@ def test_slack_callback_discovers_private_and_direct_resources_then_writes_disab
                         "id": "U-ADMIN",
                         "scope": ",".join(SLACK_REQUIRED_USER_SCOPES),
                         "access_token": "xoxp-synthetic",
+                        "refresh_token": "xoxe-synthetic",
+                        "expires_in": 43200,
                     },
                 }
             ).encode(),
@@ -104,6 +115,10 @@ def test_slack_callback_discovers_private_and_direct_resources_then_writes_disab
         result = service.save_selection(
             slack_conversation_ids=frozenset({"G-PRIVATE", "D-DM"}),
             notion_page_ids=frozenset(),
+            slack_restricted_compartments={
+                "G-PRIVATE": frozenset({"team:leadership"}),
+                "D-DM": frozenset({"employee:U-ADMIN", "employee:U-OTHER"}),
+            },
         )
 
     assert snapshot.slack is not None
@@ -128,7 +143,8 @@ def test_notion_callback_discovers_only_shared_pages_and_rejects_unseen_selectio
         (
             200,
             {},
-            b'{"access_token":"ntn_synthetic","token_type":"bearer",'
+            b'{"access_token":"ntn_synthetic","refresh_token":"nrt_synthetic",'
+            b'"token_type":"bearer",'
             b'"workspace_id":"workspace-1","workspace_name":"Acme"}',
         ),
         (
@@ -174,3 +190,112 @@ def test_onboarding_rejects_zero_slack_history_boundary(tmp_path: Path) -> None:
 
     with pytest.raises(ValidationError, match="greater than zero"):
         TrialOnboardingConfigV1.model_validate(payload)
+
+
+class _ExistingSecrets:
+    def resolve(self, _variable_name: str) -> SecretStr:
+        return SecretStr("existing-provider-token")
+
+
+def test_restart_rediscovers_slack_and_exact_checks_existing_disabled_config(
+    tmp_path: Path,
+) -> None:
+    responses = [
+        (200, {}, b'{"ok":true,"team_id":"T-ACME","team":"Acme","user_id":"U-1"}'),
+        (
+            200,
+            {},
+            b'{"ok":true,"channels":[{"id":"C-PUBLIC","name":"general",'
+            b'"is_member":true}],"response_metadata":{"next_cursor":""}}',
+        ),
+        (200, {}, b'{"ok":true,"team_id":"T-ACME","team":"Acme","user_id":"U-1"}'),
+        (
+            200,
+            {},
+            b'{"ok":true,"channels":[{"id":"C-PUBLIC","name":"general",'
+            b'"is_member":true}],"response_metadata":{"next_cursor":""}}',
+        ),
+    ]
+    with mock_source(responses) as (base_url, requests):
+        settings = config(tmp_path, base_url)
+        inventory = SlackDiscoveryResultV1(
+            workspace_id="T-ACME",
+            workspace_name="Acme",
+            authorizing_user_id="U-1",
+            conversations=(
+                SlackDiscoveredConversationV1(
+                    conversation_id="C-PUBLIC",
+                    display_name="#general",
+                    kind="public_channel",
+                    is_member=True,
+                ),
+            ),
+        )
+        disabled = build_slack_trial_configuration(
+            inventory,
+            selected_conversation_ids=frozenset({"C-PUBLIC"}),
+            tenant_id=settings.tenant_id,
+            source_instance_id="trial-slack-T-ACME",
+            connector_installation_id="trial-slack-T-ACME",
+            installation_generation=1,
+            credential_variable_name="FYRALIS_COMPANY_SLACK_USER_TOKEN",
+            oldest_timestamp="1.000000",
+            base_url=base_url,
+        )
+        path = settings.output_directory / "slack-installation.json"
+        write_private_contract(path, disabled)
+        service = TrialOnboardingService(
+            settings,
+            cast(TrialOAuthCoordinator, object()),
+            cast(TrialSecretStore, _ExistingSecrets()),
+        )
+
+        result = service.recompose_existing(
+            "slack",
+            expected_workspace_identity="T-ACME",
+            selected_scope_ids=frozenset({"C-PUBLIC"}),
+        )
+        path.unlink()
+        write_private_contract(path, disabled.model_copy(update={"enabled": True}))
+        changed = TrialOnboardingService(
+            settings,
+            cast(TrialOAuthCoordinator, object()),
+            cast(TrialSecretStore, _ExistingSecrets()),
+        )
+        with pytest.raises(TrialOnboardingError, match="configuration does not match"):
+            changed.recompose_existing(
+                "slack",
+                expected_workspace_identity="T-ACME",
+                selected_scope_ids=frozenset({"C-PUBLIC"}),
+            )
+
+    assert result.slack_configuration_path == path
+    assert service.snapshot().slack == inventory
+    assert changed.snapshot().slack is None
+    expected_requests = [
+        "/api/auth.test",
+        "/api/conversations.list?exclude_archived=true&limit=100&types="
+        "public_channel%2Cprivate_channel%2Cim%2Cmpim",
+    ]
+    assert [request_path for request_path, _ in requests] == expected_requests * 2
+
+
+def test_restart_notion_workspace_mismatch_leaves_inventory_unattached(tmp_path: Path) -> None:
+    responses = [
+        (200, {}, b'{"bot":{"workspace_id":"workspace-other","workspace_name":"Other"}}'),
+        (200, {}, b'{"results":[],"has_more":false,"next_cursor":null}'),
+    ]
+    with mock_source(responses) as (base_url, _requests):
+        settings = config(tmp_path, base_url)
+        service = TrialOnboardingService(
+            settings,
+            cast(TrialOAuthCoordinator, object()),
+            cast(TrialSecretStore, _ExistingSecrets()),
+        )
+        with pytest.raises(TrialOnboardingError, match="different workspace"):
+            service.recompose_existing(
+                "notion",
+                expected_workspace_identity="workspace-expected",
+            )
+
+    assert service.snapshot().notion is None

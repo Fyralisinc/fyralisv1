@@ -24,11 +24,10 @@ from fyralis.ingestion import (
     serialize_normalized_observation_v2,
 )
 
-from .files import atomic_write
 from .trial_files import TrialCaptureAuthorityV1, TrialCaptureManifestV1
 
 Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
-TrialSpoolSourceTypeV1 = Literal["slack", "notion"]
+TrialSpoolSourceTypeV1 = Literal["slack", "notion", "fireflies", "web"]
 
 
 class TrialSpoolError(Exception):
@@ -105,6 +104,26 @@ def _canonical(value: Contract) -> bytes:
     ).encode()
 
 
+def _atomic_write(path: Path, content: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.parent.chmod(0o700)
+    descriptor, temporary = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+    try:
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(content)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+        directory = os.open(path.parent, os.O_RDONLY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
 def _file_digest(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -115,8 +134,10 @@ def _file_digest(path: Path) -> str:
 
 class TrialObservationSpool:
     def __init__(self, root: Path, capture_manifest: TrialCaptureManifestV1) -> None:
-        if capture_manifest.source_type not in {"slack", "notion"}:
-            raise TrialSpoolError("trial observation spool supports only Slack and Notion")
+        if capture_manifest.source_type not in {"slack", "notion", "fireflies", "web"}:
+            raise TrialSpoolError(
+                "trial observation spool supports only Slack, Notion, Fireflies and Web"
+            )
         if root.is_symlink():
             raise TrialSpoolError("trial spool root cannot be a symlink")
         self._root = root.resolve()
@@ -129,7 +150,7 @@ class TrialObservationSpool:
         if input_path.exists() and input_path.read_bytes() != rendered:
             raise TrialSpoolConflict("trial spool capture manifest or authority does not match")
         if not input_path.exists():
-            atomic_write(input_path, rendered)
+            _atomic_write(input_path, rendered)
 
     def assert_capture(self, capture_manifest: TrialCaptureManifestV1) -> None:
         if capture_manifest != self._capture_manifest:
@@ -161,7 +182,7 @@ class TrialObservationSpool:
                     "same observation identity has different normalized content"
                 )
             return False
-        atomic_write(path, rendered)
+        _atomic_write(path, rendered)
         return True
 
     def seal(
@@ -225,7 +246,7 @@ class TrialObservationSpool:
             skips=skips,
             truncations=truncations,
         )
-        atomic_write(manifest_path, _canonical(manifest))
+        _atomic_write(manifest_path, _canonical(manifest))
         return manifest
 
     def _manifest(self) -> TrialObservationSpoolManifestV1:
@@ -309,7 +330,7 @@ class JiraTrialObservationSpoolV2:
         if input_path.exists() and input_path.read_bytes() != rendered:
             raise TrialSpoolConflict("trial spool capture manifest or authority does not match")
         if not input_path.exists():
-            atomic_write(input_path, rendered)
+            _atomic_write(input_path, rendered)
 
     def assert_capture(self, capture_manifest: TrialCaptureManifestV1) -> None:
         if capture_manifest != self._capture_manifest:
@@ -349,7 +370,7 @@ class JiraTrialObservationSpoolV2:
                         "same observation identity has different normalized content"
                     )
                 return False
-            atomic_write(path, rendered)
+            _atomic_write(path, rendered)
             return True
 
     def seal(
@@ -414,7 +435,7 @@ class JiraTrialObservationSpoolV2:
             skips=canonical_skips,
             truncations=canonical_truncations,
         )
-        atomic_write(manifest_path, _canonical(manifest))
+        _atomic_write(manifest_path, _canonical(manifest))
         return manifest
 
     def _manifest(self) -> JiraTrialObservationSpoolManifestV2:

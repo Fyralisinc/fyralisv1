@@ -1,0 +1,689 @@
+{
+  "baseline": "925b96ee",
+  "existing_guarantees_preserved": 107,
+  "new_guarantee": "learning-source-read-correction-contract",
+  "retired_symbol": {
+    "_learning_source_unavailable_feedback": "_learning_source_read_feedback"
+  },
+  "reviewed_source_input_updates": [
+    {
+      "guarantee": "model-host-bookkeeping-ownership",
+      "all_prior_test_bodies_setup_assertions_and_rejections_preserved": true,
+      "changed_inputs": {
+        "src/fyralis/providers/codex_search_mcp.py": {
+          "before": "84812bf5be3e6ee9b943bfbf81000d81d86465eb49508181be70249e137d693d",
+          "after": "7ed2b499f459b35183790773bb2749b4e0174a63835abed5e2dd1cb65798f038",
+          "review": "Only shared source feedback, narrow expected-error transport and reference annotations change. Existing host, authority, budget, continuation and read-result owners remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        },
+        "src/fyralis/providers/learning_wire.py": {
+          "before": "dec286cf5d26ee9f9d0ecb9178ff10a72fe0f94bd918881c90faec38f8ddfe4b",
+          "after": "3deb0b2715f0c6588aea3542f07b87434c62293833d505c8ff1b533c43f0a1e7",
+          "review": "Only shared source-read/correction guidance changes. Existing phase text is preserved by the prompt byte-inverse regression.",
+          "prior_reviews": [
+            "artifacts/generalization-audit-20261104/preservation-review.json"
+          ]
+        },
+        "src/fyralis/retrieval/postgres.py": {
+          "before": "12e322efe1e0ea3bd8d7119ed0712600e07be5783b61863f88db5dc43dac4dc7",
+          "after": "9d2bd30a02a6c9140f1df6fc1aae06a92bc983119f25f58ad1dda44f491217ee",
+          "review": "Only source-reference pattern reuse and narrowly classified malformed/ambiguous errors change. SQL selection, authority, membership, hydration and page work remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        },
+        "src/fyralis/semantic_loop/prompts.py": {
+          "before": "17945659cf88a4d8f00aba4c5936d7ab66e9817b44c0c64b4add68fa285304c8",
+          "after": "a74085e565e26da4652aa0853e69908db79799a268d9931b1209aa887e6c7893",
+          "review": "Only adds the shared Learning source-read guide; existing Ask/State prompt text and versions remain.",
+          "prior_reviews": [
+            "artifacts/pilot-final-check-20261102/preservation-review.json"
+          ]
+        },
+        "src/fyralis/semantic_loop/scientific_learning.py": {
+          "before": "8e3db115dd06ab61493d5188772dcaed24b22136e2658613de65ebb3c59478a5",
+          "after": "6ff640dfcdd22515d0c11cc91f5f067f1623c78c90525b85b9d79685863c09e7",
+          "review": "Only expected read translation across ordinary/direct/alias routes and source-read prompt guidance/version change. Successful reuse, fresh authority, durable admission and recovery remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        },
+        "src/fyralis/answering/service.py": {
+          "before": "451da3e2f0d0a2b4183db2f513696022c3ac04201aa10bc1767f7f3aa7eb254f",
+          "after": "05373d294d2f5165340cea2ef6e1840230a46c4c74a8625dd0870eb4fb33c12a",
+          "review": "Only constructs the existing exact-source request before retrieval and maps its input ValidationError to the existing QuestionNotAnswered boundary. Retrieval/result/authority failures retain existing behavior; five exact-source correction/release/replay/reauthorization cases pass.",
+          "prior_reviews": [
+            "artifacts/generalization-audit-20261104/preservation-review.json"
+          ]
+        }
+      }
+    },
+    {
+      "guarantee": "learning-cross-cycle-core-closure",
+      "all_prior_test_bodies_setup_assertions_and_rejections_preserved": true,
+      "changed_inputs": {
+        "src/fyralis/semantic_loop/scientific_learning.py": {
+          "before": "8e3db115dd06ab61493d5188772dcaed24b22136e2658613de65ebb3c59478a5",
+          "after": "6ff640dfcdd22515d0c11cc91f5f067f1623c78c90525b85b9d79685863c09e7",
+          "review": "Only expected read translation across ordinary/direct/alias routes and source-read prompt guidance/version change. Successful reuse, fresh authority, durable admission and recovery remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        },
+        "src/fyralis/providers/codex_search_mcp.py": {
+          "before": "84812bf5be3e6ee9b943bfbf81000d81d86465eb49508181be70249e137d693d",
+          "after": "7ed2b499f459b35183790773bb2749b4e0174a63835abed5e2dd1cb65798f038",
+          "review": "Only shared source feedback, narrow expected-error transport and reference annotations change. Existing host, authority, budget, continuation and read-result owners remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        },
+        "src/fyralis/answering/service.py": {
+          "before": "451da3e2f0d0a2b4183db2f513696022c3ac04201aa10bc1767f7f3aa7eb254f",
+          "after": "05373d294d2f5165340cea2ef6e1840230a46c4c74a8625dd0870eb4fb33c12a",
+          "review": "Only constructs the existing exact-source request before retrieval and maps its input ValidationError to the existing QuestionNotAnswered boundary. Retrieval/result/authority failures retain existing behavior; five exact-source correction/release/replay/reauthorization cases pass.",
+          "prior_reviews": [
+            "artifacts/generalization-audit-20261104/preservation-review.json"
+          ]
+        }
+      }
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "all_prior_test_bodies_setup_assertions_and_rejections_preserved": true,
+      "changed_inputs": {
+        "src/fyralis/semantic_loop/scientific_learning.py": {
+          "before": "8e3db115dd06ab61493d5188772dcaed24b22136e2658613de65ebb3c59478a5",
+          "after": "6ff640dfcdd22515d0c11cc91f5f067f1623c78c90525b85b9d79685863c09e7",
+          "review": "Only expected read translation across ordinary/direct/alias routes and source-read prompt guidance/version change. Successful reuse, fresh authority, durable admission and recovery remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        },
+        "src/fyralis/providers/codex_search_mcp.py": {
+          "before": "84812bf5be3e6ee9b943bfbf81000d81d86465eb49508181be70249e137d693d",
+          "after": "7ed2b499f459b35183790773bb2749b4e0174a63835abed5e2dd1cb65798f038",
+          "review": "Only shared source feedback, narrow expected-error transport and reference annotations change. Existing host, authority, budget, continuation and read-result owners remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        },
+        "Makefile": {
+          "before": "0eb171c682af46edb05739a9a67b468b1a4e45526fc5cd711b848194f6d00f03",
+          "after": "38caf08f9bb678f21c4f40fc2179890748fa348fd8ae2f712fc61114143a8926",
+          "review": "Only adds source-read family checks; all previous selected targets remain. Adds the concrete shared SearchRequest consumer check for Ask; all prior gate selections remain.",
+          "prior_reviews": [
+            "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
+          ]
+        }
+      }
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "all_prior_test_bodies_setup_assertions_and_rejections_preserved": true,
+      "changed_inputs": {
+        "Makefile": {
+          "before": "0eb171c682af46edb05739a9a67b468b1a4e45526fc5cd711b848194f6d00f03",
+          "after": "38caf08f9bb678f21c4f40fc2179890748fa348fd8ae2f712fc61114143a8926",
+          "review": "Only adds source-read family checks; all previous selected targets remain. Adds the concrete shared SearchRequest consumer check for Ask; all prior gate selections remain.",
+          "prior_reviews": [
+            "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
+          ]
+        },
+        "src/fyralis/providers/codex_search_mcp.py": {
+          "before": "84812bf5be3e6ee9b943bfbf81000d81d86465eb49508181be70249e137d693d",
+          "after": "7ed2b499f459b35183790773bb2749b4e0174a63835abed5e2dd1cb65798f038",
+          "review": "Only shared source feedback, narrow expected-error transport and reference annotations change. Existing host, authority, budget, continuation and read-result owners remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        },
+        "src/fyralis/providers/learning_wire.py": {
+          "before": "dec286cf5d26ee9f9d0ecb9178ff10a72fe0f94bd918881c90faec38f8ddfe4b",
+          "after": "3deb0b2715f0c6588aea3542f07b87434c62293833d505c8ff1b533c43f0a1e7",
+          "review": "Only shared source-read/correction guidance changes. Existing phase text is preserved by the prompt byte-inverse regression.",
+          "prior_reviews": [
+            "artifacts/generalization-audit-20261104/preservation-review.json"
+          ]
+        },
+        "src/fyralis/retrieval/postgres.py": {
+          "before": "12e322efe1e0ea3bd8d7119ed0712600e07be5783b61863f88db5dc43dac4dc7",
+          "after": "9d2bd30a02a6c9140f1df6fc1aae06a92bc983119f25f58ad1dda44f491217ee",
+          "review": "Only source-reference pattern reuse and narrowly classified malformed/ambiguous errors change. SQL selection, authority, membership, hydration and page work remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        },
+        "src/fyralis/semantic_loop/scientific_learning.py": {
+          "before": "8e3db115dd06ab61493d5188772dcaed24b22136e2658613de65ebb3c59478a5",
+          "after": "6ff640dfcdd22515d0c11cc91f5f067f1623c78c90525b85b9d79685863c09e7",
+          "review": "Only expected read translation across ordinary/direct/alias routes and source-read prompt guidance/version change. Successful reuse, fresh authority, durable admission and recovery remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        },
+        "src/fyralis/answering/service.py": {
+          "before": "451da3e2f0d0a2b4183db2f513696022c3ac04201aa10bc1767f7f3aa7eb254f",
+          "after": "05373d294d2f5165340cea2ef6e1840230a46c4c74a8625dd0870eb4fb33c12a",
+          "review": "Only constructs the existing exact-source request before retrieval and maps its input ValidationError to the existing QuestionNotAnswered boundary. Retrieval/result/authority failures retain existing behavior; five exact-source correction/release/replay/reauthorization cases pass.",
+          "prior_reviews": [
+            "artifacts/generalization-audit-20261104/preservation-review.json"
+          ]
+        }
+      }
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "all_prior_test_bodies_setup_assertions_and_rejections_preserved": true,
+      "changed_inputs": {
+        "Makefile": {
+          "before": "0eb171c682af46edb05739a9a67b468b1a4e45526fc5cd711b848194f6d00f03",
+          "after": "38caf08f9bb678f21c4f40fc2179890748fa348fd8ae2f712fc61114143a8926",
+          "review": "Only adds source-read family checks; all previous selected targets remain. Adds the concrete shared SearchRequest consumer check for Ask; all prior gate selections remain.",
+          "prior_reviews": [
+            "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
+          ]
+        },
+        "src/fyralis/answering/service.py": {
+          "before": "451da3e2f0d0a2b4183db2f513696022c3ac04201aa10bc1767f7f3aa7eb254f",
+          "after": "05373d294d2f5165340cea2ef6e1840230a46c4c74a8625dd0870eb4fb33c12a",
+          "review": "Only constructs the existing exact-source request before retrieval and maps its input ValidationError to the existing QuestionNotAnswered boundary. Retrieval/result/authority failures retain existing behavior; five exact-source correction/release/replay/reauthorization cases pass.",
+          "prior_reviews": [
+            "artifacts/generalization-audit-20261104/preservation-review.json"
+          ]
+        }
+      }
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "all_prior_test_bodies_setup_assertions_and_rejections_preserved": true,
+      "changed_inputs": {
+        "Makefile": {
+          "before": "0eb171c682af46edb05739a9a67b468b1a4e45526fc5cd711b848194f6d00f03",
+          "after": "38caf08f9bb678f21c4f40fc2179890748fa348fd8ae2f712fc61114143a8926",
+          "review": "Only adds source-read family checks; all previous selected targets remain. Adds the concrete shared SearchRequest consumer check for Ask; all prior gate selections remain.",
+          "prior_reviews": [
+            "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
+          ]
+        },
+        "scripts/check_consolidation_preservation.py": {
+          "before": "14fc0ed92b016d4b37305a21543ea3a90ee9ceac0b625bde5689655813f05937",
+          "after": "13f0c9dbcbe3d9c4462890bf48a6a2fa60137e638186949eb8eba2383ad3b53a",
+          "review": "Only adds the new non-removable family ID; existing checker laws remain.",
+          "prior_reviews": [
+            "artifacts/generalization-audit-20261104/preservation-review.json"
+          ]
+        },
+        "src/fyralis/retrieval/postgres.py": {
+          "before": "12e322efe1e0ea3bd8d7119ed0712600e07be5783b61863f88db5dc43dac4dc7",
+          "after": "9d2bd30a02a6c9140f1df6fc1aae06a92bc983119f25f58ad1dda44f491217ee",
+          "review": "Only source-reference pattern reuse and narrowly classified malformed/ambiguous errors change. SQL selection, authority, membership, hydration and page work remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        },
+        "src/fyralis/semantic_loop/scientific_learning.py": {
+          "before": "8e3db115dd06ab61493d5188772dcaed24b22136e2658613de65ebb3c59478a5",
+          "after": "6ff640dfcdd22515d0c11cc91f5f067f1623c78c90525b85b9d79685863c09e7",
+          "review": "Only expected read translation across ordinary/direct/alias routes and source-read prompt guidance/version change. Successful reuse, fresh authority, durable admission and recovery remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        },
+        "src/fyralis/answering/service.py": {
+          "before": "451da3e2f0d0a2b4183db2f513696022c3ac04201aa10bc1767f7f3aa7eb254f",
+          "after": "05373d294d2f5165340cea2ef6e1840230a46c4c74a8625dd0870eb4fb33c12a",
+          "review": "Only constructs the existing exact-source request before retrieval and maps its input ValidationError to the existing QuestionNotAnswered boundary. Retrieval/result/authority failures retain existing behavior; five exact-source correction/release/replay/reauthorization cases pass.",
+          "prior_reviews": [
+            "artifacts/generalization-audit-20261104/preservation-review.json"
+          ]
+        }
+      }
+    },
+    {
+      "guarantee": "native-goal-read-ownership",
+      "all_prior_test_bodies_setup_assertions_and_rejections_preserved": true,
+      "changed_inputs": {
+        "src/fyralis/providers/codex_search_mcp.py": {
+          "before": "84812bf5be3e6ee9b943bfbf81000d81d86465eb49508181be70249e137d693d",
+          "after": "7ed2b499f459b35183790773bb2749b4e0174a63835abed5e2dd1cb65798f038",
+          "review": "Only shared source feedback, narrow expected-error transport and reference annotations change. Existing host, authority, budget, continuation and read-result owners remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        }
+      }
+    },
+    {
+      "guarantee": "product-comparison-packet-delivery",
+      "all_prior_test_bodies_setup_assertions_and_rejections_preserved": true,
+      "changed_inputs": {
+        "Makefile": {
+          "before": "0eb171c682af46edb05739a9a67b468b1a4e45526fc5cd711b848194f6d00f03",
+          "after": "38caf08f9bb678f21c4f40fc2179890748fa348fd8ae2f712fc61114143a8926",
+          "review": "Only adds source-read family checks; all previous selected targets remain. Adds the concrete shared SearchRequest consumer check for Ask; all prior gate selections remain.",
+          "prior_reviews": [
+            "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
+          ]
+        },
+        "scripts/check_consolidation_preservation.py": {
+          "before": "14fc0ed92b016d4b37305a21543ea3a90ee9ceac0b625bde5689655813f05937",
+          "after": "13f0c9dbcbe3d9c4462890bf48a6a2fa60137e638186949eb8eba2383ad3b53a",
+          "review": "Only adds the new non-removable family ID; existing checker laws remain.",
+          "prior_reviews": [
+            "artifacts/generalization-audit-20261104/preservation-review.json"
+          ]
+        },
+        "src/fyralis/answering/service.py": {
+          "before": "451da3e2f0d0a2b4183db2f513696022c3ac04201aa10bc1767f7f3aa7eb254f",
+          "after": "05373d294d2f5165340cea2ef6e1840230a46c4c74a8625dd0870eb4fb33c12a",
+          "review": "Only constructs the existing exact-source request before retrieval and maps its input ValidationError to the existing QuestionNotAnswered boundary. Retrieval/result/authority failures retain existing behavior; five exact-source correction/release/replay/reauthorization cases pass.",
+          "prior_reviews": [
+            "artifacts/generalization-audit-20261104/preservation-review.json"
+          ]
+        }
+      }
+    },
+    {
+      "guarantee": "product-context-budget-discoverability",
+      "all_prior_test_bodies_setup_assertions_and_rejections_preserved": true,
+      "changed_inputs": {
+        "Makefile": {
+          "before": "0eb171c682af46edb05739a9a67b468b1a4e45526fc5cd711b848194f6d00f03",
+          "after": "38caf08f9bb678f21c4f40fc2179890748fa348fd8ae2f712fc61114143a8926",
+          "review": "Only adds source-read family checks; all previous selected targets remain. Adds the concrete shared SearchRequest consumer check for Ask; all prior gate selections remain.",
+          "prior_reviews": [
+            "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
+          ]
+        },
+        "scripts/check_consolidation_preservation.py": {
+          "before": "14fc0ed92b016d4b37305a21543ea3a90ee9ceac0b625bde5689655813f05937",
+          "after": "13f0c9dbcbe3d9c4462890bf48a6a2fa60137e638186949eb8eba2383ad3b53a",
+          "review": "Only adds the new non-removable family ID; existing checker laws remain.",
+          "prior_reviews": [
+            "artifacts/generalization-audit-20261104/preservation-review.json"
+          ]
+        }
+      }
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "all_prior_test_bodies_setup_assertions_and_rejections_preserved": true,
+      "changed_inputs": {
+        "Makefile": {
+          "before": "0eb171c682af46edb05739a9a67b468b1a4e45526fc5cd711b848194f6d00f03",
+          "after": "38caf08f9bb678f21c4f40fc2179890748fa348fd8ae2f712fc61114143a8926",
+          "review": "Only adds source-read family checks; all previous selected targets remain. Adds the concrete shared SearchRequest consumer check for Ask; all prior gate selections remain.",
+          "prior_reviews": [
+            "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
+          ]
+        },
+        "scripts/check_consolidation_preservation.py": {
+          "before": "14fc0ed92b016d4b37305a21543ea3a90ee9ceac0b625bde5689655813f05937",
+          "after": "13f0c9dbcbe3d9c4462890bf48a6a2fa60137e638186949eb8eba2383ad3b53a",
+          "review": "Only adds the new non-removable family ID; existing checker laws remain.",
+          "prior_reviews": [
+            "artifacts/generalization-audit-20261104/preservation-review.json"
+          ]
+        }
+      }
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "all_prior_test_bodies_setup_assertions_and_rejections_preserved": true,
+      "changed_inputs": {
+        "src/fyralis/providers/codex_search_mcp.py": {
+          "before": "84812bf5be3e6ee9b943bfbf81000d81d86465eb49508181be70249e137d693d",
+          "after": "7ed2b499f459b35183790773bb2749b4e0174a63835abed5e2dd1cb65798f038",
+          "review": "Only shared source feedback, narrow expected-error transport and reference annotations change. Existing host, authority, budget, continuation and read-result owners remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        },
+        "src/fyralis/semantic_loop/__init__.py": {
+          "before": "dfe6ea450e237c771675d0abac7e84ab52462bad055b349fc1a2cc2a7bbac2c6",
+          "after": "f50c227ac06d85a6f01c63e57a65a46101f0f56748f5c98e159344b2f9cf394d",
+          "review": "Only exports the source-read error, shared reference and guidance through the existing public semantic boundary.",
+          "prior_reviews": [
+            "artifacts/generalization-audit-20261104/preservation-review.json"
+          ]
+        },
+        "src/fyralis/answering/service.py": {
+          "before": "451da3e2f0d0a2b4183db2f513696022c3ac04201aa10bc1767f7f3aa7eb254f",
+          "after": "05373d294d2f5165340cea2ef6e1840230a46c4c74a8625dd0870eb4fb33c12a",
+          "review": "Only constructs the existing exact-source request before retrieval and maps its input ValidationError to the existing QuestionNotAnswered boundary. Retrieval/result/authority failures retain existing behavior; five exact-source correction/release/replay/reauthorization cases pass.",
+          "prior_reviews": [
+            "artifacts/generalization-audit-20261104/preservation-review.json"
+          ]
+        }
+      }
+    },
+    {
+      "guarantee": "goal-dominant-host-work",
+      "all_prior_test_bodies_setup_assertions_and_rejections_preserved": true,
+      "changed_inputs": {
+        "src/fyralis/retrieval/postgres.py": {
+          "before": "12e322efe1e0ea3bd8d7119ed0712600e07be5783b61863f88db5dc43dac4dc7",
+          "after": "9d2bd30a02a6c9140f1df6fc1aae06a92bc983119f25f58ad1dda44f491217ee",
+          "review": "Only source-reference pattern reuse and narrowly classified malformed/ambiguous errors change. SQL selection, authority, membership, hydration and page work remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        }
+      }
+    },
+    {
+      "guarantee": "ask-material-coverage-identity-support",
+      "all_prior_test_bodies_setup_assertions_and_rejections_preserved": true,
+      "changed_inputs": {
+        "src/fyralis/retrieval/types.py": {
+          "before": "014b4f8ce7c2313eee9e0b9c123057ad118d58a8c933fe1b3cff72ece3f8e719",
+          "after": "35e23af45a5fed41fbefa0c69245558f8d7fbac3faf06ac93f11b2b826d94ae9",
+          "review": "Only the shared reference type and SearchRequest source_reads items change. Snapshot, budgets, handles and result values remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        },
+        "src/fyralis/retrieval/postgres.py": {
+          "before": "12e322efe1e0ea3bd8d7119ed0712600e07be5783b61863f88db5dc43dac4dc7",
+          "after": "9d2bd30a02a6c9140f1df6fc1aae06a92bc983119f25f58ad1dda44f491217ee",
+          "review": "Only source-reference pattern reuse and narrowly classified malformed/ambiguous errors change. SQL selection, authority, membership, hydration and page work remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        },
+        "src/fyralis/semantic_loop/prompts.py": {
+          "before": "17945659cf88a4d8f00aba4c5936d7ab66e9817b44c0c64b4add68fa285304c8",
+          "after": "a74085e565e26da4652aa0853e69908db79799a268d9931b1209aa887e6c7893",
+          "review": "Only adds the shared Learning source-read guide; existing Ask/State prompt text and versions remain.",
+          "prior_reviews": [
+            "artifacts/pilot-final-check-20261102/preservation-review.json"
+          ]
+        },
+        "Makefile": {
+          "before": "0eb171c682af46edb05739a9a67b468b1a4e45526fc5cd711b848194f6d00f03",
+          "after": "38caf08f9bb678f21c4f40fc2179890748fa348fd8ae2f712fc61114143a8926",
+          "review": "Only adds source-read family checks; all previous selected targets remain. Adds the concrete shared SearchRequest consumer check for Ask; all prior gate selections remain.",
+          "prior_reviews": [
+            "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
+          ]
+        },
+        "scripts/check_consolidation_preservation.py": {
+          "before": "14fc0ed92b016d4b37305a21543ea3a90ee9ceac0b625bde5689655813f05937",
+          "after": "13f0c9dbcbe3d9c4462890bf48a6a2fa60137e638186949eb8eba2383ad3b53a",
+          "review": "Only adds the new non-removable family ID; existing checker laws remain.",
+          "prior_reviews": [
+            "artifacts/generalization-audit-20261104/preservation-review.json"
+          ]
+        }
+      }
+    },
+    {
+      "guarantee": "single-original-budget-correction",
+      "all_prior_test_bodies_setup_assertions_and_rejections_preserved": true,
+      "changed_inputs": {
+        "src/fyralis/semantic_loop/prompts.py": {
+          "before": "17945659cf88a4d8f00aba4c5936d7ab66e9817b44c0c64b4add68fa285304c8",
+          "after": "a74085e565e26da4652aa0853e69908db79799a268d9931b1209aa887e6c7893",
+          "review": "Only adds the shared Learning source-read guide; existing Ask/State prompt text and versions remain.",
+          "prior_reviews": [
+            "artifacts/pilot-final-check-20261102/preservation-review.json"
+          ]
+        }
+      }
+    },
+    {
+      "guarantee": "assimilation-learning-graceful-settlement",
+      "all_prior_test_bodies_setup_assertions_and_rejections_preserved": true,
+      "changed_inputs": {
+        "src/fyralis/semantic_loop/scientific_learning.py": {
+          "before": "8e3db115dd06ab61493d5188772dcaed24b22136e2658613de65ebb3c59478a5",
+          "after": "6ff640dfcdd22515d0c11cc91f5f067f1623c78c90525b85b9d79685863c09e7",
+          "review": "Only expected read translation across ordinary/direct/alias routes and source-read prompt guidance/version change. Successful reuse, fresh authority, durable admission and recovery remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        }
+      }
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "all_prior_test_bodies_setup_assertions_and_rejections_preserved": true,
+      "changed_inputs": {
+        "src/fyralis/providers/codex_search_mcp.py": {
+          "before": "84812bf5be3e6ee9b943bfbf81000d81d86465eb49508181be70249e137d693d",
+          "after": "7ed2b499f459b35183790773bb2749b4e0174a63835abed5e2dd1cb65798f038",
+          "review": "Only shared source feedback, narrow expected-error transport and reference annotations change. Existing host, authority, budget, continuation and read-result owners remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        },
+        "src/fyralis/semantic_loop/scientific_learning.py": {
+          "before": "8e3db115dd06ab61493d5188772dcaed24b22136e2658613de65ebb3c59478a5",
+          "after": "6ff640dfcdd22515d0c11cc91f5f067f1623c78c90525b85b9d79685863c09e7",
+          "review": "Only expected read translation across ordinary/direct/alias routes and source-read prompt guidance/version change. Successful reuse, fresh authority, durable admission and recovery remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        },
+        "scripts/check_consolidation_preservation.py": {
+          "before": "14fc0ed92b016d4b37305a21543ea3a90ee9ceac0b625bde5689655813f05937",
+          "after": "13f0c9dbcbe3d9c4462890bf48a6a2fa60137e638186949eb8eba2383ad3b53a",
+          "review": "Only adds the new non-removable family ID; existing checker laws remain.",
+          "prior_reviews": [
+            "artifacts/generalization-audit-20261104/preservation-review.json"
+          ]
+        }
+      }
+    },
+    {
+      "guarantee": "learning-complete-authorization-batching",
+      "all_prior_test_bodies_setup_assertions_and_rejections_preserved": true,
+      "changed_inputs": {
+        "src/fyralis/semantic_loop/scientific_learning.py": {
+          "before": "8e3db115dd06ab61493d5188772dcaed24b22136e2658613de65ebb3c59478a5",
+          "after": "6ff640dfcdd22515d0c11cc91f5f067f1623c78c90525b85b9d79685863c09e7",
+          "review": "Only expected read translation across ordinary/direct/alias routes and source-read prompt guidance/version change. Successful reuse, fresh authority, durable admission and recovery remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        },
+        "Makefile": {
+          "before": "0eb171c682af46edb05739a9a67b468b1a4e45526fc5cd711b848194f6d00f03",
+          "after": "38caf08f9bb678f21c4f40fc2179890748fa348fd8ae2f712fc61114143a8926",
+          "review": "Only adds source-read family checks; all previous selected targets remain. Adds the concrete shared SearchRequest consumer check for Ask; all prior gate selections remain.",
+          "prior_reviews": [
+            "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
+          ]
+        },
+        "scripts/check_consolidation_preservation.py": {
+          "before": "14fc0ed92b016d4b37305a21543ea3a90ee9ceac0b625bde5689655813f05937",
+          "after": "13f0c9dbcbe3d9c4462890bf48a6a2fa60137e638186949eb8eba2383ad3b53a",
+          "review": "Only adds the new non-removable family ID; existing checker laws remain.",
+          "prior_reviews": [
+            "artifacts/generalization-audit-20261104/preservation-review.json"
+          ]
+        }
+      }
+    },
+    {
+      "guarantee": "semantic-contract-ownership",
+      "all_prior_test_bodies_setup_assertions_and_rejections_preserved": true,
+      "changed_inputs": {
+        "src/fyralis/providers/codex_search_mcp.py": {
+          "before": "84812bf5be3e6ee9b943bfbf81000d81d86465eb49508181be70249e137d693d",
+          "after": "7ed2b499f459b35183790773bb2749b4e0174a63835abed5e2dd1cb65798f038",
+          "review": "Only shared source feedback, narrow expected-error transport and reference annotations change. Existing host, authority, budget, continuation and read-result owners remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        },
+        "src/fyralis/providers/learning_wire.py": {
+          "before": "dec286cf5d26ee9f9d0ecb9178ff10a72fe0f94bd918881c90faec38f8ddfe4b",
+          "after": "3deb0b2715f0c6588aea3542f07b87434c62293833d505c8ff1b533c43f0a1e7",
+          "review": "Only shared source-read/correction guidance changes. Existing phase text is preserved by the prompt byte-inverse regression.",
+          "prior_reviews": [
+            "artifacts/generalization-audit-20261104/preservation-review.json"
+          ]
+        },
+        "src/fyralis/semantic_loop/scientific_learning.py": {
+          "before": "8e3db115dd06ab61493d5188772dcaed24b22136e2658613de65ebb3c59478a5",
+          "after": "6ff640dfcdd22515d0c11cc91f5f067f1623c78c90525b85b9d79685863c09e7",
+          "review": "Only expected read translation across ordinary/direct/alias routes and source-read prompt guidance/version change. Successful reuse, fresh authority, durable admission and recovery remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        }
+      }
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "all_prior_test_bodies_setup_assertions_and_rejections_preserved": true,
+      "changed_inputs": {
+        "Makefile": {
+          "before": "0eb171c682af46edb05739a9a67b468b1a4e45526fc5cd711b848194f6d00f03",
+          "after": "38caf08f9bb678f21c4f40fc2179890748fa348fd8ae2f712fc61114143a8926",
+          "review": "Only adds source-read family checks; all previous selected targets remain. Adds the concrete shared SearchRequest consumer check for Ask; all prior gate selections remain.",
+          "prior_reviews": [
+            "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
+          ]
+        },
+        "scripts/check_consolidation_preservation.py": {
+          "before": "14fc0ed92b016d4b37305a21543ea3a90ee9ceac0b625bde5689655813f05937",
+          "after": "13f0c9dbcbe3d9c4462890bf48a6a2fa60137e638186949eb8eba2383ad3b53a",
+          "review": "Only adds the new non-removable family ID; existing checker laws remain.",
+          "prior_reviews": [
+            "artifacts/generalization-audit-20261104/preservation-review.json"
+          ]
+        }
+      }
+    },
+    {
+      "guarantee": "learning-provider-inquiry-complete-operation-batching",
+      "all_prior_test_bodies_setup_assertions_and_rejections_preserved": true,
+      "changed_inputs": {
+        "src/fyralis/semantic_loop/scientific_learning.py": {
+          "before": "8e3db115dd06ab61493d5188772dcaed24b22136e2658613de65ebb3c59478a5",
+          "after": "6ff640dfcdd22515d0c11cc91f5f067f1623c78c90525b85b9d79685863c09e7",
+          "review": "Only expected read translation across ordinary/direct/alias routes and source-read prompt guidance/version change. Successful reuse, fresh authority, durable admission and recovery remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        },
+        "Makefile": {
+          "before": "0eb171c682af46edb05739a9a67b468b1a4e45526fc5cd711b848194f6d00f03",
+          "after": "38caf08f9bb678f21c4f40fc2179890748fa348fd8ae2f712fc61114143a8926",
+          "review": "Only adds source-read family checks; all previous selected targets remain. Adds the concrete shared SearchRequest consumer check for Ask; all prior gate selections remain.",
+          "prior_reviews": [
+            "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
+          ]
+        }
+      }
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "all_prior_test_bodies_setup_assertions_and_rejections_preserved": true,
+      "changed_inputs": {
+        "src/fyralis/semantic_loop/scientific_learning.py": {
+          "before": "8e3db115dd06ab61493d5188772dcaed24b22136e2658613de65ebb3c59478a5",
+          "after": "6ff640dfcdd22515d0c11cc91f5f067f1623c78c90525b85b9d79685863c09e7",
+          "review": "Only expected read translation across ordinary/direct/alias routes and source-read prompt guidance/version change. Successful reuse, fresh authority, durable admission and recovery remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        },
+        "src/fyralis/retrieval/postgres.py": {
+          "before": "12e322efe1e0ea3bd8d7119ed0712600e07be5783b61863f88db5dc43dac4dc7",
+          "after": "9d2bd30a02a6c9140f1df6fc1aae06a92bc983119f25f58ad1dda44f491217ee",
+          "review": "Only source-reference pattern reuse and narrowly classified malformed/ambiguous errors change. SQL selection, authority, membership, hydration and page work remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        },
+        "Makefile": {
+          "before": "0eb171c682af46edb05739a9a67b468b1a4e45526fc5cd711b848194f6d00f03",
+          "after": "38caf08f9bb678f21c4f40fc2179890748fa348fd8ae2f712fc61114143a8926",
+          "review": "Only adds source-read family checks; all previous selected targets remain. Adds the concrete shared SearchRequest consumer check for Ask; all prior gate selections remain.",
+          "prior_reviews": [
+            "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
+          ]
+        }
+      }
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "all_prior_test_bodies_setup_assertions_and_rejections_preserved": true,
+      "changed_inputs": {
+        "src/fyralis/semantic_loop/scientific_learning.py": {
+          "before": "8e3db115dd06ab61493d5188772dcaed24b22136e2658613de65ebb3c59478a5",
+          "after": "6ff640dfcdd22515d0c11cc91f5f067f1623c78c90525b85b9d79685863c09e7",
+          "review": "Only expected read translation across ordinary/direct/alias routes and source-read prompt guidance/version change. Successful reuse, fresh authority, durable admission and recovery remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        },
+        "Makefile": {
+          "before": "0eb171c682af46edb05739a9a67b468b1a4e45526fc5cd711b848194f6d00f03",
+          "after": "38caf08f9bb678f21c4f40fc2179890748fa348fd8ae2f712fc61114143a8926",
+          "review": "Only adds source-read family checks; all previous selected targets remain. Adds the concrete shared SearchRequest consumer check for Ask; all prior gate selections remain.",
+          "prior_reviews": [
+            "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
+          ]
+        }
+      }
+    },
+    {
+      "guarantee": "learning-host-contact-checkpoint-and-page-reuse",
+      "all_prior_test_bodies_setup_assertions_and_rejections_preserved": true,
+      "changed_inputs": {
+        "src/fyralis/providers/codex_search_mcp.py": {
+          "before": "84812bf5be3e6ee9b943bfbf81000d81d86465eb49508181be70249e137d693d",
+          "after": "7ed2b499f459b35183790773bb2749b4e0174a63835abed5e2dd1cb65798f038",
+          "review": "Only shared source feedback, narrow expected-error transport and reference annotations change. Existing host, authority, budget, continuation and read-result owners remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        },
+        "Makefile": {
+          "before": "0eb171c682af46edb05739a9a67b468b1a4e45526fc5cd711b848194f6d00f03",
+          "after": "38caf08f9bb678f21c4f40fc2179890748fa348fd8ae2f712fc61114143a8926",
+          "review": "Only adds source-read family checks; all previous selected targets remain. Adds the concrete shared SearchRequest consumer check for Ask; all prior gate selections remain.",
+          "prior_reviews": [
+            "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
+          ]
+        },
+        "src/fyralis/semantic_loop/scientific_learning.py": {
+          "before": "8e3db115dd06ab61493d5188772dcaed24b22136e2658613de65ebb3c59478a5",
+          "after": "6ff640dfcdd22515d0c11cc91f5f067f1623c78c90525b85b9d79685863c09e7",
+          "review": "Only expected read translation across ordinary/direct/alias routes and source-read prompt guidance/version change. Successful reuse, fresh authority, durable admission and recovery remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        }
+      }
+    },
+    {
+      "guarantee": "validated-provider-completion-and-native-fault-settlement",
+      "all_prior_test_bodies_setup_assertions_and_rejections_preserved": true,
+      "changed_inputs": {
+        "src/fyralis/providers/codex_search_mcp.py": {
+          "before": "84812bf5be3e6ee9b943bfbf81000d81d86465eb49508181be70249e137d693d",
+          "after": "7ed2b499f459b35183790773bb2749b4e0174a63835abed5e2dd1cb65798f038",
+          "review": "Only shared source feedback, narrow expected-error transport and reference annotations change. Existing host, authority, budget, continuation and read-result owners remain.",
+          "prior_reviews": [
+            "artifacts/company-context-core-20261112/preservation-review.json"
+          ]
+        }
+      }
+    }
+  ],
+  "executed_scope": "Source-read native/standalone correction, existing identity/work-count, authorized membership, hard host/permission controls and prompt/schema preservation. Unrelated suites are not rerun; no latency promotion or live-model authority is claimed.",
+  "post_test_format_only": {
+    "path": "src/fyralis/semantic_loop/scientific_learning.py",
+    "ast_identical": true,
+    "before": "bee8d2463d1eb7e21326cf3045d7976f05a4bd139e1f36295a6f16fc6b418590",
+    "after": "6ff640dfcdd22515d0c11cc91f5f067f1623c78c90525b85b9d79685863c09e7"
+  }
+}

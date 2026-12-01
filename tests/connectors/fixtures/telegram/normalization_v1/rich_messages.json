@@ -1,0 +1,90 @@
+{
+  "messages": [
+    {
+      "album_id": "album-44",
+      "chat_id": -100103,
+      "edited_at": "2026-10-29T10:20:30+05:45",
+      "entities": [
+        {"kind": "bold", "length_utf16": 5, "offset_utf16": 0, "url": null, "user_id": null},
+        {"kind": "text_link", "length_utf16": 6, "offset_utf16": 18, "url": "https://example.invalid/runbook", "user_id": null}
+      ],
+      "forward": {
+        "author_signature": "Release Desk",
+        "kind": "chat",
+        "sent_at": "2026-10-28T23:00:00Z",
+        "source_id": -100999,
+        "source_message_id": 42,
+        "source_name": "Synthetic Release Channel"
+      },
+      "has_protected_content": false,
+      "id": 7002,
+      "media": [
+        {"file_name": "release.pdf", "kind": "document", "mime_type": "application/pdf", "ordinal": 0, "provider_file_id": "file-77", "size_bytes": 4096}
+      ],
+      "poll": null,
+      "reactions": [
+        {"actor_senders": [{"id": 501, "kind": "user"}], "actors_complete": false, "key": "emoji:👍", "total_count": 3}
+      ],
+      "reply": {"quoted_text": "Previous checkpoint", "target_message_id": 7001},
+      "reply_markup_present": true,
+      "sender": {"display_name": "Zoë 🚀", "id": 501, "is_bot": false, "kind": "user", "username": "zoe"},
+      "sent_at": "2026-10-29T04:20:30Z",
+      "service": null,
+      "text": "Café launch links runbook",
+      "topic_root_message_id": 6900,
+      "ttl_seconds": null
+    },
+    {
+      "album_id": null,
+      "chat_id": -100103,
+      "edited_at": null,
+      "entities": [],
+      "forward": null,
+      "has_protected_content": false,
+      "id": 7001,
+      "media": [],
+      "poll": {
+        "is_anonymous": true,
+        "is_closed": false,
+        "options": [
+          {"is_chosen": false, "option_id": "ship", "text": "Ship", "voter_count": 4},
+          {"is_chosen": true, "option_id": "hold", "text": "Hold", "voter_count": 2}
+        ],
+        "poll_id": "poll-9",
+        "question": "Release decision?",
+        "total_voter_count": 6
+      },
+      "reactions": [],
+      "reply": null,
+      "reply_markup_present": false,
+      "sender": {"display_name": "Atlas Bot", "id": 502, "is_bot": true, "kind": "user", "username": "atlas_bot"},
+      "sent_at": "2026-10-29T04:19:00Z",
+      "service": null,
+      "text": "Release poll",
+      "topic_root_message_id": 6900,
+      "ttl_seconds": null
+    },
+    {
+      "album_id": null,
+      "chat_id": -100103,
+      "edited_at": null,
+      "entities": [],
+      "forward": null,
+      "has_protected_content": true,
+      "id": 7003,
+      "media": [],
+      "poll": null,
+      "reactions": [],
+      "reply": null,
+      "reply_markup_present": false,
+      "sender": {"display_name": "Atlas Engineering", "id": -100103, "is_bot": false, "kind": "chat", "username": null},
+      "sent_at": "2026-10-29T04:21:00Z",
+      "service": {"kind": "member_added", "subject_user_ids": [503], "target_message_id": null, "title": null},
+      "text": "",
+      "topic_root_message_id": null,
+      "ttl_seconds": 3600
+    }
+  ],
+  "schema_version": "telegram-selected-message-page-v1",
+  "transport_sequence": "history:synthetic:1"
+}

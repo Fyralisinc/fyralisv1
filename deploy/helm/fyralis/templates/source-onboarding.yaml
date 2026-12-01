@@ -1,0 +1,398 @@
+{{- if .Values.sourceOnboarding.enabled }}
+{{- $name := include "fyralis.resourceName" (dict "root" . "suffix" "source-onboarding") }}
+{{- $appName := include "fyralis.resourceName" (dict "root" . "suffix" "notion-app-setup") }}
+{{- $patchNames := list }}
+{{- range .Values.sourceOnboarding.credentialSecrets }}
+{{- if or (not (hasKey . "writable")) .writable }}
+{{- $patchNames = append $patchNames .name }}
+{{- end }}
+{{- end }}
+{{- if .Values.notionWebhookSetup.enabled }}
+{{- $patchNames = append $patchNames .Values.notionWebhookSetup.signingSecretName }}
+{{- end }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "fyralis.labels" . | nindent 4 }}
+    fyralis.io/role: "source-onboarding"
+automountServiceAccountToken: true
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "fyralis.labels" . | nindent 4 }}
+    fyralis.io/role: "source-onboarding"
+{{- if $patchNames }}
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames:
+      {{- range $patchNames }}
+      - {{ . | quote }}
+      {{- end }}
+    verbs: ["patch"]
+{{- else }}
+rules: []
+{{- end }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "fyralis.labels" . | nindent 4 }}
+    fyralis.io/role: "source-onboarding"
+subjects:
+  - kind: ServiceAccount
+    name: {{ $name }}
+    namespace: {{ .Release.Namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ $name }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "fyralis.labels" . | nindent 4 }}
+    fyralis.io/role: "source-onboarding"
+    {{- if .Values.notionAppSetup.enabled }}
+    fyralis.io/notion-app-setup: "true"
+    {{- end }}
+    {{- if .Values.miroAppSetup.enabled }}
+    fyralis.io/miro-app-setup: "true"
+    {{- end }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "fyralis.selectorLabels" . | nindent 6 }}
+      fyralis.io/role: "source-onboarding"
+  template:
+    metadata:
+      labels:
+        {{- include "fyralis.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+        fyralis.io/role: "source-onboarding"
+    spec:
+      serviceAccountName: {{ $name }}
+      automountServiceAccountToken: true
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: source-onboarding
+          image: {{ printf "%s@%s" .Values.image.repository .Values.image.digest | quote }}
+          imagePullPolicy: IfNotPresent
+          command:
+            - fyralis
+            - source-onboarding
+            - --config
+            - {{ printf "/etc/fyralis/source-onboarding/%s" .Values.sourceOnboarding.configMapKey }}
+            - --host
+            - 0.0.0.0
+            - --port
+            - "8443"
+            - --tls-certificate
+            - /var/run/secrets/fyralis/tls/tls.crt
+            - --tls-private-key
+            - /var/run/secrets/fyralis/tls/tls.key
+          env:
+            - name: FYRALIS_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.sourceOnboarding.databaseSecretName }}
+                  key: {{ .Values.sourceOnboarding.databaseSecretKey }}
+            - name: FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.sourceOnboarding.bootstrapSecretName }}
+                  key: {{ .Values.sourceOnboarding.bootstrapSecretKey }}
+            - name: FYRALIS_SIGNAL_STATE_DIRECTORY
+              value: /var/lib/fyralis/source-onboarding/signal
+            {{- range .Values.sourceOnboarding.environmentSecrets }}
+            - name: {{ .environmentVariable }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .name }}
+                  key: {{ .key }}
+            {{- end }}
+          ports:
+            - name: https
+              containerPort: 8443
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            {{- toYaml .Values.sourceOnboarding.resources | nindent 12 }}
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: https
+              scheme: HTTPS
+            periodSeconds: 2
+            timeoutSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: https
+              scheme: HTTPS
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: https
+              scheme: HTTPS
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          volumeMounts:
+            {{- if .Values.notionAppSetup.enabled }}
+            - name: notion-app
+              mountPath: /var/run/secrets/fyralis/notion-app
+              readOnly: true
+            {{- end }}
+            {{- if .Values.miroAppSetup.enabled }}
+            - name: miro-app
+              mountPath: /var/run/secrets/fyralis/miro-app
+              readOnly: true
+            {{- end }}
+            - name: configuration
+              mountPath: /etc/fyralis/source-onboarding
+              readOnly: true
+            - name: tls
+              mountPath: /var/run/secrets/fyralis/tls
+              readOnly: true
+            - name: state
+              mountPath: /var/lib/fyralis/source-onboarding
+            {{- if .Values.notionWebhookSetup.enabled }}
+            - name: notion-webhook-signing
+              mountPath: /var/run/secrets/fyralis/notion-webhook-signing
+              readOnly: true
+            {{- end }}
+            {{- if .Values.sourceOnboarding.runtimeClaimName }}
+            - name: runtime-tools
+              mountPath: /opt/fyralis-tools
+              readOnly: true
+            {{- end }}
+            {{- range $index, $credential := .Values.sourceOnboarding.credentialSecrets }}
+            - name: {{ printf "credential-%d" $index }}
+              {{- if and $.Values.miroAppSetup.enabled (eq $credential.name $.Values.miroAppSetup.tokenSecretName) }}
+              mountPath: /var/run/secrets/fyralis/sources/miro
+              {{- else }}
+              mountPath: {{ $credential.mountPath }}
+              {{- if not $credential.directoryMount }}
+              subPath: {{ $credential.key }}
+              {{- end }}
+              {{- end }}
+              readOnly: true
+            {{- end }}
+      volumes:
+        {{- if .Values.notionWebhookSetup.enabled }}
+        - name: notion-webhook-signing
+          secret:
+            secretName: {{ .Values.notionWebhookSetup.signingSecretName }}
+            defaultMode: 0440
+            items:
+              - key: {{ .Values.notionWebhookSetup.signingSecretKey }}
+                path: {{ .Values.notionWebhookSetup.signingSecretKey }}
+        {{- end }}
+        {{- if .Values.notionAppSetup.enabled }}
+        - name: notion-app
+          secret:
+            secretName: {{ .Values.notionAppSetup.secretName }}
+            optional: true
+            defaultMode: 0440
+            items:
+              - key: {{ .Values.notionAppSetup.secretKey }}
+                path: {{ .Values.notionAppSetup.secretKey }}
+        {{- end }}
+        {{- if .Values.miroAppSetup.enabled }}
+        - name: miro-app
+          secret:
+            secretName: {{ .Values.miroAppSetup.secretName }}
+            optional: true
+            defaultMode: 0440
+            items:
+              - key: {{ .Values.miroAppSetup.secretKey }}
+                path: {{ .Values.miroAppSetup.secretKey }}
+        {{- end }}
+        - name: configuration
+          configMap:
+            name: {{ .Values.sourceOnboarding.configMapName }}
+        - name: tls
+          secret:
+            secretName: {{ .Values.sourceOnboarding.tlsSecretName }}
+            items:
+              - key: {{ .Values.sourceOnboarding.tlsCertificateKey }}
+                path: tls.crt
+              - key: {{ .Values.sourceOnboarding.tlsPrivateKeyKey }}
+                path: tls.key
+        - name: state
+          persistentVolumeClaim:
+            claimName: {{ .Values.sourceOnboarding.stateClaimName }}
+        {{- if .Values.sourceOnboarding.runtimeClaimName }}
+        - name: runtime-tools
+          persistentVolumeClaim:
+            claimName: {{ .Values.sourceOnboarding.runtimeClaimName }}
+            readOnly: true
+        {{- end }}
+        {{- range $index, $credential := .Values.sourceOnboarding.credentialSecrets }}
+        - name: {{ printf "credential-%d" $index }}
+          secret:
+            secretName: {{ $credential.name }}
+            {{- if and $.Values.miroAppSetup.enabled (eq $credential.name $.Values.miroAppSetup.tokenSecretName) }}
+            optional: true
+            defaultMode: 0440
+            {{- else }}
+            {{- if $credential.directoryMount }}
+            defaultMode: 0440
+            {{- end }}
+            {{- if hasKey $credential "optional" }}
+            optional: {{ $credential.optional }}
+            {{- end }}
+            {{- end }}
+            items:
+              - key: {{ $credential.key }}
+                path: {{ $credential.key }}
+        {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "fyralis.labels" . | nindent 4 }}
+    fyralis.io/role: "source-onboarding"
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "fyralis.selectorLabels" . | nindent 4 }}
+    fyralis.io/role: "source-onboarding"
+  ports:
+    - name: https
+      port: 443
+      targetPort: https
+      protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}
+  {{- if .Values.sourceOnboarding.apiServerNetwork.cidr }}
+  annotations:
+    fyralis.io/credential-api-server-cidr: {{ .Values.sourceOnboarding.apiServerNetwork.cidr | quote }}
+  {{- end }}
+  labels:
+    {{- include "fyralis.labels" . | nindent 4 }}
+    fyralis.io/role: "source-onboarding"
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "fyralis.selectorLabels" . | nindent 6 }}
+      fyralis.io/role: "source-onboarding"
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.sourceOnboarding.ingressNetwork.namespace | quote }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ .Values.sourceOnboarding.ingressNetwork.podLabel | quote }}
+      ports:
+        - protocol: TCP
+          port: 8443
+  egress:
+    {{- if .Values.sourceOnboarding.apiServerNetwork.cidr }}
+    - to:
+        - ipBlock: {cidr: {{ .Values.sourceOnboarding.apiServerNetwork.cidr | quote }}}
+      ports: [{protocol: TCP, port: {{ .Values.sourceOnboarding.apiServerNetwork.port }}}]
+    {{- else if or .Values.notionWebhookSetup.enabled .Values.notionAppSetup.enabled .Values.miroAppSetup.enabled }}
+    - to:
+        - ipBlock: {cidr: {{ ternary .Values.miroAppSetup.apiServerCidr (ternary .Values.notionAppSetup.apiServerCidr .Values.notionWebhookSetup.apiServerCidr .Values.notionAppSetup.enabled) .Values.miroAppSetup.enabled | quote }}}
+      ports: [{protocol: TCP, port: 443}]
+    {{- end }}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "kube-system"
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.sourceOnboarding.databaseNetwork.namespace | quote }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ .Values.sourceOnboarding.databaseNetwork.podLabel | quote }}
+      ports:
+        - protocol: TCP
+          port: 5432
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.sourceOnboarding.providerNetwork.namespace | quote }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ .Values.sourceOnboarding.providerNetwork.podLabel | quote }}
+      ports:
+        - protocol: TCP
+          port: 443
+{{- if .Values.notionAppSetup.enabled }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ $appName }}
+  labels:
+    {{- include "fyralis.labels" . | nindent 4 }}
+    fyralis.io/role: "source-onboarding"
+    fyralis.io/notion-app-setup: "true"
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: [{{ .Values.notionAppSetup.secretName | quote }}]
+    verbs: ["patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ $appName }}
+  labels:
+    {{- include "fyralis.labels" . | nindent 4 }}
+    fyralis.io/role: "source-onboarding"
+    fyralis.io/notion-app-setup: "true"
+subjects:
+  - kind: ServiceAccount
+    name: {{ $name }}
+    namespace: {{ .Release.Namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ $appName }}
+{{- end }}
+{{- end }}

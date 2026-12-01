@@ -17,7 +17,6 @@ from fyralis.semantic_loop import (
     PostgresRunJournal,
     SemanticDisposition,
     SemanticLoop,
-    SemanticTurnResponse,
     TrustedAdmission,
 )
 from scripts.prepare_rook_demo import STAGE, source_rows
@@ -82,24 +81,7 @@ def test_recorded_grounding_failure_and_authorless_control(
         issues = None
 
         def deliberate(self, request):
-            assert self.calls < 2
-            if self.calls == 1:
-                self.issues = request.repair_scope.issues
-                assert "person_identity_not_authorized" in str(request.repair_scope.issues)
-                # Independent checks now expose unrelated company-entry attribution too.
-                # This control concerns Priya's own authorization, not absence of all errors.
-                detail = request.repair_scope.issues[0].code
-                anchor_detail = (
-                    detail.split("call_3:", 1)[1].split(",call_", 1)[0]
-                    if "call_3:" in detail
-                    else ""
-                )
-                assert ("person_identity_not_authorized" in anchor_detail) == (
-                    version == "v2" and not omit_author and not native_author
-                )
-                self.calls += 1
-                # Repeat only the issued invalid scope to prove identity rejection persists.
-                return SemanticTurnResponse(calls=request.repair_scope.invalid_calls)
+            assert self.calls == 0
             objects = {o.canonical_name: o.handle.token for o in request.context.resolved_objects}
             evidence = {
                 by_content[e.content]: e.handle.token for e in request.context.visible_evidence
@@ -138,17 +120,11 @@ def test_recorded_grounding_failure_and_authorless_control(
         PostgresRunJournal(connection_factory, clock=clock),
         object_state_store=PostgresObjectLocalStateStore(connection_factory, clock=clock),
     ).run(_request(tenant, viewer, context))
-    expected_calls = 1 if native_author else 2
-    assert provider.calls == expected_calls, (outcome, provider.issues)
+    assert provider.calls == 1, (outcome, provider.issues)
     with connection_factory() as c:
         count = c.execute(
             "SELECT count(*) FROM semantic_runs.object_local_state_entry_versions"
         ).fetchone()[0]
-        errors = str(c.execute("SELECT error_code FROM semantic_runs.attempts").fetchall())
-    if native_author:
-        assert outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES, outcome
-        assert count == 12
-    else:
-        assert outcome.error_code == "semantic_repair_exhausted"
-        assert "person_identity_not_authorized" in errors
-        assert count == 0
+    assert outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES, outcome
+    assert outcome.semantic_repairs == 0
+    assert count == 12

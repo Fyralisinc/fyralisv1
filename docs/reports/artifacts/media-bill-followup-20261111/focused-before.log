@@ -1,0 +1,110 @@
+FFFFFFFFFFFFFFFFFF                                                       [100%]
+=================================== FAILURES ===================================
+________ test_report_precision_reply_correction_cited_read_and_restart _________
+tests/capabilities/test_inquiry_precision.py:242: in test_report_precision_reply_correction_cited_read_and_restart
+    second = app.human_inquiries.process_answer(viewer, reply.evidence_id, runner=runner)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/fyralis/app/capability_inquiries.py:1323: in process_answer
+    return self.review(principal, need, command)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/fyralis/app/capability_inquiries.py:295: in review
+    result = self._loop.run_pass_with_tools(frontier, seed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/fyralis/semantic_loop/scientific_learning.py:1790: in run_pass_with_tools
+    raise error from None
+src/fyralis/semantic_loop/scientific_learning.py:1768: in run_pass_with_tools
+    self._model.run_learning_pass_with_tools(
+tests/capabilities/test_inquiry_precision.py:140: in run_learning_pass_with_tools
+    assert context.human_need.answered_question == FOLLOWUPS[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/pydantic/main.py:1042: in __getattr__
+    raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E   AttributeError: 'HumanInquiryNeed' object has no attribute 'answered_question'
+E   Learning completion recovery also failed: LearningRunIndeterminate
+_ test_precision_policy_survives_each_supported_authoring_and_reading_path[state] _
+tests/providers/test_source_claim_precision.py:102: in test_precision_policy_survives_each_supported_authoring_and_reading_path
+    assert "even when no segment is flagged unclear" in normalized
+E   AssertionError: assert 'even when no segment is flagged unclear' in 'Assimilate visible Evidence into current Object State and reusable Propositions. Persist only semantic changes; omiss...ence, documentation or approval, update the account and next question instead of keeping confirmed facts hypothetical.'
+_ test_precision_policy_survives_each_supported_authoring_and_reading_path[state_only] _
+tests/providers/test_source_claim_precision.py:102: in test_precision_policy_survives_each_supported_authoring_and_reading_path
+    assert "even when no segment is flagged unclear" in normalized
+E   assert 'even when no segment is flagged unclear' in "Maintain Fyralis's current Object State from visible Evidence. Update knowledge; do not perform company actions. Do n...ence, documentation or approval, update the account and next question instead of keeping confirmed facts hypothetical."
+_ test_precision_policy_survives_each_supported_authoring_and_reading_path[state_repair] _
+tests/providers/test_source_claim_precision.py:102: in test_precision_policy_survives_each_supported_authoring_and_reading_path
+    assert "even when no segment is flagged unclear" in normalized
+E   AssertionError: assert 'even when no segment is flagged unclear' in 'SOURCE CLAIM PRECISION Selected context, State ownership or inquiry focus does not prove which subject or episode a r...e uncommitted proposal, including frozen siblings. Correct only the issued invalid scope according to this diagnostic.'
+_ test_precision_policy_survives_each_supported_authoring_and_reading_path[answer] _
+tests/providers/test_source_claim_precision.py:102: in test_precision_policy_survives_each_supported_authoring_and_reading_path
+    assert "even when no segment is flagged unclear" in normalized
+E   AssertionError: assert 'even when no segment is flagged unclear' in 'A learning_support_review_pending flag means that conclusion awaits support review at read time. Treat it as a last-q...ence, documentation or approval, update the account and next question instead of keeping confirmed facts hypothetical.'
+_ test_precision_policy_survives_each_supported_authoring_and_reading_path[product_answer] _
+tests/providers/test_source_claim_precision.py:102: in test_precision_policy_survives_each_supported_authoring_and_reading_path
+    assert "even when no segment is flagged unclear" in normalized
+E   AssertionError: assert 'even when no segment is flagged unclear' in 'You answer company questions from the supplied authorized records, read-only. Help the person understand the answer w...licited audit. Use the issued citation fields; keep reference tokens out of prose. Return only the issued JSON schema.'
+_ test_precision_policy_survives_each_supported_authoring_and_reading_path[product_message] _
+tests/providers/test_source_claim_precision.py:102: in test_precision_policy_survives_each_supported_authoring_and_reading_path
+    assert "even when no segment is flagged unclear" in normalized
+E   AssertionError: assert 'even when no segment is flagged unclear' in 'You answer company questions from the supplied authorized records, read-only. Help the person understand the answer w...licited audit. Use the issued citation fields; keep reference tokens out of prose. Return only the issued JSON schema.'
+_ test_precision_policy_survives_each_supported_authoring_and_reading_path[belief] _
+tests/providers/test_source_claim_precision.py:102: in test_precision_policy_survives_each_supported_authoring_and_reading_path
+    assert "even when no segment is flagged unclear" in normalized
+E   assert 'even when no segment is flagged unclear' in 'SOURCE CLAIM PRECISION Selected context, State ownership or inquiry focus does not prove which subject or episode a r...d_tools":["update_object_state","no_change"],"trigger_evidence_handles":["e2"]} BELIEF_RECONCILIATION_REQUEST_JSON_END'
+_ test_precision_policy_survives_each_supported_authoring_and_reading_path[compact_belief] _
+tests/providers/test_source_claim_precision.py:102: in test_precision_policy_survives_each_supported_authoring_and_reading_path
+    assert "even when no segment is flagged unclear" in normalized
+E   assert 'even when no segment is flagged unclear' in 'SOURCE CLAIM PRECISION Selected context, State ownership or inquiry focus does not prove which subject or episode a r...d_tools":["update_object_state","no_change"],"trigger_evidence_handles":["e2"]} BELIEF_RECONCILIATION_REQUEST_JSON_END'
+_ test_precision_policy_survives_each_supported_authoring_and_reading_path[atomic] _
+tests/providers/test_source_claim_precision.py:102: in test_precision_policy_survives_each_supported_authoring_and_reading_path
+    assert "even when no segment is flagged unclear" in normalized
+E   assert 'even when no segment is flagged unclear' in "# Fyralis assimilation ## Objective and responsibilities Update Fyralis's company understanding from the supplied sou..._discovery_omissions means the supplied prior State is incomplete; do not infer absent knowledge from omitted entries."
+_ test_precision_policy_survives_each_supported_authoring_and_reading_path[atomic_repair] _
+tests/providers/test_source_claim_precision.py:102: in test_precision_policy_survives_each_supported_authoring_and_reading_path
+    assert "even when no segment is flagged unclear" in normalized
+E   assert 'even when no segment is flagged unclear' in 'SOURCE CLAIM PRECISION Selected context, State ownership or inquiry focus does not prove which subject or episode a r...Return only the specified response schema. PROPOSAL_REVIEW_JSON_BEGIN {"affected_sources":[]} PROPOSAL_REVIEW_JSON_END'
+_ test_precision_policy_survives_each_supported_authoring_and_reading_path[atomic_target] _
+tests/providers/test_source_claim_precision.py:102: in test_precision_policy_survives_each_supported_authoring_and_reading_path
+    assert "even when no segment is flagged unclear" in normalized
+E   assert 'even when no segment is flagged unclear' in 'SOURCE CLAIM PRECISION Selected context, State ownership or inquiry focus does not prove which subject or episode a r...n only the specified response schema. PROPOSAL_TARGET_REVIEW_JSON_BEGIN {"targets":[]} PROPOSAL_TARGET_REVIEW_JSON_END'
+_ test_precision_policy_survives_each_supported_authoring_and_reading_path[discovery] _
+tests/providers/test_source_claim_precision.py:102: in test_precision_policy_survives_each_supported_authoring_and_reading_path
+    assert "even when no segment is flagged unclear" in normalized
+E   AssertionError: assert 'even when no segment is flagged unclear' in 'SOURCE CLAIM PRECISION Selected context, State ownership or inquiry focus does not prove which subject or episode a r...esults, and decide whether apparent exceptions fall outside the claim rather than forcing them to fit. FROZEN FRONTIER'
+_ test_precision_policy_survives_each_supported_authoring_and_reading_path[hypothesis] _
+tests/providers/test_source_claim_precision.py:102: in test_precision_policy_survives_each_supported_authoring_and_reading_path
+    assert "even when no segment is flagged unclear" in normalized
+E   assert 'even when no segment is flagged unclear' in 'SOURCE CLAIM PRECISION Selected context, State ownership or inquiry focus does not prove which subject or episode a r...: "sequencer-case" } ], "why_useful": "The observation challenges the current account; its future value is unclear." }'
+_ test_precision_policy_survives_each_supported_authoring_and_reading_path[exploration] _
+tests/providers/test_source_claim_precision.py:102: in test_precision_policy_survives_each_supported_authoring_and_reading_path
+    assert "even when no segment is flagged unclear" in normalized
+E   AssertionError: assert 'even when no segment is flagged unclear' in 'SOURCE CLAIM PRECISION Selected context, State ownership or inquiry focus does not prove which subject or episode a r...posal; put the working explanation and discriminating rationale in reason. No invented facts, target IDs or authority.'
+_ test_precision_policy_survives_each_supported_authoring_and_reading_path[batch] _
+tests/providers/test_source_claim_precision.py:102: in test_precision_policy_survives_each_supported_authoring_and_reading_path
+    assert "even when no segment is flagged unclear" in normalized
+E   assert 'even when no segment is flagged unclear' in 'SOURCE CLAIM PRECISION Selected context, State ownership or inquiry focus does not prove which subject or episode a r...e fix was reported, followed by another crash." } ], "episode_id": "incident", "trajectory_id": "sequencer-case" } ] }'
+_ test_precision_policy_survives_each_supported_authoring_and_reading_path[native_exploration] _
+tests/providers/test_source_claim_precision.py:102: in test_precision_policy_survives_each_supported_authoring_and_reading_path
+    assert "even when no segment is flagged unclear" in normalized
+E   assert 'even when no segment is flagged unclear' in "NATIVE LEARNING EFFECTS — wire13 When the question's schema requests capability_review, review supported operating kn...n rationale, then inspect the returned material before choosing an effect. No invented facts, target IDs or authority."
+_ test_precision_policy_survives_each_supported_authoring_and_reading_path[native_publication] _
+tests/providers/test_source_claim_precision.py:102: in test_precision_policy_survives_each_supported_authoring_and_reading_path
+    assert "even when no segment is flagged unclear" in normalized
+E   assert 'even when no segment is flagged unclear' in "NATIVE LEARNING EFFECTS — wire13 When the question's schema requests capability_review, review supported operating kn...m. Submit only fields applicable to the selected native effect schema; omit irrelevant branches and null placeholders."
+=========================== short test summary info ============================
+FAILED tests/capabilities/test_inquiry_precision.py::test_report_precision_reply_correction_cited_read_and_restart
+FAILED tests/providers/test_source_claim_precision.py::test_precision_policy_survives_each_supported_authoring_and_reading_path[state]
+FAILED tests/providers/test_source_claim_precision.py::test_precision_policy_survives_each_supported_authoring_and_reading_path[state_only]
+FAILED tests/providers/test_source_claim_precision.py::test_precision_policy_survives_each_supported_authoring_and_reading_path[state_repair]
+FAILED tests/providers/test_source_claim_precision.py::test_precision_policy_survives_each_supported_authoring_and_reading_path[answer]
+FAILED tests/providers/test_source_claim_precision.py::test_precision_policy_survives_each_supported_authoring_and_reading_path[product_answer]
+FAILED tests/providers/test_source_claim_precision.py::test_precision_policy_survives_each_supported_authoring_and_reading_path[product_message]
+FAILED tests/providers/test_source_claim_precision.py::test_precision_policy_survives_each_supported_authoring_and_reading_path[belief]
+FAILED tests/providers/test_source_claim_precision.py::test_precision_policy_survives_each_supported_authoring_and_reading_path[compact_belief]
+FAILED tests/providers/test_source_claim_precision.py::test_precision_policy_survives_each_supported_authoring_and_reading_path[atomic]
+FAILED tests/providers/test_source_claim_precision.py::test_precision_policy_survives_each_supported_authoring_and_reading_path[atomic_repair]
+FAILED tests/providers/test_source_claim_precision.py::test_precision_policy_survives_each_supported_authoring_and_reading_path[atomic_target]
+FAILED tests/providers/test_source_claim_precision.py::test_precision_policy_survives_each_supported_authoring_and_reading_path[discovery]
+FAILED tests/providers/test_source_claim_precision.py::test_precision_policy_survives_each_supported_authoring_and_reading_path[hypothesis]
+FAILED tests/providers/test_source_claim_precision.py::test_precision_policy_survives_each_supported_authoring_and_reading_path[exploration]
+FAILED tests/providers/test_source_claim_precision.py::test_precision_policy_survives_each_supported_authoring_and_reading_path[batch]
+FAILED tests/providers/test_source_claim_precision.py::test_precision_policy_survives_each_supported_authoring_and_reading_path[native_exploration]
+FAILED tests/providers/test_source_claim_precision.py::test_precision_policy_survives_each_supported_authoring_and_reading_path[native_publication]

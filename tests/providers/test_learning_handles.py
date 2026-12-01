@@ -4,6 +4,7 @@ import pytest
 
 from fyralis.providers.learning_handles import LearningHandles, learning_acknowledgement
 from fyralis.providers.learning_material import MaterialContext, material_context, read_material
+from fyralis.semantic_loop.capability_inquiries import CapabilityQuestionRecipient
 from tests.support.providers_learning_material import request_with_entries
 
 
@@ -57,16 +58,25 @@ def test_real_material_types_round_trip_with_fallback_target_and_history():
     request = request_with_entries()
     request = request.model_copy(
         update={
+            "question_recipients": (
+                CapabilityQuestionRecipient(
+                    object_id="engineer",
+                    object_name="Engineer",
+                    state_entry_version_ids=("entry-0",),
+                ),
+            ),
             "owner_candidates": (
                 request.owner_candidates[0].model_copy(update={"is_company_fallback": True}),
-            )
+            ),
         }
     )
     context = material_context(request).model_dump(mode="json")
     handles = LearningHandles()
     view = handles.issue(context)
-    assert MaterialContext.model_validate(view).model_dump(mode="json") == view
+    assert MaterialContext.model_validate_json(json.dumps(view)).model_dump(mode="json") == view
     assert view["owners"][0]["is_company_fallback"] is True
+    assert view["question_recipients"][0]["object_id"].startswith("O")
+    assert view["question_recipients"][0]["state_entry_version_ids"][0].startswith("S")
     assert view["target"]["kind"] == "synthesized"
     assert handles.decode(view) == context
 
@@ -138,5 +148,28 @@ def test_pass_known_handle_does_not_grant_question_read_authority():
     handles.issue(material_context(question).model_dump(mode="json"))
     other_question = handles.issue({"entry_version_ids": ["other-question-only"]})
     decoded = handles.decode(other_question)
-    with pytest.raises(ValueError, match="issued to this question"):
+    with pytest.raises(ValueError, match="Unissued entry version IDs") as rejected:
         read_material(question, tuple(decoded["entry_version_ids"]))
+    assert str(rejected.value) == (
+        "Unissued entry version IDs: ['other-question-only']; use known material handles"
+    )
+
+
+def test_tuple_read_feedback_uses_existing_handles_without_issuing_rejected_references():
+    handles = LearningHandles()
+    handles.issue({"entry_version_id": "cursor-version"})
+    receipt = {
+        "status": "needs_material",
+        "pending_reads": (
+            {"kind": "history", "entry_version_id": "cursor-version", "after_sequence": 12},
+        ),
+        "issues": ({"entry_version_ids": ("unknown-rejected-version",)},),
+    }
+    view = handles.display(receipt)
+    assert view["pending_reads"][0]["entry_version_id"] == "S1"
+    assert handles.decode({"entry_version_id": view["pending_reads"][0]["entry_version_id"]}) == {
+        "entry_version_id": "cursor-version"
+    }
+    assert view["issues"][0]["entry_version_ids"] == ["unknown-rejected-version"]
+    with pytest.raises(ValueError, match="Unknown S reference handle"):
+        handles.decode({"entry_version_id": "unknown-rejected-version"})

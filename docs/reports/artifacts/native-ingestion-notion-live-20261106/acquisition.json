@@ -1,0 +1,37 @@
+{
+  "capture_counts": {
+    "initial_data_source": 586,
+    "initial_data_source_inaccessible": 0,
+    "initial_page": 378,
+    "initial_page_inaccessible": 6,
+    "reconcile_data_source": 586,
+    "reconcile_data_source_inaccessible": 0,
+    "reconcile_page": 379,
+    "reconcile_page_inaccessible": 0
+  },
+  "coverage": {
+    "absence_is_deletion": false,
+    "historical_versions_complete": false,
+    "search_exhausted_within_page_bound": true,
+    "workspace_inventory_complete": false
+  },
+  "database": {
+    "document_heads": 49,
+    "document_revisions": 49,
+    "document_sections": 75,
+    "evidence_items": 75,
+    "inaccessible_resources": 12,
+    "raw_receipts": 2601
+  },
+  "database_name": "fyralis",
+  "discovered_data_source_count": 12,
+  "discovered_page_count": 119,
+  "evidence_identity_digest": "a979b4cb9ddac39fa2ad606564df122eb266e178629fc916d5426f3d608a78f3",
+  "inaccessible_resource_digest": "43d725339fd1c6023998a6b564defed337348d3e60e7dbfd9a2452864f3495dd",
+  "inventory_digest": "dc09b165dc499777ebe4cd7388589bff7a291ab4f1310a6b751c502ed9660a16",
+  "model_or_think_runs": 0,
+  "observed_capture_completed_at": "2026-11-06T15:04:13.227131+00:00",
+  "observed_capture_started_at": "2026-11-06T14:44:18.237120+00:00",
+  "schema_version": "notion-native-live-qualification-v1",
+  "workspace_identity_digest": "34cd9a9bed0cd6ac41ef27e7f0f9af99c86423b9b5e30f8589304ef15060a666"
+}

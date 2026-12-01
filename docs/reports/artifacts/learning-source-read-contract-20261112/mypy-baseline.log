@@ -1,0 +1,2 @@
+.fyralis-local/source-read-contract-20261112/baseline_provider.py:2565: error: "object" has no attribute "get"  [attr-defined]
+Found 1 error in 1 file (checked 1 source file)

@@ -55,6 +55,34 @@ class QuarantinedIngestionDeliveryV1(Contract):
     committed_at: datetime
 
 
+class ControlCompleteV1(Contract):
+    outcome: Literal["CONTROL_COMPLETE"]
+    payload_digest: Sha256Hex
+    schema_version: NonBlank
+    committed_at: datetime
+
+
+class AuthorityTransitionCompleteV1(Contract):
+    outcome: Literal["AUTHORITY_TRANSITION_COMPLETE"]
+    tenant_id: TenantId
+    normalized_wire_digest: Sha256Hex
+    record_kind: Literal[
+        "access_transition", "item_lifecycle_transition", "project_lifecycle_transition"
+    ]
+    committed_at: datetime
+
+
+class UnboundQuarantinedDeliveryV1(Contract):
+    outcome: Literal["QUARANTINED"]
+    payload_digest: Sha256Hex
+    reason: NonBlank
+    committed_at: datetime
+
+
 IngestionDeliveryOutcomeV1 = (
     EvidenceStoredPendingGroundingV1 | NoRouteCompleteV1 | QuarantinedIngestionDeliveryV1
+)
+
+PipelineDeliveryOutcomeV1 = (
+    ControlCompleteV1 | AuthorityTransitionCompleteV1 | UnboundQuarantinedDeliveryV1
 )

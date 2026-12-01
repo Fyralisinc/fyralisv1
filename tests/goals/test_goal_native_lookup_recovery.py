@@ -104,6 +104,13 @@ def test_failed_native_lookup_attempt_replays_before_saved_terminal(
     assert len(row[0]) == 1
     assert row[0][0]["attempt_number"] == 1
     assert row[0][0]["snapshot"]["publication_sequence"] == 0
+    # Publication and terminal journaling share one transaction. The interrupted
+    # callback observed an unpublished candidate; neither Goal nor State committed.
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT (SELECT count(*) FROM semantic_runs.goal_versions), "
+            "(SELECT count(*) FROM semantic_runs.object_local_state_effects)"
+        ).fetchone() == (0, 0)
     recovered = app.semantic_loop.run(request)
     assert recovered.disposition == (
         SemanticDisposition.COMPLETED_WITH_WRITES
@@ -115,7 +122,22 @@ def test_failed_native_lookup_attempt_replays_before_saved_terminal(
     assert recovered.searches == int(search_first)
     assert provider.native_calls == 2
     assert provider.lookup_calls == 1
-    assert recovered.goal_receipt == terminal_attempts[0].goal_receipt
+    published = terminal_attempts[0].goal_receipt
+    if recovered.goal_receipt is not None and published is not None:
+        for got, expected in zip(recovered.goal_receipt.versions, published.versions, strict=True):
+            # PostgreSQL sequences are not rolled back, and the successful publication
+            # has its own timestamp. The operation's complete meaning and identity match.
+            assert (
+                got.model_copy(
+                    update={
+                        "publication_sequence": expected.publication_sequence,
+                        "created_at": expected.created_at,
+                    }
+                )
+                == expected
+            )
+    else:
+        assert recovered.goal_receipt == published
     assert recovered.object_state_receipt == terminal_attempts[0].object_state_receipt
     replay = app.semantic_loop.run(request)
     assert replay.replayed

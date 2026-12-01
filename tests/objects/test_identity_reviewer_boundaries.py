@@ -27,6 +27,27 @@ from tests.support.objects_identity_sequences import output, setup_source
 from tests.support.objects_postgres_registry import _principal, _register
 
 
+def test_distinct_source_spans_may_create_namesakes():
+    text = "Infrastructure and infrastructure are separate assets."
+    ctx = context(text)
+    proposals = tuple(
+        IdentityProposal(
+            action="create",
+            local_id=f"new:{index}",
+            name="Infrastructure",
+            kind=kind,
+            mention=Mention(text=text[start:end], start=start, end=end),
+            support=(IdentitySupport(evidence_id=ctx.trigger.evidence_id, quote=text),),
+            reason="The source distinguishes these assets.",
+        )
+        for index, start, end, kind in (
+            (1, 0, 14, ObjectKind.DOCUMENT),
+            (2, 19, 33, ObjectKind.OTHER),
+        )
+    )
+    assert validate_identity_output(ctx, IdentityOutput(proposals=proposals)).proposals == proposals
+
+
 @pytest.mark.parametrize(
     "fault", ["missing_flag", "wrong_target", "no_author", "not_plural", "wrong_action"]
 )

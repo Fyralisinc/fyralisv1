@@ -1,0 +1,8 @@
+{
+  "database": "fyralis_test_df270196595a",
+  "owned_oid": 642024197,
+  "reason": "Interrupted provider-free fixture teardown left an owned empty test database; exact catalog identity and zero clients rechecked before retirement.",
+  "clients_before_drop": [],
+  "absent_after": true,
+  "free_bytes": 28498644992
+}

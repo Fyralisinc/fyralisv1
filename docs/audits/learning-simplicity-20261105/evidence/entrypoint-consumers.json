@@ -1,0 +1,372 @@
+{
+  "run_pass_with_tools": [
+    {
+      "file": "src/fyralis/app/capability_inquiries.py",
+      "line": 222,
+      "expression": "self._loop.run_pass_with_tools",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "src/fyralis/app/learning_worker.py",
+      "line": 644,
+      "expression": "self._loop.run_pass_with_tools",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "src/fyralis/app/learning_worker.py",
+      "line": 706,
+      "expression": "self._loop.run_pass_with_tools",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "src/fyralis/app/workflow_learning.py",
+      "line": 499,
+      "expression": "learning.run_pass_with_tools",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/qualify_demo_learning_live.py",
+      "line": 228,
+      "expression": "app.scientific_learning_loop.run_pass_with_tools",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/qualify_integrated_capabilities_alpen.py",
+      "line": 161,
+      "expression": "app.scientific_learning_loop.run_pass_with_tools",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_capability_autonomy_alpen.py",
+      "line": 481,
+      "expression": "app.scientific_learning_loop.run_pass_with_tools",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/qualify_learning_saved_flow.py",
+      "line": 241,
+      "expression": "loop.run_pass_with_tools",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/qualify_learning_saved_flow.py",
+      "line": 727,
+      "expression": "loop.run_pass_with_tools",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_capability_inquiry_alpen.py",
+      "line": 174,
+      "expression": "app.scientific_learning_loop.run_pass_with_tools",
+      "kind": "basename_candidate_only"
+    }
+  ],
+  "run_next_seed": [
+    {
+      "file": "src/fyralis/semantic_loop/scientific_learning.py",
+      "line": 3731,
+      "expression": "self.run_next_seed",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_correction_followthrough.py",
+      "line": 195,
+      "expression": "learning.run_next_seed",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_learning_reference_repair_assay.py",
+      "line": 136,
+      "expression": "loop.run_next_seed",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_learning_reference_repair_assay.py",
+      "line": 151,
+      "expression": "fresh.run_next_seed",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_scientific_learning_retained_shadow.py",
+      "line": 443,
+      "expression": "loop.run_next_seed",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_scientific_learning_retained_shadow.py",
+      "line": 448,
+      "expression": "loop.run_next_seed",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "fyralis_evaluation/scientific_learning_world_model.py",
+      "line": 423,
+      "expression": "self._loop.run_next_seed",
+      "kind": "basename_candidate_only"
+    }
+  ],
+  "run_next_seed_with_tools": [],
+  "run_seed_batch": [
+    {
+      "file": "fyralis_evaluation/companyyear.py",
+      "line": 1861,
+      "expression": "loop.run_seed_batch",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "fyralis_evaluation/scientific_learning_world_model.py",
+      "line": 416,
+      "expression": "self._loop.run_seed_batch",
+      "kind": "basename_candidate_only"
+    }
+  ],
+  "run_frontier_once": [
+    {
+      "file": "scripts/run_correction_followthrough.py",
+      "line": 169,
+      "expression": "learning.run_frontier_once",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_learning_reference_repair_assay.py",
+      "line": 134,
+      "expression": "loop.run_frontier_once",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_scientific_learning_retained_shadow.py",
+      "line": 427,
+      "expression": "loop.run_frontier_once",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_scientific_learning_retained_shadow.py",
+      "line": 430,
+      "expression": "loop.run_frontier_once",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "fyralis_evaluation/companyyear.py",
+      "line": 1834,
+      "expression": "loop.run_frontier_once",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "fyralis_evaluation/scientific_learning_world_model.py",
+      "line": 404,
+      "expression": "self._loop.run_frontier_once",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "fyralis_evaluation/scientific_learning_world_model.py",
+      "line": 422,
+      "expression": "self._loop.run_frontier_once",
+      "kind": "basename_candidate_only"
+    }
+  ],
+  "discover_learning": [
+    {
+      "file": "src/fyralis/providers/fake.py",
+      "line": 63,
+      "expression": "self.discover_learning",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "src/fyralis/semantic_loop/scientific_learning.py",
+      "line": 2027,
+      "expression": "self._model.discover_learning",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_scientific_learning_world_model.py",
+      "line": 68,
+      "expression": "self._provider.discover_learning",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_full_system_e2e_100.py",
+      "line": 211,
+      "expression": "self._provider.discover_learning",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_scientific_learning_lifecycle_assay.py",
+      "line": 410,
+      "expression": "provider.discover_learning",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_chronological_automatic_learning_live_canary.py",
+      "line": 142,
+      "expression": "super().discover_learning",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_companyyear_learning_lifecycle_assay.py",
+      "line": 65,
+      "expression": "self._provider.discover_learning",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_multisource_automatic_learning_pilot_200.py",
+      "line": 42,
+      "expression": "super().discover_learning",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_scientific_learning_retained_shadow.py",
+      "line": 210,
+      "expression": "self.provider.discover_learning",
+      "kind": "basename_candidate_only"
+    }
+  ],
+  "test_learning_hypotheses": [
+    {
+      "file": "src/fyralis/semantic_loop/scientific_learning.py",
+      "line": 6195,
+      "expression": "self._model.test_learning_hypotheses",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_full_system_e2e_100.py",
+      "line": 234,
+      "expression": "self._provider.test_learning_hypotheses",
+      "kind": "basename_candidate_only"
+    }
+  ],
+  "test_learning_hypothesis": [
+    {
+      "file": "src/fyralis/providers/fake.py",
+      "line": 68,
+      "expression": "self.test_learning_hypothesis",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "src/fyralis/semantic_loop/scientific_learning.py",
+      "line": 6422,
+      "expression": "self._model.test_learning_hypothesis",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "src/fyralis/semantic_loop/scientific_learning.py",
+      "line": 6911,
+      "expression": "self._model.test_learning_hypothesis",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_scientific_learning_world_model.py",
+      "line": 82,
+      "expression": "self._provider.test_learning_hypothesis",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_learning_reference_repair_assay.py",
+      "line": 89,
+      "expression": "provider.test_learning_hypothesis",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_learning_reference_repair_assay.py",
+      "line": 115,
+      "expression": "super().test_learning_hypothesis",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_learning_reference_repair_assay.py",
+      "line": 114,
+      "expression": "provider.test_learning_hypothesis",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_practical_company_story.py",
+      "line": 66,
+      "expression": "super().test_learning_hypothesis",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/qualify_capability_learning.py",
+      "line": 207,
+      "expression": "provider.test_learning_hypothesis",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_full_system_e2e_100.py",
+      "line": 222,
+      "expression": "self._provider.test_learning_hypothesis",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_full_system_e2e_100.py",
+      "line": 187,
+      "expression": "self.test_learning_hypothesis",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_scientific_learning_lifecycle_assay.py",
+      "line": 452,
+      "expression": "provider.test_learning_hypothesis",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_chronological_automatic_learning_live_canary.py",
+      "line": 151,
+      "expression": "super().test_learning_hypothesis",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_companyyear_learning_lifecycle_assay.py",
+      "line": 79,
+      "expression": "self._provider.test_learning_hypothesis",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_learning_meaning_saved_packets.py",
+      "line": 53,
+      "expression": "provider.test_learning_hypothesis",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_scientific_learning_live_assay.py",
+      "line": 991,
+      "expression": "provider.test_learning_hypothesis",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "scripts/run_scientific_learning_retained_shadow.py",
+      "line": 222,
+      "expression": "self.provider.test_learning_hypothesis",
+      "kind": "basename_candidate_only"
+    }
+  ],
+  "test_learning_hypothesis_with_tools": [
+    {
+      "file": "src/fyralis/semantic_loop/scientific_learning.py",
+      "line": 2219,
+      "expression": "self._model.test_learning_hypothesis_with_tools",
+      "kind": "basename_candidate_only"
+    }
+  ],
+  "resume_failed": [
+    {
+      "file": "scripts/run_current.py",
+      "line": 726,
+      "expression": "app.learning_worker.resume_failed",
+      "kind": "basename_candidate_only"
+    }
+  ],
+  "observed_input": [],
+  "completed_input": [
+    {
+      "file": "src/fyralis/app/capability_inquiries.py",
+      "line": 228,
+      "expression": "self._loop.completed_input",
+      "kind": "basename_candidate_only"
+    },
+    {
+      "file": "src/fyralis/app/capability_inquiries.py",
+      "line": 265,
+      "expression": "self._loop.completed_input",
+      "kind": "basename_candidate_only"
+    }
+  ]
+}

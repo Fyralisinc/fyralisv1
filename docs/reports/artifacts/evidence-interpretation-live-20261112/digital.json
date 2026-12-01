@@ -1,0 +1,155 @@
+{
+  "review": {
+    "learning_run_id": "capability-review:2c01b6fcd49bbc71fe7a4c2811e53ccd",
+    "result": {
+      "learning_run_id": "capability-review:2c01b6fcd49bbc71fe7a4c2811e53ccd",
+      "outcomes": [
+        {
+          "capability_writes": [
+            {
+              "capability_id": "capability:87df3248a3f79b7634485049b15065a11576fce7",
+              "version": 1
+            }
+          ],
+          "tenant_id": "human-value:digital",
+          "seed_id": "capability-review:2c01b6fcd49bbc71fe7a4c2811e53ccd:seed:1:bf85550b5efb",
+          "disposition": "investigation",
+          "provider_calls": 0,
+          "search_count": 1,
+          "admission_receipt": null,
+          "state_write": null,
+          "investigation_ids": [
+            "inv_68ae2509a1fce1ea22c8ed6f005b6881"
+          ],
+          "reason": "Working explanation (provisional):\nThe issued State reports 17 ms in a monitoring log for R-17. Maya, who checks reported request timings, says she later checked trace T-08 and it records 15.5 ms for the same request. This supports an attributed trace-check and report episode, not a documented or approved procedure, independent inspection, or verified measurement. The numerical difference is 1.5 ms only as arithmetic on the reported values; no comparable boundary, cause, incident, or speed improvement is established. Different boundaries and a reading or recording difference remain possible explanations; neither is proven. Source search returned only the issued account, not the original monitoring log or T-08. Maya already provided the identifier and explicitly cannot provide the original or explain the difference, so another request to her for a finer locator or the same cause has low marginal value. A later original trace/log, measurement definition, or independent comparable observation could distinguish the accounts. Preserve the inquiry and wait or seek the source through an internal route.\n\nPublication assessment:\nMaya's reply adds an attributed 15.5 ms trace reading to the 17 ms monitoring-log report. The arithmetic difference is 1.5 ms, but measurement boundaries and the reason for the difference are unknown. Different timing scopes and a reading or recording discrepancy are plausible; neither is verified. Search found only the issued account, with no original trace or log. The question remains a grounded measurement anomaly. Maya already gave T-08, cannot provide it, and does not know the cause or comparability, so another interruption is unlikely to add enough understanding now.",
+          "completed_at": "2026-11-12T18:30:24.980867Z",
+          "replayed": true
+        }
+      ],
+      "provider_sessions": 1,
+      "replayed": false
+    },
+    "assessment": null,
+    "question_id": null,
+    "investigation_id": "inv_68ae2509a1fce1ea22c8ed6f005b6881",
+    "question": null,
+    "resolution_need": "Obtain the original monitoring-log and T-08 timing definitions or another source that establishes each measurement boundary for R-17; compare like-for-like readings or identify a recorded correction. If those sources remain inaccessible, retain the attributed difference and await a relevant future observation.",
+    "human_question": null
+  },
+  "inbox": [],
+  "state": {
+    "owner_object_id": "obj_85e24f0ce120a5bdccc871c773104f98",
+    "subject_object_id": "obj_85e24f0ce120a5bdccc871c773104f98",
+    "subject_name": "AlpenTiming",
+    "context": {
+      "owner_object_id": "obj_85e24f0ce120a5bdccc871c773104f98",
+      "subject_object_id": null,
+      "since": null,
+      "offset": 0
+    },
+    "entries": [
+      {
+        "entry_version_id": "digital-existing-account:1",
+        "statement": "AlpenTiming: Maya checks reported request timings. The monitoring log reports 17 milliseconds for request R-17. In reply to 'Can you share the trace or point me to it?', Maya says: 'I checked trace T-08 after my initial note. It records 15.5 ms for R-17. I cannot provide the original trace. I do not know why the two readings differ or whether they used the same measurement boundary.' Fyralis has not inspected trace T-08. Incident cause, comparability of the measurements and a speed improvement remain unknown.",
+        "formation": "observed",
+        "updated_at": "2026-11-13T00:15:24.980867+05:45",
+        "effective_at": null,
+        "evidence_ids": [
+          "ev_3b5cf36ebb7484bece72a662ecc2813e"
+        ]
+      }
+    ],
+    "practices": [
+      {
+        "capability_id": "capability:87df3248a3f79b7634485049b15065a11576fce7",
+        "version": 1,
+        "name": "Inspect a request trace and report its timing",
+        "outcome": "A reported timing reading for the identified request, with source limits stated",
+        "conditions": [],
+        "exclusions": [
+          "Does not establish agreement with monitoring-log timing or a speed improvement"
+        ],
+        "unknowns": [
+          "Whether the trace and log use the same measurement boundary",
+          "Why their reported readings differ"
+        ],
+        "steps": [
+          {
+            "key": "inspect_trace",
+            "action": "Check the identified trace for the request's timing",
+            "role": "Maya",
+            "inputs": [
+              "Request R-17 and trace T-08"
+            ],
+            "outputs": [
+              "Reported 15.5 ms reading"
+            ],
+            "component": null,
+            "support": [
+              {
+                "entry_version_id": "digital-existing-account:1"
+              }
+            ]
+          },
+          {
+            "key": "report_reading",
+            "action": "Relay the trace reading and state whether the original and comparability can be supplied",
+            "role": "Maya",
+            "inputs": [
+              "Trace reading"
+            ],
+            "outputs": [
+              "Reply with 15.5 ms and stated limits"
+            ],
+            "component": null,
+            "support": [
+              {
+                "entry_version_id": "digital-existing-account:1"
+              }
+            ]
+          }
+        ],
+        "handoffs": [
+          {
+            "source_step": "inspect_trace",
+            "target_step": "report_reading",
+            "condition": "After checking the trace",
+            "transferred": "The reported trace reading",
+            "support": [
+              {
+                "entry_version_id": "digital-existing-account:1"
+              }
+            ]
+          }
+        ],
+        "episodes": [
+          {
+            "key": "r17_t08_report",
+            "summary": "Maya reported checking T-08 after her initial note and reading 15.5 ms for R-17; she could not provide the original trace and did not know why this differed from the log's reported 17 ms or whether boundaries matched.",
+            "step_status": {
+              "inspect_trace": "reported_done",
+              "report_reading": "reported_done"
+            },
+            "support": [
+              {
+                "entry_version_id": "digital-existing-account:1"
+              }
+            ]
+          }
+        ],
+        "needs_review": false
+      }
+    ],
+    "inquiries": [
+      {
+        "investigation_id": "inv_68ae2509a1fce1ea22c8ed6f005b6881",
+        "status": "open",
+        "question": "What explains the reported 17 ms monitoring-log reading and 15.5 ms trace reading for AlpenTiming request R-17, and were they measured at comparable boundaries?",
+        "working_state": "Working explanation (provisional):\nThe issued State reports 17 ms in a monitoring log for R-17. Maya, who checks reported request timings, says she later checked trace T-08 and it records 15.5 ms for the same request. This supports an attributed trace-check and report episode, not a documented or approved procedure, independent inspection, or verified measurement. The numerical difference is 1.5 ms only as arithmetic on the reported values; no comparable boundary, cause, incident, or speed improvement is established. Different boundaries and a reading or recording difference remain possible explanations; neither is proven. Source search returned only the issued account, not the original monitoring log or T-08. Maya already provided the identifier and explicitly cannot provide the original or explain the difference, so another request to her for a finer locator or the same cause has low marginal value. A later original trace/log, measurement definition, or independent comparable observation could distinguish the accounts. Preserve the inquiry and wait or seek the source through an internal route.\n\nPublication assessment:\nMaya's reply adds an attributed 15.5 ms trace reading to the 17 ms monitoring-log report. The arithmetic difference is 1.5 ms, but measurement boundaries and the reason for the difference are unknown. Different timing scopes and a reading or recording discrepancy are plausible; neither is verified. Search found only the issued account, with no original trace or log. The question remains a grounded measurement anomaly. Maya already gave T-08, cannot provide it, and does not know the cause or comparability, so another interruption is unlikely to add enough understanding now.",
+        "next_needed": "Obtain the original monitoring-log and T-08 timing definitions or another source that establishes each measurement boundary for R-17; compare like-for-like readings or identify a recorded correction. If those sources remain inaccessible, retain the attributed difference and await a relevant future observation."
+      }
+    ],
+    "next_offset": null,
+    "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+  }
+}

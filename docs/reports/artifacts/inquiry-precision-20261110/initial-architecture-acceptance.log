@@ -1,0 +1,10 @@
+python3 scripts/check_active_paths.py
+Active paths: 33 provider entries, 44 MCP registrations and 40 composition roots classified and checked
+python3 scripts/check_consolidation_preservation.py
+Current Makefile pytest targets and focused implementation/assertion mappings exist.
+This static check does not execute those tests or prove semantic/performance parity.
+PYTHONPATH=src:. uv run python scripts/check_architecture.py
+/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/native_joint_policy.py:9: cross-component import must use public package fyralis.semantic_loop
+/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py:7230: cross-component import must use public package fyralis.semantic_loop
+architecture: FAILED (2 violation(s))
+make: *** [architecture] Error 1

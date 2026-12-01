@@ -1,0 +1,197 @@
+{
+  "schema_version": "discord-bounded-live-qualified-v47-v1",
+  "recorded_at": "2026-11-18T07:40:30.107154+00:00",
+  "qualification_status": "BOUNDED_REAL_LOCAL_SCOPE_QUALIFIED_WITH_REMAINING_GAPS",
+  "scope": "One human-approved bot/server/text channel; generation5 ingestion service principal only; Think and route release disabled.",
+  "current_position": "Generation5 HEALTHY; actual initial capture/edit, hydration-present checkpoint restart, fresh postrestart creation and exact deletion/current denial qualified. Two current authorized READY/ordinary eligible items remain after deletion. Raw pending-custody restart churn and broader qualification stay open.",
+  "deployment": {
+    "image": "fyralis-collaboration-qualification:v47",
+    "base_image": "fyralis-collaboration-qualification:v46",
+    "overlay_files": [
+      "src/fyralis/app/source_activation_discord.py"
+    ],
+    "qualification_status": "PROVIDER_FREE_NATIVE_QUALIFIED",
+    "build_status": "BUILT",
+    "rollout_status": "DEPLOYED_READY",
+    "post_rollout_readiness": "ALL_NINE_READY",
+    "affected_roles": [
+      "poll"
+    ],
+    "target_role_images": {
+      "document-projection": "fyralis-collaboration-qualification:v31",
+      "document-routes": "fyralis-collaboration-qualification:v31",
+      "evidence": "fyralis-collaboration-qualification:v46",
+      "notion-aggregate": "fyralis-collaboration-qualification:v31",
+      "onboarding": "fyralis-collaboration-qualification:v46",
+      "poll": "fyralis-collaboration-qualification:v47",
+      "prethink": "fyralis-collaboration-qualification:v46",
+      "raw": "fyralis-collaboration-qualification:v46",
+      "webhook": "fyralis-collaboration-qualification:v31"
+    },
+    "other_eight_specs_preserved": true,
+    "digest": "sha256:becc9495a6ee52b01ceba8b4147f55d70ee28b974ef6b9c8584815edbd559962",
+    "loaded_to_local_cluster": true,
+    "rollout_observed_at": "2026-11-18T07:06:18Z",
+    "rollout_receipt": "discord-v47-rollout-20261118T070543288131Z/receipt.json",
+    "build_snapshot": "v47-image-source-snapshot.json",
+    "overlay_sha256": {
+      "src/fyralis/app/source_activation_discord.py": "3ce1da7c91a7b32bdab3aa92d5264041e795160ff8637edb577f3c048105fe95"
+    },
+    "role_images": {
+      "document-projection": "fyralis-collaboration-qualification:v31",
+      "document-routes": "fyralis-collaboration-qualification:v31",
+      "evidence": "fyralis-collaboration-qualification:v46",
+      "notion-aggregate": "fyralis-collaboration-qualification:v31",
+      "onboarding": "fyralis-collaboration-qualification:v46",
+      "poll": "fyralis-collaboration-qualification:v47",
+      "prethink": "fyralis-collaboration-qualification:v46",
+      "raw": "fyralis-collaboration-qualification:v46",
+      "webhook": "fyralis-collaboration-qualification:v31"
+    },
+    "telegram_generation": 1,
+    "telegram_scope_configuration_credential_version_preserved": true,
+    "schema_policy_or_cursor_reset": false,
+    "images_unchanged_during_live_qualification": true,
+    "application_changes_during_live_qualification": false,
+    "rollout_discord_generation": 4,
+    "rollout_discord_lifecycle": "action_required",
+    "discord_snapshot_preserved_at_v47_rollout": true,
+    "current_live_generation": 5,
+    "current_live_lifecycle": "healthy"
+  },
+  "live_qualification": {
+    "generation": 5,
+    "approved_channel_count": 1,
+    "native_authority_hash_matches": true,
+    "native_policy_slots": 2,
+    "initial_capture": {
+      "receipt": "discord-deployed-readonly-20261118T073031056778Z/receipt.json",
+      "bounded_raw_GETs": 2,
+      "REST_original_raw_normalization_canonical_exact_primary_current_READY": true,
+      "READY_control_complete": true,
+      "current_READY_items": 2
+    },
+    "same_message_D3_edit": {
+      "receipt": "discord-deployed-readonly-20261118T073232549546Z/receipt.json",
+      "MESSAGE_UPDATE_control_and_hydration_original_chain": true,
+      "generation5_hydration_present_before_restart": true,
+      "current_READY_items": 2
+    },
+    "managed_poll_restart": {
+      "receipt": "discord-managed-restart-20261118T073243165402Z/receipt.json",
+      "status": "PASSED_CHECKPOINT_PRESERVED",
+      "session_digest_preserved": true,
+      "native_policy_digest_preserved": true,
+      "Gateway_sequence_before": 3,
+      "Gateway_sequence_after": 3,
+      "cursor_version_before": 2,
+      "cursor_version_after": 2,
+      "eight_other_specs_unchanged": true,
+      "all_nine_ready": true,
+      "credential_resets": 0,
+      "cursor_resets": 0
+    },
+    "fresh_postrestart_D4": {
+      "receipt": "discord-deployed-readonly-20261118T073419698800Z/receipt.json",
+      "actual_MESSAGE_CREATE_and_current_READY_after_replacement": true,
+      "predelete_current_READY_items": 3
+    },
+    "exact_D4_deletion": {
+      "receipt": "discord-delete-readonly-20261118T073631995078Z/receipt.json",
+      "receipt_sha256": "97d785ce1e49bd9786b0758cb6e0b9bab74267ada600395eac9fe8507b0deb22",
+      "original_D4_creation_identity_and_raw_verified": true,
+      "exact_delete_CONTROL_COMPLETE": true,
+      "D4_current_native_get_get_many_visible_and_route_denied": true,
+      "D4_item_head_deleted": true,
+      "D3_unaffected_current_READY": true,
+      "raw_GETs": 2,
+      "control_boundary": "pipeline control journal, not a normalized Evidence receipt",
+      "erasure_claim": false
+    }
+  },
+  "durable_prethink": {
+    "predelete": {
+      "receipt": "discord-g5-durable-prethink-readonly-20261118T073435109407Z.json",
+      "receipt_sha256": "5a0d2bda690f118c41b7e20f52bf613d5afe2b46b58faa50257a2e86356c040a",
+      "current_native_READY_and_principal_authorized": 3,
+      "pending_outbox_rows": 3,
+      "zero_attempt_rows": 3,
+      "ordinary_claim_predicate_eligible": 3,
+      "all_claim_predicate_blocker_counts": 0
+    },
+    "postdelete": {
+      "receipt": "discord-g5-durable-prethink-readonly-20261118T073752194242Z.json",
+      "receipt_sha256": "8be843840bface421a5c9471278684b0e549973ced6b0fccacac5e7df03acfa0",
+      "retained_current_head_and_outbox_metadata_rows": 3,
+      "current_native_READY_and_principal_authorized": 2,
+      "pending_outbox_rows": 3,
+      "zero_attempt_rows": 3,
+      "durable_readiness_gate_pass": 2,
+      "ordinary_claim_predicate_eligible": 2,
+      "native_grounding_principal_and_readiness_denied_row_count": 1,
+      "outbox_availability_blockers": 0,
+      "current_generation_exact_revision_admission_receipts": 3,
+      "missing_current_generation_admission_blockers": 0,
+      "current_head_set_rechecked": true,
+      "current_authority_rechecked": true
+    },
+    "reattestation_boundary": "One immutable work origin is generation4; it counts only with matching current evidence/revision/candidate digest/work, admitted generation5 receipt and full current-authority/outbox predicate. No assumption that origin4 is a fresh delivery.",
+    "first_origin_filtered_early_edit_snapshot_preserved": "discord-g5-durable-prethink-readonly-20261118T073143902260Z.json",
+    "identity_held_routes": 0,
+    "held_shared_identity_predicate_eligible": 0,
+    "held_zero_reason": "No identity-held routes; ordinary route predicate is the applicable path.",
+    "actual_batch_members": 0,
+    "actual_batches": 0,
+    "actual_jobs": 0,
+    "zero_batches_boundary": "Expected while Think/release are off; no durable batch formation or execution was performed.",
+    "qualification_boundary": "Durable outbox/readiness/authorization staging plus read-only projection of actual claim predicates; no locks, leases, claims or future atomic availability guarantee.",
+    "observer_provider_raw_body_model_claim_write_calls": 0
+  },
+  "provider_free_correction_history": {
+    "deterministic_authority": "discord-authority-crossprocess-native-freeze-20261118T064550608245Z.json",
+    "cold_selected_hydration_resource": "discord-cold-hydration-native-green-freeze-20261118T070540196094Z.json",
+    "bounded_live_proof_is_distinct": true
+  },
+  "preserved_history": [
+    "discord-crossprocess-authority-recovery-proof-20261118.json",
+    "discord-live-restart-recovery-proof-20261118-v47.json",
+    "design-partner-source-readiness-20261118-prethink-v47.json",
+    "failed generation4 restart, original raw/control custody and interim receipts"
+  ],
+  "raw_pending_custody_operational_gap": {
+    "raw_restarts_observed": 2,
+    "typed_failure": "SourceHttpUnavailable for original pending custody",
+    "eventual_D2_completion_without_early_ACK_observed": true,
+    "in_process_exact_delivery_hold_qualified": false,
+    "remaining": [
+      "Retain exact native delivery ownership across transient hold.",
+      "Respect consumer max-poll/lease and authority fences.",
+      "Do not broad-catch credential/authorization/unknown faults."
+    ],
+    "lower_failure_incidence_claim": false,
+    "investigation": "raw-pending-hold-investigation-20261118T070336002747Z.json",
+    "source_or_test_edits": false
+  },
+  "remaining": [
+    "Raw pending-custody restart churn: qualify an ownership/max-poll-aware in-process hold; eventual recovery alone does not close it.",
+    "Real unexpected revocation/access narrowing, credential rotation and broader lifecycle qualification remain separate.",
+    "Representative history/scale and target-cloud/admin/security/restore/load/release qualification remain open.",
+    "Experimental generations1\u20133 preserve original hashes/custody; exact historical legacy replay remains unsupported."
+  ],
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "all_source_pre_think_closed": false,
+  "design_partner_ready": false,
+  "cloud_production_ready": false,
+  "human_deferred": [
+    "employee access",
+    "domain/Cloudflare"
+  ],
+  "claims_excluded": [
+    "No model/Think execution or batch creation.",
+    "No proof of lossless hard death before custody or all historical revisions.",
+    "No lower failure incidence/SLO or full lifecycle claim from one bounded recovery.",
+    "No erasure of deleted source custody.",
+    "No all-source/design-partner/cloud-production/merge closure."
+  ]
+}

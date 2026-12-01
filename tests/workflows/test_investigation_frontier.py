@@ -156,6 +156,9 @@ class CrashOnceStore:
         self.fail_run = fail_run
         self.failed = False
 
+    def open_count(self, *args: Any, **kwargs: Any) -> int:
+        return self.delegate.open_count(*args, **kwargs)
+
     def activate(self, *args: Any, **kwargs: Any) -> Any:
         return self.delegate.activate(*args, **kwargs)
 

@@ -1,0 +1,136 @@
+[
+  {
+    "payload": {
+      "kind": "answer",
+      "caption": "CementCo: my voice note explains the pending check for this supplier bill B-017. The photo and PDF show the same bill, not independent corroboration. Please keep what I heard separate from what the documents actually show.",
+      "command_id": "original-media",
+      "upload_ids": [
+        "original-media-0",
+        "original-media-1",
+        "original-media-2"
+      ],
+      "occurred_at": null,
+      "question_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:0068077e4472",
+      "owner_object_id": null,
+      "expected_revision": 1,
+      "subject_object_ids": [],
+      "corrects_evidence_id": null,
+      "corrects_submission_id": null
+    },
+    "command_id": "media:original-media",
+    "evidence_id": "ev_8001c7ef3d83d32cb6fad1fea33a159f",
+    "media_state": "published",
+    "media_context": {
+      "grant": {
+        "actor_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+        "required_compartments": []
+      },
+      "question": {
+        "question": "The status says Quarry Materials bill B-017 was awaiting a delivery-record check. What specifically needed checking, if that account is right?",
+        "question_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:0068077e4472",
+        "human_question": {
+          "question": "The status says Quarry Materials bill B-017 was awaiting a delivery-record check. What specifically needed checking, if that account is right?",
+          "condition": "Maya's firsthand identification of what B-017 needed checked against its delivery record, or the bill and delivery record showing the issue; then identify the release evidence and decision role.",
+          "routing_reason": "The issued status directly assigns Maya the supplier-bill checks, making her a relevant firsthand contact; it does not establish that she can approve or release this bill.",
+          "recipient_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+          "routing_observations": [
+            {
+              "quote": "Maya handles supplier-bill checks against delivery records.",
+              "entry_version_id": "controlled-initial-record:1"
+            }
+          ]
+        },
+        "resolution_need": "Maya's firsthand identification of what B-017 needed checked against its delivery record, or the bill and delivery record showing the issue; then identify the release evidence and decision role.",
+        "investigation_id": "inv_510319b546d589665416afe3b2e6702f"
+      },
+      "processor": {
+        "tenant_id": "synthetic-media-company-episode",
+        "compartments": [],
+        "principal_id": "processor",
+        "policy_version": 1
+      },
+      "submitter": {
+        "tenant_id": "synthetic-media-company-episode",
+        "compartments": [],
+        "principal_id": "maya",
+        "policy_version": 1
+      },
+      "actor_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+      "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+      "corrects_evidence_id": null
+    },
+    "processing_state": "complete",
+    "media_evidence_ids": [
+      "ev_8001c7ef3d83d32cb6fad1fea33a159f",
+      "ev_8ed1e1001ec599c0e049e13c54c51658",
+      "ev_93b23de13a62ccfc9a910f629aba4eba",
+      "ev_270fb37c42fb5905f0007011202eed61",
+      "ev_d62704bf62cee8a9cd3485d42dd2f9ed",
+      "ev_61450d508dd0bd2e69ec431e73552d91",
+      "ev_ce8ae8e909cc2fe34a997a149144780e",
+      "ev_31a6ce2c3b42f9dc369db38012af779e",
+      "ev_d4eef9a25dd04840902a96435fa45378"
+    ]
+  },
+  {
+    "payload": {
+      "kind": "answer",
+      "caption": "CementCo: Follow-up and correction to my B-017 recording: I checked receiving note R-41; it records 16 tonnes received for B-017, one tonne below the billed 17 tonnes. The checker name is spelled Noor. Noor compares the receiving note with the bill after a quantity mismatch; that check has not yet settled the one-tonne difference. The bill hold remains. I cannot confirm payment or that Noor can approve the bill. This is my account of reading R-41, not the original receiving note or an approved procedure.",
+      "command_id": "typed-correction",
+      "upload_ids": [],
+      "occurred_at": null,
+      "question_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:0068077e4472",
+      "owner_object_id": null,
+      "expected_revision": 2,
+      "subject_object_ids": [],
+      "corrects_evidence_id": null,
+      "corrects_submission_id": "original-media"
+    },
+    "command_id": "media:typed-correction",
+    "evidence_id": "ev_3a0892fb2bca48b45ac8ab300a9be5f8",
+    "media_state": "published",
+    "media_context": {
+      "grant": {
+        "actor_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+        "required_compartments": []
+      },
+      "question": {
+        "question": "The status says Quarry Materials bill B-017 was awaiting a delivery-record check. What specifically needed checking, if that account is right?",
+        "question_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:0068077e4472",
+        "human_question": {
+          "question": "The status says Quarry Materials bill B-017 was awaiting a delivery-record check. What specifically needed checking, if that account is right?",
+          "condition": "Maya's firsthand identification of what B-017 needed checked against its delivery record, or the bill and delivery record showing the issue; then identify the release evidence and decision role.",
+          "routing_reason": "The issued status directly assigns Maya the supplier-bill checks, making her a relevant firsthand contact; it does not establish that she can approve or release this bill.",
+          "recipient_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+          "routing_observations": [
+            {
+              "quote": "Maya handles supplier-bill checks against delivery records.",
+              "entry_version_id": "controlled-initial-record:1"
+            }
+          ]
+        },
+        "resolution_need": "Maya's firsthand identification of what B-017 needed checked against its delivery record, or the bill and delivery record showing the issue; then identify the release evidence and decision role.",
+        "investigation_id": "inv_510319b546d589665416afe3b2e6702f"
+      },
+      "processor": {
+        "tenant_id": "synthetic-media-company-episode",
+        "compartments": [],
+        "principal_id": "processor",
+        "policy_version": 1
+      },
+      "submitter": {
+        "tenant_id": "synthetic-media-company-episode",
+        "compartments": [],
+        "principal_id": "maya",
+        "policy_version": 1
+      },
+      "actor_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+      "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+      "corrects_evidence_id": "ev_8001c7ef3d83d32cb6fad1fea33a159f"
+    },
+    "processing_state": "complete",
+    "media_evidence_ids": [
+      "ev_3a0892fb2bca48b45ac8ab300a9be5f8"
+    ]
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+  "subject_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+  "subject_name": "CementCo",
+  "context": {
+    "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_object_id": null,
+    "since": null,
+    "offset": 0
+  },
+  "entries": [
+    {
+      "entry_version_id": "controlled-initial-record:1",
+      "statement": "CementCo: Maya prepares the packing handover. An output sheet marks batch quantity complete, but the remaining readiness checks and their scope are not explained. The incident line is not identified in the written record.",
+      "formation": "observed",
+      "updated_at": "2026-11-12T10:49:10.953508+05:45",
+      "effective_at": null,
+      "evidence_ids": [
+        "ev_953cad63726d0291b7b08796dece4234"
+      ]
+    }
+  ],
+  "practices": [],
+  "inquiries": [],
+  "next_offset": null,
+  "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+}

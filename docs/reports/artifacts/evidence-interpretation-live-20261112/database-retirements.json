@@ -1,0 +1,23 @@
+{
+  "all_owned_databases_absent": true,
+  "databases": [
+    {
+      "database": "fyralis_human_live_677fe8ab64cc",
+      "oid": 655854651,
+      "label": "native interpretation-study smoke; fresh empty synthetic database",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_f2f78dd05a82",
+      "oid": 657002656,
+      "label": "known-State synthetic interpretation/contact study; no company copy",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    }
+  ],
+  "retained_owned_databases": [],
+  "free_bytes": 17725157376
+}

@@ -1,0 +1,51 @@
+.runtime-settings {
+  height: min(760px, 100%);
+  width: min(860px, 100%);
+}
+.runtime-settings details {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.runtime-settings summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.runtime-setting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9rem;
+  gap: 16px;
+  align-items: center;
+  padding: 12px 0;
+  font-size: 14px;
+}
+.runtime-setting small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--type-meta);
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.runtime-setting input[type="number"] {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+  font-size: var(--type-reading);
+  min-height: 44px;
+}
+.runtime-settings footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+@media (max-width: 520px) {
+  .runtime-setting {
+    grid-template-columns: minmax(0, 1fr) 6rem;
+    gap: 8px;
+  }
+}

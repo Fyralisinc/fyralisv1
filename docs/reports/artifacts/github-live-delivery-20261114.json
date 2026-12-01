@@ -1,0 +1,33 @@
+{
+  "schema_version": "github-local-live-delivery-qualification-v1",
+  "date": "2026-11-14",
+  "candidate_parent": "5204aff6",
+  "source_input": "live-authorized-github-repository",
+  "installation_generation": 1,
+  "lifecycle_state": "healthy",
+  "initial_snapshot": {
+    "completed_captures_verified": 25,
+    "s3_digest_checks": 25,
+    "raw_kafka_digest_checks": 25,
+    "normalized_kafka_digest_checks": 53,
+    "evidence_items": 41,
+    "append_receipts": 41,
+    "incomplete_backfill_resources": 0,
+    "backfill_window_days": 7,
+    "quarantined_deliveries": 0,
+    "canonical_outcome": "EVIDENCE_STORED_PENDING_GROUNDING"
+  },
+  "recovery_exercised": "graceful-normalizer-and-coordinator-process-restart",
+  "post_restart_full_audit_matches_initial_snapshot": true,
+  "checks_not_claimed": [
+    "grounding-complete",
+    "think-quality",
+    "signed-provider-webhook-event",
+    "new-provider-edit-after-initial-ingestion",
+    "live-revocation-and-successor-reconnect",
+    "whole-cluster-crash-recovery",
+    "design-partner-production-certification"
+  ],
+  "source_content_included": false,
+  "credentials_included": false
+}

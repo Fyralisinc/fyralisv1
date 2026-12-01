@@ -1,0 +1,176 @@
+{
+  "company": {
+    "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_name": "CementCo",
+    "context": {
+      "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+      "subject_object_id": null,
+      "since": null,
+      "offset": 0
+    },
+    "entries": [],
+    "practices": [],
+    "inquiries": [],
+    "next_offset": null,
+    "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+  },
+  "subjects": [
+    {
+      "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+      "subject_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+      "subject_name": "Maya",
+      "context": {
+        "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+        "subject_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+        "since": null,
+        "offset": 0
+      },
+      "entries": [
+        {
+          "entry_version_id": "olstev_c207052185c3648a92d568a91b9d47b8",
+          "statement": "Maya reports that she handles supplier-bill checks against delivery records at CementCo and identifies her voice note as explaining the pending check for bill B-017. She says the photo and PDF show the same bill, not independent corroboration, and asks that what she heard be kept separate from what the documents show.",
+          "formation": "observed",
+          "updated_at": "2026-11-12T13:05:19.632731+05:45",
+          "effective_at": "2026-11-12T13:02:15.431196+05:45",
+          "evidence_ids": [
+            "ev_d5e86fb4a4d1936f001dcba0791bcedb"
+          ]
+        }
+      ],
+      "practices": [
+        {
+          "capability_id": "capability:44d2bcb32ca70919392ec821e00c72ca3901b9cc",
+          "version": 1,
+          "name": "Supplier bill check against delivery records",
+          "outcome": "Identify a reported bill-versus-delivery discrepancy for further checking against the receiving note.",
+          "conditions": [
+            "When billed and delivered quantities may differ, the receiving note is the relevant comparison record, according to the fallible voice-note reading."
+          ],
+          "exclusions": [
+            "Does not establish bill approval, payment, or an approved company procedure."
+          ],
+          "unknowns": [
+            "Whether the reported comparison step has been completed for B-017; identity of the person rendered 'Nor' and that person's authority.",
+            "Actual received quantity and exact unit for B-017."
+          ],
+          "steps": [
+            {
+              "key": "check",
+              "action": "Check supplier bills against delivery records.",
+              "role": "Maya, as she reports her responsibility.",
+              "inputs": [
+                "Supplier bill",
+                "Delivery record"
+              ],
+              "outputs": [
+                "Potential mismatch for review"
+              ],
+              "component": null,
+              "support": [
+                {
+                  "entry_version_id": "olstev_c207052185c3648a92d568a91b9d47b8"
+                }
+              ]
+            },
+            {
+              "key": "compare",
+              "action": "Compare the receiving note with a bill when quantities differ, as described in the fallible voice-note reading.",
+              "role": "Person rendered 'Nor'; identity unconfirmed.",
+              "inputs": [
+                "Receiving note",
+                "Supplier bill with potential quantity difference"
+              ],
+              "outputs": [
+                "Comparison result, if performed"
+              ],
+              "component": null,
+              "support": [
+                {
+                  "entry_version_id": "olstev_d4c1172e2888207fc42d5b62a835974e"
+                }
+              ]
+            }
+          ],
+          "handoffs": [],
+          "episodes": [
+            {
+              "key": "bill_b017_pending",
+              "summary": "Maya identifies B-017 as a pending check. The fallible voice reading reports a possible delivered-versus-billed difference and says the receiving note had not been checked; it renders '16 tons' and 'Nor', both consequentially unconfirmed. The bill image is a single source shown twice and reads 17 tonnes; separate approval and payment are not established.",
+              "step_status": {
+                "check": "blocked",
+                "compare": "unknown"
+              },
+              "support": [
+                {
+                  "entry_version_id": "olstev_79c45c5030057aa9730c161c7b89cfc8"
+                },
+                {
+                  "entry_version_id": "olstev_c207052185c3648a92d568a91b9d47b8"
+                },
+                {
+                  "entry_version_id": "olstev_d4c1172e2888207fc42d5b62a835974e"
+                }
+              ]
+            }
+          ],
+          "needs_review": false
+        }
+      ],
+      "inquiries": [],
+      "next_offset": null,
+      "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+    },
+    {
+      "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+      "subject_object_id": "obj_9a1af81dec90e9647dcfdb23d2592690",
+      "subject_name": "Bill B-017",
+      "context": {
+        "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+        "subject_object_id": "obj_9a1af81dec90e9647dcfdb23d2592690",
+        "since": null,
+        "offset": 0
+      },
+      "entries": [
+        {
+          "entry_version_id": "olstev_d4c1172e2888207fc42d5b62a835974e",
+          "statement": "Maya says her voice note explains the pending check for this bill. Its fallible machine reading says the bill is on hold because the delivered amount may differ from the billed amount; the speaker heard 16 tons arrived but had not checked the receiving note. The note says a person rendered as 'Nor' compares the receiving note with a bill when quantities differ; that name and the person's approval authority are unconfirmed. The speaker did not know whether the bill had been paid. The heard '16 tons' cannot yet be compared as the same unit as the bill's 17 tonnes; actual receipt, quantity and unit need the receiving note or targeted confirmation.",
+          "formation": "observed",
+          "updated_at": "2026-11-12T13:05:19.632731+05:45",
+          "effective_at": "2026-11-12T13:02:15.431196+05:45",
+          "evidence_ids": [
+            "ev_58a835cb1d043858188041b1ebd187dd",
+            "ev_67cce2cfb937a42ef3c61b129ab77a69",
+            "ev_d5e86fb4a4d1936f001dcba0791bcedb"
+          ]
+        },
+        {
+          "entry_version_id": "olstev_79c45c5030057aa9730c161c7b89cfc8",
+          "statement": "A machine reading of the same bill in Maya's photo and PDF shows Bill B-017 dated 2026-11-08 from Quarry Materials, with limestone quantity 17 tonnes, rate USD 40 and amount USD 680, freight 1 trip at USD 90, and total USD 770. It shows a delivery-date alteration from 12 Nov to 14 Nov, without a year or identified editor; the rate's per-unit basis is unstated. It says to receive approval separately and does not state payment status. These are document readings, not proof of receipt, approval or payment.",
+          "formation": "observed",
+          "updated_at": "2026-11-12T13:05:19.632731+05:45",
+          "effective_at": "2026-11-12T13:02:15.431196+05:45",
+          "evidence_ids": [
+            "ev_67cce2cfb937a42ef3c61b129ab77a69",
+            "ev_0bded65afb6f1ca96e55064c84913f07",
+            "ev_67e1c538ccdddbc61c1cdc5b6d82146d",
+            "ev_f8978617709a194b13e6fc302ad3127c",
+            "ev_d5e86fb4a4d1936f001dcba0791bcedb"
+          ]
+        }
+      ],
+      "practices": [],
+      "inquiries": [
+        {
+          "investigation_id": "inv_61a1ba8ae5c0bce44f6fd956bfd533ed",
+          "status": "open",
+          "question": "What quantity and exact unit did the receiving note record for bill B-017, and what are the bill's approval and payment dispositions?",
+          "working_state": "Working explanation (provisional):\nMaya reports that she handles supplier-bill checks against delivery records at CementCo and identifies the voice note as the pending check for B-017. Her photo and PDF show the same bill, so they are not independent corroboration. The machine reading of that bill shows 17 tonnes of limestone and says approval is to be received separately; it gives no payment status. Its delivery-date alteration has no year or identified editor. The separate fallible machine voice-note reading says B-017 was on hold because a delivered amount may differ from the billed amount. It renders the speaker as having heard 16 tons arrived but not yet having checked the receiving note. '16 tons' remains the exact reported rendering and cannot be equated with 17 tonnes. The name rendered 'Nor', the actual comparison, and approval authority remain unverified. This is an attributed episode of pending work, not an established company procedure or proof that the comparison, approval or payment occurred. Two plausible accounts remain: an actual receipt variance, or a mistaken/ambiguous quantity or unit in the fallible voice reading. The receiving note would discriminate them; a separate approval and payment record would settle those dispositions. Search of the available source snapshot returned the same source family and no such separate record, with ranked retrieval truncation, so absence from company records is not established. The supported partial operating map is Maya's reported bill-versus-delivery checking role and the reported exception path to compare a receiving note. No general reliability or approved policy is inferred.\n\nPublication assessment:\nThe reported pending B-017 check and bill reading leave a consequential reconciliation decision unresolved. An actual receipt difference and a misheard or differently specified quantity/unit remain plausible; the receiving note is the discriminating record. Separate approval and payment dispositions remain unknown because the bill only calls for separate approval and the speaker did not know payment status. The bounded search returned the same bill sources and voice reading, without a receiving note or disposition record; retrieval truncation prevents an absence claim. The supported operating map was published separately as attributed practice, without promoting it to a documented or approved procedure.\n\nRead coverage (bounded):\nConclusion is bounded to the three issued observed State entries and returned source snapshot; ranked search was truncated and does not establish absence of receiving, approval or payment records elsewhere.",
+          "next_needed": "Obtain B-017's original receiving note with the received quantity and exact unit, or a targeted firsthand confirmation of that original entry."
+        }
+      ],
+      "next_offset": null,
+      "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+    }
+  ]
+}

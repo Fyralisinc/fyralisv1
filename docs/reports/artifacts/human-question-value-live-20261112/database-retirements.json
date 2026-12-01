@@ -1,0 +1,41 @@
+{
+  "smoke-before-natural-negative": {
+    "databases": [
+      {
+        "database": "fyralis_human_live_448cf1cbf049",
+        "oid": 654467293,
+        "label": "native value-study smoke; fresh empty synthetic database",
+        "source": "fresh empty synthetic database",
+        "retired": true,
+        "clients_before_drop": []
+      }
+    ],
+    "free_bytes": 17114734592
+  },
+  "smoke": {
+    "databases": [
+      {
+        "database": "fyralis_human_live_e1d0aa3ce499",
+        "oid": 654661411,
+        "label": "native value-study smoke; fresh empty synthetic database",
+        "source": "fresh empty synthetic database",
+        "retired": true,
+        "clients_before_drop": []
+      }
+    ],
+    "free_bytes": 17079947264
+  },
+  "live-01": {
+    "databases": [
+      {
+        "database": "fyralis_human_live_9421922b0339",
+        "oid": 655608613,
+        "label": "known-State synthetic inquiry-value study; no company copy",
+        "source": "fresh empty synthetic database",
+        "retired": true,
+        "clients_before_drop": []
+      }
+    ],
+    "free_bytes": 15954464768
+  }
+}

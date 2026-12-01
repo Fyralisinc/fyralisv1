@@ -77,7 +77,7 @@ def test_runtime_composition_defaults_to_the_current_state_only_path() -> None:
     assert application.assimilation._config.prompt_version == STATE_ONLY_PROMPT_VERSION
     assert application.assimilation._config.protocol_version == STATE_ONLY_PROTOCOL_VERSION
     assert application.reconciliation._config == application.assimilation._config
-    assert application.semantic_loop._evidence_hydrator is None
+    assert application.semantic_loop._evidence_hydrator is application.retrieval
 
 
 def test_runtime_composition_selects_one_declarative_reconciler_without_contacting_it() -> None:
@@ -165,7 +165,7 @@ def test_runtime_composition_reuses_authoritative_instances_across_every_path() 
     assert application.answering._document_catalog is application.evidence
 
     assert application.scientific_learning_loop is not None
-    assert not hasattr(application.scientific_learning_loop, "_retrieval")
+    assert application.scientific_learning_loop._retrieval is application.retrieval
     assert application.scientific_learning_loop._object_states is application.object_states
     assert application.scientific_learning_loop._state_writer is application.learning
     assert application.scientific_learning_loop._investigations is application.investigations
@@ -241,6 +241,34 @@ def test_leases_cover_long_provider_calls_and_repairs_before_connecting():
     ):
         with pytest.raises(ValueError, match="leases must cover"):
             compose_runtime(unused_connection, provider, **settings)
+
+
+def test_shared_learning_lease_covers_combined_contact_without_multiplying_retries():
+    from datetime import timedelta
+
+    import pytest
+
+    from fyralis.providers import BudgetedModelAdapter
+
+    def unused_connection():
+        raise AssertionError("lease validation must not open a database")
+
+    provider = CodexCliProvider(CodexCliConfig(timeout_seconds=120))
+    adapter = BudgetedModelAdapter(provider, physical_call_limit=5)
+    assert adapter.call_timeout_seconds == 120
+    assert provider.learning_goal_timeout_seconds == 1000
+    app = compose_runtime(unused_connection, adapter, scientific_learning_model=provider)
+    assert app.journal._lease_seconds == 1060
+    assert app.workflow_lease_duration.total_seconds() == 1120
+    with pytest.raises(ValueError, match="leases must cover"):
+        compose_runtime(
+            unused_connection,
+            adapter,
+            scientific_learning_model=provider,
+            semantic_lease_duration=timedelta(seconds=1000),
+        )
+    ordinary = compose_runtime(unused_connection, adapter)
+    assert ordinary.journal._lease_seconds == 900
 
 
 def test_configured_lease_excludes_competitor_across_multiple_long_calls(

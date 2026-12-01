@@ -25,6 +25,8 @@ def select_learning_work(
     if len({item.key for item in work}) != len(work):
         raise ValueError("Learning work keys must be unique")
     ordered = sorted(work, key=lambda item: (item.first_sequence, item.key))
+    if capacity == 1:
+        return tuple(ordered[:1])  # Neither kind can starve the other in a shared Goal pass.
     maintenance = [item for item in ordered if item.kind == "maintenance"]
     subjects = [item for item in ordered if item.kind == "subject"]
     reserved = 1 if subjects else 0

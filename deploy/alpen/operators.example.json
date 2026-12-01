@@ -1,0 +1,36 @@
+{
+  "operators": [
+    {
+      "policy": {
+        "principal": {
+          "tenant_id": "REPLACE_existing_tenant_id",
+          "principal_id": "REPLACE_first_principal_id",
+          "compartments": [],
+          "policy_version": 1
+        },
+        "company_name": "Alpen",
+        "actor_object_id": "REPLACE_first_existing_Person_id",
+        "product_goal_owner_object_ids": ["REPLACE_approved_Goal_owner_id"],
+        "next_owner_object_ids": ["REPLACE_approved_Goal_owner_id"],
+        "outcome_owner_object_ids": ["REPLACE_approved_Goal_owner_id"]
+      },
+      "secret_file": "/etc/fyralis/first-person.token"
+    },
+    {
+      "policy": {
+        "principal": {
+          "tenant_id": "REPLACE_existing_tenant_id",
+          "principal_id": "REPLACE_second_principal_id",
+          "compartments": [],
+          "policy_version": 1
+        },
+        "company_name": "Alpen",
+        "actor_object_id": "REPLACE_second_existing_Person_id",
+        "product_goal_owner_object_ids": ["REPLACE_approved_Goal_owner_id"],
+        "next_owner_object_ids": ["REPLACE_approved_Goal_owner_id"],
+        "outcome_owner_object_ids": ["REPLACE_approved_Goal_owner_id"]
+      },
+      "secret_file": "/etc/fyralis/second-person.token"
+    }
+  ]
+}

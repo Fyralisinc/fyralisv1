@@ -1,0 +1,6 @@
+{
+  "runtime_baseline": "b70ff88a",
+  "command": ["pytest", "-q", "--tb=short", "tests/providers/test_source_claim_precision.py::test_precision_policy_survives_each_supported_authoring_and_reading_path[compact_belief]"],
+  "exit_code": 1,
+  "failure": "Missing general interpretation/evidence distinction in the actual rendered compact belief prompt; assertion 'Use general knowledge to interpret language, standard terminology and arithmetic' in normalized failed."
+}

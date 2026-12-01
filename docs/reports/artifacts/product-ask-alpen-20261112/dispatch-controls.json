@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "before_allowance_provider_database": true,
+  "controls": {
+    "missing": true,
+    "failed": true,
+    "stale": true,
+    "incomplete": true
+  },
+  "criteria_sha256": "ef7a92ec23888700b88900820d1c371b8bf8b698e7f2c7ffef48fc939da78689"
+}

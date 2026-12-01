@@ -1,0 +1,38 @@
+{
+  "original_migrations": 167,
+  "all_original_sql_byte_identical": true,
+  "work_paths_checked": [
+    "src/fyralis/execution",
+    "src/fyralis/app/capability_execution.py",
+    "src/fyralis/app/workflow_authoring.py",
+    "src/fyralis/product/work.py",
+    "web/src/app/WorkHub.tsx",
+    "web/src/app/CapabilityRequests.tsx",
+    "web/src/app/GoalWorkLaunch.tsx",
+    "web/src/app/WorkflowReview.tsx"
+  ],
+  "work_diff": [],
+  "original_inputs": {
+    "current": {
+      "root": "/Users/rachinkalakheti/Documents/ChatGPT/fyralisv1",
+      "head_unchanged": true,
+      "changed_original_paths": [],
+      "checked_paths": 223,
+      "index_unchanged": true
+    },
+    "local-consolidated": {
+      "root": "/Users/rachinkalakheti/.codex/worktrees/fyralis-consolidated-20261030/fyralisv1",
+      "head_unchanged": true,
+      "changed_original_paths": [],
+      "checked_paths": 402,
+      "index_unchanged": true
+    },
+    "requests-harness": {
+      "root": "/Users/rachinkalakheti/.codex/worktrees/requests-harness-integration/fyralisv1",
+      "head_unchanged": true,
+      "changed_original_paths": [],
+      "checked_paths": 437,
+      "index_unchanged": null
+    }
+  }
+}

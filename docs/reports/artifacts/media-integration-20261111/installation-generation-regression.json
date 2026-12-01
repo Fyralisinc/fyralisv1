@@ -1,0 +1,8 @@
+{
+  "requirement": "Reinstalling the same Slack source/channel must not expose prior-generation media Evidence",
+  "executed_command": "PYTHONPATH=.:src .venv/bin/python -m pytest tests/capabilities/test_slack_media_loop.py -q --tb=short",
+  "observed_before_patch": "assert app.evidence.get(principal.tenant_id,current.evidence_ids[0],principal) is None failed: returned Evidence for ev_a629e1d14e25f266f47bc1276c73bfc6",
+  "root_cause": "Media SQL visibility matched active source/channel but omitted connector installation and generation. The processor already checked generation; all current readers must enforce the same binding.",
+  "correction": "Match current installation id/generation and channel lifecycle in the existing composed read/processing guards. Added both full-flow generation and channel withdrawal cases.",
+  "proof": "native-proof.json media_loop; all earlier positive acquisition/review/withdrawal/restore/file-refresh steps execute before these denials."
+}

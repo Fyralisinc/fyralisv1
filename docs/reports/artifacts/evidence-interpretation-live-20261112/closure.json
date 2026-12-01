@@ -1,0 +1,8 @@
+{
+  "closed": true,
+  "authority_consumed_by_completed_study": true,
+  "unused_contacts": 1,
+  "rerun_blocked_before_database_and_allowance": true,
+  "ledger_unchanged": true,
+  "raw_budget_status": "One arithmetically remaining contact is preserved in the final budget snapshot. The one-use runner refuses the existing study directory; no further contact is authorized."
+}

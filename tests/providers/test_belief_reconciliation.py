@@ -52,7 +52,7 @@ def test_reconciliation_prompt_is_compact_semantic_and_handle_only() -> None:
     assert prompt.count(OBJECT_STATE_MEANING_GUIDANCE) == 1
     assert "REUSE BEFORE CREATE" in prompt
     assert "For a new belief set `belief` to null" in prompt
-    assert "SOURCE-LINKED STATE REVIEW" in prompt
+    assert "STATE DECISIONS" in prompt
     assert "omission preserves them unchanged" in prompt
     normalized = " ".join(prompt.split())
     assert "Every Object with an issued belief must be returned" not in normalized
@@ -301,7 +301,7 @@ def test_reconciliation_transport_round_trips_strict_response() -> None:
     }
     assert belief_schema["properties"]["current_answer"] == {
         "anyOf": [
-            {"type": "string", "minLength": 1, "maxLength": 1_980 - len("Qualified synthesis: ")},
+            {"type": "string", "minLength": 1},
             {"type": "null"},
         ]
     }
@@ -746,7 +746,7 @@ def test_stable_question_catalog_constrains_new_belief_identity_and_owner_kind()
     assert caught.value.failure_category == "protocol_belief_reconciliation_response_invalid"
 
 
-def test_reconciliation_finalization_requires_curiosity_when_opening_is_available() -> None:
+def test_reconciliation_opening_is_optional_and_allows_grounded_discovery() -> None:
     request = _request().model_copy(
         update={
             "allowed_tools": (
@@ -764,16 +764,12 @@ def test_reconciliation_finalization_requires_curiosity_when_opening_is_availabl
     prompt = provider.render_belief_reconciliation_prompt(request)
     variants = schema["properties"]["response"]["anyOf"]
     by_kind = {item["properties"]["kind"]["const"]: item for item in variants}
-    assessment = by_kind["finalize"]["properties"]["investigation_assessment"]
-
-    assert "investigation_assessment" in by_kind["finalize"]["required"]
-    assert assessment["properties"]["disposition"]["enum"] == ["open", "none"]
+    assert "investigation_assessment" not in by_kind["finalize"]["properties"]
     assert "investigation_assessment" not in by_kind["search"]["properties"]
-    assert "Every finalization that permits opening must explicitly return" in prompt
-    assert "smallest highest-consequence unknown" in prompt
-    assert "direct gating power" in prompt
-    assert "upstream gating unknown" in prompt
-    assert "strongest alternative" in prompt
+    assert "Do not perform a separate per-trigger Investigation review" in prompt
+    assert "Two routes qualify" in prompt
+    assert "Do not open a quota" in prompt
+    assert "One surprising observation can qualify" in prompt
 
 
 def test_reconciliation_transport_schema_separates_search_from_finalization() -> None:
@@ -914,7 +910,7 @@ def test_reconciliation_transport_round_trips_investigation_only() -> None:
     assert output.no_change_evidence_handles == (EVIDENCE,)
 
 
-def test_reconciliation_transport_rejects_finalization_that_omits_curiosity() -> None:
+def test_reconciliation_transport_accepts_no_inquiry_without_per_trigger_assessment() -> None:
     request = _request().model_copy(
         update={
             "allowed_tools": (
@@ -945,10 +941,9 @@ def test_reconciliation_transport_rejects_finalization_that_omits_curiosity() ->
         )
         return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
 
-    with pytest.raises(CodexCliProtocolError) as caught:
-        CodexCliProvider(CodexCliConfig(), runner=runner).reconcile_beliefs(request)
-
-    assert caught.value.failure_category == "protocol_belief_reconciliation_response_invalid"
+    output = CodexCliProvider(CodexCliConfig(), runner=runner).reconcile_beliefs(request)
+    assert output.open_investigations == ()
+    assert output.investigation_decisions == ()
 
 
 def test_reconciliation_transport_round_trips_search_and_investigation_resolution() -> None:
@@ -1066,3 +1061,41 @@ def test_unchanged_support_accepts_paired_null_admission_metadata(explicit_answe
     row["current_answer"] = "Atlas is now blocked."
     with pytest.raises(ValueError, match="require admission and consequence"):
         _parse_belief_reconciliation_response(request, json.dumps({"response": response}).encode())
+
+
+def test_reconciliation_groups_independent_updates_for_one_object() -> None:
+    response = {
+        "kind": "finalize",
+        "objects": [
+            {"object": "atlas", "beliefs": [_unaffected_belief()], "remove": []},
+            {
+                "object": "atlas",
+                "beliefs": [
+                    {
+                        "belief": None,
+                        "decision": "current",
+                        "stable_question": "deployment blocker",
+                        "current_answer": "Atlas deployment is blocked by its workflow state.",
+                        "retains_existing_meaning": False,
+                        "admission_path": "direct_durable",
+                        "consequence": "The trigger establishes a current blocker.",
+                        "basis_evidence_handles": ["e2"],
+                    }
+                ],
+                "remove": [],
+            },
+        ],
+        "open_investigations": [],
+        "investigation_decisions": [],
+        "no_change_evidence_handles": [],
+    }
+    parsed = _parse_belief_reconciliation_response(
+        _request(), json.dumps({"response": response}).encode()
+    )
+    assert len(parsed.objects) == 1
+    assert len(parsed.objects[0].beliefs) == 1
+    response["objects"][1]["beliefs"] = [_unaffected_belief()]
+    with pytest.raises(ValueError, match="one issued belief may be decided only once"):
+        _parse_belief_reconciliation_response(
+            _request(), json.dumps({"response": response}).encode()
+        )

@@ -89,6 +89,50 @@ def test_lexical_pathway_selects_token_overlap_and_reports_the_reason(
     )
 
 
+def test_long_assimilation_bootstrap_keeps_triggers_and_discloses_bounded_lexical_selection(
+    retrieval: PostgresRetrieval,
+    evidence_ledger: EvidenceLedger,
+    tenant: TenantId,
+) -> None:
+    viewer = principal(tenant)
+    filler = " ".join(
+        f"topic{chr(first)}{chr(second)}" for first in range(97, 105) for second in range(97, 105)
+    )
+    first = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="bounded-bootstrap-source",
+        item="first",
+        content=f"EarlyProject {filler}",
+    )
+    second = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="bounded-bootstrap-source",
+        item="second",
+        content="LateProject has a separate decision.",
+    )
+
+    context = retrieval.bootstrap(
+        tenant,
+        viewer,
+        BootstrapRequest(
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=RunId("bounded-long-assimilation"),
+            trigger_evidence_ids=(first.evidence_id, second.evidence_id),
+        ),
+    )
+
+    assert {item.content for item in context.visible_evidence} >= {
+        first.candidate.content,
+        second.candidate.content,
+    }
+    assert (
+        "automatic lexical bootstrap selected a bounded subset of source terms"
+        in context.retrieval_coverage.omissions
+    )
+
+
 def test_object_intersection_requires_every_requested_object_and_reports_the_reason(
     retrieval: PostgresRetrieval,
     evidence_ledger: EvidenceLedger,

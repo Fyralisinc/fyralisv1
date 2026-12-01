@@ -145,6 +145,9 @@ def test_question_can_recover_gaps_across_two_search_rounds_and_replay(
         def search(self, *args, **kwargs):
             return super().search(*args, **{**kwargs, "max_entries": entry_limit})
 
+        def search_many(self, *args, **kwargs):
+            return super().search_many(*args, **{**kwargs, "max_entries": entry_limit})
+
     class SearchComparisonGaps:
         def __init__(self):
             self.turns = []

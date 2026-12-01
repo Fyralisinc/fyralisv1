@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "provider_contacts": 0,
+  "controls": {
+    "missing_authority": {
+      "refused_before_allowance_provider_database": true
+    },
+    "failed_study": {
+      "refused_before_allowance_provider_database": true
+    },
+    "foreign_runtime": {
+      "refused_before_allowance_provider_database": true
+    },
+    "stale_runner": {
+      "refused_before_allowance_provider_database": true
+    },
+    "missing_case": {
+      "refused_before_allowance_provider_database": true
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "provenance": "Exact delivered originals from incremental-lexical-live-20261026-01; source meaning decisions are reviewed fixtures, not model judgments.",
+  "sources": {
+    "design": {
+      "handle": "h_f7cfafc57aec8bfc58a66267",
+      "source_item_key": "slack:C08G7PL1RBK:1782449076.345959:1782449076.345959",
+      "parent_item_id": null,
+      "surface": null,
+      "author_object": "h_821ed2d54de05b7fb8cc39c7",
+      "bound_objects": [
+        "h_06455677862acde178ac683f",
+        "h_821ed2d54de05b7fb8cc39c7"
+      ],
+      "source_handle": "h_7226f9e2359c9d00c9cfc855",
+      "content": "Slack channel: core\nSlack actor: slack:user:U06ME6KP30T\n\nHi everyone, I have been working on the design for the VK changes and would love to everyone's thoughts, so we can start working on this. <https://app.notion.com/p/VK-Predicate-Upgrade-Architecture-374901ba000f80008533f5d2590d27d6|Here's the document> that explains what are the properties we would like to guarantee to the user, the issues about how things currently are and a very-high level proposal of the changes to achieve the guarantees.\n\nThe document deliberately doesn't go into all the details of each layer and I want to work on it next once we have soft-agreement on the high level design. The design touches upon a lot of things of different areas, and I want to make sure everyone has visibility into this. We also have a separate channel <#C0B9G5VRW14|eng-upgradability> where we already have a few discussions.\n\nPlease take your time to review the document and ask questions if anything is unclear. Feel free to propose ideas if you think a different approach can be a better in any way.",
+      "quality_flags": [],
+      "recorded_at": "2026-09-20T16:42:54.366597+05:45",
+      "source_created_at": "2026-06-26T10:29:36.345959+05:45",
+      "source_updated_at": "2026-06-26T10:29:36.345959+05:45",
+      "content_sha256": "ff3438b8955bf113cebae35a45434c02ed0a3cfd18939ba1c585ac06be613885"
+    },
+    "checkpoint_review": {
+      "handle": "h_3ccb65cde1d1363ce1a7746a",
+      "source_item_key": "slack:C08G7PL1RBK:1782641941.401859:1782641941.401859",
+      "parent_item_id": "1782449076.345959",
+      "surface": null,
+      "author_object": "h_44d08202ad25ba32c3344b3c",
+      "bound_objects": [
+        "h_06455677862acde178ac683f",
+        "h_44d08202ad25ba32c3344b3c"
+      ],
+      "source_handle": "h_7226f9e2359c9d00c9cfc855",
+      "content": "Slack channel: core\nSlack actor: slack:user:U08DYJ60LKT\n\nHave you explicitly added the issue we talked about a couple of week ago, where the sequencer processes the admin update and enactment in the same checkpoint?",
+      "quality_flags": [],
+      "recorded_at": "2026-09-20T16:42:54.215310+05:45",
+      "source_created_at": "2026-06-28T16:04:01.401859+05:45",
+      "source_updated_at": "2026-06-28T16:04:01.401859+05:45",
+      "content_sha256": "d165045fc4d756ece4517a240e3cc97d585fc470bc4fb9b81a1992d3bfadb490"
+    },
+    "historical_review": {
+      "handle": "h_1bba1ba43c64a5d64f0a6d67",
+      "source_item_key": "slack:C08G7PL1RBK:1789500055.413149:1789500055.413149",
+      "parent_item_id": "1789499729.282069",
+      "surface": null,
+      "author_object": "h_e440fdb90202b0129784e263",
+      "bound_objects": [
+        "h_06455677862acde178ac683f",
+        "h_e440fdb90202b0129784e263"
+      ],
+      "source_handle": "h_7226f9e2359c9d00c9cfc855",
+      "content": "Slack channel: core\nSlack actor: slack:user:U07FBUTAMUN\n\nBut, alas, <@U06ME6KP30T>'s <https://app.notion.com/p/OL-Upgradability-3a4901ba000f8176ae3ed73346366781|OL Upgradability Spec> **explicitly anticipates this: the root changes, and a proven migration preserves continuity across the VK update.**\n\nIn <https://app.notion.com/p/OL-Upgradability-3a4901ba000f8176ae3ed73346366781|OL Upgradability>:\n\n• **§3:** The epoch consuming enactment manifest `B` finishes under the old rules/key. The new rules begin at `terminal_slot + 1`.\n• **§4.2:** State-layout changes run exactly once inside proven execution, in a `MIGRATE` phase before `LOAD`. Migration depends on **fork active + old layout present**, rather than equality with the activation height.\n• **§4.3:** Both block execution and DA reconstruction must handle the migration at the epoch boundary.\nApplied to STR-4122, the required flow is:\n\n```Last old checkpoint commits R_old = hash_Container(S_old)\n\nFirst new checkpoint, verified under VK_new:\n  authenticate hash_Container(S_old) == parent.state_root\n  migrate S_old → S_stable\n  execute new STF\n  commit R_new = hash_StableContainer(result)```\n**The equality we preserve is the previous checkpoint’s root against the authenticated incoming state. We never require `R_old == R_new`.** The new program must retain the ability to decode and hash the old layout before migrating it.",
+      "quality_flags": [],
+      "recorded_at": "2026-09-20T16:43:31.827488+05:45",
+      "source_created_at": "2026-09-16T01:05:55.413149+05:45",
+      "source_updated_at": "2026-09-16T01:05:55.413149+05:45",
+      "content_sha256": "3483d1c748b981d478d65a684079511b266e62054795403fc128147469ac724a"
+    }
+  },
+  "historical_goal": {
+    "handle": "goal:bcfe2cad206db5f05974f911",
+    "owner": "h_625bc3df7544dbe2b9d00ef6",
+    "desired_state": "Enable a current OL node to sync from genesis across verification-key, rule, state-layout and DA-codec changes using boundaries derived from chain history. Execution, checkpoint proving and reconstruction must select compatible historical rules so accepted state remains reproducible.",
+    "standing": "inferred",
+    "status": "active",
+    "close_reason": null,
+    "superseded_by": null,
+    "version": 7,
+    "grounded_objects": [
+      "h_11854112e318a58148793cb5",
+      "h_625bc3df7544dbe2b9d00ef6"
+    ],
+    "contextual_objects": [
+      "h_795ef8a79f2edba89abdd4f2"
+    ],
+    "basis_evidence": [
+      "h_2b76d6a1ad53c0017104c936",
+      "h_8633eff3e92f863732d20c00",
+      "h_d0196cc959b97d49673b2051",
+      "h_5dbb8f5d82a875a55f60b41a",
+      "h_68dec29093936ec6f1d4ee13",
+      "h_ce7d992fde52b316884df561",
+      "h_7260ddf2941c98ddf179414e",
+      "h_e805216e475742228670b3e3",
+      "h_2a9ef6c6f8b809bad7892d8a",
+      "h_2e2b57a18d964e41146a69a0",
+      "h_1bba1ba43c64a5d64f0a6d67",
+      "h_6e20239861f2d7ea34696786"
+    ]
+  }
+}

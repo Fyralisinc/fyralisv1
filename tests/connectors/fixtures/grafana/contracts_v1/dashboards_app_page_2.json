@@ -1,0 +1,1 @@
+{"apiVersion":"dashboard.grafana.app/v1","items":[{"apiVersion":"dashboard.grafana.app/v1","kind":"Dashboard","metadata":{"annotations":{"grafana.app/folder":"folder-platform"},"name":"dashboard-platform","namespace":"default"},"spec":{"title":"Platform Health","uid":"dashboard-platform"}}],"kind":"DashboardList","metadata":{}}

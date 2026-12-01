@@ -1,0 +1,8 @@
+{
+  "authorization": {
+    "qr_link": "tg://login?token=synthetic-ephemeral-login-token",
+    "state": "wait_other_device_confirmation"
+  },
+  "method": "authorization_state",
+  "protocol_version": 1
+}

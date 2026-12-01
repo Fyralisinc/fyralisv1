@@ -1,0 +1,40 @@
+[
+  {
+    "ordinal": 1,
+    "stage": "media-reading",
+    "usage": {
+      "input_tokens": 14317,
+      "output_tokens": 271
+    }
+  },
+  {
+    "ordinal": 2,
+    "stage": "media-reading",
+    "usage": {
+      "input_tokens": 16832,
+      "output_tokens": 352
+    }
+  },
+  {
+    "ordinal": 3,
+    "stage": "atomic-joint-batch-response.schema.json",
+    "elapsed_seconds": 92.272,
+    "usage": {
+      "cached_input_tokens": 229888,
+      "input_tokens": 262496,
+      "output_tokens": 3981,
+      "reasoning_output_tokens": 907
+    }
+  },
+  {
+    "ordinal": 4,
+    "stage": "atomic-joint-batch-response.schema.json",
+    "elapsed_seconds": 87.524,
+    "usage": {
+      "cached_input_tokens": 357888,
+      "input_tokens": 413528,
+      "output_tokens": 3708,
+      "reasoning_output_tokens": 1094
+    }
+  }
+]

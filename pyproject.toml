@@ -1,22 +1,66 @@
 [build-system]
-requires = ["hatchling>=1.27"]
+requires = ["hatchling==1.32.0"]
 build-backend = "hatchling.build"
 
 [project]
 name = "fyralis"
-version = "0.0.1"
+dynamic = ["version"]
 description = "Evidence-grounded semantic memory with trusted cited-language admission"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.13"
 dependencies = [
   "mcp>=2.1,<3",
-  "uvicorn>=0.35,<1",
+  "jsonschema>=4.26,<5",
+  "httpx2>=2.12,<3",
+  "openpyxl==3.1.5",
+  "packaging==26.3",
   "pydantic>=2.11,<3",
-  "psycopg[binary]>=3.2,<4",
+  "pypdf==6.21.3",
+  "psycopg[binary,pool]>=3.2,<4",
+  "python-docx==1.2.0",
+  "python-dateutil==2.9.0.post0",
+  "pyjwt[crypto]==2.13.0",
+  "pyyaml==6.0.3",
+  "reportlab==4.4.5",
+  "referencing>=0.37,<1",
+  "uvicorn>=0.35,<1",
+  "wasmtime>=49,<50",
+  "tree-sitter==0.25.2",
+  "tree-sitter-python==0.25.0",
+  "tree-sitter-rust==0.24.2",
+  "tree-sitter-go==0.25.0",
 ]
 
+[project.optional-dependencies]
+media-ingestion = [
+  "av==16.1.0",
+  "faster-whisper==1.2.1",
+  "pypdfium2==5.15.2",
+  "pillow==13.0.0",
+]
+code-index = [
+  "cocoindex==1.0.23",
+]
+code-embeddings = [
+  "numpy==2.5.3",
+  "onnxruntime==1.22.1",
+  "tokenizers==0.22.0",
+]
+ingestion-runtime = [
+  "boto3==1.40.61",
+  "confluent-kafka==2.14.2",
+  "websockets==17.4",
+]
+
+[project.scripts]
+fyralis = "fyralis.app.cli:main"
+
 [dependency-groups]
+build = [
+  "hatchling==1.32.0",
+]
 dev = [
+  "cocoindex==1.0.23",
   "hypothesis>=6.130,<7",
   "mypy>=1.15,<2",
   "pytest>=8.3,<9",
@@ -24,11 +68,15 @@ dev = [
   "ruff>=0.11,<1",
 ]
 
+[tool.hatch.version]
+path = "src/fyralis/__init__.py"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/fyralis"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "migrations" = "fyralis/migrations"
+"deploy/release" = "fyralis/release"
 
 [tool.pytest.ini_options]
 addopts = "-q --strict-markers --strict-config --import-mode=importlib"
@@ -42,6 +90,7 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["E501"]
 
 [tool.mypy]
 python_version = "3.12"

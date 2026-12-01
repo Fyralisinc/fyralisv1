@@ -1,0 +1,330 @@
+{
+  "date": "2026-11-14",
+  "qualification": "local-kubernetes-managed-role-recovery",
+  "private_run_directory": "/home/sarthak/.local/share/fyralis-qualification/managed-roles-2ddf62fd1a26",
+  "final_image": "fyralis-github-qualification:managed-v2",
+  "loaded_image_manifest_digest": "sha256:53c5ea2f1e82c89fa46d66bf8af031735b802c38e597f64ee74af6cc8c352d49",
+  "workload_proof": {
+    "scope": "local_managed_workloads_with_live_provider_data_and_local_signed_replay",
+    "container_restarts": {
+      "poll": {
+        "same_pod_uid": true,
+        "restart_count": 1,
+        "last_exit_code": 137
+      },
+      "raw": {
+        "same_pod_uid": true,
+        "restart_count": 1,
+        "last_exit_code": 137
+      },
+      "evidence": {
+        "same_pod_uid": true,
+        "restart_count": 1,
+        "last_exit_code": 137
+      },
+      "webhook": {
+        "same_pod_uid": true,
+        "restart_count": 1,
+        "last_exit_code": 137
+      }
+    },
+    "pod_replacements": {
+      "poll": {
+        "new_pod_uid": "7a7f408b-d0ba-4478-98da-f1aa69ce0db5",
+        "automatically_ready": true
+      },
+      "raw": {
+        "new_pod_uid": "33e48251-8191-4a2f-a876-e54acbfc7ecc",
+        "automatically_ready": true
+      },
+      "evidence": {
+        "new_pod_uid": "25315044-532e-4ee8-8904-bb2061a504d7",
+        "automatically_ready": true
+      },
+      "webhook": {
+        "new_pod_uid": "40f011d1-b85e-4f86-a8b4-e97ca5eb5b55",
+        "automatically_ready": true
+      }
+    },
+    "graceful_pod_exit_metadata": {
+      "poll": {
+        "role": {
+          "exit_code": 0,
+          "finished_at": "2026-11-14T10:01:50Z"
+        },
+        "kafka-proxy": {
+          "exit_code": 0,
+          "finished_at": "2026-11-14T10:01:52Z"
+        }
+      },
+      "raw": {
+        "role": {
+          "exit_code": 0,
+          "finished_at": "2026-11-14T10:01:52Z"
+        },
+        "kafka-proxy": {
+          "exit_code": 0,
+          "finished_at": "2026-11-14T10:01:53Z"
+        }
+      },
+      "evidence": {
+        "role": {
+          "exit_code": 0,
+          "finished_at": "2026-11-14T10:01:54Z"
+        },
+        "kafka-proxy": {
+          "exit_code": 0,
+          "finished_at": "2026-11-14T10:01:56Z"
+        }
+      },
+      "webhook": {
+        "role": {
+          "exit_code": 0,
+          "finished_at": "2026-11-14T10:01:51Z"
+        },
+        "kafka-proxy": {
+          "exit_code": 0,
+          "finished_at": "2026-11-14T10:01:52Z"
+        }
+      }
+    },
+    "acknowledged_raw_replays": [
+      [
+        "fyralis.v1.raw.github",
+        2,
+        279
+      ],
+      [
+        "fyralis.v1.raw.github",
+        2,
+        280
+      ],
+      [
+        "fyralis.v1.raw.github",
+        2,
+        281
+      ]
+    ],
+    "webhook_http_status": 204,
+    "post_replacement_webhook_http_status": 204,
+    "baseline": {
+      "states": [
+        [
+          1,
+          "disconnected"
+        ],
+        [
+          2,
+          "healthy"
+        ]
+      ],
+      "backfill": [
+        [
+          1,
+          "repository/1353755231/closed_work_items/none",
+          "2026-11-07 07:02:13.030939+00:00",
+          "2026-11-14 07:02:13.030939+00:00",
+          null,
+          1,
+          true
+        ],
+        [
+          2,
+          "repository/1353755231/closed_work_items/none",
+          "2026-11-07 07:42:19.034922+00:00",
+          "2026-11-14 07:42:19.034922+00:00",
+          null,
+          1,
+          true
+        ]
+      ],
+      "predecessor_captures": 123,
+      "canonical": {
+        "items": 45,
+        "appends": 45
+      },
+      "normalized_receipts": 2095,
+      "controls": 8,
+      "quarantined": 1
+    },
+    "after_replay": {
+      "states": [
+        [
+          1,
+          "disconnected"
+        ],
+        [
+          2,
+          "healthy"
+        ]
+      ],
+      "backfill": [
+        [
+          1,
+          "repository/1353755231/closed_work_items/none",
+          "2026-11-07 07:02:13.030939+00:00",
+          "2026-11-14 07:02:13.030939+00:00",
+          null,
+          1,
+          true
+        ],
+        [
+          2,
+          "repository/1353755231/closed_work_items/none",
+          "2026-11-07 07:42:19.034922+00:00",
+          "2026-11-14 07:42:19.034922+00:00",
+          null,
+          1,
+          true
+        ]
+      ],
+      "predecessor_captures": 123,
+      "canonical": {
+        "items": 45,
+        "appends": 45
+      },
+      "normalized_receipts": 2185,
+      "controls": 9,
+      "quarantined": 1
+    },
+    "final": {
+      "states": [
+        [
+          1,
+          "disconnected"
+        ],
+        [
+          2,
+          "healthy"
+        ]
+      ],
+      "backfill": [
+        [
+          1,
+          "repository/1353755231/closed_work_items/none",
+          "2026-11-07 07:02:13.030939+00:00",
+          "2026-11-14 07:02:13.030939+00:00",
+          null,
+          1,
+          true
+        ],
+        [
+          2,
+          "repository/1353755231/closed_work_items/none",
+          "2026-11-07 07:42:19.034922+00:00",
+          "2026-11-14 07:42:19.034922+00:00",
+          null,
+          1,
+          true
+        ]
+      ],
+      "predecessor_captures": 123,
+      "canonical": {
+        "items": 45,
+        "appends": 45
+      },
+      "normalized_receipts": 2185,
+      "controls": 10,
+      "quarantined": 1
+    },
+    "old_exec_pod_removed": true,
+    "backfill_checkpoints_unchanged": true,
+    "production_ha_qualified": false,
+    "fresh_provider_webhook_qualified": false,
+    "think_enabled": false
+  },
+  "supplementary_poll_and_cleanup_proof": {
+    "provider_poll_captures_after_replacement": 2,
+    "no_qualification_finalizers_remain": true,
+    "final_state": {
+      "states": [
+        [
+          1,
+          "disconnected"
+        ],
+        [
+          2,
+          "healthy"
+        ]
+      ],
+      "backfill": [
+        [
+          1,
+          "repository/1353755231/closed_work_items/none",
+          "2026-11-07 07:02:13.030939+00:00",
+          "2026-11-14 07:02:13.030939+00:00",
+          null,
+          1,
+          true
+        ],
+        [
+          2,
+          "repository/1353755231/closed_work_items/none",
+          "2026-11-07 07:42:19.034922+00:00",
+          "2026-11-14 07:42:19.034922+00:00",
+          null,
+          1,
+          true
+        ]
+      ],
+      "predecessor_captures": 123,
+      "canonical": {
+        "items": 45,
+        "appends": 45
+      },
+      "normalized_receipts": 2239,
+      "controls": 10,
+      "quarantined": 1
+    },
+    "running_workloads": {
+      "poll": {
+        "pod_uid": "7a7f408b-d0ba-4478-98da-f1aa69ce0db5",
+        "image_ids": [
+          "sha256:a9a3b4959794f50deab64a468c83b46364b3915bbed36b576627bccb7b8eb9b2"
+        ]
+      },
+      "raw": {
+        "pod_uid": "33e48251-8191-4a2f-a876-e54acbfc7ecc",
+        "image_ids": [
+          "sha256:a9a3b4959794f50deab64a468c83b46364b3915bbed36b576627bccb7b8eb9b2"
+        ]
+      },
+      "evidence": {
+        "pod_uid": "25315044-532e-4ee8-8904-bb2061a504d7",
+        "image_ids": [
+          "sha256:a9a3b4959794f50deab64a468c83b46364b3915bbed36b576627bccb7b8eb9b2"
+        ]
+      },
+      "webhook": {
+        "pod_uid": "40f011d1-b85e-4f86-a8b4-e97ca5eb5b55",
+        "image_ids": [
+          "sha256:a9a3b4959794f50deab64a468c83b46364b3915bbed36b576627bccb7b8eb9b2"
+        ]
+      }
+    },
+    "public_tunnel_http_status": 530,
+    "local_tls_signed_replay_status": 204
+  },
+  "preserved_earlier_runs": [
+    "managed-roles-ed033e348ba4",
+    "managed-roles-0e0dbef4cf39"
+  ],
+  "failed_initial_proxy_limit": {
+    "memory_mib": 128,
+    "reason": "OOMKilled",
+    "exit_code": 137,
+    "affected_pods": 4
+  },
+  "scope_limits": [
+    "single-node kind with local transports and development image",
+    "local signed archived-body replay, no fresh provider-origin webhook; former public tunnel HTTP 530",
+    "not production HA, release/Helm, IAM/ACL/TLS, progress/stall monitoring or partner SLO qualification",
+    "historical empty-page DLQs and pgvector release mismatch remain unchanged"
+  ],
+  "fresh_poll_lineage": {
+    "fresh_provider_capture_after_replacement": true,
+    "s3_raw_and_raw_kafka_and_normalized_kafka_digests_verified": true,
+    "canonical_outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+    "canonical_item_present": true
+  }
+}

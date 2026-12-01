@@ -1,0 +1,15 @@
+{
+  "explicit_local_authority": true,
+  "limits": {
+    "local_transcriptions": 2,
+    "audio_seconds": 60,
+    "wall_seconds": 600,
+    "provider_contacts": 0
+  },
+  "native_proof_sha256": "debfe0fc9986fdb056331d7bc9856c8ef8e53b7326ac1dd543b122560de5618f",
+  "source_digests": {
+    "plant-voice.wav": "48263b01ea525bca8fc09ca310517b8857a79eaf6c5bf029af5c76d1069f27b7",
+    "digital-noisy-voice.wav": "f71dbbb792d661075af2ef04765601ef334904c0c6f656bfd1d98272279b7e82"
+  },
+  "old_paid_allowances": "closed and untouched"
+}

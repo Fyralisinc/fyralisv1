@@ -1,6 +1,6 @@
 import pytest
 
-from fyralis.foundation import FrozenClock
+from fyralis.foundation import FrozenClock, HandleKind, RunHandle
 from fyralis.retrieval import PostgresRetrieval
 from fyralis.semantic_loop import (
     PostgresObjectLocalStateStore,
@@ -33,7 +33,7 @@ def test_invalid_withdrawal_preserves_original_proposal_and_budget(
                 dimension="What is the approval status?",
                 statement="Atlas is approved.",
                 epistemic_form=StateEntryEpistemicForm.QUALIFIED_SYNTHESIS,
-                basis_evidence_handles=(handle,),
+                basis_evidence_handles=(RunHandle(kind=HandleKind.EVIDENCE, token="h_unissued"),),
             ),
         ),
     )
@@ -48,13 +48,7 @@ def test_invalid_withdrawal_preserves_original_proposal_and_budget(
         }
     )
     final = original.model_copy(
-        update={
-            "add": (
-                original.add[0].model_copy(
-                    update={"epistemic_form": StateEntryEpistemicForm.ATTRIBUTED_REPORT}
-                ),
-            )
-        }
+        update={"add": (original.add[0].model_copy(update={"basis_evidence_handles": (handle,)}),)}
     )
     store = PostgresObjectLocalStateStore(connection_factory, clock=FrozenClock(instant))
     journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
@@ -114,7 +108,7 @@ def test_invalid_withdrawal_preserves_original_proposal_and_budget(
 def test_revision_only_repair_does_not_suggest_add_withdrawal():
     from fyralis.semantic_loop.prompts import _repair_guidance
 
-    guidance = _repair_guidance("object_state_affected_basis_requires_trigger", has_additions=False)
+    guidance = _repair_guidance("object_state_review_incomplete", has_additions=False)
     assert "Do not use withdraw_add" in guidance
     assert "Account for each original ADD" not in guidance
     assert "KEEP" in guidance and "ABSTAIN" in guidance

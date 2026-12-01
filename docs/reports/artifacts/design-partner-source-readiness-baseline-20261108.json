@@ -1,0 +1,171 @@
+{
+  "authorizes_design_partner_data": false,
+  "authorizes_live_providers": false,
+  "authorizes_production": false,
+  "baseline_commit": "eff069427c1a2ea0889b2bec4d23ef9c655c6159",
+  "deployment_model": "customer_byoc_single_company",
+  "focused_baseline": {
+    "deselected": 4,
+    "passed": 35,
+    "postgres_exercised": false,
+    "skipped": 20
+  },
+  "generated_on": "2026-11-08",
+  "schema_version": "design-partner-source-readiness-baseline-v1",
+  "source_count": 17,
+  "sources": {
+    "ashby": {
+      "activation_binding": "missing",
+      "canonical_owner": "evidence",
+      "current_live_proof": "none",
+      "external_gate": "authorized Ashby administrator account",
+      "onboarding_family": "ashby",
+      "production_authority": "customer_owned_scoped_api_key",
+      "provider_free_canonical": "passed"
+    },
+    "aws": {
+      "activation_binding": "missing",
+      "canonical_owner": "evidence",
+      "current_live_proof": "none",
+      "external_gate": "authorized AWS account or organization administrator",
+      "onboarding_family": "aws",
+      "production_authority": "customer_owned_cross_account_role",
+      "provider_free_canonical": "passed"
+    },
+    "discord": {
+      "activation_binding": "missing",
+      "canonical_owner": "evidence",
+      "current_live_proof": "onboarding_ui_only",
+      "external_gate": "guild administrator and any applicable privileged-intent approval",
+      "onboarding_family": "discord",
+      "production_authority": "provider_app_installation_without_shared_secret_distribution",
+      "provider_free_canonical": "passed"
+    },
+    "figma": {
+      "activation_binding": "missing",
+      "canonical_owner": "evidence",
+      "current_live_proof": "onboarding_ui_with_personal_token_only",
+      "external_gate": "Organization or Enterprise plan administrator and plan token",
+      "onboarding_family": "figma",
+      "production_authority": "customer_owned_plan_access_token",
+      "provider_free_canonical": "passed"
+    },
+    "fireflies": {
+      "activation_binding": "implemented",
+      "canonical_owner": "document_projection",
+      "current_live_proof": "onboarding_and_raw_custody_only",
+      "external_gate": "authorized Fireflies account with representative team visibility",
+      "onboarding_family": "fireflies",
+      "production_authority": "customer_owned_api_credential",
+      "provider_free_canonical": "passed"
+    },
+    "github": {
+      "activation_binding": "implemented",
+      "canonical_owner": "evidence_and_code_index",
+      "current_live_proof": "onboarding_ui_only",
+      "external_gate": "organization owner installation on representative repositories",
+      "onboarding_family": "github",
+      "production_authority": "github_app_installation",
+      "provider_free_canonical": "passed"
+    },
+    "gmail": {
+      "activation_binding": "missing",
+      "canonical_owner": "document_projection",
+      "current_live_proof": "historical_user_oauth_not_current_dwd",
+      "external_gate": "Workspace super administrator and restricted-scope approval",
+      "onboarding_family": "google_workspace",
+      "production_authority": "customer_granted_domain_wide_delegation",
+      "provider_free_canonical": "passed"
+    },
+    "google_calendar": {
+      "activation_binding": "missing",
+      "canonical_owner": "document_projection",
+      "current_live_proof": "historical_user_oauth_not_current_dwd",
+      "external_gate": "Workspace super administrator and representative subjects",
+      "onboarding_family": "google_workspace",
+      "production_authority": "customer_granted_domain_wide_delegation",
+      "provider_free_canonical": "passed"
+    },
+    "google_drive": {
+      "activation_binding": "missing",
+      "canonical_owner": "aggregate_and_document_projection",
+      "current_live_proof": "historical_user_oauth_not_current_dwd",
+      "external_gate": "Workspace super administrator and representative shared drives",
+      "onboarding_family": "google_workspace",
+      "production_authority": "customer_granted_domain_wide_delegation",
+      "provider_free_canonical": "passed"
+    },
+    "grafana": {
+      "activation_binding": "missing",
+      "canonical_owner": "evidence",
+      "current_live_proof": "onboarding_and_activation_without_fresh_canonical_proof",
+      "external_gate": "representative Grafana organization administrator",
+      "onboarding_family": "grafana",
+      "production_authority": "customer_owned_organization_service_account",
+      "provider_free_canonical": "passed"
+    },
+    "hibob": {
+      "activation_binding": "missing",
+      "canonical_owner": "evidence",
+      "current_live_proof": "none",
+      "external_gate": "HiBob administrator account; partner approval only for distributed OAuth",
+      "onboarding_family": "hibob",
+      "production_authority": "customer_owned_service_user",
+      "provider_free_canonical": "passed"
+    },
+    "jira": {
+      "activation_binding": "missing",
+      "canonical_owner": "evidence",
+      "current_live_proof": "onboarding_ui_only",
+      "external_gate": "shared or approved Atlassian 3LO application and site administrator",
+      "onboarding_family": "jira",
+      "production_authority": "oauth_3lo_app",
+      "provider_free_canonical": "passed_full_shared_backbone"
+    },
+    "miro": {
+      "activation_binding": "missing",
+      "canonical_owner": "evidence",
+      "current_live_proof": "onboarding_ui_only",
+      "external_gate": "Miro app distribution approval for general customer installation",
+      "onboarding_family": "miro",
+      "production_authority": "oauth_app_with_byoc_secret_boundary_unresolved",
+      "provider_free_canonical": "passed"
+    },
+    "notion": {
+      "activation_binding": "missing",
+      "canonical_owner": "aggregate_and_document_projection",
+      "current_live_proof": "onboarding_ui_only",
+      "external_gate": "workspace member or owner able to select representative pages",
+      "onboarding_family": "notion",
+      "production_authority": "oauth_integration_with_byoc_secret_boundary_unresolved",
+      "provider_free_canonical": "passed"
+    },
+    "signal": {
+      "activation_binding": "missing",
+      "canonical_owner": "evidence",
+      "current_live_proof": "none",
+      "external_gate": "no official enterprise or bot ingestion API",
+      "onboarding_family": "signal",
+      "production_authority": "unsupported_unofficial_linked_device",
+      "provider_free_canonical": "passed"
+    },
+    "slack": {
+      "activation_binding": "missing",
+      "canonical_owner": "evidence",
+      "current_live_proof": "onboarding_ui_only",
+      "external_gate": "workspace administrator and app distribution or approval",
+      "onboarding_family": "slack",
+      "production_authority": "oauth_app_with_byoc_secret_boundary_unresolved",
+      "provider_free_canonical": "passed"
+    },
+    "telegram": {
+      "activation_binding": "implemented",
+      "canonical_owner": "evidence",
+      "current_live_proof": "onboarding_and_raw_custody_only",
+      "external_gate": "explicit authorization by each account whose chats are selected",
+      "onboarding_family": "telegram",
+      "production_authority": "per_account_tdlib_authorization",
+      "provider_free_canonical": "passed"
+    }
+  }
+}

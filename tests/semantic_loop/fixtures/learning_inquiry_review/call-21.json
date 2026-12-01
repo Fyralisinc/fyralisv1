@@ -1,0 +1,73 @@
+{
+  "source": "artifacts/learning-question-selection-20260920/continuation-v2/call-21-response.json",
+  "question": "Did the one-off recovery that secured the July assurance renewal merely overcome the immediate deadline, or was the new pipeline\u2019s audit-export constraint changed so future evidence extraction no longer depends on another exceptional recovery?",
+  "output": {
+    "decision": "investigation",
+    "search_questions": [],
+    "assessment": {
+      "claim_change": "new",
+      "comparison_unit": "A new-pipeline audit-evidence extraction episode, comparing operation through the ordinary export path with exceptional manual recovery and, when observed, a later ordinary extraction after remediation.",
+      "cases": [
+        {
+          "scope": "The June 2026 assurance extraction involving Security, Priya, Engineering, and the new pipeline. This is the only observed extraction episode; the earlier readiness observations and leadership expectation are conditions and perspectives on that same episode, not independent cases.",
+          "observations": [
+            {
+              "entry_version_id": "entry-f72ca83bb98ec42d3018-v1",
+              "quote": "Engineering migrated that pipeline in March, but evidence extraction from its new retention store has not been attempted. No confirmed extraction owner or fallback exists."
+            },
+            {
+              "entry_version_id": "entry-8b6a1c1e10248b4d380e-v1",
+              "quote": "Pipeline log availability remains unverified."
+            },
+            {
+              "entry_version_id": "entry-9f32f71a85a7f66e9903-v1",
+              "quote": "The founder knows the assurance renewal has a date and an owner, but assumes the data export is routine because the last annual audit used the old storage system. No current extraction result was reviewed."
+            },
+            {
+              "entry_version_id": "entry-37f9a49cea5827153fe7-v1",
+              "quote": "A preflight extraction from the new pipeline failed because retention logs were not indexed for audit export. Priya and an engineer arranged a one-off recovery. The June 26 evidence export succeeded and renewal was granted July 12."
+            }
+          ],
+          "grounding": true,
+          "falsification_test": true,
+          "counterexample": false
+        }
+      ],
+      "case_separation": "The records establish one extraction episode with an ordinary-path preflight failure followed by exceptional recovery and successful renewal. The preflight is a real falsification of the prior assumption that extraction was routine, but the recovery and successful export belong to the same episode. No distinct post-recovery extraction, deployed indexing change, or repeatable runbook observation is available, so the records cannot compare future ordinary operation against this exceptional case.",
+      "contribution": "additional_understanding",
+      "contribution_explanation": "The inquiry preserves the material distinction between the observed deadline outcome and the unresolved operating condition: renewal succeeded, but only after an ordinary-path failure and one-off recovery. Existing State records those facts separately; it does not establish whether indexing or a repeatable process subsequently removed dependence on exceptional intervention.",
+      "related_entry_version_ids": [
+        "entry-f72ca83bb98ec42d3018-v1",
+        "entry-8b6a1c1e10248b4d380e-v1",
+        "entry-9f32f71a85a7f66e9903-v1",
+        "entry-37f9a49cea5827153fe7-v1"
+      ],
+      "owner_object_id": "obj_51f9f3d5fdf98462d58847877af96429",
+      "owner_reason": "The unresolved property is Security's assurance-evidence extraction path and its dependence on exceptional recovery; Engineering participated in the recovery, but the question concerns the Security system's audit-export readiness."
+    },
+    "proposal": {
+      "text": "After the one-off recovery secured the July assurance renewal, was the new pipeline\u2019s audit-export constraint durably removed so later evidence extraction can use an ordinary owned process without exceptional intervention?",
+      "dimension": "Whether new-pipeline audit evidence can be extracted routinely after the June 2026 one-off recovery, without dependence on Priya, an assisting engineer, or another exceptional manual fallback.",
+      "capability": null,
+      "resolution_test": "Observe the next new-pipeline audit-evidence extraction after June 26 together with its operating conditions: a normal owned path succeeding without Priya, the assisting engineer, or ad hoc recovery\u2014supported by the applicable indexed-log scope or repeatable procedure\u2014would establish that the dependency changed; another ordinary-path failure or need for exceptional manual recovery would establish that it persisted.",
+      "reviewed_investigation_ids": [],
+      "novelty_reason": "The only issued open inquiry concerns explanations for Kestrel operator-export decline and its subscription-minimum review. It does not ask whether the new pipeline\u2019s audit-export path was durably remediated or require a later ordinary extraction to distinguish routine operation from exceptional recovery.",
+      "reuse_investigation_id": null,
+      "target_entry_version_id": null,
+      "retire": false
+    },
+    "reason": "The records answer the immediate-outcome portion: the ordinary preflight failed because retention logs were not indexed, Priya and an engineer arranged a one-off recovery, the June 26 export succeeded, and renewal was granted. They do not answer whether indexing was later deployed, the recovery became a repeatable owned procedure, or a subsequent ordinary extraction succeeded. Three searches exhausted the available history without finding that decisive post-recovery observation, so the durable-remediation question remains consequentially unresolved."
+  },
+  "candidate": {
+    "investigation_id": "inv_328bfc60b4f531471ab5dce836015caa",
+    "question": "Which explanation best fits Kestrel\u2019s stable paid minimum alongside the decline from 38 to 22 monthly dispatch-export users: reduced operator need, changed operating roles, product or data-format friction, or another behavior hidden by Kestrel\u2019s help-desk routing\u2014and what does that imply for the July minimum review?",
+    "resolution_need": "Operator-linked observations must distinguish operators who stopped, continued, or resumed exporting under the unchanged instrumentation by their dispatch-role changes, continuing need, CSV or product friction, workarounds, and outcomes; the July 8 review record must then identify the operator evidence considered, its rationale, and whether the 80-subscription minimum was continued or reset.",
+    "focus_object_ids": [
+      "obj_1008f6f93284c12e52aeeb04293726c6",
+      "obj_754878810811fa8b4d6921616c2290f3",
+      "obj_c66fce43be087998f6bd18925af630d2"
+    ],
+    "access_compartments": [],
+    "status": "open"
+  }
+}

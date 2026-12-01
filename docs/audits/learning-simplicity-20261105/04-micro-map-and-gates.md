@@ -1,0 +1,106 @@
+# From high-level subtraction to exact code and proof
+
+This is a change map, not permission to implement it. Source line/signature/field/call details are in the [42-module catalogue](modules/README.md). The [field inventory](evidence/declared-fields.csv) contains778declared fields; [instance assignments](evidence/instance-state.json) expose296state-write sites, and [closure state](evidence/closure-state.json) exposes13explicit `nonlocal` sites. Neither syntax inventory is a complete alias analysis.
+
+## 1. Model interface: current commands and the duty worth retaining
+
+The actual registered tool surface was inspected without starting its server or invoking callbacks. Dynamic question schemas further restrict the generic branches.
+
+| Current tool | Top-level input | Native meaning/output | Deterministic work to move out of model reasoning |
+| --- | --- | --- | --- |
+| `lookup_investigations` | `query` | Eligible inquiry candidates and continuation | Page sizing/cursor plumbing; keep equivalence and relevance judgment explicit. |
+| `select_learning_questions` | `result` | Validated discovery and durably issued selected questions | Ordinal assignment is **already** host-owned; keep usefulness, focus, support and target choice. |
+| `prepare_learning_question` | `seed_id`, `view`, `continuation` | Current prepared question/material fields and phase contract | Generic restore/merge protocol and repeated equivalent projections; preserve exact issued identity and explicit omissions. |
+| `read_learning_material` | `seed_id`, `entry_version_ids`, `bind_support` | Complete eligible observed records within bounds | Body assembly, identity spelling and coverage bookkeeping; reading and selecting support remain distinct. |
+| `read_learning_history` | `seed_id`, `entry_version_id`, `continuation` | Bounded exact history and omitted/pending extent | Offset/page reconstruction; keep temporal interpretation and deliberate expansion. |
+| `read_learning_source` | `seed_id`, `source_locator`, `continuation` | Original source body/page and read receipt | Canonical identity/alias resolution and current permission; keep the need to inspect the original source. |
+| `search_state_history` | `seed_id`, `questions`, `rationale`, `source_reads`, `expand` | Journaled additional search/history/source context | Transport nesting and deterministic eligible routing; keep actual research question and reason to expand. |
+| `finish_learning_explanation` | `seed_id`, `explanation` | Saved working account with selected evidence/coverage | Receipt/version plumbing; explanation, contrary evidence and uncertainty remain model-authored. |
+| `read_learning_capabilities` | `seed_id`, `query` | Complete authorized capability/program records and choices | Version/reference spelling and record paging; keep semantic reuse/composition judgment. |
+| `publish_learning_capabilities` | `seed_id`, `publication`, `explanation` | Committed capability versions and known publication receipt | Host-known review/target fields are **already** bound; examine ordinary combined finalization versus explicit independent partial save. |
+| `submit_learning_result` | `seed_id`, `result`, `explanation` | Accepted/rejected disposition, effect receipt or checkpoint | Current phase legality, exact eligible choices and retained-draft correction; keep semantic disposition and evidence admission. |
+
+The conceptual replacement is a smaller semantic interaction, not an arbitrary reduction to one giant tool. Combining unrelated read/write permissions into an all-powerful “do anything” command would make the system less explicit and harder to secure.
+
+## 2. State placement: what can become a view and what cannot
+
+| Current carrier / fields | Producer → consumer | Essential distinction | Candidate subtraction |
+| --- | --- | --- | --- |
+| `LearningDiscoveryRequest`: frontier, active synthesized entries, resumable inquiries, work needs, max questions | Frontier claim → discovery model/schema → completion | Frozen new observations and required maintenance versus optional new research | Duplicate frontier projections in provider/MCP; not fairness or exact selected support. |
+| `LearningSeedProposal`: hypothesis, usefulness, focus, source IDs, target/resume | Discovery → host normalization/validation → `learning_seeds` | Work identity versus domain unknown and challenged knowledge | Host-derived ordinal/version copies and unnecessary question-text replication. Ordinal issue already repaired. |
+| `LearningHypothesisRequest`: trajectories, owners, active entries, searches, inquiry/Goal/capability context, explanation/read selections/repair | Preparation/read callbacks → provider delivery → submit/publication | Immutable initial context versus current CAS-protected working context versus delivered subset | Several complete equivalent working representations; keep the three logical roles and exact digests. |
+| `NativeLearningQuestion` callbacks | Loop closures → provider → MCP | Scoped operations own authorization/effects | Adapter-owned independent research-state decisions; make callbacks use one current question owner. |
+| Loop closure `context`, `context_digest`, `acknowledged`, `outcome` | `save_read_context`/`submit`/`reject` → journal/pass finish | Working context update versus accepted result/terminal outcome | Reinterpreting these facts in provider-local `prepared`, `preview_questions`, `selected`, contracts and completion flags. Some local caches remain valid as projections. |
+| Provider `delivery_reads`, `delivery_contracts`, `delivery_rollback`; material `_index`, `_source_counts`, cached entries | Context delivery → successful/failed tool reply | Complete acquired body versus delivered presentation credit | Model-visible generic field reconstruction; retain rollback after failed delivery and no credit for unread bodies. |
+| `LearningHypothesisOutput` / native effect branches | Model decode → canonical admission → State/inquiry writer | Search, no new candidate, investigation, positive/reviewed claim and local settlement are different semantic outcomes | Repeated canonical payload reconstruction for reference-only correction; duplicate policy text, not the distinctions. |
+| Assessment observation/case/contribution fields | Model judgment → assessment validator → support/admission | Quoted observed basis, contrary role and claim scope | Claim-inapplicable scaffolding only after policy decision. Local inquiry already uses flat observations in the native wire. |
+| Capability support/review/change set | Issued C choices/model change → native writer → capability version | Chosen semantic reuse versus exact host-known identity/receipt | Ineligible choices and copied post-publication receipt fields. Do not auto-select semantic retention. |
+| Job/pass/seed summaries, checkpoint histories | Native records → worker/control/operator view | Cohort, frontier coverage, research disposition and failure history | Repeated full nested result snapshots in routine control; use exact references/derived views if old replay remains valid. |
+| `LearningRunInput`: purpose and sealed dependency | Completed/observed seal → Goal/Ask authorizer | Completed research versus acknowledged observed/pending context | Repeated body materialization; not the purpose distinction. |
+| `ConversationUsage` and invocation maps | Before-dispatch reserve/events → accounting/admission | Known reported usage, unknown charge and actual in-flight work | Proven-retired legacy anonymous mapping only after all producers migrate; never guess historical usage. |
+
+## 3. Exact function-level replacement map
+
+| Findings | Current functions/types to inspect/change together | Existing consumers that prevent blind deletion | Required successful proof and refusal controls |
+| --- | --- | --- | --- |
+| L01 | worker `_scoped_job`, `_inspect_job`, `inspect_job`, `_resume_locked`, `_claim`, `_execute`; controller status reader | `run_once`, explicit `resume_failed`, public operator inspection, current private controller | Large retained history ordinary continuation → new progress without loading/appending failure history; explicit failure still exact; wrong profile/held allowance refuse. |
+| L02 | loop `run_frontier_once`, `run_next_seed`, `run_next_seed_with_tools`, `run_seed_batch`, `_run_native_question`; model protocols, batch ACK/repair methods | Worker/capability inquiry/Work native route; evaluation/company-year/assay legacy routes in `entrypoint-consumers.json` | Each migrated producer completes discovery/question/correction/write/replay through one lifecycle; old reader compatibility and substantive assertions mapped. |
+| L03/L04 | `run_pass_with_tools`, `_prepare_native_question`, `_finish_native_pass`, `_complete_seed`; provider `run_learning_pass_with_tools`; MCP `_register_learning_pass` | Whole pass, targeted need, normal checkpoint, provider-forbidden completed replay | Single owner derives native completion from durable siblings; adapters recreated after checkpoint see exact current state; physical usage remains independently settled. |
+| L05 | `_authorize_learning_contexts`, `_batch_learning_inputs`, `_authorize_capability_basis`, `_authorize_source_contexts`, `_authorize_source_searches_many`, `_authorize_learning_source_pages`; capability receipt verification | Every material page, catalog, publication, submit, completed/observed seal and downstream reader | Exact fresh/reused results, withdrawal of cited and uncited influencing sources, receipt-body tamper and rollback; retained-scale full operation and bounded work count. |
+| L06 | retrieval `_resolve_source_read`, `_read_resolved_source_page`, exact-source helpers, `_validate_snapshot`, `reauthorize_source_pages` | Search/source callbacks, Goal exact-original reads and cold replay | Exact and accepted aliases/comments/revisions/sections match original body/metadata; unauthorized/missing/future pages refuse; measured current plan. |
+| L07 | material `material_entries`, `material_context`, `read_material`, `fit_material_page`, `LearningMaterialDelivery`; provider context/preview/restore code | All prepared views, history/source/capability pages, failed delivery rollback, shared Goal | No lost full observations or concealed omission, exact issued choices, selected-support credit only when explicit, restoration after new contact and withdrawal checks. |
+| L08/L13 | wire `learning_effect_schema`, `learning_effect_phase_issues`, `decode_learning_effect`, publication-review schema; handles `issue/display/decode/schema`; native `publication_review` | MCP generic registration, dynamic current phase, canonical admission, saved receipts | Mistaken current handle/review → precise correction → successful native finalization; foreign/ineligible/stale references refuse before effect; consumer-valid emitted contract. |
+| L09 | reference repair preparation/validator, `_prepare_hypothesis_repair`, `_resume_hypothesis_repair`, `_inquiry_review_repair`, inquiry basis repair | Native feedback and legacy hypothesis/novelty review routes | Exact original draft plus explicit small edit reaches accepted result; semantic text unchanged in reference-only repair, stale draft/over-budget correction refuse. |
+| L10 | native publish/submit closures, capability `publish/_publish`, `submit_question`, `_apply_final_output`, `_finish_transition`, investigation `apply_effects`, `_complete_seed` | Independent partial capability publication, State/Inquiry effects, pass summary and saved replay | Intended combined transaction actually atomic; explicit partial save still independently useful; post-commit/readback failure recovers without provider/effect retry. |
+| L11 | discovery normalization/resume, targeted frontier, investigation open/read/activation/settle, lookup/view, `CapabilityInquiryService`, request work | Ordinary pending work, targeted capability need, human answer attribution, Goal resolution need | Same unknown reused correctly, distinct unknown retained, attributed answer changes knowledge/reassessment, no unintended human send. |
+| L12/L17 | assessment/basis validators, output decision shape, `_owners_and_active`, `_learned_basis_rejection`, State apply | Positive claim, narrowed/retired claim, descriptive capability, local settlement and frozen cutoff | Same primary-source meaning, opposition/limits and temporal result; no invented observations/independence. Policy comparison required before reducing requirements. |
+| L14 | provider local contact/phase callbacks, `LearningPhaseControl`, `GoalReasoningSession/Coordinator`, preparation, Learning seals/readers | Standalone worker, shared Goal, targeted inquiry, ordinary pending Goal handoff | Normal terminal/usage settlement and shared phase budget, correct deferral/completed purpose, actual Gap/Next and replay; original limits unchanged. |
+| L15/L16 | source-gated private runner, native `inspect_job/resume_failed`, `preflight_pass/recovery_blockers`, qualification scripts/manifest | Current held033, historical applied ACK identities and all prior receipts | Current source-bound proof blocks stale/foreign/missing/failed before spending; explicit native safe recovery only; one lease/driver; old ledgers exact. |
+| L18 | current composition roots, `BudgetedModelAdapter`, workflow-learning and human-request adapters | Alternate executable roots, generic semantic/evaluation uses, inactive optional product paths | Trace actual callers first; no double-charge/dead-code/speed claim from proximity alone. |
+
+## 4. Existing executable assertions to preserve
+
+These files/nodes exist in this checkout. They were located and read as relevant anchors; **no application tests were executed for this documentation-only audit**. Their existence is not a new passing result. Use only the affected subset when a specific change is implemented, plus the complete affected native operation.
+
+| Boundary | Existing assertion anchor |
+| --- | --- |
+| Routine history/control | `tests/app/test_learning_continuation_work.py::test_ordinary_continuation_preserves_history_without_fetching_it` |
+| Ordinary continuation and changed profile | `tests/app/test_learning_deadline_continuation.py::test_normal_checkpoint_continues_same_job_without_manual_resume`; `::test_changed_profile_cannot_automatically_resume_an_ordinary_checkpoint` |
+| Budget/fault control | Same file `::test_held_allowance_blocks_checkpoint_continuation_before_journal_mutation`; `::test_completed_research_does_not_hide_genuine_host_or_authorization_faults` |
+| Accepted siblings and lost ACK | `tests/app/test_native_learning_worker_pilot.py::test_default_worker_preserves_accepted_sibling_after_native_interruption`; `::test_worker_recovers_acknowledged_publication_without_restarting_model` |
+| Precise phase correction | `tests/providers/test_learning_effect_phase_contract.py::test_postpublication_explicit_review_requires_precise_correction_then_canonical_receipt`; `::test_requested_target_copy_rejects_then_host_binding_completes_without_changing_judgment` |
+| Issued-reference scope | Same file `::test_question_handles_are_stable_typed_and_never_change_source_text`; `::test_capability_reuse_references_only_encode_already_issued_choices`; `::test_internal_bound_question_scope_does_not_relax_any_other_handle_authority` |
+| Permitted selection/delivery correction | `tests/providers/test_learning_delivery_invariants.py::test_selection_correction_is_independent_of_pending_material_then_completes`; `::test_all_learning_tools_return_argument_correction_beside_pending_material` |
+| Complete capability support | `tests/capabilities/test_reference_support_contract.py::test_reference_support_accepts_unbounded_state_without_fabricating_quote`; `::test_target_resolution_binds_the_selected_issued_version_and_rejects_invented_pair` |
+| Pending/completed Learning authority | `tests/goals/test_learning_receipt_read_contract.py::test_pending_input_reauthorizes_uncited_source_and_preserves_completed_purpose`; `::test_completed_pass_summary_cannot_turn_pending_seed_into_completed_research` |
+| Explicit recovery, then cold read | Same file `::test_input_reads_do_not_recover_but_explicit_command_recovers_and_cold_replays` |
+| Shared Goal clock/handoff | `tests/providers/test_learning_publication_handoff_core.py::test_native_clock_reserves_goal_time_without_extra_contact_and_cold_replays`; `tests/goals/test_learning_receipt_read_contract.py::test_shared_goal_before_start_reads_receipts_then_gap_and_eligible_next_complete` |
+
+The exact earlier source-bound native/committed proofs are referenced in the coverage report. A new implementation may reuse unchanged proof only when source/behavior custody still matches. Deleting an old test requires mapping its independent assertion to the replacement; passing the smaller remaining suite is not preservation proof.
+
+The checkout's existing named gates remain authoritative: `make qualify-learning-host` for complete-operation performance, `make test-learning-host-measurement` for its measurement mechanics only, and a source-matched `make test-learning-audit` receipt before any separately authorized paid Learning qualification. Affected consolidation must retain its guarantee/witness mapping and use the applicable consolidation checks. Short-reference behavior must survive actual prompt → registered tool → current context → argument/feedback → publication → recovery; canonical typing alone does not replace that guarantee. None of these application commands is executed or required merely to edit this audit, and none grants spending or resumption authority.
+
+## 5. Replacement and cleanup lifecycle
+
+This is the smallest defensible order, not a mandate for one large rewrite.
+
+1. **Name one active lifecycle and current control view.** Existing worker/cohort and native question journal remain owners. Add only the typed compact view needed by the active controller; do not add a second scheduler, queue or recovery engine. Preserve public full inspection and failed receipts. Source L01 repair already exists; promotion still requires its actual gate.
+2. **Unify one current phase contract and correction.** Issue legal exact choices, retain semantic intent and complete through native effects. Replace current string-derived/duplicated policy only within that lifecycle. Historical prompt/receipt readers remain frozen.
+3. **Reduce measured repeated native work.** Reuse immutable dependency structure and exact lookup plans with fresh authority. Prove full operation, not only a warmed helper. Stop once the named affected gate passes; do not add unrelated infrastructure.
+4. **Migrate alternate writers and material adapters individually.** For each, list callers/assertions and demonstrate replacement before retiring it. Do not leave accidental dual writers or implicit fallbacks. A temporary adapter must name its owner, remaining callers and deletion proof.
+5. **Consider finalization/storage consolidation only after the small core works.** Determine real transaction ownership and partial-value requirements before a schema/reference migration. No big-bang receipt rewrite.
+
+| Lifecycle category | Audit outcome now | If implementation is later authorized |
+| --- | --- | --- |
+| Add | Documentation, metadata, authored semantic notes and static audit checks only | At most the necessary current typed control/phase projection; no speculative subsystem. |
+| Modify | No runtime/provider/store/config/schema modified by this audit | Exact named producers, consumers and wiring for the chosen finding. |
+| Supersede/retire | None executed; register identifies candidates | Retire an old active route only after its callers/assertions/history readers are mapped. |
+| Delete | No runtime, data, receipt, ledger, copy or migration deleted | Only proven obsolete current code/artifacts with no active consumer; historical evidence preserved. |
+| Preserve | Authorization, budgets, principal/profile/snapshot, held033, all failures, later-batch pause, original databases, seven apps | These remain acceptance controls, not optional cleanup. |
+| Deliberately unresolved | L12 product policy, safe capacity-failure native recovery, semantic parity and actual speed of the proposed smaller protocol | Remain explicit design/proof gaps. They are not silently accepted implementation TODOs or authorization to resume. |
+
+## 6. What would count as a successful simplification
+
+The chosen path must do less observable coordination work **and** complete the same useful operation. For an affected current native Learning lifecycle, that means actual issuance, complete authorized material, a permitted mistaken request and successful correction, accepted full domain output, normal continuation, known terminal usage, durable save and independent provider-forbidden replay. Meaning/attribution/unknowns must be checked against primary sources; scripted mechanical judgments cannot stand in for live semantic quality.
+
+Report requirement → affected paths → exact subtraction → executed proof → remaining gaps. A reduction in LOC, schema fields or test count is not the acceptance criterion. The retained full backlog/new111/GoalAsk objective remains a separate unfinished live proof.

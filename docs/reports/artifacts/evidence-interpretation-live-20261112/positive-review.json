@@ -1,0 +1,47 @@
+{
+  "learning_run_id": "capability-review:7724c88a87957d418bdc0b7f248b023c",
+  "result": {
+    "learning_run_id": "capability-review:7724c88a87957d418bdc0b7f248b023c",
+    "outcomes": [
+      {
+        "tenant_id": "human-value:positive",
+        "seed_id": "capability-review:7724c88a87957d418bdc0b7f248b023c:seed:1:968307f9a674",
+        "disposition": "investigation",
+        "provider_calls": 0,
+        "search_count": 1,
+        "admission_receipt": null,
+        "state_write": null,
+        "investigation_ids": [
+          "inv_1fd3aafc28b7587ec4fa7ff85132c311"
+        ],
+        "reason": "Working explanation (provisional):\nObserved State S1 reports that Maya implemented Alpen release A-204, its issue was marked complete Monday, and deployment happened Thursday. It also reports gaps for A-197 and A-201, but gives no intermediate steps or explanation. Maya participated in A-204 implementation and deployment. The source search returned only the same synthetic summary, with no independent release notes, comments, procedure, or approval record. A repeatable handoff or approval, separate release-specific scheduling or blockers, and a tracker convention that marks implementation complete before deployment all fit the observed timing; none is established. The weakest link for each is the missing account of the interval and the meaning of the status. A-204 is the best first case because Maya's participation is recorded. Ask what, if anything, happened between its two milestones, allowing correction of the release or interval. Compare with A-197 and A-201 afterward using release records or participant accounts; do not infer the same episode or practice from their similar timing. The record supports two actions, implementation and deployment, but no inputs, outputs, decision boundary, or handoff sufficient to map a useful operating program. No documented procedure or approval is evidenced. The open question is useful because these three gaps cannot yet be interpreted as progress, waiting, or differing status definitions; the answer could make release coordination legible without presuming a failure or policy. Search coverage is limited to the frozen single-source snapshot; absence of a retrieved procedure is not proof none exists.\n\nPublication assessment:\nThe observed three release gaps are a grounded explanatory puzzle. The available source adds no intervening events, so a common release step, distinct contingencies, and tracker semantics remain live explanations. Maya's recorded participation makes A-204 a proportionate first clarification; subsequent comparison can test whether its account applies to A-197 and A-201.\n\nRead coverage (bounded):\nOnly S1 and the matching single synthetic source record were available; original release histories and any procedure or approval records were not inspected.",
+        "completed_at": "2026-11-12T18:30:24.980867Z",
+        "replayed": true
+      }
+    ],
+    "provider_sessions": 1,
+    "replayed": false
+  },
+  "assessment": null,
+  "question_id": "capability-review:7724c88a87957d418bdc0b7f248b023c:seed:1:968307f9a674",
+  "investigation_id": "inv_1fd3aafc28b7587ec4fa7ff85132c311",
+  "question": "For A-204, the tracker shows Monday issue completion and Thursday deployment. What happened between those points, if anything? If I have the release or timing wrong, please correct me.",
+  "resolution_need": "Identify what occurred between recorded implementation completion and deployment for A-204, then compare the intervening steps or decision conditions with A-197 and A-201 to distinguish shared release practice, separate contingencies, and status semantics.",
+  "human_question": {
+    "question": "For A-204, the tracker shows Monday issue completion and Thursday deployment. What happened between those points, if anything? If I have the release or timing wrong, please correct me.",
+    "condition": "Identify what occurred between recorded implementation completion and deployment for A-204, then compare the intervening steps or decision conditions with A-197 and A-201 to distinguish shared release practice, separate contingencies, and status semantics.",
+    "recipient_object_id": "obj_315e0bf6beb0cbdf2f0b9ad01f3b3a96",
+    "routing_reason": "Maya participated in implementation and deployment of A-204, so she may know the work or decision between its recorded milestones. This does not presume she knows the earlier releases or that a recurring procedure exists.",
+    "routing_observations": [
+      {
+        "entry_version_id": "positive-existing-account:1",
+        "quote": "Maya participated in implementation and deployment of A-204."
+      }
+    ],
+    "value": {
+      "expected_understanding": "Learn whether A-204 had intervening work, a handoff, scheduling, or only separate tracker milestones; this is absent from the searched record.",
+      "why_it_matters": "It changes how colleagues interpret the completion-to-deployment interval and which comparison with A-197 and A-201 is meaningful.",
+      "why_ask_now": "The accessible source repeats the tracker summary without intervening details; Maya's recorded participation makes one short firsthand question more promising than another identical search."
+    }
+  }
+}

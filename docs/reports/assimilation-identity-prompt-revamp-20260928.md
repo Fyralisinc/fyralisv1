@@ -1,26 +1,5 @@
 # Native Assimilation prompt and identity revamp: branch qualification
 
-## 2026-09-28 repair-prevention continuation
-
-The five-batch isolated lineage published batches 38–42, but needed ten
-physical model calls for five batches. Mechanical diagnosis found late prior
-State routing, nullable repeated-mention occurrences, and missing first-call
-Investigation review coverage. The first-call path now exposes candidate-linked
-prior State and a complete small open-Investigation catalog; the native schema
-requires an occurrence. A narrowly defined optional Object-handle suffix
-normalization and deterministic coverage completion avoid full retries without
-changing semantic choices. A provider-free replay published batch 38 with its
-saved first proposal and no new model call. The saved first batch-40 proposal
-then reached the duplicate-active-State-topic guard, which correctly requires
-semantic reconciliation. Its first-call instruction now explicitly asks for
-reuse of the prior belief ID and a complete reconciled answer. The failed
-screen and replay databases and receipts remain intact.
-
-The user requested main integration and further isolated batch execution
-without answer review. That is an operational direction; no new live semantic
-quality or zero-repair result is claimed. The prior source-first Swan omission
-remains a known quality concern.
-
 2026-09-28. Branch `codex/assimilation-identity-prompt-revamp`.
 The active checkout already contained 618 modified or untracked paths before
 this branch was created. Those native-validator and other edits were preserved;

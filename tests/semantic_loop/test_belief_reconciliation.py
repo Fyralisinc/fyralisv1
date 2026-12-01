@@ -39,6 +39,7 @@ from fyralis.semantic_loop.belief_reconciliation import (
     compile_reconciliation,
     reconciliation_request,
 )
+from fyralis.semantic_loop.errors import SemanticModelPreflightError
 from fyralis.semantic_loop.object_states import (
     ObjectLocalStateCloseDisposition,
     ObjectLocalStateEntryHandle,
@@ -70,6 +71,33 @@ from fyralis.semantic_loop.types import (
 )
 
 NOW = datetime(2026, 9, 2, tzinfo=UTC)
+
+
+def test_reconciliation_selected_turn_does_not_claim_inline_search_support() -> None:
+    class UnexpectedFallback:
+        def supports_inline_search(self, request: SemanticTurnRequest) -> bool:
+            del request
+            return True
+
+    model = ReconciliationSemanticModel(object(), UnexpectedFallback())  # type: ignore[arg-type]
+    request = SemanticTurnRequest.model_construct(
+        mode=RunMode.ASSIMILATE,
+        phase=SemanticPhase.FINALIZATION,
+        capabilities=frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE}),
+        repair_scope=None,
+        required_state_review_entry_handles=(),
+    )
+
+    assert not model.supports_inline_search(request)
+    with pytest.raises(
+        SemanticModelPreflightError,
+        match="reconciliation_inline_search_unsupported",
+    ):
+        model.deliberate_with_search(
+            request,
+            lambda _: pytest.fail("must not Search"),
+            lambda: request,
+        )
 
 
 def _handle(kind: HandleKind, token: str) -> RunHandle:

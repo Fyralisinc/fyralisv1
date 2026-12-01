@@ -1,0 +1,14 @@
+{
+  "name": "plant-voice.wav",
+  "state": "readable",
+  "usage": {
+    "request_id": null,
+    "model": "local:Systran/faster-whisper-small@536b0662742c02347bc0e980a01041f333bce120",
+    "reported_model": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "audio_seconds": 14.53868750000001,
+    "image_count": 0,
+    "pdf_pages": 0
+  }
+}

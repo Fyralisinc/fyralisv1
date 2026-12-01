@@ -262,8 +262,8 @@ def _database_check(database_url: str) -> None:
         vector = connection.execute(
             "SELECT extversion FROM pg_extension WHERE extname = 'vector'"
         ).fetchone()
-        if vector is None or tuple(int(part) for part in vector[0].split(".")) < (0, 8, 0):
-            raise ValueError("database requires pgvector 0.8 or newer")
+        if vector != ("0.8.6",):
+            raise ValueError("database does not provide the qualified pgvector version")
         counts = connection.execute(
             """
             SELECT

@@ -1,0 +1,21 @@
+{
+  "profile": {
+    "model": "gpt-6-sol",
+    "reasoning_effort": "medium",
+    "calls": 10,
+    "input_tokens": 3000000,
+    "input_bytes": 30000000,
+    "wall_seconds": 1500,
+    "timeout_seconds": 240.0,
+    "learning_goal_timeout_seconds": 240.0
+  },
+  "authorization": "User: test with live models. Fresh announced limits: 10 contacts, 25 minutes, 3M reported-input-token threshold; one synthetic source-support/value episode.",
+  "scope": "One new synthetic episode; no real employee/company access or earlier-run continuation",
+  "base_revision": "88247e06a88e8cabba54f504db56b18c648d125c",
+  "driver_sha256": "9cf01151b77bedb250574caee5c067bea41e0f9d731ed76b017a954441ace0c3",
+  "native_proof": "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/docs/reports/artifacts/state-source-support-live-20261110/gates/native-proof.json",
+  "audit_proof": "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/docs/reports/artifacts/state-source-support-live-20261110/gates/learning-audit.json",
+  "initial_explanation": "CementCo: I am Maya and prepare the shift handover for Packing Line 2. I read the output sheet and maintenance board, then speak with the outgoing operator. A packing run marked complete on the output sheet sometimes is not ready for the next shift. The sheet does not record what is still needed or who makes that decision.",
+  "withheld_employee_notes": "My direct experience: 'complete' on the output sheet means the target quantity was recorded. After a product-grade change, quality lead Noor must reconcile the product label against the approved order before I hand over. This applies to grade changes, not every run. Last Tuesday a label mismatch was caught in our conversation; the output sheet did not mention it. I do not know whether this is an approved company procedure or whether it improved measured output.",
+  "withheld_later_correction": "CementCo: Maya's correction after checking her shift notebook: Tuesday's label mismatch concerned Packing Line 3, run R17, not Packing Line 2. In that instance Noor reconciled the label against the approved order before Maya handed over. The notebook still does not establish whether R17 was marked Complete on the output sheet or whether Noor made a formal readiness call. The grade-change check is Maya's account of their practice; she has not located a procedure record or verified company approval. She cannot claim this check is a universal rule or caused better output."
+}

@@ -1,0 +1,31 @@
+{
+  "name": "@fyralis/whatsapp-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "operator-repair": "node dist/operator-repair.js",
+    "test": "npm run build && node --test dist/*.test.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1172.0",
+    "@sensejs/kafkajs-zstd-support": "0.11.0",
+    "@whiskeysockets/baileys": "6.7.24",
+    "kafkajs": "2.2.4",
+    "pg": "8.23.1",
+    "pino": "9.14.0",
+    "qrcode-terminal": "0.12.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/pg": "8.23.1",
+    "@types/qrcode-terminal": "0.12.2",
+    "typescript": "5.9.3"
+  }
+}

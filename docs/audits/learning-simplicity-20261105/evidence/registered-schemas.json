@@ -1,0 +1,3857 @@
+{
+  "lookup_investigations": {
+    "properties": {
+      "query": {
+        "additionalProperties": false,
+        "properties": {
+          "seed_id": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "resolution_need": {
+            "type": "string"
+          },
+          "focus_objects": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "continuation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "select_investigation_id": {
+            "type": "string"
+          },
+          "evidence_handles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "title": "Query",
+        "type": "object"
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "title": "lookup_investigations_toolArguments",
+    "type": "object"
+  },
+  "select_learning_questions": {
+    "properties": {
+      "result": {
+        "title": "Result"
+      }
+    },
+    "required": [
+      "result"
+    ],
+    "title": "select_learning_questionsArguments",
+    "type": "object"
+  },
+  "prepare_learning_question": {
+    "properties": {
+      "seed_id": {
+        "title": "Seed Id",
+        "type": "string"
+      },
+      "view": {
+        "default": "changes",
+        "enum": [
+          "changes",
+          "restore"
+        ],
+        "title": "View",
+        "type": "string"
+      },
+      "continuation": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Continuation"
+      }
+    },
+    "required": [
+      "seed_id"
+    ],
+    "title": "prepare_learning_questionArguments",
+    "type": "object"
+  },
+  "read_learning_material": {
+    "properties": {
+      "seed_id": {
+        "title": "Seed Id",
+        "type": "string"
+      },
+      "entry_version_ids": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 6,
+        "minItems": 1,
+        "title": "Entry Version Ids",
+        "type": "array"
+      },
+      "bind_support": {
+        "default": false,
+        "title": "Bind Support",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "seed_id",
+      "entry_version_ids"
+    ],
+    "title": "legacy_read_learning_materialArguments",
+    "type": "object"
+  },
+  "read_learning_history": {
+    "properties": {
+      "seed_id": {
+        "title": "Seed Id",
+        "type": "string"
+      },
+      "entry_version_id": {
+        "title": "Entry Version Id",
+        "type": "string"
+      },
+      "continuation": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Continuation"
+      }
+    },
+    "required": [
+      "seed_id",
+      "entry_version_id"
+    ],
+    "title": "read_learning_historyArguments",
+    "type": "object"
+  },
+  "read_learning_source": {
+    "properties": {
+      "seed_id": {
+        "title": "Seed Id",
+        "type": "string"
+      },
+      "source_locator": {
+        "maxLength": 1000,
+        "minLength": 1,
+        "title": "Source Locator",
+        "type": "string"
+      },
+      "continuation": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Continuation"
+      }
+    },
+    "required": [
+      "seed_id",
+      "source_locator"
+    ],
+    "title": "read_learning_sourceArguments",
+    "type": "object"
+  },
+  "search_state_history": {
+    "properties": {
+      "seed_id": {
+        "title": "Seed Id",
+        "type": "string"
+      },
+      "questions": {
+        "items": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 3,
+        "minItems": 1,
+        "title": "Questions",
+        "type": "array"
+      },
+      "rationale": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Rationale"
+      },
+      "source_reads": {
+        "default": [],
+        "items": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 3,
+        "title": "Source Reads",
+        "type": "array"
+      },
+      "expand": {
+        "default": false,
+        "title": "Expand",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "seed_id",
+      "questions"
+    ],
+    "title": "pass_search_state_historyArguments",
+    "type": "object"
+  },
+  "finish_learning_explanation": {
+    "properties": {
+      "seed_id": {
+        "title": "Seed Id",
+        "type": "string"
+      },
+      "explanation": {
+        "minLength": 1,
+        "title": "Explanation",
+        "type": "string"
+      }
+    },
+    "required": [
+      "seed_id",
+      "explanation"
+    ],
+    "title": "finish_learning_explanationArguments",
+    "type": "object"
+  },
+  "submit_learning_result": {
+    "properties": {
+      "seed_id": {
+        "title": "Seed Id",
+        "type": "string"
+      },
+      "result": {
+        "anyOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "decision": {
+                "enum": [
+                  "no_candidate"
+                ],
+                "type": "string"
+              },
+              "reason": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "capability_review": {
+                "additionalProperties": false,
+                "description": "Operating-understanding judgment, independent of the question's research effect.",
+                "properties": {
+                  "disposition": {
+                    "enum": [
+                      "retained",
+                      "not_supported"
+                    ],
+                    "title": "Disposition",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Reason",
+                    "type": "string"
+                  },
+                  "observations": {
+                    "items": {
+                      "additionalProperties": false,
+                      "description": "Exact issued observed-State selection; old quoted support stays unchanged.\n\nA reference establishes provenance, not entailment. Scientific observations keep\ntheir independent mandatory quotation/case admission contract.",
+                      "properties": {
+                        "entry_version_id": {
+                          "maxLength": 500,
+                          "minLength": 1,
+                          "title": "Entry Version Id",
+                          "type": "string"
+                        },
+                        "quote": {
+                          "anyOf": [
+                            {
+                              "maxLength": 2000,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "title": "Quote"
+                        }
+                      },
+                      "required": [
+                        "entry_version_id"
+                      ],
+                      "title": "CapabilitySupport",
+                      "type": "object"
+                    },
+                    "maxItems": 64,
+                    "minItems": 1,
+                    "title": "Observations",
+                    "type": "array"
+                  },
+                  "capabilities": {
+                    "default": [],
+                    "items": {
+                      "pattern": "^C[1-9][0-9]*$",
+                      "type": "string"
+                    },
+                    "title": "Capabilities",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "disposition",
+                  "reason",
+                  "observations"
+                ],
+                "title": "CapabilityReview",
+                "type": "object"
+              },
+              "read_coverage": {
+                "additionalProperties": false,
+                "description": "Authored scope intent, not a claim that the host can judge entailment.",
+                "properties": {
+                  "mode": {
+                    "description": "Omission preserves exhaustive selected-scope completion. Bounded uses only delivered complete records and must state unread scope/claim limits; it cannot certify absence, persistence, or exhaustive coverage. selected_scopes requires all selected pages.",
+                    "enum": [
+                      "bounded",
+                      "selected_scopes"
+                    ],
+                    "title": "Mode",
+                    "type": "string"
+                  },
+                  "limits": {
+                    "items": {
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 12,
+                    "minItems": 1,
+                    "title": "Limits",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "mode",
+                  "limits"
+                ],
+                "title": "LearningReadCoverage",
+                "type": "object"
+              },
+              "request_assessment": {
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "supported",
+                      "conditional",
+                      "blocked",
+                      "unknown"
+                    ],
+                    "title": "Status",
+                    "type": "string"
+                  },
+                  "summary": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Summary",
+                    "type": "string"
+                  },
+                  "missing_conditions": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 12,
+                    "title": "Missing Conditions",
+                    "type": "array"
+                  },
+                  "observations": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "entry_version_id": {
+                          "maxLength": 500,
+                          "minLength": 1,
+                          "title": "Entry Version Id",
+                          "type": "string"
+                        },
+                        "quote": {
+                          "maxLength": 2000,
+                          "minLength": 1,
+                          "title": "Quote",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "entry_version_id",
+                        "quote"
+                      ],
+                      "title": "LearningObservation",
+                      "type": "object"
+                    },
+                    "maxItems": 64,
+                    "minItems": 1,
+                    "title": "Observations",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "status",
+                  "summary",
+                  "observations"
+                ],
+                "title": "CapabilityRequestAssessment",
+                "type": "object"
+              },
+              "human_question": {
+                "additionalProperties": false,
+                "properties": {
+                  "question": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Question",
+                    "type": "string"
+                  },
+                  "condition": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Condition",
+                    "type": "string"
+                  },
+                  "recipient_object_id": {
+                    "title": "Recipient Object Id",
+                    "type": "string"
+                  },
+                  "routing_reason": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Routing Reason",
+                    "type": "string"
+                  },
+                  "routing_observations": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "entry_version_id": {
+                          "maxLength": 500,
+                          "minLength": 1,
+                          "title": "Entry Version Id",
+                          "type": "string"
+                        },
+                        "quote": {
+                          "maxLength": 2000,
+                          "minLength": 1,
+                          "title": "Quote",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "entry_version_id",
+                        "quote"
+                      ],
+                      "title": "LearningObservation",
+                      "type": "object"
+                    },
+                    "maxItems": 8,
+                    "minItems": 1,
+                    "title": "Routing Observations",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "question",
+                  "condition",
+                  "recipient_object_id",
+                  "routing_reason",
+                  "routing_observations"
+                ],
+                "title": "CapabilityHumanQuestion",
+                "type": "object"
+              }
+            },
+            "required": [
+              "decision",
+              "reason"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "decision": {
+                "enum": [
+                  "resolve_investigation",
+                  "reject_investigation",
+                  "reviewed_without_change"
+                ],
+                "type": "string"
+              },
+              "observations": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "entry_version_id": {
+                      "maxLength": 500,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "quote": {
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "entry_version_id"
+                  ],
+                  "type": "object"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "reason": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "capability_review": {
+                "additionalProperties": false,
+                "description": "Operating-understanding judgment, independent of the question's research effect.",
+                "properties": {
+                  "disposition": {
+                    "enum": [
+                      "retained",
+                      "not_supported"
+                    ],
+                    "title": "Disposition",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Reason",
+                    "type": "string"
+                  },
+                  "observations": {
+                    "items": {
+                      "additionalProperties": false,
+                      "description": "Exact issued observed-State selection; old quoted support stays unchanged.\n\nA reference establishes provenance, not entailment. Scientific observations keep\ntheir independent mandatory quotation/case admission contract.",
+                      "properties": {
+                        "entry_version_id": {
+                          "maxLength": 500,
+                          "minLength": 1,
+                          "title": "Entry Version Id",
+                          "type": "string"
+                        },
+                        "quote": {
+                          "anyOf": [
+                            {
+                              "maxLength": 2000,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "title": "Quote"
+                        }
+                      },
+                      "required": [
+                        "entry_version_id"
+                      ],
+                      "title": "CapabilitySupport",
+                      "type": "object"
+                    },
+                    "maxItems": 64,
+                    "minItems": 1,
+                    "title": "Observations",
+                    "type": "array"
+                  },
+                  "capabilities": {
+                    "default": [],
+                    "items": {
+                      "pattern": "^C[1-9][0-9]*$",
+                      "type": "string"
+                    },
+                    "title": "Capabilities",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "disposition",
+                  "reason",
+                  "observations"
+                ],
+                "title": "CapabilityReview",
+                "type": "object"
+              },
+              "read_coverage": {
+                "additionalProperties": false,
+                "description": "Authored scope intent, not a claim that the host can judge entailment.",
+                "properties": {
+                  "mode": {
+                    "description": "Omission preserves exhaustive selected-scope completion. Bounded uses only delivered complete records and must state unread scope/claim limits; it cannot certify absence, persistence, or exhaustive coverage. selected_scopes requires all selected pages.",
+                    "enum": [
+                      "bounded",
+                      "selected_scopes"
+                    ],
+                    "title": "Mode",
+                    "type": "string"
+                  },
+                  "limits": {
+                    "items": {
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 12,
+                    "minItems": 1,
+                    "title": "Limits",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "mode",
+                  "limits"
+                ],
+                "title": "LearningReadCoverage",
+                "type": "object"
+              },
+              "request_assessment": {
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "supported",
+                      "conditional",
+                      "blocked",
+                      "unknown"
+                    ],
+                    "title": "Status",
+                    "type": "string"
+                  },
+                  "summary": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Summary",
+                    "type": "string"
+                  },
+                  "missing_conditions": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 12,
+                    "title": "Missing Conditions",
+                    "type": "array"
+                  },
+                  "observations": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "entry_version_id": {
+                          "maxLength": 500,
+                          "minLength": 1,
+                          "title": "Entry Version Id",
+                          "type": "string"
+                        },
+                        "quote": {
+                          "maxLength": 2000,
+                          "minLength": 1,
+                          "title": "Quote",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "entry_version_id",
+                        "quote"
+                      ],
+                      "title": "LearningObservation",
+                      "type": "object"
+                    },
+                    "maxItems": 64,
+                    "minItems": 1,
+                    "title": "Observations",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "status",
+                  "summary",
+                  "observations"
+                ],
+                "title": "CapabilityRequestAssessment",
+                "type": "object"
+              },
+              "human_question": {
+                "additionalProperties": false,
+                "properties": {
+                  "question": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Question",
+                    "type": "string"
+                  },
+                  "condition": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Condition",
+                    "type": "string"
+                  },
+                  "recipient_object_id": {
+                    "title": "Recipient Object Id",
+                    "type": "string"
+                  },
+                  "routing_reason": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Routing Reason",
+                    "type": "string"
+                  },
+                  "routing_observations": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "entry_version_id": {
+                          "maxLength": 500,
+                          "minLength": 1,
+                          "title": "Entry Version Id",
+                          "type": "string"
+                        },
+                        "quote": {
+                          "maxLength": 2000,
+                          "minLength": 1,
+                          "title": "Quote",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "entry_version_id",
+                        "quote"
+                      ],
+                      "title": "LearningObservation",
+                      "type": "object"
+                    },
+                    "maxItems": 8,
+                    "minItems": 1,
+                    "title": "Routing Observations",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "question",
+                  "condition",
+                  "recipient_object_id",
+                  "routing_reason",
+                  "routing_observations"
+                ],
+                "title": "CapabilityHumanQuestion",
+                "type": "object"
+              }
+            },
+            "required": [
+              "decision",
+              "observations",
+              "reason"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "decision": {
+                "enum": [
+                  "investigation"
+                ],
+                "type": "string"
+              },
+              "observations": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "entry_version_id": {
+                      "maxLength": 500,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "quote": {
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "entry_version_id"
+                  ],
+                  "type": "object"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "next_needed": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "related_entry_version_ids": {
+                "items": {
+                  "maxLength": 500,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 64,
+                "type": "array"
+              },
+              "reason": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "capability_review": {
+                "additionalProperties": false,
+                "description": "Operating-understanding judgment, independent of the question's research effect.",
+                "properties": {
+                  "disposition": {
+                    "enum": [
+                      "retained",
+                      "not_supported"
+                    ],
+                    "title": "Disposition",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Reason",
+                    "type": "string"
+                  },
+                  "observations": {
+                    "items": {
+                      "additionalProperties": false,
+                      "description": "Exact issued observed-State selection; old quoted support stays unchanged.\n\nA reference establishes provenance, not entailment. Scientific observations keep\ntheir independent mandatory quotation/case admission contract.",
+                      "properties": {
+                        "entry_version_id": {
+                          "maxLength": 500,
+                          "minLength": 1,
+                          "title": "Entry Version Id",
+                          "type": "string"
+                        },
+                        "quote": {
+                          "anyOf": [
+                            {
+                              "maxLength": 2000,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "title": "Quote"
+                        }
+                      },
+                      "required": [
+                        "entry_version_id"
+                      ],
+                      "title": "CapabilitySupport",
+                      "type": "object"
+                    },
+                    "maxItems": 64,
+                    "minItems": 1,
+                    "title": "Observations",
+                    "type": "array"
+                  },
+                  "capabilities": {
+                    "default": [],
+                    "items": {
+                      "pattern": "^C[1-9][0-9]*$",
+                      "type": "string"
+                    },
+                    "title": "Capabilities",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "disposition",
+                  "reason",
+                  "observations"
+                ],
+                "title": "CapabilityReview",
+                "type": "object"
+              },
+              "read_coverage": {
+                "additionalProperties": false,
+                "description": "Authored scope intent, not a claim that the host can judge entailment.",
+                "properties": {
+                  "mode": {
+                    "description": "Omission preserves exhaustive selected-scope completion. Bounded uses only delivered complete records and must state unread scope/claim limits; it cannot certify absence, persistence, or exhaustive coverage. selected_scopes requires all selected pages.",
+                    "enum": [
+                      "bounded",
+                      "selected_scopes"
+                    ],
+                    "title": "Mode",
+                    "type": "string"
+                  },
+                  "limits": {
+                    "items": {
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 12,
+                    "minItems": 1,
+                    "title": "Limits",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "mode",
+                  "limits"
+                ],
+                "title": "LearningReadCoverage",
+                "type": "object"
+              },
+              "request_assessment": {
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "supported",
+                      "conditional",
+                      "blocked",
+                      "unknown"
+                    ],
+                    "title": "Status",
+                    "type": "string"
+                  },
+                  "summary": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Summary",
+                    "type": "string"
+                  },
+                  "missing_conditions": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 12,
+                    "title": "Missing Conditions",
+                    "type": "array"
+                  },
+                  "observations": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "entry_version_id": {
+                          "maxLength": 500,
+                          "minLength": 1,
+                          "title": "Entry Version Id",
+                          "type": "string"
+                        },
+                        "quote": {
+                          "maxLength": 2000,
+                          "minLength": 1,
+                          "title": "Quote",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "entry_version_id",
+                        "quote"
+                      ],
+                      "title": "LearningObservation",
+                      "type": "object"
+                    },
+                    "maxItems": 64,
+                    "minItems": 1,
+                    "title": "Observations",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "status",
+                  "summary",
+                  "observations"
+                ],
+                "title": "CapabilityRequestAssessment",
+                "type": "object"
+              },
+              "human_question": {
+                "additionalProperties": false,
+                "properties": {
+                  "question": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Question",
+                    "type": "string"
+                  },
+                  "condition": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Condition",
+                    "type": "string"
+                  },
+                  "recipient_object_id": {
+                    "title": "Recipient Object Id",
+                    "type": "string"
+                  },
+                  "routing_reason": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Routing Reason",
+                    "type": "string"
+                  },
+                  "routing_observations": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "entry_version_id": {
+                          "maxLength": 500,
+                          "minLength": 1,
+                          "title": "Entry Version Id",
+                          "type": "string"
+                        },
+                        "quote": {
+                          "maxLength": 2000,
+                          "minLength": 1,
+                          "title": "Quote",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "entry_version_id",
+                        "quote"
+                      ],
+                      "title": "LearningObservation",
+                      "type": "object"
+                    },
+                    "maxItems": 8,
+                    "minItems": 1,
+                    "title": "Routing Observations",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "question",
+                  "condition",
+                  "recipient_object_id",
+                  "routing_reason",
+                  "routing_observations"
+                ],
+                "title": "CapabilityHumanQuestion",
+                "type": "object"
+              }
+            },
+            "required": [
+              "decision",
+              "observations",
+              "next_needed",
+              "reason"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "decision": {
+                "enum": [
+                  "investigation"
+                ],
+                "type": "string"
+              },
+              "observations": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "entry_version_id": {
+                      "maxLength": 500,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "quote": {
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "entry_version_id"
+                  ],
+                  "type": "object"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "next_needed": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "related_entry_version_ids": {
+                "items": {
+                  "maxLength": 500,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 64,
+                "type": "array"
+              },
+              "novelty_reason": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "reason": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "capability_review": {
+                "additionalProperties": false,
+                "description": "Operating-understanding judgment, independent of the question's research effect.",
+                "properties": {
+                  "disposition": {
+                    "enum": [
+                      "retained",
+                      "not_supported"
+                    ],
+                    "title": "Disposition",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Reason",
+                    "type": "string"
+                  },
+                  "observations": {
+                    "items": {
+                      "additionalProperties": false,
+                      "description": "Exact issued observed-State selection; old quoted support stays unchanged.\n\nA reference establishes provenance, not entailment. Scientific observations keep\ntheir independent mandatory quotation/case admission contract.",
+                      "properties": {
+                        "entry_version_id": {
+                          "maxLength": 500,
+                          "minLength": 1,
+                          "title": "Entry Version Id",
+                          "type": "string"
+                        },
+                        "quote": {
+                          "anyOf": [
+                            {
+                              "maxLength": 2000,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "title": "Quote"
+                        }
+                      },
+                      "required": [
+                        "entry_version_id"
+                      ],
+                      "title": "CapabilitySupport",
+                      "type": "object"
+                    },
+                    "maxItems": 64,
+                    "minItems": 1,
+                    "title": "Observations",
+                    "type": "array"
+                  },
+                  "capabilities": {
+                    "default": [],
+                    "items": {
+                      "pattern": "^C[1-9][0-9]*$",
+                      "type": "string"
+                    },
+                    "title": "Capabilities",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "disposition",
+                  "reason",
+                  "observations"
+                ],
+                "title": "CapabilityReview",
+                "type": "object"
+              },
+              "read_coverage": {
+                "additionalProperties": false,
+                "description": "Authored scope intent, not a claim that the host can judge entailment.",
+                "properties": {
+                  "mode": {
+                    "description": "Omission preserves exhaustive selected-scope completion. Bounded uses only delivered complete records and must state unread scope/claim limits; it cannot certify absence, persistence, or exhaustive coverage. selected_scopes requires all selected pages.",
+                    "enum": [
+                      "bounded",
+                      "selected_scopes"
+                    ],
+                    "title": "Mode",
+                    "type": "string"
+                  },
+                  "limits": {
+                    "items": {
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 12,
+                    "minItems": 1,
+                    "title": "Limits",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "mode",
+                  "limits"
+                ],
+                "title": "LearningReadCoverage",
+                "type": "object"
+              },
+              "request_assessment": {
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "supported",
+                      "conditional",
+                      "blocked",
+                      "unknown"
+                    ],
+                    "title": "Status",
+                    "type": "string"
+                  },
+                  "summary": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Summary",
+                    "type": "string"
+                  },
+                  "missing_conditions": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 12,
+                    "title": "Missing Conditions",
+                    "type": "array"
+                  },
+                  "observations": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "entry_version_id": {
+                          "maxLength": 500,
+                          "minLength": 1,
+                          "title": "Entry Version Id",
+                          "type": "string"
+                        },
+                        "quote": {
+                          "maxLength": 2000,
+                          "minLength": 1,
+                          "title": "Quote",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "entry_version_id",
+                        "quote"
+                      ],
+                      "title": "LearningObservation",
+                      "type": "object"
+                    },
+                    "maxItems": 64,
+                    "minItems": 1,
+                    "title": "Observations",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "status",
+                  "summary",
+                  "observations"
+                ],
+                "title": "CapabilityRequestAssessment",
+                "type": "object"
+              },
+              "human_question": {
+                "additionalProperties": false,
+                "properties": {
+                  "question": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Question",
+                    "type": "string"
+                  },
+                  "condition": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Condition",
+                    "type": "string"
+                  },
+                  "recipient_object_id": {
+                    "title": "Recipient Object Id",
+                    "type": "string"
+                  },
+                  "routing_reason": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Routing Reason",
+                    "type": "string"
+                  },
+                  "routing_observations": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "entry_version_id": {
+                          "maxLength": 500,
+                          "minLength": 1,
+                          "title": "Entry Version Id",
+                          "type": "string"
+                        },
+                        "quote": {
+                          "maxLength": 2000,
+                          "minLength": 1,
+                          "title": "Quote",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "entry_version_id",
+                        "quote"
+                      ],
+                      "title": "LearningObservation",
+                      "type": "object"
+                    },
+                    "maxItems": 8,
+                    "minItems": 1,
+                    "title": "Routing Observations",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "question",
+                  "condition",
+                  "recipient_object_id",
+                  "routing_reason",
+                  "routing_observations"
+                ],
+                "title": "CapabilityHumanQuestion",
+                "type": "object"
+              }
+            },
+            "required": [
+              "decision",
+              "observations",
+              "next_needed",
+              "novelty_reason",
+              "reason"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "decision": {
+                "enum": [
+                  "investigation"
+                ],
+                "type": "string"
+              },
+              "observations": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "entry_version_id": {
+                      "maxLength": 500,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "quote": {
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "entry_version_id"
+                  ],
+                  "type": "object"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "next_needed": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "related_entry_version_ids": {
+                "items": {
+                  "maxLength": 500,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 64,
+                "type": "array"
+              },
+              "reuse_investigation_id": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "reason": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "capability_review": {
+                "additionalProperties": false,
+                "description": "Operating-understanding judgment, independent of the question's research effect.",
+                "properties": {
+                  "disposition": {
+                    "enum": [
+                      "retained",
+                      "not_supported"
+                    ],
+                    "title": "Disposition",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Reason",
+                    "type": "string"
+                  },
+                  "observations": {
+                    "items": {
+                      "additionalProperties": false,
+                      "description": "Exact issued observed-State selection; old quoted support stays unchanged.\n\nA reference establishes provenance, not entailment. Scientific observations keep\ntheir independent mandatory quotation/case admission contract.",
+                      "properties": {
+                        "entry_version_id": {
+                          "maxLength": 500,
+                          "minLength": 1,
+                          "title": "Entry Version Id",
+                          "type": "string"
+                        },
+                        "quote": {
+                          "anyOf": [
+                            {
+                              "maxLength": 2000,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "title": "Quote"
+                        }
+                      },
+                      "required": [
+                        "entry_version_id"
+                      ],
+                      "title": "CapabilitySupport",
+                      "type": "object"
+                    },
+                    "maxItems": 64,
+                    "minItems": 1,
+                    "title": "Observations",
+                    "type": "array"
+                  },
+                  "capabilities": {
+                    "default": [],
+                    "items": {
+                      "pattern": "^C[1-9][0-9]*$",
+                      "type": "string"
+                    },
+                    "title": "Capabilities",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "disposition",
+                  "reason",
+                  "observations"
+                ],
+                "title": "CapabilityReview",
+                "type": "object"
+              },
+              "read_coverage": {
+                "additionalProperties": false,
+                "description": "Authored scope intent, not a claim that the host can judge entailment.",
+                "properties": {
+                  "mode": {
+                    "description": "Omission preserves exhaustive selected-scope completion. Bounded uses only delivered complete records and must state unread scope/claim limits; it cannot certify absence, persistence, or exhaustive coverage. selected_scopes requires all selected pages.",
+                    "enum": [
+                      "bounded",
+                      "selected_scopes"
+                    ],
+                    "title": "Mode",
+                    "type": "string"
+                  },
+                  "limits": {
+                    "items": {
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 12,
+                    "minItems": 1,
+                    "title": "Limits",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "mode",
+                  "limits"
+                ],
+                "title": "LearningReadCoverage",
+                "type": "object"
+              },
+              "request_assessment": {
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "supported",
+                      "conditional",
+                      "blocked",
+                      "unknown"
+                    ],
+                    "title": "Status",
+                    "type": "string"
+                  },
+                  "summary": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Summary",
+                    "type": "string"
+                  },
+                  "missing_conditions": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 12,
+                    "title": "Missing Conditions",
+                    "type": "array"
+                  },
+                  "observations": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "entry_version_id": {
+                          "maxLength": 500,
+                          "minLength": 1,
+                          "title": "Entry Version Id",
+                          "type": "string"
+                        },
+                        "quote": {
+                          "maxLength": 2000,
+                          "minLength": 1,
+                          "title": "Quote",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "entry_version_id",
+                        "quote"
+                      ],
+                      "title": "LearningObservation",
+                      "type": "object"
+                    },
+                    "maxItems": 64,
+                    "minItems": 1,
+                    "title": "Observations",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "status",
+                  "summary",
+                  "observations"
+                ],
+                "title": "CapabilityRequestAssessment",
+                "type": "object"
+              },
+              "human_question": {
+                "additionalProperties": false,
+                "properties": {
+                  "question": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Question",
+                    "type": "string"
+                  },
+                  "condition": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Condition",
+                    "type": "string"
+                  },
+                  "recipient_object_id": {
+                    "title": "Recipient Object Id",
+                    "type": "string"
+                  },
+                  "routing_reason": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Routing Reason",
+                    "type": "string"
+                  },
+                  "routing_observations": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "entry_version_id": {
+                          "maxLength": 500,
+                          "minLength": 1,
+                          "title": "Entry Version Id",
+                          "type": "string"
+                        },
+                        "quote": {
+                          "maxLength": 2000,
+                          "minLength": 1,
+                          "title": "Quote",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "entry_version_id",
+                        "quote"
+                      ],
+                      "title": "LearningObservation",
+                      "type": "object"
+                    },
+                    "maxItems": 8,
+                    "minItems": 1,
+                    "title": "Routing Observations",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "question",
+                  "condition",
+                  "recipient_object_id",
+                  "routing_reason",
+                  "routing_observations"
+                ],
+                "title": "CapabilityHumanQuestion",
+                "type": "object"
+              }
+            },
+            "required": [
+              "decision",
+              "observations",
+              "next_needed",
+              "reuse_investigation_id",
+              "reason"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "decision": {
+                "enum": [
+                  "learned_belief"
+                ],
+                "type": "string"
+              },
+              "assessment": {
+                "additionalProperties": false,
+                "properties": {
+                  "claim_change": {
+                    "enum": [
+                      "new"
+                    ],
+                    "type": "string"
+                  },
+                  "comparison_unit": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "cases": {
+                    "items": {
+                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "else": {
+                            "required": [
+                              "falsification_test"
+                            ]
+                          },
+                          "if": {
+                            "properties": {
+                              "counterexample": {
+                                "const": true
+                              }
+                            }
+                          },
+                          "then": {
+                            "properties": {
+                              "falsification_test": {
+                                "const": true
+                              }
+                            }
+                          }
+                        }
+                      ],
+                      "properties": {
+                        "scope": {
+                          "maxLength": 2000,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "observations": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "entry_version_id": {
+                                "maxLength": 500,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "quote": {
+                                "maxLength": 2000,
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "entry_version_id",
+                              "quote"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 64,
+                          "minItems": 1,
+                          "type": "array"
+                        },
+                        "grounding": {
+                          "type": "boolean"
+                        },
+                        "falsification_test": {
+                          "type": "boolean"
+                        },
+                        "counterexample": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "scope",
+                        "observations",
+                        "grounding",
+                        "counterexample"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "case_separation": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "contribution": {
+                    "enum": [
+                      "additional_understanding",
+                      "already_represented"
+                    ],
+                    "type": "string"
+                  },
+                  "related_entry_version_ids": {
+                    "items": {
+                      "maxLength": 500,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 64,
+                    "type": "array"
+                  },
+                  "owner_object_id": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "owner_reason": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "claim_change",
+                  "comparison_unit",
+                  "cases",
+                  "case_separation",
+                  "contribution",
+                  "owner_object_id",
+                  "owner_reason"
+                ],
+                "type": "object"
+              },
+              "proposal": {
+                "additionalProperties": false,
+                "properties": {
+                  "text": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "capability": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "strength": {
+                            "enum": [
+                              "weak",
+                              "moderate",
+                              "strong"
+                            ],
+                            "type": "string"
+                          },
+                          "confidence": {
+                            "enum": [
+                              "low",
+                              "medium",
+                              "high"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "strength",
+                          "confidence"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "dimension": {
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "text",
+                  "dimension"
+                ],
+                "type": "object"
+              },
+              "reason": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "capability_review": {
+                "additionalProperties": false,
+                "description": "Operating-understanding judgment, independent of the question's research effect.",
+                "properties": {
+                  "disposition": {
+                    "enum": [
+                      "retained",
+                      "not_supported"
+                    ],
+                    "title": "Disposition",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Reason",
+                    "type": "string"
+                  },
+                  "observations": {
+                    "items": {
+                      "additionalProperties": false,
+                      "description": "Exact issued observed-State selection; old quoted support stays unchanged.\n\nA reference establishes provenance, not entailment. Scientific observations keep\ntheir independent mandatory quotation/case admission contract.",
+                      "properties": {
+                        "entry_version_id": {
+                          "maxLength": 500,
+                          "minLength": 1,
+                          "title": "Entry Version Id",
+                          "type": "string"
+                        },
+                        "quote": {
+                          "anyOf": [
+                            {
+                              "maxLength": 2000,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "title": "Quote"
+                        }
+                      },
+                      "required": [
+                        "entry_version_id"
+                      ],
+                      "title": "CapabilitySupport",
+                      "type": "object"
+                    },
+                    "maxItems": 64,
+                    "minItems": 1,
+                    "title": "Observations",
+                    "type": "array"
+                  },
+                  "capabilities": {
+                    "default": [],
+                    "items": {
+                      "pattern": "^C[1-9][0-9]*$",
+                      "type": "string"
+                    },
+                    "title": "Capabilities",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "disposition",
+                  "reason",
+                  "observations"
+                ],
+                "title": "CapabilityReview",
+                "type": "object"
+              },
+              "read_coverage": {
+                "additionalProperties": false,
+                "description": "Authored scope intent, not a claim that the host can judge entailment.",
+                "properties": {
+                  "mode": {
+                    "description": "Omission preserves exhaustive selected-scope completion. Bounded uses only delivered complete records and must state unread scope/claim limits; it cannot certify absence, persistence, or exhaustive coverage. selected_scopes requires all selected pages.",
+                    "enum": [
+                      "bounded",
+                      "selected_scopes"
+                    ],
+                    "title": "Mode",
+                    "type": "string"
+                  },
+                  "limits": {
+                    "items": {
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 12,
+                    "minItems": 1,
+                    "title": "Limits",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "mode",
+                  "limits"
+                ],
+                "title": "LearningReadCoverage",
+                "type": "object"
+              },
+              "request_assessment": {
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "supported",
+                      "conditional",
+                      "blocked",
+                      "unknown"
+                    ],
+                    "title": "Status",
+                    "type": "string"
+                  },
+                  "summary": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Summary",
+                    "type": "string"
+                  },
+                  "missing_conditions": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 12,
+                    "title": "Missing Conditions",
+                    "type": "array"
+                  },
+                  "observations": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "entry_version_id": {
+                          "maxLength": 500,
+                          "minLength": 1,
+                          "title": "Entry Version Id",
+                          "type": "string"
+                        },
+                        "quote": {
+                          "maxLength": 2000,
+                          "minLength": 1,
+                          "title": "Quote",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "entry_version_id",
+                        "quote"
+                      ],
+                      "title": "LearningObservation",
+                      "type": "object"
+                    },
+                    "maxItems": 64,
+                    "minItems": 1,
+                    "title": "Observations",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "status",
+                  "summary",
+                  "observations"
+                ],
+                "title": "CapabilityRequestAssessment",
+                "type": "object"
+              },
+              "human_question": {
+                "additionalProperties": false,
+                "properties": {
+                  "question": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Question",
+                    "type": "string"
+                  },
+                  "condition": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Condition",
+                    "type": "string"
+                  },
+                  "recipient_object_id": {
+                    "title": "Recipient Object Id",
+                    "type": "string"
+                  },
+                  "routing_reason": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Routing Reason",
+                    "type": "string"
+                  },
+                  "routing_observations": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "entry_version_id": {
+                          "maxLength": 500,
+                          "minLength": 1,
+                          "title": "Entry Version Id",
+                          "type": "string"
+                        },
+                        "quote": {
+                          "maxLength": 2000,
+                          "minLength": 1,
+                          "title": "Quote",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "entry_version_id",
+                        "quote"
+                      ],
+                      "title": "LearningObservation",
+                      "type": "object"
+                    },
+                    "maxItems": 8,
+                    "minItems": 1,
+                    "title": "Routing Observations",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "question",
+                  "condition",
+                  "recipient_object_id",
+                  "routing_reason",
+                  "routing_observations"
+                ],
+                "title": "CapabilityHumanQuestion",
+                "type": "object"
+              }
+            },
+            "required": [
+              "decision",
+              "assessment",
+              "proposal",
+              "reason"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "decision": {
+                "enum": [
+                  "learned_belief"
+                ],
+                "type": "string"
+              },
+              "assessment": {
+                "additionalProperties": false,
+                "properties": {
+                  "claim_change": {
+                    "enum": [
+                      "retained",
+                      "narrowed",
+                      "strengthened",
+                      "retired"
+                    ],
+                    "type": "string"
+                  },
+                  "comparison_unit": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "cases": {
+                    "items": {
+                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "else": {
+                            "required": [
+                              "falsification_test"
+                            ]
+                          },
+                          "if": {
+                            "properties": {
+                              "counterexample": {
+                                "const": true
+                              }
+                            }
+                          },
+                          "then": {
+                            "properties": {
+                              "falsification_test": {
+                                "const": true
+                              }
+                            }
+                          }
+                        }
+                      ],
+                      "properties": {
+                        "scope": {
+                          "maxLength": 2000,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "observations": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "entry_version_id": {
+                                "maxLength": 500,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "quote": {
+                                "maxLength": 2000,
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "entry_version_id",
+                              "quote"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 64,
+                          "minItems": 1,
+                          "type": "array"
+                        },
+                        "grounding": {
+                          "type": "boolean"
+                        },
+                        "falsification_test": {
+                          "type": "boolean"
+                        },
+                        "counterexample": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "scope",
+                        "observations",
+                        "grounding",
+                        "counterexample"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "case_separation": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "contribution": {
+                    "enum": [
+                      "additional_understanding",
+                      "already_represented"
+                    ],
+                    "type": "string"
+                  },
+                  "related_entry_version_ids": {
+                    "items": {
+                      "maxLength": 500,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 64,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "claim_change",
+                  "comparison_unit",
+                  "cases",
+                  "case_separation",
+                  "contribution"
+                ],
+                "type": "object"
+              },
+              "proposal": {
+                "additionalProperties": false,
+                "properties": {
+                  "text": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "capability": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "strength": {
+                            "enum": [
+                              "weak",
+                              "moderate",
+                              "strong"
+                            ],
+                            "type": "string"
+                          },
+                          "confidence": {
+                            "enum": [
+                              "low",
+                              "medium",
+                              "high"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "strength",
+                          "confidence"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "type": "object"
+              },
+              "reason": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "capability_review": {
+                "additionalProperties": false,
+                "description": "Operating-understanding judgment, independent of the question's research effect.",
+                "properties": {
+                  "disposition": {
+                    "enum": [
+                      "retained",
+                      "not_supported"
+                    ],
+                    "title": "Disposition",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Reason",
+                    "type": "string"
+                  },
+                  "observations": {
+                    "items": {
+                      "additionalProperties": false,
+                      "description": "Exact issued observed-State selection; old quoted support stays unchanged.\n\nA reference establishes provenance, not entailment. Scientific observations keep\ntheir independent mandatory quotation/case admission contract.",
+                      "properties": {
+                        "entry_version_id": {
+                          "maxLength": 500,
+                          "minLength": 1,
+                          "title": "Entry Version Id",
+                          "type": "string"
+                        },
+                        "quote": {
+                          "anyOf": [
+                            {
+                              "maxLength": 2000,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "title": "Quote"
+                        }
+                      },
+                      "required": [
+                        "entry_version_id"
+                      ],
+                      "title": "CapabilitySupport",
+                      "type": "object"
+                    },
+                    "maxItems": 64,
+                    "minItems": 1,
+                    "title": "Observations",
+                    "type": "array"
+                  },
+                  "capabilities": {
+                    "default": [],
+                    "items": {
+                      "pattern": "^C[1-9][0-9]*$",
+                      "type": "string"
+                    },
+                    "title": "Capabilities",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "disposition",
+                  "reason",
+                  "observations"
+                ],
+                "title": "CapabilityReview",
+                "type": "object"
+              },
+              "read_coverage": {
+                "additionalProperties": false,
+                "description": "Authored scope intent, not a claim that the host can judge entailment.",
+                "properties": {
+                  "mode": {
+                    "description": "Omission preserves exhaustive selected-scope completion. Bounded uses only delivered complete records and must state unread scope/claim limits; it cannot certify absence, persistence, or exhaustive coverage. selected_scopes requires all selected pages.",
+                    "enum": [
+                      "bounded",
+                      "selected_scopes"
+                    ],
+                    "title": "Mode",
+                    "type": "string"
+                  },
+                  "limits": {
+                    "items": {
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 12,
+                    "minItems": 1,
+                    "title": "Limits",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "mode",
+                  "limits"
+                ],
+                "title": "LearningReadCoverage",
+                "type": "object"
+              },
+              "request_assessment": {
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "supported",
+                      "conditional",
+                      "blocked",
+                      "unknown"
+                    ],
+                    "title": "Status",
+                    "type": "string"
+                  },
+                  "summary": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Summary",
+                    "type": "string"
+                  },
+                  "missing_conditions": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 12,
+                    "title": "Missing Conditions",
+                    "type": "array"
+                  },
+                  "observations": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "entry_version_id": {
+                          "maxLength": 500,
+                          "minLength": 1,
+                          "title": "Entry Version Id",
+                          "type": "string"
+                        },
+                        "quote": {
+                          "maxLength": 2000,
+                          "minLength": 1,
+                          "title": "Quote",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "entry_version_id",
+                        "quote"
+                      ],
+                      "title": "LearningObservation",
+                      "type": "object"
+                    },
+                    "maxItems": 64,
+                    "minItems": 1,
+                    "title": "Observations",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "status",
+                  "summary",
+                  "observations"
+                ],
+                "title": "CapabilityRequestAssessment",
+                "type": "object"
+              },
+              "human_question": {
+                "additionalProperties": false,
+                "properties": {
+                  "question": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Question",
+                    "type": "string"
+                  },
+                  "condition": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Condition",
+                    "type": "string"
+                  },
+                  "recipient_object_id": {
+                    "title": "Recipient Object Id",
+                    "type": "string"
+                  },
+                  "routing_reason": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Routing Reason",
+                    "type": "string"
+                  },
+                  "routing_observations": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "entry_version_id": {
+                          "maxLength": 500,
+                          "minLength": 1,
+                          "title": "Entry Version Id",
+                          "type": "string"
+                        },
+                        "quote": {
+                          "maxLength": 2000,
+                          "minLength": 1,
+                          "title": "Quote",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "entry_version_id",
+                        "quote"
+                      ],
+                      "title": "LearningObservation",
+                      "type": "object"
+                    },
+                    "maxItems": 8,
+                    "minItems": 1,
+                    "title": "Routing Observations",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "question",
+                  "condition",
+                  "recipient_object_id",
+                  "routing_reason",
+                  "routing_observations"
+                ],
+                "title": "CapabilityHumanQuestion",
+                "type": "object"
+              }
+            },
+            "required": [
+              "decision",
+              "assessment",
+              "proposal",
+              "reason"
+            ],
+            "type": "object"
+          }
+        ],
+        "title": "learning-effect-wire-v12"
+      },
+      "explanation": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Explanation"
+      }
+    },
+    "required": [
+      "seed_id",
+      "result"
+    ],
+    "title": "pass_submit_learning_resultArguments",
+    "type": "object"
+  },
+  "read_learning_capabilities": {
+    "properties": {
+      "seed_id": {
+        "title": "Seed Id",
+        "type": "string"
+      },
+      "query": {
+        "additionalProperties": false,
+        "properties": {
+          "references": {
+            "description": "Select issued C choices; the host binds their exact capability versions.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "capability_id": {
+                  "type": "string"
+                },
+                "version": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "capability_id",
+                "version"
+              ],
+              "type": "object"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "type": "array"
+          },
+          "query": {
+            "type": "string"
+          },
+          "limit": {
+            "maximum": 8,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "continuation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "title": "Query",
+        "type": "object"
+      }
+    },
+    "required": [
+      "seed_id",
+      "query"
+    ],
+    "title": "read_learning_capabilitiesArguments",
+    "type": "object"
+  },
+  "publish_learning_capabilities": {
+    "properties": {
+      "seed_id": {
+        "title": "Seed Id",
+        "type": "string"
+      },
+      "publication": {
+        "additionalProperties": false,
+        "description": "Atomic authored capability changes. The host binds replay identity and orders dependencies.",
+        "properties": {
+          "read_coverage": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "description": "Authored scope intent, not a claim that the host can judge entailment.",
+                "properties": {
+                  "mode": {
+                    "description": "Omission preserves exhaustive selected-scope completion. Bounded uses only delivered complete records and must state unread scope/claim limits; it cannot certify absence, persistence, or exhaustive coverage. selected_scopes requires all selected pages.",
+                    "enum": [
+                      "bounded",
+                      "selected_scopes"
+                    ],
+                    "title": "Mode",
+                    "type": "string"
+                  },
+                  "limits": {
+                    "items": {
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 12,
+                    "minItems": 1,
+                    "title": "Limits",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "mode",
+                  "limits"
+                ],
+                "title": "LearningReadCoverage",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "changes": {
+            "description": "Atomic changes; the host orders dependencies. Select issued C references or new:<change key> components; the host binds exact identities and versions.",
+            "items": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "key": {
+                      "description": "A local change name; parent components reference this new capability as new:<key> at version 1; the host returns its permanent ID.",
+                      "maxLength": 200,
+                      "minLength": 1,
+                      "title": "Key",
+                      "type": "string"
+                    },
+                    "operation": {
+                      "const": "create",
+                      "title": "Operation",
+                      "type": "string"
+                    },
+                    "provider_object_id": {
+                      "title": "Provider Object Id",
+                      "type": "string"
+                    },
+                    "definition": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "description": "Name the supported operating function and terminal output. Keep dated reports in the episode and evidence status in grounding. Preserve design-only boundaries; submission/request is not acceptance or fulfillment.",
+                          "maxLength": 2000,
+                          "minLength": 1,
+                          "title": "Name",
+                          "type": "string"
+                        },
+                        "outcome": {
+                          "description": "Output of performing this work, not a retrospective episode summary. Stop at the last source-supported step; do not imply downstream fulfillment.",
+                          "maxLength": 2000,
+                          "minLength": 1,
+                          "title": "Outcome",
+                          "type": "string"
+                        },
+                        "inputs": {
+                          "default": [],
+                          "items": {
+                            "maxLength": 2000,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 12,
+                          "title": "Inputs",
+                          "type": "array"
+                        },
+                        "outputs": {
+                          "default": [],
+                          "items": {
+                            "maxLength": 2000,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 12,
+                          "title": "Outputs",
+                          "type": "array"
+                        },
+                        "conditions": {
+                          "default": [],
+                          "description": "Preserve source-specific deployment, mode, compatibility and admission prerequisites here, not only in the working explanation or grounding limits.",
+                          "items": {
+                            "maxLength": 2000,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 12,
+                          "title": "Conditions",
+                          "type": "array"
+                        },
+                        "exclusions": {
+                          "default": [],
+                          "items": {
+                            "maxLength": 2000,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 12,
+                          "title": "Exclusions",
+                          "type": "array"
+                        },
+                        "unknowns": {
+                          "default": [],
+                          "description": "Specific unverified facets after reconciling known partial progress. Preserve that progress in the episode; missing full validation does not erase it.",
+                          "items": {
+                            "maxLength": 2000,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 12,
+                          "title": "Unknowns",
+                          "type": "array"
+                        },
+                        "steps": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "key": {
+                                "maxLength": 200,
+                                "minLength": 1,
+                                "title": "Key",
+                                "type": "string"
+                              },
+                              "action": {
+                                "description": "Underlying work performed or described, not a retelling of its evidence. Use reporting when producing a report is itself the supported work.",
+                                "maxLength": 2000,
+                                "minLength": 1,
+                                "title": "Action",
+                                "type": "string"
+                              },
+                              "role": {
+                                "maxLength": 2000,
+                                "minLength": 1,
+                                "title": "Role",
+                                "type": "string"
+                              },
+                              "inputs": {
+                                "default": [],
+                                "items": {
+                                  "maxLength": 2000,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "maxItems": 12,
+                                "title": "Inputs",
+                                "type": "array"
+                              },
+                              "outputs": {
+                                "default": [],
+                                "items": {
+                                  "maxLength": 2000,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "maxItems": 12,
+                                "title": "Outputs",
+                                "type": "array"
+                              },
+                              "component": {
+                                "anyOf": [
+                                  {
+                                    "description": "Choose an issued capability or new:<change key>.",
+                                    "pattern": "^(C[1-9][0-9]*|new:.+)$",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "default": null,
+                                "description": "Select an issued C reference, new:<change key>, or null; the host orders dependencies and binds exact versions."
+                              },
+                              "support": {
+                                "items": {
+                                  "additionalProperties": false,
+                                  "description": "Exact issued observed-State selection; old quoted support stays unchanged.\n\nA reference establishes provenance, not entailment. Scientific observations keep\ntheir independent mandatory quotation/case admission contract.",
+                                  "properties": {
+                                    "entry_version_id": {
+                                      "maxLength": 500,
+                                      "minLength": 1,
+                                      "title": "Entry Version Id",
+                                      "type": "string"
+                                    },
+                                    "quote": {
+                                      "anyOf": [
+                                        {
+                                          "maxLength": 2000,
+                                          "minLength": 1,
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ],
+                                      "default": null,
+                                      "title": "Quote"
+                                    }
+                                  },
+                                  "required": [
+                                    "entry_version_id"
+                                  ],
+                                  "title": "CapabilitySupport",
+                                  "type": "object"
+                                },
+                                "maxItems": 16,
+                                "minItems": 1,
+                                "title": "Support",
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "action",
+                              "role",
+                              "support"
+                            ],
+                            "title": "CapabilityStep",
+                            "type": "object"
+                          },
+                          "maxItems": 24,
+                          "minItems": 1,
+                          "title": "Steps",
+                          "type": "array"
+                        },
+                        "handoffs": {
+                          "default": [],
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "source_step": {
+                                "maxLength": 200,
+                                "minLength": 1,
+                                "title": "Source Step",
+                                "type": "string"
+                              },
+                              "target_step": {
+                                "maxLength": 200,
+                                "minLength": 1,
+                                "title": "Target Step",
+                                "type": "string"
+                              },
+                              "condition": {
+                                "maxLength": 2000,
+                                "minLength": 1,
+                                "title": "Condition",
+                                "type": "string"
+                              },
+                              "transferred": {
+                                "description": "Source-supported resource, information or decision connecting these operating steps; shared actor/date alone establishes no handoff.",
+                                "maxLength": 2000,
+                                "minLength": 1,
+                                "title": "Transferred",
+                                "type": "string"
+                              },
+                              "support": {
+                                "items": {
+                                  "additionalProperties": false,
+                                  "description": "Exact issued observed-State selection; old quoted support stays unchanged.\n\nA reference establishes provenance, not entailment. Scientific observations keep\ntheir independent mandatory quotation/case admission contract.",
+                                  "properties": {
+                                    "entry_version_id": {
+                                      "maxLength": 500,
+                                      "minLength": 1,
+                                      "title": "Entry Version Id",
+                                      "type": "string"
+                                    },
+                                    "quote": {
+                                      "anyOf": [
+                                        {
+                                          "maxLength": 2000,
+                                          "minLength": 1,
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ],
+                                      "default": null,
+                                      "title": "Quote"
+                                    }
+                                  },
+                                  "required": [
+                                    "entry_version_id"
+                                  ],
+                                  "title": "CapabilitySupport",
+                                  "type": "object"
+                                },
+                                "maxItems": 16,
+                                "minItems": 1,
+                                "title": "Support",
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "source_step",
+                              "target_step",
+                              "condition",
+                              "transferred",
+                              "support"
+                            ],
+                            "title": "CapabilityHandoff",
+                            "type": "object"
+                          },
+                          "maxItems": 32,
+                          "title": "Handoffs",
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "outcome",
+                        "steps"
+                      ],
+                      "title": "CapabilityDefinition",
+                      "type": "object"
+                    },
+                    "assessment": {
+                      "additionalProperties": false,
+                      "description": "Descriptive evidence, not a scientific claim of recurrence or reliability.",
+                      "properties": {
+                        "basis": {
+                          "description": "reported_action: attributed performed work; reported_practice: explicitly reported operating practice; documented_program: described design/procedure whose operation is unproven. A design document alone does not establish performed work.",
+                          "enum": [
+                            "reported_action",
+                            "reported_practice",
+                            "documented_program"
+                          ],
+                          "title": "Basis",
+                          "type": "string"
+                        },
+                        "scope": {
+                          "maxLength": 2000,
+                          "minLength": 1,
+                          "title": "Scope",
+                          "type": "string"
+                        },
+                        "observations": {
+                          "items": {
+                            "additionalProperties": false,
+                            "description": "Exact issued observed-State selection; old quoted support stays unchanged.\n\nA reference establishes provenance, not entailment. Scientific observations keep\ntheir independent mandatory quotation/case admission contract.",
+                            "properties": {
+                              "entry_version_id": {
+                                "maxLength": 500,
+                                "minLength": 1,
+                                "title": "Entry Version Id",
+                                "type": "string"
+                              },
+                              "quote": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 2000,
+                                    "minLength": 1,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "default": null,
+                                "title": "Quote"
+                              }
+                            },
+                            "required": [
+                              "entry_version_id"
+                            ],
+                            "title": "CapabilitySupport",
+                            "type": "object"
+                          },
+                          "maxItems": 64,
+                          "minItems": 1,
+                          "title": "Observations",
+                          "type": "array"
+                        },
+                        "limits": {
+                          "items": {
+                            "maxLength": 2000,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 12,
+                          "minItems": 1,
+                          "title": "Limits",
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "basis",
+                        "scope",
+                        "observations",
+                        "limits"
+                      ],
+                      "title": "CapabilityGrounding",
+                      "type": "object"
+                    },
+                    "episode": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "description": "Authored episode; unversioned immutable legacy records have unknown provenance.",
+                          "properties": {
+                            "key": {
+                              "maxLength": 200,
+                              "minLength": 1,
+                              "title": "Key",
+                              "type": "string"
+                            },
+                            "summary": {
+                              "description": "Dated actions and material later progress, attributed to their actual actors. Distinguish reported progress, verified results and unproven causal/accepted handoff links; do not turn them into a reusable procedure.",
+                              "maxLength": 2000,
+                              "minLength": 1,
+                              "title": "Summary",
+                              "type": "string"
+                            },
+                            "step_status": {
+                              "additionalProperties": {
+                                "enum": [
+                                  "reported_done",
+                                  "blocked",
+                                  "unknown"
+                                ],
+                                "type": "string"
+                              },
+                              "propertyNames": {
+                                "maxLength": 200,
+                                "minLength": 1
+                              },
+                              "title": "Step Status",
+                              "type": "object"
+                            },
+                            "support": {
+                              "items": {
+                                "additionalProperties": false,
+                                "description": "Exact issued observed-State selection; old quoted support stays unchanged.\n\nA reference establishes provenance, not entailment. Scientific observations keep\ntheir independent mandatory quotation/case admission contract.",
+                                "properties": {
+                                  "entry_version_id": {
+                                    "maxLength": 500,
+                                    "minLength": 1,
+                                    "title": "Entry Version Id",
+                                    "type": "string"
+                                  },
+                                  "quote": {
+                                    "anyOf": [
+                                      {
+                                        "maxLength": 2000,
+                                        "minLength": 1,
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "default": null,
+                                    "title": "Quote"
+                                  }
+                                },
+                                "required": [
+                                  "entry_version_id"
+                                ],
+                                "title": "CapabilitySupport",
+                                "type": "object"
+                              },
+                              "maxItems": 16,
+                              "minItems": 1,
+                              "title": "Support",
+                              "type": "array"
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "summary",
+                            "step_status",
+                            "support"
+                          ],
+                          "title": "CapabilityEpisode",
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Dated execution/progress is distinct from the reusable definition. Include an initial episode in the SAME create change when supported; no second publication is needed. Later episode-only updates preserve the definition."
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "operation",
+                    "provider_object_id",
+                    "definition",
+                    "assessment"
+                  ],
+                  "title": "CapabilityCreateInput",
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "key": {
+                      "maxLength": 200,
+                      "minLength": 1,
+                      "title": "Key",
+                      "type": "string"
+                    },
+                    "operation": {
+                      "const": "revise",
+                      "title": "Operation",
+                      "type": "string"
+                    },
+                    "target": {
+                      "description": "Select the exact issued capability version.",
+                      "pattern": "^C[1-9][0-9]*$",
+                      "type": "string"
+                    },
+                    "definition": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "name": {
+                              "description": "Name the supported operating function and terminal output. Keep dated reports in the episode and evidence status in grounding. Preserve design-only boundaries; submission/request is not acceptance or fulfillment.",
+                              "maxLength": 2000,
+                              "minLength": 1,
+                              "title": "Name",
+                              "type": "string"
+                            },
+                            "outcome": {
+                              "description": "Output of performing this work, not a retrospective episode summary. Stop at the last source-supported step; do not imply downstream fulfillment.",
+                              "maxLength": 2000,
+                              "minLength": 1,
+                              "title": "Outcome",
+                              "type": "string"
+                            },
+                            "inputs": {
+                              "default": [],
+                              "items": {
+                                "maxLength": 2000,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "maxItems": 12,
+                              "title": "Inputs",
+                              "type": "array"
+                            },
+                            "outputs": {
+                              "default": [],
+                              "items": {
+                                "maxLength": 2000,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "maxItems": 12,
+                              "title": "Outputs",
+                              "type": "array"
+                            },
+                            "conditions": {
+                              "default": [],
+                              "description": "Preserve source-specific deployment, mode, compatibility and admission prerequisites here, not only in the working explanation or grounding limits.",
+                              "items": {
+                                "maxLength": 2000,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "maxItems": 12,
+                              "title": "Conditions",
+                              "type": "array"
+                            },
+                            "exclusions": {
+                              "default": [],
+                              "items": {
+                                "maxLength": 2000,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "maxItems": 12,
+                              "title": "Exclusions",
+                              "type": "array"
+                            },
+                            "unknowns": {
+                              "default": [],
+                              "description": "Specific unverified facets after reconciling known partial progress. Preserve that progress in the episode; missing full validation does not erase it.",
+                              "items": {
+                                "maxLength": 2000,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "maxItems": 12,
+                              "title": "Unknowns",
+                              "type": "array"
+                            },
+                            "steps": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "key": {
+                                    "maxLength": 200,
+                                    "minLength": 1,
+                                    "title": "Key",
+                                    "type": "string"
+                                  },
+                                  "action": {
+                                    "description": "Underlying work performed or described, not a retelling of its evidence. Use reporting when producing a report is itself the supported work.",
+                                    "maxLength": 2000,
+                                    "minLength": 1,
+                                    "title": "Action",
+                                    "type": "string"
+                                  },
+                                  "role": {
+                                    "maxLength": 2000,
+                                    "minLength": 1,
+                                    "title": "Role",
+                                    "type": "string"
+                                  },
+                                  "inputs": {
+                                    "default": [],
+                                    "items": {
+                                      "maxLength": 2000,
+                                      "minLength": 1,
+                                      "type": "string"
+                                    },
+                                    "maxItems": 12,
+                                    "title": "Inputs",
+                                    "type": "array"
+                                  },
+                                  "outputs": {
+                                    "default": [],
+                                    "items": {
+                                      "maxLength": 2000,
+                                      "minLength": 1,
+                                      "type": "string"
+                                    },
+                                    "maxItems": 12,
+                                    "title": "Outputs",
+                                    "type": "array"
+                                  },
+                                  "component": {
+                                    "anyOf": [
+                                      {
+                                        "description": "Choose an issued capability or new:<change key>.",
+                                        "pattern": "^(C[1-9][0-9]*|new:.+)$",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "default": null,
+                                    "description": "Select an issued C reference, new:<change key>, or null; the host orders dependencies and binds exact versions."
+                                  },
+                                  "support": {
+                                    "items": {
+                                      "additionalProperties": false,
+                                      "description": "Exact issued observed-State selection; old quoted support stays unchanged.\n\nA reference establishes provenance, not entailment. Scientific observations keep\ntheir independent mandatory quotation/case admission contract.",
+                                      "properties": {
+                                        "entry_version_id": {
+                                          "maxLength": 500,
+                                          "minLength": 1,
+                                          "title": "Entry Version Id",
+                                          "type": "string"
+                                        },
+                                        "quote": {
+                                          "anyOf": [
+                                            {
+                                              "maxLength": 2000,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ],
+                                          "default": null,
+                                          "title": "Quote"
+                                        }
+                                      },
+                                      "required": [
+                                        "entry_version_id"
+                                      ],
+                                      "title": "CapabilitySupport",
+                                      "type": "object"
+                                    },
+                                    "maxItems": 16,
+                                    "minItems": 1,
+                                    "title": "Support",
+                                    "type": "array"
+                                  }
+                                },
+                                "required": [
+                                  "key",
+                                  "action",
+                                  "role",
+                                  "support"
+                                ],
+                                "title": "CapabilityStep",
+                                "type": "object"
+                              },
+                              "maxItems": 24,
+                              "minItems": 1,
+                              "title": "Steps",
+                              "type": "array"
+                            },
+                            "handoffs": {
+                              "default": [],
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "source_step": {
+                                    "maxLength": 200,
+                                    "minLength": 1,
+                                    "title": "Source Step",
+                                    "type": "string"
+                                  },
+                                  "target_step": {
+                                    "maxLength": 200,
+                                    "minLength": 1,
+                                    "title": "Target Step",
+                                    "type": "string"
+                                  },
+                                  "condition": {
+                                    "maxLength": 2000,
+                                    "minLength": 1,
+                                    "title": "Condition",
+                                    "type": "string"
+                                  },
+                                  "transferred": {
+                                    "description": "Source-supported resource, information or decision connecting these operating steps; shared actor/date alone establishes no handoff.",
+                                    "maxLength": 2000,
+                                    "minLength": 1,
+                                    "title": "Transferred",
+                                    "type": "string"
+                                  },
+                                  "support": {
+                                    "items": {
+                                      "additionalProperties": false,
+                                      "description": "Exact issued observed-State selection; old quoted support stays unchanged.\n\nA reference establishes provenance, not entailment. Scientific observations keep\ntheir independent mandatory quotation/case admission contract.",
+                                      "properties": {
+                                        "entry_version_id": {
+                                          "maxLength": 500,
+                                          "minLength": 1,
+                                          "title": "Entry Version Id",
+                                          "type": "string"
+                                        },
+                                        "quote": {
+                                          "anyOf": [
+                                            {
+                                              "maxLength": 2000,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ],
+                                          "default": null,
+                                          "title": "Quote"
+                                        }
+                                      },
+                                      "required": [
+                                        "entry_version_id"
+                                      ],
+                                      "title": "CapabilitySupport",
+                                      "type": "object"
+                                    },
+                                    "maxItems": 16,
+                                    "minItems": 1,
+                                    "title": "Support",
+                                    "type": "array"
+                                  }
+                                },
+                                "required": [
+                                  "source_step",
+                                  "target_step",
+                                  "condition",
+                                  "transferred",
+                                  "support"
+                                ],
+                                "title": "CapabilityHandoff",
+                                "type": "object"
+                              },
+                              "maxItems": 32,
+                              "title": "Handoffs",
+                              "type": "array"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "outcome",
+                            "steps"
+                          ],
+                          "title": "CapabilityDefinition",
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "assessment": {
+                      "additionalProperties": false,
+                      "description": "Descriptive evidence, not a scientific claim of recurrence or reliability.",
+                      "properties": {
+                        "basis": {
+                          "description": "reported_action: attributed performed work; reported_practice: explicitly reported operating practice; documented_program: described design/procedure whose operation is unproven. A design document alone does not establish performed work.",
+                          "enum": [
+                            "reported_action",
+                            "reported_practice",
+                            "documented_program"
+                          ],
+                          "title": "Basis",
+                          "type": "string"
+                        },
+                        "scope": {
+                          "maxLength": 2000,
+                          "minLength": 1,
+                          "title": "Scope",
+                          "type": "string"
+                        },
+                        "observations": {
+                          "items": {
+                            "additionalProperties": false,
+                            "description": "Exact issued observed-State selection; old quoted support stays unchanged.\n\nA reference establishes provenance, not entailment. Scientific observations keep\ntheir independent mandatory quotation/case admission contract.",
+                            "properties": {
+                              "entry_version_id": {
+                                "maxLength": 500,
+                                "minLength": 1,
+                                "title": "Entry Version Id",
+                                "type": "string"
+                              },
+                              "quote": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 2000,
+                                    "minLength": 1,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "default": null,
+                                "title": "Quote"
+                              }
+                            },
+                            "required": [
+                              "entry_version_id"
+                            ],
+                            "title": "CapabilitySupport",
+                            "type": "object"
+                          },
+                          "maxItems": 64,
+                          "minItems": 1,
+                          "title": "Observations",
+                          "type": "array"
+                        },
+                        "limits": {
+                          "items": {
+                            "maxLength": 2000,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 12,
+                          "minItems": 1,
+                          "title": "Limits",
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "basis",
+                        "scope",
+                        "observations",
+                        "limits"
+                      ],
+                      "title": "CapabilityGrounding",
+                      "type": "object"
+                    },
+                    "episode": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "description": "Authored episode; unversioned immutable legacy records have unknown provenance.",
+                          "properties": {
+                            "key": {
+                              "maxLength": 200,
+                              "minLength": 1,
+                              "title": "Key",
+                              "type": "string"
+                            },
+                            "summary": {
+                              "description": "Dated actions and material later progress, attributed to their actual actors. Distinguish reported progress, verified results and unproven causal/accepted handoff links; do not turn them into a reusable procedure.",
+                              "maxLength": 2000,
+                              "minLength": 1,
+                              "title": "Summary",
+                              "type": "string"
+                            },
+                            "step_status": {
+                              "additionalProperties": {
+                                "enum": [
+                                  "reported_done",
+                                  "blocked",
+                                  "unknown"
+                                ],
+                                "type": "string"
+                              },
+                              "propertyNames": {
+                                "maxLength": 200,
+                                "minLength": 1
+                              },
+                              "title": "Step Status",
+                              "type": "object"
+                            },
+                            "support": {
+                              "items": {
+                                "additionalProperties": false,
+                                "description": "Exact issued observed-State selection; old quoted support stays unchanged.\n\nA reference establishes provenance, not entailment. Scientific observations keep\ntheir independent mandatory quotation/case admission contract.",
+                                "properties": {
+                                  "entry_version_id": {
+                                    "maxLength": 500,
+                                    "minLength": 1,
+                                    "title": "Entry Version Id",
+                                    "type": "string"
+                                  },
+                                  "quote": {
+                                    "anyOf": [
+                                      {
+                                        "maxLength": 2000,
+                                        "minLength": 1,
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "default": null,
+                                    "title": "Quote"
+                                  }
+                                },
+                                "required": [
+                                  "entry_version_id"
+                                ],
+                                "title": "CapabilitySupport",
+                                "type": "object"
+                              },
+                              "maxItems": 16,
+                              "minItems": 1,
+                              "title": "Support",
+                              "type": "array"
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "summary",
+                            "step_status",
+                            "support"
+                          ],
+                          "title": "CapabilityEpisode",
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "operation",
+                    "target",
+                    "assessment"
+                  ],
+                  "title": "CapabilityReviseInput",
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "key": {
+                      "maxLength": 200,
+                      "minLength": 1,
+                      "title": "Key",
+                      "type": "string"
+                    },
+                    "operation": {
+                      "const": "episode",
+                      "title": "Operation",
+                      "type": "string"
+                    },
+                    "target": {
+                      "description": "Select the exact issued capability version.",
+                      "pattern": "^C[1-9][0-9]*$",
+                      "type": "string"
+                    },
+                    "episode": {
+                      "additionalProperties": false,
+                      "description": "Authored episode; unversioned immutable legacy records have unknown provenance.",
+                      "properties": {
+                        "key": {
+                          "maxLength": 200,
+                          "minLength": 1,
+                          "title": "Key",
+                          "type": "string"
+                        },
+                        "summary": {
+                          "description": "Dated actions and material later progress, attributed to their actual actors. Distinguish reported progress, verified results and unproven causal/accepted handoff links; do not turn them into a reusable procedure.",
+                          "maxLength": 2000,
+                          "minLength": 1,
+                          "title": "Summary",
+                          "type": "string"
+                        },
+                        "step_status": {
+                          "additionalProperties": {
+                            "enum": [
+                              "reported_done",
+                              "blocked",
+                              "unknown"
+                            ],
+                            "type": "string"
+                          },
+                          "propertyNames": {
+                            "maxLength": 200,
+                            "minLength": 1
+                          },
+                          "title": "Step Status",
+                          "type": "object"
+                        },
+                        "support": {
+                          "items": {
+                            "additionalProperties": false,
+                            "description": "Exact issued observed-State selection; old quoted support stays unchanged.\n\nA reference establishes provenance, not entailment. Scientific observations keep\ntheir independent mandatory quotation/case admission contract.",
+                            "properties": {
+                              "entry_version_id": {
+                                "maxLength": 500,
+                                "minLength": 1,
+                                "title": "Entry Version Id",
+                                "type": "string"
+                              },
+                              "quote": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 2000,
+                                    "minLength": 1,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "default": null,
+                                "title": "Quote"
+                              }
+                            },
+                            "required": [
+                              "entry_version_id"
+                            ],
+                            "title": "CapabilitySupport",
+                            "type": "object"
+                          },
+                          "maxItems": 16,
+                          "minItems": 1,
+                          "title": "Support",
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "summary",
+                        "step_status",
+                        "support"
+                      ],
+                      "title": "CapabilityEpisode",
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "operation",
+                    "target",
+                    "episode"
+                  ],
+                  "title": "CapabilityEpisodeInput",
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "key": {
+                      "maxLength": 200,
+                      "minLength": 1,
+                      "title": "Key",
+                      "type": "string"
+                    },
+                    "operation": {
+                      "const": "retire",
+                      "title": "Operation",
+                      "type": "string"
+                    },
+                    "target": {
+                      "description": "Select the exact issued capability version.",
+                      "pattern": "^C[1-9][0-9]*$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "operation",
+                    "target"
+                  ],
+                  "title": "CapabilityRetireInput",
+                  "type": "object"
+                }
+              ]
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Changes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "changes"
+        ],
+        "title": "CapabilityAuthoredPublication",
+        "type": "object"
+      },
+      "explanation": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Explanation"
+      }
+    },
+    "required": [
+      "seed_id",
+      "publication"
+    ],
+    "title": "publish_learning_capabilitiesArguments",
+    "type": "object"
+  }
+}

@@ -21,14 +21,33 @@ def test_catalog_exactly_covers_every_current_native_content_projection() -> Non
         native_signal_type_key(item.source_key, item.object_type, item.content_path)
         for item in native_source_profiles()
     }
+    github_connector_keys = {
+        "github.issue.authored_content",
+        "github.issue.provider_lifecycle",
+        "github.issue_comment.authored_content",
+        "github.pull_request.authored_content",
+        "github.pull_request.provider_lifecycle",
+        "github.pull_request_review.authored_content",
+        "github.pull_request_review.provider_disposition",
+        "github.pull_request_review_comment.authored_content",
+    }
 
-    assert catalog.version == "signal-types-v11"
+    assert catalog.version == "signal-types-v16"
     assert len(catalog.digest) == 64
     assert len(profile_keys) == 48
-    assert {item.signal_type for item in catalog.definitions} == profile_keys | {
+    assert {
+        item.signal_type for item in catalog.definitions
+    } == profile_keys | github_connector_keys | {
         f"rook_fixture.{source}.content" for source in ("slack", "standup", "jira", "notion")
     } | {
+        "media.derived_source.reading",
+        "human_inquiry_answer.event.content",
         "slack.conversations.message.text",
+        "slack.message.authored_content",
+        "gmail.message.document",
+        "fireflies.analysis.content",
+        "google_calendar.event.snapshot",
+        "google_drive.file.content",
         "notion.page.blocks",
         "jira.issue.snapshot",
         "jira.comment.body",
@@ -38,7 +57,12 @@ def test_catalog_exactly_covers_every_current_native_content_projection() -> Non
         "local_session.transcript.content",
         "human_goal_declaration.event.content",
         "human_goal_clarification.event.content",
+        "human_feedback.event.content",
+        "human_demonstration.event.content",
+        "human_capability_clarification.event.content",
+        "human_capability_operation.event.content",
         "human_goal_outcome.event.content",
+        "human_goal_decision.event.content",
     }
     ceilings = {item.signal_type: item.epistemic_ceiling for item in catalog.definitions}
     assert (
@@ -46,6 +70,12 @@ def test_catalog_exactly_covers_every_current_native_content_projection() -> Non
         == SignalTypeEpistemicCeiling.ATTRIBUTED_REPORT
     )
     assert ceilings["monitoring.event.text"] == SignalTypeEpistemicCeiling.GOVERNING_FACT
+    assert ceilings["github.issue.authored_content"] == SignalTypeEpistemicCeiling.ATTRIBUTED_REPORT
+    assert ceilings["github.issue.provider_lifecycle"] == SignalTypeEpistemicCeiling.GOVERNING_FACT
+    assert (
+        ceilings["github.pull_request_review.provider_disposition"]
+        == SignalTypeEpistemicCeiling.GOVERNING_FACT
+    )
 
 
 def test_batch_definitions_are_unique_ordered_and_exact() -> None:
@@ -105,6 +135,11 @@ def test_local_records_have_explicit_attributed_report_ceiling(key: str) -> None
     [
         ("fyralis:human-goal-declarations:v1", "human_goal_declaration.event.content"),
         ("fyralis:human-goal-clarifications:v1", "human_goal_clarification.event.content"),
+        (
+            "fyralis:human-capability-clarifications:v1",
+            "human_capability_clarification.event.content",
+        ),
+        ("fyralis:human-capability-operations:v1", "human_capability_operation.event.content"),
     ],
 )
 def test_builtin_human_v1_sources_project_without_mutating_payload(source, key):
@@ -124,3 +159,46 @@ def test_builtin_human_v1_sources_project_without_mutating_payload(source, key):
         signal_type_definitions(("unknown.projection",))
     with pytest.raises(ValueError, match="duplicate native signal types"):
         resolve_native_signal_type(SourceInstanceId(source), (*explicit, *explicit))
+
+
+@pytest.mark.parametrize(
+    "source,key,expected",
+    [
+        ("gmail", "gmail:message:v1:" + "a" * 64, "gmail.message.document"),
+        ("fireflies", "fireflies:meeting:meeting-1", "fireflies.transcript.sentences"),
+        ("fireflies", "fireflies:analysis:meeting-1", "fireflies.analysis.content"),
+        (
+            "google_calendar",
+            "google-calendar:event-copy:v1:" + "b" * 64,
+            "google_calendar.event.snapshot",
+        ),
+        ("google_drive", "google-drive:file:file-1", "google_drive.file.content"),
+        ("notion", "notion:page:page-1", "notion.page.blocks"),
+    ],
+)
+def test_authorized_document_format_projects_conservative_meaning_without_payload_change(
+    source, key, expected
+):
+    attributes = (("document_key", key), ("content_digest", "c" * 64))
+    original = tuple(attributes)
+    assert (
+        resolve_native_signal_type(
+            "arbitrary-instance", attributes, source_type=source, document_key=key
+        )
+        == expected
+    )
+    assert signal_type_epistemic_ceiling(expected) == SignalTypeEpistemicCeiling.ATTRIBUTED_REPORT
+    assert attributes == original
+    assert resolve_native_signal_type("gmail:invented", attributes) is None
+    assert (
+        resolve_native_signal_type(
+            "arbitrary-instance", attributes, source_type="unregistered", document_key=key
+        )
+        is None
+    )
+    assert (
+        resolve_native_signal_type(
+            "arbitrary-instance", attributes, source_type=source, document_key="unregistered-format"
+        )
+        is None
+    )

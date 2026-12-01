@@ -135,6 +135,8 @@ class DocumentOccurrence(Contract):
         keys = [key for key, _ in self.attributes]
         if len(keys) != len(set(keys)):
             raise ValueError("document attribute keys must be unique")
+        if any(not key.strip() or not value.strip() for key, value in self.attributes):
+            raise ValueError("document attributes cannot be blank")
         if self.is_deleted and self.blocks:
             raise ValueError("deleted document occurrences cannot contain blocks")
         if self.is_complete and not self.is_deleted and not self.blocks:
@@ -237,6 +239,14 @@ class DocumentManifest(Contract):
     entitlement_version: Annotated[int, Field(ge=1)]
     is_active: bool
     sections: tuple[DocumentManifestSection, ...]
+
+
+class DocumentHeadLineage(Contract):
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    document_key: NonEmpty
+    current_revision_key: NonEmpty
+    predecessor_revision_key: str | None = None
 
 
 class DocumentCitationMetadata(Contract):

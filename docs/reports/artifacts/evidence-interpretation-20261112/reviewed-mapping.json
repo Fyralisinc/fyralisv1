@@ -1,0 +1,12 @@
+{
+  "file_hashes": 337,
+  "version_only_witnesses": [
+    "tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay",
+    "tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay",
+    "tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay",
+    "tests/app/test_host_owned_author_version.py::test_previous_v35_native_v4_replays_complete_but_preserves_pending_old_wire",
+    "tests/app/test_host_owned_author_version.py::test_current_author_policy_names_the_host_owned_wire_boundary"
+  ],
+  "added_historical_case": "v10 complete reads and unfinished-v10 hold",
+  "policy_test_mapping": "Explicit tonne rules are replaced by general interpretation assertions; the original four concrete cases remain and milliseconds/ms is added."
+}

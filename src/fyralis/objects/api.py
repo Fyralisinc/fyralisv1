@@ -23,6 +23,10 @@ from fyralis.objects.types import (
 
 
 class ObjectReader(Protocol):
+    def visible_ids(
+        self, tenant_id: TenantId, object_ids: tuple[ObjectId, ...], principal: PrincipalContext
+    ) -> frozenset[ObjectId]: ...
+
     def get(
         self, tenant_id: TenantId, object_id: ObjectId, principal: PrincipalContext
     ) -> Object | None: ...

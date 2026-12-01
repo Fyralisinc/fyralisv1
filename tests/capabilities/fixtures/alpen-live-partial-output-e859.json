@@ -1,0 +1,374 @@
+{
+  "provenance": "Exact saved live outputs from pinned e859e2f8 canary v2; no generated replacement of source data",
+  "programs": [
+    {
+      "status": "active",
+      "version": 1,
+      "episodes": [],
+      "assessment": {
+        "basis": "reported_practice",
+        "scope": "July 7 core-sync description of Alpen's selective-backport path.",
+        "limits": [
+          "Reported practice rather than audited release outcomes.",
+          "Competing branch and automation positions were not adopted decisions."
+        ],
+        "observations": [
+          {
+            "quote": "Purushotam Sangroula described selective backports through staging, Testnet III and production as the working approach.",
+            "entry_version_id": "restored:olstev_4330d3d1be5cc8265622edb5198a7d57:1"
+          }
+        ]
+      },
+      "definition": {
+        "name": "Reported selective-backport promotion path",
+        "steps": [
+          {
+            "key": "staging",
+            "role": "Engineering release participants",
+            "action": "Route selected backports through staging.",
+            "inputs": [
+              "Selected backports"
+            ],
+            "outputs": [
+              "Backports on the staging path"
+            ],
+            "support": [
+              {
+                "quote": "Purushotam Sangroula described selective backports through staging, Testnet III and production as the working approach.",
+                "entry_version_id": "restored:olstev_4330d3d1be5cc8265622edb5198a7d57:1"
+              }
+            ],
+            "component": null
+          },
+          {
+            "key": "testnet-production",
+            "role": "Engineering release participants",
+            "action": "Continue the reported selected-backport path through Testnet III and production.",
+            "inputs": [
+              "Selected backports from the staging path"
+            ],
+            "outputs": [
+              "Reported Testnet III/production promotion"
+            ],
+            "support": [
+              {
+                "quote": "Purushotam Sangroula described selective backports through staging, Testnet III and production as the working approach.",
+                "entry_version_id": "restored:olstev_4330d3d1be5cc8265622edb5198a7d57:1"
+              }
+            ],
+            "component": null
+          }
+        ],
+        "inputs": [
+          "Selected backports"
+        ],
+        "outcome": "Selected backports follow a reported staging, Testnet III and production path.",
+        "outputs": [
+          "Backports routed through the reported promotion environments"
+        ],
+        "handoffs": [
+          {
+            "support": [
+              {
+                "quote": "Purushotam Sangroula described selective backports through staging, Testnet III and production as the working approach.",
+                "entry_version_id": "restored:olstev_4330d3d1be5cc8265622edb5198a7d57:1"
+              }
+            ],
+            "condition": "Within the working approach reported at the July 7 core sync; no exact acceptance gate is established.",
+            "source_step": "staging",
+            "target_step": "testnet-production",
+            "transferred": "Selected backports"
+          }
+        ],
+        "unknowns": [
+          "Exact test and acceptance gates, role allocation and per-release execution records.",
+          "Subsequent changes to this reported path."
+        ],
+        "conditions": [
+          "Bounded to the working approach described on July 7, 2026."
+        ],
+        "exclusions": [
+          "No adopted continuous-merge or breaking-change branch policy.",
+          "No reliability rating, verified dwell time or mainnet rollout proof."
+        ]
+      },
+      "capability_id": "capability:24e18456712a9b63a65110a2e97db7f5c00af2fa",
+      "definition_version": 1,
+      "provider_object_id": "obj_6acfa6476bec6cd098353a5cfe56b30a"
+    },
+    {
+      "status": "active",
+      "version": 2,
+      "episodes": [
+        {
+          "key": "v0.3.1-2026-08-24-26",
+          "summary": "The v0.3.1 tag was supplied for node/CLI testing on August 24 and acknowledged as noticed on August 26. Testing, acceptance and guide updates remain unobserved.",
+          "support": [
+            {
+              "quote": "On August 24, a product-QA participant supplied the Alpen v0.3.1 release tag to test for both node and CLI; another participant identified v0.3.1 as the latest release version, while someone asked whether the CLI and full-node guides should point to it.",
+              "entry_version_id": "restored:olstev_7a3074e065b9163c649d142f24e9e186:1"
+            },
+            {
+              "quote": "A subsequent acknowledgement said the tag was noticed, not that testing passed.",
+              "entry_version_id": "restored:olstev_7a3074e065b9163c649d142f24e9e186:1"
+            }
+          ],
+          "step_status": {
+            "notify": "reported_done",
+            "acknowledge": "reported_done"
+          }
+        }
+      ],
+      "assessment": {
+        "basis": "reported_action",
+        "scope": "The v0.3.1 notification and acknowledgement for both node and CLI.",
+        "limits": [
+          "One bounded notification episode.",
+          "Does not establish adoption of the earlier requested pre-distribution process."
+        ],
+        "observations": [
+          {
+            "quote": "On August 24, a product-QA participant supplied the Alpen v0.3.1 release tag to test for both node and CLI; another participant identified v0.3.1 as the latest release version, while someone asked whether the CLI and full-node guides should point to it.",
+            "entry_version_id": "restored:olstev_7a3074e065b9163c649d142f24e9e186:1"
+          },
+          {
+            "quote": "A subsequent acknowledgement said the tag was noticed, not that testing passed.",
+            "entry_version_id": "restored:olstev_7a3074e065b9163c649d142f24e9e186:1"
+          }
+        ]
+      },
+      "definition": {
+        "name": "Release-tag notification to product QA",
+        "steps": [
+          {
+            "key": "notify",
+            "role": "Product-QA participant",
+            "action": "Supply an identified release tag for node and CLI testing.",
+            "inputs": [
+              "Release tag",
+              "Node and CLI scope"
+            ],
+            "outputs": [
+              "Tag-to-test message"
+            ],
+            "support": [
+              {
+                "quote": "On August 24, a product-QA participant supplied the Alpen v0.3.1 release tag to test for both node and CLI; another participant identified v0.3.1 as the latest release version, while someone asked whether the CLI and full-node guides should point to it.",
+                "entry_version_id": "restored:olstev_7a3074e065b9163c649d142f24e9e186:1"
+              }
+            ],
+            "component": null
+          },
+          {
+            "key": "acknowledge",
+            "role": "QA recipient",
+            "action": "Acknowledge noticing the supplied tag.",
+            "inputs": [
+              "Tag-to-test message"
+            ],
+            "outputs": [
+              "Receipt acknowledgement"
+            ],
+            "support": [
+              {
+                "quote": "A subsequent acknowledgement said the tag was noticed, not that testing passed.",
+                "entry_version_id": "restored:olstev_7a3074e065b9163c649d142f24e9e186:1"
+              }
+            ],
+            "component": null
+          }
+        ],
+        "inputs": [
+          "Identified release tag",
+          "Applicable software scope"
+        ],
+        "outcome": "Product QA receives an identified release tag and its node/CLI scope.",
+        "outputs": [
+          "QA-facing tag notification",
+          "Acknowledgement that the tag was noticed"
+        ],
+        "handoffs": [
+          {
+            "support": [
+              {
+                "quote": "On August 24, a product-QA participant supplied the Alpen v0.3.1 release tag to test for both node and CLI; another participant identified v0.3.1 as the latest release version, while someone asked whether the CLI and full-node guides should point to it.",
+                "entry_version_id": "restored:olstev_7a3074e065b9163c649d142f24e9e186:1"
+              },
+              {
+                "quote": "A subsequent acknowledgement said the tag was noticed, not that testing passed.",
+                "entry_version_id": "restored:olstev_7a3074e065b9163c649d142f24e9e186:1"
+              }
+            ],
+            "condition": "The tag has been supplied in the QA exchange.",
+            "source_step": "notify",
+            "target_step": "acknowledge",
+            "transferred": "Release tag and testing scope"
+          }
+        ],
+        "unknowns": [
+          "Whether the notified tag remained unchanged during QA.",
+          "Test timing, results, acceptance and guide update."
+        ],
+        "conditions": [
+          "Supported by the August 24\u201326, 2026 v0.3.1 exchange."
+        ],
+        "exclusions": [
+          "Acknowledgement is not test execution or acceptance.",
+          "No completed documentation update or official distribution approval."
+        ]
+      },
+      "capability_id": "capability:085f51bf0723db0d63bf212980dbaad7005f7fc9",
+      "definition_version": 1,
+      "provider_object_id": "obj_6acfa6476bec6cd098353a5cfe56b30a"
+    },
+    {
+      "status": "active",
+      "version": 2,
+      "episodes": [
+        {
+          "key": "d24ebe2-hotfix-2026-09-04",
+          "summary": "Incident participants agreed to isolate the hotfix over deployed commit d24ebe2 and infrastructure requested a cherry-picked branch. The implementer deferred branch preparation until resolving functional-test flakiness; no build or deployment is established.",
+          "support": [
+            {
+              "quote": "Infrastructure advised building the hotfix on a separate branch atop d24ebe2 to avoid carrying unrelated changes.",
+              "entry_version_id": "restored:olstev_a82463fed10ac2261bb126135dad104d:1"
+            },
+            {
+              "quote": "Others agreed on isolating this fix over the deployed commit, and infrastructure asked for a separate branch with the fix cherry-picked so images could be built.",
+              "entry_version_id": "restored:olstev_a82463fed10ac2261bb126135dad104d:1"
+            },
+            {
+              "quote": "The implementer then said functional-test flakiness would be resolved before doing that.",
+              "entry_version_id": "restored:olstev_a82463fed10ac2261bb126135dad104d:1"
+            }
+          ],
+          "step_status": {
+            "scope": "reported_done",
+            "request": "reported_done"
+          }
+        }
+      ],
+      "assessment": {
+        "basis": "reported_action",
+        "scope": "September 4 incident decision and infrastructure request, bounded before branch execution.",
+        "limits": [
+          "The implementer deferred the requested action pending functional-test flakiness correction.",
+          "No generalized hotfix reliability or completed delivery claim."
+        ],
+        "observations": [
+          {
+            "quote": "Infrastructure advised building the hotfix on a separate branch atop d24ebe2 to avoid carrying unrelated changes.",
+            "entry_version_id": "restored:olstev_a82463fed10ac2261bb126135dad104d:1"
+          },
+          {
+            "quote": "Others agreed on isolating this fix over the deployed commit, and infrastructure asked for a separate branch with the fix cherry-picked so images could be built.",
+            "entry_version_id": "restored:olstev_a82463fed10ac2261bb126135dad104d:1"
+          }
+        ]
+      },
+      "definition": {
+        "name": "Deployed-base hotfix scoping and branch request",
+        "steps": [
+          {
+            "key": "scope",
+            "role": "Infrastructure and incident participants",
+            "action": "Choose a separate hotfix branch atop the deployed commit to avoid unrelated release-branch changes.",
+            "inputs": [
+              "Deployed commit identity",
+              "Release-branch divergence"
+            ],
+            "outputs": [
+              "Chosen hotfix base"
+            ],
+            "support": [
+              {
+                "quote": "Infrastructure advised building the hotfix on a separate branch atop d24ebe2 to avoid carrying unrelated changes.",
+                "entry_version_id": "restored:olstev_a82463fed10ac2261bb126135dad104d:1"
+              },
+              {
+                "quote": "Others agreed on isolating this fix over the deployed commit, and infrastructure asked for a separate branch with the fix cherry-picked so images could be built.",
+                "entry_version_id": "restored:olstev_a82463fed10ac2261bb126135dad104d:1"
+              }
+            ],
+            "component": null
+          },
+          {
+            "key": "request",
+            "role": "Infrastructure participant",
+            "action": "Request a separate branch with the fix cherry-picked as the prerequisite for building images.",
+            "inputs": [
+              "Chosen hotfix base",
+              "Candidate fix"
+            ],
+            "outputs": [
+              "Branch preparation request"
+            ],
+            "support": [
+              {
+                "quote": "Others agreed on isolating this fix over the deployed commit, and infrastructure asked for a separate branch with the fix cherry-picked so images could be built.",
+                "entry_version_id": "restored:olstev_a82463fed10ac2261bb126135dad104d:1"
+              }
+            ],
+            "component": null
+          }
+        ],
+        "inputs": [
+          "Deployed commit identity",
+          "Candidate hotfix",
+          "Observed release-branch divergence"
+        ],
+        "outcome": "Participants select the deployed commit as the isolated hotfix base and request the branch needed for an image build.",
+        "outputs": [
+          "Agreed deployed-base approach",
+          "Separate-branch cherry-pick request"
+        ],
+        "handoffs": [
+          {
+            "support": [
+              {
+                "quote": "Others agreed on isolating this fix over the deployed commit, and infrastructure asked for a separate branch with the fix cherry-picked so images could be built.",
+                "entry_version_id": "restored:olstev_a82463fed10ac2261bb126135dad104d:1"
+              }
+            ],
+            "condition": "Participants agree on isolating the fix over the deployed commit.",
+            "source_step": "scope",
+            "target_step": "request",
+            "transferred": "Agreed deployed-base isolation choice"
+          }
+        ],
+        "unknowns": [
+          "Whether functional-test flakiness was corrected and the requested branch prepared.",
+          "Whether images were built or the fix deployed."
+        ],
+        "conditions": [
+          "Supported by the September 4, 2026 incident involving deployed commit d24ebe2."
+        ],
+        "exclusions": [
+          "Branch creation, image build and deployment are outside demonstrated completion.",
+          "The incident choice is not a long-term release-branch policy."
+        ]
+      },
+      "capability_id": "capability:877fd998a18eb60b868475db885cbbb04e0ffb72",
+      "definition_version": 1,
+      "provider_object_id": "obj_6acfa6476bec6cd098353a5cfe56b30a"
+    }
+  ],
+  "selection": {
+    "ordinal": 1,
+    "focus_object_ids": [
+      "O1",
+      "O5",
+      "O3"
+    ],
+    "source_entry_version_ids": [
+      "S1",
+      "S2",
+      "S4"
+    ],
+    "target_entry_version_id": null,
+    "resume_investigation_id": null,
+    "hypothesis": "How do Alpen's release-branch isolation choices and tag-based handoffs fit together in identifying the exact code to QA, document and hotfix, and what explains the August CLI version/hash mismatch and September divergence from deployed code?",
+    "why_useful": "July's competing branch proposals, August's same-version/different-hash report and September's need to isolate a hotfix over the deployed commit expose a specific uncertainty about how release identity crosses engineering, QA and infrastructure. Distinguishing mutable or noncanonical artifacts from intentionally divergent development branches could change the documented expectation that tags identify ready handover code and clarify the supported partial release program. This is stronger than merely checking missing QA or freeze confirmations. The June bridge case has consequential external-DNS and fee-configuration dependencies, but its observed bootstrap mechanism and superseding deployment progress already explain much of that local transition; the later drift suspicion alone does not yet establish an additional mechanism. This question also fulfills the Alpen Labs subject review through grounded cross-project decisions rather than a role list."
+  },
+  "account": "The bounded question is how Alpen's branch isolation and tag-based handoffs identify code for QA, documentation and hotfixes, and whether the August package-version/hash mismatch and September divergence from deployed code share an explanation. The original question is retained, with no existing belief to challenge or resumable inquiry issued. Equivalent-inquiry lookup returned no candidates. Alpen Labs' required subject review is fulfilled through its release decisions and cross-functional dependencies; this is not a claim about personalities or customer status.\n\nFrontier comparison and chronology. The July 7 core sync observed State, grounded in https://app.fireflies.ai/view/01KWB2HEM6ATB0NX8PSFFECTV5, reports tag-pinned dependencies and selective backports tested through staging and Testnet III/production. It also reports verification-key changes and database migrations needing manual attention. Main/release synchronization, automation, and new branches for breaking changes were competing positions awaiting asynchronous discussion, not an adopted policy. Raw transcript Search additionally describes tagging selected commits when deployment is wanted and testing on staging before production; it reports existing maintainer/admin restrictions on tag pushes. These reports do not demonstrate current authority or authorize execution. July 23's backend message makes a possible branch freeze conditional on a CLI documentation fix and defers the protocol decision; it is not a confirmed freeze.\n\nAugust's CLI observed State and its originals distinguish practice, anomaly and request. On August 6 a participant described releases/tags as the handover mechanism, said untagged code should not be relied on, and explained that latest docstring changes had not been tagged because public docs lacked a versioned reference. On August 7 the QA-side participant reported one displayed alpen-cli@0.3.0-alpha.1 version with three git hashes across three machines, with alpen-cli@0.3.0 producing an error. The original slack://alpen-export/C08FG394ZHR/1786083956.955249 explicitly says the author could not explain the mismatch. The immutable pre-distribution candidate, engineering tests, QA acceptance and documentation notification were requested mechanics, not accepted work or execution. An engineering reply at slack://alpen-export/C08FG394ZHR/1786085892.995759 supplied commit 5643210dc7648fcf3820d13e29d9a3fb63d50d58 on releases/0.3.0 and said there was no special CLI branch; this identifies a candidate but does not identify the install refs on the three machines or explain their hashes. Another reply offered only to consider tagging the latest code the following week. On August 24 v0.3.1 was identified as latest and explicitly sent to product-QA for both node and CLI, with acknowledgement on August 26. That is an observed tag notification, not QA acceptance or guide update. It is not proof that the earlier anomaly persisted or was resolved.\n\nSeptember 4 incident State and originals establish an immediate decision: release/0.3.0 contained changes beyond deployed testnet commit d24ebe2, so infrastructure advised isolating the fix on that deployed base, participants agreed, and infrastructure requested a cherry-picked branch as input to an image build. The implementer said functional-test flakiness would be resolved first. The original message at slack://alpen-export/C0BUKLJGLDT/1788502195.876729 expressly separates this hotfix decision from long-term branch maintenance discussion. Neither branch creation, image production nor deployment is observed. The July releases/0.3 spelling and later releases/0.3.0 or release/0.3.0 spellings are preserved; repository alias/equivalence is not established by their similar names.\n\nThe strongest retrieved warning is the September 17 Pramod/Monika bi-weekly sync, https://app.fireflies.ai/view/01M24AH2VBTFQNX1G2HKJ2A23R. One Search excerpt reports Monika recounting Jose's account that CLI was on staging for weeks but Stefano tested after production and found bugs. This is an attributed account with no exact CLI version or deployment date, so it cannot be assigned to v0.3.1. It could invalidate the assumption that available staging environments or an issued tag automatically trigger timely product QA. Pramod acknowledged that handoff might be unclear. Other excerpts from the same meeting describe a draft release policy needing a practice round, planned engineering ownership discussions, feature-specific responsibility, staging-first risk-proportionate testing and product checks for external effects. These are policy/draft expectations and planned alignment, not observed completion. The exact source read returned the role/dwell-time discussion and Monika's concern that two product managers cannot test every feature within days; it gives expected scheduling effort, not measured capacity causing this CLI incident. Search returned other excerpts under the same locator, whereas the exact reader declared its own one-record scope complete. Both contents are preserved with that coverage distinction; no transcript-wide completeness is inferred. This warning changes which evidence would discriminate explanations: timely artifact identification alone would not resolve ownership, scope or scheduling.\n\nCompeting explanations after Search. (1) Artifact/reference ambiguity: package versions may have remained equal across installs of different refs, or a tag/reference could have changed. The August mismatch and canonical-tag request motivate the question, but there is no install-command history or tag-movement record. The explicit August engineering commit and later v0.3.1 notification are the strongest limits on a broad claim that exact references never existed. A per-machine install/ref-to-commit record and tag history could discriminate these accounts. (2) Deliberate compatibility isolation: July's verification-key/migration constraints and September's chosen deployed base fit selective release management rather than failure to synchronize. The strongest contrary limitation is the absence of an adopted July policy and September's explicit deferral of long-term policy; no source shows that July's VK mechanism caused September's divergence. Commit diffs and dated branch decisions could disconfirm the proposed connection. (3) Handoff interpretation or scheduling: August asks when docs/QA learn a candidate is ready; September describes staging availability without apparently timely product testing and uncertainty over who tests what. The August 24 notification contradicts a universal absence of communication, and September's two-person product capacity concern provides a credible alternative to missing notification. Dated candidate readiness, notification, test start/finish and promotion records, with assigned scope and availability, would distinguish role ambiguity from capacity or an artifact mismatch. No one explanation is established, and several could coexist. Stage availability, permission and reliable ability remain separate.\n\nThe June bridge comparison was reviewed rather than discarded. STR-3842's June 24 operator/configuration work and DNS bootstrap mechanism differ from release identity: Mosaic needed all peers resolved, and bridge-client depended on Mosaic. June 25 reports all five operators onboarded and garbling verified, superseding the DNS block as status while reporting fee configuration blocking stake setup. June 28 drift is suspicion, not a confirmed competing cause. Done, rollout percentage and deployed operators do not prove go-live. This is consequential partial operating work, but this question does not claim that bridge DNS, fee configuration and release artifact identity share a mechanism. Its observations remain intact; no additional inquiry is opened merely for absent go-live confirmation.\n\nIndependent capability review. The bounded release/handoff catalog returned no existing capabilities. Publish three partial descriptions: reported selective-backport staging promotion as existing practice, the actual v0.3.1 tag-to-QA notification and acknowledgement, and the September hotfix deployed-base decision-to-request. These make inputs, actors, steps, outputs and handoff limits legible without asserting a single connected end-to-end program. The hotfix branch/image steps stay unknown; QA tests, acceptance and guide changes stay unknown; the July practice supplies no reliability rate, dwell time or proof of modern mainnet operation. No request becomes a fulfilled handoff. Definitions and dated episode progress are separate.\n\nExecuted evidence coverage and remaining need. Complete authorized observed histories were read for Alpen Labs, Alpen CLI and the September incident, each returning one observed version and a null continuation. Both explicit Slack source reads returned the named records and null continuation; their individual-comment scope does not include unreturned sibling replies. Relevant siblings were retrieved separately by expanded Search. The exact September meeting source read completed its delivered scope. Both Searches had character/ranking omissions (the expanded Search returned 19 records and omitted four), so absent build logs, policy decisions, install histories or later QA results are retrieval limits, not proof of failure or nonexistent records. All started reads are complete. The requirement is grounded explanation and operating understanding; affected boundaries are branch selection, engineering candidate identity, QA notification/testing and documentation. Executed proof supports dated reported mechanics and one notification episode; it does not establish a scientific recurrent rule, causal explanation, live workflow reliability or production benefit.\n\nKeep one investigation, not a learned belief. Next evidence should link each August machine's original install ref and commit to tag/package-version history, and connect an identified candidate's engineering readiness, QA notification and accepted test scope/timing with actual promotion and documentation decisions. For September obtain the deployed-base/release diff and effective branch decision rather than assuming July's prerequisite remains current. Preserve capacity/feature-scope as the specific unchecked alternative to notification failure. Existing records may answer these needs; future observation is not presumed necessary and missing results remain inconclusive. No Goal, recommendation, authority or commitment is changed."
+}

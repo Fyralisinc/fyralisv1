@@ -1,0 +1,1 @@
+{"schema_and_native_api_smoke": true, "product_prompt_precision": true, "model_contacts": 0, "profile": {"model": "gpt-6-sol", "reasoning_effort": "medium", "calls": 10, "input_tokens": 2000000, "input_bytes": 30000000, "wall_seconds": 1500, "timeout_seconds": 240.0, "learning_goal_timeout_seconds": 240.0}}

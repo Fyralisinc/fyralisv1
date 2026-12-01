@@ -1,0 +1,279 @@
+{
+  "passed": true,
+  "diagnostic_only": true,
+  "provider_contacts": 0,
+  "database_connections": 0,
+  "scope": "Parser plus actual provider/MCP transport. No claim of native publication/recovery qualification.",
+  "parser": {
+    "A-197": {
+      "accepted_by_typed_request": true,
+      "error_type": "RetrievalHandleError",
+      "reason": "Source read requires an exact locator or issue key",
+      "is_value_error": false
+    },
+    "AB-197": {
+      "accepted_by_typed_request": true,
+      "error_type": "RetrievalHandleError",
+      "reason": "Source key is ambiguous; use its exact locator",
+      "is_value_error": false
+    }
+  },
+  "mcp": {
+    "native_cli": {
+      "source_reads_schema": {
+        "default": [],
+        "items": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 3,
+        "title": "Source Reads",
+        "type": "array"
+      },
+      "results": [
+        {
+          "case": "malformed_actual_release_label",
+          "is_error": true,
+          "structured": null,
+          "text": "Error executing tool search_state_history"
+        },
+        {
+          "case": "ambiguous_supported_issue_key",
+          "is_error": true,
+          "structured": null,
+          "text": "Error executing tool search_state_history"
+        },
+        {
+          "case": "already_fixed_source_miss",
+          "is_error": true,
+          "structured": null,
+          "text": "Error executing tool search_state_history: source_unavailable_in_snapshot: the requested source is unavailable in this authorized snapshot. Use an exact locator from delivered source metadata, search for another available source, or retain the evidence gap in your qualified result."
+        },
+        {
+          "case": "untranslated_source_miss",
+          "is_error": true,
+          "structured": null,
+          "text": "Error executing tool search_state_history"
+        },
+        {
+          "case": "already_handled_value_error",
+          "is_error": true,
+          "structured": null,
+          "text": "Error executing tool search_state_history: safe caller-error control"
+        },
+        {
+          "case": "corrected_broad_search",
+          "is_error": false,
+          "structured": {
+            "typed_material_returned": true
+          },
+          "text": null
+        }
+      ],
+      "source_locator_schema": {
+        "maxLength": 1000,
+        "minLength": 1,
+        "title": "Source Locator",
+        "type": "string"
+      },
+      "direct_read_results": [
+        {
+          "case": "malformed_actual_release_label",
+          "is_error": true,
+          "structured": null,
+          "text": "Error executing tool read_learning_source"
+        },
+        {
+          "case": "already_fixed_source_miss",
+          "is_error": true,
+          "structured": null,
+          "text": "Error executing tool read_learning_source: source_unavailable_in_snapshot: the requested source is unavailable in this authorized snapshot. Use an exact locator from delivered source metadata, search for another available source, or retain the evidence gap in your qualified result."
+        },
+        {
+          "case": "corrected_exact_read",
+          "is_error": false,
+          "structured": {
+            "typed_page_returned": true
+          },
+          "text": null
+        }
+      ]
+    },
+    "standalone": {
+      "source_reads_schema": {
+        "default": [],
+        "items": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 3,
+        "title": "Source Reads",
+        "type": "array"
+      },
+      "results": [
+        {
+          "case": "malformed_actual_release_label",
+          "is_error": true,
+          "structured": null,
+          "text": "Error executing tool search_state_history"
+        },
+        {
+          "case": "ambiguous_supported_issue_key",
+          "is_error": true,
+          "structured": null,
+          "text": "Error executing tool search_state_history"
+        },
+        {
+          "case": "already_fixed_source_miss",
+          "is_error": true,
+          "structured": null,
+          "text": "Error executing tool search_state_history: source_unavailable_in_snapshot: the requested source is unavailable in this authorized snapshot. Use an exact locator from delivered source metadata, search for another available source, or retain the evidence gap in your qualified result."
+        },
+        {
+          "case": "untranslated_source_miss",
+          "is_error": true,
+          "structured": null,
+          "text": "Error executing tool search_state_history"
+        },
+        {
+          "case": "already_handled_value_error",
+          "is_error": false,
+          "structured": {
+            "status": "rejected",
+            "reason": "safe caller-error control"
+          },
+          "text": null
+        },
+        {
+          "case": "corrected_broad_search",
+          "is_error": false,
+          "structured": {
+            "typed_material_returned": true
+          },
+          "text": null
+        }
+      ],
+      "source_locator_schema": {
+        "maxLength": 1000,
+        "minLength": 1,
+        "title": "Source Locator",
+        "type": "string"
+      },
+      "direct_read_results": [
+        {
+          "case": "malformed_actual_release_label",
+          "is_error": true,
+          "structured": null,
+          "text": "Error executing tool read_learning_source"
+        },
+        {
+          "case": "already_fixed_source_miss",
+          "is_error": true,
+          "structured": null,
+          "text": "Error executing tool read_learning_source: source_unavailable_in_snapshot: the requested source is unavailable in this authorized snapshot. Use an exact locator from delivered source metadata, search for another available source, or retain the evidence gap in your qualified result."
+        },
+        {
+          "case": "corrected_exact_read",
+          "is_error": false,
+          "structured": {
+            "typed_page_returned": true
+          },
+          "text": null
+        }
+      ]
+    }
+  },
+  "native_arguments": 6,
+  "native_completed_events": 3,
+  "missing_native_result_events": 3,
+  "saved_live_failures": [
+    {
+      "event_index": 451,
+      "item_id": "item_4",
+      "arguments": {
+        "questions": [
+          "Find original records for A-197, A-201 and A-204, including comments or release notes, to identify the work or decision between issue completion and deployment.",
+          "Find evidence of whether these gaps reflect release scheduling, validation, approval, or waiting, and any contrary case where completion led directly to deployment."
+        ],
+        "rationale": "The observed gaps fit several mechanisms: post-implementation validation, approval, or coordinated scheduling. None is shown by timestamps. Issue comments and release records could distinguish these accounts and clarify whether the three releases share a mechanism.",
+        "seed_id": "Q1",
+        "source_reads": [
+          "A-197",
+          "A-201",
+          "A-204"
+        ]
+      },
+      "actual_cli_feedback": {
+        "content": [
+          {
+            "text": "Error executing tool search_state_history",
+            "type": "text"
+          }
+        ],
+        "structured_content": null
+      }
+    },
+    {
+      "event_index": 635,
+      "item_id": "item_6",
+      "arguments": {
+        "questions": [
+          "Read A-197 and A-201 issue and release records, including comments, to identify what happened between issue completion and deployment and whether acceptance or a shared partner test window was involved.",
+          "Find any release meeting or partner test environment calendar record for A-204 that could corroborate the window and clarify whether the practice applied to A-197 or A-201."
+        ],
+        "rationale": "A-204's delay is attributed to pending release acceptance and a reserved partner environment window; the same timing gaps in A-197 and A-201 could reflect that mechanism or different work. Their issue histories and any release coordination records could distinguish the accounts and change the meaning of issue completion.",
+        "seed_id": "Q1",
+        "source_reads": [
+          "A-197",
+          "A-201"
+        ]
+      },
+      "actual_cli_feedback": {
+        "content": [
+          {
+            "text": "Error executing tool search_state_history",
+            "type": "text"
+          }
+        ],
+        "structured_content": null
+      }
+    },
+    {
+      "event_index": 644,
+      "item_id": "item_7",
+      "arguments": {
+        "questions": [
+          "Read the A-197 issue root and comments to identify the intervening work or conditions between issue completion and deployment."
+        ],
+        "rationale": "A-197 is an independent earlier timestamp gap. Its root record and comments could test whether A-204's pending acceptance and reserved environment window recur or whether this gap has a different explanation.",
+        "seed_id": "Q1",
+        "source_reads": [
+          "A-197"
+        ]
+      },
+      "actual_cli_feedback": {
+        "content": [
+          {
+            "text": "Error executing tool search_state_history",
+            "type": "text"
+          }
+        ],
+        "structured_content": null
+      }
+    }
+  ],
+  "source_files": {
+    "src/fyralis/retrieval/postgres.py": "12e322efe1e0ea3bd8d7119ed0712600e07be5783b61863f88db5dc43dac4dc7",
+    "src/fyralis/retrieval/types.py": "014b4f8ce7c2313eee9e0b9c123057ad118d58a8c933fe1b3cff72ece3f8e719",
+    "src/fyralis/retrieval/errors.py": "d25d29e15f21d4b5d5ab58cb28180340b538ee58ae54903867cd84f3c6522260",
+    "src/fyralis/semantic_loop/scientific_learning.py": "8e3db115dd06ab61493d5188772dcaed24b22136e2658613de65ebb3c59478a5",
+    "src/fyralis/providers/codex_cli.py": "612fdb62b211320f771cdee4b92526e18d7ef968d651f6f43b10f6e913579fb2",
+    "src/fyralis/providers/codex_search_mcp.py": "84812bf5be3e6ee9b943bfbf81000d81d86465eb49508181be70249e137d693d",
+    "tests/retrieval/test_learning_source_feedback.py": "461d1a0cb38b301ef0f38f10dc937fe5e501f971ab0f6612fd02fe33ef516abe",
+    "tests/semantic_loop/test_learning_standalone_source_feedback.py": "2a093c719ac83eb101b55689722b2e09c18713847fc9b333da2025b9a1b3e8eb"
+  },
+  "protected_live_usage_sha256": "266450143ff6a6cad41d14b285ab87e4f0867899351c5f100cae7694977db17a",
+  "protected_live_events_sha256": "7611b8533bb37499fc6dbdc7539deab5c1ffb6419c334555fb8a9af3770c0af0"
+}

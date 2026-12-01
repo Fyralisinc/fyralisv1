@@ -9,6 +9,7 @@ from psycopg.types.json import Jsonb
 from fyralis.answering import GoalNextConflict, GoalNextDenied, ReleasedGoalNext
 from fyralis.app.goal_gap_worker import goal_change_visible
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext
+from fyralis.semantic_loop import PostgresCapabilityStore
 
 
 def next_inputs(result: ReleasedGoalNext) -> tuple[tuple[EvidenceId, ...], tuple[ObjectId, ...]]:
@@ -23,9 +24,15 @@ def next_inputs(result: ReleasedGoalNext) -> tuple[tuple[EvidenceId, ...], tuple
     return tuple(sorted(evidence, key=str)), tuple(sorted(objects, key=str))
 
 
-def check_next_changes(
-    connection: Connection[Any], principal: PrincipalContext, result: ReleasedGoalNext
-) -> None:
+def next_change_ids(
+    connection: Connection[Any],
+    principal: PrincipalContext,
+    result: ReleasedGoalNext,
+    *,
+    first_only: bool = False,
+    capability_reader: PostgresCapabilityStore | None = None,
+) -> tuple[int, ...]:
+    """Return the existing bounded, authorized input changes for the exact frozen request."""
     evidence, objects = next_inputs(result)
     receipts = (result.frozen.gap.released.receipt, result.released.receipt)
     keys = [
@@ -39,6 +46,31 @@ def check_next_changes(
             for investigation_id in receipt.investigation_ids
         ),
     ]
+    return input_change_ids(
+        connection,
+        principal,
+        view_id=result.frozen.gap.view_id,
+        change_snapshot=result.frozen.change_snapshot,
+        evidence=evidence,
+        keys=keys,
+        first_only=first_only,
+        capability_reader=capability_reader,
+    )
+
+
+def input_change_ids(
+    connection: Connection[Any],
+    principal: PrincipalContext,
+    *,
+    view_id: str,
+    change_snapshot: str,
+    evidence: tuple[EvidenceId, ...],
+    keys: list[dict[str, str]],
+    first_only: bool = False,
+    capability_reader: PostgresCapabilityStore | None = None,
+) -> tuple[int, ...]:
+    """Shared bounded current-input check, independent of worker delivery."""
+    keys = list(keys)
     sources = connection.execute(
         "SELECT 'item:'||jsonb_build_array(source_instance_id,source_item_key)::text "
         "FROM evidence.items WHERE tenant_id=%s AND evidence_id=ANY(%s) "
@@ -50,20 +82,40 @@ def check_next_changes(
     with connection.cursor(row_factory=dict_row) as cursor:
         cursor.execute(
             "SELECT *,%s::text AS view_id FROM semantic_runs.goal_gap_changes WHERE tenant_id=%s "
+            "AND producer_xid >= txid_snapshot_xmin(%s::txid_snapshot) "
             "AND NOT txid_visible_in_snapshot(producer_xid,%s::txid_snapshot) "
             "AND watch_keys @> ANY(%s::jsonb[]) ORDER BY change_id LIMIT 1025",
             (
-                result.frozen.gap.view_id,
+                view_id,
                 str(principal.tenant_id),
-                result.frozen.change_snapshot,
+                change_snapshot,
+                change_snapshot,
                 [Jsonb([key]) for key in keys],
             ),
         )
         changes = cursor.fetchall()
         if len(changes) > 1024:
-            raise GoalNextConflict("Next change check exceeds its bound; resolve again")
-        if any(goal_change_visible(cursor, principal, change) for change in changes):
-            raise GoalNextConflict("Next input changed; resolve again")
+            raise GoalNextConflict("Input change check exceeds its bound; reassess")
+        visible = []
+        for change in changes:
+            if goal_change_visible(cursor, principal, change, capability_reader=capability_reader):
+                visible.append(change["change_id"])
+                if first_only:
+                    break
+        return tuple(visible)
+
+
+def check_next_changes(
+    connection: Connection[Any],
+    principal: PrincipalContext,
+    result: ReleasedGoalNext,
+    *,
+    capability_reader: PostgresCapabilityStore | None = None,
+) -> None:
+    if next_change_ids(
+        connection, principal, result, first_only=True, capability_reader=capability_reader
+    ):
+        raise GoalNextConflict("Next input changed; resolve again")
 
 
 def lock_next_inputs(
@@ -71,6 +123,13 @@ def lock_next_inputs(
 ) -> None:
     """Caller starts a serializable transaction. No inference or external calls inside it."""
     _, objects = next_inputs(result)
+    lock_input_publishers(connection, principal, objects)
+
+
+def lock_input_publishers(
+    connection: Connection[Any], principal: PrincipalContext, objects: tuple[ObjectId, ...]
+) -> None:
+    """Same short publisher fence for adoption and canonical closure."""
     # Reuse existing publisher fences. Try-locks avoid introducing a competing lock order
     # with source/identity writers; a busy dependency returns a retryable conflict.
     for key in (
@@ -87,7 +146,11 @@ def lock_next_inputs(
 
 
 def fence_next(
-    connection: Connection[Any], principal: PrincipalContext, result: ReleasedGoalNext
+    connection: Connection[Any],
+    principal: PrincipalContext,
+    result: ReleasedGoalNext,
+    *,
+    capability_reader: PostgresCapabilityStore | None = None,
 ) -> None:
     """Fence the publishers, then require the exact current Goal and Gap."""
     lock_next_inputs(connection, principal, result)
@@ -108,7 +171,7 @@ def fence_next(
     ).fetchone()
     if row != (frozen.command.expected_gap_assessment_id, True):
         raise GoalNextConflict("Gap changed before acceptance")
-    check_next_changes(connection, principal, result)
+    check_next_changes(connection, principal, result, capability_reader=capability_reader)
 
 
 def preserve_next_scope(

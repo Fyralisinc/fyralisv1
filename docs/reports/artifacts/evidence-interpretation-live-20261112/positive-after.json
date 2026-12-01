@@ -1,0 +1,180 @@
+{
+  "owner_object_id": "obj_38f1ec4851e53f9cb514b43ac26b2b48",
+  "subject_object_id": "obj_38f1ec4851e53f9cb514b43ac26b2b48",
+  "subject_name": "Alpen",
+  "context": {
+    "owner_object_id": "obj_38f1ec4851e53f9cb514b43ac26b2b48",
+    "subject_object_id": null,
+    "since": null,
+    "offset": 0
+  },
+  "entries": [
+    {
+      "entry_version_id": "olstev_8b0ffec094db860b65c23fcf3e9918ae",
+      "statement": "For Alpen release A-204, the existing account says Maya implemented the release, its issue was marked complete Monday, and deployment occurred Thursday. Maya now says she marked the issue complete Monday because code and unit tests were done, while release acceptance still required integration checks in the shared partner test environment. She says the team waited for a reserved Thursday window, she ran those checks in about half an hour, and they deployed afterward. She says the window was coordinated in a release meeting, but its calendar was not linked from the issue; she cannot provide the original calendar or certify policy approval. This explains the A-204 milestone gap in her account without establishing a documented or approved company procedure. The existing account also reports completion-to-deployment gaps for A-197 and A-201; their intervening steps and whether they shared A-204's conditions remain unknown. The tracker records implementation completion and deployment timestamps but no intervening steps or explanation.",
+      "formation": "observed",
+      "updated_at": "2026-11-13T00:15:24.980867+05:45",
+      "effective_at": "2026-11-13T00:15:24.980867+05:45",
+      "evidence_ids": [
+        "ev_92b3f73765eccf366a6994be46a9b5f3",
+        "ev_c0fbe1f1f7a562a367a4ea9110954f39"
+      ]
+    }
+  ],
+  "practices": [
+    {
+      "capability_id": "capability:0495e3317928e07bc4939cf7804075d4d3f4920b",
+      "version": 1,
+      "name": "Progress a release from implementation completion to deployment after remaining acceptance work",
+      "outcome": "The release is deployed after reported integration checks in its reserved test window.",
+      "conditions": [
+        "Issue completion marks code and unit tests done in Maya's A-204 account, while release acceptance still requires integration checks.",
+        "The team waits for a reserved shared partner test environment window before those checks."
+      ],
+      "exclusions": [
+        "This is not established as a documented or approved company procedure.",
+        "The same sequence is not established for A-197 or A-201."
+      ],
+      "unknowns": [
+        "The original calendar and release meeting record are unavailable in the inspected snapshot.",
+        "Exact acceptance result and deployment authorization are not established."
+      ],
+      "steps": [
+        {
+          "key": "implementation_complete",
+          "action": "Complete code and unit tests and mark the implementation issue complete.",
+          "role": "Implementer, reported as Maya for A-204",
+          "inputs": [],
+          "outputs": [],
+          "component": null,
+          "support": [
+            {
+              "entry_version_id": "olstev_8b0ffec094db860b65c23fcf3e9918ae"
+            }
+          ]
+        },
+        {
+          "key": "coordinate_window",
+          "action": "Coordinate and wait for a reserved partner test environment window.",
+          "role": "Release team; specific coordinator not identified",
+          "inputs": [],
+          "outputs": [],
+          "component": null,
+          "support": [
+            {
+              "entry_version_id": "olstev_8b0ffec094db860b65c23fcf3e9918ae"
+            }
+          ]
+        },
+        {
+          "key": "integration_checks",
+          "action": "Run the remaining release integration checks in the shared partner test environment.",
+          "role": "Implementer, reported as Maya for A-204",
+          "inputs": [],
+          "outputs": [],
+          "component": {
+            "capability_id": "capability:c9e28a571b77df6fddaf5e1ac51df4643dfbbf69",
+            "version": 1
+          },
+          "support": [
+            {
+              "entry_version_id": "olstev_8b0ffec094db860b65c23fcf3e9918ae"
+            }
+          ]
+        },
+        {
+          "key": "deploy",
+          "action": "Deploy the release after the checks.",
+          "role": "Release team; Maya reports participation in A-204 deployment",
+          "inputs": [],
+          "outputs": [],
+          "component": null,
+          "support": [
+            {
+              "entry_version_id": "olstev_8b0ffec094db860b65c23fcf3e9918ae"
+            }
+          ]
+        }
+      ],
+      "handoffs": [],
+      "episodes": [
+        {
+          "key": "a204",
+          "summary": "For A-204, Maya says she marked the issue complete Monday after code and unit tests, the team waited for a reserved Thursday window, she ran integration checks for about half an hour, and deployment followed. She says coordination happened in a release meeting, but she cannot supply the calendar or certify approval.",
+          "step_status": {
+            "deploy": "reported_done",
+            "coordinate_window": "reported_done",
+            "integration_checks": "reported_done",
+            "implementation_complete": "reported_done"
+          },
+          "support": [
+            {
+              "entry_version_id": "olstev_8b0ffec094db860b65c23fcf3e9918ae"
+            }
+          ]
+        }
+      ],
+      "needs_review": false
+    },
+    {
+      "capability_id": "capability:c9e28a571b77df6fddaf5e1ac51df4643dfbbf69",
+      "version": 1,
+      "name": "Run release acceptance integration checks in a shared partner test environment",
+      "outcome": "Integration checks have been run for a release during an available partner test window.",
+      "conditions": [
+        "Release acceptance still requires integration checks after code and unit tests are done.",
+        "A reserved shared partner test environment window is available."
+      ],
+      "exclusions": [
+        "A completed issue does not by itself establish release acceptance.",
+        "No documented or approved company-wide procedure is established."
+      ],
+      "unknowns": [
+        "The check results and acceptance decision criteria for A-204 are not in the available account.",
+        "Whether A-197 or A-201 used this step is unknown."
+      ],
+      "steps": [
+        {
+          "key": "run_checks",
+          "action": "Run integration checks in the shared partner test environment during the reserved window.",
+          "role": "Release implementer, reported as Maya for A-204",
+          "inputs": [],
+          "outputs": [],
+          "component": null,
+          "support": [
+            {
+              "entry_version_id": "olstev_8b0ffec094db860b65c23fcf3e9918ae"
+            }
+          ]
+        }
+      ],
+      "handoffs": [],
+      "episodes": [
+        {
+          "key": "a204",
+          "summary": "Maya says she ran A-204 integration checks in the reserved Thursday partner test window for about half an hour; deployment followed.",
+          "step_status": {
+            "run_checks": "reported_done"
+          },
+          "support": [
+            {
+              "entry_version_id": "olstev_8b0ffec094db860b65c23fcf3e9918ae"
+            }
+          ]
+        }
+      ],
+      "needs_review": false
+    }
+  ],
+  "inquiries": [
+    {
+      "investigation_id": "inv_1fd3aafc28b7587ec4fa7ff85132c311",
+      "status": "open",
+      "question": "What work and decision or handoff conditions, if any, explain the gaps between implementation issue completion and deployment for Alpen releases A-197, A-201, and A-204?",
+      "working_state": "Working explanation (provisional):\nA-204 has a bounded attributed work sequence: Maya says code and unit tests were done when she marked the issue complete Monday; release acceptance still required integration checks in a shared partner test environment; the team waited for a reserved Thursday window coordinated in a release meeting; she ran checks for about half an hour and deployment followed. The tracker corroborates the milestone gap but contains no intervening steps. The checked snapshot returned only Maya's answer and the original summarized account, not the calendar, release meeting, procedure, approval, or A-197/A-201 intervening records. This supports a partial operating map for A-204, including the separately useful integration check step, without proving check outcome criteria, release authorization, documentation, approval, recurrence, or the cause of the other two gaps. For A-197 and A-201, similar acceptance windows versus different contingencies remain live explanations. Next search or participant accounts for those releases should identify their steps and decision conditions; an original A-204 window or procedure record is useful only if a claim about coordination or policy is consequential. Maya already gave a usable account and cannot provide the calendar or certify approval, so another interruption to her now has low marginal value.\n\nPublication assessment:\nMaya's reply materially explains the A-204 milestone gap as an attributed episode, while the two earlier gaps could reflect the same acceptance-window sequence or different contingencies. The searched snapshot returned only the tracker summary and Maya's answer, so it does not distinguish those accounts for A-197 and A-201. The inquiry remains useful for interpreting what implementation completion signifies versus deployment across these releases; no further interruption to Maya is justified because she already supplied the sequence and cannot provide the original calendar or certify approval.\n\nRead coverage (bounded):\nOnly the complete S1 and S2 observed statements and two returned source records in this snapshot were examined; no original A-197/A-201 release record, A-204 calendar, meeting record, procedure or approval record was returned.\nNo claim is made that such records do not exist outside this snapshot.",
+      "next_needed": "Find release records or firsthand accounts for A-197 and A-201 that identify each interval's actual work, release acceptance conditions, window coordination and deployment decision; compare those with Maya's attributed A-204 sequence. Seek the A-204 meeting or calendar record only if corroborating that window becomes consequential, and require a procedure record or approval evidence before asserting documented or approved policy."
+    }
+  ],
+  "next_offset": null,
+  "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+}

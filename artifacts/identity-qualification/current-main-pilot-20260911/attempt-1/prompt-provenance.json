@@ -1,8 +1,0 @@
-{
-  "main_commit": "d4bd82824be9539ef3e5718a845eb6c85cb479f1",
-  "prompt_version": "semantic-object-state-only-v74-related-updates",
-  "protocol_version": "capability-calls-v55",
-  "prompt_sha256": "3d6f7a4b30e98d2ffe69fdcf64fbe47e55a5b8113b37ca48c70eb540ec87da06",
-  "provider_sha256": "20c5c6ff1409674dc223e5c85e160b90fe9d56f1f57601aa130118421f13854c",
-  "prompt_matches_local_main": true
-}

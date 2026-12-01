@@ -1,0 +1,45 @@
+{
+  "runtime_commit": "45b1ef49",
+  "runtime_changed": false,
+  "workflow_passed": true,
+  "known_decision_question_repeated": false,
+  "initial_human_question": null,
+  "new_candidate_question": "You reported a Friday testnet proof-concurrency hotfix on September 7. Was that the same work as the September 4 PR 2273 hotfix, or a separate episode?",
+  "primary_records": 394,
+  "primary_complete_threads": 15,
+  "primary_later_originals_delivered": 4,
+  "primary_cli_process_span_seconds": 393.138147,
+  "usage": {
+    "physical_calls": 5,
+    "prompt_bytes": 371694,
+    "response_schema_bytes": 7572,
+    "mcp_response_bytes": 1575457,
+    "output_bytes": 7247,
+    "reported_turns": 5,
+    "input_tokens": 2779495,
+    "cached_input_tokens": 2529280,
+    "output_tokens": 16024,
+    "reasoning_output_tokens": 3677,
+    "reserved_input_tokens": 0,
+    "reported_input_calls": 5,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0
+  },
+  "linked_context_prepared": {
+    "originals": 549,
+    "complete_threads": 67,
+    "model_free_native_proof_passed": true,
+    "live_model_check_executed": false
+  },
+  "time_extension_approval": "requested: fresh 5 minutes, at most 3 remaining contacts, 1,220,505 reported-input threshold; aggregate 8 contacts/4M threshold unchanged",
+  "scope": "Existing records only. Original records, closed ledgers and pauses untouched; full linked-context model quality pending.",
+  "private_receipt_hashes": {
+    "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-complete-threads-20261112/live-01/receipt.json": "95a964a764db94d11380bf3ffcd52476bc0c93dbecc17629891ad97c9d7c85bc",
+    "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-complete-threads-20261112/live-01/cold-result.log": "4bc5fb7b3de33d14b284410496b5f73a24a3ddcd57689304b4e7cabfbbf8b3e5",
+    "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-complete-threads-20261112/source-check.json": "af0b89fd82b99e6b77eed09b0b1bc966732d4d5f248e20fa885f7cabd63418c2",
+    "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-complete-threads-20261112/model-delivery.json": "914fa7ac4dc5a4d3109a15395382db8056e86fabcdb8958ce03a8bc3876ef866",
+    "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-complete-threads-20261112/pre-dispatch-controls.json": "d1404247767a6d16b9c29646081d3aa6f1ce1697c596da7c914c719c955a944d",
+    "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-complete-focus-20261112/source-check.json": "b8e72938b385f1d4aa2cffb070f506b71d6e01fb7cb5e760f2f9aacce5cce7de",
+    "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-complete-focus-20261112/preflight.json": "0db9d729fcb9ad362073ff35fa89d44fac0571de0f3c98af3b5fc64316c416c3"
+  }
+}

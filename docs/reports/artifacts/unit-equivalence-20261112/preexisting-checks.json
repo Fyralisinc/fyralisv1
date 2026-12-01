@@ -1,0 +1,31 @@
+{
+  "unchanged_shared_identity_typing": {
+    "source_commit": "2bea73d6",
+    "source_sha256": "ee78acd04439c28818453def6cad02afaab8a3498582b659f64bb1e6430bee21",
+    "command": [
+      "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.venv/bin/python",
+      "-m",
+      "mypy",
+      "--shadow-file",
+      "src/fyralis/app/shared_identity_batch.py",
+      "/var/folders/n4/tlz0jyj53vv1vqtmw_h_c0cm0000gn/T/fyralis-unit-baseline-05j5rays/shared_identity_batch.py",
+      "src/fyralis/app/shared_identity_batch.py"
+    ],
+    "exit_code": 1,
+    "output": "src/fyralis/app/shared_identity_batch.py:3688: error: Argument 1 to \"get\" of \"dict\" has incompatible type \"tuple[str, str | None]\"; expected \"tuple[str, str]\"  [arg-type]\nFound 1 error in 1 file (checked 1 source file)\n"
+  },
+  "unchanged_runtime_test": {
+    "source_commit": "2bea73d6",
+    "source_sha256": "cc4af64e129a5c4fc1f8d2e6d854f4ce0817aa4e6053ad9a81044e2dd245ae94",
+    "command": [
+      "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "--tb=short",
+      "tests/semantic_loop/test_unit_baseline_runtime_loop.py::test_object_state_synthesis_uses_authorized_bootstrap_and_search_evidence"
+    ],
+    "exit_code": 1,
+    "output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n__ test_object_state_synthesis_uses_authorized_bootstrap_and_search_evidence ___\ntests/semantic_loop/test_unit_baseline_runtime_loop.py:367: in test_object_state_synthesis_uses_authorized_bootstrap_and_search_evidence\n    assert first_provider.requests[0].signal_type_catalog_version == \"signal-types-v15\"\nE   AssertionError: assert 'signal-types-v16' == 'signal-types-v15'\nE     \nE     - signal-types-v15\nE     ?                ^\nE     + signal-types-v16\nE     ?                ^\n=========================== short test summary info ============================\nFAILED tests/semantic_loop/test_unit_baseline_runtime_loop.py::test_object_state_synthesis_uses_authorized_bootstrap_and_search_evidence\n"
+  }
+}

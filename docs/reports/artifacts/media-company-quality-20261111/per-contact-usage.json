@@ -1,0 +1,34 @@
+{
+  "1": {
+    "cached_input_tokens": 259584,
+    "input_tokens": 307513,
+    "output_tokens": 2383,
+    "reasoning_output_tokens": 579
+  },
+  "2": {
+    "input_tokens": 15267,
+    "output_tokens": 218
+  },
+  "3": {
+    "input_tokens": 16828,
+    "output_tokens": 324
+  },
+  "4": {
+    "cached_input_tokens": 235264,
+    "input_tokens": 283061,
+    "output_tokens": 3447,
+    "reasoning_output_tokens": 858
+  },
+  "5": {
+    "cached_input_tokens": 293504,
+    "input_tokens": 348356,
+    "output_tokens": 2634,
+    "reasoning_output_tokens": 470
+  },
+  "6": {
+    "cached_input_tokens": 347008,
+    "input_tokens": 396177,
+    "output_tokens": 4102,
+    "reasoning_output_tokens": 929
+  }
+}

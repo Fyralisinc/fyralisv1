@@ -1,0 +1,109 @@
+{
+  "schema_version": "media-cli-live-summary-v1",
+  "model": "gpt-6-sol",
+  "transport": "CLI",
+  "authorized_cli_turns": 6,
+  "actual_cli_turns": 5,
+  "reported_input_tokens": 105778,
+  "reported_input_threshold": 100000,
+  "stop_reason": "late reported usage crossed threshold; no next dispatch",
+  "threshold_overshoot": 5778,
+  "in_flight_calls": 0,
+  "unknown_usage_contacts_in_this_study": 0,
+  "prior_interrupted_unknown_contact": 1,
+  "aggregate_initiated_turns_including_prior": 6,
+  "maximum_authorized_aggregate_turns": 7,
+  "all_allowances_closed": true,
+  "study_elapsed_seconds": 443.337,
+  "active_cli_seconds": 43.678,
+  "results": [
+    {
+      "name": "plant-voice.wav",
+      "coverage": [
+        "unreadable"
+      ],
+      "source_positions": [
+        {
+          "kind": "whole",
+          "page": null
+        }
+      ],
+      "reported_input_tokens": 25729,
+      "reported_output_tokens": 135,
+      "admitted_document": false,
+      "provider_receipt_sha256": "e6e3e8b673f44e3883736ca371b121d61a7c8ee436ada117bb8f3e3efa65d221"
+    },
+    {
+      "name": "digital-noisy-voice.wav",
+      "coverage": [
+        "unreadable"
+      ],
+      "source_positions": [
+        {
+          "kind": "whole",
+          "page": null
+        }
+      ],
+      "reported_input_tokens": 38304,
+      "reported_output_tokens": 214,
+      "admitted_document": false,
+      "provider_receipt_sha256": "62a39365ac206beabe52bc26684c138b26c10b518420ee64ae267d5fb4a46c91"
+    },
+    {
+      "name": "bill-photo.png",
+      "coverage": [
+        "complete"
+      ],
+      "source_positions": [
+        {
+          "kind": "whole",
+          "page": null
+        }
+      ],
+      "reported_input_tokens": 14320,
+      "reported_output_tokens": 353,
+      "admitted_document": true,
+      "provider_receipt_sha256": "7abf2304ae520929751ab7de0e244193e672d9ad090a8f02484c6bc12d2c9eb2"
+    },
+    {
+      "name": "visual-observation.png",
+      "coverage": [
+        "complete"
+      ],
+      "source_positions": [
+        {
+          "kind": "whole",
+          "page": null
+        }
+      ],
+      "reported_input_tokens": 13285,
+      "reported_output_tokens": 137,
+      "admitted_document": true,
+      "provider_receipt_sha256": "10bdf8f77f0a4f003f2055c48ad5d55a7207b223571bf63f913718378fb61dcd"
+    },
+    {
+      "name": "scanned-bill.pdf",
+      "coverage": [
+        "complete"
+      ],
+      "source_positions": [
+        {
+          "kind": "page",
+          "page": 1
+        }
+      ],
+      "reported_input_tokens": 14140,
+      "reported_output_tokens": 270,
+      "admitted_document": true,
+      "provider_receipt_sha256": "33f2804ec3567681a66a78d93eabcb6ef84328e589741a92e259e4a9b6c4f823"
+    }
+  ],
+  "unexecuted": [
+    "mixed-bill.pdf"
+  ],
+  "quality_scope": "Manual comparison of synthetic originals/readings; no company-learning/inquiry/phone/production claim",
+  "voice_verdict": "unreadable on both originals; current CLI model advertises text/image only",
+  "image_pdf_verdict": "bill photo, visual-only image and scanned PDF preserve supported content",
+  "scanned_pdf_has_embedded_text": false,
+  "old_allowances_and_pauses": "unchanged"
+}

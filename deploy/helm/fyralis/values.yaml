@@ -1,0 +1,283 @@
+{
+  "image": {
+    "repository": "ghcr.io/fyralisinc/fyralis",
+    "digest": ""
+  },
+  "gates": {
+    "sourceIntake": false,
+    "routeRelease": false,
+    "think": false
+  },
+  "miroAppSetup": {"enabled": false, "secretName": "", "secretKey": "credential", "tokenSecretName": "", "tokenSecretKey": "credential", "apiServerCidr": "", "apiServerPort": 443},
+  "notionAppSetup": {"enabled": false, "secretName": "", "secretKey": "credential", "apiServerCidr": "", "apiServerPort": 443},
+  "notionWebhookSetup": {"enabled": false, "signingSecretName": "", "signingSecretKey": "verification_token", "apiServerCidr": "", "apiServerPort": 443},
+  "roles": {
+    "webhookApi": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 1,
+      "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1},
+      "runtime": {
+        "sourceOnboardingConfigMapName": "",
+        "sourceOnboardingConfigMapKey": "source-onboarding.json",
+        "stateClaimName": "",
+        "credentialSecrets": [],
+        "listenHost": "0.0.0.0",
+        "listenPort": 8788,
+        "servicePort": 80,
+        "rawKafkaBootstrapServers": "",
+        "rawKafkaSecurityProtocol": "SSL",
+        "rawKafkaSaslMechanism": "PLAIN",
+        "rawKafkaSaslUsername": "",
+        "rawS3Bucket": "",
+        "rawS3EndpointUrl": "",
+        "rawS3Region": "",
+        "rawS3AddressingStyle": "path",
+        "rawS3RetentionClass": "",
+        "rawS3ServerSideEncryption": "",
+        "rawS3KmsKeyId": "",
+        "databaseConnectTimeoutSeconds": 10,
+        "ingressNetwork": {"namespace": "", "podLabel": ""},
+        "databaseNetwork": {"namespace": "", "podLabel": ""},
+        "rawTransportNetwork": {"namespace": "", "podLabel": ""},
+        "rawCustodyNetwork": {"namespace": "", "podLabel": ""}
+      }
+    },
+    "pollBackfill": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 2,
+      "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1},
+      "runtime": {
+        "sourceOnboardingConfigMapName": "",
+        "sourceOnboardingConfigMapKey": "source-onboarding.json",
+        "stateClaimName": "",
+        "stateReadOnly": false,
+        "credentialSecrets": [],
+        "environmentSecrets": [],
+        "rawKafkaBootstrapServers": "",
+        "rawKafkaSecurityProtocol": "SSL",
+        "rawKafkaSaslMechanism": "PLAIN",
+        "rawKafkaSaslUsername": "",
+        "rawS3Bucket": "",
+        "rawS3EndpointUrl": "",
+        "rawS3Region": "",
+        "rawS3AddressingStyle": "path",
+        "rawS3RetentionClass": "",
+        "rawS3ServerSideEncryption": "",
+        "rawS3KmsKeyId": "",
+        "databaseConnectTimeoutSeconds": 10,
+        "jiraBackfillDays": 90,
+        "databaseNetwork": {"namespace": "", "podLabel": ""},
+        "providerNetwork": {"namespace": "", "podLabel": ""},
+        "rawTransportNetwork": {"namespace": "", "podLabel": ""},
+        "rawCustodyNetwork": {"namespace": "", "podLabel": ""}
+      }
+    },
+    "rawNormalizer": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 1,
+      "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1},
+      "runtime": {
+        "sourceOnboardingConfigMapName": "",
+        "sourceOnboardingConfigMapKey": "source-onboarding.json",
+        "stateClaimName": "",
+        "rawKafkaBootstrapServers": "",
+        "rawKafkaSecurityProtocol": "SSL",
+        "rawKafkaSaslMechanism": "PLAIN",
+        "rawKafkaSaslUsername": "",
+        "rawS3Bucket": "",
+        "rawS3EndpointUrl": "",
+        "rawS3Region": "",
+        "rawS3AddressingStyle": "path",
+        "rawS3RetentionClass": "",
+        "rawS3ServerSideEncryption": "",
+        "rawS3KmsKeyId": "",
+        "consumerGroupId": "fyralis-source-normalizer-v1",
+        "databaseConnectTimeoutSeconds": 10,
+        "databaseNetwork": {"namespace": "", "podLabel": ""},
+        "rawTransportNetwork": {"namespace": "", "podLabel": ""},
+        "rawCustodyNetwork": {"namespace": "", "podLabel": ""},
+        "normalizedTransportNetwork": {"namespace": "", "podLabel": ""}
+      }
+    },
+    "evidenceCoordinator": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 1,
+      "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1}
+    },
+    "notionAggregate": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 1,
+      "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1},
+      "runtime": {
+        "sourceOnboardingConfigMapName": "",
+        "sourceOnboardingConfigMapKey": "source-onboarding.json",
+        "databaseNetwork": {"namespace": "", "podLabel": ""},
+        "rawTransportNetwork": {"namespace": "", "podLabel": ""},
+        "rawCustodyNetwork": {"namespace": "", "podLabel": ""},
+        "rawKafkaBootstrapServers": "",
+        "rawKafkaSecurityProtocol": "SSL",
+        "rawKafkaSaslMechanism": "PLAIN",
+        "rawKafkaSaslUsername": "",
+        "rawS3Bucket": "",
+        "rawS3EndpointUrl": "",
+        "rawS3Region": "",
+        "rawS3AddressingStyle": "path",
+        "rawS3RetentionClass": "",
+        "rawS3ServerSideEncryption": "",
+        "rawS3KmsKeyId": "",
+        "consumerGroupId": "fyralis-notion-aggregate-v1",
+        "databaseConnectTimeoutSeconds": 10
+      }
+    },
+    "documentProjection": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 1,
+      "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1},
+      "runtime": {
+        "sourceOnboardingConfigMapName": "",
+        "sourceOnboardingConfigMapKey": "source-onboarding.json",
+        "stateClaimName": "",
+        "normalizedKafkaClusterId": "",
+        "normalizedKafkaBootstrapServers": "",
+        "normalizedKafkaSecurityProtocol": "SSL",
+        "normalizedKafkaSaslMechanism": "PLAIN",
+        "normalizedKafkaSaslUsername": "",
+        "consumerGroupId": "fyralis-document-projector-v1",
+        "databaseConnectTimeoutSeconds": 10,
+        "databaseNetwork": {"namespace": "", "podLabel": ""},
+        "normalizedTransportNetwork": {"namespace": "", "podLabel": ""}
+      }
+    },
+    "documentRoutes": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 1,
+      "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1},
+      "runtime": {
+        "sourceOnboardingConfigMapName": "",
+        "sourceOnboardingConfigMapKey": "source-onboarding.json",
+        "stateClaimName": "",
+        "databaseConnectTimeoutSeconds": 10,
+        "databaseNetwork": {"namespace": "", "podLabel": ""}
+      }
+    },
+    "identityRepairRedrive": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 1,
+      "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1}
+    },
+    "codeIndex": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 4,
+      "resources": {
+        "requests": {
+          "cpu": "100m",
+          "memory": "128Mi"
+        },
+        "limits": {
+          "cpu": "500m",
+          "memory": "512Mi"
+        }
+      },
+      "probes": {
+        "initialDelaySeconds": 2,
+        "periodSeconds": 10,
+        "timeoutSeconds": 2,
+        "failureThreshold": 3
+      },
+      "autoscaling": {
+        "enabled": false,
+        "minReplicas": 1,
+        "maxReplicas": 2,
+        "targetCPUUtilizationPercentage": 80
+      },
+      "podDisruptionBudget": {
+        "enabled": false,
+        "maxUnavailable": 1
+      }
+    },
+    "assimilation": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 1,
+      "resources": {"requests": {"cpu": "250m", "memory": "256Mi"}, "limits": {"cpu": "1", "memory": "1Gi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1}
+    },
+    "reconciliation": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 1,
+      "resources": {"requests": {"cpu": "250m", "memory": "256Mi"}, "limits": {"cpu": "1", "memory": "1Gi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1}
+    }
+  },
+  "sourceOnboarding": {
+    "enabled": false,
+    "replicas": 0,
+    "configMapName": "",
+    "configMapKey": "source-onboarding.json",
+    "databaseSecretName": "",
+    "databaseSecretKey": "database-url",
+    "bootstrapSecretName": "",
+    "bootstrapSecretKey": "bootstrap-token",
+    "tlsSecretName": "",
+    "tlsCertificateKey": "tls.crt",
+    "tlsPrivateKeyKey": "tls.key",
+    "stateClaimName": "",
+    "runtimeClaimName": "",
+    "credentialSecrets": [],
+    "environmentSecrets": [],
+    "ingressNetwork": {"namespace": "", "podLabel": ""},
+    "databaseNetwork": {"namespace": "", "podLabel": ""},
+    "providerNetwork": {"namespace": "", "podLabel": ""},
+    "apiServerNetwork": {"cidr": "", "port": 443},
+    "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}}
+  },
+  "migration": {
+    "enabled": false,
+    "attemptId": "",
+    "migrationSetDigest": "",
+    "databaseNetwork": {
+      "namespace": "",
+      "podLabel": ""
+    },
+    "databaseConnectionsPerPod": 1,
+    "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}}
+  }
+}

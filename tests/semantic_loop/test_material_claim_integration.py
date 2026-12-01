@@ -32,7 +32,7 @@ from fyralis.semantic_loop.prompts import STATE_ONLY_PROMPT_VERSION, STATE_ONLY_
 from tests.retrieval.conftest import bind_objects, commit_evidence, principal, register_object
 
 
-def test_width_twenty_overclaim_repair_preserves_qualified_report_and_siblings_atomically(
+def test_width_twenty_model_claim_commits_with_siblings_atomically(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
     evidence_ledger: EvidenceLedger,
@@ -121,7 +121,9 @@ def test_width_twenty_overclaim_repair_preserves_qualified_report_and_siblings_a
     contents = (
         "Atlas deployment approval is granted.",
         "Atlas monitoring is enabled.",
-        "Engineering reports Atlas delivery is blocked by the unresolved security review.",
+        (
+            "Engineering reports Atlas delivery is blocked by the unresolved security review. " * 40
+        ).strip(),
         *(f"Atlas routine synchronization note {ordinal}." for ordinal in range(17)),
     )
     triggers = tuple(
@@ -156,36 +158,6 @@ def test_width_twenty_overclaim_repair_preserves_qualified_report_and_siblings_a
 
         def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
             self.requests.append(request)
-            if request.phase == SemanticPhase.SEMANTIC_REPAIR:
-                assert request.repair_scope is not None
-                assert request.repair_scope.original_ordinals == (1,)
-                assert any(
-                    "object_state_epistemic_overclaim" in issue.code
-                    for issue in request.repair_scope.issues
-                )
-                # Validation must finish before the one atomic State effect is written.
-                assert store.load_version(tenant, viewer, atlas.object_id, 2) is None
-                assert store.load_version(tenant, viewer, atlas.object_id, 1) == seed_state
-                assert self.original is not None
-                return SemanticTurnResponse(
-                    calls=(
-                        self.original.model_copy(
-                            update={
-                                "add": (
-                                    self.original.add[0],
-                                    self.original.add[1].model_copy(
-                                        update={
-                                            "epistemic_form": (
-                                                StateEntryEpistemicForm.ATTRIBUTED_REPORT
-                                            ),
-                                        }
-                                    ),
-                                )
-                            }
-                        ),
-                    )
-                )
-
             assert len(request.context.trigger.evidence_handles) == 20
             evidence_handles = {
                 item.content: item.handle for item in request.context.visible_evidence
@@ -246,8 +218,8 @@ def test_width_twenty_overclaim_repair_preserves_qualified_report_and_siblings_a
     )
 
     assert outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
-    assert len(model.requests) == 2
-    assert outcome.semantic_repairs == 1
+    assert len(model.requests) == 1
+    assert outcome.semantic_repairs == 0
     assert outcome.object_state_receipt is not None
     assert len(outcome.object_state_receipt.updates) == 1
     final_state = store.load_version(tenant, viewer, atlas.object_id, 2)
@@ -259,7 +231,7 @@ def test_width_twenty_overclaim_repair_preserves_qualified_report_and_siblings_a
         "monitoring coverage",
         "delivery security dependency",
     }
-    assert entries["delivery security dependency"].statement == "Attributed report: " + contents[2]
+    assert entries["delivery security dependency"].statement == contents[2]
     assert entries["delivery security dependency"].basis_evidence_ids == (triggers[2].evidence_id,)
     assert entries["deployment approval"].statement == contents[0]
     assert entries["deployment approval"].entry_version == 2

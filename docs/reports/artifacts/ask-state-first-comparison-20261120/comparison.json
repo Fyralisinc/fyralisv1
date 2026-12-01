@@ -1,0 +1,134 @@
+{
+  "branch": "codex/multimodal-ingestion-20261111",
+  "runtime_source_changed": false,
+  "prompt_changed": false,
+  "new_architecture": false,
+  "profile": {
+    "model": "gpt-6-sol",
+    "reasoning_effort": "medium",
+    "timeout_seconds": 120
+  },
+  "limits": {
+    "calls": 6,
+    "calls_per_case": 2,
+    "wall_seconds": 300,
+    "input_tokens": 200000,
+    "input_bytes": 5000000
+  },
+  "usage": {
+    "contacts": 6,
+    "input_tokens": 124201,
+    "unknown_input_calls": 0,
+    "in_flight_calls": 0,
+    "prompt_bytes": 202538,
+    "schema_bytes": 13468,
+    "original_window_elapsed_seconds": 252.27075028419495
+  },
+  "pairs": [
+    {
+      "case": "alpen",
+      "same_ordered_state_questions_versions_statements": true,
+      "same_question": true,
+      "same_prompt_policy_and_suffix": true,
+      "same_wire_grammar_except_issued_reference_enums": true,
+      "baseline_originals": 10,
+      "state_initial_originals": 0,
+      "native_run_handles_reissued": true
+    },
+    {
+      "case": "aster",
+      "same_ordered_state_questions_versions_statements": true,
+      "same_question": true,
+      "same_prompt_policy_and_suffix": true,
+      "same_wire_grammar_except_issued_reference_enums": true,
+      "baseline_originals": 4,
+      "state_initial_originals": 0,
+      "native_run_handles_reissued": true
+    },
+    {
+      "case": "nacre",
+      "same_ordered_state_questions_versions_statements": true,
+      "same_question": true,
+      "same_prompt_policy_and_suffix": true,
+      "same_wire_grammar_except_issued_reference_enums": true,
+      "baseline_originals": 4,
+      "state_initial_originals": 0,
+      "native_run_handles_reissued": true
+    }
+  ],
+  "first_ledger_closed_untouched": true,
+  "remaining_four_contacts_used_in_original_window": true,
+  "semantic_qualification_passed": false,
+  "frozen_files": {
+    ".fyralis-local/ask-state-first-20261120/study.py": "606677a852e4077fec8e2e585dcd616403f445f135ed7f6231c4696a2906cf80",
+    ".fyralis-local/ask-state-first-20261120/finish_transfers.py": "c226f286d653024c330b3c8a7368a085450b073368ae550258ea93e78d4781d1",
+    ".fyralis-local/ask-state-first-20261120/cases.json": "a223d1f1b630ce42807eecaef92dd37baa6f4eae56084415fd563b264f270acd",
+    ".fyralis-local/ask-state-first-20261120/rubric.json": "ac4f4167d534799dd4c35189fafd88342233e1b774b8b407f7c6a3a2763d567e",
+    ".fyralis-local/ask-state-first-20261120/input-freeze.json": "a23caff59187b5130e8cb0efc158aae5770bd5d7f1b45ee8bb82673519e47d8e",
+    ".fyralis-local/ask-state-first-20261120/preflight.json": "8b82575ac504c5dda6233d37f7caeda20783e5d74c2688898b5b426f911a3b48",
+    ".fyralis-local/ask-state-first-20261120/authority.json": "40c7ab6d62eb152ff5dabcc049dcf0df230b4eb74c91f44e2ec8a69d8a49149f",
+    ".fyralis-local/ask-state-first-20261120/closed.json": "7ef89e390ff3c8f485a02a72a4c70d6ad495ca4926ed50ed6f2614cef393c30c",
+    ".fyralis-local/ask-state-first-20261120/transfer-continuation/closed.json": "d1ee86c548bd72af6b1c222cc0aba801ee71b97ba520ebde98d594653d3644b3"
+  },
+  "scope": "Experiment-only hook at existing native visibility owner; one actor, existing compiler/Search/save/cold; no production adoption.",
+  "all_owned_databases_absent": true,
+  "owned_database_count": 6,
+  "free_bytes": 92972855296,
+  "custody": {
+    "passed": true,
+    "results": [
+      {
+        "case": "alpen",
+        "variant": "baseline",
+        "status": "completed",
+        "fresh_process_models_disabled": true,
+        "canonical_read_exact": true,
+        "source_state_immutable": true
+      },
+      {
+        "case": "alpen",
+        "variant": "state",
+        "status": "failed",
+        "fresh_process_models_disabled": true,
+        "canonical_read_exact": true,
+        "source_state_immutable": true
+      },
+      {
+        "case": "aster",
+        "variant": "baseline",
+        "status": "completed",
+        "fresh_process_models_disabled": true,
+        "canonical_read_exact": true,
+        "source_state_immutable": true
+      },
+      {
+        "case": "aster",
+        "variant": "state",
+        "status": "completed",
+        "fresh_process_models_disabled": true,
+        "canonical_read_exact": true,
+        "source_state_immutable": true
+      },
+      {
+        "case": "nacre",
+        "variant": "baseline",
+        "status": "completed",
+        "fresh_process_models_disabled": true,
+        "canonical_read_exact": true,
+        "source_state_immutable": true
+      },
+      {
+        "case": "nacre",
+        "variant": "state",
+        "status": "completed",
+        "fresh_process_models_disabled": true,
+        "canonical_read_exact": true,
+        "source_state_immutable": true
+      }
+    ]
+  },
+  "native_retirement_sha256": "7ca50b6d06ebab9d65efc641f85a066e99dde66b6bed3afd42228868e0d06ef3",
+  "live_retirement_sha256": "92d2bcb1972ebdf86a334828b1764e93fcfb87f8b957d4b81c1abd034720dbff",
+  "old_ledgers_exact": true,
+  "closed_reentry_denied": true
+}

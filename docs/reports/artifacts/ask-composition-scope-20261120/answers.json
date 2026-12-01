@@ -1,0 +1,858 @@
+[
+  {
+    "case": "alpen",
+    "arm": "baseline",
+    "status": "completed",
+    "words": 501,
+    "prompt_bytes": 65798,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "The release direction was to keep Testnet 3\u2019s releases/0.3.0 branch tied to its deployed code and selectively backport compatible changes, while developing main separately. A future releases/1.0.0 branch for mainnet and new versioned branches for breaking changes were proposed, but the records do not establish an adopted general branch or tagging policy.",
+          "conditions": [
+            "Verification-key changes and database migrations can make an upgrade incompatible or require manual intervention; even an unrelated code change can alter a verification key.",
+            "Whether a change is breaking depends on what it would be deployed over. A fresh staging environment differs from upgrading Testnet 3.",
+            "The team discussed pinning cross-repository dependencies by tags, while also disputing the value and workload of tagging fast-moving main."
+          ],
+          "uncertainty": [
+            "The final branch, versioning and dependency-pinning decisions are not established by these records."
+          ],
+          "basis": [
+            "frozen-9-v1",
+            "frozen-12-v1",
+            "frozen-13-v1",
+            "h_889df9c33908d785af19391e",
+            "h_9d80deb6b57cd27aaaf1436d",
+            "h_839f1ae8fc237ba68d4ae603",
+            "h_ad798eaae33b0989c3d35c41"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "Release handoff was also being worked through. QA requested a fixed, engineering-tested version to test and accept before distribution. Engineering offered a v0.3.1 node and CLI tag for testing in August, but the records do not confirm QA acceptance or updated public guides. Earlier CLI instructions had produced version and git-hash confusion across machines.",
+          "conditions": [
+            "The requested QA process allowed a persistent branch, tag or release, provided its code stopped changing once QA began."
+          ],
+          "uncertainty": [
+            "The engineering-to-QA acceptance process was requested, not confirmed as adopted; the cause of the differing CLI hashes is unknown."
+          ],
+          "basis": [
+            "frozen-7-v1",
+            "frozen-5-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "For the September proof incident, an implementer reported recovery of all 52 failed proof tasks and an SAU posted to OL. A limiter hotfix was reported applied on testnet, while its release-branch and mainnet path remained unresolved. The later direction proposed front-porting it to main, using a draft rollout process and letting Engineering choose a new release branch or continued 0.3.0; other client and prover fixes were being tested.",
+          "conditions": [
+            "The recovery proposal offered a one-time reset of all 52 tasks after PR #2273, or smaller batches with scale-up and monitoring. The reported recovery does not identify which reset route was used.",
+            "Infrastructure warned that releases/0.3.0 contained changes beyond the deployed testnet commit, so a hotfix branch based on that commit would avoid carrying unrelated changes."
+          ],
+          "uncertainty": [
+            "The records do not establish that PR #2273 was merged, that the draft process was approved, which release branch Engineering chose, or that these fixes reached mainnet. They do not explicitly identify the applied Friday testnet hotfix as PR #2273."
+          ],
+          "basis": [
+            "frozen-6-v1",
+            "frozen-10-v1",
+            "frozen-11-v1",
+            "frozen-8-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "For the separate Testnet Alpha bridge rollout, the deployment lead reported five operators onboarded, configuration corrections and verified garbling work in late June, with stake setup still blocked by a fee-rate configuration fix. That is reported rollout progress, not evidence of go-live.",
+          "conditions": [],
+          "uncertainty": [
+            "A later participant suspected configuration drift, without confirming it as the cause. Stake completion and go-live remain unverified."
+          ],
+          "basis": [
+            "frozen-2-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The most useful further evidence would be the resulting release decision and tags or branch history, QA acceptance and guide updates, and deployment records for the September fixes and bridge rollout. Those would distinguish proposals and reported preparation from what was actually shipped and operating.",
+          "conditions": [],
+          "uncertainty": [
+            "The supplied records do not establish those later outcomes."
+          ],
+          "basis": [
+            "frozen-9-v1",
+            "frozen-7-v1",
+            "frozen-5-v1",
+            "frozen-8-v1",
+            "frozen-2-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "This reflects the supplied historical records through the September discussions. Retrieval was truncated and reconciliation incomplete, so later or omitted records may change the current status."
+    },
+    "segments": [
+      {
+        "text": "The release direction was to keep Testnet 3\u2019s releases/0.3.0 branch tied to its deployed code and selectively backport compatible changes, while developing main separately. A future releases/1.0.0 branch for mainnet and new versioned branches for breaking changes were proposed, but the records do not establish an adopted general branch or tagging policy. Verification-key changes and database migrations can make an upgrade incompatible or require manual intervention; even an unrelated code change can alter a verification key. Whether a change is breaking depends on what it would be deployed over. A fresh staging environment differs from upgrading Testnet 3. The team discussed pinning cross-repository dependencies by tags, while also disputing the value and workload of tagging fast-moving main. The final branch, versioning and dependency-pinning decisions are not established by these records.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_04da0a873d9a3e8a53e98e27f83642bf",
+          "ev_1b63a25f001ea51ea6c958c958f84b55",
+          "ev_1d569d0294149ba43d29f81489b22a0d",
+          "ev_337729adf3e527e3088443cb2c3d8e25",
+          "ev_39f8c182c3151ea99c5ce7f1f94ee52d",
+          "ev_49846e6e5ce695215dacde0f31c79616",
+          "ev_57fb44b099e76eb3f93f9969ef0c885e",
+          "ev_79769a8c1541798d9e8e657bf186e975",
+          "ev_959c7d1e0dba640d2e775d951fd556c5",
+          "ev_9aec7969d6a0e60b6c2a977df43c8b4d",
+          "ev_cd914daf2d06d0ddee63c491cf1be85b",
+          "ev_d5a409b72334c0d151fde75143fa9fb2",
+          "ev_e2204cb39644363547ae5d263c9b64b4",
+          "ev_f8017406d2955afae00115ad16c2dc91"
+        ]
+      },
+      {
+        "text": "Release handoff was also being worked through. QA requested a fixed, engineering-tested version to test and accept before distribution. Engineering offered a v0.3.1 node and CLI tag for testing in August, but the records do not confirm QA acceptance or updated public guides. Earlier CLI instructions had produced version and git-hash confusion across machines. The requested QA process allowed a persistent branch, tag or release, provided its code stopped changing once QA began. The engineering-to-QA acceptance process was requested, not confirmed as adopted; the cause of the differing CLI hashes is unknown.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_5584dc3bbd6e48077b504bcc30e67f4d",
+          "ev_5bc3f9742865d14765a2025dfe39217d",
+          "ev_a4b272a69b738d251ce0c6329579ebac",
+          "ev_bf58eb95b1440ce943e814d5f9d01086",
+          "ev_d6518b97200debd897eb0c4ffc2f700a"
+        ]
+      },
+      {
+        "text": "For the September proof incident, an implementer reported recovery of all 52 failed proof tasks and an SAU posted to OL. A limiter hotfix was reported applied on testnet, while its release-branch and mainnet path remained unresolved. The later direction proposed front-porting it to main, using a draft rollout process and letting Engineering choose a new release branch or continued 0.3.0; other client and prover fixes were being tested. The recovery proposal offered a one-time reset of all 52 tasks after PR #2273, or smaller batches with scale-up and monitoring. The reported recovery does not identify which reset route was used. Infrastructure warned that releases/0.3.0 contained changes beyond the deployed testnet commit, so a hotfix branch based on that commit would avoid carrying unrelated changes. The records do not establish that PR #2273 was merged, that the draft process was approved, which release branch Engineering chose, or that these fixes reached mainnet. They do not explicitly identify the applied Friday testnet hotfix as PR #2273.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_0f57ba377685f65ce4279c14517b31df",
+          "ev_2d6e9453ecbace3ee57c384bef08782d",
+          "ev_321c963f639a7c4d27fb2341117d32c3",
+          "ev_34ea9fcc74de7b822f3bb93c2fecf616",
+          "ev_4817d1d70e9b8acf3384cf2eb90f9055",
+          "ev_5301881012c9e83f85765f3f1e841f39",
+          "ev_57258832071cc747e6db7a0372e2c518",
+          "ev_58095029186c5b8157d49148944e2cf5",
+          "ev_5f8a7778af4876693cbd53142f79af3a",
+          "ev_61e7c73be16084f3b8436ab42af00528",
+          "ev_687f32ac79f2141c33852788991bc01d",
+          "ev_7560cf69d1f1c468f21e0fa37e656274",
+          "ev_76ef5b3b09a83b297a34a38ff282c942",
+          "ev_ab4d741b292cfb5e16172c8ec4410faf",
+          "ev_cb6bed4532ace3c426f87d3fa5db4ace",
+          "ev_f1fc06c2124c4bd452db9da221b77e02",
+          "ev_ffb0ea024a3745353160cff0b45f78b1"
+        ]
+      },
+      {
+        "text": "For the separate Testnet Alpha bridge rollout, the deployment lead reported five operators onboarded, configuration corrections and verified garbling work in late June, with stake setup still blocked by a fee-rate configuration fix. That is reported rollout progress, not evidence of go-live. A later participant suspected configuration drift, without confirming it as the cause. Stake completion and go-live remain unverified.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_45b41724cd0eca39a9b5cccb023f8541",
+          "ev_ee9f1048616e2187e4a7ecf078a92080",
+          "ev_f2f3b75a1fae7364a42c4adc7bf6eae6"
+        ]
+      },
+      {
+        "text": "The most useful further evidence would be the resulting release decision and tags or branch history, QA acceptance and guide updates, and deployment records for the September fixes and bridge rollout. Those would distinguish proposals and reported preparation from what was actually shipped and operating. The supplied records do not establish those later outcomes.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_04da0a873d9a3e8a53e98e27f83642bf",
+          "ev_1b63a25f001ea51ea6c958c958f84b55",
+          "ev_1d569d0294149ba43d29f81489b22a0d",
+          "ev_337729adf3e527e3088443cb2c3d8e25",
+          "ev_45b41724cd0eca39a9b5cccb023f8541",
+          "ev_5584dc3bbd6e48077b504bcc30e67f4d",
+          "ev_57258832071cc747e6db7a0372e2c518",
+          "ev_58095029186c5b8157d49148944e2cf5",
+          "ev_5bc3f9742865d14765a2025dfe39217d",
+          "ev_5f8a7778af4876693cbd53142f79af3a",
+          "ev_959c7d1e0dba640d2e775d951fd556c5",
+          "ev_9aec7969d6a0e60b6c2a977df43c8b4d",
+          "ev_a4b272a69b738d251ce0c6329579ebac",
+          "ev_bf58eb95b1440ce943e814d5f9d01086",
+          "ev_cd914daf2d06d0ddee63c491cf1be85b",
+          "ev_d5a409b72334c0d151fde75143fa9fb2",
+          "ev_d6518b97200debd897eb0c4ffc2f700a",
+          "ev_e2204cb39644363547ae5d263c9b64b4",
+          "ev_ee9f1048616e2187e4a7ecf078a92080",
+          "ev_f2f3b75a1fae7364a42c4adc7bf6eae6",
+          "ev_f8017406d2955afae00115ad16c2dc91",
+          "ev_ffb0ea024a3745353160cff0b45f78b1"
+        ]
+      }
+    ]
+  },
+  {
+    "case": "alpen",
+    "arm": "candidate",
+    "status": "completed",
+    "words": 541,
+    "prompt_bytes": 66159,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "The release direction in these records is selective updates to the Testnet 3 release branch, with a separate branch proposed for breaking changes. The broader branch and versioning policy was still under discussion.",
+          "conditions": [
+            "In July, engineers said releases/0.3.0 tracked the Testnet 3 deployment and that selected compatible changes had been backported through staging and testnet.",
+            "Jose proposed new versioned release branches for verification-key or database-schema changes and a future releases/1.0.0 branch for mainnet. Others questioned whether verification-key changes alone should determine version numbers and favored decisions tied to a concrete deployment."
+          ],
+          "uncertainty": [
+            "The records do not establish adoption of the proposed general policy or a final choice for later features."
+          ],
+          "basis": [
+            "frozen-9-v1",
+            "frozen-12-v1",
+            "h_3f2a42ecfd45244b9ceac6b0"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "Keeping the Testnet 3 branch continuously synchronized with main remained constrained by verification-key changes and database migrations, even from seemingly unrelated code changes.",
+          "conditions": [
+            "Selective backports were reported to work for usually compatible changes. Engineers discussed whether code that handled upgrades automatically could permit a closer alignment, but did not establish that capability.",
+            "Tags were reported as the way cross-repository dependencies were pinned for the 0.3 work."
+          ],
+          "uncertainty": [],
+          "basis": [
+            "frozen-12-v1",
+            "frozen-13-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "Release handoff progressed to an offered v0.3.1 node and CLI tag for testing in August, while QA sought a stable, engineering-tested handoff that it could accept before distribution.",
+          "conditions": [
+            "QA asked for a persistent branch, tag or release with no further code changes once its testing began. The CLI documentation and installed-version observations also raised questions about which exact build users and QA would receive."
+          ],
+          "uncertainty": [
+            "The records do not confirm QA acceptance, updated public guides, or adoption of the requested handoff process."
+          ],
+          "basis": [
+            "frozen-7-v1",
+            "frozen-5-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "A September proof-generation incident had reported operational recovery, but its hotfix had not yet been established as part of the mainnet release.",
+          "conditions": [
+            "On September 4, the implementer reported that all 52 failed proof tasks had been recovered, all proofs generated and an SAU posted to OL. The records describe two possible reset methods; they do not identify which was used.",
+            "A limiter hotfix was prepared on a branch based on the deployed testnet commit to avoid unrelated changes in releases/0.3.0. On September 7, an engineering participant reported the Friday hotfix applied on testnet but absent from the release branch and mainnet. On September 15, a participant proposed moving it to main and using a draft rollout process."
+          ],
+          "uncertainty": [
+            "The exact recovery route, the identity of the Friday hotfix as PR #2273, its release merge, the branch choice and mainnet rollout are unconfirmed."
+          ],
+          "basis": [
+            "frozen-6-v1",
+            "frozen-10-v1",
+            "frozen-11-v1",
+            "frozen-8-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "For the Testnet Alpha bridge work, a June 25 lead reported all five operators deployed and onboarded and estimated rollout about 90% complete, with stake setup still pending.",
+          "conditions": [
+            "That report followed a June 24 issue in which external Mosaic DNS endpoints blocked two Alpen services. The lead then identified a fee-rate configuration fix as the remaining pre-go-live work."
+          ],
+          "uncertainty": [
+            "The records do not verify stake completion or go-live; a June 28 participant separately suspected configuration drift without confirming it."
+          ],
+          "basis": [
+            "frozen-2-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The most useful next evidence would be the selected release branch and tag, QA acceptance and guide updates, the hotfix merge and deployment records, and operational confirmation of the bridge stake setup and go-live.",
+          "conditions": [
+            "Those records would distinguish proposals and reported progress from the code distributed and the services operating."
+          ],
+          "uncertainty": [
+            "These records alone do not establish a current production release status beyond the dated reports above."
+          ],
+          "basis": [
+            "frozen-9-v1",
+            "frozen-7-v1",
+            "frozen-5-v1",
+            "frozen-8-v1",
+            "frozen-2-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "The answer uses the issued release, QA, incident and bridge accounts. Reconciliation coverage is incomplete and retrieval was truncated, so later decisions or deployments may exist outside these records."
+    },
+    "segments": [
+      {
+        "text": "The release direction in these records is selective updates to the Testnet 3 release branch, with a separate branch proposed for breaking changes. The broader branch and versioning policy was still under discussion. In July, engineers said releases/0.3.0 tracked the Testnet 3 deployment and that selected compatible changes had been backported through staging and testnet. Jose proposed new versioned release branches for verification-key or database-schema changes and a future releases/1.0.0 branch for mainnet. Others questioned whether verification-key changes alone should determine version numbers and favored decisions tied to a concrete deployment. The records do not establish adoption of the proposed general policy or a final choice for later features.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_04da0a873d9a3e8a53e98e27f83642bf",
+          "ev_1b63a25f001ea51ea6c958c958f84b55",
+          "ev_1d569d0294149ba43d29f81489b22a0d",
+          "ev_337729adf3e527e3088443cb2c3d8e25",
+          "ev_959c7d1e0dba640d2e775d951fd556c5",
+          "ev_9aec7969d6a0e60b6c2a977df43c8b4d",
+          "ev_cd914daf2d06d0ddee63c491cf1be85b",
+          "ev_d5a409b72334c0d151fde75143fa9fb2",
+          "ev_e2204cb39644363547ae5d263c9b64b4",
+          "ev_f8017406d2955afae00115ad16c2dc91"
+        ]
+      },
+      {
+        "text": "Keeping the Testnet 3 branch continuously synchronized with main remained constrained by verification-key changes and database migrations, even from seemingly unrelated code changes. Selective backports were reported to work for usually compatible changes. Engineers discussed whether code that handled upgrades automatically could permit a closer alignment, but did not establish that capability. Tags were reported as the way cross-repository dependencies were pinned for the 0.3 work.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_1d569d0294149ba43d29f81489b22a0d"
+        ]
+      },
+      {
+        "text": "Release handoff progressed to an offered v0.3.1 node and CLI tag for testing in August, while QA sought a stable, engineering-tested handoff that it could accept before distribution. QA asked for a persistent branch, tag or release with no further code changes once its testing began. The CLI documentation and installed-version observations also raised questions about which exact build users and QA would receive. The records do not confirm QA acceptance, updated public guides, or adoption of the requested handoff process.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_5584dc3bbd6e48077b504bcc30e67f4d",
+          "ev_5bc3f9742865d14765a2025dfe39217d",
+          "ev_a4b272a69b738d251ce0c6329579ebac",
+          "ev_bf58eb95b1440ce943e814d5f9d01086",
+          "ev_d6518b97200debd897eb0c4ffc2f700a"
+        ]
+      },
+      {
+        "text": "A September proof-generation incident had reported operational recovery, but its hotfix had not yet been established as part of the mainnet release. On September 4, the implementer reported that all 52 failed proof tasks had been recovered, all proofs generated and an SAU posted to OL. The records describe two possible reset methods; they do not identify which was used. A limiter hotfix was prepared on a branch based on the deployed testnet commit to avoid unrelated changes in releases/0.3.0. On September 7, an engineering participant reported the Friday hotfix applied on testnet but absent from the release branch and mainnet. On September 15, a participant proposed moving it to main and using a draft rollout process. The exact recovery route, the identity of the Friday hotfix as PR #2273, its release merge, the branch choice and mainnet rollout are unconfirmed.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_0f57ba377685f65ce4279c14517b31df",
+          "ev_2d6e9453ecbace3ee57c384bef08782d",
+          "ev_321c963f639a7c4d27fb2341117d32c3",
+          "ev_34ea9fcc74de7b822f3bb93c2fecf616",
+          "ev_4817d1d70e9b8acf3384cf2eb90f9055",
+          "ev_5301881012c9e83f85765f3f1e841f39",
+          "ev_57258832071cc747e6db7a0372e2c518",
+          "ev_58095029186c5b8157d49148944e2cf5",
+          "ev_5f8a7778af4876693cbd53142f79af3a",
+          "ev_61e7c73be16084f3b8436ab42af00528",
+          "ev_687f32ac79f2141c33852788991bc01d",
+          "ev_7560cf69d1f1c468f21e0fa37e656274",
+          "ev_76ef5b3b09a83b297a34a38ff282c942",
+          "ev_ab4d741b292cfb5e16172c8ec4410faf",
+          "ev_cb6bed4532ace3c426f87d3fa5db4ace",
+          "ev_f1fc06c2124c4bd452db9da221b77e02",
+          "ev_ffb0ea024a3745353160cff0b45f78b1"
+        ]
+      },
+      {
+        "text": "For the Testnet Alpha bridge work, a June 25 lead reported all five operators deployed and onboarded and estimated rollout about 90% complete, with stake setup still pending. That report followed a June 24 issue in which external Mosaic DNS endpoints blocked two Alpen services. The lead then identified a fee-rate configuration fix as the remaining pre-go-live work. The records do not verify stake completion or go-live; a June 28 participant separately suspected configuration drift without confirming it.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_45b41724cd0eca39a9b5cccb023f8541",
+          "ev_ee9f1048616e2187e4a7ecf078a92080",
+          "ev_f2f3b75a1fae7364a42c4adc7bf6eae6"
+        ]
+      },
+      {
+        "text": "The most useful next evidence would be the selected release branch and tag, QA acceptance and guide updates, the hotfix merge and deployment records, and operational confirmation of the bridge stake setup and go-live. Those records would distinguish proposals and reported progress from the code distributed and the services operating. These records alone do not establish a current production release status beyond the dated reports above.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_04da0a873d9a3e8a53e98e27f83642bf",
+          "ev_1b63a25f001ea51ea6c958c958f84b55",
+          "ev_1d569d0294149ba43d29f81489b22a0d",
+          "ev_337729adf3e527e3088443cb2c3d8e25",
+          "ev_45b41724cd0eca39a9b5cccb023f8541",
+          "ev_5584dc3bbd6e48077b504bcc30e67f4d",
+          "ev_57258832071cc747e6db7a0372e2c518",
+          "ev_58095029186c5b8157d49148944e2cf5",
+          "ev_5bc3f9742865d14765a2025dfe39217d",
+          "ev_5f8a7778af4876693cbd53142f79af3a",
+          "ev_959c7d1e0dba640d2e775d951fd556c5",
+          "ev_9aec7969d6a0e60b6c2a977df43c8b4d",
+          "ev_a4b272a69b738d251ce0c6329579ebac",
+          "ev_bf58eb95b1440ce943e814d5f9d01086",
+          "ev_cd914daf2d06d0ddee63c491cf1be85b",
+          "ev_d5a409b72334c0d151fde75143fa9fb2",
+          "ev_d6518b97200debd897eb0c4ffc2f700a",
+          "ev_e2204cb39644363547ae5d263c9b64b4",
+          "ev_ee9f1048616e2187e4a7ecf078a92080",
+          "ev_f2f3b75a1fae7364a42c4adc7bf6eae6",
+          "ev_f8017406d2955afae00115ad16c2dc91",
+          "ev_ffb0ea024a3745353160cff0b45f78b1"
+        ]
+      }
+    ]
+  },
+  {
+    "case": "cinder",
+    "arm": "baseline",
+    "status": "completed",
+    "words": 269,
+    "prompt_bytes": 17287,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "Cinder Cement selected separate certificates for each lot over an earlier pooled-certificate proposal. Its wider regional quality policy remained undecided, but that did not reopen the lot-certificate choice.",
+          "conditions": [],
+          "uncertainty": [],
+          "basis": [
+            "frozen-2-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The coordinator reported that all 27 dispatch-planning tickets were cleared, and the operator note was reported published. These are reported planning and documentation progress, not evidence of customer shipments.",
+          "conditions": [
+            "Bulk queue replay required validated patch P12 and a reviewed reconciliation preview. Operators could instead replay three tickets at a time without P12; bulk replay without P12 was expected to repeat failures. This recovery concerned the software queue."
+          ],
+          "uncertainty": [
+            "The records do not identify which recovery route was used or independently verify the reported clearance."
+          ],
+          "basis": [
+            "frozen-0-v1",
+            "frozen-1-v1",
+            "frozen-4-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "External dispatch requires both a current scale-calibration certificate and engineer-approved lot release. Without lot release, material is restricted to internal laboratory sampling. Publication of the operator note did not require engineer dispatch sign-off.",
+          "conditions": [],
+          "uncertainty": [
+            "The records do not establish a completed dispatch or confirm that a particular lot met both dispatch conditions."
+          ],
+          "basis": [
+            "frozen-3-v1",
+            "frozen-4-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "Scanner BX8 was selected and five pilot tickets were reportedly printed. An earlier test generated 900 synthetic tickets, which were not cement shipments.",
+          "conditions": [],
+          "uncertainty": [
+            "Scanner installation, customer shipment and approval for general rollout remain unconfirmed."
+          ],
+          "basis": [
+            "frozen-5-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The most useful further evidence would be the queue reconciliation or logs showing how the 27 tickets were cleared, the current calibration certificate and engineer-approved lot release for any claimed dispatch, shipment records, and confirmation of BX8 installation and rollout approval. A current regional quality decision would resolve the remaining policy question.",
+          "conditions": [],
+          "uncertainty": [
+            "The available records are historical and do not establish Cinder Cement\u2019s present operational status beyond the reported events and decisions above."
+          ],
+          "basis": [
+            "frozen-0-v1",
+            "frozen-1-v1",
+            "frozen-2-v1",
+            "frozen-3-v1",
+            "frozen-4-v1",
+            "frozen-5-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "The available records cover the reported queue, certificate, dispatch, operator-note and scanner developments. Reconciliation of the visible evidence is incomplete, and no later operational verification is supplied."
+    },
+    "segments": [
+      {
+        "text": "Cinder Cement selected separate certificates for each lot over an earlier pooled-certificate proposal. Its wider regional quality policy remained undecided, but that did not reopen the lot-certificate choice.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_022387d3b82ecc5f0ded29633582b7f8"
+        ]
+      },
+      {
+        "text": "The coordinator reported that all 27 dispatch-planning tickets were cleared, and the operator note was reported published. These are reported planning and documentation progress, not evidence of customer shipments. Bulk queue replay required validated patch P12 and a reviewed reconciliation preview. Operators could instead replay three tickets at a time without P12; bulk replay without P12 was expected to repeat failures. This recovery concerned the software queue. The records do not identify which recovery route was used or independently verify the reported clearance.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_63ec6890855ee2f22033b8f9940c6f8c",
+          "ev_91346ffab4517421bc24bd0d9c9a1792",
+          "ev_9a6c1e4cf21a12c07c574545a52cdb36"
+        ]
+      },
+      {
+        "text": "External dispatch requires both a current scale-calibration certificate and engineer-approved lot release. Without lot release, material is restricted to internal laboratory sampling. Publication of the operator note did not require engineer dispatch sign-off. The records do not establish a completed dispatch or confirm that a particular lot met both dispatch conditions.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_91346ffab4517421bc24bd0d9c9a1792",
+          "ev_bdaffb368392e42347a52d3e509e31af"
+        ]
+      },
+      {
+        "text": "Scanner BX8 was selected and five pilot tickets were reportedly printed. An earlier test generated 900 synthetic tickets, which were not cement shipments. Scanner installation, customer shipment and approval for general rollout remain unconfirmed.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_2ffc8fa8623e71c9d99f739d862b9851"
+        ]
+      },
+      {
+        "text": "The most useful further evidence would be the queue reconciliation or logs showing how the 27 tickets were cleared, the current calibration certificate and engineer-approved lot release for any claimed dispatch, shipment records, and confirmation of BX8 installation and rollout approval. A current regional quality decision would resolve the remaining policy question. The available records are historical and do not establish Cinder Cement\u2019s present operational status beyond the reported events and decisions above.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_022387d3b82ecc5f0ded29633582b7f8",
+          "ev_2ffc8fa8623e71c9d99f739d862b9851",
+          "ev_63ec6890855ee2f22033b8f9940c6f8c",
+          "ev_91346ffab4517421bc24bd0d9c9a1792",
+          "ev_9a6c1e4cf21a12c07c574545a52cdb36",
+          "ev_bdaffb368392e42347a52d3e509e31af"
+        ]
+      }
+    ]
+  },
+  {
+    "case": "cinder",
+    "arm": "candidate",
+    "status": "completed",
+    "words": 373,
+    "prompt_bytes": 17648,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "Cinder Cement\u2019s recorded direction is to use separate lot certificates, with dispatch controlled by calibration and engineer approval. The records show progress in dispatch planning and pilot ticketing, but do not establish a customer shipment or approval for a general rollout.",
+          "conditions": [],
+          "uncertainty": [
+            "These are historical records through November 15, 2026; they do not establish Cinder Cement\u2019s later operating status."
+          ],
+          "basis": [
+            "frozen-1-v1",
+            "frozen-2-v1",
+            "frozen-3-v1",
+            "frozen-5-v1"
+          ]
+        },
+        {
+          "state_answer": "frozen-1-v1"
+        },
+        {
+          "state_answer": "frozen-0-v1"
+        },
+        {
+          "state_answer": "frozen-2-v1"
+        },
+        {
+          "state_answer": "frozen-3-v1"
+        },
+        {
+          "state_answer": "frozen-4-v1"
+        },
+        {
+          "state_answer": "frozen-5-v1"
+        },
+        {
+          "factual": true,
+          "claim": "The most useful further evidence would establish whether the reported queue clearance occurred, which recovery route was used, and whether any lot was released and shipped. Installation and rollout records would clarify the status of scanner BX8 and wider ticketing.",
+          "conditions": [
+            "Queue logs and a reconciliation record could verify the 27-ticket outcome and recovery route.",
+            "Current calibration and engineer-approved lot-release records, paired with dispatch or customer shipment records, could establish whether external dispatch occurred.",
+            "Installation and rollout approval records could settle whether BX8 moved beyond selection and pilot tickets. A regional quality-policy decision would clarify the remaining policy question without changing the recorded lot-certificate selection."
+          ],
+          "uncertainty": [
+            "The visible records do not independently verify queue clearance, identify the route used, or confirm shipment, scanner installation, or general-rollout approval."
+          ],
+          "basis": [
+            "frozen-0-v1",
+            "frozen-1-v1",
+            "frozen-2-v1",
+            "frozen-3-v1",
+            "frozen-5-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "The answer covers the issued historical records. Reconciliation coverage is incomplete, so it does not claim independently verified execution or a later current status."
+    },
+    "segments": [
+      {
+        "text": "Cinder Cement\u2019s recorded direction is to use separate lot certificates, with dispatch controlled by calibration and engineer approval. The records show progress in dispatch planning and pilot ticketing, but do not establish a customer shipment or approval for a general rollout. These are historical records through November 15, 2026; they do not establish Cinder Cement\u2019s later operating status.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_022387d3b82ecc5f0ded29633582b7f8",
+          "ev_2ffc8fa8623e71c9d99f739d862b9851",
+          "ev_63ec6890855ee2f22033b8f9940c6f8c",
+          "ev_bdaffb368392e42347a52d3e509e31af"
+        ]
+      },
+      {
+        "text": "The coordinator later reported all 27 dispatch-planning tickets cleared. The record does not identify the recovery route used or independently verify the clearance. Cleared tickets are not confirmed customer shipments.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_63ec6890855ee2f22033b8f9940c6f8c"
+        ]
+      },
+      {
+        "text": "Bulk replay required validated patch P12 and a reviewed reconciliation preview. Alternatively, operators could replay three queue tickets at a time without P12. Bulk replay without P12 was expected to repeat failures. This was software queue recovery, not physical kiln operation.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_9a6c1e4cf21a12c07c574545a52cdb36"
+        ]
+      },
+      {
+        "text": "Cinder Cement selected separate lot certificates over the earlier pooled-certificate proposal. The wider regional quality policy remained undecided; that did not reopen the lot-certificate choice.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_022387d3b82ecc5f0ded29633582b7f8"
+        ]
+      },
+      {
+        "text": "External dispatch requires both a current scale-calibration certificate and the engineer-approved lot release. Without lot release, material is restricted to internal laboratory sampling. These are stated conditions, not proof of a dispatched lot.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_bdaffb368392e42347a52d3e509e31af"
+        ]
+      },
+      {
+        "text": "The operator note was reported published. Engineer dispatch sign-off was not a condition of note publication; it is required for dispatch. The record does not establish a completed dispatch.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_91346ffab4517421bc24bd0d9c9a1792"
+        ]
+      },
+      {
+        "text": "Scanner BX8 was selected, but installation remained unconfirmed. Five pilot tickets were reportedly printed; neither customer shipment nor general-rollout approval was confirmed. An earlier test generated 900 synthetic tickets, not cement shipments.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_2ffc8fa8623e71c9d99f739d862b9851"
+        ]
+      },
+      {
+        "text": "The most useful further evidence would establish whether the reported queue clearance occurred, which recovery route was used, and whether any lot was released and shipped. Installation and rollout records would clarify the status of scanner BX8 and wider ticketing. Queue logs and a reconciliation record could verify the 27-ticket outcome and recovery route. Current calibration and engineer-approved lot-release records, paired with dispatch or customer shipment records, could establish whether external dispatch occurred. Installation and rollout approval records could settle whether BX8 moved beyond selection and pilot tickets. A regional quality-policy decision would clarify the remaining policy question without changing the recorded lot-certificate selection. The visible records do not independently verify queue clearance, identify the route used, or confirm shipment, scanner installation, or general-rollout approval.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_022387d3b82ecc5f0ded29633582b7f8",
+          "ev_2ffc8fa8623e71c9d99f739d862b9851",
+          "ev_63ec6890855ee2f22033b8f9940c6f8c",
+          "ev_9a6c1e4cf21a12c07c574545a52cdb36",
+          "ev_bdaffb368392e42347a52d3e509e31af"
+        ]
+      }
+    ]
+  },
+  {
+    "case": "meridian",
+    "arm": "baseline",
+    "status": "completed",
+    "words": 259,
+    "prompt_bytes": 17020,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "Meridian Compute has reported limited progress: an operator reported replaying 14 blocked export jobs, two pilot workspaces reported successful exports, and a migration note was reported published. These reports do not establish customer delivery, completed customer migration, general rollout, or an all-workspace migration total.",
+          "conditions": [
+            "The route used for the 14 replays was not recorded.",
+            "A historical prototype produced 320 synthetic exports; those were not customer migrations."
+          ],
+          "uncertainty": [
+            "Customer delivery was not independently verified, and general rollout and the all-workspace migration total remain unconfirmed."
+          ],
+          "basis": [
+            "frozen-1-v1",
+            "frozen-4-v1",
+            "frozen-5-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The direction includes a settled choice to pin artifacts by per-project digest instead of floating label. The wider change-approval framework remains unsettled. Customer cutover requires rollout-owner approval, which the records do not establish was granted.",
+          "conditions": [
+            "Publishing the migration note did not require rollout-owner approval.",
+            "Customer export release requires both a recipient allowlist entry and a checksum acknowledgement; without acknowledgement, the artifact remains quarantined for internal preview."
+          ],
+          "uncertainty": [
+            "The records do not establish an approved cutover or completed external export release."
+          ],
+          "basis": [
+            "frozen-2-v1",
+            "frozen-3-v1",
+            "frozen-4-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The records identify two ways to replay blocked export jobs. Bulk replay required deduplication fix Q6 and a verified checkpoint; alternatively, one workspace could be replayed per run with a receipt check, without Q6. Evidence of the route actually used would materially clarify the reported 14 replays. Release and cutover acknowledgements, customer delivery receipts, and a verified rollout or migration total would clarify how far the reported pilot progress extended.",
+          "conditions": [
+            "Bulk replay without Q6 was expected to duplicate exports."
+          ],
+          "uncertainty": [
+            "The actual replay route is unknown; the listed approvals, receipts, and totals have not been established by these records."
+          ],
+          "basis": [
+            "frozen-0-v1",
+            "frozen-1-v1",
+            "frozen-3-v1",
+            "frozen-4-v1",
+            "frozen-5-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "This answer covers the supplied Meridian Compute records. Their reconciliation coverage is incomplete, so the stated gaps are limits of these records, not claims that the events did not occur."
+    },
+    "segments": [
+      {
+        "text": "Meridian Compute has reported limited progress: an operator reported replaying 14 blocked export jobs, two pilot workspaces reported successful exports, and a migration note was reported published. These reports do not establish customer delivery, completed customer migration, general rollout, or an all-workspace migration total. The route used for the 14 replays was not recorded. A historical prototype produced 320 synthetic exports; those were not customer migrations. Customer delivery was not independently verified, and general rollout and the all-workspace migration total remain unconfirmed.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_1fdc1e58c809a1b02a7eda573cadc274",
+          "ev_66da96d8947960de82b4f3c313a83279",
+          "ev_7303b8e0b7bfaef4beceddda55f63b41"
+        ]
+      },
+      {
+        "text": "The direction includes a settled choice to pin artifacts by per-project digest instead of floating label. The wider change-approval framework remains unsettled. Customer cutover requires rollout-owner approval, which the records do not establish was granted. Publishing the migration note did not require rollout-owner approval. Customer export release requires both a recipient allowlist entry and a checksum acknowledgement; without acknowledgement, the artifact remains quarantined for internal preview. The records do not establish an approved cutover or completed external export release.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_1fdc1e58c809a1b02a7eda573cadc274",
+          "ev_49a055f5bfdb8663f6d63e1e4c47cb8e",
+          "ev_c571fc1ed259b3e36e054c724d8f7826"
+        ]
+      },
+      {
+        "text": "The records identify two ways to replay blocked export jobs. Bulk replay required deduplication fix Q6 and a verified checkpoint; alternatively, one workspace could be replayed per run with a receipt check, without Q6. Evidence of the route actually used would materially clarify the reported 14 replays. Release and cutover acknowledgements, customer delivery receipts, and a verified rollout or migration total would clarify how far the reported pilot progress extended. Bulk replay without Q6 was expected to duplicate exports. The actual replay route is unknown; the listed approvals, receipts, and totals have not been established by these records.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_1fdc1e58c809a1b02a7eda573cadc274",
+          "ev_49a055f5bfdb8663f6d63e1e4c47cb8e",
+          "ev_66da96d8947960de82b4f3c313a83279",
+          "ev_7303b8e0b7bfaef4beceddda55f63b41",
+          "ev_b97668e8618113036ff2ec9e0d3cedcb"
+        ]
+      }
+    ]
+  },
+  {
+    "case": "meridian",
+    "arm": "candidate",
+    "status": "completed",
+    "words": 295,
+    "prompt_bytes": 17381,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "Meridian Compute\u2019s records show pilot export progress and a selected artifact-pinning approach, but do not establish a general rollout or completed customer migration.",
+          "conditions": [],
+          "uncertainty": [
+            "The available records do not confirm an all-workspace migration total, customer cutover approval, or completed external delivery."
+          ],
+          "basis": [
+            "frozen-5-v1",
+            "frozen-2-v1",
+            "frozen-4-v1",
+            "frozen-3-v1"
+          ]
+        },
+        {
+          "state_answer": "frozen-5-v1"
+        },
+        {
+          "state_answer": "frozen-1-v1"
+        },
+        {
+          "state_answer": "frozen-0-v1"
+        },
+        {
+          "state_answer": "frozen-2-v1"
+        },
+        {
+          "state_answer": "frozen-3-v1"
+        },
+        {
+          "state_answer": "frozen-4-v1"
+        },
+        {
+          "factual": true,
+          "claim": "The most useful further evidence would be the replay route and receipts, proof of customer delivery, rollout-owner cutover approval, and a current rollout or migration count.",
+          "conditions": [
+            "The replay route matters because bulk replay required fix Q6 and a verified checkpoint, while one-workspace-at-a-time replay required receipt checks.",
+            "Evidence of a recipient allowlist entry and checksum acknowledgement would help establish whether a customer export was released."
+          ],
+          "uncertainty": [
+            "The wider change-approval framework also remains unsettled in these records. The records do not show whether these further items exist elsewhere."
+          ],
+          "basis": [
+            "frozen-0-v1",
+            "frozen-1-v1",
+            "frozen-2-v1",
+            "frozen-3-v1",
+            "frozen-4-v1",
+            "frozen-5-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "This answer covers the supplied historical records. Their reconciliation is incomplete, so the records do not by themselves establish Meridian Compute\u2019s company-wide status as of today."
+    },
+    "segments": [
+      {
+        "text": "Meridian Compute\u2019s records show pilot export progress and a selected artifact-pinning approach, but do not establish a general rollout or completed customer migration. The available records do not confirm an all-workspace migration total, customer cutover approval, or completed external delivery.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_1fdc1e58c809a1b02a7eda573cadc274",
+          "ev_49a055f5bfdb8663f6d63e1e4c47cb8e",
+          "ev_66da96d8947960de82b4f3c313a83279",
+          "ev_c571fc1ed259b3e36e054c724d8f7826"
+        ]
+      },
+      {
+        "text": "Two pilot workspaces reported successful exports; general rollout and an all-workspace migration total remained unconfirmed. A historical prototype produced 320 synthetic exports; those were not customer migrations.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_66da96d8947960de82b4f3c313a83279"
+        ]
+      },
+      {
+        "text": "The operator later reported 14 blocked export jobs replayed. The exact route was unrecorded and customer delivery was not independently verified. A successful replay is not proof of completed customer migration.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_7303b8e0b7bfaef4beceddda55f63b41"
+        ]
+      },
+      {
+        "text": "Bulk replay required deduplication fix Q6 and a verified checkpoint. The alternative was replaying one workspace per run with a receipt check, without Q6. Bulk replay without Q6 was expected to duplicate exports.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_b97668e8618113036ff2ec9e0d3cedcb"
+        ]
+      },
+      {
+        "text": "Per-project artifact digests were selected over floating labels. The wider change-approval framework remained unsettled; the narrower pinning choice was not reopened.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_c571fc1ed259b3e36e054c724d8f7826"
+        ]
+      },
+      {
+        "text": "Customer export release requires both a recipient allowlist entry and a checksum acknowledgement. Without acknowledgement the artifact remains quarantined for internal preview. These conditions do not establish a completed external release.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_49a055f5bfdb8663f6d63e1e4c47cb8e"
+        ]
+      },
+      {
+        "text": "The migration note was reported published. Rollout-owner approval is required for customer cutover, not publication of the note. The record does not establish that cutover was approved.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_1fdc1e58c809a1b02a7eda573cadc274"
+        ]
+      },
+      {
+        "text": "The most useful further evidence would be the replay route and receipts, proof of customer delivery, rollout-owner cutover approval, and a current rollout or migration count. The replay route matters because bulk replay required fix Q6 and a verified checkpoint, while one-workspace-at-a-time replay required receipt checks. Evidence of a recipient allowlist entry and checksum acknowledgement would help establish whether a customer export was released. The wider change-approval framework also remains unsettled in these records. The records do not show whether these further items exist elsewhere.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_1fdc1e58c809a1b02a7eda573cadc274",
+          "ev_49a055f5bfdb8663f6d63e1e4c47cb8e",
+          "ev_66da96d8947960de82b4f3c313a83279",
+          "ev_7303b8e0b7bfaef4beceddda55f63b41",
+          "ev_b97668e8618113036ff2ec9e0d3cedcb",
+          "ev_c571fc1ed259b3e36e054c724d8f7826"
+        ]
+      }
+    ]
+  }
+]

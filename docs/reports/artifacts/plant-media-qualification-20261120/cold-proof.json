@@ -1,0 +1,9 @@
+{
+  "actual_correction_state_complete": true,
+  "actual_product_ask_complete": true,
+  "fresh_process_model_disabled_cold": true,
+  "original_bytes_and_current_state_exact": true,
+  "original_receipt_unchanged": true,
+  "slack_native_intake_still_failed": true,
+  "cold_helper_changes": "Path constructor and strict JSON decoding of PrincipalContext; original failed helpers/logs retained; zero new model calls."
+}

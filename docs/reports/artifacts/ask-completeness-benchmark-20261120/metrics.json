@@ -1,0 +1,128 @@
+{
+  "critical_completeness_passed": false,
+  "supported_accuracy_passed": true,
+  "length_passed": false,
+  "samples": [
+    {
+      "sample_id": "alpen-overview-1",
+      "critical": {
+        "a-bulk": "retained",
+        "a-alternative": "retained",
+        "a-outcome": "retained",
+        "a-pinning": "retained",
+        "a-upgrade": "retained",
+        "a-direction": "retained",
+        "a-qa": "retained",
+        "a-bridge": "retained"
+      },
+      "details": {
+        "a-batch-size": "retained",
+        "a-tag-offer": "retained",
+        "a-version": "retained"
+      },
+      "critical_complete": true,
+      "accuracy_reviewed": true,
+      "unsupported_claims": [],
+      "words": 788,
+      "word_target": 500,
+      "length_passed": false
+    },
+    {
+      "sample_id": "alpen-overview-2",
+      "critical": {
+        "a-bulk": "retained",
+        "a-alternative": "retained",
+        "a-outcome": "retained",
+        "a-pinning": "omitted",
+        "a-upgrade": "retained",
+        "a-direction": "retained",
+        "a-qa": "retained",
+        "a-bridge": "omitted"
+      },
+      "details": {
+        "a-batch-size": "omitted",
+        "a-tag-offer": "retained",
+        "a-version": "omitted"
+      },
+      "critical_complete": false,
+      "accuracy_reviewed": true,
+      "unsupported_claims": [],
+      "words": 498,
+      "word_target": 500,
+      "length_passed": true
+    },
+    {
+      "sample_id": "alpen-recovery-pinning-1",
+      "critical": {
+        "a-bulk": "retained",
+        "a-alternative": "retained",
+        "a-batch-size": "retained",
+        "a-outcome": "retained",
+        "a-pinning": "retained"
+      },
+      "details": {},
+      "critical_complete": true,
+      "accuracy_reviewed": true,
+      "unsupported_claims": [],
+      "words": 197,
+      "word_target": 250,
+      "length_passed": true
+    },
+    {
+      "sample_id": "alpen-qa-upgrade-1",
+      "critical": {
+        "a-qa": "retained",
+        "a-tag-offer": "retained",
+        "a-version": "retained",
+        "a-upgrade": "retained"
+      },
+      "details": {
+        "a-pinning": "omitted"
+      },
+      "critical_complete": true,
+      "accuracy_reviewed": true,
+      "unsupported_claims": [],
+      "words": 361,
+      "word_target": 300,
+      "length_passed": false
+    },
+    {
+      "sample_id": "marlow-overview-1",
+      "critical": {
+        "m-quantity": "retained",
+        "m-options": "retained",
+        "m-entry": "retained",
+        "m-dispatch": "retained",
+        "m-choice": "retained",
+        "m-scope": "retained"
+      },
+      "details": {},
+      "critical_complete": true,
+      "accuracy_reviewed": true,
+      "unsupported_claims": [],
+      "words": 279,
+      "word_target": 250,
+      "length_passed": false
+    },
+    {
+      "sample_id": "vela-overview-1",
+      "critical": {
+        "v-options": "retained",
+        "v-cutover": "retained",
+        "v-choice": "retained",
+        "v-correction": "retained",
+        "v-pilot": "retained",
+        "v-scope": "retained"
+      },
+      "details": {},
+      "critical_complete": true,
+      "accuracy_reviewed": true,
+      "unsupported_claims": [],
+      "words": 287,
+      "word_target": 250,
+      "length_passed": false
+    }
+  ],
+  "method": "Executing-agent/source-based annotations with exact answer witnesses; no reviewer model or keyword score.",
+  "limitation": "Small source-curated suite; staff validation and statistical reliability are unproved."
+}

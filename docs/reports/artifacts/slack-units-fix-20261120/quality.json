@@ -1,0 +1,29 @@
+{
+  "original": {
+    "passed_critical_meaning": true,
+    "word_count": 258,
+    "factual_segments_cited": true,
+    "judgment": "Source-based coding-assistant assessment of frozen criteria, not an independent model reviewer or general reliability guarantee.",
+    "state_entries_supplied": 0,
+    "raw_originals_supplied": 10,
+    "correction_rule_present": true
+  },
+  "state": {
+    "passed_critical_meaning": true,
+    "word_count": 218,
+    "factual_segments_cited": true,
+    "judgment": "Source-based coding-assistant assessment of frozen criteria, not an independent model reviewer or general reliability guarantee.",
+    "state_entries_supplied": 5,
+    "raw_originals_supplied": 9,
+    "correction_rule_present": true
+  },
+  "unseen": {
+    "passed_critical_meaning": true,
+    "word_count": 52,
+    "factual_segments_cited": true,
+    "judgment": "Source-based coding-assistant assessment of frozen criteria, not an independent model reviewer or general reliability guarantee.",
+    "state_entries_supplied": 5,
+    "raw_originals_supplied": 10,
+    "correction_rule_present": true
+  }
+}

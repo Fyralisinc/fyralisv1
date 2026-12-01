@@ -23,10 +23,11 @@ class OutcomeModel:
     def __init__(self):
         self.requests = []
         self.uncited = False
+        self.search_initially = True
 
     def deliberate(self, request):
         self.requests.append(request)
-        if not request.search_results:
+        if not request.search_results and self.search_initially:
             return SemanticTurnResponse(
                 calls=(
                     SearchCall(
@@ -39,7 +40,10 @@ class OutcomeModel:
                     ),
                 )
             )
-        sources = [e for r in request.search_results for e in r.results.visible_evidence]
+        sources = [
+            *request.context.visible_evidence,
+            *(e for r in request.search_results for e in r.results.visible_evidence),
+        ]
         sources.sort(key=lambda item: "audit correction" not in item.content)
         source = next(
             (

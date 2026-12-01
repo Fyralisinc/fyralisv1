@@ -1,0 +1,45 @@
+{
+  "contracts": {
+    "command": [
+      "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.venv/bin/python",
+      "scripts/check_contract_snapshot.py"
+    ],
+    "exit_code": 0,
+    "output": "contracts: PASS\n"
+  },
+  "architecture": {
+    "command": [
+      "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.venv/bin/python",
+      "scripts/check_architecture.py"
+    ],
+    "exit_code": 0,
+    "output": "architecture: PASS\n"
+  },
+  "typing": {
+    "command": [
+      "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.venv/bin/python",
+      "-m",
+      "mypy",
+      "src/fyralis/semantic_loop/prompts.py",
+      "src/fyralis/providers/state_source_support.py",
+      "src/fyralis/providers/codex_cli.py"
+    ],
+    "exit_code": 0,
+    "output": "Success: no issues found in 3 source files\n"
+  },
+  "lint": {
+    "command": [
+      "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.venv/bin/python",
+      "-m",
+      "ruff",
+      "check",
+      "src/fyralis/semantic_loop/prompts.py",
+      "src/fyralis/providers/state_source_support.py",
+      "tests/providers/test_source_claim_precision.py",
+      "tests/providers/test_state_source_support.py",
+      "tests/providers/test_native_belief_search.py"
+    ],
+    "exit_code": 0,
+    "output": "All checks passed!\n"
+  }
+}

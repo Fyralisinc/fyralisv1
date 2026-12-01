@@ -36,7 +36,9 @@ class RawObjectLineageV1(Contract):
 
 class SourceContainerClaimV1(Contract):
     claim_kind: Literal["source_container"] = "source_container"
-    reference_namespace: Literal["slack.channel.id", "notion.page.id"]
+    reference_namespace: Literal[
+        "slack.channel.id", "notion.page.id", "fireflies.transcript.id", "web.url"
+    ]
     reference_value: NonBlank
     display_name: NonBlank
     object_kind: Literal["other", "document"]
@@ -73,15 +75,58 @@ class NotionDocumentObservationPayloadV1(Contract):
     truncated: bool
 
 
+class NotionDocumentObservationPayloadV2(Contract):
+    """Page lifecycle capture; old notion_document payload bytes remain unchanged."""
+
+    kind: Literal["notion_document_v2"] = "notion_document_v2"
+    page_id: NonBlank
+    title: NonBlank
+    blocks: tuple[NotionBlockObservationV1, ...]
+    truncated: bool
+    is_deleted: bool = Field(default=False, exclude_if=lambda value: not value)
+
+    @model_validator(mode="after")
+    def lifecycle_shape(self) -> "NotionDocumentObservationPayloadV2":
+        if self.is_deleted:
+            if self.blocks or self.truncated:
+                raise ValueError("deleted Notion page carries metadata only, without blocks")
+        elif not self.blocks:
+            raise ValueError("active Notion page requires complete captured blocks")
+        return self
+
+
+class FirefliesTranscriptObservationPayloadV1(Contract):
+    kind: Literal["fireflies_transcript"] = "fireflies_transcript"
+    transcript_id: NonBlank
+    title: NonBlank
+    host_email: NonBlank | None
+    participants: tuple[NonBlank, ...]
+    blocks: Annotated[tuple[NotionBlockObservationV1, ...], Field(min_length=1)]
+    duration_minutes: Annotated[int, Field(ge=0)] | None
+    truncated: bool
+
+
+class WebDocumentObservationPayloadV1(Contract):
+    kind: Literal["web_document"] = "web_document"
+    url: NonBlank
+    title: NonBlank
+    blocks: Annotated[tuple[NotionBlockObservationV1, ...], Field(min_length=1)]
+    truncated: bool
+
+
 ObservationPayloadV1 = Annotated[
-    SlackMessageObservationPayloadV1 | NotionDocumentObservationPayloadV1,
+    SlackMessageObservationPayloadV1
+    | NotionDocumentObservationPayloadV1
+    | NotionDocumentObservationPayloadV2
+    | FirefliesTranscriptObservationPayloadV1
+    | WebDocumentObservationPayloadV1,
     Field(discriminator="kind"),
 ]
 
 
 class NormalizedObservationV1(Contract):
     schema_version: Literal[1] = 1
-    source_type: Literal["slack", "notion"]
+    source_type: Literal["slack", "notion", "fireflies", "web"]
     authority_assertion: TrialSourceAuthorityAssertionV1
     provider_item_id: NonBlank
     provider_revision_id: NonBlank
@@ -141,9 +186,16 @@ class NormalizedObservationV1(Contract):
             expected_event = f"slack:{expected_item}:{self.provider_revision_id}"
             if self.provider_item_id != expected_item or self.immutable_event_id != expected_event:
                 raise ValueError("Slack observation identity does not match its payload")
-        else:
-            if not isinstance(self.payload, NotionDocumentObservationPayloadV1):
+        elif self.source_type == "notion":
+            if not isinstance(
+                self.payload,
+                (NotionDocumentObservationPayloadV1, NotionDocumentObservationPayloadV2),
+            ):
                 raise ValueError("Notion observation requires Notion payload")
+            if isinstance(self.payload, NotionDocumentObservationPayloadV2) != (
+                self.normalizer_version == "trial-notion-normalizer-v2"
+            ):
+                raise ValueError("Notion lifecycle payload requires the v2 normalizer contract")
             if (
                 self.container_claim.reference_namespace != "notion.page.id"
                 or self.container_claim.object_kind != "document"
@@ -156,6 +208,33 @@ class NormalizedObservationV1(Contract):
                 or self.immutable_event_id != expected_event
             ):
                 raise ValueError("Notion observation identity does not match its payload")
+        elif self.source_type == "fireflies":
+            if not isinstance(self.payload, FirefliesTranscriptObservationPayloadV1):
+                raise ValueError("Fireflies observation requires transcript payload")
+            if (
+                self.container_claim.reference_namespace != "fireflies.transcript.id"
+                or self.container_claim.object_kind != "document"
+                or self.container_claim.reference_value != self.payload.transcript_id
+            ):
+                raise ValueError("Fireflies observation requires transcript claim")
+            expected_event = f"fireflies:{self.payload.transcript_id}:{self.provider_revision_id}"
+            if (
+                self.provider_item_id != self.payload.transcript_id
+                or self.immutable_event_id != expected_event
+            ):
+                raise ValueError("Fireflies observation identity does not match its payload")
+        else:
+            if not isinstance(self.payload, WebDocumentObservationPayloadV1):
+                raise ValueError("Web observation requires web document payload")
+            if (
+                self.container_claim.reference_namespace != "web.url"
+                or self.container_claim.object_kind != "document"
+                or self.container_claim.reference_value != self.payload.url
+            ):
+                raise ValueError("Web observation requires URL claim")
+            expected_event = f"web:{self.provider_item_id}:{self.provider_revision_id}"
+            if self.immutable_event_id != expected_event:
+                raise ValueError("Web observation identity does not match its payload")
         return self
 
 

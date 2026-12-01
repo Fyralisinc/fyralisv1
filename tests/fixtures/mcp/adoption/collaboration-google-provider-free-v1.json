@@ -1,0 +1,47 @@
+{
+  "schema_version": "collaboration-google-provider-free-qualification-v1",
+  "qualification_level": "provider_free",
+  "parity_proven": false,
+  "sources": [
+    {
+      "source": "gmail",
+      "profiles": {"gmail": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+      "shadow_capabilities": ["connection", "resource_discovery", "item_hydration", "fresh_retrieval"]
+    },
+    {
+      "source": "google_calendar",
+      "profiles": {"calendar": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+      "shadow_capabilities": ["connection", "resource_discovery", "item_hydration", "fresh_retrieval"]
+    },
+    {
+      "source": "google_drive",
+      "profiles": {
+        "docs": "3333333333333333333333333333333333333333333333333333333333333333",
+        "drive": "2222222222222222222222222222222222222222222222222222222222222222",
+        "people": "1111111111111111111111111111111111111111111111111111111111111111",
+        "sheets": "4444444444444444444444444444444444444444444444444444444444444444"
+      },
+      "shadow_capabilities": ["connection", "item_hydration", "fresh_retrieval"]
+    },
+    {
+      "source": "notion",
+      "profiles": {"notion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+      "shadow_capabilities": ["connection", "resource_discovery", "item_hydration", "fresh_retrieval"]
+    },
+    {
+      "source": "slack",
+      "profiles": {"slack": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+      "shadow_capabilities": ["connection", "resource_discovery", "item_hydration", "fresh_retrieval"]
+    }
+  ],
+  "excluded_for_every_source": [
+    "historical_backfill",
+    "incremental_scan",
+    "live_wakeup",
+    "attachments",
+    "reconciliation",
+    "deletion_revocation"
+  ],
+  "canonical_writer": "shared_pipeline",
+  "active_acquisition_owner": "native"
+}

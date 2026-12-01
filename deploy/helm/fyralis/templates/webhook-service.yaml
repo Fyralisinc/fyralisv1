@@ -1,0 +1,21 @@
+{{- $config := .Values.roles.webhookApi -}}
+{{- $active := and $config.enabled .Values.gates.sourceIntake (gt (int $config.replicas) 0) -}}
+{{- if $active }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "fyralis.resourceName" (dict "root" . "suffix" "webhook-api") }}
+  labels:
+    {{- include "fyralis.labels" . | nindent 4 }}
+    fyralis.io/role: "webhook-api"
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "fyralis.selectorLabels" . | nindent 4 }}
+    fyralis.io/role: "webhook-api"
+  ports:
+    - name: http
+      port: {{ $config.runtime.servicePort }}
+      targetPort: {{ $config.runtime.listenPort }}
+      protocol: TCP
+{{- end }}

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from contextlib import AbstractContextManager
 from datetime import datetime
 from typing import Any, Protocol, cast
 
@@ -20,6 +21,7 @@ from fyralis.evidence.document_types import (
     DocumentCitationMetadata,
     DocumentEntitlement,
     DocumentEntitlementReceipt,
+    DocumentHeadLineage,
     DocumentIngestReceipt,
     DocumentManifest,
     DocumentManifestSection,
@@ -52,11 +54,63 @@ from fyralis.foundation import (
     TenantId,
 )
 
-ConnectionFactory = Callable[[], Connection[Any]]
+ConnectionFactory = Callable[[], AbstractContextManager[Connection[Any]]]
 
 
 class FaultInjector(Protocol):
     def hit(self, point: str) -> None: ...
+
+
+def verify_current_document_revision(
+    connect: ConnectionFactory,
+    revision: NormalizedDocumentRevision,
+) -> DocumentIngestReceipt | None:
+    """Verify semantic identity for an independent current-policy reattestation.
+
+    Does not change immutable content, its access history, the document head or entitlement.
+    A caller must separately prove and commit its current mutable source authorization.
+    """
+    occurrence = revision.occurrence
+    with (
+        connect() as connection,
+        connection.transaction(),
+        connection.cursor(row_factory=dict_row) as cursor,
+    ):
+        _advisory_lock(
+            cursor,
+            f"document:{occurrence.tenant_id}:{occurrence.source_instance_id}:{occurrence.document_key}",
+        )
+        stored = _load_revision_row(cursor, revision)
+        if stored is None:
+            return None
+        head = _load_document_head_for_update(cursor, revision)
+        if head is None or head["current_revision_key"] != occurrence.revision_key:
+            raise DocumentHeadConflict(
+                "policy reattestation requires the exact current document revision"
+            )
+        expected = {
+            "revision_order": occurrence.revision_order,
+            "title": occurrence.title,
+            "source_locator": occurrence.source_locator,
+            "mime_type": occurrence.mime_type,
+            "source_created_at": occurrence.source_created_at,
+            "source_updated_at": occurrence.source_updated_at,
+            "author_locator": occurrence.author_locator,
+            "raw_content_digest": occurrence.raw_content_digest,
+            "normalized_content_digest": revision.normalized_content_digest,
+            "normalizer_policy_id": revision.normalizer_policy_id,
+            "normalizer_policy_digest": revision.normalizer_policy_digest,
+            "manifest_digest": document_manifest_digest(revision),
+            "is_deleted": occurrence.is_deleted,
+        }
+        if any(stored[name] != value for name, value in expected.items()):
+            raise DocumentRevisionConflict(
+                "document policy reattestation changed immutable semantic content"
+            )
+        original = _load_original_revision_receipt(cursor, revision)
+        if original is None:
+            raise RuntimeError("verified document revision lacks its original receipt")
+        return _ingest_receipt_from_row(cursor, original)
 
 
 def append_document_revision(
@@ -165,6 +219,27 @@ def append_document_revision(
             ),
         )
         _hit(fault_injector, "after_document_revision_insert")
+        if occurrence.attributes:
+            cursor.executemany(
+                """
+                INSERT INTO evidence.document_revision_attributes (
+                    tenant_id, source_instance_id, document_key, revision_key,
+                    attribute_key, attribute_value
+                ) VALUES (%s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    (
+                        str(occurrence.tenant_id),
+                        str(occurrence.source_instance_id),
+                        occurrence.document_key,
+                        occurrence.revision_key,
+                        key,
+                        value,
+                    )
+                    for key, value in occurrence.attributes
+                ),
+            )
+        _hit(fault_injector, "after_document_revision_attributes")
 
         inserted: list[Evidence] = []
         active_rows: list[tuple[Any, ...]] = []
@@ -376,7 +451,67 @@ def append_document_entitlement(
     document_key: str,
     entitlement: DocumentEntitlement,
     command_id: str,
+    *,
+    legacy_command_id: str | None = None,
 ) -> DocumentEntitlementReceipt:
+    receipt = _append_document_entitlement(
+        connect,
+        clock,
+        fault_injector,
+        tenant_id,
+        source_instance_id,
+        document_key,
+        entitlement,
+        command_id,
+        required_current_attribute=None,
+        legacy_command_id=legacy_command_id,
+    )
+    if receipt is None:
+        raise RuntimeError("unconditional document entitlement was not applied")
+    return receipt
+
+
+def append_document_entitlement_if_current_attribute(
+    connect: ConnectionFactory,
+    clock: Clock,
+    fault_injector: FaultInjector | None,
+    tenant_id: TenantId,
+    source_instance_id: SourceInstanceId,
+    document_key: str,
+    entitlement: DocumentEntitlement,
+    command_id: str,
+    *,
+    attribute_key: str,
+    attribute_value: str,
+) -> DocumentEntitlementReceipt | None:
+    if not attribute_key.strip() or not attribute_value.strip():
+        raise ValueError("required current document attribute cannot be blank")
+    return _append_document_entitlement(
+        connect,
+        clock,
+        fault_injector,
+        tenant_id,
+        source_instance_id,
+        document_key,
+        entitlement,
+        command_id,
+        required_current_attribute=(attribute_key, attribute_value),
+    )
+
+
+def _append_document_entitlement(
+    connect: ConnectionFactory,
+    clock: Clock,
+    fault_injector: FaultInjector | None,
+    tenant_id: TenantId,
+    source_instance_id: SourceInstanceId,
+    document_key: str,
+    entitlement: DocumentEntitlement,
+    command_id: str,
+    *,
+    required_current_attribute: tuple[str, str] | None,
+    legacy_command_id: str | None = None,
+) -> DocumentEntitlementReceipt | None:
     if not command_id.strip() or not document_key.strip():
         raise ValueError("document entitlement command and key cannot be blank")
     active = entitlement.capability.value != "unavailable"
@@ -405,6 +540,16 @@ def append_document_entitlement(
             (str(tenant_id), command_id),
         )
         existing = cursor.fetchone()
+        if existing is None and legacy_command_id is not None:
+            # The old connector command omitted the source namespace. Its immutable
+            # receipt is a replay basis only when it names this exact source/document.
+            cursor.execute(
+                "SELECT * FROM evidence.document_entitlement_receipts "
+                "WHERE tenant_id=%s AND command_id=%s AND source_instance_id=%s "
+                "AND document_key=%s",
+                (str(tenant_id), legacy_command_id, str(source_instance_id), document_key),
+            )
+            existing = cursor.fetchone()
         if existing is not None:
             same_target = (
                 existing["source_instance_id"] == str(source_instance_id)
@@ -416,17 +561,68 @@ def append_document_entitlement(
                 legacy_digest,
             }:
                 raise DocumentCommandConflict("entitlement command replay changed its payload")
+            if existing["command_id"] != command_id:
+                # Alias the original effect, not the current entitlement state. An old
+                # observation replay must not undo a later revocation or grant.
+                existing = dict(existing) | {
+                    "command_id": command_id,
+                    "request_digest": request_digest,
+                    "committed_at": now,
+                }
+                cursor.execute(
+                    "INSERT INTO evidence.document_entitlement_receipts "
+                    "(tenant_id,command_id,request_digest,source_instance_id,document_key,"
+                    "entitlement_version,changed,committed_at) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
+                    tuple(
+                        existing[key]
+                        for key in (
+                            "tenant_id",
+                            "command_id",
+                            "request_digest",
+                            "source_instance_id",
+                            "document_key",
+                            "entitlement_version",
+                            "changed",
+                            "committed_at",
+                        )
+                    ),
+                )
+                _hit(fault_injector, "after_document_entitlement_receipt")
             return _entitlement_receipt_from_row(existing)
         cursor.execute(
             """
-            SELECT 1 FROM evidence.document_heads
+            SELECT current_revision_key FROM evidence.document_heads
             WHERE tenant_id = %s AND source_instance_id = %s AND document_key = %s
             FOR UPDATE
             """,
             (str(tenant_id), str(source_instance_id), document_key),
         )
-        if cursor.fetchone() is None:
+        head = cursor.fetchone()
+        if head is None:
             raise DocumentHeadConflict("cannot update entitlement for an unknown document")
+        if required_current_attribute is not None:
+            cursor.execute(
+                """
+                SELECT 1
+                FROM evidence.document_revision_attributes
+                WHERE tenant_id = %s
+                  AND source_instance_id = %s
+                  AND document_key = %s
+                  AND revision_key = %s
+                  AND attribute_key = %s
+                  AND attribute_value = %s
+                """,
+                (
+                    str(tenant_id),
+                    str(source_instance_id),
+                    document_key,
+                    head["current_revision_key"],
+                    required_current_attribute[0],
+                    required_current_attribute[1],
+                ),
+            )
+            if cursor.fetchone() is None:
+                return None
         version, changed = _advance_entitlement_observation(
             cursor,
             tenant_id,
@@ -686,6 +882,86 @@ def prior_document_sections(
         )
 
 
+def current_document_lineage(
+    connect: ConnectionFactory,
+    tenant_id: TenantId,
+    source_instance_id: SourceInstanceId,
+    document_key: str,
+) -> DocumentHeadLineage | None:
+    """Read only the current revision linkage needed by a trusted document writer."""
+
+    if not document_key.strip():
+        raise ValueError("document key cannot be blank")
+    with connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+        cursor.execute(
+            """
+            SELECT head.current_revision_key, revision.predecessor_revision_key
+            FROM evidence.document_heads AS head
+            JOIN evidence.document_revisions AS revision
+              ON revision.tenant_id = head.tenant_id
+             AND revision.source_instance_id = head.source_instance_id
+             AND revision.document_key = head.document_key
+             AND revision.revision_key = head.current_revision_key
+            WHERE head.tenant_id = %s AND head.source_instance_id = %s
+              AND head.document_key = %s
+            """,
+            (str(tenant_id), str(source_instance_id), document_key),
+        )
+        row = cursor.fetchone()
+    if row is None:
+        return None
+    return DocumentHeadLineage(
+        tenant_id=tenant_id,
+        source_instance_id=source_instance_id,
+        document_key=document_key,
+        current_revision_key=str(row["current_revision_key"]),
+        predecessor_revision_key=(
+            str(row["predecessor_revision_key"])
+            if row["predecessor_revision_key"] is not None
+            else None
+        ),
+    )
+
+
+def current_document_keys_by_attribute(
+    connect: ConnectionFactory,
+    tenant_id: TenantId,
+    source_instance_id: SourceInstanceId,
+    attribute_key: str,
+    attribute_value: str,
+) -> tuple[str, ...]:
+    """Return documents whose current immutable revision carries an exact attribute."""
+
+    if not attribute_key.strip():
+        raise ValueError("attribute_key cannot be blank")
+    if not attribute_value.strip():
+        raise ValueError("attribute_value cannot be blank")
+    with connect() as connection, connection.cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT head.document_key
+            FROM evidence.document_heads AS head
+            JOIN evidence.document_revision_attributes AS attribute
+              ON attribute.tenant_id = head.tenant_id
+             AND attribute.source_instance_id = head.source_instance_id
+             AND attribute.document_key = head.document_key
+             AND attribute.revision_key = head.current_revision_key
+            WHERE head.tenant_id = %s
+              AND head.source_instance_id = %s
+              AND attribute.attribute_key = %s
+              AND attribute.attribute_value = %s
+            ORDER BY head.document_key
+            """,
+            (
+                str(tenant_id),
+                str(source_instance_id),
+                attribute_key,
+                attribute_value,
+            ),
+        )
+        return tuple(str(row[0]) for row in cursor.fetchall())
+
+
 def claim_document_outbox(
     connect: ConnectionFactory,
     clock: Clock,
@@ -693,7 +969,11 @@ def claim_document_outbox(
     worker_id: str,
     limit: int,
     lease_until: datetime,
+    *,
+    event_ids: tuple[str, ...] | None = None,
+    source_instance_id: SourceInstanceId | None = None,
 ) -> tuple[DocumentRouteEvent, ...]:
+    selected_event_ids = None if event_ids is None else list(event_ids)
     now = clock.now()
     if not worker_id.strip():
         raise ValueError("worker_id cannot be blank")
@@ -712,7 +992,32 @@ def claim_document_outbox(
                 SELECT tenant_id, event_id
                 FROM evidence.document_route_outbox
                 WHERE tenant_id = %s
+                  AND (%s::text[] IS NULL OR event_id = ANY(%s::text[]))
+                  AND (%s::text IS NULL OR source_instance_id=%s)
                   AND (status = 'pending' OR (status = 'processing' AND lease_until <= %s))
+                  AND NOT EXISTS (
+                      SELECT 1 FROM evidence.document_route_members member
+                      WHERE member.tenant_id=document_route_outbox.tenant_id
+                        AND member.event_id=document_route_outbox.event_id
+                        AND member.new_evidence_id IS NOT NULL
+                        AND NOT evidence.current_native_source_authority_valid(
+                            member.tenant_id,member.new_evidence_id)
+                        AND NOT EXISTS (
+                            SELECT 1 FROM evidence.document_heads head
+                            WHERE head.tenant_id=document_route_outbox.tenant_id
+                              AND head.source_instance_id=document_route_outbox.source_instance_id
+                              AND head.document_key=document_route_outbox.document_key
+                              AND head.current_revision_key<>document_route_outbox.revision_key
+                              AND NOT EXISTS (
+                                  SELECT 1 FROM evidence.document_revision_sections section
+                                  WHERE section.tenant_id=head.tenant_id
+                                    AND section.source_instance_id=head.source_instance_id
+                                    AND section.document_key=head.document_key
+                                    AND section.revision_key=head.current_revision_key
+                                    AND section.evidence_id=member.new_evidence_id
+                              )
+                        )
+                  )
                 ORDER BY created_at, event_id
                 FOR UPDATE SKIP LOCKED
                 LIMIT %s
@@ -725,7 +1030,17 @@ def claim_document_outbox(
               AND outbox.event_id = selected.event_id
             RETURNING outbox.*
             """,
-            (str(tenant_id), now, limit, lease_until, worker_id),
+            (
+                str(tenant_id),
+                selected_event_ids,
+                selected_event_ids,
+                source_instance_id,
+                source_instance_id,
+                now,
+                limit,
+                lease_until,
+                worker_id,
+            ),
         )
         rows = sorted(cursor.fetchall(), key=lambda item: (item["created_at"], item["event_id"]))
         return tuple(_document_route_from_row(cursor, row) for row in rows)
@@ -769,7 +1084,47 @@ def acknowledge_document_outbox(
             """,
             (str(tenant_id), event_id),
         )
-        for member in cursor.fetchall():
+        members = cursor.fetchall()
+        # A queued delta may mix an unchanged current section with a replaced sibling.
+        # Retire only positively superseded members; authority loss on a current member
+        # still rejects the entire acknowledgement, including after a successful lease.
+        authorized_members = []
+        for member in members:
+            cursor.execute(
+                """
+                SELECT evidence.current_native_source_authority_valid(%s,%s) AS authorized,
+                       EXISTS (
+                           SELECT 1 FROM evidence.document_heads head
+                           WHERE head.tenant_id=%s AND head.source_instance_id=%s
+                             AND head.document_key=%s AND head.current_revision_key<>%s
+                             AND NOT EXISTS (
+                                 SELECT 1 FROM evidence.document_revision_sections section
+                                 WHERE section.tenant_id=head.tenant_id
+                                   AND section.source_instance_id=head.source_instance_id
+                                   AND section.document_key=head.document_key
+                                   AND section.revision_key=head.current_revision_key
+                                   AND section.evidence_id=%s
+                             )
+                       ) AS superseded
+                """,
+                (
+                    str(tenant_id),
+                    member["new_evidence_id"],
+                    str(tenant_id),
+                    event["source_instance_id"],
+                    event["document_key"],
+                    event["revision_key"],
+                    member["new_evidence_id"],
+                ),
+            )
+            current = cursor.fetchone()
+            if current is None or (not current["authorized"] and not current["superseded"]):
+                raise DocumentOutboxClaimConflict(
+                    "document source authority changed before release"
+                )
+            if current["authorized"]:
+                authorized_members.append(member)
+        for member in authorized_members:
             evidence_id = member["new_evidence_id"]
             semantic_route = "assimilate"
             generic_event_id = route_event_id(
@@ -783,7 +1138,8 @@ def acknowledge_document_outbox(
                     tenant_id, event_id, evidence_id, semantic_route,
                     old_head_evidence_id, new_head_evidence_id, status, created_at
                 ) VALUES (%s, %s, %s, %s, NULL, %s, 'pending', %s)
-                ON CONFLICT (tenant_id, evidence_id) DO NOTHING
+                ON CONFLICT (tenant_id, evidence_id)
+                    WHERE reassessment_of_event_id IS NULL DO NOTHING
                 """,
                 (
                     str(tenant_id),

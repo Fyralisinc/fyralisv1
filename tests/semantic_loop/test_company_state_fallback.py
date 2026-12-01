@@ -29,6 +29,89 @@ from fyralis.semantic_loop.prompts import STATE_ONLY_PROMPT_VERSION, STATE_ONLY_
 from tests.retrieval.conftest import bind_objects, commit_evidence, principal, register_object
 
 
+def test_deferred_object_fact_is_retained_on_company_with_original_evidence(
+    connection_factory, instant, evidence_ledger, object_registry, memory_ledger, tenant
+):
+    viewer = principal(tenant)
+    company = register_object(
+        object_registry, tenant, "Northstar", "fallback-company", kind=ObjectKind.ORGANIZATION
+    )
+    evidence = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="meeting",
+        item="bridge-ui",
+        content=(
+            "Bridge UI is an ongoing project; its transfer screen still needs accessibility review."
+        ),
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
+    )
+    retrieval = PostgresRetrieval(connection_factory)
+    store = PostgresObjectLocalStateStore(connection_factory)
+    context = retrieval.bootstrap(
+        tenant,
+        viewer,
+        BootstrapRequest(
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=RunId("deferred-bridge-ui"),
+            trigger_evidence_id=evidence.evidence_id,
+        ),
+    )
+
+    class Model:
+        def deliberate(self, turn):
+            assert turn.company_state_fallback_handle is not None
+            assert turn.context.visible_evidence[0].bound_object_handles == ()
+            return SemanticTurnResponse(
+                calls=(
+                    UpdateObjectStateCall(
+                        object=turn.company_state_fallback_handle,
+                        add=(
+                            StateEntryAdd(
+                                dimension="Bridge UI accessibility review",
+                                statement=(
+                                    "Bridge UI (Object identity unresolved) still needs "
+                                    "accessibility review of its transfer "
+                                    "screen."
+                                ),
+                                basis_evidence_handles=turn.context.trigger.evidence_handles,
+                            ),
+                        ),
+                    ),
+                )
+            )
+
+    loop = SemanticLoop(
+        Model(),
+        retrieval,
+        retrieval,
+        TrustedAdmission(evidence_ledger, object_registry),
+        memory_ledger,
+        PostgresRunJournal(connection_factory, clock=FrozenClock(instant)),
+        object_state_store=store,
+    )
+    request = SemanticRunRequest(
+        tenant_id=tenant,
+        semantic_run_id=context.snapshot.scope_id,
+        principal=viewer,
+        mode=RunMode.ASSIMILATE,
+        capabilities=frozenset({RunCapability.OBJECT_STATE}),
+        context=context,
+        config=SemanticExecutionConfig(
+            prompt_version=STATE_ONLY_PROMPT_VERSION,
+            protocol_version=STATE_ONLY_PROTOCOL_VERSION,
+            company_state_owner_object_id=company.object_id,
+            max_semantic_repairs=0,
+        ),
+    )
+    result = loop.run(request)
+    assert result.disposition == SemanticDisposition.COMPLETED_WITH_WRITES, result
+    assert loop.run(request) == result.model_copy(update={"replayed": True})
+    current = store.load_version(tenant, viewer, company.object_id, 1)
+    assert current is not None and len(current.active_entries) == 1
+    assert evidence.evidence_id in current.active_entries[0].full_support_evidence_ids
+
+
 @pytest.mark.parametrize("source_span", ["handbook", "The handbook"])
 @pytest.mark.parametrize("uncertainty", ["ambiguous", "unresolved"])
 def test_company_ownership_preserves_identity_and_clarifies_without_active_duplicate(
@@ -99,6 +182,8 @@ def test_company_ownership_preserves_identity_and_clarifies_without_active_dupli
                     "precise about what is missing without already knowing the referent"
                     in normalized
                 )
+                assert "no-change" in normalized
+                assert "company fallback" in normalized
                 assert "Keep incidental ambiguity" in normalized
             payload = _belief_reconciliation_payload(projected)
             assert payload["company_state_fallback_handle"] == fallback.token

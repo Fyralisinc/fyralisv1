@@ -1,10 +1,11 @@
-# Run the current system on Slack, Jira and Notion
+# Run the current system on Slack, Jira, Notion, Fireflies and reviewed web sources
 
 This is the supported local snapshot path on consolidated `main`. It uses current
 State-only Assimilation, PostgreSQL Search, five-batch background Learning and cited answering.
 It has provider-free integration proof. No real company account or live model was used to qualify
 this integration. Source-specific capture/discovery commands are retained; use the common command below
-for a new combined import, preflight, Think, status and questions.
+for a new combined import, preflight, Think, status and questions. The same sealed import boundary
+also accepts Fireflies transcript exports and reviewed public web documents.
 
 Captured data is visible to the single trial tenant. Use an isolated database for one operator's
 approved access scope. This path does not reproduce each employee's Slack/Jira/Notion permissions,
@@ -34,10 +35,18 @@ account and API token for the selected Cloud Projects. Tokens and vault passphra
 in Git, command arguments, chat or run receipts.
 
 Use those runbooks through discovery, exact resource selection, activation, and sealed
-`capture-normalize` only. Keep all three source configurations on the **same tenant ID** and give
+`capture-normalize` only. Keep all source configurations on the **same tenant ID** and give
 each a distinct source instance. The common import replaces the separate source import/Think steps.
 The captured coverage includes only API-visible, selected supported content. Slack export fallback
 is available for authorized history that would be impractical to backfill through the API.
+
+For an approved offline company snapshot, `scripts/prepare_company_snapshot.py` accepts a Slack ZIP,
+Notion ZIP, Jira CSV and a mode-0600 file containing a Fireflies API key. It applies one inclusive
+date window to Slack and Fireflies, records the assumed Jira timezone, seals every raw capture, and
+normalizes four source-specific spools. The Fireflies key is read only when an unsealed capture needs
+network acquisition; replay reads the sealed capture. `scripts/prepare_alpen_public_web.py` is the
+reviewed Alpen-specific example for adding primary publisher and official repository documents as a
+fifth spool. Public pages enter as cited Evidence documents; they do not write State directly.
 
 ## 2. Create and migrate the isolated database
 
@@ -55,7 +64,7 @@ The source integration adds Evidence route readiness and ingestion custody migra
 integrated Learning worker adds migration 034. Historical migrations remain byte-identical.
 Current main includes native MCP Search and continuous semantic conversations. Historical donor deployment infrastructure is not promoted.
 
-## 3. Import all three sealed sources together
+## 3. Import all sealed sources together
 
 Use the actual capture/spool roots returned by source capture. Every input below is already sealed;
 import makes no source or model requests. The batch size must match later preflight.
@@ -65,7 +74,9 @@ uv run --no-sync python scripts/run_company_sources.py import \
   --input "$HOME/fyralis-company-trial/slack-capture" "$HOME/fyralis-company-trial/slack-spool" \
   --input "$HOME/fyralis-company-trial/notion-capture" "$HOME/fyralis-company-trial/notion-spool" \
   --input "$HOME/fyralis-company-trial/jira-capture" "$HOME/fyralis-company-trial/jira-spool" \
-  --batch-size 10 \
+  --input "$HOME/fyralis-company-trial/fireflies-capture" "$HOME/fyralis-company-trial/fireflies-spool" \
+  --input "$HOME/fyralis-company-trial/web-capture" "$HOME/fyralis-company-trial/web-spool" \
+  --batch-size 30 \
   --output "$HOME/fyralis-company-trial/import.json"
 ```
 
@@ -83,6 +94,61 @@ Search and answering work without inventing an automatic identity merge.
 
 ## 4. Freeze and review the model workload
 
+### Repair older native-author references before a new snapshot
+
+Imports updated on 2026-09-26 attach both the provider user-ID key and the
+canonical author/full-locator key to the same Person. Generic identity,
+Retrieval and State/Goal readback consume the latter. For an older import, run
+the explicit repair on the authorized idle target before freezing a new plan:
+
+```bash
+uv run --no-sync python scripts/repair_company_author_refs.py \
+  --tenant YOUR_TENANT_ID \
+  --output "$HOME/fyralis-company-trial/author-reference-repair.json"
+```
+
+The command uses FYRALIS_DATABASE_URL and resolves exact native references;
+it creates no People, changes no source content and preserves native keys and
+receipts. It advances the registry version, so run it before a new frozen
+snapshot. Replay adds no references; use a new receipt filename for each run.
+Review unavailable identities in the
+receipt; a conflicting canonical Person stops the repair. This operation does
+not resume a paused model run.
+
+Choose the imported tenant's company organization Object before preflight. If it
+does not exist in this fresh trial database, register it once using the
+`ObjectRegistry` with its real company name; keep the returned Object ID. The
+preflight rejects a missing ID, a person, or an organization from another
+tenant. This Object is an information owner for material State whose specific
+Object is still unresolved; it is never an identity binding for that subject.
+Do not add one to a paused historical database merely to change its frozen run.
+For a fresh trial database with no company Object, run this after import, replacing
+the name and receipt path:
+
+```bash
+uv run --no-sync python - <<'PY'
+import json
+import os
+from pathlib import Path
+import psycopg
+from fyralis.evidence import EvidenceLedger
+from fyralis.objects import ObjectKind, ObjectRegistry, RegisterObjectRequest
+
+receipt = json.loads((Path.home() / "fyralis-company-trial/import.json").read_text())
+connect = lambda: psycopg.connect(os.environ["FYRALIS_DATABASE_URL"])
+registry = ObjectRegistry(connect, EvidenceLedger(connect))
+company = registry.register(
+    RegisterObjectRequest(
+        tenant_id=receipt["tenant_id"],
+        kind=ObjectKind.ORGANIZATION,
+        canonical_name="COMPANY NAME",
+    ),
+    "company-state-owner:" + receipt["corpus_digest"],
+).object
+print(company.object_id)
+PY
+```
+
 Compute SHA-256 with macOS `shasum -a 256`, then supply the displayed digest:
 
 ```bash
@@ -90,7 +156,9 @@ shasum -a 256 "$HOME/fyralis-company-trial/import.json"
 uv run --no-sync python scripts/run_company_sources.py preflight \
   --import-receipt "$HOME/fyralis-company-trial/import.json" \
   --import-receipt-sha256 IMPORT_SHA256 \
-  --batch-size 10 \
+  --batch-size 30 \
+  --company-state-owner-object-id COMPANY_ORGANIZATION_OBJECT_ID \
+  --bootstrap-character-limit 21500 \
   --prompt-character-limit 100000 \
   --output "$HOME/fyralis-company-trial/preflight.json"
 shasum -a 256 "$HOME/fyralis-company-trial/preflight.json"

@@ -1,0 +1,150 @@
+{{- $roles := list "webhook-api" "poll-backfill" "raw-normalizer" "evidence-coordinator" "notion-aggregate" "document-projection" "document-routes" "identity-repair-redrive" "code-index" "assimilation" "reconciliation" -}}
+{{- range $role := $roles }}
+{{- $webhookActive := and (eq $role "webhook-api") $.Values.roles.webhookApi.enabled $.Values.gates.sourceIntake (gt (int $.Values.roles.webhookApi.replicas) 0) }}
+{{- $pollActive := and (eq $role "poll-backfill") $.Values.roles.pollBackfill.enabled $.Values.gates.sourceIntake (gt (int $.Values.roles.pollBackfill.replicas) 0) }}
+{{- $normalizerActive := and (eq $role "raw-normalizer") $.Values.roles.rawNormalizer.enabled (gt (int $.Values.roles.rawNormalizer.replicas) 0) }}
+{{- $projectionActive := and (eq $role "document-projection") $.Values.roles.documentProjection.enabled (gt (int $.Values.roles.documentProjection.replicas) 0) }}
+{{- $routesActive := and (eq $role "document-routes") $.Values.roles.documentRoutes.enabled (gt (int $.Values.roles.documentRoutes.replicas) 0) }}
+{{- $aggregateActive := and (eq $role "notion-aggregate") $.Values.roles.notionAggregate.enabled (gt (int $.Values.roles.notionAggregate.replicas) 0) }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "fyralis.resourceName" (dict "root" $ "suffix" (printf "%s-deny-all" $role)) }}
+  labels:
+    {{- include "fyralis.labels" $ | nindent 4 }}
+    fyralis.io/role: {{ $role | quote }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "fyralis.selectorLabels" $ | nindent 6 }}
+      fyralis.io/role: {{ $role | quote }}
+  policyTypes: ["Ingress", "Egress"]
+  {{- if $webhookActive }}
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $.Values.roles.webhookApi.runtime.ingressNetwork.namespace | quote }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ $.Values.roles.webhookApi.runtime.ingressNetwork.podLabel | quote }}
+      ports:
+        - protocol: TCP
+          port: {{ $.Values.roles.webhookApi.runtime.listenPort }}
+  {{- else }}
+  ingress: []
+  {{- end }}
+  {{- if or $webhookActive $pollActive $normalizerActive $projectionActive $routesActive $aggregateActive }}
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "kube-system"
+      ports:
+        - {protocol: UDP, port: 53}
+        - {protocol: TCP, port: 53}
+    {{- if $pollActive }}
+    {{- range $target := list $.Values.roles.pollBackfill.runtime.databaseNetwork $.Values.roles.pollBackfill.runtime.providerNetwork $.Values.roles.pollBackfill.runtime.rawTransportNetwork $.Values.roles.pollBackfill.runtime.rawCustodyNetwork }}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $target.namespace | quote }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ $target.podLabel | quote }}
+    {{- end }}
+    {{- end }}
+    {{- if and $webhookActive $.Values.notionWebhookSetup.enabled }}
+    - to:
+        - ipBlock: {cidr: {{ $.Values.notionWebhookSetup.apiServerCidr | quote }}}
+      ports: [{protocol: TCP, port: {{ $.Values.notionWebhookSetup.apiServerPort }}}]
+    {{- end }}
+    {{- if $webhookActive }}
+    {{- range $target := list $.Values.roles.webhookApi.runtime.databaseNetwork $.Values.roles.webhookApi.runtime.rawTransportNetwork $.Values.roles.webhookApi.runtime.rawCustodyNetwork }}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $target.namespace | quote }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ $target.podLabel | quote }}
+    {{- end }}
+    {{- end }}
+    {{- if $normalizerActive }}
+    {{- range $target := list $.Values.roles.rawNormalizer.runtime.databaseNetwork $.Values.roles.rawNormalizer.runtime.rawTransportNetwork $.Values.roles.rawNormalizer.runtime.rawCustodyNetwork $.Values.roles.rawNormalizer.runtime.normalizedTransportNetwork }}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $target.namespace | quote }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ $target.podLabel | quote }}
+    {{- end }}
+    {{- end }}
+    {{- if $projectionActive }}
+    {{- range $target := list $.Values.roles.documentProjection.runtime.databaseNetwork $.Values.roles.documentProjection.runtime.normalizedTransportNetwork }}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $target.namespace | quote }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ $target.podLabel | quote }}
+    {{- end }}
+    {{- end }}
+    {{- if $routesActive }}
+    {{- range $target := list $.Values.roles.documentRoutes.runtime.databaseNetwork }}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $target.namespace | quote }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ $target.podLabel | quote }}
+    {{- end }}
+    {{- end }}
+    {{- if $aggregateActive }}
+    {{- range $target := list $.Values.roles.notionAggregate.runtime.databaseNetwork $.Values.roles.notionAggregate.runtime.rawTransportNetwork $.Values.roles.notionAggregate.runtime.rawCustodyNetwork }}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $target.namespace | quote }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ $target.podLabel | quote }}
+    {{- end }}
+    {{- end }}
+  {{- else }}
+  egress: []
+  {{- end }}
+{{- end }}
+{{- if .Values.migration.enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "fyralis.resourceName" (dict "root" . "suffix" (printf "migration-%s" .Values.migration.attemptId)) }}
+  labels:
+    {{- include "fyralis.labels" . | nindent 4 }}
+    fyralis.io/role: "migration"
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "fyralis.selectorLabels" . | nindent 6 }}
+      fyralis.io/role: "migration"
+      fyralis.io/migration-attempt: {{ .Values.migration.attemptId | quote }}
+  policyTypes: ["Ingress", "Egress"]
+  ingress: []
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.migration.databaseNetwork.namespace | quote }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ .Values.migration.databaseNetwork.podLabel | quote }}
+      ports:
+        - protocol: TCP
+          port: 5432
+{{- end }}

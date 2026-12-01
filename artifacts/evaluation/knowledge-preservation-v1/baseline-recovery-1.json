@@ -1,7 +1,0 @@
-{
-  "pid": 17403,
-  "log": "/tmp/fyralis-knowledge-baseline-resume1.log",
-  "reason": "Retry after invalid Learning case flags. No source or receipt edits. Existing journaled recovery from cursor63.",
-  "failed_physical_call": 28,
-  "source_unchanged": true
-}

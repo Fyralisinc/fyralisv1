@@ -1,0 +1,200 @@
+{
+  "schema_version": "discord-live-restart-recovery-v47-v1",
+  "recorded_at": "2026-11-18T07:07:43.185324+00:00",
+  "current_position": "Real generation4 D1/D2 reached authorized current READY before failed controlled restart. Typed cold hydration-resource correction is native-qualified and poll-only deployed as v47; all nine ready at07:06:18UTC, generation4 remains fenced, reviewed generation5 pending.",
+  "requirement": "Cold managed composition must accept its own selected typed hydration LIVE resources while retaining legacy REST LIVE and malformed/unknown/unselected rejection.",
+  "real_pre_restart_qualification": {
+    "generation": 4,
+    "approved_channel_count": 1,
+    "native_authority_hash_match": true,
+    "native_policy_slots": 2,
+    "source_HEALTHY": true,
+    "D1": {
+      "receipt": "discord-deployed-readonly-20261118T065320380027Z/receipt.json",
+      "bounded_raw_GETs": 2,
+      "READY_control_complete": true,
+      "REST_raw_integrity_original_normalized_digest_and_canonical_exact_primary_chain": true,
+      "current_authorized_READY_items": 2
+    },
+    "D2_same_message_edit": {
+      "receipt": "discord-deployed-readonly-20261118T065524068564Z/receipt.json",
+      "earlier_not_yet_snapshot_preserved": "discord-deployed-readonly-20261118T065423342500Z/receipt.json",
+      "MESSAGE_UPDATE_control_complete": true,
+      "hydration_original_raw_and_normalized_receipt_digest_verified": true,
+      "same_message_canonical_current_READY": true,
+      "current_authorized_READY_items": 2
+    },
+    "boundary": "bounded real local provider observations before restart; not ongoing postrestart availability or full lifecycle coverage"
+  },
+  "controlled_restart": {
+    "bundle": "discord-managed-restart-20261118T065638930688Z",
+    "result": "FAILED_SOURCE_FENCED",
+    "lifecycle_before": "healthy",
+    "lifecycle_after": "action_required",
+    "original_session_preserved": true,
+    "Gateway_cursor_version": 3,
+    "Gateway_sequence": 4,
+    "supervision_failure_class": "PermissionError",
+    "cause": "Cold REST binding guard misclassifies its own durable selected hydration LIVE resource as retired legacy REST LIVE",
+    "cursor_or_offset_reset": false,
+    "authority_hash_rewrite": false,
+    "source_reactivated": false
+  },
+  "native_reproduction": {
+    "status": "RED_CONFIRMED",
+    "positive_cold_build_failed": 1,
+    "negative_controls_passed": 3,
+    "receipt": "discord-native-core-receipt-20261118T070127.308216Z.json",
+    "freeze": "discord-cold-hydration-native-red-freeze-20261118T070258.885395Z.json",
+    "provider_calls": 0
+  },
+  "raw_pending_custody_operational_gap": {
+    "raw_restarts_observed": 2,
+    "typed_failure": "SourceHttpUnavailable for original pending custody",
+    "eventual_D2_completion_without_early_ACK_observed": true,
+    "in_process_exact_delivery_hold_qualified": false,
+    "remaining": [
+      "Retain exact native delivery ownership across transient hold.",
+      "Respect consumer max-poll/lease and authority fences.",
+      "Do not broad-catch credential/authorization/unknown faults."
+    ],
+    "lower_failure_incidence_claim": false,
+    "investigation": "raw-pending-hold-investigation-20261118T070336002747Z.json",
+    "source_or_test_edits": false
+  },
+  "durable_prethink_boundary": {
+    "observer_receipt": "discord-g4-durable-prethink-readonly-20261118T065741378034Z.json",
+    "status": "STOPPED_AT_AUTHORITY_FENCE",
+    "outbox_or_batch_reads_completed": false,
+    "durable_eligibility_qualified": false,
+    "formed_batch_claimed": false,
+    "boundary": "pre-restart authorized READY is distinct from later durable staging or batch eligibility"
+  },
+  "old_generation_fences": {
+    "generations": [
+      1,
+      2,
+      3
+    ],
+    "disconnected_count": 3,
+    "latest_native_policy_generation": 4,
+    "exact_historical_read_or_replay_executed": false,
+    "metadata_receipt": "discord-old-generation-fencing-metadata-20261118T070017094749Z.json"
+  },
+  "preserved_history": [
+    "discord-crossprocess-authority-recovery-proof-20261118.json",
+    "design-partner-source-readiness-20261118-prethink-v46.json",
+    "original failed restart and not-yet-qualified observer bundles"
+  ],
+  "remaining": [
+    "Human completes reviewed generation5 recovery of the same bot/server/channel without a new message; then qualify actual checkpoint restart under the corrected producer.",
+    "Qualify current durable route staging/batch eligibility independently while Think remains off.",
+    "Prove real deletion/current denial and remaining lifecycle/revocation cases.",
+    "Address raw pending-custody restart churn through the smallest ownership/max-poll-aware core."
+  ],
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "all_source_pre_think_closed": false,
+  "human_deferred": [
+    "employee access",
+    "domain/Cloudflare"
+  ],
+  "claims_excluded": [
+    "No successful real post-correction cold restart or current durable eligibility claim before reviewed recovery.",
+    "No current postrestart authorized READY or durable batch eligibility claim.",
+    "No automatic reactivation, old hash alias, in-place policy rewrite or offset reset.",
+    "No full Discord/all-source/cloud/design-partner/merge closure."
+  ],
+  "previous_deployment": {
+    "image": "fyralis-collaboration-qualification:v46",
+    "digest": "sha256:2a95023bb40c390a9977438acbc08234a1df3449ce7cc2372520adb40c06b457",
+    "role_images": {
+      "document-projection": "fyralis-collaboration-qualification:v31",
+      "document-routes": "fyralis-collaboration-qualification:v31",
+      "evidence": "fyralis-collaboration-qualification:v46",
+      "notion-aggregate": "fyralis-collaboration-qualification:v31",
+      "onboarding": "fyralis-collaboration-qualification:v46",
+      "poll": "fyralis-collaboration-qualification:v46",
+      "prethink": "fyralis-collaboration-qualification:v46",
+      "raw": "fyralis-collaboration-qualification:v46",
+      "webhook": "fyralis-collaboration-qualification:v31"
+    },
+    "all_nine_recovered_at_reported_checkpoint": true,
+    "discord_generation": 4,
+    "discord_lifecycle": "action_required",
+    "think_enabled": false,
+    "route_release_enabled": false
+  },
+  "deployment": {
+    "image": "fyralis-collaboration-qualification:v47",
+    "base_image": "fyralis-collaboration-qualification:v46",
+    "overlay_files": [
+      "src/fyralis/app/source_activation_discord.py"
+    ],
+    "qualification_status": "PROVIDER_FREE_NATIVE_QUALIFIED",
+    "build_status": "BUILT",
+    "rollout_status": "DEPLOYED_READY",
+    "post_rollout_readiness": "ALL_NINE_READY",
+    "affected_roles": [
+      "poll"
+    ],
+    "target_role_images": {
+      "document-projection": "fyralis-collaboration-qualification:v31",
+      "document-routes": "fyralis-collaboration-qualification:v31",
+      "evidence": "fyralis-collaboration-qualification:v46",
+      "notion-aggregate": "fyralis-collaboration-qualification:v31",
+      "onboarding": "fyralis-collaboration-qualification:v46",
+      "poll": "fyralis-collaboration-qualification:v47",
+      "prethink": "fyralis-collaboration-qualification:v46",
+      "raw": "fyralis-collaboration-qualification:v46",
+      "webhook": "fyralis-collaboration-qualification:v31"
+    },
+    "other_eight_specs_preserved": true,
+    "digest": "sha256:becc9495a6ee52b01ceba8b4147f55d70ee28b974ef6b9c8584815edbd559962",
+    "loaded_to_local_cluster": true,
+    "rollout_observed_at": "2026-11-18T07:06:18Z",
+    "rollout_receipt": "discord-v47-rollout-20261118T070543288131Z/receipt.json",
+    "build_snapshot": "v47-image-source-snapshot.json",
+    "overlay_sha256": {
+      "src/fyralis/app/source_activation_discord.py": "3ce1da7c91a7b32bdab3aa92d5264041e795160ff8637edb577f3c048105fe95"
+    },
+    "role_images": {
+      "document-projection": "fyralis-collaboration-qualification:v31",
+      "document-routes": "fyralis-collaboration-qualification:v31",
+      "evidence": "fyralis-collaboration-qualification:v46",
+      "notion-aggregate": "fyralis-collaboration-qualification:v31",
+      "onboarding": "fyralis-collaboration-qualification:v46",
+      "poll": "fyralis-collaboration-qualification:v47",
+      "prethink": "fyralis-collaboration-qualification:v46",
+      "raw": "fyralis-collaboration-qualification:v46",
+      "webhook": "fyralis-collaboration-qualification:v31"
+    },
+    "discord_generation": 4,
+    "discord_lifecycle": "action_required",
+    "discord_snapshot_preserved": true,
+    "telegram_generation": 1,
+    "telegram_scope_configuration_credential_version_preserved": true,
+    "schema_policy_or_cursor_reset": false
+  },
+  "qualified_correction": {
+    "source": "src/fyralis/app/source_activation_discord.py",
+    "reuse_existing_typed_hydration_from_resource_decoder": true,
+    "require_current_selected_channel": true,
+    "legacy_malformed_unknown_unselected_rejection_required": true,
+    "native_four_case_result": "GREEN4: positive1 plus negative3; final source positive1 rerun after typing-only rename/format",
+    "new_schema_budget_scope_policy_or_worker": false,
+    "native_family_green_receipt": "chat-hr-root-receipt-20261118T070303.904343Z.json",
+    "final_source_positive_receipt": "chat-hr-root-receipt-20261118T070454.691843Z.json",
+    "final_freeze": "discord-cold-hydration-native-green-freeze-20261118T070540196094Z.json",
+    "final_negative_controls_unchanged": true,
+    "ruff_and_typing_passed": true
+  },
+  "human_reviewed_recovery": {
+    "expected_generation": 5,
+    "requested": true,
+    "same_bot_server_channel": true,
+    "new_message_required": false,
+    "automatic_reactivation": false,
+    "live_recovery_and_restart_proof": "PENDING_HUMAN_ACTIVATION"
+  }
+}

@@ -12,6 +12,7 @@ from fyralis.semantic_loop import (
     RunCapability,
     RunMode,
     SemanticRunRequest,
+    learning_compat,
 )
 from fyralis.semantic_loop.errors import SemanticRunConflict
 from fyralis.semantic_loop.learning import (
@@ -93,11 +94,13 @@ def test_search_merges_known_case_and_rejects_changed_authority_or_immutable_byt
             )
 
 
-def _append_completed_cases(connect, instant, ledger, registry, tenant, viewer, projects, store):
+def _append_completed_cases(
+    connect, instant, ledger, registry, tenant, viewer, projects, store, *, index_start=0
+):
     retrieval = PostgresRetrieval(connect)
     journal = PostgresRunJournal(connect, clock=FrozenClock(instant))
     latest = None
-    for index, project in enumerate(projects):
+    for index, project in enumerate(projects, index_start):
         evidence = commit_evidence(
             ledger,
             tenant,
@@ -234,6 +237,23 @@ def test_inquiry_resumes_complete_six_cases_settles_and_replays(
                 )
             )
 
+        def test_learning_hypothesis(self, request):
+            output = super().test_learning_hypothesis(request)
+            if self.investigate and request.investigation is not None:
+                return output.model_copy(
+                    update={
+                        "reason": (
+                            "One later approval is observed; the remaining cases are unknown."
+                        ),
+                        "proposal": output.proposal.model_copy(
+                            update={
+                                "resolution_test": "Observe the remaining five approval outcomes."
+                            }
+                        ),
+                    }
+                )
+            return output
+
     model = ContinuingModel(investigate=True)
     loop = PostgresScientificLearningLoop(
         connection_factory,
@@ -276,9 +296,9 @@ def test_inquiry_resumes_complete_six_cases_settles_and_replays(
 
     monkeypatch.setattr(loop, "_complete_frontier", interrupted_frontier)
     with pytest.raises(RuntimeError, match="discovery acknowledgement loss"):
-        loop.run_frontier_once(frontier_request)
+        learning_compat.run_frontier_once(loop, frontier_request)
     monkeypatch.setattr(loop, "_complete_frontier", original_complete)
-    first = loop.run_frontier_once(frontier_request)
+    first = learning_compat.run_frontier_once(loop, frontier_request)
     assert len(model.discovery_requests) == 1
     original_request = ScientificLearningSeedRequest(
         tenant_id=tenant,
@@ -287,13 +307,53 @@ def test_inquiry_resumes_complete_six_cases_settles_and_replays(
         snapshot=first_snapshot,
         seed_id=first.seed_ids[0],
     )
-    pending = loop.run_next_seed(original_request)
+    pending = learning_compat.run_next_seed(loop, original_request)
     assert pending.disposition == "investigation"
     inquiry_id = pending.investigation_ids[0]
-    no_change = loop.run_frontier_once(
-        frontier_request.model_copy(update={"learning_run_id": RunId("unchanged-frontier")})
+    no_change = learning_compat.run_frontier_once(
+        loop, frontier_request.model_copy(update={"learning_run_id": RunId("unchanged-frontier")})
     )
     assert no_change.disposition == "no_work" and no_change.provider_calls == 0
+
+    # A partial later observation advances the existing inquiry without settling it.
+    partial_progress = not hide_inquiry and not locally_resolved and crash_stage is None
+    if partial_progress:
+        _append_completed_cases(
+            connection_factory,
+            instant,
+            evidence_ledger,
+            object_registry,
+            tenant,
+            viewer,
+            projects[:1],
+            store,
+        )
+        partial = learning_compat.run_frontier_once(
+            loop, frontier_request.model_copy(update={"learning_run_id": RunId("partial-frontier")})
+        )
+        issued_inquiry = model.discovery_requests[-1].resumable_investigations[0]
+        assert issued_inquiry.working_state == pending.reason
+        assert issued_inquiry.next_needed == issued_inquiry.resolution_need
+        partial_request = original_request.model_copy(
+            update={"seed_id": partial.seed_ids[0], "snapshot": snapshot("partial-snapshot")}
+        )
+        progress = learning_compat.run_next_seed(loop, partial_request)
+        assert progress.disposition == "investigation"
+        assert progress.investigation_ids == (inquiry_id,)
+        with connection_factory() as connection:
+            assert connection.execute(
+                "SELECT status,working_state,next_needed,progress_count "
+                "FROM semantic_runs.investigations WHERE tenant_id=%s AND investigation_id=%s",
+                (str(tenant), inquiry_id),
+            ).fetchone() == (
+                "open",
+                progress.reason,
+                "Observe the remaining five approval outcomes.",
+                1,
+            )
+        calls = len(model.hypothesis_requests)
+        assert learning_compat.run_next_seed(loop, partial_request).replayed
+        assert len(model.hypothesis_requests) == calls
 
     _append_completed_cases(
         connection_factory,
@@ -302,8 +362,9 @@ def test_inquiry_resumes_complete_six_cases_settles_and_replays(
         object_registry,
         tenant,
         viewer,
-        projects,
+        projects[1:] if partial_progress else projects,
         store,
+        index_start=1 if partial_progress else 0,
     )
     second_snapshot = snapshot("completed-snapshot")
     if locally_resolved:
@@ -344,10 +405,11 @@ def test_inquiry_resumes_complete_six_cases_settles_and_replays(
                 "WHERE tenant_id=%s AND investigation_id=%s",
                 (["leadership"], str(tenant), inquiry_id),
             )
-    second = loop.run_frontier_once(
+    second = learning_compat.run_frontier_once(
+        loop,
         frontier_request.model_copy(
             update={"learning_run_id": RunId("completed-frontier"), "max_meaningful_transitions": 6}
-        )
+        ),
     )
     issued = model.discovery_requests[-1]
     if hide_inquiry:
@@ -356,6 +418,14 @@ def test_inquiry_resumes_complete_six_cases_settles_and_replays(
         return
     assert issued.resumable_investigations[0].investigation_id == inquiry_id
     assert issued.resumable_investigations[0].status == ("resolved" if locally_resolved else "open")
+    if partial_progress:
+        assert issued.resumable_investigations[0].working_state == progress.reason
+        assert issued.resumable_investigations[0].next_needed == (
+            "Observe the remaining five approval outcomes."
+        )
+        assert issued.resumable_investigations[0].resolution_need != (
+            issued.resumable_investigations[0].next_needed
+        )
     from fyralis.providers.codex_cli import _learning_discovery_schema
 
     schema = _learning_discovery_schema(issued)
@@ -382,9 +452,9 @@ def test_inquiry_resumes_complete_six_cases_settles_and_replays(
 
         monkeypatch.setattr(loop, "_decide_inquiry", interrupted_decision)
         with pytest.raises(RuntimeError, match="acknowledgement loss"):
-            loop.run_next_seed(second_request)
+            learning_compat.run_next_seed(loop, second_request)
         monkeypatch.setattr(loop, "_decide_inquiry", original_decide)
-    learned = loop.run_next_seed(second_request)
+    learned = learning_compat.run_next_seed(loop, second_request)
     assert learned.disposition == "learned_belief", learned.reason
     actual = model.hypothesis_requests[-1]
     assert actual.investigation.investigation_id == inquiry_id
@@ -412,8 +482,8 @@ def test_inquiry_resumes_complete_six_cases_settles_and_replays(
                 == "completed-case-5"
             )
     calls_before = len(model.hypothesis_requests)
-    assert loop.run_next_seed(second_request).replayed
-    assert loop.run_next_seed(original_request).disposition == "investigation"
+    assert learning_compat.run_next_seed(loop, second_request).replayed
+    assert learning_compat.run_next_seed(loop, original_request).disposition == "investigation"
     assert len(model.hypothesis_requests) == calls_before
     # A request against the old frozen snapshot cannot see the new measurements.
     old_cases = loop._load_trajectories(
@@ -424,10 +494,11 @@ def test_inquiry_resumes_complete_six_cases_settles_and_replays(
     assert all(
         entry.dimension == "rollback ownership" for case in old_cases for entry in case.entries
     )
-    remaining = loop.run_frontier_once(
+    remaining = learning_compat.run_frontier_once(
+        loop,
         frontier_request.model_copy(
             update={"learning_run_id": RunId("remaining-outcomes-frontier")}
-        )
+        ),
     )
     assert remaining.disposition == "queued"
     assert model.discovery_requests[-1].resumable_investigations == ()

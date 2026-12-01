@@ -1,0 +1,85 @@
+{
+  "schema_version": "miro-guided-source-native-proof-v1",
+  "qualified_on": "2026-11-16",
+  "status": "native_source_cores_qualified_local_profile_deployed_human_authorization_pending",
+  "requirements_and_proofs": [
+    {
+      "requirement": "Guided generation-bound app pair, private OAuth binding, true first install, correction, refresh/revoke and successor fences.",
+      "private_proof": "miro-byoc-guided-core-proof-20261116.json",
+      "native_app_core_cases": 2,
+      "native_guided_http_cases": 1,
+      "legacy_and_config_cases": 17,
+      "provider_calls": 0
+    },
+    {
+      "requirement": "Disabled bounded canary cannot publish to production or fabricate authority; actual parser preview, friendly discovered names, restart and legacy receipt correction.",
+      "private_log": "miro-preview-onboarding-native-20261116T074200Z.log",
+      "native_cases": 1,
+      "prior_core_log": "miro-preview-core-native-20261116T071348Z.log"
+    },
+    {
+      "requirement": "Poll app projection lag isolates Miro; valid mount captures, refresh uses same pair in form body; corruption fences only Miro, reviewed successor/restart/old closure controls.",
+      "private_log": "miro-app-poll-native-20261116T074933Z.log",
+      "native_cases": 2
+    },
+    {
+      "requirement": "Miro-only onboarding needs no production raw transport configuration, credentials or constructors.",
+      "private_log": "miro-without-raw-native-20261116T083428Z.log",
+      "native_cases": 2,
+      "production_s3_and_kafka_constructors_forbidden": true
+    },
+    {
+      "requirement": "Optional app/token operational custody is least privilege, default off and preserves UI-written keys.",
+      "private_proof": "miro-byoc-operations-proof-20261116.json",
+      "miro_profile_cases": 21,
+      "dependent_notion_profile_cases": 17,
+      "nonroot_mode_cases": 1,
+      "isolated_real_kubectl_reapply_cases": 2
+    }
+  ],
+  "read_recovery_proof": "docs/reports/artifacts/miro-safe-read-recovery-native-proof-20261116.json",
+  "source_sha256": {
+    "src/fyralis/app/miro_app_credentials.py": "340e9bb6a950e5a24e181a4d7f0c6fb6d16667b4590f8edc46d865a26fb08062",
+    "src/fyralis/app/source_onboarding_miro.py": "8b1b49e382a7c7713046fded780dc6591ab71aee96c70f93dc554466c0377c95",
+    "src/fyralis/app/source_onboarding_miro_canary.py": "68c9478487d827aa22f1ae4c3940623a990aafe52e3e264aa00767ea383c3473",
+    "src/fyralis/app/source_onboarding_miro_http.py": "665692d94c825c884728f56bcf9a104e947d6f7dd178a08b4deb2454e8e1048d",
+    "src/fyralis/app/source_onboarding_miro_oauth.py": "3e1479c3dce028098710316215aa759ba8634df651ac8d1b7691e12553d74c0d",
+    "src/fyralis/app/source_onboarding_runtime.py": "560f6f5a15f9d978797c945c8e9b49164b07c2d9a39fe74492036699f2f7ed66",
+    "src/fyralis/app/source_onboarding_machine_runtime.py": "e1bf29bef8296599fcd15df25fe4b40bcf0bf4d8b9563cd5e0df92a4f117ff75",
+    "src/fyralis/app/source_poll_runtime_environment.py": "b88ff3a5df26075014ea5b49f79adc62917b984f85636255e9adfdeaec5ac1f4"
+  },
+  "retired_active_paths": [
+    "Production-topic disabled canary with memory-only checkpoints.",
+    "Post-acquisition min(count,item_limit) truncation.",
+    "Placeholder board names instead of discovered names.",
+    "Miro-only onboarding raw adapter requirement/construction."
+  ],
+  "preserved": [
+    "Historical full-capture low-level APIs/exports and receipts, not active onboarding.",
+    "Existing rawV3 and canonical V2 writer/current-authority guards.",
+    "Other governed machine sources raw custody requirements.",
+    "Legacy app environment references only when optional app profile is absent."
+  ],
+  "app_ownership": "customer-owned for this BYOC deployment; no central OAuth relay",
+  "provider_boundary": "One configured installed team; boards visible to authorizer and explicitly selected. Token context is not independent company-admin-role proof.",
+  "coverage": "Bounded current board/item snapshots and polling; no historical provider-version archive or retired webhook implementation claimed.",
+  "local_deployment": {
+    "image": "fyralis-collaboration-qualification:v21",
+    "all_eight_ready": true,
+    "app_and_token_secrets_precreated_empty": true,
+    "onboarding_app_patch_only": true,
+    "poll_app_read_only": true,
+    "onboarding_production_raw_credentials_required": false,
+    "native_provider_grant_created_by_agent": false
+  },
+  "remaining": [
+    "Human app credentials/configuration and real team authorization.",
+    "Connected selected board backfill/live update, raw custody, canonical current read/pre-Think and successor qualification.",
+    "Live outside-developer-team distribution/enterprise scope qualification where applicable.",
+    "Shared target-cloud release requirements."
+  ],
+  "provider_calls_by_native_tests": 0,
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "full_miro_or_all_source_ready": false
+}

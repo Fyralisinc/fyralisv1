@@ -1,3 +1,4 @@
+from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
@@ -8,11 +9,14 @@ from fyralis.providers.learning_material import material_context
 from fyralis.semantic_loop.scientific_learning import (
     LearningDiscoveryRequest,
     LearningFrontierEntry,
+    NativeLearningQuestion,
 )
 from tests.support.providers_learning_material import request_with_entries
 
 
-def _drive(invoke, select, prepare):
+def _drive(
+    invoke, select, prepare, *, resume_seed_ids=None, inspect_prompt=None, goal_reasoning=None
+):
     class BoundaryChecked(Exception):
         pass
 
@@ -40,24 +44,40 @@ def _drive(invoke, select, prepare):
         endpoint.token_environment_variable = "TEST_LEARNING_TOKEN"
         endpoint.token = "test-token"
 
-        def inspect(**_):
+        def inspect(**kwargs):
+            expected = (
+                provider.config.learning_goal_timeout_seconds
+                if goal_reasoning is not None
+                else provider.config.timeout_seconds
+            )
+            assert kwargs["timeout_seconds"] == expected
+            if inspect_prompt is not None:
+                inspect_prompt(kwargs["prompt"])
             invoke(server.call_args.kwargs["learning_pass_tools"])
             # These boundary tests deliberately stop before publication/final settlement.
             raise BoundaryChecked
 
         stage.side_effect = inspect
         with pytest.raises(BoundaryChecked):
-            provider.run_learning_pass_with_tools(request, select, prepare)
+            provider.run_learning_pass_with_tools(
+                request,
+                select,
+                prepare,
+                resume_seed_ids=resume_seed_ids,
+                goal_reasoning=goal_reasoning,
+            )
 
 
 def _question():
     request = request_with_entries()
-    return SimpleNamespace(
+    return NativeLearningQuestion(
         initial=request,
         current=lambda: request,
         search=Mock(),
         submit=Mock(),
         reject=Mock(),
+        outcome=lambda: None,
+        trigger_entry_version_ids=(),
     )
 
 
@@ -68,23 +88,24 @@ def test_selection_returns_one_preparation_and_repeats_only_acknowledge():
 
     def invoke(tools):
         selected = tools["select_learning_questions"]({"result": {"seeds": []}})
-        assert selected["seed_ids"] == ["seed", "later"]
+        assert selected["seed_ids"] == ["Q1", "Q2"]
         context = selected["prepared_question"]
-        assert context["seed_id"] == "seed"
+        assert context["seed_id"] == "Q1"
         assert context["question"] == question.initial.hypothesis
         assert context["target"]["statement"] == material_context(question.initial).target.statement
         assert len(context["index"]) == len(material_context(question.initial).index)
         assert context["owners"][0]["object_id"].startswith("O")
         prepare.assert_called_once_with("seed")
         assert tools["select_learning_questions"]({"result": {"seeds": []}}) == {
-            "seed_ids": ["seed", "later"],
+            "seed_ids": ["Q1", "Q2"],
+            "session_time_budget": selected["session_time_budget"],
         }
-        again = tools["prepare_learning_question"]({"seed_id": "seed"})
+        again = tools["prepare_learning_question"]({"seed_id": "Q1"})
         assert again["index"] == []
         assert again["eligible_entry_version_ids"] == context["eligible_entry_version_ids"]
         assert again["question"] == context["question"]
         prepare.assert_called_once_with("seed")
-        select.assert_called_once()
+        assert select.call_count == 2
 
     _drive(invoke, select, prepare)
 
@@ -93,14 +114,22 @@ def test_empty_selection_never_prepares_material():
     prepare = Mock(side_effect=AssertionError("Empty selection must not prepare"))
 
     def invoke(tools):
-        for _ in range(2):
-            assert tools["select_learning_questions"]({"result": {"seeds": []}}) == {
-                "seed_ids": [],
-            }
+        selected = tools["select_learning_questions"]({"result": {"seeds": []}})
+        assert selected == {
+            "seed_ids": [],
+            "session_time_budget": {
+                "limit_seconds": CodexCliConfig().timeout_seconds,
+                "elapsed_seconds": 0.0,
+                "remaining_seconds": CodexCliConfig().timeout_seconds,
+                "work_remaining_seconds": CodexCliConfig().timeout_seconds * 0.9,
+                "terminal_handoff_seconds": CodexCliConfig().timeout_seconds * 0.1,
+            },
+        }
+        assert tools["select_learning_questions"]({"result": {"seeds": []}}) == selected
 
     select = Mock(return_value=())
     _drive(invoke, select, prepare)
-    select.assert_called_once()
+    assert select.call_count == 2
     prepare.assert_not_called()
 
 
@@ -115,16 +144,27 @@ def test_preparation_failure_keeps_selection_and_its_remaining_correction_budget
         select.assert_not_called()
         prepare.assert_not_called()
         selected = tools["select_learning_questions"]({"result": {"seeds": []}})
-        assert selected == {"seed_ids": ["seed"], "preparation_error": "Material unavailable"}
+        assert selected == {
+            "seed_ids": ["Q1"],
+            "preparation_error": "Material unavailable",
+            "session_time_budget": {
+                "limit_seconds": CodexCliConfig().timeout_seconds,
+                "elapsed_seconds": 0.0,
+                "remaining_seconds": CodexCliConfig().timeout_seconds,
+                "work_remaining_seconds": CodexCliConfig().timeout_seconds * 0.9,
+                "terminal_handoff_seconds": CodexCliConfig().timeout_seconds * 0.1,
+            },
+        }
         # This would exhaust the selection budget if preparation's error counted as selection.
         assert tools["select_learning_questions"]({"result": {"seeds": []}}) == {
-            "seed_ids": ["seed"],
+            "seed_ids": ["Q1"],
+            "session_time_budget": selected["session_time_budget"],
         }
         assert prepare.call_count == 1
-        recovered = tools["prepare_learning_question"]({"seed_id": "seed"})
-        assert recovered["seed_id"] == "seed"
+        recovered = tools["prepare_learning_question"]({"seed_id": "Q1"})
+        assert recovered["seed_id"] == "Q1"
         assert prepare.call_count == 2
-        select.assert_called_once()
+        assert select.call_count == 2
 
     _drive(invoke, select, prepare)
 
@@ -137,16 +177,23 @@ def test_infrastructure_failure_is_not_disguised_as_a_recoverable_tool_result():
         with pytest.raises(RuntimeError, match="Database interrupted"):
             tools["select_learning_questions"]({"result": {"seeds": []}})
         assert tools["select_learning_questions"]({"result": {"seeds": []}}) == {
-            "seed_ids": ["seed"],
+            "seed_ids": ["Q1"],
+            "session_time_budget": {
+                "limit_seconds": CodexCliConfig().timeout_seconds,
+                "elapsed_seconds": 0.0,
+                "remaining_seconds": CodexCliConfig().timeout_seconds,
+                "work_remaining_seconds": CodexCliConfig().timeout_seconds * 0.9,
+                "terminal_handoff_seconds": CodexCliConfig().timeout_seconds * 0.1,
+            },
         }
-        select.assert_called_once()
+        assert select.call_count == 2
         prepare.assert_called_once_with("seed")
 
     _drive(invoke, select, prepare)
 
 
 def test_acknowledged_selection_cannot_be_replaced_after_preparation_failure():
-    select = Mock(return_value=("seed",))
+    select = Mock(side_effect=[("seed",), ValueError("Selection already acknowledged")])
     prepare = Mock(side_effect=ValueError("Material unavailable"))
 
     def invoke(tools):
@@ -154,7 +201,6 @@ def test_acknowledged_selection_cannot_be_replaced_after_preparation_failure():
         replacement = {
             "seeds": [
                 {
-                    "ordinal": 1,
                     "hypothesis": "Compare ownership changes.",
                     "why_useful": "New responsibility could change delivery expectations.",
                     "focus_object_ids": ["O1"],
@@ -164,7 +210,7 @@ def test_acknowledged_selection_cannot_be_replaced_after_preparation_failure():
         }
         with pytest.raises(ValueError, match="already acknowledged"):
             tools["select_learning_questions"]({"result": replacement})
-        select.assert_called_once()
+        assert select.call_count == 2
         prepare.assert_called_once()
 
     _drive(invoke, select, prepare)
@@ -197,20 +243,26 @@ def test_cross_question_reuse_preserves_scoped_reads_and_search_expansion():
             "target_entry_version_id": None,
         }
     )
-    later = SimpleNamespace(initial=current, current=lambda: current, submit=Mock(), reject=Mock())
 
     def search(_questions):
         nonlocal current
         current = current.model_copy(update={"trajectories": (history,)})
         return current
 
-    later.search = search
+    later = NativeLearningQuestion(
+        initial=current,
+        current=lambda: current,
+        search=search,
+        submit=Mock(),
+        reject=Mock(),
+        outcome=lambda: None,
+    )
     select = Mock(return_value=("seed", "later"))
     prepare = Mock(side_effect=lambda seed: first if seed == "seed" else later)
 
     def invoke(tools):
         full = tools["select_learning_questions"]({"result": {"seeds": []}})["prepared_question"]
-        restricted = tools["prepare_learning_question"]({"seed_id": "later"})
+        restricted = tools["prepare_learning_question"]({"seed_id": "Q2"})
         assert not restricted["index"]
         assert len(restricted["eligible_entry_version_ids"]) == 1
         excluded = next(
@@ -220,15 +272,73 @@ def test_cross_question_reuse_preserves_scoped_reads_and_search_expansion():
             and e["entry_version_id"] not in restricted["eligible_entry_version_ids"]
         )
         with pytest.raises(ValueError, match="issued"):
-            tools["read_learning_material"]({"seed_id": "later", "entry_version_ids": [excluded]})
+            tools["read_learning_material"]({"seed_id": "Q2", "entry_version_ids": [excluded]})
         expanded = tools["search_state_history"](
-            {"seed_id": "later", "questions": ["Find the history"]}
+            {"seed_id": "Q2", "questions": ["Find the history"]}
         )
         assert excluded in expanded["eligible_entry_version_ids"]
         assert not expanded["index"]  # Present in the catalog, newly eligible here.
-        read = tools["read_learning_material"](
-            {"seed_id": "later", "entry_version_ids": [excluded]}
-        )
+        read = tools["read_learning_material"]({"seed_id": "Q2", "entry_version_ids": [excluded]})
         assert read["entries"][0]["statement"] == history.entries[1].statement
 
-    _drive(invoke, select, prepare)
+    _drive(invoke, select, prepare, goal_reasoning=SimpleNamespace(started=False))
+
+
+def test_provider_reissues_checkpointed_research_without_selection_or_sibling_work():
+    question = _question()
+    context = question.initial.model_copy(
+        update={
+            "search_round_limit": None,
+            "working_explanation": "A saved partial explanation.",
+            "budget_checkpoint": {"reason": "tool_budget", "pending_tool": {"tool": "Search"}},
+        }
+    )
+    question = replace(question, initial=context, current=lambda: context)
+    select = Mock(side_effect=AssertionError("Resumption cannot rediscover"))
+    prepare = Mock(return_value=question)
+
+    def invoke(tools):
+        with pytest.raises(ValueError, match="selection is frozen"):
+            tools["select_learning_questions"]({"result": {"seeds": []}})
+        with pytest.raises(ValueError, match="only a selected question"):
+            tools["prepare_learning_question"]({"seed_id": "accepted-sibling"})
+        material = tools["prepare_learning_question"]({"seed_id": "Q1"})
+        assert material["remaining_search_rounds"] is None
+        assert material["working_explanation"] == context.working_explanation
+        assert material["budget_checkpoint"] == context.budget_checkpoint
+        assert material["index"]
+
+    def inspect_prompt(prompt):
+        assert "RESUME CHECKPOINTED RESEARCH" in prompt
+        assert "Do not call select_learning_questions" in prompt
+        assert "Ownership remains temporary through August 7" not in prompt
+
+    _drive(invoke, select, prepare, resume_seed_ids=("seed",), inspect_prompt=inspect_prompt)
+    select.assert_not_called()
+    prepare.assert_called_once_with("seed")
+
+
+def test_combined_session_uses_bounded_aggregate_deadline():
+    session = SimpleNamespace(completed=False, started=False)
+
+    def invoke(tools):
+        selected = tools["select_learning_questions"]({"result": {"seeds": []}})
+        assert selected["session_time_budget"] == {
+            "limit_seconds": CodexCliConfig().learning_goal_timeout_seconds,
+            "elapsed_seconds": 0.0,
+            "remaining_seconds": CodexCliConfig().learning_goal_timeout_seconds,
+        }
+
+    def inspect_prompt(prompt):
+        assert (
+            f"This native session has {CodexCliConfig().learning_goal_timeout_seconds:g} "
+            "seconds in total" in prompt
+        )
+
+    _drive(
+        invoke,
+        Mock(return_value=()),
+        Mock(),
+        goal_reasoning=session,
+        inspect_prompt=inspect_prompt,
+    )

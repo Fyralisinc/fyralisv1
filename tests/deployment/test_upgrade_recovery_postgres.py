@@ -1,0 +1,381 @@
+from __future__ import annotations
+
+import hashlib
+import os
+import shutil
+import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
+from datetime import UTC, datetime
+from pathlib import Path
+
+import psycopg
+import pytest
+from psycopg import sql
+
+from fyralis.app.database_access import (
+    DATABASE_ROLE_NAMES,
+    apply_database_access_policy,
+    inspect_database_access_policy,
+)
+from fyralis.app.migrations import apply_migrations, load_migration_bundle
+from fyralis.evidence import EvidenceLedger
+from fyralis.foundation import FrozenClock, TenantId
+from scripts.rehearse_deployment_recovery import (
+    APPLICATION_SCHEMAS,
+    ArtifactEvidence,
+    PostgresConnectionSettings,
+    RecoveryReceipt,
+    archive_toc,
+    build_local_recovery_receipt,
+    capture_database_snapshot,
+    compare_release_inventories,
+    load_artifact_evidence,
+    migration_inventory_digest,
+    run_restore,
+    run_snapshot_backup,
+    verified_tool,
+    write_receipt_exclusive,
+)
+from tests.evidence.conftest import candidate, source_descriptor
+
+ROOT = Path(__file__).resolve().parents[2]
+POLICY = ROOT / "deploy" / "release" / "database-access-v1.json"
+PR1B = Path("/dev/shm/fyralis-pr1b.EWJf1m")
+
+
+@contextmanager
+def _recovery_databases() -> Iterator[
+    tuple[
+        str,
+        str,
+        dict[str, str],
+        dict[str, str],
+        str,
+        int,
+    ]
+]:
+    admin_url = os.environ.get("FYRALIS_PR1C_ADMIN_URL")
+    if admin_url is None:
+        pytest.skip("set FYRALIS_PR1C_ADMIN_URL to a disposable PostgreSQL 16 administrator")
+    suffix = uuid.uuid4().hex[:12]
+    source_database = f"fyralis_recovery_source_{suffix}"
+    target_database = f"fyralis_recovery_target_{suffix}"
+    roles = {role: f"fyralis_{role.replace('-', '_')}_{suffix}" for role in DATABASE_ROLE_NAMES}
+    passwords = {role: uuid.uuid4().hex for role in DATABASE_ROLE_NAMES}
+    with psycopg.connect(admin_url, autocommit=True) as admin:
+        address = admin.info.host
+        port = admin.info.port
+        for principal, role in roles.items():
+            admin.execute(
+                sql.SQL(
+                    "CREATE ROLE {} LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE "
+                    "NOREPLICATION NOBYPASSRLS PASSWORD {}"
+                ).format(sql.Identifier(role), sql.Literal(passwords[principal]))
+            )
+        for database in (source_database, target_database):
+            admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(database)))
+            database_url = f"{admin_url.rsplit('/', 1)[0]}/{database}"
+            with psycopg.connect(database_url, autocommit=True) as connection:
+                connection.execute("CREATE EXTENSION vector")
+                connection.execute(
+                    sql.SQL("GRANT CONNECT, CREATE ON DATABASE {} TO {}").format(
+                        sql.Identifier(database), sql.Identifier(roles["migrator"])
+                    )
+                )
+        source_url = f"{admin_url.rsplit('/', 1)[0]}/{source_database}"
+        target_url = f"{admin_url.rsplit('/', 1)[0]}/{target_database}"
+    try:
+        yield source_url, target_url, roles, passwords, address, port
+    finally:
+        with psycopg.connect(admin_url, autocommit=True) as admin:
+            for database in (source_database, target_database):
+                admin.execute(
+                    sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(database))
+                )
+            for role in roles.values():
+                admin.execute(sql.SQL("DROP ROLE IF EXISTS {}").format(sql.Identifier(role)))
+
+
+def _artifact(
+    inventory_digest: str,
+    migration_set_digest: str,
+    *,
+    current: bool,
+) -> ArtifactEvidence:
+    marker = "b" if current else "a"
+    return ArtifactEvidence(
+        manifest_schema_version="fyralis-release-manifest-v1",
+        manifest_digest=marker * 64,
+        source_revision=marker * 40,
+        source_tree_digest=marker * 64,
+        wheel_filename="fyralis-0.1.0-py3-none-any.whl",
+        wheel_digest=marker * 64,
+        image_digest="sha256:" + marker * 64,
+        migration_set_digest=migration_set_digest,
+        migration_inventory_digest=inventory_digest,
+        signature_status="pending_external_oidc",
+        database_access_policy_digest=(
+            hashlib.sha256(POLICY.read_bytes()).hexdigest() if current else None
+        ),
+    )
+
+
+@pytest.mark.postgres
+def test_snapshot_backup_fresh_restore_and_exact_state_receipt(tmp_path: Path) -> None:
+    pg_dump_path = shutil.which("pg_dump")
+    pg_restore_path = shutil.which("pg_restore")
+    if pg_dump_path is None or pg_restore_path is None:
+        pytest.skip("PostgreSQL 16 client tools are unavailable")
+    pg_dump, pg_dump_version, pg_dump_digest = verified_tool(
+        Path(pg_dump_path), expected_name="pg_dump"
+    )
+    pg_restore, pg_restore_version, pg_restore_digest = verified_tool(
+        Path(pg_restore_path), expected_name="pg_restore"
+    )
+
+    with _recovery_databases() as (
+        source_url,
+        target_url,
+        roles,
+        passwords,
+        host,
+        port,
+    ):
+        source_database = source_url.rsplit("/", 1)[1]
+        target_database = target_url.rsplit("/", 1)[1]
+        migrator_source = PostgresConnectionSettings(
+            host=host,
+            port=port,
+            database=source_database,
+            user=roles["migrator"],
+            password=passwords["migrator"],
+        )
+        backup_source = PostgresConnectionSettings(
+            host=host,
+            port=port,
+            database=source_database,
+            user=roles["backup"],
+            password=passwords["backup"],
+        )
+        migrator_target = PostgresConnectionSettings(
+            host=host,
+            port=port,
+            database=target_database,
+            user=roles["migrator"],
+            password=passwords["migrator"],
+        )
+
+        with psycopg.connect(**migrator_source.connect_keywords(), autocommit=True) as connection:
+            apply_migrations(connection)
+        ledger = EvidenceLedger(
+            lambda: psycopg.connect(**migrator_source.connect_keywords()),
+            clock=FrozenClock(datetime(2026, 9, 3, 12, 0, tzinfo=UTC)),
+        )
+        tenant = TenantId("tenant-recovery-proof")
+        ledger.register_source(source_descriptor(tenant, "recovery-source"))
+        append = ledger.append(
+            candidate(
+                tenant,
+                "recovery-source",
+                "issue-1",
+                "revision-1",
+                order=1,
+                content="Sanitized recovery proof — café 東京",
+            ),
+            "recovery-command-1",
+        )
+
+        with psycopg.connect(source_url, autocommit=True) as admin:
+            apply_database_access_policy(admin, roles)
+            assert inspect_database_access_policy(admin, roles) == ()
+            assert admin.execute("SELECT count(*) FROM evidence.items").fetchone()[0] == 1
+            assert admin.execute("SELECT count(*) FROM evidence.route_outbox").fetchone()[0] == 1
+
+        dump = tmp_path / "backup.dump"
+        source_snapshot, source_inventory, dump_digest = run_snapshot_backup(
+            pg_dump=pg_dump,
+            dump=dump,
+            source=backup_source,
+        )
+        toc = archive_toc(pg_restore, dump)
+
+        run_restore(
+            pg_restore=pg_restore,
+            dump=dump,
+            expected_archive_digest=dump_digest,
+            target=migrator_target,
+        )
+        with pytest.raises(RuntimeError, match="already contains"):
+            run_restore(
+                pg_restore=pg_restore,
+                dump=dump,
+                expected_archive_digest=dump_digest,
+                target=migrator_target,
+            )
+
+        with psycopg.connect(target_url, autocommit=True) as admin:
+            apply_database_access_policy(admin, roles)
+            assert inspect_database_access_policy(admin, roles) == ()
+        with psycopg.connect(
+            host=host,
+            port=port,
+            dbname=target_database,
+            user=roles["backup"],
+            password=passwords["backup"],
+        ) as restored_backup:
+            restored_snapshot, restored_inventory = capture_database_snapshot(restored_backup)
+            row = restored_backup.execute(
+                "SELECT evidence_id, content FROM evidence.items"
+            ).fetchone()
+            assert row == (str(append.evidence.evidence_id), "Sanitized recovery proof — café 東京")
+            assert (
+                restored_backup.execute("SELECT count(*) FROM evidence.route_outbox").fetchone()[0]
+                == 1
+            )
+
+        assert (
+            compare_release_inventories(
+                source_inventory,
+                source_inventory,
+                source_inventory,
+                restored_inventory,
+            )
+            == "exact_no_schema_delta"
+        )
+        assert source_snapshot == restored_snapshot
+
+        inventory_digest = migration_inventory_digest(source_inventory)
+        bundle = load_migration_bundle()
+        receipt = build_local_recovery_receipt(
+            run_id=uuid.uuid4().hex,
+            completed_at="2026-09-03T12:00:00Z",
+            previous_artifact=_artifact(
+                inventory_digest,
+                bundle.migration_set_digest,
+                current=False,
+            ),
+            current_artifact=_artifact(
+                inventory_digest,
+                bundle.migration_set_digest,
+                current=True,
+            ),
+            migration_inventory=source_inventory,
+            source_database=source_snapshot,
+            restored_database=restored_snapshot,
+            dump=dump,
+            schemas=APPLICATION_SCHEMAS,
+            pg_dump=pg_dump,
+            pg_restore=pg_restore,
+            database_image=(
+                "pgvector/pgvector:0.8.6-pg16-bookworm@"
+                "sha256:eac621400b7b7ff52493883e41e930e3d104695fea5b68cc0c42370cf7880067"
+            ),
+            access_policy=POLICY,
+        )
+        assert receipt.backup.pg_dump_version == pg_dump_version
+        assert receipt.backup.pg_dump_binary_digest == pg_dump_digest
+        assert receipt.restore.pg_restore_version == pg_restore_version
+        assert receipt.restore.pg_restore_binary_digest == pg_restore_digest
+        assert receipt.backup.archive_toc_digest == hashlib.sha256(toc).hexdigest()
+        receipt_path = tmp_path / "recovery-receipt.json"
+        write_receipt_exclusive(receipt, receipt_path)
+        assert RecoveryReceipt.from_bytes(receipt_path.read_bytes()) == receipt
+
+        tampered = tmp_path / "tampered.dump"
+        damaged = bytearray(dump.read_bytes())
+        damaged[0] ^= 0xFF
+        tampered.write_bytes(damaged)
+        with pytest.raises(RuntimeError, match="TOC"):
+            archive_toc(pg_restore, tampered)
+        with pytest.raises(RuntimeError, match="digest"):
+            run_restore(
+                pg_restore=pg_restore,
+                dump=tampered,
+                expected_archive_digest=dump_digest,
+                target=migrator_target,
+            )
+
+
+@pytest.mark.postgres
+def test_exact_pr1b_artifact_migration_bytes_match_current_when_available() -> None:
+    manifest = PR1B / "release-manifest.json"
+    wheel = PR1B / "wheel" / "fyralis-0.1.0-py3-none-any.whl"
+    if not manifest.is_file() or not wheel.is_file():
+        pytest.skip("exact unpublished PR 1B local candidate is unavailable")
+
+    previous, previous_inventory = load_artifact_evidence(manifest, wheel)
+    current_bundle = load_migration_bundle()
+    current_inventory = tuple(
+        sorted(
+            (
+                component.name,
+                migration,
+                current_bundle.file_digests[migration],
+            )
+            for component in current_bundle.components
+            for migration in component.migrations
+        )
+    )
+
+    assert previous.source_revision == "95629bb3abdfd6218c260250fc42995610ed7fb6"
+    assert previous.image_digest == (
+        "sha256:5fb14490b3093b31cf34619e2a29944e9aa09564b6a0395ca5da403ffdf465f7"
+    )
+    assert previous.database_access_policy_digest is None
+    assert previous_inventory == current_inventory
+    assert previous.migration_set_digest == current_bundle.migration_set_digest
+
+
+@pytest.mark.postgres
+def test_snapshot_backup_rejects_unreviewed_objects_before_dump(tmp_path: Path) -> None:
+    pg_dump_path = shutil.which("pg_dump")
+    if pg_dump_path is None:
+        pytest.skip("PostgreSQL 16 client tools are unavailable")
+    pg_dump, _version, _digest = verified_tool(Path(pg_dump_path), expected_name="pg_dump")
+
+    with _recovery_databases() as (source_url, _target_url, roles, passwords, host, port):
+        source_database = source_url.rsplit("/", 1)[1]
+        with psycopg.connect(source_url, autocommit=True) as admin:
+            admin.execute(sql.SQL("SET ROLE {}").format(sql.Identifier(roles["migrator"])))
+            apply_migrations(admin)
+            admin.execute("RESET ROLE")
+            apply_database_access_policy(admin, roles)
+            assert inspect_database_access_policy(admin, roles) == ()
+            admin.execute(sql.SQL("SET ROLE {}").format(sql.Identifier(roles["migrator"])))
+            admin.execute("CREATE VIEW evidence.unreviewed_view AS SELECT 1 AS value")
+            admin.execute("RESET ROLE")
+
+        with pytest.raises(RuntimeError, match="object inventory is unapproved"):
+            run_snapshot_backup(
+                pg_dump=pg_dump,
+                dump=tmp_path / "must-not-exist.dump",
+                source=PostgresConnectionSettings(
+                    host=host,
+                    port=port,
+                    database=source_database,
+                    user=roles["backup"],
+                    password=passwords["backup"],
+                ),
+            )
+
+        assert not (tmp_path / "must-not-exist.dump").exists()
+
+
+@pytest.mark.postgres
+def test_schema_digest_includes_sequence_definition() -> None:
+    with _recovery_databases() as (source_url, _target_url, roles, _passwords, _host, _port):
+        with psycopg.connect(source_url, autocommit=True) as admin:
+            admin.execute(sql.SQL("SET ROLE {}").format(sql.Identifier(roles["migrator"])))
+            apply_migrations(admin)
+            admin.execute("RESET ROLE")
+            original, _inventory = capture_database_snapshot(admin)
+            admin.execute(
+                "ALTER SEQUENCE "
+                "semantic_runs.object_local_state_entry_versions_learning_sequence_seq "
+                "INCREMENT BY 7"
+            )
+            changed, _inventory = capture_database_snapshot(admin)
+
+        assert changed.schema_digest != original.schema_digest
+        assert changed.logical_state_digest == original.logical_state_digest

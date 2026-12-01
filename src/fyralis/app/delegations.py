@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import uuid4
 
 from pydantic import Field
@@ -114,6 +114,45 @@ class DelegationService:
             )
         )
 
+    def allowed_actions(
+        self,
+        principal: PrincipalContext,
+        delegation: DelegationVersion,
+        *,
+        actor_object_id: ObjectId,
+    ) -> tuple[str, ...]:
+        snapshot = self._snapshot(principal)
+        try:
+            self._authorize(principal, snapshot, delegation.target_goal_ids)
+        except DelegationDenied:
+            return ()
+        parent = self._authorities.current(
+            principal.tenant_id, principal, snapshot, binding_id=delegation.parent_binding_id
+        )
+        if parent is None:
+            return ()
+        return self._delegations.allowed_actions(
+            principal.tenant_id,
+            principal,
+            snapshot,
+            delegation,
+            parent=parent,
+            actor_object_id=actor_object_id,
+            at=self._clock.now(),
+        )
+
+    def display_metadata(
+        self,
+        principal: PrincipalContext,
+        delegation: DelegationVersion,
+    ) -> dict[str, Any]:
+        snapshot = self._retrieval.freeze_snapshot(
+            principal.tenant_id, principal, RunId("delegation-labels:" + uuid4().hex)
+        )
+        return self._delegations.display_metadata(
+            principal.tenant_id, principal, snapshot, delegation
+        )
+
     def accept(
         self,
         principal: PrincipalContext,
@@ -183,7 +222,7 @@ class DelegationService:
         )
         if (
             {goal.goal_id for goal in goals.goals} != set(goal_ids)
-            or any(goal.status != "active" for goal in goals.goals)
+            or any(goal.status != "active" or goal.standing != "declared" for goal in goals.goals)
             or self._authorizer is None
             or any(not self._authorizer(principal, goal) for goal in goals.goals)
         ):
