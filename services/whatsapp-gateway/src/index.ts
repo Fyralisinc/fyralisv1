@@ -1,3 +1,4 @@
+import { isNativeVoiceNote } from "./contracts.js";
 import type { Readable } from "node:stream";
 
 import makeWASocket, {
@@ -366,6 +367,7 @@ class WhatsAppGateway {
     const classified = classify(content as unknown as Record<string, unknown>);
     if (!classified) throw new Error("durable inbound content is unsupported");
     inbound.message_kind = classified.kind;
+    if (isNativeVoiceNote(classified.type, classified.node)) inbound.voice_note = true;
     if (classified.text) inbound.text = classified.text;
     const caption = textValue(classified.node?.caption);
     if (caption) inbound.caption = caption;

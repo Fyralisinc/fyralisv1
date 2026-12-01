@@ -35,6 +35,7 @@ export interface WhatsAppInboundMessageV1 {
   text?: string;
   caption?: string;
   media?: WhatsAppMediaV1;
+  voice_note?: boolean;
 }
 
 export interface WhatsAppAcknowledgementV1 {
@@ -316,4 +317,9 @@ export function parseAcknowledgement(value: Buffer): WhatsAppAcknowledgementV1 {
     throw new Error("unsupported acknowledgement");
   }
   return control;
+}
+
+// Only authenticated native push-to-talk audio opts into spoken Ask.
+export function isNativeVoiceNote(type: string, node: Record<string, unknown> | null): boolean {
+  return type === "audioMessage" && node?.ptt === true;
 }

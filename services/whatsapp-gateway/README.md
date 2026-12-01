@@ -119,6 +119,12 @@ target deployment, WhatsApp support policy, HA operation, retention or backup pr
    to that same chat. Plain `hello` remains metadata-only, while a bare `@ask-fyralis` returns usage
    guidance without a model call.
 
+   In restricted bot mode, a native WhatsApp mic voice note is transcribed and submitted
+   directly to Product Ask without a command. The final reply is the authorized Ask answer or
+   clarification. Original audio and transcription remain in media custody as request provenance;
+   the spoken question is not published as company Evidence. Uploaded audio without a caption
+   retains its stored-transcription reply. Requires migration 061 and both updated edge/core.
+
    For a media-backed question, attach supported media and place the same command in its caption.
    An audio question that needs a caption must be sent as a document rather than as a native voice
    note. The caption is parsed only as an explicit command; it is not supplied to speech or vision.

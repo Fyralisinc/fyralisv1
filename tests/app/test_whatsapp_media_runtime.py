@@ -2,6 +2,7 @@
 
 import hashlib
 import io
+import json
 from datetime import UTC, datetime
 from typing import Any, cast
 
@@ -198,3 +199,12 @@ def test_terminal_reply_is_published_once_through_whatsapp_control_boundary():
     assert output.stream_name == WHATSAPP_ACK_TOPIC_V1
     assert output.kind is NormalizationOutputKindV1.CONTROL
     assert isinstance(partition_key, str) and len(partition_key) == 64
+
+
+def test_voice_note_contract_is_audio_only_and_legacy_bytes_omit_false_flag():
+    message = inbound()
+    assert '"voice_note"' not in message.model_dump_json()
+    payload = message.model_dump(mode="json")
+    payload["voice_note"] = True
+    with pytest.raises(ValueError, match="audio message"):
+        WhatsAppGatewayInboundV1.model_validate_json(json.dumps(payload))

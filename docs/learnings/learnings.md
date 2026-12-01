@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## LRN-20261201-VOICE-REQUEST — Machine coverage is not an intent signal
+
+The local speech reader marks every nonempty transcript limited to disclose unverified names,
+numbers and speaker identity. Requiring complete coverage for voice Ask rejects all real native
+notes even when synthetic complete fixtures pass. Exercise native routing with limited transcript
+fixtures, retain the limitations and original, and treat spoken questions as request provenance
+rather than publishing them as company answer support. Keep default-false metadata omitted from
+legacy envelope serialization so existing custody digests remain stable.
+
 ## 2026-11-27 — Repeated operations need per-cycle bounds and durable completion gates
 
 A lifetime cursor-version guard that bounded an initial SAP scan silently becomes a future sync

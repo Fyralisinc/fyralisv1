@@ -1,5 +1,38 @@
 # Implementation journey
 
+## 2026-12-01 — Native WhatsApp mic notes route to intelligent Ask
+
+Current position: in restricted bot mode, native audioMessage.ptt=true is preserved as an optional
+voice_note flag and the stored transcript submits Product Ask without @ask-fyralis. Uploaded audio
+remains stored-transcription media; explicit attachment captions retain Evidence-backed Ask. Voice
+queries retain immutable originals/interpretations in request custody and are not published as
+company Evidence or supplied as answer support. Existing installation authority, Ask budgets,
+authorized release and provider-send ambiguity remain owners. Migration 061 permits no-Evidence
+voice requests only with a durable Ask link; legacy envelope bytes omit the false flag.
+
+Requirement -> paths -> proof: TypeScript producer/contract/native mic classification and existing
+control decoder/delivery passed build and 11 focused tests. Python gateway/media/voice binding,
+empty speech, disabled Ask and release-access denial passed 24 component/provider-free cases.
+PostgreSQL migration application, durable media/Ask custody, fresh worker recovery after a deliberate
+crash following committed Ask submission, duplicate ingress and final outbox passed all three
+image/voice/upload cases. The exact spoken-focus transcript and migration reapplication are covered
+by the voice case. Scripted answer mechanics do not prove intelligent quality or speech accuracy.
+Initial local PostgreSQL failed for missing role; disposable stock PostgreSQL lacked vector; the
+existing pgvector image supplied the required isolated synthetic test database. A missing manifest
+entry was corrected before native proof. The real reader always labels local speech limited;
+rejecting all limited readings would disable the feature, so nonempty transcripts remain eligible.
+
+Lifecycle: added optional contract metadata, additive migration and manifest registration, native
+routing, focused regression coverage and a plan; modified duplicate derived-field comparison and
+runbook. Superseded caption-only intent only for restricted native mic notes. Removed no historical
+records/migrations. No service/dependency/config flag/UI, model call, allowance change, company copy,
+paused continuation or deployment. No temporary compatibility mechanism or cleanup is introduced.
+Todo has no new agreement to defer; decisions records this deliberate behavior change. Live model,
+real mic/provider dispatch, actual correction/resend exchange and production remain unverified.
+Both disposable proof containers were retired after catalog checks found no remaining owned test
+databases; no company/full-copy database was created or retained. Final local free space: 6.3 GiB.
+See docs/plans/whatsapp-native-voice-questions-20261201.md for affected boundaries and deployment.
+
 ## 2026-11-27 — Continuous local SAP synchronization reaches usable application heads
 
 Current position: explicit foreground SAP simulator snapshot cycles now complete native acquisition,

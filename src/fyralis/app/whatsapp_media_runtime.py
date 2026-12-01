@@ -191,7 +191,10 @@ class WhatsAppMediaJobStoreV1:
                 command_disposition,
                 question,
             )
-            if row != expected:
+            matches = row == expected
+            if message.voice_note and message.admission_mode == "bot" and row is not None:
+                matches = row[:6] == expected[:6]  # question is derived after transcription
+            if not matches:
                 raise ValueError("WhatsApp media duplicate differs from durable job")
 
     def claim(self, owner: str) -> dict[str, Any] | None:
@@ -238,6 +241,9 @@ class WhatsAppMediaJobStoreV1:
             "provider_usage_may_have_occurred",
             "product_ask_request_id",
             "ask_body_digest",
+            "voice_question",
+            "command_disposition",
+            "question",
         }
         if not set(values) <= allowed:
             raise ValueError("unsupported media job update")
@@ -671,6 +677,61 @@ class WhatsAppMediaWorkerV1:
                     "terminal_failed",
                     reply_payload=reply.model_dump(mode="json"),
                     failure_category="media_unreadable",
+                )
+                return
+            if message.voice_note and message.admission_mode == "bot":
+                # A spoken request is not supporting company evidence for its own answer.
+                question = "\n".join(
+                    fragment.text
+                    for unit in interpretation.units
+                    for fragment in unit.fragments
+                    if fragment.kind == "text"
+                ).strip()
+                if not question or len(question) > 4_000 or self.questions is None:
+                    text = (
+                        "Fyralis couldn't use this voice note as a question. Please record a "
+                        "clearer, shorter question or type @ask-fyralis followed by your question."
+                        if self.questions is not None
+                        else "Voice questions are not available for this installation."
+                    )
+                    reply = self._reply(message, "unavailable", "audio", (), text)
+                    self.store.advance(
+                        message.event_id,
+                        self.owner,
+                        "terminal_failed",
+                        reply_payload=reply.model_dump(mode="json"),
+                        failure_category="voice_question_unavailable",
+                    )
+                    return
+                request_id = whatsapp_product_request_id_v1(message.event_id)
+                body_digest = hashlib.sha256(
+                    json.dumps(
+                        {
+                            "origin": "whatsapp-voice-question-v1",
+                            "inbound": message.model_dump(mode="json"),
+                            "interpretation_digest": interpretation.digest,
+                            "question": question,
+                            "principal": self.principal.model_dump(mode="json"),
+                        },
+                        sort_keys=True,
+                        separators=(",", ":"),
+                    ).encode()
+                ).hexdigest()
+                request = self.questions.request(
+                    self.principal,
+                    request_id=request_id,
+                    question=question,
+                )
+                self.questions.submit(request, body_digest=body_digest)
+                self.store.advance(
+                    message.event_id,
+                    self.owner,
+                    "ask_submitted",
+                    voice_question=True,
+                    command_disposition="question",
+                    question=question,
+                    product_ask_request_id=request_id,
+                    ask_body_digest=body_digest,
                 )
                 return
             self.evidence.register_source(

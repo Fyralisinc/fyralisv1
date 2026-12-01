@@ -1,5 +1,15 @@
 # Decision record
 
+## DEC-20261201-WHATSAPP-VOICE — Native mic notes are spoken Ask requests
+
+In restricted bot mode only, provider-native audioMessage with boolean ptt=true supplies a
+transcribed Product Ask question without a prefix. Other audio retains existing behavior.
+This supersedes caption-only intent for native mic notes, not for attachment contents generally.
+Retain original and interpretation in durable media custody; do not publish spoken queries as
+company Evidence or inject them as answer support. Use the same installation principal, Ask journal,
+allowances, authorization and final control delivery. No speaker/role inference or chat memory.
+Legacy envelopes omit the optional flag and remain ordinary media; no backfill/replay is authorized.
+
 ## DEC-20261127-SAP-CONTINUOUS-SNAPSHOTS — Explicit cycles retain native ownership
 
 Status: implemented; current local native qualification recorded in the SAP tracker.

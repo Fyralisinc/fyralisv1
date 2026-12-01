@@ -151,15 +151,16 @@ def _stored_evidence(answer: str, count: int) -> tuple[Evidence, ...]:
 
 
 @pytest.mark.parametrize(
-    ("fixture_id", "asset_name", "mime_type"),
+    ("fixture_id", "asset_name", "mime_type", "voice"),
     (
-        ("audio_document", "audio_document.wav", "audio/wav"),
-        ("image", "image.png", "image/png"),
-        ("bounded_pdf", "bounded.pdf", "application/pdf"),
+        ("audio_document", "audio_document.wav", "audio/wav", False),
+        ("audio_document", "audio_document.wav", "audio/wav", True),
+        ("image", "image.png", "image/png", False),
+        ("bounded_pdf", "bounded.pdf", "application/pdf", False),
     ),
 )
 def test_exact_persisted_media_ids_bind_ask_and_one_final_release(
-    fixture_id: str, asset_name: str, mime_type: str
+    fixture_id: str, asset_name: str, mime_type: str, voice: bool, outcome: str = "answer"
 ) -> None:
     item = fixture(fixture_id)
     content = (ASSETS / asset_name).read_bytes()
@@ -178,8 +179,9 @@ def test_exact_persisted_media_ids_bind_ask_and_one_final_release(
         paired_account_digest="a" * 64,
         sender_identity_digest="b" * 64,
         received_at=NOW,
-        message_kind="file",
-        caption=item.caption,
+        message_kind="audio" if voice else "file",
+        voice_note=voice,
+        caption=None if voice else item.caption,
         media=WhatsAppGatewayMediaV1(
             object_key=(
                 f"whatsapp/v1/{PRINCIPAL.tenant_id}/company-whatsapp/generation-1/"
@@ -215,13 +217,15 @@ def test_exact_persisted_media_ids_bind_ask_and_one_final_release(
                 if occurrence.inspection.kind == "pdf"
                 else MediaPosition(kind="whole")
             ),
-            coverage="complete",
-            limitations=(),
-            fragments=(
+            coverage="empty" if outcome == "empty" else "limited",
+            limitations=("machine transcription may be incomplete",),
+            fragments=()
+            if outcome == "empty"
+            else (
                 MediaFragment(
                     kind="text",
                     text=(
-                        item.answer
+                        (item.question if voice else item.answer)
                         if ordinal == occurrence.inspection.unit_count
                         else "The requested record continues on the next page."
                     ),
@@ -256,6 +260,12 @@ def test_exact_persisted_media_ids_bind_ask_and_one_final_release(
         Questions(item.answer),
         Publisher(),
     )
+    if outcome == "revoked":
+
+        def denied(*_args: Any) -> Any:
+            raise PermissionError("access revoked before answer release")
+
+        questions.answer = denied
     worker = WhatsAppMediaWorkerV1(
         cast(Any, store),
         cast(Any, Never()),
@@ -265,7 +275,7 @@ def test_exact_persisted_media_ids_bind_ask_and_one_final_release(
         cast(Any, publisher),
         PRINCIPAL,
         lambda: NOW,
-        questions=cast(Any, questions),
+        questions=cast(Any, questions) if outcome != "disabled" else None,
         max_visual_calls=1,
     )
     base = {
@@ -276,18 +286,24 @@ def test_exact_persisted_media_ids_bind_ask_and_one_final_release(
         "question": item.question,
     }
 
-    worker._process({**base, "state": "published"}, message)
+    worker._process({**base, "state": "interpreted" if voice else "published"}, message)
+    if outcome in {"empty", "disabled"}:
+        assert store.advances[-1][2] == "terminal_failed"
+        assert questions.submissions == []
+        assert evidence.reads == []
+        assert "reply_payload" in store.advances[-1][3]
+        return
     assert store.advances[-1][2] == "ask_submitted"
     ask_values = store.advances[-1][3]
     assert questions.requests == [
         {
             "request_id": "whatsapp-ask:" + event_id,
             "question": item.question,
-            "context_evidence_ids": ids,
+            **({} if voice else {"context_evidence_ids": ids}),
         }
     ]
     assert len(questions.submissions) == 1
-    assert tuple(evidence.reads) == ids
+    assert tuple(evidence.reads) == (() if voice else ids)
 
     worker._process(
         {
@@ -299,13 +315,26 @@ def test_exact_persisted_media_ids_bind_ask_and_one_final_release(
         message,
     )
     assert questions.runs == ["whatsapp-ask:" + event_id]
-    assert store.advances[-1][2] == "reply_prepared"
+    assert store.advances[-1][2] == (
+        "terminal_failed" if outcome == "revoked" else "reply_prepared"
+    )
     reply_payload = store.advances[-1][3]["reply_payload"]
     assert reply_payload["schema_version"] == "whatsapp-gateway-reply-v1"
     assert reply_payload["product_ask_request_id"] == "whatsapp-ask:" + event_id
-    assert item.answer in reply_payload["reply_text"]
+    if outcome == "revoked":
+        assert reply_payload["reply_kind"] == "unavailable"
+        assert item.answer not in reply_payload["reply_text"]
+    else:
+        assert item.answer in reply_payload["reply_text"]
 
     worker._process({"state": "reply_prepared", "reply_payload": reply_payload}, message)
     assert len(publisher.outputs) == 1
     assert len(store.published_replies) == 1
     assert len(questions.submissions) == 1
+
+
+@pytest.mark.parametrize("outcome", ("empty", "disabled", "revoked"))
+def test_voice_note_does_not_ask_on_unclear_speech_or_disabled_questions(outcome: str) -> None:
+    test_exact_persisted_media_ids_bind_ask_and_one_final_release(
+        "audio_document", "audio_document.wav", "audio/wav", True, outcome
+    )

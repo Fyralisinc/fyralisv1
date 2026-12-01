@@ -59,6 +59,7 @@ class WhatsAppGatewayInboundV1(Contract):
     text: Annotated[str, Field(min_length=1, max_length=4_096)] | None = None
     caption: Annotated[str, Field(min_length=1, max_length=4_096)] | None = None
     media: WhatsAppGatewayMediaV1 | None = None
+    voice_note: bool = Field(default=False, exclude_if=lambda value: not value)
 
     @field_validator("received_at")
     @classmethod
@@ -69,6 +70,8 @@ class WhatsAppGatewayInboundV1(Contract):
 
     @model_validator(mode="after")
     def payload_matches_kind(self) -> WhatsAppGatewayInboundV1:
+        if self.voice_note and self.message_kind != "audio":
+            raise ValueError("voice notes require an audio message")
         if self.message_kind == "text":
             if self.text is None or self.media is not None:
                 raise ValueError("text messages require text and no media")

@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 from datetime import UTC, datetime
 from io import BytesIO
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
 
@@ -52,8 +53,18 @@ def _png() -> bytes:
 
 
 @pytest.mark.postgres
-def test_media_job_recovers_to_authorized_stored_evidence_reply(connection_factory: Any) -> None:
-    content = _png()
+@pytest.mark.parametrize("mode", ("image", "voice", "upload"))
+def test_media_job_recovers_to_authorized_stored_evidence_reply(
+    connection_factory: Any, mode: str
+) -> None:
+    voice = mode == "voice"
+    content = (
+        _png()
+        if mode == "image"
+        else (
+            Path(__file__).parents[1] / "fixtures/whatsapp_media_ask/audio_document.wav"
+        ).read_bytes()
+    )
     digest = hashlib.sha256(content).hexdigest()
     event_id = "9" * 64
     tenant = "tenant-whatsapp-media"
@@ -70,13 +81,14 @@ def test_media_job_recovers_to_authorized_stored_evidence_reply(connection_facto
         paired_account_digest="a" * 64,
         sender_identity_digest="b" * 64,
         received_at=NOW,
-        message_kind="file",
-        caption="@ask-fyralis What value is stored in the attachment?",
+        message_kind="audio" if voice else "file",
+        voice_note=voice,
+        caption="@ask-fyralis What value is stored in the attachment?" if mode == "image" else None,
         media=WhatsAppGatewayMediaV1(
             object_key=(f"whatsapp/v1/{tenant}/company-whatsapp/generation-1/{event_id}/{digest}"),
             sha256=digest,
             byte_count=len(content),
-            mime_type="image/png",
+            mime_type="image/png" if mode == "image" else "audio/wav",
             file_name="source.png",
         ),
     )
@@ -136,7 +148,16 @@ def test_media_job_recovers_to_authorized_stored_evidence_reply(connection_facto
                         position=MediaPosition(kind="whole"),
                         coverage="complete",
                         limitations=(),
-                        fragments=(MediaFragment(kind="text", text="Stored invoice 41"),),
+                        fragments=(
+                            MediaFragment(
+                                kind="text",
+                                text=(
+                                    "Where should my immediate focus be?"
+                                    if voice
+                                    else "Stored invoice 41"
+                                ),
+                            ),
+                        ),
                     ),
                 ),
             )
@@ -189,7 +210,10 @@ def test_media_job_recovers_to_authorized_stored_evidence_reply(connection_facto
 
         def submit(self, *args: Any, **kwargs: Any) -> Any:
             self.submissions += 1
-            return self.coordinator.submit(*args, **kwargs)
+            result = self.coordinator.submit(*args, **kwargs)
+            if voice and self.submissions == 1:
+                raise RuntimeError("crash after durable submission")
+            return result
 
         def run(self, principal: Any, request_id: str) -> None:
             self.completed = True
@@ -222,15 +246,31 @@ def test_media_job_recovers_to_authorized_stored_evidence_reply(connection_facto
     assert worker().run_once()  # received -> captured
     assert worker().run_once()  # captured -> interpreted, one reserved call
     assert reader.calls == 1
-    assert worker().run_once()  # restart: persisted interpretation -> Evidence
-    assert worker().run_once()  # authorized exact Evidence reread -> Product Ask submission
+    if voice:
+        with pytest.raises(RuntimeError, match="crash after durable submission"):
+            worker().run_once()
+    assert worker().run_once()  # restart: persisted interpretation -> Evidence or Ask
+    if not voice:
+        assert worker().run_once()  # authorized reread -> Ask or stored-reading reply
     assert reader.calls == 1
-    assert worker().run_once()  # scripted Product Ask release -> final reply outbox
+    if mode != "upload":
+        assert worker().run_once()  # scripted Ask release -> final reply outbox
     assert worker().run_once()  # exact existing final-reply outbox -> control publication
     assert reader.calls == 1 and len(publisher.outputs) == 1
+    WhatsAppMediaBridgeV1(jobs, principal).accept(
+        message, delivery
+    )  # exact duplicate after completion
+    if mode == "upload":
+        import json
+
+        payload = json.loads(publisher.outputs[0][0].payload)
+        assert payload["schema_version"] == "whatsapp-gateway-media-reply-v1"
+        assert "Stored invoice 41" in payload["reply_text"]
+        assert questions.submissions == 0
+        return
     reply = WhatsAppGatewayReplyV1.model_validate_json(publisher.outputs[0][0].payload)
     assert reply.reply_text == "The stored attachment says invoice 41."
-    assert questions.submissions == 1
+    assert questions.submissions == (2 if voice else 1)
     assert worker().run_once() is False
 
     with connection_factory() as connection:
@@ -243,7 +283,9 @@ def test_media_job_recovers_to_authorized_stored_evidence_reply(connection_facto
         ).fetchone()
     assert row is not None
     assert row[0] == "reply_published" and row[1] and row[2] == "c" * 64
-    assert row[3]["model"] == "scripted" and len(row[4]) > 0 and row[5] is True
+    assert row[3]["model"] == "scripted"
+    assert len(row[4]) == (0 if voice else 1)
+    assert row[5] is (not voice)
     assert row[6] == "whatsapp-ask:" + event_id
     stored_ids = tuple(EvidenceId(value) for value in row[4])
     evidence = EvidenceLedger(connection_factory)
@@ -259,7 +301,16 @@ def test_media_job_recovers_to_authorized_stored_evidence_reply(connection_facto
             (tenant, "whatsapp-ask:" + event_id),
         ).fetchall()
     assert len(ask_rows) == 1
-    assert tuple(ask_rows[0][0]["context_evidence_ids"]) == tuple(map(str, stored_ids))
+    assert tuple(ask_rows[0][0].get("context_evidence_ids", ())) == tuple(map(str, stored_ids))
+    if voice:
+        migration = Path(
+            "migrations/connector_runtime/061_whatsapp_voice_questions.sql"
+        ).read_text()
+        with connection_factory() as connection:
+            connection.execute(migration)
+            connection.execute(migration)
+        assert ask_rows[0][0]["question"] == "Where should my immediate focus be?"
+        return
     grant_id = hashlib.sha256(b"test-media-allowance-grant").hexdigest()
     assert jobs.grant_visual_calls(grant_id=grant_id, increment=2) == (1, 3)
     assert jobs.grant_visual_calls(grant_id=grant_id, increment=2) == (1, 3)
