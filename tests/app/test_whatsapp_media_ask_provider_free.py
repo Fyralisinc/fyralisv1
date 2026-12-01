@@ -166,6 +166,7 @@ def test_exact_persisted_media_ids_bind_ask_and_one_final_release(
     content = (ASSETS / asset_name).read_bytes()
     digest = hashlib.sha256(content).hexdigest()
     event_id = hashlib.sha256(fixture_id.encode()).hexdigest()
+    self_chat = outcome == "self_chat"
     message = WhatsAppGatewayInboundV1(
         event_id=event_id,
         tenant_id=str(PRINCIPAL.tenant_id),
@@ -174,10 +175,10 @@ def test_exact_persisted_media_ids_bind_ask_and_one_final_release(
         provider_message_id=f"provider-{fixture_id}",
         chat_jid="15550000000@s.whatsapp.net",
         sender_jid="15550000000@s.whatsapp.net",
-        admission_mode="bot",
-        from_me=False,
+        admission_mode="self-chat" if self_chat else "bot",
+        from_me=self_chat,
         paired_account_digest="a" * 64,
-        sender_identity_digest="b" * 64,
+        sender_identity_digest=("a" if self_chat else "b") * 64,
         received_at=NOW,
         message_kind="audio" if voice else "file",
         voice_note=voice,
@@ -333,7 +334,7 @@ def test_exact_persisted_media_ids_bind_ask_and_one_final_release(
     assert len(questions.submissions) == 1
 
 
-@pytest.mark.parametrize("outcome", ("empty", "disabled", "revoked"))
+@pytest.mark.parametrize("outcome", ("empty", "disabled", "revoked", "self_chat"))
 def test_voice_note_does_not_ask_on_unclear_speech_or_disabled_questions(outcome: str) -> None:
     test_exact_persisted_media_ids_bind_ask_and_one_final_release(
         "audio_document", "audio_document.wav", "audio/wav", True, outcome

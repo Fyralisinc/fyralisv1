@@ -1,5 +1,35 @@
 # Implementation journey
 
+## 2026-12-01 — One-call fictional focus demo prepared for intelligent self-chat
+
+Current position: user authorized a mock database scenario and the next self-chat voice question
+using gpt-6.1-sol light via Codex authentication. Local model catalog maps lighter reasoning to low;
+Codex login reports ChatGPT. F-77 launch/security/rollback and Project Juniper routine-polish facts
+were authored via existing native Evidence/Object/State fixture APIs in the dedicated self-chat DB.
+Those deterministic fixture journals are not model Think executions. No company data was copied.
+
+Affected paths: self-chat remains authenticated by paired phone/LID at the edge; Python strict
+provenance remains mandatory. The existing runner now permits paired self-chat alongside restricted
+bot; voice submission/duplicate recovery permit self-chat when Ask is enabled. Explicit text Ask
+supports typed correction. Company mode remains refused; self-chat Ask-off still transcribes.
+Same coordinator, frozen retrieval, one principal, journal, budgets, authorized answer release and
+final edge outbox remain owners. No schema/migration/dependency/UI or new model engine.
+
+Proof: provider-free self-chat voice submission/release plus runner/company-denial checks pass
+12 cases, and bot/self-chat explicit correction bridge checks pass2. Ruff and whitespace checks
+pass. Runtime is prepared with gpt-6.1-sol/low, signed-in Codex CLI,180s timeout and one physical-call
+ledger with0 spent and0 Product Ask rows before user voice submission. Exact-settings resume is
+recorded for restarts. Prior transcription receipts, failed pairing/alias events and grants remain.
+Next live answer, source fidelity/citations, provider delivery and production remain unverified.
+No background Think, Learning or assimilation worker is started; only foreground Product Ask can
+use this new explicitly authorized allowance. Other prior allowances are unchanged.
+
+Lifecycle: modified only existing runner/voice/text routing and focused checks/docs. Supersedes
+bot-only admission for authenticated self-chat, with no open-company access. Added no compatibility
+layer and removed no historical artifacts. Decisions records this authorization boundary; todo has
+no new agreed deferral, and learnings needs no new reusable lesson beyond existing identity/budget
+rules. Private seed/runtime receipts remain at ~/.local/state/fyralis/whatsapp-self-voice-20261201/.
+
 ## 2026-12-01 — Self-chat LID sender binds to authenticated paired account
 
 Current position: real self-chat audio arrived from the requested paired account through a LID

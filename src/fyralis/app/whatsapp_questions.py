@@ -433,7 +433,7 @@ class WhatsAppQuestionBridgeV1:
         self.store, self.questions, self.principal, self.clock = store, questions, principal, clock
 
     def accepts(self, message: WhatsAppGatewayInboundV1) -> WhatsAppAskCommandV1:
-        if message.admission_mode != "bot" or message.message_kind != "text":
+        if message.admission_mode not in {"bot", "self-chat"} or message.message_kind != "text":
             return WhatsAppAskCommandV1(disposition="non_command")
         assert message.text is not None
         return parse_whatsapp_ask_command_v1(message.text)

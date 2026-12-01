@@ -175,12 +175,21 @@ class Questions:
         return {"status": "pending"}
 
 
-def test_bridge_submits_exact_suffix_once_and_usage_spends_no_ask() -> None:
+@pytest.mark.parametrize("self_chat", (False, True))
+def test_bridge_submits_exact_suffix_once_and_usage_spends_no_ask(self_chat: bool) -> None:
     questions, store = Questions(), BridgeStore()
     bridge = WhatsAppQuestionBridgeV1(
         cast(Any, store), cast(Any, questions), PRINCIPAL, clock=lambda: NOW
     )
     inbound = message(text="  @ASK-FYRALIS\nWhat blocks F-77? ")
+    if self_chat:
+        inbound = inbound.model_copy(
+            update={
+                "admission_mode": "self-chat",
+                "from_me": True,
+                "sender_identity_digest": inbound.paired_account_digest,
+            }
+        )
     delivery = RawDeliveryV1(
         stream_name=WHATSAPP_INBOUND_TOPIC_V1,
         partition=0,

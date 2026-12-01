@@ -72,3 +72,11 @@ def test_gateway_and_shared_question_runtime_keep_tenant_binding_across_transact
                 assert connection.execute(
                     "SELECT current_setting('fyralis.tenant_id', true)"
                 ).fetchone() == ("tenant-a",)
+
+
+def test_question_runner_accepts_self_chat_authority_before_provider_setup(monkeypatch):
+    monkeypatch.setenv("FYRALIS_WHATSAPP_MODE", "self-chat")
+    monkeypatch.setenv("FYRALIS_WHATSAPP_ALLOWED_USERS", "15550000001")
+    monkeypatch.delenv("FYRALIS_WHATSAPP_ASK_PRINCIPAL_ID", raising=False)
+    with pytest.raises(ValueError, match="FYRALIS_WHATSAPP_ASK_PRINCIPAL_ID"):
+        run_questions()

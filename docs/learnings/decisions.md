@@ -1,5 +1,13 @@
 # Decision record
 
+## DEC-20261201-SELF-ASK — Explicitly enabled paired self-chat can invoke Ask
+
+Permit the authenticated paired self-chat account alongside restricted bot admission for intelligent
+voice requests and explicit typed correction. Preserve open-company refusal, strict paired sender
+provenance, same configured media/Ask principal and existing physical call ledger. Self-chat without
+Ask stays transcription-only. A fictional one-call gpt-6.1-sol/low Codex-auth demo is authorized;
+this is no authorization to reset other budgets, run background Learning or open external Q&A.
+
 ## DEC-20261201-WHATSAPP-VOICE — Native mic notes are spoken Ask requests
 
 In restricted bot mode only, provider-native audioMessage with boolean ptt=true supplies a

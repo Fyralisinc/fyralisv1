@@ -206,3 +206,11 @@ Successful connection stores only the paired-account digest; later restarts must
 digest or activation fails closed. Keep the mode-0600 access file as the launcher authority when
 the service supervisor uses `operator-repair launch`; the QR ciphertext is already destroyed and
 cannot be read again. This workflow does not rotate or provision an encryption key.
+
+### Bounded intelligent self-chat
+
+Ask may also be explicitly enabled in paired self-chat mode. Native mic notes then submit their
+transcript as an Ask request; text @ask-fyralis remains an explicit correction path. The edge must
+verify the chat against the authenticated paired phone/LID and canonicalize sender identity.
+Open company Q&A stays disabled. With Ask off, self-chat notes retain stored-transcription replies.
+Use the same media/Ask principal and durable call allowance; a restart must resume the exact ledger.

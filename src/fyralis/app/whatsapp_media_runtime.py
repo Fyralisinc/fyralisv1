@@ -192,7 +192,11 @@ class WhatsAppMediaJobStoreV1:
                 question,
             )
             matches = row == expected
-            if message.voice_note and message.admission_mode == "bot" and row is not None:
+            if (
+                message.voice_note
+                and message.admission_mode in {"bot", "self-chat"}
+                and row is not None
+            ):
                 matches = row[:6] == expected[:6]  # question is derived after transcription
             if not matches:
                 raise ValueError("WhatsApp media duplicate differs from durable job")
@@ -679,7 +683,10 @@ class WhatsAppMediaWorkerV1:
                     failure_category="media_unreadable",
                 )
                 return
-            if message.voice_note and message.admission_mode == "bot":
+            if message.voice_note and (
+                message.admission_mode == "bot"
+                or (message.admission_mode == "self-chat" and self.questions is not None)
+            ):
                 # A spoken request is not supporting company evidence for its own answer.
                 question = "\n".join(
                     fragment.text

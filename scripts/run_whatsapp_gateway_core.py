@@ -47,8 +47,8 @@ def _boolean(name: str) -> bool:
 
 
 def run_questions() -> NoReturn:
-    if _required("FYRALIS_WHATSAPP_MODE") != "bot":
-        raise ValueError("WhatsApp Ask requires restricted bot admission mode")
+    if _required("FYRALIS_WHATSAPP_MODE") not in {"bot", "self-chat"}:
+        raise ValueError("WhatsApp Ask requires restricted bot admission mode or paired self-chat")
     _required("FYRALIS_WHATSAPP_ALLOWED_USERS")
     _required("FYRALIS_WHATSAPP_ASK_PRINCIPAL_ID")
     database = _required("FYRALIS_DATABASE_URL")
