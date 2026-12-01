@@ -1,5 +1,46 @@
 # Implementation journey
 
+## 2026-12-01 — Intelligent voice failure separates retrieval and answer-wire correction
+
+Current position: the second live self-chat question used three more physical model calls and
+failed protocol correction, not budget admission. The four exact responses and failed requests
+remain unchanged in the private focus-ask-v1 ledger. Total spent4/5; no call used during repair.
+The model searched for spoken F77 while the original synthetic record said F-77, then produced
+nonfactual Answer segments with State/Evidence basis. Generic response:value_error did not tell
+it how to correct that conflict; its next output repeated it. The first live failure was instead
+one-call budget exhaustion. Increasing the budget did not fix the second failure family.
+
+Requirement -> paths -> proof: current shared Answer wire compiler (Codex and API adapter),
+Product Ask guidance, protocol correction instructions, native journal/release and fresh-process
+read. Invalid nonfactual basis now emits a bounded specific diagnostic explaining factual=true
+with issued support or separate unsupported advice with empty basis. Validation remains strict.
+Current Product Ask prompt advances v37-source-wording->v37-answer-basis (preserving the existing v37 routing family); all active prompt pins in HTTP/qualified
+findings/package rehearsal are updated. Historical requests/runtimes remain unchanged. Focused
+finding/State assembly, product prompt/CLI/HTTP tests and two native PostgreSQL correction/repeated-
+rejection/replay cases pass. The native test exercises actual wire parsing, actionable feedback,
+explicit corrected Answer, exact source citation and journal replay without another scripted call.
+It is retained in test-qualified-findings. No unrelated suite/frontend/browser work was run. The existing native Product Ask qualified-findings
+selection/composition correction and separate-process canonical read gate also passed. An initial
+v38-named trial failed because current feature classifiers select the v37 family; retain that
+failed approach. The corrected exact prompt revision remains in the v37 family with a new suffix,
+so established current runtime routing and cold-read behavior are preserved.
+
+The mock data received a native F77 alias and a separate explicitly same-fixture synthetic source
+using that observed spoken spelling, bound to the original Object. Original facts/State/sources
+and failed evidence remain intact; no company-wide punctuation normalization is claimed. A fresh
+native bootstrap on the original spoken query now includes both Mira/security and Juniper facts.
+Alias registration alone did not change bootstrap recall; retain that failed check in private
+focus-alias-retrieval-proof.json and the passing spoken-context receipt separately.
+
+Lifecycle: added one specific diagnostic, provider/native regression assertions and current gate
+wiring; modified existing guidance and explicit prompt pins. No schema/migration/dependency/UI,
+authorization weakening, extra execution engine or new budget. Retired no historical artifact.
+Source-native fixture additions are versioned, not overwritten originals. The intelligent core
+was held during provider-free repair; restart uses the unchanged five-call ledger, model and effort.
+One authorized call remains for a new user voice request. Live corrected model quality, actual
+new delivery and general speech/entity fidelity remain unverified. Decisions has no new material
+architecture; todo has no new agreed deferral; learnings records actionable protocol feedback.
+
 ## 2026-12-01 — One-call fictional focus demo prepared for intelligent self-chat
 
 Current position: user authorized a mock database scenario and the next self-chat voice question

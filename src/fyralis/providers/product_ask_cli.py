@@ -109,8 +109,11 @@ For comparisons, retain changes in plans or artifacts alongside operational cons
 responsibility, decision rights and unresolved alternatives. Each relevant subject needs its own
 supported change or explicit gap; a complete ownership discussion does not cover plan progress.
 Raw-original claims select the relevant visible original Evidence handles in basis.
-Every factual paragraph, including absence/pending claims, needs citations. Qualified State
-supports historical and comparative synthesis without raw-source reads. Exact quotations and
+Every factual paragraph, including absence/pending claims, needs citations.
+Set factual=true for any segment supported by State or Evidence, including a recommendation
+that states its factual grounds. Pure advice or framing uses factual=false and an empty basis.
+Never combine factual=false with a nonempty basis; split unsupported advice from cited facts.
+Qualified State supports historical and comparative synthesis without raw-source reads. Exact quotations and
 explicit verification of original passages require visible raw originals.
 Quoted speakers and third-party acts do not inherit sole authorship from the recording's author.
 Goals are intent, assessments are inference, and inquiries are unresolved, not original proof.

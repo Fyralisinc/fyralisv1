@@ -163,6 +163,10 @@ def compile_segment(
     eligible = tuple(sorted(set((*states, *evidence))))
     if not isinstance(basis, list) or any(not isinstance(ref, str) for ref in basis):
         raise IssuedReferenceError("segments.basis", "Evidence", basis, eligible)
+    if value["factual"] is False and basis:
+        raise SemanticModelProtocolError(
+            ("answer_nonfactual_basis_requires_factual_true_or_empty_basis",)
+        )
     versions: list[str] = []
     citations: list[str] = []
     for ref in basis:

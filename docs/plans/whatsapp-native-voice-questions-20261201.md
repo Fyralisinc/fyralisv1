@@ -34,3 +34,14 @@ The existing heartbeat was wired after firstConnection, allowing its own lease t
 QR scanning. Move that same timer immediately after auth acquisition; preserve SQL ownership fences
 and stop cleanup. No contract/schema/config change or temporary runtime path. Native local proof
 must cross the original lease and next QR refresh; actual device linking remains a separate gate.
+
+## Repeated intelligent-answer incident
+
+The saved low-effort outputs exhausted protocol correction on factual=false plus nonempty basis.
+Give that invariant actionable shared wire feedback and current prompt guidance; preserve strict
+publication/authorization validation. The native correction/repeated-invalid/replay regression is
+tests/answering/test_answer_basis_correction.py in test-qualified-findings. Current v37-answer-basis prompt pins
+replace v37 for new requests only. The fictional F77 spelling source is an explicit fixture addition,
+not evidence that all spoken identifiers or company aliases now resolve. Preserve original failure
+receipts and the failed alias-only bootstrap check. Keep the approved5-call cap with4spent; a new
+user voice note is the remaining live gate. No extra model call is authorized by these repairs.

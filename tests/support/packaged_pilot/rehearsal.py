@@ -300,7 +300,7 @@ def rehearse(root: Path, directory: Path, *, native_only: bool):
             assert typed.get("parent_request_id") == (
                 None if i == 0 else rows[i - 1]["conversation_id"]
             )
-            assert typed["config"]["prompt_version"] == "product-ask-v37-source-wording", typed[
+            assert typed["config"]["prompt_version"] == "product-ask-v37-answer-basis", typed[
                 "config"
             ]
             observed.append(

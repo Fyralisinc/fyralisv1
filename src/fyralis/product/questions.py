@@ -9,7 +9,7 @@ from fyralis.answering import GroundedAnswer, QuestionAnsweringService, Question
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext, RunId
 from fyralis.semantic_loop import HumanReplyTarget, SemanticExecutionConfig, WorkflowControlBinding
 
-_PRODUCT_ASK_PROMPT = "product-ask-v37-source-wording"
+_PRODUCT_ASK_PROMPT = "product-ask-v37-answer-basis"
 
 
 class ProductQuestionCoordinator:

@@ -1101,6 +1101,13 @@ def _repair_guidance(code: str, *, has_additions: bool = True) -> str:
 
 
 def _repair_diagnostic_guidance(code: str) -> str:
+    if code == "answer_nonfactual_basis_requires_factual_true_or_empty_basis":
+        return (
+            "The Answer segment has factual=false with a nonempty basis. For a supported claim "
+            "or a recommendation stating its factual grounds, set factual=true and retain its "
+            "issued basis. Pure advice or framing must use factual=false with basis=[]. "
+            "Split these into separate segments if needed; do not drop factual support to pass."
+        )
     if "message_work_unavailable" in code:
         return (
             "Omit Work interpretation: this operation has no installed Work authority. "

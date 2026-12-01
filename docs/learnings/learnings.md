@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## LRN-20261201-ANSWER-BASIS — Surface the invariant the model can correct
+
+A valid JSON Answer can still contradict its semantic fields: factual=false cannot carry cited
+State/Evidence basis. A generic response:value_error plus more calls repeated the invalid shape.
+Preserve rejection, emit a bounded corrective diagnostic, teach the same rule in current prompt
+guidance and prove explicit correction through actual wire/native journal/replay. Cover mixed
+State/Evidence basis as well as raw citations. Distinguish budget exhaustion, missing retrieval
+and protocol rejection before prescribing another retry. Test spoken identifiers against actual
+initial context: alias registration alone does not prove bootstrap discovers their source facts.
+
 ## LRN-20261201-SELF-LID — Self-chat routes are not sender identities
 
 For authenticated fromMe self-chat, bind sender to the paired phone identity only after checking

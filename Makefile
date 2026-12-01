@@ -1397,6 +1397,7 @@ test-qualified-findings: consolidation-check
 	  tests/product/test_state_reconciliation_loop.py \
 	  tests/product/test_state_normalization_loop.py \
 	  tests/providers/test_answer_findings.py \
+	  tests/answering/test_answer_basis_correction.py \
 	  tests/answering/test_product_finding_context.py \
 	  tests/product/test_qualified_findings_loop.py \
 	  tests/providers/test_product_ask_cli.py \
