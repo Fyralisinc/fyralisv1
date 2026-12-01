@@ -80,7 +80,8 @@ class DeferredJobIntake:
         try:
             state = json.loads(result.data_json or "null")["status"]
             if (
-                state in ("pending", "completed", "failed")
+                isinstance(state, str)
+                and state in ("pending", "completed", "failed")
                 and _handle(result) == handle
                 and self._same_target(origin, result, handle)
             ):
@@ -152,20 +153,17 @@ class DeferredJobIntake:
         ):
             return False
         return not any(
-            handoff.source_step == poll_step and handoff.target_step == guarded
-            or handoff.source_step == guarded and handoff.target_step == poll_step
+            (handoff.source_step == poll_step and handoff.target_step == guarded)
+            or (handoff.source_step == guarded and handoff.target_step == poll_step)
             for handoff in frame.request.handoffs
         )
 
     def _permits_poll(self, frame: WorkFrame, wait: WorkWait, poll_step: str | None) -> bool:
-        if frame.deferred_waits.get(poll_step) == wait:
+        if poll_step is not None and frame.deferred_waits.get(poll_step) == wait:
             return frame.status in {"queued", "running"} or (
                 frame.status == "waiting"
                 and frame.wait is not None
-                and (
-                    frame.wait.reason == "external_event"
-                    or self._independent(frame, poll_step)
-                )
+                and (frame.wait.reason == "external_event" or self._independent(frame, poll_step))
             )
         return frame.status == "waiting" and frame.wait == wait
 
@@ -177,12 +175,12 @@ class DeferredJobIntake:
             current = work.store.read(principal, work_id)
             if current.deferred_waits.get(poll_step) == wait:
                 self._poll(principal, current, wait, poll_step)
-        wait = frame.wait
-        if wait is None:
+        current_wait = frame.wait
+        if current_wait is None:
             return False
-        if wait in frame.deferred_waits.values():
+        if current_wait in frame.deferred_waits.values():
             return True
-        return self._poll(principal, frame, wait, frame.active_step_key)
+        return self._poll(principal, frame, current_wait, frame.active_step_key)
 
     def _poll(
         self, principal: PrincipalContext, frame: WorkFrame, wait: WorkWait, poll_step: str | None
@@ -323,7 +321,10 @@ class DeferredJobIntake:
         try:
             check_binding(frame)
             verification_calls = work.runner.require_readback_capacity(principal, frame, (poll,))
-            if frame.request.max_tool_calls - frame.tool_calls <= approval_readbacks + verification_calls:
+            if (
+                frame.request.max_tool_calls - frame.tool_calls
+                <= approval_readbacks + verification_calls
+            ):
                 return True
         except (ToolRejected, PermissionError, ValueError):
             return True
@@ -334,7 +335,11 @@ class DeferredJobIntake:
                 if step is not None and (
                     goal is None
                     or not goal.pursuits.reserve_reply_poll(
-                        conn, principal, step, work_id, poll.command_id,
+                        conn,
+                        principal,
+                        step,
+                        work_id,
+                        poll.command_id,
                         keep_tool_calls=approval_readbacks + verification_calls,
                     )
                 ):

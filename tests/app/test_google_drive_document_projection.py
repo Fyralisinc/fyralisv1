@@ -356,9 +356,7 @@ def test_removed_document_section_is_retracted_without_claiming_provider_deletio
             "blocks": first_occurrence.blocks[:-1],
         }
     )
-    second_adaptation = first_adaptation.model_copy(
-        update={"occurrence": second_occurrence}
-    )
+    second_adaptation = first_adaptation.model_copy(update={"occurrence": second_occurrence})
     second_projection = projector.project(
         second_adaptation,
         principal=_principal(),
@@ -415,9 +413,7 @@ def test_removed_document_section_is_retracted_without_claiming_provider_deletio
     removed_key = second_bridge.retracted_source_item_keys[0]
     assert states[removed_key] == "ACCESS_PARKED"
     assert decisions[removed_key] is None
-    assert all(
-        state == "READY_FOR_THINK" for key, state in states.items() if key != removed_key
-    )
+    assert all(state == "READY_FOR_THINK" for key, state in states.items() if key != removed_key)
 
 
 def test_drive_current_authorization_is_entitlement_bound_and_revocable(

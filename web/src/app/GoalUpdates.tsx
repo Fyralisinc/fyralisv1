@@ -399,7 +399,8 @@ export function GoalUpdates({
               </small>
               {capability.evidence_ids.map((id, n) => (
                 <button key={id} onClick={() => onOpenEvidence?.(id)}>
-                  Read capability source {n + 1} <ProductIcon name="external" size={16} />
+                  Read capability source {n + 1}{" "}
+                  <ProductIcon name="external" size={16} />
                 </button>
               ))}
             </article>

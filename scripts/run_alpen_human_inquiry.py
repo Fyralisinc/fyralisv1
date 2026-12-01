@@ -5,14 +5,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import shutil
 import subprocess
 import sys
 import time
 import traceback
 from datetime import UTC, datetime
 from pathlib import Path
-from types import SimpleNamespace
 
 import psycopg
 from pydantic import BaseModel, ConfigDict
@@ -270,8 +268,8 @@ class Archive:
             author_locator=row["author_locator"],
             source_locator=row["source_locator"],
             access=AccessLabel(tenant_id=TENANT),
-            attributes=tuple(tuple(a) for a in row["attributes"])
-            + (
+            attributes=(
+                *tuple(tuple(a) for a in row["attributes"]),
                 ("archived_evidence_id", row["evidence_id"]),
                 ("archived_source_instance", row["source_instance_id"]),
             ),
@@ -318,11 +316,14 @@ class Archive:
                 TENANT, EvidenceId(self.mapping["evidence"][row["evidence_id"]]), VIEWER
             )
             if item is None or (
-                item.candidate.content, item.candidate.author_locator,
+                item.candidate.content,
+                item.candidate.author_locator,
                 item.candidate.source_locator,
                 dict(item.candidate.attributes).get("slack_thread_timestamp"),
             ) != (
-                row["content"], row["author_locator"], row["source_locator"],
+                row["content"],
+                row["author_locator"],
+                row["source_locator"],
                 dict(row["attributes"]).get("slack_thread_timestamp"),
             ):
                 raise PermissionError(
@@ -383,11 +384,14 @@ class Archive:
             close_disposition=None,
             close_reason=None,
         )
-        active = tuple(
-            e
-            for e in (head.active_entry_version_ids if head else ())
-            if old is None or e != old.entry_version_id
-        ) + (identifier,)
+        active = (
+            *tuple(
+                e
+                for e in (head.active_entry_version_ids if head else ())
+                if old is None or e != old.entry_version_id
+            ),
+            identifier,
+        )
         effect = make_object_local_state_entry_effect(
             effect_ordinal=1,
             object_id=owner.object_id,
@@ -589,7 +593,6 @@ class MechanicalIntake(AnswerIntake):
     def propose_atomic_joint_batch(self, request, sources, search, lookup, current, **kwargs):
         if kwargs["repair_feedback"] is None:
             from fyralis.providers import IdentityBatchLookup
-            from fyralis.semantic_loop import reconciliation_request
 
             found = lookup(
                 IdentityBatchLookup.model_validate_json(
@@ -736,8 +739,11 @@ def prepare(directory):
         native = SharedIdentityBatchRunner(app, intake, SEMANTIC).run(VIEWER, ids)
         assert native.acknowledged
         later = need.model_copy(
-            update={"resume_investigation_id": first.investigation_id, "answer_evidence_id": ids[0],
-                    **({"answer_evidence_ids": ids} if len(ids) > 1 else {})}
+            update={
+                "resume_investigation_id": first.investigation_id,
+                "answer_evidence_id": ids[0],
+                **({"answer_evidence_ids": ids} if len(ids) > 1 else {}),
+            }
         )
         checkpoint = current_checkpoint(app, VIEWER, later)
         save(directory / "continuation-checkpoint.json", checkpoint)
@@ -811,8 +817,12 @@ def cold(path):
 
     # Completed replay uses its saved native requests, not a new packet/import or seed restore.
     app = compose_runtime(
-        connect, NoModel(), identity_model=NoModel(), scientific_learning_model=NoModel(),
-        semantic_config=SEMANTIC, clock=FrozenClock(NOW),
+        connect,
+        NoModel(),
+        identity_model=NoModel(),
+        scientific_learning_model=NoModel(),
+        semantic_config=SEMANTIC,
+        clock=FrozenClock(NOW),
     )
     need = HumanInquiryNeed.model_validate_json(json.dumps(value["need"]))
     later = HumanInquiryNeed.model_validate_json(json.dumps(value["later"]))
@@ -1011,7 +1021,10 @@ def main():
     if not all((args.packet, args.source_check, args.native_proof, args.study_kind)):
         parser.error("Select explicit packet, source-check, native-proof and historical study kind")
     PACKET, SOURCE_CHECK, NATIVE_PROOF, STUDY_KIND = (
-        args.packet, args.source_check, args.native_proof, args.study_kind
+        args.packet,
+        args.source_check,
+        args.native_proof,
+        args.study_kind,
     )
     if args.output is None or args.prepare == args.authorize_live:
         parser.error("Choose prepare or authorized live and a fresh output path")

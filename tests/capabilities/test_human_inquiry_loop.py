@@ -23,9 +23,14 @@ NEED = "An involved engineer explains the remaining release requirement."
 
 
 class HumanLearning:
-    def __init__(self, *, question=QUESTION, need=NEED,
-                 followup_question="How was the compatibility requirement communicated?",
-                 followup_need="Explain how the compatibility requirement is communicated."):
+    def __init__(
+        self,
+        *,
+        question=QUESTION,
+        need=NEED,
+        followup_question="How was the compatibility requirement communicated?",
+        followup_need="Explain how the compatibility requirement is communicated.",
+    ):
         self.calls = 0
         self.contexts = []
         self.question, self.need = question, need
@@ -64,17 +69,15 @@ class HumanLearning:
             entry = next(e for t in c.trajectories for e in t.entries if "Maya" in e.statement)
             recipient = next(p for p in c.question_recipients if p.object_name == "Maya")
             has_reply = any(
-                e.source_locator.startswith(("fyralis://inquiry-answers/", "fyralis://media/uploads/"))
-                for page in c.source_read_pages for e in page.context.evidence
-            ) or (c.investigation is not None
-                  and c.investigation.next_needed == self.followup_need)
+                e.source_locator.startswith(
+                    ("fyralis://inquiry-answers/", "fyralis://media/uploads/")
+                )
+                for page in c.source_read_pages
+                for e in page.context.evidence
+            ) or (c.investigation is not None and c.investigation.next_needed == self.followup_need)
             # A later voluntary report must not reset an already established next step.
-            next_need = (
-                self.followup_need if has_reply else self.need
-            )
-            next_question = (
-                self.followup_question if has_reply else self.question
-            )
+            next_need = self.followup_need if has_reply else self.need
+            next_question = self.followup_question if has_reply else self.question
             report_text = c.source_read_pages[0].context.evidence[0].content if has_reply else None
             output = fixture_output(
                 c,
@@ -116,8 +119,8 @@ class HumanLearning:
                 }
             )
             q.explain(output.reason)
-            from tests.support.semantic_loop_native_learning_effect import native_effect
             from fyralis.providers.learning_wire import decode_learning_effect
+            from tests.support.semantic_loop_native_learning_effect import native_effect
 
             c = q.current()
             effect = native_effect(output, c)
@@ -259,15 +262,15 @@ def test_ordinary_company_question_reply_and_no_state_change_reassessment(
     assert learning.calls == calls
 
     # Worker recovery after native review committed but its delivery receipt was still pending.
-    from fyralis.app.human_inquiry_worker import HumanInquiryWorker
-
     import json
     from pathlib import Path
+
     from fyralis.app.human_inquiry_qualification import (
+        CHECKS,
         HumanInquiryDispatchGate,
         source_files,
-        CHECKS,
     )
+    from fyralis.app.human_inquiry_worker import HumanInquiryWorker
 
     root = Path(__file__).resolve().parents[2]
     proof = tmp_path / "authored-admission-control.json"
@@ -320,7 +323,9 @@ def test_ordinary_company_question_reply_and_no_state_change_reassessment(
 
     # Actual HTTP read/control/save boundary: no inference on any request.
     import asyncio
+
     import httpx2 as httpx
+
     from fyralis.product.human_inquiries import ProductHumanInquiryHttpApp
 
     api = ProductHumanInquiryHttpApp(
@@ -389,8 +394,7 @@ def test_ordinary_company_question_reply_and_no_state_change_reassessment(
     assert worker.run_once(origin)["items"][0]["evidence_id"] == str(correction.evidence_id)
 
     # Voluntary input uses the same native intake and does not wait for five batches.
-    from fyralis.app.goal_clarifications import HumanFeedbackRequest
-    from fyralis.app.goal_clarifications import GoalClarificationService
+    from fyralis.app.goal_clarifications import GoalClarificationService, HumanFeedbackRequest
 
     feedback = GoalClarificationService(
         connection_factory,
@@ -442,7 +446,7 @@ def test_ordinary_company_question_reply_and_no_state_change_reassessment(
 
     # Actual browser session + CSRF + disabled model host can save a voluntary observation.
     from fyralis.app.goal_host import GoalHostPolicy
-    from tests.product.test_company_operator_host import native_profile, login, http_invoke
+    from tests.product.test_company_operator_host import http_invoke, login, native_profile
 
     policy = GoalHostPolicy(
         principal=employee,
@@ -453,9 +457,10 @@ def test_ordinary_company_question_reply_and_no_state_change_reassessment(
     browser, disabled = native_profile(
         connection_factory, policy, "human-engineer-secret-0000000000000001"
     )
-    from scripts import serve_company_preview as preview
-    from fyralis.product import ProductGoalBrowserHttpApp
     from pydantic import SecretStr
+
+    from fyralis.product import ProductGoalBrowserHttpApp
+    from scripts import serve_company_preview as preview
 
     browser = ProductGoalBrowserHttpApp(
         disabled,

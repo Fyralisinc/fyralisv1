@@ -16,6 +16,7 @@ from fyralis.connectors.http import (
     SourceJsonResponseV1,
     SourceRuntimeCredentialV1,
     SourceTemporarilyUnavailable,
+    _closed_json_object,
 )
 from fyralis.connectors.operations.read_feedback import with_source_read_feedback
 from fyralis.foundation import AccessLabel, Contract
@@ -52,7 +53,7 @@ class OperationalHttpClient(SourceHttpClient):
     def _decode_response(self, raw: bytes, status: int) -> dict[str, object]:
         if not raw and status in {201, 204}:
             return {}
-        return super()._decode_response(raw, status)
+        return _closed_json_object(raw)
 
     def put_json(self, path: str, payload: Mapping[str, object]) -> SourceJsonResponseV1:
         return self._request(
@@ -72,12 +73,20 @@ class IssuePageInput(IssueInput):
 
 
 class JiraCommentsReadInput(IssuePageInput):
-    comment_id: Annotated[
-        str, Field(pattern=r"^[0-9]{1,30}$", description="Native ID returned by the comment write.")
-    ] | None = None
-    expected_text: Annotated[
-        str, Field(min_length=1, max_length=20_000, description="The exact approved comment text.")
-    ] | None = None
+    comment_id: (
+        Annotated[
+            str,
+            Field(pattern=r"^[0-9]{1,30}$", description="Native ID returned by the comment write."),
+        ]
+        | None
+    ) = None
+    expected_text: (
+        Annotated[
+            str,
+            Field(min_length=1, max_length=20_000, description="The exact approved comment text."),
+        ]
+        | None
+    ) = None
 
     @model_validator(mode="after")
     def exact_comment_arguments(self) -> "JiraCommentsReadInput":
@@ -131,7 +140,8 @@ class JiraCommentsReadRecord(ProviderRecord):
 
 class JiraCommentWriteRecord(ProviderRecord):
     text: str | None = Field(
-        default=None, exclude_if=lambda value: value is None,
+        default=None,
+        exclude_if=lambda value: value is None,
         description="Exact Jira text confirmed after this write.",
     )
 
@@ -246,7 +256,7 @@ def jira_bindings(
             text=args.text,
         )
 
-    def find_comment(context: ToolContext, prefix: str, body: dict) -> str | None:
+    def find_comment(context: ToolContext, prefix: str, body: dict[str, object]) -> str | None:
         token = context.effect_token
         if token is None:
             return None
@@ -309,11 +319,16 @@ def jira_bindings(
         context.check_dispatch()
         if isinstance(args, JiraCommentsReadInput) and args.comment_id is not None:
             assert args.expected_text is not None
-            observed = client.get(issue_path + "/comment/" + quote(args.comment_id, safe="")).payload
+            observed = client.get(
+                issue_path + "/comment/" + quote(args.comment_id, safe="")
+            ).payload
             if observed.get("id") != args.comment_id or observed.get("body") != _jira_comment_body(
                 args.expected_text
             ):
-                raise ToolRejected("comment_mismatch", "The saved Jira comment differs from the expected ID or text.")
+                raise ToolRejected(
+                    "comment_mismatch",
+                    "The saved Jira comment differs from the expected ID or text.",
+                )
             return JiraCommentsReadRecord(
                 resource_id=args.resource_id,
                 native_id=args.comment_id,

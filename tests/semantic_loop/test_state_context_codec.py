@@ -115,8 +115,7 @@ def test_json_reader_does_not_relax_strict_python_tuple_inputs(field):
     with pytest.raises(ValidationError) as failure:
         ObjectLocalStateContext.model_validate(python_input)
     assert any(
-        item["loc"] == (field,) and item["type"] == "tuple_type"
-        for item in failure.value.errors()
+        item["loc"] == (field,) and item["type"] == "tuple_type" for item in failure.value.errors()
     )
 
 

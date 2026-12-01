@@ -104,9 +104,15 @@ def main():
     if args.phase == "retire":
         trial.retire()
         usages = [json.loads(p.read_text()) for p in root.glob("model*/usage.json")]
-        save(root / "allowance-closed.json", {"closed": True, "usage": usages,
-            "physical_calls": sum(u.get("physical_calls",0) for u in usages),
-            "remaining_cancelled": 4-sum(u.get("physical_calls",0) for u in usages)})
+        save(
+            root / "allowance-closed.json",
+            {
+                "closed": True,
+                "usage": usages,
+                "physical_calls": sum(u.get("physical_calls", 0) for u in usages),
+                "remaining_cancelled": 4 - sum(u.get("physical_calls", 0) for u in usages),
+            },
+        )
         return
     verify(root)
     stage = trial.directory / args.phase
@@ -116,8 +122,10 @@ def main():
         assert json.loads((root / "assessment-source-review.json").read_text())["passed"]
         original = json.loads((root / "model/usage.json").read_text())
         assert original["physical_calls"] == 2
-        save(root / "model/closed.json", {"closed": True, "usage": original,
-            "unused_calls_cancelled": 2})
+        save(
+            root / "model/closed.json",
+            {"closed": True, "usage": original, "unused_calls_cancelled": 2},
+        )
         calls = AskCalls(root / "model-reassessment", calls=1)
     else:
         assert not (root / "model/closed.json").exists()
@@ -198,7 +206,7 @@ def main():
                     unit="incident remediation",
                     destination="Alpen mainnet",
                     specification="Testnet validation, deployment and mainnet release confirmation",
-                    deliver_by=datetime(2026,10,24,5,tzinfo=UTC),
+                    deliver_by=datetime(2026, 10, 24, 5, tzinfo=UTC),
                     acceptance_criteria=("Explicit mainnet release confirmation",),
                 )
                 request = app.capability_requests.create(

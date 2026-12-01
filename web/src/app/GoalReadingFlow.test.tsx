@@ -38,12 +38,19 @@ it("states the outcome once and preserves distinct scope, literal situation poin
     "Launch approval is unconfirmed.",
     "This does not authorize launch.",
   ]);
-  const success = screen.getByRole("region", { name: "What success looks like" });
-  expect(success.compareDocumentPosition(position) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  const success = screen.getByRole("region", {
+    name: "What success looks like",
+  });
+  expect(
+    success.compareDocumentPosition(position) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
   expect(
     within(success).getByText("Validate version 1.8.0 before launch."),
   ).toBeVisible();
-  expect(within(success).getByText("Approval is still required.")).toBeVisible();
+  expect(
+    within(success).getByText("Approval is still required."),
+  ).toBeVisible();
 });
 
 it("shows declared success criteria beside a saved assessment with no individual check results", () => {
@@ -51,20 +58,39 @@ it("shows declared success criteria beside a saved assessment with no individual
   focus.goal.desired_state =
     "Document the supported CLI release. Keep the existing install command intact. Verify the published guide independently.";
   focus.gap.brief!.title = "Document the supported CLI release";
-  focus.gap.brief!.position = "The guide is missing the supported release link.";
+  focus.gap.brief!.position =
+    "The guide is missing the supported release link.";
   focus.gap.conditions = [];
   focus.workstreams = [];
   focus.execution_coverage = [];
   render(<GoalBrief {...handlers} goal={focus.goal} focus={focus} />);
 
-  const success = screen.getByRole("region", { name: "What success looks like" });
+  const success = screen.getByRole("region", {
+    name: "What success looks like",
+  });
   const assessment = screen.getByRole("region", { name: "Where things stand" });
-  expect(within(success).getByText("Keep the existing install command intact.")).toBeVisible();
-  expect(within(success).getByText("Verify the published guide independently.")).toBeVisible();
-  expect(within(assessment).getByRole("heading", { name: "Where things stand" })).toBeVisible();
-  expect(within(assessment).getByText("The guide is missing the supported release link.")).toBeVisible();
-  expect(within(assessment).getByText("Individual check results are missing from this assessment.")).toBeVisible();
-  expect(screen.queryByRole("heading", { name: "Completion checks" })).toBeNull();
+  expect(
+    within(success).getByText("Keep the existing install command intact."),
+  ).toBeVisible();
+  expect(
+    within(success).getByText("Verify the published guide independently."),
+  ).toBeVisible();
+  expect(
+    within(assessment).getByRole("heading", { name: "Where things stand" }),
+  ).toBeVisible();
+  expect(
+    within(assessment).getByText(
+      "The guide is missing the supported release link.",
+    ),
+  ).toBeVisible();
+  expect(
+    within(assessment).getByText(
+      "Individual check results are missing from this assessment.",
+    ),
+  ).toBeVisible();
+  expect(
+    screen.queryByRole("heading", { name: "Completion checks" }),
+  ).toBeNull();
 });
 
 it("finishes a check with its draft action and preserves private writing across checks and source reading", async () => {
@@ -106,7 +132,9 @@ it("finishes a check with its draft action and preserves private writing across 
   );
   await user.click(within(dialog).getByRole("button", { name: /Close/ }));
   await user.click(within(detail).getByRole("button", { name: "Source" }));
-  expect(source).toHaveBeenCalledWith(check.evidence_ids[0], { claim: check.summary });
+  expect(source).toHaveBeenCalledWith(check.evidence_ids[0], {
+    claim: check.summary,
+  });
   const map = screen.getByRole("group", { name: "Goal completion map" });
   await user.click(
     within(map).getByRole("button", { name: /Rollback verification/ }),

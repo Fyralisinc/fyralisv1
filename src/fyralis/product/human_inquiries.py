@@ -8,8 +8,13 @@ from urllib.parse import parse_qs
 
 from pydantic import ValidationError
 
-from fyralis.app import ContactPolicy
-from fyralis.app import CapabilityAnswerReceipt, HumanAnswer, HumanInquiryService, HumanInteraction
+from fyralis.app import (
+    CapabilityAnswerReceipt,
+    ContactPolicy,
+    HumanAnswer,
+    HumanInquiryService,
+    HumanInteraction,
+)
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext
 from fyralis.product.ask import ProductAskHttpApp
 

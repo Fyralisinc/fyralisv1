@@ -139,8 +139,11 @@ def test_optional_search_fits_without_model_repair_and_replays(
                     *(e for s in turn.search_results for e in s.results.visible_evidence),
                 )
             }
-            selected = [e for e in originals.values()
-                        if ("Tethys" if search_rounds == 1 else "Vega") in e.content]
+            selected = [
+                e
+                for e in originals.values()
+                if ("Tethys" if search_rounds == 1 else "Vega") in e.content
+            ]
             assert selected
             packet = json.JSONDecoder().raw_decode(
                 wire.render_prompt(turn).partition("QUESTION_RECORDS_JSON\n")[2]
@@ -159,8 +162,9 @@ def test_optional_search_fits_without_model_repair_and_replays(
                             for e in selected
                         ),
                         coverage_statement=(
-                            "The captured Tethys requirement." if search_rounds == 1 else
-                            "The captured Vega requirement; the bounded reads do not establish "
+                            "The captured Tethys requirement."
+                            if search_rounds == 1
+                            else "The captured Vega requirement; the bounded reads do not establish "
                             "Tethys's original requirement."
                         ),
                     ),

@@ -2,7 +2,9 @@
 
 from pathlib import Path
 from typing import Any
+
 from pydantic import Field, model_validator
+
 from fyralis.app import GoalHostPolicy
 from fyralis.app.runtime_settings import AutomationSettings, ProviderSettings
 from fyralis.foundation import Contract, ObjectId, PrincipalContext, PrincipalId
@@ -63,9 +65,9 @@ def install_processing(
 ) -> tuple[Any, Any]:
     from fyralis.app.pilot_worker import PilotAutomationLoop
     from fyralis.semantic_loop import (
-        SemanticExecutionConfig,
         INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
         INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+        SemanticExecutionConfig,
     )
 
     gate()
@@ -137,6 +139,7 @@ def start_processing(
 ) -> tuple[Any, Any, Any]:
     import json
     import time
+
     from fyralis.app.human_inquiry_qualification import source_files
     from fyralis.providers.codex_transport import CodexCliConfig
     from fyralis.providers.product_ask_cli import ProductAskCliProvider
@@ -204,8 +207,8 @@ def start_processing(
         )
         # Media shares the same durable contact ledger, lifetime and stop checks.
         # Native catalog admission happens before this hook reserves a charged CLI turn.
-        from fyralis.providers.codex_media import CodexMediaTransport
         from fyralis.app.media_reading import CliMediaReader
+        from fyralis.providers.codex_media import CodexMediaTransport
 
         class AccountedMediaTransport(CodexMediaTransport):
             def read(self, **request: Any) -> Any:

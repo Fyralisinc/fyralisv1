@@ -94,11 +94,17 @@ class WorkEventService:
             raise PermissionError("External event requires current verified source custody")
 
     @staticmethod
-    def _lock_thread(conn: Connection[Any], principal: PrincipalContext, item: ExternalEvent | ExternalExpectation) -> None:
+    def _lock_thread(
+        conn: Connection[Any],
+        principal: PrincipalContext,
+        item: ExternalEvent | ExternalExpectation,
+    ) -> None:
         identity = json.dumps(
             [str(principal.tenant_id), item.connection_id, item.conversation_id, item.thread_id]
         )
-        conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", ("work-reply:" + identity,))
+        conn.execute(
+            "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", ("work-reply:" + identity,)
+        )
 
     @staticmethod
     def _take_inbox_page(
@@ -120,8 +126,12 @@ class WorkEventService:
             )
             values += (
                 expectation.connection_id,
-                expectation.conversation_id, expectation.thread_id, sorted(expectation.expected_actor_ids),
-                expectation.native_request_id, expectation.thread_id, expectation.native_request_id,
+                expectation.conversation_id,
+                expectation.thread_id,
+                sorted(expectation.expected_actor_ids),
+                expectation.native_request_id,
+                expectation.thread_id,
+                expectation.native_request_id,
             )
         rows = conn.execute(
             "WITH page AS ("

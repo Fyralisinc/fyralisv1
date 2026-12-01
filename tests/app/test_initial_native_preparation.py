@@ -10,10 +10,14 @@ from tests.support.app_shared_identity_batch import CONFIG, staged
 
 
 def test_initial_native_nomination_bootstraps_once_then_publishes_and_replays(
-    connection_factory, tenant, monkeypatch,
+    connection_factory,
+    tenant,
+    monkeypatch,
 ):
     app, sources, principal = staged(
-        connection_factory, tenant, ("Operations Team reviewed this. " + SOURCE,),
+        connection_factory,
+        tenant,
+        ("Operations Team reviewed this. " + SOURCE,),
         write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
     )
     operations = register_object(app.objects, tenant, "Operations Team", "initial-operations")
@@ -60,14 +64,20 @@ def test_initial_native_nomination_bootstraps_once_then_publishes_and_replays(
     assert runner.run(principal, sources).replayed
     assert model.calls == 1
     with connection_factory() as connection:
-        assert connection.execute(
-            "SELECT count(*) FROM semantic_runs.object_local_state_entry_versions"
-        ).fetchone() == before
+        assert (
+            connection.execute(
+                "SELECT count(*) FROM semantic_runs.object_local_state_entry_versions"
+            ).fetchone()
+            == before
+        )
 
 
 @pytest.mark.parametrize("boundary", ["nomination", "bootstrap"])
 def test_failed_initial_preparation_does_not_save_a_session_or_invoke_model(
-    connection_factory, tenant, monkeypatch, boundary,
+    connection_factory,
+    tenant,
+    monkeypatch,
+    boundary,
 ):
     app, sources, principal = staged(connection_factory, tenant, (SOURCE,))
     model = AtomicProposalModel()

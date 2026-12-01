@@ -219,7 +219,9 @@ def _evidence_rows(
         "item.access_compartments <@ %s::text[]",
     ]
     parameters: list[object] = [
-        str(tenant_id), snapshot.evidence_cutoff_sequence, sorted(principal.compartments),
+        str(tenant_id),
+        snapshot.evidence_cutoff_sequence,
+        sorted(principal.compartments),
     ]
     if program.pathway != RetrievalPathway.LEXICAL:
         where.append(
@@ -230,10 +232,14 @@ def _evidence_rows(
             ") THEN true ELSE evidence.document_evidence_visible_at("
             "item.tenant_id, item.evidence_id, %s, %s::text[], %s, %s) END"
         )
-        parameters.extend((
-            str(principal.principal_id), sorted(principal.compartments),
-            snapshot.document_catalog_version, snapshot.document_entitlement_version,
-        ))
+        parameters.extend(
+            (
+                str(principal.principal_id),
+                sorted(principal.compartments),
+                snapshot.document_catalog_version,
+                snapshot.document_entitlement_version,
+            )
+        )
     if program.pathway == RetrievalPathway.EXACT and exact:
         where.append("item.evidence_id = ANY(%s::text[])")
         parameters.append(list(exact))
@@ -751,12 +757,18 @@ def _lexical_evidence_rows(
         LIMIT %s
         """,
         (
-            lexical_query, str(tenant_id), snapshot.document_catalog_version, lexical_query,
-            lexical_query, *parameters,
+            lexical_query,
             str(tenant_id),
-            str(tenant_id), snapshot.document_catalog_version,
+            snapshot.document_catalog_version,
+            lexical_query,
+            lexical_query,
+            *parameters,
+            str(tenant_id),
+            str(tenant_id),
+            snapshot.document_catalog_version,
             snapshot.document_entitlement_version,
-            str(principal.principal_id), sorted(principal.compartments),
+            str(principal.principal_id),
+            sorted(principal.compartments),
             lexical_query,
             re.findall(r'"([^"]+)"', focus_query or lexical_query),
             " " + " ".join(_LEXICAL_TOKEN.findall(question.casefold())) + " ",

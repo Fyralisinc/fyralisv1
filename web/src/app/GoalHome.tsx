@@ -498,7 +498,8 @@ export function GoalHome({
           <div className="home-message">
             <span>Last opened · </span>
             <button onClick={() => onOpenGoal(lastOpened.goal.goal_id)}>
-              {goalTitle(lastOpened.goal, lastOpened.gap)} <ProductIcon name="forward" size={16} />
+              {goalTitle(lastOpened.goal, lastOpened.gap)}{" "}
+              <ProductIcon name="forward" size={16} />
             </button>
             <p>More company goals are available below.</p>
           </div>
@@ -739,14 +740,16 @@ export function GoalHome({
                             className="goal-card-decision"
                             onClick={() => onOpenGoal(goal.goal_id)}
                           >
-                            View all {decisions.length} requests for this goal <ProductIcon name="forward" size={16} />
+                            View all {decisions.length} requests for this goal{" "}
+                            <ProductIcon name="forward" size={16} />
                           </button>
                         )}
                         {(sourceId || activity || insight) && (
                           <div className="goal-card-context">
                             {sourceId && (
                               <button onClick={() => onOpenEvidence(sourceId)}>
-                                Read source <ProductIcon name="external" size={16} />
+                                Read source{" "}
+                                <ProductIcon name="external" size={16} />
                               </button>
                             )}
                             {activity && (
@@ -755,7 +758,8 @@ export function GoalHome({
                                   setSelectedChangeId(activity.change_id)
                                 }
                               >
-                                Recorded change <ProductIcon name="external" size={16} />
+                                Recorded change{" "}
+                                <ProductIcon name="external" size={16} />
                               </button>
                             )}
                             {insight && (
@@ -764,7 +768,8 @@ export function GoalHome({
                                   setSelectedInsightId(insight.insight_id)
                                 }
                               >
-                                Connected finding <ProductIcon name="external" size={16} />
+                                Connected finding{" "}
+                                <ProductIcon name="external" size={16} />
                               </button>
                             )}
                           </div>

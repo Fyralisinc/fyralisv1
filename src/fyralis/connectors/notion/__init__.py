@@ -17,7 +17,6 @@ from fyralis.connectors.notion.data_source_inventory import (
     prepare_notion_data_source_property_capture_v1,
 )
 from fyralis.connectors.notion.discovery import NotionDiscoveryClientV1
-from fyralis.connectors.notion.normalizer import normalize_notion_capture_v2
 from fyralis.connectors.notion.governed import (
     NotionDataSourceResourceClientV1,
     NotionGovernedAcquisitionWorker,
@@ -39,7 +38,10 @@ from fyralis.connectors.notion.inventory import (
     build_notion_attachment_inventory_v1,
     build_notion_document_capture_inventory_v1,
 )
-from fyralis.connectors.notion.normalizer import normalize_notion_capture_v1
+from fyralis.connectors.notion.normalizer import (
+    normalize_notion_capture_v1,
+    normalize_notion_capture_v2,
+)
 from fyralis.connectors.notion.reconciliation import (
     NotionAuthorityRestrictionV1,
     NotionDataSourceAuthorityRestrictionV1,

@@ -26,18 +26,27 @@ from tests.support.retrieval_document_retrieval import _entitlement, _ledger
 def session_for(app, request):
     exposure = app.retrieval.expose(request.tenant_id, request.principal, request.context)
     sources = tuple(
-        item.evidence_id for item in exposure.evidence
+        item.evidence_id
+        for item in exposure.evidence
         if item.handle in request.context.trigger.evidence_handles
     )
     runner = SimpleNamespace(
-        app=app, config=request.config, identity_selectors=False, execution_mode="native",
+        app=app,
+        config=request.config,
+        identity_selectors=False,
+        execution_mode="native",
         sessions=SimpleNamespace(record_search=lambda *a: None),
     )
     session = _BatchSession(
-        runner, request.principal, sources, "native-context-reuse",
+        runner,
+        request.principal,
+        sources,
+        "native-context-reuse",
         BootstrapRequest(
-            mode=BootstrapMode.ASSIMILATION, scope_id=request.semantic_run_id,
-            trigger_evidence_ids=sources, object_ids=request.direct_state_object_ids,
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=request.semantic_run_id,
+            trigger_evidence_ids=sources,
+            object_ids=request.direct_state_object_ids,
         ),
         request.context.snapshot,
         {"lookups": {}, "searches": [], "recovery": {}},
@@ -67,7 +76,8 @@ def owner_query(turn, **kwargs):
 
 
 def test_unchanged_shared_turns_reuse_preparation_and_match_fresh_context(
-    connection_factory, monkeypatch,
+    connection_factory,
+    monkeypatch,
 ):
     model = PagesThenWrite()
     app, request = seeded(connection_factory, model)
@@ -86,7 +96,8 @@ def test_unchanged_shared_turns_reuse_preparation_and_match_fresh_context(
 
 
 def test_goal_pages_and_refresh_reuse_state_without_mutating_cached_input(
-    connection_factory, monkeypatch,
+    connection_factory,
+    monkeypatch,
 ):
     model = PagesThenWrite()
     app, request = seeded(connection_factory, model)
@@ -97,7 +108,8 @@ def test_goal_pages_and_refresh_reuse_state_without_mutating_cached_input(
     original = copy.deepcopy(before.state)
     with monkeypatch.context() as patch:
         patch.setattr(
-            semantic_runtime, "_object_local_state_contexts",
+            semantic_runtime,
+            "_object_local_state_contexts",
             lambda *a, **k: pytest.fail("unchanged State was reranked for a Goal-only read"),
         )
         page = session.lookup_goals(owner_query(first))
@@ -116,7 +128,8 @@ def test_goal_pages_and_refresh_reuse_state_without_mutating_cached_input(
 
 
 def test_compatible_search_advances_without_rebuilding_initial_state(
-    connection_factory, monkeypatch,
+    connection_factory,
+    monkeypatch,
 ):
     model = PagesThenWrite()
     app, request = seeded(connection_factory, model)
@@ -148,35 +161,52 @@ def test_compatible_search_advances_without_rebuilding_initial_state(
 
 
 def test_changed_context_recipe_preserves_search_goal_state_and_current_coverage(
-    connection_factory, monkeypatch,
+    connection_factory,
+    monkeypatch,
 ):
     model = PagesThenWrite()
     app, request = seeded(connection_factory, model)
     with app.semantic_loop.conversation(request) as conversation:
         turn = conversation.turn.request
         atlas = next(o.handle for o in turn.context.resolved_objects if o.canonical_name == "Atlas")
-        conversation.accept(SemanticTurnResponse(calls=(UpdateObjectStateCall(
-            object=atlas,
-            add=(StateEntryAdd(
-                dimension="legal approval", statement="Atlas legal approval is complete.",
-                basis_evidence_handles=turn.context.trigger.evidence_handles,
-            ),),
-        ),)))
+        conversation.accept(
+            SemanticTurnResponse(
+                calls=(
+                    UpdateObjectStateCall(
+                        object=atlas,
+                        add=(
+                            StateEntryAdd(
+                                dimension="legal approval",
+                                statement="Atlas legal approval is complete.",
+                                basis_evidence_handles=turn.context.trigger.evidence_handles,
+                            ),
+                        ),
+                    ),
+                )
+            )
+        )
         assert conversation.turn is None
         assert conversation.outcome.object_state_receipt is not None
-    source = app.retrieval.expose(
-        request.tenant_id, request.principal, request.context
-    ).evidence[0].evidence_id
+    source = (
+        app.retrieval.expose(request.tenant_id, request.principal, request.context)
+        .evidence[0]
+        .evidence_id
+    )
     context = app.retrieval.bootstrap(
-        request.tenant_id, request.principal,
+        request.tenant_id,
+        request.principal,
         BootstrapRequest(
-            mode=BootstrapMode.ASSIMILATION, scope_id=RunId("changed-context-recipe"),
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=RunId("changed-context-recipe"),
             trigger_evidence_id=source,
         ),
     )
-    request = request.model_copy(update={
-        "context": context, "semantic_run_id": context.snapshot.scope_id,
-    })
+    request = request.model_copy(
+        update={
+            "context": context,
+            "semantic_run_id": context.snapshot.scope_id,
+        }
+    )
     session = session_for(app, request)
     reads = count_preparations(app.semantic_loop, monkeypatch)
     first = session.turn()
@@ -193,9 +223,9 @@ def test_changed_context_recipe_preserves_search_goal_state_and_current_coverage
     before = len(reads)
     # Reordering unchanged records preserves the recipe's meaning, but its exact
     # current order must match a fresh projection, including after Search/Goal reads.
-    session._bootstrap_context = session._bootstrap_context.model_copy(update={
-        "resolved_objects": tuple(reversed(session._bootstrap_context.resolved_objects))
-    })
+    session._bootstrap_context = session._bootstrap_context.model_copy(
+        update={"resolved_objects": tuple(reversed(session._bootstrap_context.resolved_objects))}
+    )
     assert session.request() != baseline
     refreshed = session.turn()
     current = session.request()
@@ -212,10 +242,13 @@ def test_changed_context_recipe_preserves_search_goal_state_and_current_coverage
 
 
 @pytest.mark.parametrize(
-    "changed_field", ["visible_evidence", "resolved_objects", "source_context"],
+    "changed_field",
+    ["visible_evidence", "resolved_objects", "source_context"],
 )
 def test_same_member_metadata_change_rebuilds_and_matches_fresh_turn(
-    connection_factory, monkeypatch, changed_field,
+    connection_factory,
+    monkeypatch,
+    changed_field,
 ):
     app, request = seeded(connection_factory, PagesThenWrite())
     session = session_for(app, request)
@@ -229,15 +262,18 @@ def test_same_member_metadata_change_rebuilds_and_matches_fresh_turn(
         metadata = {"aliases": (*old[0].aliases, "Changed fixture alias")}
     else:
         metadata = {"authority_notes": "Changed fixture source authority notes"}
-    session._bootstrap_context = session._bootstrap_context.model_copy(update={
-        changed_field: (old[0].model_copy(update=metadata), *old[1:]),
-    })
+    session._bootstrap_context = session._bootstrap_context.model_copy(
+        update={
+            changed_field: (old[0].model_copy(update=metadata), *old[1:]),
+        }
+    )
     refreshed = session.turn()
     assert len(reads) == 2
     assert refreshed != first
     assert session._context_preparation is not before
     assert refreshed == app.semantic_loop.preview_identity_turn(
-        session.request(), retain_issued_state_entries=True,
+        session.request(),
+        retain_issued_state_entries=True,
     )
     assert len(reads) == 3  # Only the explicit fresh parity oracle adds this build.
 
@@ -263,41 +299,60 @@ def test_same_count_canonical_edit_forces_fresh_preparation(connection_factory, 
 
 @pytest.mark.parametrize("new_effective_root", [False, True])
 def test_explicit_read_reuses_loaded_owner_and_extends_a_new_effective_root(
-    connection_factory, monkeypatch, new_effective_root,
+    connection_factory,
+    monkeypatch,
+    new_effective_root,
 ):
     app, request = seeded(connection_factory, PagesThenWrite())
     with app.semantic_loop.conversation(request) as conversation:
         turn = conversation.turn.request
         atlas = next(o.handle for o in turn.context.resolved_objects if o.canonical_name == "Atlas")
-        conversation.accept(SemanticTurnResponse(calls=(UpdateObjectStateCall(
-            object=atlas,
-            add=(StateEntryAdd(
-                dimension="legal approval", statement="Atlas legal approval is complete.",
-                basis_evidence_handles=turn.context.trigger.evidence_handles,
-            ),),
-        ),)))
+        conversation.accept(
+            SemanticTurnResponse(
+                calls=(
+                    UpdateObjectStateCall(
+                        object=atlas,
+                        add=(
+                            StateEntryAdd(
+                                dimension="legal approval",
+                                statement="Atlas legal approval is complete.",
+                                basis_evidence_handles=turn.context.trigger.evidence_handles,
+                            ),
+                        ),
+                    ),
+                )
+            )
+        )
         assert conversation.outcome.object_state_receipt is not None
     other = register_object(app.objects, request.tenant_id, "Other factory", "other-read-root")
     exposure = app.retrieval.expose(request.tenant_id, request.principal, request.context)
     source = exposure.evidence[0].evidence_id
     atlas_id = next(item.object_id for item in exposure.objects if item.handle == atlas)
     context = app.retrieval.bootstrap(
-        request.tenant_id, request.principal,
+        request.tenant_id,
+        request.principal,
         BootstrapRequest(
-            mode=BootstrapMode.ASSIMILATION, scope_id=RunId("explicit-read-reuse"),
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=RunId("explicit-read-reuse"),
             trigger_evidence_id=source,
         ),
     )
-    request = request.model_copy(update={
-        "context": context, "semantic_run_id": context.snapshot.scope_id,
-    })
+    request = request.model_copy(
+        update={
+            "context": context,
+            "semantic_run_id": context.snapshot.scope_id,
+        }
+    )
     calls = count_preparations(app.semantic_loop, monkeypatch)
     with app.database_scope.publication(repeatable_read=True):
         before = app.semantic_loop.prepare_identity_context(request)
         owner = other.object_id if new_effective_root else atlas_id
-        selected = before.request.model_copy(update={
-            "direct_state_object_ids": (owner,), "state_read_selections": ((source, owner),),
-        })
+        selected = before.request.model_copy(
+            update={
+                "direct_state_object_ids": (owner,),
+                "state_read_selections": ((source, owner),),
+            }
+        )
         reused = app.semantic_loop.advance_identity_context(selected, before)
         assert len(calls) == 1
         assert reused is not None and reused.turn != before.turn
@@ -319,7 +374,8 @@ def test_explicit_read_reuses_loaded_owner_and_extends_a_new_effective_root(
 
 
 def test_source_revocation_denies_cached_goal_receipt_and_restoration_recovers(
-    connection_factory, monkeypatch,
+    connection_factory,
+    monkeypatch,
 ):
     app, request = seeded(connection_factory, PagesThenWrite())
     request, revoke = revocable_support(app, request)
@@ -336,7 +392,9 @@ def test_source_revocation_denies_cached_goal_receipt_and_restoration_recovers(
     assert session._context_preparation is old_cache
     assert session._delivered_turn is old_delivery
     _ledger(app.goals._connect, request.tenant_id).append_document_entitlement(
-        request.tenant_id, SourceInstanceId("knowledge-docs"), "annual-plan",
+        request.tenant_id,
+        SourceInstanceId("knowledge-docs"),
+        "annual-plan",
         _entitlement(
             str(request.principal.principal_id),
             observed_at=datetime(2026, 9, 18, tzinfo=UTC),
@@ -350,9 +408,11 @@ def test_source_revocation_denies_cached_goal_receipt_and_restoration_recovers(
     current = app.retrieval.freeze_snapshot(
         request.tenant_id, request.principal, request.semantic_run_id
     )
-    session.snapshot = session.snapshot.model_copy(update={
-        "document_entitlement_version": current.document_entitlement_version,
-    })
+    session.snapshot = session.snapshot.model_copy(
+        update={
+            "document_entitlement_version": current.document_entitlement_version,
+        }
+    )
     recovered = session.turn()
     assert len(reads) == 2
     assert any("milestone 00" in goal.desired_state for goal in recovered.goals)
@@ -363,7 +423,9 @@ def test_source_revocation_denies_cached_goal_receipt_and_restoration_recovers(
 
 @pytest.mark.parametrize("failure", ["preparation", "save", "commit"])
 def test_failed_preparation_or_save_never_advances_goal_coverage_or_delivery(
-    connection_factory, monkeypatch, failure,
+    connection_factory,
+    monkeypatch,
+    failure,
 ):
     app, request = seeded(connection_factory, PagesThenWrite())
     session = session_for(app, request)

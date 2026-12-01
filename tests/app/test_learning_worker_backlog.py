@@ -46,7 +46,9 @@ def worker_class(native):
             super()._run_learning_pass(
                 frontier.model_copy(
                     update={"max_meaningful_transitions": getattr(self, "transition_limit", 3)}
-                ), seed, result,
+                ),
+                seed,
+                result,
                 **kwargs,
             )
 
@@ -112,7 +114,8 @@ def test_bounded_cycles_restart_without_replaying_or_skipping_completed_passes(
                 with pytest.raises(psycopg.errors.CheckViolation), connection.transaction():
                     connection.execute(
                         "UPDATE semantic_runs.background_learning_jobs SET result=%s "
-                        "WHERE job_id=%s", (Jsonb(invalid), result["job_id"]),
+                        "WHERE job_id=%s",
+                        (Jsonb(invalid), result["job_id"]),
                     )
         previous = result["passes"]
     else:
@@ -343,9 +346,9 @@ def test_later_time_pause_resumes_exact_pass_without_revisiting_completed_prefix
             if resume_seed_ids is None:
                 question.search(("Read rollback ownership and readiness reports.",))
                 question.explain("A saved bounded research account; no conclusion yet.")
-                question.checkpoint_budget({
-                    "tool": "provider_deadline", "arguments": {"timeout_seconds": 240}
-                })
+                question.checkpoint_budget(
+                    {"tool": "provider_deadline", "arguments": {"timeout_seconds": 240}}
+                )
                 raise LearningBudgetPaused("controlled terminated-provider checkpoint")
             assert question.current().working_explanation
             assert question.current().budget_checkpoint["reason"] == "time_budget"
@@ -362,7 +365,8 @@ def test_later_time_pause_resumes_exact_pass_without_revisiting_completed_prefix
     worker = worker_class(True)(connection_factory, loop, PostgresRetrieval(connection_factory))
     _batches(connection_factory, request.principal, 1, 5)
     first = worker.run_once(
-        request.principal, max_passes=1,
+        request.principal,
+        max_passes=1,
         fallback_owner_object_id=request.fallback_owner_object_id,
     )
     assert first["status"] == "running" and len(first["passes"]) == 1
@@ -371,7 +375,8 @@ def test_later_time_pause_resumes_exact_pass_without_revisiting_completed_prefix
     loop._model = model
     paused = worker.run_once(request.principal, max_passes=1)
     assert paused["status"] == "budget_paused" and len(paused["passes"]) == 2, (
-        paused.get("error_type"), paused.get("error")
+        paused.get("error_type"),
+        paused.get("error"),
     )
     assert paused["processed_through_sequence"] == first["processed_through_sequence"]
     target = paused["passes"][-1]["learning_run_id"]

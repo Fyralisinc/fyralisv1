@@ -179,8 +179,10 @@ def test_media_reply_honors_configured_response_limit(tmp_path):
     payload_bytes = len(json.dumps(reading).encode())
     transport.config = replace(transport.config, response_bytes=payload_bytes - 1)
     args = {
-        "prompt": "Read", "schema": {"type": "object", "additionalProperties": False},
-        "files": (("localAudio", source),), "workspace": tmp_path,
+        "prompt": "Read",
+        "schema": {"type": "object", "additionalProperties": False},
+        "files": (("localAudio", source),),
+        "workspace": tmp_path,
     }
     with pytest.raises(CodexCliProtocolError, match="exceeds response limit"):
         transport.read(**args)

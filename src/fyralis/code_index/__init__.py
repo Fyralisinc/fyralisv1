@@ -73,6 +73,7 @@ from fyralis.code_index.selection import (
     select_code_path_v1,
 )
 from fyralis.code_index.service import (
+    CodeEmbeddingModelV1,
     CodeIndexBuildInterrupted,
     CodeIndexGenerationSuperseded,
     CodeIndexIntegrityError,
@@ -167,6 +168,7 @@ __all__ = [
     "CodeEdgeAuthorityV1",
     "CodeEdgeRelationshipV1",
     "CodeEdgeV1",
+    "CodeEmbeddingModelV1",
     "CodeFileContextV1",
     "CodeFileV1",
     "CodeGraphCoverageV1",

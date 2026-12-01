@@ -323,10 +323,12 @@ class PostgresCapabilityStore:
             if publication_id is None:
                 fresh.references.setdefault(sibling, None)
             elif publication_id == row["publication_id"]:
+                basis = fresh.references[member]
+                assert basis is not None
                 fresh.references.setdefault(
                     sibling,
                     {
-                        **fresh.references[member],
+                        **basis,
                         "record_fingerprint": fingerprint,
                     },
                 )

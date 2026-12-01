@@ -221,9 +221,7 @@ class SignalCliDaemonOwnerV1:
             group_id = _string(value.get("id"), "group id")
             name = _display_name(value, fallbacks=("name",), fallback=group_id)
             conversation_id = f"group:{group_id}"
-            conversations[conversation_id] = SignalOnboardingConversationV1(
-                conversation_id, name
-            )
+            conversations[conversation_id] = SignalOnboardingConversationV1(conversation_id, name)
         for raw in contacts:
             value = _object(raw, "contact")
             if (
@@ -245,9 +243,7 @@ class SignalCliDaemonOwnerV1:
                 fallback=uuid,
             )
             conversation_id = f"recipient:{uuid}"
-            conversations[conversation_id] = SignalOnboardingConversationV1(
-                conversation_id, name
-            )
+            conversations[conversation_id] = SignalOnboardingConversationV1(conversation_id, name)
         if not conversations:
             raise TrialOnboardingError("Signal linked account has no selectable conversations")
         return SignalOnboardingInventoryV1(
@@ -508,9 +504,7 @@ def _string(value: object, label: str) -> str:
     return value
 
 
-def _display_name(
-    value: dict[str, object], *, fallbacks: tuple[str, ...], fallback: str
-) -> str:
+def _display_name(value: dict[str, object], *, fallbacks: tuple[str, ...], fallback: str) -> str:
     for key in fallbacks:
         candidate = value.get(key)
         if isinstance(candidate, str) and candidate.strip():

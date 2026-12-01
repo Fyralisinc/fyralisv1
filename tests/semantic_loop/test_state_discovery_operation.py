@@ -11,9 +11,12 @@ def test_one_corpus_preserves_distinct_question_seed_budget_and_history_results(
     connection_factory, evidence_ledger, object_registry, tenant, monkeypatch, record_property
 ):
     with connection_factory() as connection:
-        record_property("owned_test_database", connection.execute(
-            "SELECT current_database(), oid FROM pg_database WHERE datname=current_database()"
-        ).fetchone())
+        record_property(
+            "owned_test_database",
+            connection.execute(
+                "SELECT current_database(), oid FROM pg_database WHERE datname=current_database()"
+            ).fetchone(),
+        )
     viewer = principal(tenant)
     owners = [
         register_object(object_registry, tenant, f"Project {i}", f"project-{i}") for i in range(3)
@@ -49,8 +52,14 @@ def test_one_corpus_preserves_distinct_question_seed_budget_and_history_results(
     ]
     expected = [
         store.search(
-            tenant, viewer, snapshot, q, seed_object_ids=seeds,
-            max_objects=objects, max_entries=entries, max_characters=characters,
+            tenant,
+            viewer,
+            snapshot,
+            q,
+            seed_object_ids=seeds,
+            max_objects=objects,
+            max_entries=entries,
+            max_characters=characters,
         )
         for q, seeds, objects, entries, characters in cases
     ]
@@ -69,8 +78,14 @@ def test_one_corpus_preserves_distinct_question_seed_budget_and_history_results(
     with state_discovery.discovery_operation():
         actual = [
             store.search(
-                tenant, viewer, snapshot, q, seed_object_ids=seeds,
-                max_objects=objects, max_entries=entries, max_characters=characters,
+                tenant,
+                viewer,
+                snapshot,
+                q,
+                seed_object_ids=seeds,
+                max_objects=objects,
+                max_entries=entries,
+                max_characters=characters,
             )
             for q, seeds, objects, entries, characters in cases
         ]
@@ -79,10 +94,13 @@ def test_one_corpus_preserves_distinct_question_seed_budget_and_history_results(
     assert actual[0].discovered_entries
     assert any(not hit.is_current for hit in actual[0].discovered_entries)
     assert len(actual[3].targets) == 1
-    assert sum(
-        len(hit.entry.statement) + len(hit.entry.dimension or "")
-        for hit in actual[4].discovered_entries
-    ) <= 256
+    assert (
+        sum(
+            len(hit.entry.statement) + len(hit.entry.dimension or "")
+            for hit in actual[4].discovered_entries
+        )
+        <= 256
+    )
     assert actual[4].discovery_omissions == ("result_budget",)
     # A new operation never carries the old authorized corpus, even at the same snapshot.
     with state_discovery.discovery_operation():
@@ -139,9 +157,12 @@ def test_shared_corpus_rechecks_revoked_alias_before_each_result(
     connection_factory, evidence_ledger, object_registry, tenant, record_property
 ):
     with connection_factory() as connection:
-        record_property("owned_test_database", connection.execute(
-            "SELECT current_database(), oid FROM pg_database WHERE datname=current_database()"
-        ).fetchone())
+        record_property(
+            "owned_test_database",
+            connection.execute(
+                "SELECT current_database(), oid FROM pg_database WHERE datname=current_database()"
+            ).fetchone(),
+        )
     from fyralis.objects import AddAliasRequest
     from fyralis.semantic_loop.object_states import ObjectLocalStateConflict
 
@@ -193,9 +214,12 @@ def test_shared_corpus_rechecks_support_revocation_before_each_result(
     from fyralis.semantic_loop.object_states import ObjectLocalStateConflict
 
     with connection_factory() as connection:
-        record_property("owned_test_database", connection.execute(
-            "SELECT current_database(), oid FROM pg_database WHERE datname=current_database()"
-        ).fetchone())
+        record_property(
+            "owned_test_database",
+            connection.execute(
+                "SELECT current_database(), oid FROM pg_database WHERE datname=current_database()"
+            ).fetchone(),
+        )
     owner = register_object(object_registry, tenant, "Harbor", "operation-support")
     support = seed(
         connection_factory,
@@ -213,14 +237,16 @@ def test_shared_corpus_rechecks_support_revocation_before_each_result(
         with connection_factory() as c:
             c.execute(
                 "UPDATE evidence.items SET access_compartments=ARRAY['revoked'] "
-                "WHERE tenant_id=%s AND evidence_id=%s", (str(tenant), str(support.evidence_id)),
+                "WHERE tenant_id=%s AND evidence_id=%s",
+                (str(tenant), str(support.evidence_id)),
             )
         with pytest.raises(ObjectLocalStateConflict):
             store.search(tenant, viewer, snapshot, "who receives the transfer?")
         with connection_factory() as c:
             c.execute(
                 "UPDATE evidence.items SET access_compartments='{}' "
-                "WHERE tenant_id=%s AND evidence_id=%s", (str(tenant), str(support.evidence_id)),
+                "WHERE tenant_id=%s AND evidence_id=%s",
+                (str(tenant), str(support.evidence_id)),
             )
         assert store.search(tenant, viewer, snapshot, "who receives the transfer?").targets
 
@@ -231,32 +257,44 @@ def test_shared_corpus_and_owner_discovery_recheck_current_owner_identity(
     from fyralis.semantic_loop.object_states import ObjectLocalStateConflict
 
     with connection_factory() as connection:
-        record_property("owned_test_database", connection.execute(
-            "SELECT current_database(), oid FROM pg_database WHERE datname=current_database()"
-        ).fetchone())
+        record_property(
+            "owned_test_database",
+            connection.execute(
+                "SELECT current_database(), oid FROM pg_database WHERE datname=current_database()"
+            ).fetchone(),
+        )
     viewer = principal(tenant)
     owner = register_object(object_registry, tenant, "Harbor", "operation-identity")
     reference = register_object(object_registry, tenant, "Root", "operation-reference")
     seed(
-        connection_factory, evidence_ledger, object_registry, tenant, owner,
-        "Waiting for the receiving reviewer.", participants=(reference,),
+        connection_factory,
+        evidence_ledger,
+        object_registry,
+        tenant,
+        owner,
+        "Waiting for the receiving reviewer.",
+        participants=(reference,),
     )
     snapshot = answer_snapshot(connection_factory, tenant, viewer)
     store = PostgresObjectLocalStateStore(connection_factory, embedding_transport=MeaningVectors())
     with state_discovery.discovery_operation():
         assert store.search(tenant, viewer, snapshot, "handoff bottleneck").targets
         private = commit_evidence(
-            evidence_ledger, tenant, source="private-definition", item="1",
-            content="Private owner identity support", compartments=frozenset({"secret"}),
+            evidence_ledger,
+            tenant,
+            source="private-definition",
+            item="1",
+            content="Private owner identity support",
+            compartments=frozenset({"secret"}),
         )
         with connection_factory() as c:
             c.execute(
                 "INSERT INTO objects.identity_definition_support VALUES (%s,%s,%s)",
                 (str(tenant), str(owner.object_id), [str(private.evidence_id)]),
             )
-        assert store.discover_referenced_active(
-            tenant, viewer, snapshot, (reference.object_id,)
-        ) == ()
+        assert (
+            store.discover_referenced_active(tenant, viewer, snapshot, (reference.object_id,)) == ()
+        )
         with pytest.raises(ObjectLocalStateConflict, match="identity unavailable"):
             store.search(tenant, viewer, snapshot, "who receives the transfer?")
         with connection_factory() as c:
@@ -282,12 +320,19 @@ def test_http_status_survives_current_state_cache_and_recovers_without_retry_pol
     from fyralis.semantic_loop.object_states import ObjectLocalStateConflict
 
     with connection_factory() as connection:
-        record_property("owned_test_database", connection.execute(
-            "SELECT current_database(), oid FROM pg_database WHERE datname=current_database()"
-        ).fetchone())
+        record_property(
+            "owned_test_database",
+            connection.execute(
+                "SELECT current_database(), oid FROM pg_database WHERE datname=current_database()"
+            ).fetchone(),
+        )
     owner = register_object(object_registry, tenant, "Harbor", "safe-embedding-status")
     seed(
-        connection_factory, evidence_ledger, object_registry, tenant, owner,
+        connection_factory,
+        evidence_ledger,
+        object_registry,
+        tenant,
+        owner,
         "Waiting for the receiving reviewer.",
     )
     calls = []
@@ -296,14 +341,19 @@ def test_http_status_survives_current_state_cache_and_recovers_without_retry_pol
         calls.append(1)
         if len(calls) == 1:
             raise HTTPError("private-url", 503, "private-key-and-source", {}, None)
-        return io.BytesIO(json.dumps({
-            "model": "text-embedding-3-small",
-            "data": [{"index": 0, "embedding": [1.0] * 512}],
-        }).encode())
+        return io.BytesIO(
+            json.dumps(
+                {
+                    "model": "text-embedding-3-small",
+                    "data": [{"index": 0, "embedding": [1.0] * 512}],
+                }
+            ).encode()
+        )
 
     monkeypatch.setattr("fyralis.providers.openai_embeddings.urlopen", http)
     store = PostgresObjectLocalStateStore(
-        connection_factory, embedding_transport=OpenAIEmbeddingTransport("private-key"),
+        connection_factory,
+        embedding_transport=OpenAIEmbeddingTransport("private-key"),
     )
     viewer = principal(tenant)
     snapshot = answer_snapshot(connection_factory, tenant, viewer)
@@ -314,9 +364,9 @@ def test_http_status_survives_current_state_cache_and_recovers_without_retry_pol
         assert "private" not in str(caught.value).lower()
         assert caught.value.__cause__ is None
         with connection_factory() as c:
-            assert c.execute(
-                "SELECT count(*) FROM retrieval.state_text_embeddings"
-            ).fetchone() == (0,)
+            assert c.execute("SELECT count(*) FROM retrieval.state_text_embeddings").fetchone() == (
+                0,
+            )
             assert c.execute(
                 "SELECT count(*) FROM retrieval.state_discovery_results"
             ).fetchone() == (0,)

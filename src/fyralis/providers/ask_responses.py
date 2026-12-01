@@ -73,9 +73,7 @@ class AskResponsesProvider(ProductAskCliProvider):
             return super().deliberate(request)
         try:
             prepared = self._prepared_question(request)
-            instructions, _, records = prepared.prompt.partition(
-                "\nQUESTION_RECORDS_JSON\n"
-            )
+            instructions, _, records = prepared.prompt.partition("\nQUESTION_RECORDS_JSON\n")
             result = self._invoke(
                 {
                     "model": self.config.model,

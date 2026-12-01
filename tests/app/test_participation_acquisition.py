@@ -30,11 +30,18 @@ from tests.support.semantic_loop_object_states import _start_run
 SOURCE = "Project Lantern's launch plan still needs review; no approval is reported."
 
 
-@pytest.mark.parametrize("revoke,new_context,interrupted", [
-    (None, None, False), ("before_publication", None, False), ("replay", None, False),
-    (None, "goal", False), (None, "state", False),
-    (None, "goal", True), (None, "state", True),
-])
+@pytest.mark.parametrize(
+    "revoke,new_context,interrupted",
+    [
+        (None, None, False),
+        ("before_publication", None, False),
+        ("replay", None, False),
+        (None, "goal", False),
+        (None, "state", False),
+        (None, "goal", True),
+        (None, "state", True),
+    ],
+)
 def test_acquired_uncited_original_is_checked_at_publication_and_reauthorized(
     connection_factory, tenant, revoke, new_context, interrupted
 ):
@@ -61,13 +68,13 @@ def test_acquired_uncited_original_is_checked_at_publication_and_reauthorized(
                 kind=DocumentBlockKind.PARAGRAPH,
                 native_block_id="scope",
                 text="The launch plan concerns release review, not miner fees. "
-                     "Project Specter is a separate pursuit with a blocked release.",
+                "Project Specter is a separate pursuit with a blocked release.",
             ),
         ),
     )
-    occurrence = occurrence.model_copy(update={
-        "attributes": (("native_signal_type", "architecture_decisions.adr.decision"),)
-    })
+    occurrence = occurrence.model_copy(
+        update={"attributes": (("native_signal_type", "architecture_decisions.adr.decision"),)}
+    )
     ledger.append_document_revision(normalize_document(occurrence), "scope-document")
     document = (
         ledger.document_manifest(
@@ -110,38 +117,60 @@ def test_acquired_uncited_original_is_checked_at_publication_and_reauthorized(
             app.retrieval, app.journal, tenant, viewer, original_document, str(other_run)
         )
         if new_context == "goal":
-            app.goals.apply(tenant, other_run, viewer, (
-                GoalOperation(
-                    goal_id="separate-pursuit", operation="add", ordinal=1,
-                    expected_version=0, owner_object_id=other.object_id,
-                    desired_state="Deliver the separate Project Specter release.",
-                    standing="inferred", grounded_object_ids=(other.object_id,),
-                    operation_evidence_ids=(document,), supporting_evidence_ids=(document,),
-                    reason="Separate pursuit revealed by the supporting original.",
-                    access_scope_digest=other_context.snapshot.access_scope_digest,
+            app.goals.apply(
+                tenant,
+                other_run,
+                viewer,
+                (
+                    GoalOperation(
+                        goal_id="separate-pursuit",
+                        operation="add",
+                        ordinal=1,
+                        expected_version=0,
+                        owner_object_id=other.object_id,
+                        desired_state="Deliver the separate Project Specter release.",
+                        standing="inferred",
+                        grounded_object_ids=(other.object_id,),
+                        operation_evidence_ids=(document,),
+                        supporting_evidence_ids=(document,),
+                        reason="Separate pursuit revealed by the supporting original.",
+                        access_scope_digest=other_context.snapshot.access_scope_digest,
+                    ),
                 ),
-            ), expected_publication_sequence=1)
+                expected_publication_sequence=1,
+            )
         else:
             target = app.object_states.load(
                 tenant, viewer, other_context.snapshot, (other.object_id,)
             ).targets[0]
             mutation = make_object_local_state_entry_mutation(
-                operation_ordinal=1, operation="add", entry_id="separate-status",
-                entry_version=1, entry_version_id="separate-status-v1",
+                operation_ordinal=1,
+                operation="add",
+                entry_id="separate-status",
+                entry_version=1,
+                entry_version_id="separate-status-v1",
                 dimension="What is Project Specter's release status?",
                 statement="Project Specter's release remains blocked.",
-                basis_evidence_ids=(document,), grounded_object_ids=(other.object_id,),
-                predecessor_version_id=None, close_disposition=None, close_reason=None,
+                basis_evidence_ids=(document,),
+                grounded_object_ids=(other.object_id,),
+                predecessor_version_id=None,
+                close_disposition=None,
+                close_reason=None,
             )
             effect = make_object_local_state_entry_effect(
-                effect_ordinal=1, object_id=other.object_id,
-                expected_object_version=target.object_version, expected_state_version=0,
-                expected_prior_effect_digest=None, supporting_evidence_ids=(document,),
-                grounded_object_ids=(other.object_id,), entry_mutations=(mutation,),
+                effect_ordinal=1,
+                object_id=other.object_id,
+                expected_object_version=target.object_version,
+                expected_state_version=0,
+                expected_prior_effect_digest=None,
+                supporting_evidence_ids=(document,),
+                grounded_object_ids=(other.object_id,),
+                entry_mutations=(mutation,),
                 active_entry_version_ids=(mutation.entry_version_id,),
                 access_scope_digest=other_context.snapshot.access_scope_digest,
                 formation_context=ObjectLocalStateFormationContext(
-                    turn_request_digest="a" * 64, model_evidence_ids=(document,),
+                    turn_request_digest="a" * 64,
+                    model_evidence_ids=(document,),
                     trigger_evidence_ids=(document,),
                 ),
             )
@@ -164,7 +193,10 @@ def test_acquired_uncited_original_is_checked_at_publication_and_reauthorized(
             issued = reconciliation_request(request, identity_pending=True)
             assert context(issued)["current_goals"][0]["basis_evidence"]
             assert len(issued.goals) == 1
-            assert not any(o.beliefs for o in issued.objects)
+            belief_tokens = {
+                belief.belief.token for owner in issued.objects for belief in owner.beliefs
+            }
+            assert belief_tokens == ({"separate-status"} if new_context == "state" else set())
             return {
                 "identity_batch": None,
                 "response": {
@@ -227,13 +259,18 @@ def test_acquired_uncited_original_is_checked_at_publication_and_reauthorized(
             return super()._check_atomic_native(*args, **kwargs)
 
         def _admit_atomic_native(self, session, proposal, **kwargs):
-            if (kwargs.get("batch") is not None
-                    and not session.searches):
+            if kwargs.get("batch") is not None and not session.searches:
                 current = reconciliation_request(session.turn(), identity_pending=True)
-                pursuit = next(g for g in current.goals
-                               if g.desired_state == "Deliver the reviewed launch plan.")
-                basis = next(h.token for h in pursuit.basis_evidence
-                             if h not in current.trigger_evidence_handles)
+                pursuit = next(
+                    g
+                    for g in current.goals
+                    if g.desired_state == "Deliver the reviewed launch plan."
+                )
+                basis = next(
+                    h.token
+                    for h in pursuit.basis_evidence
+                    if h not in current.trigger_evidence_handles
+                )
                 session.search(InlineSearchQuestions(questions=("evidence:" + basis,)))
                 if revoke == "before_publication":
                     revoke_document()
@@ -262,7 +299,7 @@ def test_acquired_uncited_original_is_checked_at_publication_and_reauthorized(
     assert saved["recovery"]["state_draft"].get("core_participation_review") is None
     assert len(saved["searches"]) == 1
     assert model.authors == 1
-    assert model.corrections == int(new_context == "goal")
+    assert model.corrections == 0
     assert model.reviews == 0
     cold = SharedIdentityBatchRunner(app, Model(forbidden=True), CONFIG)
     assert cold.run(viewer, ids).replayed

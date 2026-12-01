@@ -1,5 +1,22 @@
 # Engineering learnings
 
+## LRN-20261123-CI-RATCHETS — A green bootstrap must expose inherited debt
+
+Turning on a previously non-runnable canonical workflow can reveal failures that predate the CI
+change. Silently dropping those checks creates false confidence, while requiring an unrelated
+repository-wide repair makes the production gate impossible to adopt. Execute the full affected
+inventory and bind every inherited failure to an exact, reviewable identity and a minimum collection
+count. New failures then block immediately, existing debt remains visible and each repair shrinks the
+baseline. Keep a raw command beside the ratchet so debt cleanup never depends on editing the gate.
+
+Job shape is also part of correctness. A frontend inventory that already consumes most of a serial
+job's timeout cannot share that timeout with backend, packaging and database work. Split independent
+boundaries into jobs, but preserve single-worker execution when stateful UI journeys become flaky or
+fail only under worker concurrency. Faster execution is not useful when it changes the observed
+failure set. Full-application tests that wait on several independent initial queries also need an
+async DOM allowance consistent with their outer test deadline; a one-second helper default produced
+different failures between otherwise identical runs even though the 15-second test budget remained.
+
 ## LRN-20261123-CORE-WHEEL — Test optional dependencies in a genuinely core install
 
 An ingestion-enabled developer environment masks eager optional transport imports in CLI metadata

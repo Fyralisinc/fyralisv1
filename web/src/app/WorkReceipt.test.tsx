@@ -35,13 +35,22 @@ beforeEach(() => vi.resetAllMocks());
 it("keeps a named company approval out of requester reply controls", async () => {
   const native = {
     ...waiting,
-    wait: { ...waiting.wait!, native_decision_id: "work-decision:exact-action" },
+    wait: {
+      ...waiting.wait!,
+      native_decision_id: "work-decision:exact-action",
+    },
   };
   vi.mocked(api.readWork).mockResolvedValue({ work: native });
   render(<WorkReceipt initial={native} />);
-  await screen.findByText("This action is waiting for the authorized approver in Decisions.");
-  expect(screen.queryByRole("button", { name: "Send reply" })).not.toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: "Approve this change" })).not.toBeInTheDocument();
+  await screen.findByText(
+    "This action is waiting for the authorized approver in Decisions.",
+  );
+  expect(
+    screen.queryByRole("button", { name: "Send reply" }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "Approve this change" }),
+  ).not.toBeInTheDocument();
   expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
 });
 it("replies to the exact native wait and renders the confirmed work receipt", async () => {
@@ -839,9 +848,9 @@ it("leads with the current created file and verification while keeping history e
   expect(
     within(result).getByRole("button", { name: "Download release packet" }),
   ).toBeVisible();
-  expect(within(result).getByRole("button", { name: "Download release packet" })).toHaveAttribute(
-    "title", "opaque-case:release-packet",
-  );
+  expect(
+    within(result).getByRole("button", { name: "Download release packet" }),
+  ).toHaveAttribute("title", "opaque-case:release-packet");
   expect(within(result).getByText("Revision 2", { exact: true })).toBeVisible();
   expect(within(result).getByText("Recorded checks passed")).toBeVisible();
   expect(within(result).getByText("Revision R3 · Reviewer: Ana")).toBeVisible();

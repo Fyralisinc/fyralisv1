@@ -51,11 +51,14 @@ def _result(content):
         return None, {}
 
 
-@pytest.mark.parametrize("interrupt", [
-    pytest.param(None, id="normal"),
-    pytest.param("retirement", id="lost-retirement-response"),
-    pytest.param("readback", id="lost-verified-readback-response"),
-])
+@pytest.mark.parametrize(
+    "interrupt",
+    [
+        pytest.param(None, id="normal"),
+        pytest.param("retirement", id="lost-retirement-response"),
+        pytest.param("readback", id="lost-verified-readback-response"),
+    ],
+)
 def test_stale_approval_automatically_replans_and_verifies_on_original_assignment(
     goal_company, tmp_path, monkeypatch, interrupt
 ):

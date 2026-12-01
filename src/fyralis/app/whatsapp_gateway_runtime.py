@@ -33,7 +33,8 @@ from fyralis.app.whatsapp_questions import (
     WhatsAppQuestionStoreV1,
     WhatsAppQuestionWorkerV1,
 )
-from fyralis.connectors.runtime import (
+from fyralis.connectors import (
+    Boto3AwsSdkV1,
     KafkaConfirmedPublisher,
     KafkaManualConsumer,
     KafkaRuntimeConfig,
@@ -180,9 +181,6 @@ def attach_environment_whatsapp_media_v1(
 
     if os.environ.get("FYRALIS_WHATSAPP_MEDIA_ENABLED", "false") != "true":
         return None
-    import boto3  # type: ignore[import-untyped]
-    from botocore.config import Config  # type: ignore[import-untyped]
-
     tenant_id = _required("FYRALIS_TENANT_ID")
     installation_id = _required("FYRALIS_WHATSAPP_INSTALLATION_ID")
     generation = _positive("FYRALIS_WHATSAPP_INSTALLATION_GENERATION", 1)
@@ -214,11 +212,12 @@ def attach_environment_whatsapp_media_v1(
     endpoint = os.environ.get("FYRALIS_WHATSAPP_S3_ENDPOINT") or None
     region = os.environ.get("FYRALIS_WHATSAPP_S3_REGION", "us-east-1")
     force_path = os.environ.get("FYRALIS_WHATSAPP_S3_FORCE_PATH_STYLE", "true") == "true"
-    client = boto3.client(
+    aws = Boto3AwsSdkV1()
+    client = aws.client(
         "s3",
         endpoint_url=endpoint,
         region_name=region,
-        config=Config(s3={"addressing_style": "path" if force_path else "auto"}),
+        config=aws.configuration(s3={"addressing_style": "path" if force_path else "auto"}),
     )
     raw_objects = S3RawObjectStore(
         S3RawObjectStoreConfig(

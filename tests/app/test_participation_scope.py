@@ -21,9 +21,9 @@ from fyralis.semantic_loop import (
 )
 from tests.retrieval.conftest import bind_objects, register_object
 from tests.support.app_shared_identity_batch import CONFIG, staged
+from tests.support.draft_edit_choices import assess_fixture_support
 from tests.support.native_mcp import client, short_context
 from tests.support.semantic_loop_object_states import _start_run
-from tests.support.draft_edit_choices import assess_fixture_support
 
 FIXTURE = (
     Path(__file__).parents[1]
@@ -55,10 +55,14 @@ def historical_review_receipt(connection_factory, version=None):
             request.pop("core_goal_participation_contract", None)
         else:
             request["core_goal_participation_contract"] = version
-        review = recovery["state_draft"].setdefault("core_participation_review", {
-            "contract": "historical", "input_digest": "retained-historical-view",
-            "review": {"complete": True, "gaps": []},
-        })
+        review = recovery["state_draft"].setdefault(
+            "core_participation_review",
+            {
+                "contract": "historical",
+                "input_digest": "retained-historical-view",
+                "review": {"complete": True, "gaps": []},
+            },
+        )
         review["contract"] = version or "core-goal-participation-v10-bounded-goal-appends"
         review["review"].pop("observations", None)
         c.execute(
@@ -277,12 +281,15 @@ def test_native_source_scope_preserves_participants_state_observation_and_zero_c
                                             "Preserves requested approval without a false EE role."
                                         ),
                                         "basis_evidence_handles": [
-                                            next(e.handle.token for e in self.context.evidence
-                                                 if e.content == case["sources"][name]["content"])
+                                            next(
+                                                e.handle.token
+                                                for e in self.context.evidence
+                                                if e.content == case["sources"][name]["content"]
+                                            )
                                             for name in ("fee_signoff", "fee_parent")
                                         ],
                                         "contextual_objects": [],
-                                    }
+                                    },
                                 ],
                                 "remove": [],
                             }
@@ -299,12 +306,15 @@ def test_native_source_scope_preserves_participants_state_observation_and_zero_c
                 async def author():
                     async with client(command, environment) as sdk:
                         result = (
-                            await assess_fixture_support(sdk, await sdk.call_tool(
-                                "stage_state_changes",
-                                {
-                                    "submission": self.proposal,
-                                },
-                            ))
+                            await assess_fixture_support(
+                                sdk,
+                                await sdk.call_tool(
+                                    "stage_state_changes",
+                                    {
+                                        "submission": self.proposal,
+                                    },
+                                ),
+                            )
                         ).structured_content
                         assert result.get("settled"), result.get("issues", result)
                         return {"result": {"reviewed_draft": result["draft_digest"]}}
@@ -385,16 +395,15 @@ def test_native_source_scope_preserves_participants_state_observation_and_zero_c
         if key == "fee":
             assert goal.version == 1 and not goal.contextual_object_ids
             continue
-        assert goal.reason == " ".join(
-            g["reason"] for g in case["role_gaps"] if g["goal"] == key
-        )
+        assert goal.reason == " ".join(g["reason"] for g in case["role_gaps"] if g["goal"] == key)
         assert goal.version == 2
     states = app.object_states.load(tenant, viewer, snapshot, (company.object_id,))
     entries = {entry.statement: entry for entry in states.targets[0].current.active_entries}
     assert set(entries) == {PROGRESS, FEE_PROGRESS}
     assert entries[PROGRESS].basis_evidence_ids == (evidence["historical_recovery"],)
     assert set(entries[FEE_PROGRESS].basis_evidence_ids) == {
-        evidence["fee_signoff"], evidence["fee_parent"]
+        evidence["fee_signoff"],
+        evidence["fee_parent"],
     }
     with connection_factory() as c:
         assert c.execute("SELECT count(*) FROM semantic_runs.goal_versions").fetchone() == (3,)

@@ -1,5 +1,4 @@
 """Frozen A/B full-provider-packet comparison; proposed operations only, no DB writes."""
-# ruff: noqa: E501
 # Preserve the already tested candidate's exact literal bytes.
 
 from __future__ import annotations

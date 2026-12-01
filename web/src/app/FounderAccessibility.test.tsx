@@ -1,4 +1,4 @@
-import { getAskReturn } from '../test/askSurface';
+import { getAskReturn } from "../test/askSurface";
 import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { renderProduct } from "../test/render";
@@ -81,9 +81,8 @@ it("keeps Goal Ask's name concise, describes its retained draft and exposes the 
     await screen.findByRole("textbox", { name: "Ask Fyralis" }),
   ).toHaveValue("Keep my original question for Maya.");
   expect(
-    within(screen.getByRole("main", { name: "Goal detail",hidden:true })).getByRole(
-      "heading",
-      { level: 1,hidden:true },
-    ),
+    within(
+      screen.getByRole("main", { name: "Goal detail", hidden: true }),
+    ).getByRole("heading", { level: 1, hidden: true }),
   ).toHaveTextContent("Keep Acme’s renewal on track");
 });

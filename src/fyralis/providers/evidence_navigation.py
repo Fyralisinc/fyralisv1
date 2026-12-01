@@ -63,12 +63,16 @@ class EvidenceReadError(ValueError):
 
 class EvidenceNavigation:
     def __init__(
-        self, initial: dict[str, Any], current: Callable[[], dict[str, Any]], *,
+        self,
+        initial: dict[str, Any],
+        current: Callable[[], dict[str, Any]],
+        *,
         read_contents: Callable[[tuple[str, ...]], dict[str, str]] | None = None,
         read_state_originals: Callable[[str, str | None], dict[str, Any]] | None = None,
         read_state_originals_many: Callable[
             [tuple[tuple[str, str | None], ...]], tuple[dict[str, Any], ...]
-        ] | None = None,
+        ]
+        | None = None,
         context_delta: Callable[[], dict[str, Any]] | None = None,
     ) -> None:
         self._current = current
@@ -80,7 +84,8 @@ class EvidenceNavigation:
         self._full = {item["handle"] for item in initial.get("evidence", [])}
         self._delivered = {
             item["handle"]: _digest(item["content"])
-            for item in initial.get("evidence", []) if isinstance(item.get("content"), str)
+            for item in initial.get("evidence", [])
+            if isinstance(item.get("content"), str)
         }
         self._previewed: dict[str, str] = {}
         self._reads: dict[str, list[tuple[int, int]]] = {}
@@ -96,18 +101,25 @@ class EvidenceNavigation:
 
     def selection_schema(self) -> dict[str, Any]:
         evidence = {
-            "type": "object", "required": ["evidence"], "additionalProperties": False,
+            "type": "object",
+            "required": ["evidence"],
+            "additionalProperties": False,
             "properties": {"evidence": {"type": "string"}, "part": {"type": "string"}},
         }
         state = {
-            "type": "object", "required": ["belief"], "additionalProperties": False,
+            "type": "object",
+            "required": ["belief"],
+            "additionalProperties": False,
             "properties": {
-                "belief": {"type": "string"}, "part": {"enum": ["start", "full"]},
+                "belief": {"type": "string"},
+                "part": {"enum": ["start", "full"]},
                 "continuation": {"type": "string"},
             },
         }
         return {
-            "type": "array", "minItems": 1, "maxItems": 8,
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
             "items": {"anyOf": [evidence, state]} if self._read_state_originals else evidence,
         }
 
@@ -120,11 +132,13 @@ class EvidenceNavigation:
                 raise ValueError(
                     "Select issued State beliefs or Evidence passages in separate batches"
                 )
-            if any(set(query) - {"belief", "part", "continuation"}
-                    or not isinstance(query.get("belief"), str)
-                    or query.get("part", "start") not in {"start", "full"}
-                    or ("continuation" in query
-                        and not isinstance(query["continuation"], str)) for query in reads):
+            if any(
+                set(query) - {"belief", "part", "continuation"}
+                or not isinstance(query.get("belief"), str)
+                or query.get("part", "start") not in {"start", "full"}
+                or ("continuation" in query and not isinstance(query["continuation"], str))
+                for query in reads
+            ):
                 raise ValueError("Choose an issued belief, start/full, and its continuation")
             keys = tuple((query["belief"], query.get("continuation")) for query in reads)
             unique = tuple(dict.fromkeys(keys))
@@ -144,15 +158,23 @@ class EvidenceNavigation:
                         originals[handle] = {"evidence": handle, "part": part}
             # Keep the existing eight-original acquisition/range bound. Shared
             # originals are read once, and a failure cannot mark undelivered text read.
-            saved = {name: copy.deepcopy(getattr(self, name)) for name in (
-                "_reads", "_read_basis", "_delivered", "_passage_choices", "receipts",
-                "_full", "_previewed",
-            )}
+            saved = {
+                name: copy.deepcopy(getattr(self, name))
+                for name in (
+                    "_reads",
+                    "_read_basis",
+                    "_delivered",
+                    "_passage_choices",
+                    "receipts",
+                    "_full",
+                    "_previewed",
+                )
+            }
             try:
                 planned = list(originals.values())
                 result: dict[str, Any] = {"reads": []}
                 for offset in range(0, len(planned), 8):
-                    page = self.read(planned[offset:offset + 8], _selected=True)
+                    page = self.read(planned[offset : offset + 8], _selected=True)
                     result["reads"].extend(page["reads"])
                 result["state_sources"] = selections[0] if len(selections) == 1 else selections
                 if self.context_delta is not None:
@@ -168,8 +190,13 @@ class EvidenceNavigation:
             )
         return self.read(reads, _selected=True)
 
-    def project(self, delta: dict[str, Any], *, include_passages: bool = False,
-                full_handles: set[str] | None = None) -> dict[str, Any]:
+    def project(
+        self,
+        delta: dict[str, Any],
+        *,
+        include_passages: bool = False,
+        full_handles: set[str] | None = None,
+    ) -> dict[str, Any]:
         result = copy.deepcopy(delta)
         requests = []
         for item in result.get("evidence", {}).get("upsert", []):
@@ -452,7 +479,7 @@ class EvidenceNavigation:
         if self._read_contents is not None:
             handles = sorted(self._read_basis)
             for offset in range(0, len(handles), 8):
-                contents = self._read_contents(tuple(handles[offset:offset + 8]))
+                contents = self._read_contents(tuple(handles[offset : offset + 8]))
                 records.update({h: {"content": content} for h, content in contents.items()})
         result = set()
         for handle, record in records.items():
@@ -477,11 +504,13 @@ class EvidenceNavigation:
                 for value in goal.get("basis_evidence", ())
             ]
             read = [handle for handle in basis if handle in delivered]
-            result.append({
-                "goal": goal["handle"],
-                "basis_read": bool(read),
-                "delivered_basis_evidence": read,
-            })
+            result.append(
+                {
+                    "goal": goal["handle"],
+                    "basis_read": bool(read),
+                    "delivered_basis_evidence": read,
+                }
+            )
         return result
 
     def validate(self, payload: dict[str, Any]) -> tuple[str, ...]:

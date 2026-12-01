@@ -166,9 +166,7 @@ class AwsGovernedAcquisitionWorkerV1:
                         raw_response=value,
                         raw_digest=hashlib.sha256(value).hexdigest(),
                     )
-                    self.objects.put_if_absent(
-                        raw_object_key_v3(command), value, page.raw_digest
-                    )
+                    self.objects.put_if_absent(raw_object_key_v3(command), value, page.raw_digest)
 
                 client.read(
                     self.authority.selected_regions[checkpoint.region_index],
@@ -217,9 +215,7 @@ class AwsGovernedAcquisitionWorkerV1:
 
     def _attempt(self, capture_id: str) -> AcquisitionCaptureAttemptV1 | None:
         try:
-            return self.state.capture_attempt(
-                self.authority.acquisition_installation(), capture_id
-            )
+            return self.state.capture_attempt(self.authority.acquisition_installation(), capture_id)
         except AcquisitionStateConflict as error:
             if str(error) == "capture attempt is not prepared":
                 return None
@@ -305,9 +301,12 @@ class AwsActivationBindingProviderV1:
             resource_id="selected-tagged-resources",
             lane=AcquisitionLaneV1.LIVE,
         )
-        if self._state.registered_resource(
-            installation, resource_id=resource.resource_id, lane=resource.lane
-        ) is None:
+        if (
+            self._state.registered_resource(
+                installation, resource_id=resource.resource_id, lane=resource.lane
+            )
+            is None
+        ):
             self._state.register_resource(resource, now=observed_at)
         worker = AwsGovernedAcquisitionWorkerV1(
             state=self._state,

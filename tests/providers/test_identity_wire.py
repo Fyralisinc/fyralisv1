@@ -108,9 +108,13 @@ def test_binding_delta_omits_unchanged_raw_source_and_repeated_acceptance_is_emp
     }
     delivery = ReconciliationDelta(original)
     delta = delivery.update(updated)
-    assert delta["evidence"]["upsert"] == [{
-        "handle": "E1", "bound_object_handles": ["O1"], "text_from_evidence": "E1",
-    }]
+    assert delta["evidence"]["upsert"] == [
+        {
+            "handle": "E1",
+            "bound_object_handles": ["O1"],
+            "text_from_evidence": "E1",
+        }
+    ]
     assert "Long unchanged source" not in json.dumps(delta)
     assert delivery.update(updated) == {}
     removed = delivery.update({"evidence": [], "objects": []})
@@ -181,9 +185,15 @@ def test_delta_orders_state_before_evidence_without_repeating_unchanged_values()
     }
     tracker = ReconciliationDelta(before)
     delta = tracker.update(after)
-    assert list(delta) == ["objects", "required_state_review_entry_handles",
-                           "required_state_reviews", "evidence"]
-    assert delta["required_state_reviews"] == {"replace": [
-        {"object": "person", "belief": "status", "question": ""},
-    ]}
+    assert list(delta) == [
+        "objects",
+        "required_state_review_entry_handles",
+        "required_state_reviews",
+        "evidence",
+    ]
+    assert delta["required_state_reviews"] == {
+        "replace": [
+            {"object": "person", "belief": "status", "question": ""},
+        ]
+    }
     assert tracker.update(after) == {}

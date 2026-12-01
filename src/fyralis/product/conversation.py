@@ -7,21 +7,22 @@ from typing import Any, cast
 
 from fyralis.answering import GroundedAnswer, QuestionRequest
 from fyralis.app import (
+    AuthoringNotFound,
     GoalClarificationConflict,
     GoalClarificationService,
     HumanFeedbackRequest,
 )
-from fyralis.app import (
-    AuthoringNotFound,
-)
 from fyralis.evidence import EvidenceLedger
-from fyralis.execution import WorkConflict, WorkNotFound, WorkPreparationNeeded, WorkService
 from fyralis.execution import (
-    DecisionReply,
     AskPreparationContext,
+    DecisionReply,
     PreparationCommand,
     PreparationFeedback,
+    WorkConflict,
     WorkKind,
+    WorkNotFound,
+    WorkPreparationNeeded,
+    WorkService,
 )
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext
 from fyralis.semantic_loop import HumanReplyTarget
@@ -283,12 +284,16 @@ class ProductConversation:
                         prepare_goal = getattr(self.work, "prepare_goal", None)
                         if request.goal_id is None or not callable(prepare_goal):
                             selected = PreparationFeedback(
-                                status="unavailable", message="Open a Goal with enabled Goal execution."
+                                status="unavailable",
+                                message="Open a Goal with enabled Goal execution.",
                             )
                         else:
                             prepared = prepare_goal(
-                                request.principal, str(request.question_run_id), request.user_message,
-                                request.goal_id, request.message_goal_version_id,
+                                request.principal,
+                                str(request.question_run_id),
+                                request.user_message,
+                                request.goal_id,
+                                request.message_goal_version_id,
                             )
                             if isinstance(prepared, PreparationFeedback):
                                 selected = prepared

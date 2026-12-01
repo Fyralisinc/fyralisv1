@@ -27,9 +27,14 @@ def _record_detection(record_property, mutation, error):
     failures = leaves(error.value)
     assert all(isinstance(value, (AssertionError, StopIteration)) for value in failures)
     frames = [
-        {"file": entry.filename, "line": entry.lineno, "function": entry.name,
-         "statement": entry.line or ""}
-        for value in failures for entry in traceback.extract_tb(value.__traceback__)
+        {
+            "file": entry.filename,
+            "line": entry.lineno,
+            "function": entry.name,
+            "statement": entry.line or "",
+        }
+        for value in failures
+        for entry in traceback.extract_tb(value.__traceback__)
     ]
     record_property("mutation_detection", json.dumps({"mutation": mutation, "frames": frames}))
     return frames
@@ -97,14 +102,21 @@ def test_missing_correction_lookup_mutation_is_detected_at_actual_registered_too
 def test_alias_projection_mutation_is_detected_by_the_existing_actual_native_witness(
     monkeypatch, record_property
 ):
-    short_choices.test_native_boundary_witness_detects_removing_the_short_choice_projection(monkeypatch)
-    record_property("mutation_detection", json.dumps({
-        "mutation": "remove_alias_projection",
-        "witness": (
-            "test_actual_native_tool_corrects_an_unknown_short_choice_and_returns_canonical_review"
+    short_choices.test_native_boundary_witness_detects_removing_the_short_choice_projection(
+        monkeypatch
+    )
+    record_property(
+        "mutation_detection",
+        json.dumps(
+            {
+                "mutation": "remove_alias_projection",
+                "witness": (
+                    "test_actual_native_tool_corrects_an_unknown_short_choice_and_returns_canonical_review"
+                ),
+                "detected": True,
+            }
         ),
-        "detected": True,
-    }))
+    )
 
 
 def test_valid_other_goal_on_selected_row_corrects_through_actual_mcp(monkeypatch):
@@ -149,8 +161,11 @@ def test_four_to_five_batch_frontier_records_no_research_and_excludes_failed_wor
 
     def record(principal, job, **kwargs):
         recorded.append(job)
-        return {"status": "recorded", "job_id": job["job_id"],
-                "through_batch_count": job["through_batch_count"]}
+        return {
+            "status": "recorded",
+            "job_id": job["job_id"],
+            "through_batch_count": job["through_batch_count"],
+        }
 
     monkeypatch.setattr(worker, "_execute", record)
     order = list(range(1, 5))
@@ -160,8 +175,11 @@ def test_four_to_five_batch_frontier_records_no_research_and_excludes_failed_wor
         assert worker.run_once(viewer)["status"] == "not_due"
     _batches(connection_factory, viewer, 5, 5)
     with connection_factory() as connection:
-        connection.execute("UPDATE workflow_assimilation.batches SET status='failed' "
-                           "WHERE tenant_id=%s AND batch_id='batch-5'", (str(tenant),))
+        connection.execute(
+            "UPDATE workflow_assimilation.batches SET status='failed' "
+            "WHERE tenant_id=%s AND batch_id='batch-5'",
+            (str(tenant),),
+        )
     assert worker.run_once(viewer)["status"] == "not_due" and not recorded
     _batches(connection_factory, viewer, 6, 6)
     result = worker.run_once(viewer)
@@ -172,13 +190,23 @@ def test_four_to_five_batch_frontier_records_no_research_and_excludes_failed_wor
         assert worker.run_once(viewer) == result
     assert {job["job_id"] for job in recorded} == {result["job_id"]}
     with connection_factory() as connection:
-        assert connection.execute("SELECT count(*) FROM semantic_runs.background_learning_jobs "
-                                  "WHERE tenant_id=%s", (str(tenant),)).fetchone() == (1,)
-    record_property("cadence_frontier", json.dumps({
-        "seed": seed, "delivery_order": order, "failed_batch_excluded": "batch-5",
-        "job_id": result["job_id"], "batch_ids": sorted(recorded[0]["batch_ids"]),
-        "learning_research_calls": 0,
-    }))
+        assert connection.execute(
+            "SELECT count(*) FROM semantic_runs.background_learning_jobs WHERE tenant_id=%s",
+            (str(tenant),),
+        ).fetchone() == (1,)
+    record_property(
+        "cadence_frontier",
+        json.dumps(
+            {
+                "seed": seed,
+                "delivery_order": order,
+                "failed_batch_excluded": "batch-5",
+                "job_id": result["job_id"],
+                "batch_ids": sorted(recorded[0]["batch_ids"]),
+                "learning_research_calls": 0,
+            }
+        ),
+    )
 
 
 def test_zero_work_handoff_completes_once_and_restart_does_not_redeliver(
@@ -217,8 +245,11 @@ def test_zero_work_handoff_completes_once_and_restart_does_not_redeliver(
     assert worker.run_once(viewer)["status"] == "not_due" and not calls
     _batches(connection_factory, viewer, 5, 5)
     with connection_factory() as connection:
-        connection.execute("UPDATE workflow_assimilation.batches SET status='failed' "
-                           "WHERE tenant_id=%s AND batch_id='batch-5'", (str(tenant),))
+        connection.execute(
+            "UPDATE workflow_assimilation.batches SET status='failed' "
+            "WHERE tenant_id=%s AND batch_id='batch-5'",
+            (str(tenant),),
+        )
     assert worker.run_once(viewer)["status"] == "not_due" and not calls
     _batches(connection_factory, viewer, 6, 6)
     completed = worker.run_once(viewer)
@@ -232,11 +263,18 @@ def test_zero_work_handoff_completes_once_and_restart_does_not_redeliver(
     with connection_factory() as connection:
         assert connection.execute(
             "SELECT batch_ids,status,through_batch_count "
-            "FROM semantic_runs.background_learning_jobs WHERE tenant_id=%s", (str(tenant),)
-        ).fetchall() == [
-            ([f"batch:batch-{n}" for n in (1, 2, 3, 4, 6)], "completed", 5)
-        ]
-    record_property("completed_zero_work_frontier", json.dumps({
-        "job_id": completed["job_id"], "through_batch_count": 5,
-        "provider_sessions": 0, "repeated_delivery": "not_due", "fresh_worker": "not_due",
-    }))
+            "FROM semantic_runs.background_learning_jobs WHERE tenant_id=%s",
+            (str(tenant),),
+        ).fetchall() == [([f"batch:batch-{n}" for n in (1, 2, 3, 4, 6)], "completed", 5)]
+    record_property(
+        "completed_zero_work_frontier",
+        json.dumps(
+            {
+                "job_id": completed["job_id"],
+                "through_batch_count": 5,
+                "provider_sessions": 0,
+                "repeated_delivery": "not_due",
+                "fresh_worker": "not_due",
+            }
+        ),
+    )

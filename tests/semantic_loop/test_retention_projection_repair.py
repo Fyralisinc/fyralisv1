@@ -31,88 +31,144 @@ def _repair_case():
     snapshot, tenant = base.snapshot, base.tenant_id
     owners = (ObjectId("atlas"), ObjectId("boreal"), ObjectId("dara"))
     handles = {
-        owner: make_run_handle(tenant, snapshot, HandleKind.OBJECT, str(owner))
-        for owner in owners
+        owner: make_run_handle(tenant, snapshot, HandleKind.OBJECT, str(owner)) for owner in owners
     }
     sources = (EvidenceId("atlas-change"), EvidenceId("boreal-original"))
     evidence_handles = tuple(
-        make_run_handle(tenant, snapshot, HandleKind.EVIDENCE, str(source))
-        for source in sources
+        make_run_handle(tenant, snapshot, HandleKind.EVIDENCE, str(source)) for source in sources
     )
     original = base.visible_evidence[0]
     evidence = (
-        original.model_copy(update={
-            "handle": evidence_handles[0], "content": "Atlas approval remains pending.",
-            "bound_object_handles": (handles[owners[0]],),
-        }),
-        original.model_copy(update={
-            "handle": evidence_handles[1], "content": "Dara reviewed Boreal approval.",
-            "source_locator": "synthetic://boreal/original",
-            "bound_object_handles": (handles[owners[1]], handles[owners[2]]),
-        }),
-    )
-    context = base.model_copy(update={
-        "trigger": base.trigger.model_copy(update={
-            "evidence_handle": evidence_handles[0], "evidence_handles": (evidence_handles[0],),
-        }),
-        "visible_evidence": evidence,
-        "resolved_objects": tuple(
-            ContextObject(handle=handles[owner], kind="person" if i == 2 else "project",
-                          canonical_name=("Atlas", "Boreal", "Dara")[i])
-            for i, owner in enumerate(owners)
+        original.model_copy(
+            update={
+                "handle": evidence_handles[0],
+                "content": "Atlas approval remains pending.",
+                "bound_object_handles": (handles[owners[0]],),
+            }
         ),
-        "why_retrieved": (),
-    })
+        original.model_copy(
+            update={
+                "handle": evidence_handles[1],
+                "content": "Dara reviewed Boreal approval.",
+                "source_locator": "synthetic://boreal/original",
+                "bound_object_handles": (handles[owners[1]], handles[owners[2]]),
+            }
+        ),
+    )
+    context = base.model_copy(
+        update={
+            "trigger": base.trigger.model_copy(
+                update={
+                    "evidence_handle": evidence_handles[0],
+                    "evidence_handles": (evidence_handles[0],),
+                }
+            ),
+            "visible_evidence": evidence,
+            "resolved_objects": tuple(
+                ContextObject(
+                    handle=handles[owner],
+                    kind="person" if i == 2 else "project",
+                    canonical_name=("Atlas", "Boreal", "Dara")[i],
+                )
+                for i, owner in enumerate(owners)
+            ),
+            "why_retrieved": (),
+        }
+    )
     targets = tuple(
-        _target(object_id=owner, canonical_name=("Atlas", "Boreal")[i],
-                evidence_id=sources[i], ordinal=i, instant=datetime(2026, 9, 1, tzinfo=UTC),
-                write_scope="direct", synthesized=False)
+        _target(
+            object_id=owner,
+            canonical_name=("Atlas", "Boreal")[i],
+            evidence_id=sources[i],
+            ordinal=i,
+            instant=datetime(2026, 9, 1, tzinfo=UTC),
+            write_scope="direct",
+            synthesized=False,
+        )
         for i, owner in enumerate(owners[:2])
     )
-    targets = tuple(target.model_copy(update={
-        "current": target.current.model_copy(update={
-            "active_entries": (target.current.active_entries[0].model_copy(update={
-                "dimension": "Approval status", "statement": "Approval remains pending.",
-            }),),
-            "summary": render_object_local_state_entries((
-                target.current.active_entries[0].model_copy(update={
-                    "dimension": "Approval status", "statement": "Approval remains pending.",
-                }),
-            )),
-        }),
-    }) for target in targets)
-    invalid = UpdateObjectStateCall(object=handles[owners[0]], add=(StateEntryAdd(
-        dimension="Approval", statement="Atlas is approved.",
-        basis_evidence_handles=(evidence_handles[0],),
-    ),))
-    sibling = UpdateObjectStateCall(object=handles[owners[1]], keep=(StateEntryKeep(
-        entry=targets[1].current.active_entries[0].handle, reason="Boreal remains pending.",
-    ),))
+    targets = tuple(
+        target.model_copy(
+            update={
+                "current": target.current.model_copy(
+                    update={
+                        "active_entries": (
+                            target.current.active_entries[0].model_copy(
+                                update={
+                                    "dimension": "Approval status",
+                                    "statement": "Approval remains pending.",
+                                }
+                            ),
+                        ),
+                        "summary": render_object_local_state_entries(
+                            (
+                                target.current.active_entries[0].model_copy(
+                                    update={
+                                        "dimension": "Approval status",
+                                        "statement": "Approval remains pending.",
+                                    }
+                                ),
+                            )
+                        ),
+                    }
+                ),
+            }
+        )
+        for target in targets
+    )
+    invalid = UpdateObjectStateCall(
+        object=handles[owners[0]],
+        add=(
+            StateEntryAdd(
+                dimension="Approval",
+                statement="Atlas is approved.",
+                basis_evidence_handles=(evidence_handles[0],),
+            ),
+        ),
+    )
+    sibling = UpdateObjectStateCall(
+        object=handles[owners[1]],
+        keep=(
+            StateEntryKeep(
+                entry=targets[1].current.active_entries[0].handle,
+                reason="Boreal remains pending.",
+            ),
+        ),
+    )
     pending = _repair_needed_for_issues(
-        (invalid, sibling), [(1, "attribution_requires:" + handles[owners[2]].token)],
+        (invalid, sibling),
+        [(1, "attribution_requires:" + handles[owners[2]].token)],
         (SemanticToolName.UPDATE_OBJECT_STATE, SemanticToolName.ABSTAIN),
     ).pending
     state = _ExecutionState(
         exposure=CanonicalExposure(
             snapshot=snapshot,
-            evidence=tuple(ExposedEvidence(
-                handle=evidence_handles[i], evidence_id=source,
-                bound_object_ids=(owners[0],) if i == 0 else owners[1:],
-            ) for i, source in enumerate(sources)),
-            objects=tuple(ExposedObject(handle=handle, object_id=owner)
-                          for owner, handle in handles.items()),
+            evidence=tuple(
+                ExposedEvidence(
+                    handle=evidence_handles[i],
+                    evidence_id=source,
+                    bound_object_ids=(owners[0],) if i == 0 else owners[1:],
+                )
+                for i, source in enumerate(sources)
+            ),
+            objects=tuple(
+                ExposedObject(handle=handle, object_id=owner) for owner, handle in handles.items()
+            ),
             propositions=(),
         ),
         context=context,
         object_state_snapshot=ObjectLocalStateSnapshot(
-            access_scope_digest=snapshot.access_scope_digest, targets=targets,
+            access_scope_digest=snapshot.access_scope_digest,
+            targets=targets,
         ),
         pending_repair=pending,
     )
     request = SemanticRunRequest(
-        tenant_id=tenant, semantic_run_id=snapshot.scope_id,
+        tenant_id=tenant,
+        semantic_run_id=snapshot.scope_id,
         principal=PrincipalContext(tenant_id=tenant, principal_id="reader", policy_version=1),
-        mode=RunMode.ASSIMILATE, capabilities=frozenset({RunCapability.OBJECT_STATE}),
+        mode=RunMode.ASSIMILATE,
+        capabilities=frozenset({RunCapability.OBJECT_STATE}),
         context=context,
     )
     loop = object.__new__(SemanticLoop)
@@ -123,10 +179,14 @@ def _repair_case():
 def _reference_retention_loop(loop, request, state):
     for _ in range(4):
         turn = loop._turn_request(request, state)
-        retained = tuple(dict.fromkeys((
-            *request.retained_state_entry_handles,
-            *(entry.entry for owner in turn.object_local_states for entry in owner.entries),
-        )))
+        retained = tuple(
+            dict.fromkeys(
+                (
+                    *request.retained_state_entry_handles,
+                    *(entry.entry for owner in turn.object_local_states for entry in owner.entries),
+                )
+            )
+        )
         if retained == request.retained_state_entry_handles:
             return request, turn
         request = request.model_copy(update={"retained_state_entry_handles": retained})
@@ -157,7 +217,8 @@ def test_retention_reuses_raw_view_without_losing_compacted_repair_diagnostic_ev
     # A faulty handoff of already compacted views loses the sibling's original,
     # which the diagnostic needs even though its State write is frozen.
     broken = loop._turn_request(
-        expected_request, copy.deepcopy(state),
+        expected_request,
+        copy.deepcopy(state),
         object_local_states=expected_turn.object_local_states,
     )
     assert diagnostic_basis not in broken.model_evidence_handles

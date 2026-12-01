@@ -266,7 +266,9 @@ export function GoalDraftProvider({
   );
 }
 
-export function usePrivateDraftScope() { return useContext(GoalDrafts)?.scope ?? null; }
+export function usePrivateDraftScope() {
+  return useContext(GoalDrafts)?.scope ?? null;
+}
 
 export function useUnsavedGoalDrafts() {
   const session = useContext(GoalDrafts);

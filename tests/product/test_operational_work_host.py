@@ -36,7 +36,7 @@ def test_reviewed_account_host_corrects_delivers_reconciles_and_rotates_without_
 ):
     local = tmp_path / "local"
     local.mkdir()
-    source_runtime, source_host, p, work_model, seed, _upload = installed_company(
+    source_runtime, _source_host, p, work_model, seed, _upload = installed_company(
         connection_factory, local, tenant, instant
     )
     source = source_runtime.evidence.get(tenant, seed.sources[0], p)
@@ -44,7 +44,7 @@ def test_reviewed_account_host_corrects_delivers_reconciles_and_rotates_without_
     manager = PostgresToolAuthority(
         connection_factory,
         publication_fence=ObjectPublicationFence(),
-        can_manage=lambda actor, t: actor == p and t == tenant
+        can_manage=lambda actor, t: actor == p and t == tenant,
     )
     for provider, actor in (("slack", "UACTOR"), ("jira", "jira-actor")):
         manager.put_connection(

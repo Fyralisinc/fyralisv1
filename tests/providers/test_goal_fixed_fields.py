@@ -6,9 +6,10 @@ import pytest
 
 from fyralis.foundation import HandleKind, RunHandle
 from fyralis.providers import goal_gap_wire
-from fyralis.providers.codex_cli import _call_schema, _parse_transport_response
+from fyralis.providers.codex_cli import _call_schema
 from fyralis.semantic_loop import SemanticToolName
-from tests.providers.test_goal_gap_answer import answer, metadata, request as gap_request
+from tests.providers.test_goal_gap_answer import metadata
+from tests.providers.test_goal_gap_answer import request as gap_request
 from tests.support.answer_basis import authored_answer
 
 
@@ -16,13 +17,22 @@ def current_gap(*, person=False):
     request = gap_request().model_copy(update={"max_input_characters": 100_000})
     if person:
         source = request.context.resolved_objects[0]
-        person = source.model_copy(update={
-            "handle": RunHandle(kind=HandleKind.OBJECT, token="person:issued"),
-            "kind": "person", "canonical_name": "Maya",
-        })
-        request = request.model_copy(update={"context": request.context.model_copy(update={
-            "resolved_objects": (*request.context.resolved_objects, person),
-        })})
+        person = source.model_copy(
+            update={
+                "handle": RunHandle(kind=HandleKind.OBJECT, token="person:issued"),
+                "kind": "person",
+                "canonical_name": "Maya",
+            }
+        )
+        request = request.model_copy(
+            update={
+                "context": request.context.model_copy(
+                    update={
+                        "resolved_objects": (*request.context.resolved_objects, person),
+                    }
+                )
+            }
+        )
     return request
 
 
@@ -53,7 +63,7 @@ def test_no_people_intervention_field_is_absent_and_native_empty_value_is_host_d
     assert result.conditions[0].interventions == ()
     copied = sparse_gap()
     copied["conditions"][0]["interventions"] = []
-    with pytest.raises(ValueError, match="interventions.*host_owned"):
+    with pytest.raises(ValueError, match=r"interventions.*host_owned"):
         decode(request, copied)
 
 
@@ -80,7 +90,12 @@ def test_sparse_fixed_fields_do_not_default_required_semantic_siblings():
         missing["conditions"][0].pop(field)
         with pytest.raises(ValueError, match="condition is incomplete"):
             decode(request, missing)
-    for field in ("supporting_inquiries", "next_review_at", "review_reason", "review_basis_evidence"):
+    for field in (
+        "supporting_inquiries",
+        "next_review_at",
+        "review_reason",
+        "review_basis_evidence",
+    ):
         missing = sparse_gap()
         missing.pop(field)
         with pytest.raises(ValueError, match="missing"):
@@ -91,17 +106,22 @@ def test_current_capability_selection_uses_one_map_and_rejects_copied_metadata()
     from fyralis.semantic_loop.capabilities import CapabilityView
     from tests.capabilities.test_core import apply, create
 
-    record, = apply((create(),))
-    request = current_gap().model_copy(update={"capability_context": (CapabilityView(record=record),)})
+    (record,) = apply((create(),))
+    request = current_gap().model_copy(
+        update={"capability_context": (CapabilityView(record=record),)}
+    )
     schema = condition_schema(request)
     capability_schema = schema["properties"]["capability_uses"]["items"]["properties"]["capability"]
-    choice, = capability_schema["enum"]
+    (choice,) = capability_schema["enum"]
     assert goal_gap_wire.capability_choices(request.capability_context)[choice] == record
     wire = sparse_gap()
-    use = {"capability": {"capability_id": record.capability_id, "version": record.version},
-           "step_keys": ["deploy"], "application": "Use the reported bounded release route."}
+    use = {
+        "capability": {"capability_id": record.capability_id, "version": record.version},
+        "step_keys": ["deploy"],
+        "application": "Use the reported bounded release route.",
+    }
     wire["conditions"][0]["capability_uses"] = [use]
-    with pytest.raises(ValueError, match="capability_metadata_host_owned.*GC"):
+    with pytest.raises(ValueError, match=r"capability_metadata_host_owned.*GC"):
         decode(request, wire)
     # The explicit correction chooses the emitted selector, without changing meaning.
     corrected = copy.deepcopy(wire)
@@ -116,7 +136,10 @@ def test_current_capability_selection_uses_one_map_and_rejects_copied_metadata()
         decode(request, wrong)
     # Explicit historical unbounded wire qualification preserves canonical DTO bytes.
     historical = request.model_copy(update={"max_input_characters": None})
-    assert decode(historical, wire).conditions[0].capability_uses == result.conditions[0].capability_uses
+    assert (
+        decode(historical, wire).conditions[0].capability_uses
+        == result.conditions[0].capability_uses
+    )
 
 
 def test_current_fixed_field_guidance_and_schema_agree_and_no_capabilities_cannot_copy_uses():
@@ -143,7 +166,9 @@ def test_actual_mcp_no_people_omission_then_explicit_copied_field_correction_com
     request, raw = _case()
     request = request.model_copy(update={"max_input_characters": 100_000})
     native = NativeSession(request)
-    tools = CodexCliProvider(CodexCliConfig(executable="/providers-disabled/codex"))._goal_reasoning_tools(native)
+    tools = CodexCliProvider(
+        CodexCliConfig(executable="/providers-disabled/codex")
+    )._goal_reasoning_tools(native)
 
     async def actor():
         with CodexSearchMcpServer(None, goal_reasoning_tools=tools) as server:
@@ -154,9 +179,15 @@ def test_actual_mcp_no_people_omission_then_explicit_copied_field_correction_com
                 for source in ("e1", "e_human", "e_condition"):
                     continuation = None
                     while True:
-                        page = (await sdk.call_tool("read_goal_source", {
-                            "source": source, **({"continuation": continuation} if continuation else {}),
-                        })).structured_content
+                        page = (
+                            await sdk.call_tool(
+                                "read_goal_source",
+                                {
+                                    "source": source,
+                                    **({"continuation": continuation} if continuation else {}),
+                                },
+                            )
+                        ).structured_content
                         assert page.get("status") != "rejected", page
                         continuation = page["continuation"]
                         if continuation is None:
@@ -166,9 +197,14 @@ def test_actual_mcp_no_people_omission_then_explicit_copied_field_correction_com
                 rejection = await sdk.call_tool("submit_goal_reasoning", {"result": copied})
                 assert not rejection.is_error  # Native structured rejection, not transport failure.
                 assert rejection.structured_content["status"] == "rejected"
-                assert "interventions_host_owned_without_people" in rejection.structured_content["reason"]
+                assert (
+                    "interventions_host_owned_without_people"
+                    in rejection.structured_content["reason"]
+                )
                 assert not native.accepted
-                accepted = (await sdk.call_tool("submit_goal_reasoning", {"result": output})).structured_content
+                accepted = (
+                    await sdk.call_tool("submit_goal_reasoning", {"result": output})
+                ).structured_content
                 assert accepted["status"] == "completed", accepted
 
     asyncio.run(actor())
@@ -180,8 +216,10 @@ def test_issued_capabilities_keep_required_explicit_semantic_applicability_choic
     from fyralis.semantic_loop.capabilities import CapabilityView
     from tests.capabilities.test_core import apply, create
 
-    record, = apply((create(),))
-    request = current_gap().model_copy(update={"capability_context": (CapabilityView(record=record),)})
+    (record,) = apply((create(),))
+    request = current_gap().model_copy(
+        update={"capability_context": (CapabilityView(record=record),)}
+    )
     assert "capability_uses" in condition_schema(request)["required"]
     with pytest.raises(ValueError, match="capability_uses_required"):
         decode(request, sparse_gap())
@@ -192,17 +230,30 @@ def test_issued_capabilities_keep_required_explicit_semantic_applicability_choic
 
 def current_next(*, execution=False, authority=False):
     from fyralis.semantic_loop import GoalNextDecisionAuthority
-    from tests.providers.test_goal_next_answer import execution_request, request as next_request
+    from tests.providers.test_goal_next_answer import execution_request
+    from tests.providers.test_goal_next_answer import request as next_request
 
-    request = (execution_request() if execution else next_request()).model_copy(update={
-        "max_input_characters": 100_000,
-    })
+    request = (execution_request() if execution else next_request()).model_copy(
+        update={
+            "max_input_characters": 100_000,
+        }
+    )
     if authority:
-        request = request.model_copy(update={"goal_next_context": request.goal_next_context.model_copy(update={
-            "decision_authorities": (GoalNextDecisionAuthority(
-                authority_binding_id="authority:issued", version=1, required_scope="approval",
-            ),),
-        })})
+        request = request.model_copy(
+            update={
+                "goal_next_context": request.goal_next_context.model_copy(
+                    update={
+                        "decision_authorities": (
+                            GoalNextDecisionAuthority(
+                                authority_binding_id="authority:issued",
+                                version=1,
+                                required_scope="approval",
+                            ),
+                        ),
+                    }
+                )
+            }
+        )
     return request
 
 
@@ -222,21 +273,33 @@ def next_payload(kind):
 def decode_next(request, raw):
     from fyralis.providers import goal_next_wire
 
-    return goal_next_wire.parse(request, raw,
+    return goal_next_wire.parse(
+        request,
+        raw,
         evidence={"e1": request.context.visible_evidence[0].handle},
-        objects={item.handle.token: item.handle for item in request.context.resolved_objects})
+        objects={item.handle.token: item.handle for item in request.context.resolved_objects},
+    )
 
 
-@pytest.mark.parametrize("kind,field,choice", [
-    ("action", "execution", "execution"), ("question", "decision_request", "authority"),
-])
-def test_next_exact_zero_choice_fields_are_host_derived_but_available_choices_require_a_decision(kind, field, choice):
+@pytest.mark.parametrize(
+    "kind,field,choice",
+    [
+        ("action", "execution", "execution"),
+        ("question", "decision_request", "authority"),
+    ],
+)
+def test_next_exact_zero_choice_fields_are_host_derived_but_available_choices_require_a_decision(
+    kind, field, choice
+):
     from fyralis.providers import goal_next_wire
 
     without = current_next()
     schema = goal_next_wire.schema(without, ["e1"], ["object-1"])
-    branch = next(node for node in schema["properties"]["recommendation"]["anyOf"]
-                  if node.get("properties", {}).get("type", {}).get("const") == kind)
+    branch = next(
+        node
+        for node in schema["properties"]["recommendation"]["anyOf"]
+        if node.get("properties", {}).get("type", {}).get("const") == kind
+    )
     assert field not in branch["properties"] and field not in branch["required"]
     payload = next_payload(kind)
     result = decode_next(without, payload)
@@ -250,8 +313,11 @@ def test_next_exact_zero_choice_fields_are_host_derived_but_available_choices_re
 
     available = current_next(**{choice: True})
     schema = goal_next_wire.schema(available, ["e1"], ["object-1"])
-    branch = next(node for node in schema["properties"]["recommendation"]["anyOf"]
-                  if node.get("properties", {}).get("type", {}).get("const") == kind)
+    branch = next(
+        node
+        for node in schema["properties"]["recommendation"]["anyOf"]
+        if node.get("properties", {}).get("type", {}).get("const") == kind
+    )
     assert field in branch["required"]
     with pytest.raises(ValueError, match="selection_required"):
         decode_next(available, payload)

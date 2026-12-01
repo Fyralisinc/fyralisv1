@@ -26,19 +26,30 @@ def test_original_source_dates_survive_http_and_access_restoration(connection_fa
     tenant = TenantId("source-date-projection")
     viewer = principal(tenant)
     runtime = compose_runtime(connection_factory, GoalProvider())
-    owner = register_object(runtime.objects, tenant, "Company", "dated-source-company",
-                            kind=ObjectKind.ORGANIZATION)
+    owner = register_object(
+        runtime.objects, tenant, "Company", "dated-source-company", kind=ObjectKind.ORGANIZATION
+    )
     created = None if dates in {"missing", "updated"} else datetime(2026, 6, 9, 12, tzinfo=UTC)
-    updated = (created if dates == "same" else datetime(2026, 7, 21, 12, tzinfo=UTC)) \
-        if dates in {"same", "distinct", "updated"} else None
+    updated = (
+        (created if dates == "same" else datetime(2026, 7, 21, 12, tzinfo=UTC))
+        if dates in {"same", "distinct", "updated"}
+        else None
+    )
     original = commit_evidence(
-        runtime.evidence, tenant, source="dated-ticket", item="ticket",
+        runtime.evidence,
+        tenant,
+        source="dated-ticket",
+        item="ticket",
         content="The ticket snapshot reports Done; this is not a completion-event timestamp.",
-        source_created_at=created, source_updated_at=updated,
+        source_created_at=created,
+        source_updated_at=updated,
     )
     app = ProductGoalApiHttpApp(
-        runtime, bearer_secret=SecretStr(TOKEN), policy=GoalHostPolicy(
-            principal=viewer, product_goal_owner_object_ids=frozenset({owner.object_id}),
+        runtime,
+        bearer_secret=SecretStr(TOKEN),
+        policy=GoalHostPolicy(
+            principal=viewer,
+            product_goal_owner_object_ids=frozenset({owner.object_id}),
         ),
     )
     path = f"/evidence/{original.evidence_id}"
@@ -49,14 +60,18 @@ def test_original_source_dates_survive_http_and_access_restoration(connection_fa
         assert (datetime.fromisoformat(body[field]) if body[field] else None) == expected
     assert datetime.fromisoformat(body["recorded_at"]) == original.recorded_at
     with connection_factory() as connection:
-        connection.execute("UPDATE evidence.items SET access_compartments=ARRAY['private'] "
-                           "WHERE tenant_id=%s AND evidence_id=%s",
-                           (str(tenant), str(original.evidence_id)))
+        connection.execute(
+            "UPDATE evidence.items SET access_compartments=ARRAY['private'] "
+            "WHERE tenant_id=%s AND evidence_id=%s",
+            (str(tenant), str(original.evidence_id)),
+        )
     assert invoke(app, path=path) == (404, {"error": "source_not_found"})
     with connection_factory() as connection:
-        connection.execute("UPDATE evidence.items SET access_compartments=ARRAY[]::text[] "
-                           "WHERE tenant_id=%s AND evidence_id=%s",
-                           (str(tenant), str(original.evidence_id)))
+        connection.execute(
+            "UPDATE evidence.items SET access_compartments=ARRAY[]::text[] "
+            "WHERE tenant_id=%s AND evidence_id=%s",
+            (str(tenant), str(original.evidence_id)),
+        )
     assert invoke(app, path=path) == (status, body)
 
 

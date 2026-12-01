@@ -164,10 +164,14 @@ def test_goal_accounting_identifies_unknown_duplicate_and_missing_before_quote_c
 def test_person_source_reference_and_quote_feedback_correct_without_changing_siblings(mistake):
     core = session()
     wrong = submission()
-    wrong["cards"][0]["relationship_support"] = [{
-        "source": "unissued" if mistake == "source" else "E1",
-        "quote": "Founder requested the launch plan." if mistake == "source" else "Not delivered.",
-    }]
+    wrong["cards"][0]["relationship_support"] = [
+        {
+            "source": "unissued" if mistake == "source" else "E1",
+            "quote": "Founder requested the launch plan."
+            if mistake == "source"
+            else "Not delivered.",
+        }
+    ]
     rejected = core.submit(wrong)
     assert not rejected["acknowledged"]
     assert f"/cards/0/relationship_support/0/{mistake}" in rejected["error"]

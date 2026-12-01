@@ -215,9 +215,7 @@ def test_discord_bot_scope_compiles_to_disabled_channel_exclusions() -> None:
         load_authority=stored.__getitem__,
     )
     assert bridge.connect(installation_generation=4) == ("100000000000000003",)
-    assert bridge.select_guild(
-        installation_generation=4, guild_id="100000000000000003"
-    ) == (
+    assert bridge.select_guild(installation_generation=4, guild_id="100000000000000003") == (
         "200000000000000001",
         "200000000000000002",
     )

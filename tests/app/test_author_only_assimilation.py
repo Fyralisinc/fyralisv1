@@ -122,7 +122,9 @@ class OneNativeAuthor(ForbiddenReviewer):
                 assert "stage_state_changes" in tools
                 assert "submit_core_goal_participation" not in tools
                 reply = (
-                    await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": proposal}))
+                    await assess_fixture_support(
+                        sdk, await sdk.call_tool("stage_state_changes", {"submission": proposal})
+                    )
                 ).structured_content
                 if self.correction:
                     assert not reply["settled"]
@@ -131,26 +133,29 @@ class OneNativeAuthor(ForbiddenReviewer):
                     read = (
                         await sdk.call_tool(
                             "read_evidence",
-                            {
-                                "reads": [
-                                    {"evidence": basis, "part": "full"}
-                                ]
-                            },
+                            {"reads": [{"evidence": basis, "part": "full"}]},
                         )
                     ).structured_content
                     assert read["reads"][0]["evidence"] == basis
                     reply = (
-                        await assess_fixture_support(sdk, await sdk.call_tool(
-                            "amend_state_changes",
-                            {
-                                "amendment": {
-                                    "updates": [{
-                                        "target": draft_choice(reply, fields=("basis_evidence",)),
-                                        "fields": {"basis_evidence": [trigger, basis]},
-                                    }],
-                                }
-                            },
-                        ))
+                        await assess_fixture_support(
+                            sdk,
+                            await sdk.call_tool(
+                                "amend_state_changes",
+                                {
+                                    "amendment": {
+                                        "updates": [
+                                            {
+                                                "target": draft_choice(
+                                                    reply, fields=("basis_evidence",)
+                                                ),
+                                                "fields": {"basis_evidence": [trigger, basis]},
+                                            }
+                                        ],
+                                    }
+                                },
+                            ),
+                        )
                     ).structured_content
                 assert reply.get("settled"), json.dumps(
                     {k: v for k, v in reply.items() if k != "input_schema"}
@@ -313,6 +318,7 @@ def test_native_author_only_publication_and_cold_replay(
     monkeypatch.setattr(runner, "_admit_atomic_native", counted_admission)
     model.admission_calls = lambda: len(admissions)
     if mode == "after_publication_fault":
+
         def stop_after_commit(*args, **kwargs):
             counted_admission(*args, **kwargs)
             raise RuntimeError("after-publication interruption")
@@ -343,8 +349,9 @@ def test_native_author_only_publication_and_cold_replay(
         ).fetchone() == (ANSWER,)
     saved = runner.sessions.load(tenant, result.batch.batch_id)
     assert saved["request"]["contract"] == "shared-identity-batch-v35-single-admission"
-    assert (saved["request"]["native_author_contract"]
-            == "native-subject-state-v14-state-normalization")
+    assert (
+        saved["request"]["native_author_contract"] == "native-subject-state-v14-state-normalization"
+    )
     assert "core_goal_participation_contract" not in saved["request"]
     assert "core_participation_review" not in saved["recovery"]["state_draft"]
     before = _rows(connection_factory)
@@ -355,7 +362,10 @@ def test_native_author_only_publication_and_cold_replay(
 
 
 def _historical(
-    connect, tenant, *, author_only=False,
+    connect,
+    tenant,
+    *,
+    author_only=False,
     author_contract="native-subject-state-v2-author-only",
 ):
     with connect() as c:
@@ -389,8 +399,11 @@ def _historical(
 
 @pytest.mark.parametrize(
     "author_only,author_contract",
-    [(False, None), (True, "native-subject-state-v2-author-only"),
-     (True, "native-subject-state-v3-scoped-goal-context")],
+    [
+        (False, None),
+        (True, "native-subject-state-v2-author-only"),
+        (True, "native-subject-state-v3-scoped-goal-context"),
+    ],
 )
 def test_historical_reviewed_completion_replays_without_any_provider(
     connection_factory, tenant, author_only, author_contract
@@ -399,7 +412,10 @@ def test_historical_reviewed_completion_replays_without_any_provider(
     model = OneNativeAuthor()
     done = SharedIdentityBatchRunner(app, model, CONFIG).run(viewer, ids)
     batch_id = _historical(
-        connection_factory, tenant, author_only=author_only, author_contract=author_contract,
+        connection_factory,
+        tenant,
+        author_only=author_only,
+        author_contract=author_contract,
     )
     before = _rows(connection_factory)
     replay = _cold(connection_factory).run(viewer, ids)
@@ -410,11 +426,17 @@ def test_historical_reviewed_completion_replays_without_any_provider(
 
 @pytest.mark.parametrize(
     "author_only,author_contract",
-    [(False, None), (True, "native-subject-state-v2-author-only"),
-     (True, "native-subject-state-v3-scoped-goal-context")],
+    [
+        (False, None),
+        (True, "native-subject-state-v2-author-only"),
+        (True, "native-subject-state-v3-scoped-goal-context"),
+    ],
 )
 def test_historical_reviewed_pending_requires_reassessment(
-    connection_factory, tenant, author_only, author_contract,
+    connection_factory,
+    tenant,
+    author_only,
+    author_contract,
 ):
     app, ids, viewer, _, _ = _case(connection_factory, tenant)
     model = OneNativeAuthor()
@@ -426,7 +448,10 @@ def test_historical_reviewed_pending_requires_reassessment(
     with pytest.raises(RuntimeError, match="pending old command"):
         SharedIdentityBatchRunner(app, model, CONFIG, fault=pending).run(viewer, ids)
     _historical(
-        connection_factory, tenant, author_only=author_only, author_contract=author_contract,
+        connection_factory,
+        tenant,
+        author_only=author_only,
+        author_contract=author_contract,
     )
     before = _rows(connection_factory)
     with pytest.raises(

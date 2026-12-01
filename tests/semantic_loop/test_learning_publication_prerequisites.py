@@ -124,11 +124,14 @@ def test_capability_prerequisites_preserve_research_then_publish_and_replay(
                 await sdk.initialize()
                 chosen = await sdk.call_tool(
                     "select_learning_questions",
-                    current_authored_arguments("select_learning_questions", {
-                        "result": handles.issue(
-                            model.discover_learning(discovery).model_dump(mode="json")
-                        )
-                    }),
+                    current_authored_arguments(
+                        "select_learning_questions",
+                        {
+                            "result": handles.issue(
+                                model.discover_learning(discovery).model_dump(mode="json")
+                            )
+                        },
+                    ),
                 )
                 assert not chosen.is_error, chosen
                 seed_id = chosen.structured_content["seed_ids"][0]
@@ -185,7 +188,8 @@ def test_capability_prerequisites_preserve_research_then_publish_and_replay(
                         page = await sdk.call_tool(
                             "read_learning_source",
                             {
-                                "seed_id": seed_id, "source_locator": root_source,
+                                "seed_id": seed_id,
+                                "source_locator": root_source,
                                 "continuation": cursor,
                             },
                         )
@@ -217,7 +221,9 @@ def test_capability_prerequisites_preserve_research_then_publish_and_replay(
 
         asyncio.run(invoke())
         assert final_result.get("status") == "accepted", {
-            "final": final_result, "publication": publication_result, "prerequisites": feedback
+            "final": final_result,
+            "publication": publication_result,
+            "prerequisites": feedback,
         }
         if abort is not None:
             abort()
@@ -360,11 +366,14 @@ def test_capability_postcommit_readback_fault_aborts_without_model_retry(
                 await sdk.initialize()
                 selected = await sdk.call_tool(
                     "select_learning_questions",
-                    current_authored_arguments("select_learning_questions", {
-                        "result": handles.issue(
-                            model.discover_learning(discovery).model_dump(mode="json")
-                        )
-                    }),
+                    current_authored_arguments(
+                        "select_learning_questions",
+                        {
+                            "result": handles.issue(
+                                model.discover_learning(discovery).model_dump(mode="json")
+                            )
+                        },
+                    ),
                 )
                 assert not selected.is_error, selected
                 seed_id = selected.structured_content["seed_ids"][0]

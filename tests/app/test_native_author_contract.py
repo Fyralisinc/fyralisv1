@@ -57,7 +57,9 @@ def _legacy_spec(connect, *, old_author=True, review="current"):
         if review is not None:
             spec["core_goal_participation_contract"] = (
                 "core-goal-participation-v13-issued-identity-navigation"
-                if review == "current" else review)
+                if review == "current"
+                else review
+            )
         connection.execute(
             "UPDATE workflow_assimilation.shared_identity_sessions SET request_json=%s "
             "WHERE batch_id=%s",
@@ -112,14 +114,20 @@ def test_author_contract_is_frozen_only_for_native_atomic_staging(
         assert spec["contract"] == "shared-identity-batch-v35-single-admission"
 
 
-@pytest.mark.parametrize("author", (
-    "native-subject-state-v3-scoped-goal-context",
-    "native-subject-state-v2-author-only",
-    None,
-))
+@pytest.mark.parametrize(
+    "author",
+    (
+        "native-subject-state-v3-scoped-goal-context",
+        "native-subject-state-v2-author-only",
+        None,
+    ),
+)
 @pytest.mark.parametrize("pending", (False, True))
 def test_previous_v34_native_and_scripted_shapes_replay_or_require_reassessment(
-    connection_factory, tenant, author, pending,
+    connection_factory,
+    tenant,
+    author,
+    pending,
 ):
     def hold(stage):
         if pending and stage == "after_state_commit":
@@ -145,7 +153,8 @@ def test_previous_v34_native_and_scripted_shapes_replay_or_require_reassessment(
             spec["native_author_contract"] = author
         connection.execute(
             "UPDATE workflow_assimilation.shared_identity_sessions SET request_json=%s "
-            "WHERE batch_id=%s", (Jsonb(spec), batch_id),
+            "WHERE batch_id=%s",
+            (Jsonb(spec), batch_id),
         )
     before = _unchanged_rows(connection_factory)
     cold, calls = _cold(app)
@@ -204,9 +213,7 @@ def test_pending_old_semantics_stop_before_claim_or_provider_and_preserve_draft(
     assert _unchanged_rows(connection_factory) == before
 
 
-def test_pre_author_contract_replay_does_not_bypass_revoked_trigger(
-    connection_factory, tenant
-):
+def test_pre_author_contract_replay_does_not_bypass_revoked_trigger(connection_factory, tenant):
     app, ids, viewer, runner = _case(connection_factory, tenant)
     assert runner.run(viewer, ids).acknowledged
     _legacy_spec(connection_factory)

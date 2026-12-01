@@ -132,38 +132,38 @@ def test_single_unbroken_paragraph_is_not_cut():
 
 def test_issued_passage_selection_continues_and_retries_without_position_bookkeeping():
     nav, record, _ = fixture()
-    preview = nav.project({'evidence': {'upsert': [record]}})['evidence']['upsert'][0]
-    choice = preview['navigation']['match_locations'][0]['choice']
-    first = nav.read_selected([{'evidence': 'E1', 'part': 'start'}])['reads'][0]
-    next_choice = first['continuation']['after']
+    preview = nav.project({"evidence": {"upsert": [record]}})["evidence"]["upsert"][0]
+    choice = preview["navigation"]["match_locations"][0]["choice"]
+    first = nav.read_selected([{"evidence": "E1", "part": "start"}])["reads"][0]
+    next_choice = first["continuation"]["after"]
     assert isinstance(next_choice, str)
-    second = nav.read_selected([{'evidence': 'E1', 'part': next_choice}])['reads'][0]
+    second = nav.read_selected([{"evidence": "E1", "part": next_choice}])["reads"][0]
     receipts = list(nav.receipts)
-    retry = nav.read_selected([{'evidence': 'E1', 'part': next_choice}])['reads'][0]
-    assert retry['passages'] == second['passages']
+    retry = nav.read_selected([{"evidence": "E1", "part": next_choice}])["reads"][0]
+    assert retry["passages"] == second["passages"]
     assert nav.receipts == receipts
-    selected = nav.read_selected([{'evidence': 'E1', 'part': choice}])['reads'][0]
-    assert 'Approval pending Security.' in ''.join(p['text'] for p in selected['passages'])
-    assert record['content'] == fixture()[1]['content']
+    selected = nav.read_selected([{"evidence": "E1", "part": choice}])["reads"][0]
+    assert "Approval pending Security." in "".join(p["text"] for p in selected["passages"])
+    assert record["content"] == fixture()[1]["content"]
 
 
 def test_selected_passages_reauthorize_and_reject_foreign_stale_or_numeric_choices():
     nav, record, current = fixture()
-    preview = nav.project({'evidence': {'upsert': [record]}})['evidence']['upsert'][0]
-    choice = preview['navigation']['match_locations'][0]['choice']
-    with pytest.raises(ValueError, match='host-owned'):
-        nav.read_selected([{'evidence': 'E1', 'start': 0, 'end': 1}])
-    with pytest.raises(ValueError, match='Unknown or foreign'):
-        nav.read_selected([{'evidence': 'E1', 'part': 'passage:not-issued'}])
-    current['evidence'] = []
-    with pytest.raises(ValueError, match='authorized'):
-        nav.read_selected([{'evidence': 'E1', 'part': choice}])
-    current['evidence'] = [{**record, 'content': record['content'] + '\nnew revision'}]
-    with pytest.raises(ValueError, match='revision'):
-        nav.read_selected([{'evidence': 'E1', 'part': choice}])
+    preview = nav.project({"evidence": {"upsert": [record]}})["evidence"]["upsert"][0]
+    choice = preview["navigation"]["match_locations"][0]["choice"]
+    with pytest.raises(ValueError, match="host-owned"):
+        nav.read_selected([{"evidence": "E1", "start": 0, "end": 1}])
+    with pytest.raises(ValueError, match="Unknown or foreign"):
+        nav.read_selected([{"evidence": "E1", "part": "passage:not-issued"}])
+    current["evidence"] = []
+    with pytest.raises(ValueError, match="authorized"):
+        nav.read_selected([{"evidence": "E1", "part": choice}])
+    current["evidence"] = [{**record, "content": record["content"] + "\nnew revision"}]
+    with pytest.raises(ValueError, match="revision"):
+        nav.read_selected([{"evidence": "E1", "part": choice}])
     assert nav.receipts == []
-    current['evidence'] = [record]
-    assert nav.read_selected([{'evidence': 'E1', 'part': choice}])['reads'][0]['passages']
+    current["evidence"] = [record]
+    assert nav.read_selected([{"evidence": "E1", "part": choice}])["reads"][0]["passages"]
 
 
 def test_automatic_native_passage_delivery_also_issues_continuation_choices():

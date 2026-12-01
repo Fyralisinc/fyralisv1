@@ -519,9 +519,7 @@ class WhatsAppMediaWorkerV1:
             payload = row["reply_payload"]
             reply: WhatsAppMediaControlReplyV1
             if payload["schema_version"] == "whatsapp-gateway-reply-v1":
-                reply = WhatsAppGatewayReplyV1.model_validate_json(
-                    json.dumps(payload), strict=True
-                )
+                reply = WhatsAppGatewayReplyV1.model_validate_json(json.dumps(payload), strict=True)
             else:
                 reply = WhatsAppGatewayMediaReplyV1.model_validate_json(
                     json.dumps(payload), strict=True

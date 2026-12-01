@@ -258,18 +258,30 @@ def test_next_discloses_oneoff_composition_and_progress_after_reconciliation(ada
     try:
         turn = request()
         operations = GoalNextOperations(
-            tools=(GoalNextTool(
-                tool_id="ticket.read", version=1, description="Read a saved comment.",
-                effect="read", resource_ids=("issue-100",),
-            ),),
+            tools=(
+                GoalNextTool(
+                    tool_id="ticket.read",
+                    version=1,
+                    description="Read a saved comment.",
+                    effect="read",
+                    resource_ids=("issue-100",),
+                ),
+            ),
             resource_ids=("issue-100",),
             oneoff_available=True,
             handoffs=("action",),
-            verification_profiles=(GoalNextVerification(
-                profile_id="exact-saved-comment", tool_id="ticket.read", version=1,
-                pointer="/verified", expected=True, semantics="Check the exact approved text.",
-                requires_resources=True, required_profiles=(),
-            ),),
+            verification_profiles=(
+                GoalNextVerification(
+                    profile_id="exact-saved-comment",
+                    tool_id="ticket.read",
+                    version=1,
+                    pointer="/verified",
+                    expected=True,
+                    semantics="Check the exact approved text.",
+                    requires_resources=True,
+                    required_profiles=(),
+                ),
+            ),
         )
         context = turn.goal_next_context.model_copy(update={"operations": operations})
         prompt = provider.render_prompt(turn.model_copy(update={"goal_next_context": context}))
@@ -316,7 +328,9 @@ def test_native_next_rule_survives_the_provider_correction_boundary(tmp_path, ad
         for segment in call["segments"]:
             segment["basis"] = segment.pop("citation_handles")
         action = call["goal_next"]["recommendation"]
-        action["state_support"] = action.pop("state_entry_version_ids") + action.pop("capability_entry_version_ids")
+        action["state_support"] = action.pop("state_entry_version_ids") + action.pop(
+            "capability_entry_version_ids"
+        )
         action.pop("execution", None)
         provider = AskResponsesProvider(
             CodexCliConfig(),
@@ -436,14 +450,22 @@ def execution_request(*, binding_version=3):
     from fyralis.semantic_loop.goal_next import GoalNextExecutionRef
 
     turn = request()
-    return turn.model_copy(update={
-        "goal_next_context": turn.goal_next_context.model_copy(update={
-            "execution_bindings": (GoalNextExecutionRef(
-                capability=CapabilityReference(capability_id="capability:certificate", version=7),
-                binding_version=binding_version,
-            ),),
-        }),
-    })
+    return turn.model_copy(
+        update={
+            "goal_next_context": turn.goal_next_context.model_copy(
+                update={
+                    "execution_bindings": (
+                        GoalNextExecutionRef(
+                            capability=CapabilityReference(
+                                capability_id="capability:certificate", version=7
+                            ),
+                            binding_version=binding_version,
+                        ),
+                    ),
+                }
+            ),
+        }
+    )
 
 
 def test_execution_wire_selects_one_issued_choice_and_host_binds_exact_metadata():
@@ -452,11 +474,14 @@ def test_execution_wire_selects_one_issued_choice_and_host_binds_exact_metadata(
     turn = execution_request()
     projected = goal_next_wire.model_context(turn)
     assert "execution_bindings" not in projected
-    option, = projected["execution_choices"]
+    (option,) = projected["execution_choices"]
     schema = _call_schema(turn, SemanticToolName.ANSWER)
     variants = schema["properties"]["goal_next"]["properties"]["recommendation"]["anyOf"]
-    action = next(item for item in variants
-                  if item.get("properties", {}).get("type", {}).get("const") == "action")
+    action = next(
+        item
+        for item in variants
+        if item.get("properties", {}).get("type", {}).get("const") == "action"
+    )
     selection = action["properties"]["execution"]["anyOf"][0]
     assert selection == {"type": "string", "enum": [option["selection"]]}
     prompt = CodexCliProvider(CodexCliConfig()).render_prompt(turn)
@@ -467,6 +492,7 @@ def test_execution_wire_selects_one_issued_choice_and_host_binds_exact_metadata(
     assert answer.recommendation.execution == turn.goal_next_context.execution_bindings[0]
     # Canonical durable answers continue to carry exact metadata and decode unchanged.
     from fyralis.semantic_loop import GoalNextAnswer
+
     assert GoalNextAnswer.model_validate_json(answer.model_dump_json()) == answer
 
 
@@ -499,18 +525,34 @@ def test_execution_choices_bind_scope_and_ignore_unrelated_option_order():
 
     turn = execution_request()
     choice = next(iter(goal_next_wire.execution_choices(turn)))
-    other_scope = turn.model_copy(update={"context": turn.context.model_copy(update={
-        "snapshot": turn.context.snapshot.model_copy(update={"scope_id": RunId("other-next")}),
-    })})
+    other_scope = turn.model_copy(
+        update={
+            "context": turn.context.model_copy(
+                update={
+                    "snapshot": turn.context.snapshot.model_copy(
+                        update={"scope_id": RunId("other-next")}
+                    ),
+                }
+            )
+        }
+    )
     assert choice not in goal_next_wire.execution_choices(other_scope)
     one = turn.goal_next_context.execution_bindings[0]
     two = one.model_copy(update={"binding_version": 8})
-    expanded = turn.model_copy(update={"goal_next_context": turn.goal_next_context.model_copy(
-        update={"execution_bindings": (one, two)}
-    )})
-    reordered = expanded.model_copy(update={"goal_next_context": turn.goal_next_context.model_copy(
-        update={"execution_bindings": (two, one)}
-    )})
+    expanded = turn.model_copy(
+        update={
+            "goal_next_context": turn.goal_next_context.model_copy(
+                update={"execution_bindings": (one, two)}
+            )
+        }
+    )
+    reordered = expanded.model_copy(
+        update={
+            "goal_next_context": turn.goal_next_context.model_copy(
+                update={"execution_bindings": (two, one)}
+            )
+        }
+    )
     assert goal_next_wire.execution_choices(expanded) == goal_next_wire.execution_choices(reordered)
 
 
@@ -519,9 +561,12 @@ def test_frozen_v19_saved_route_uses_original_canonical_wire_and_current_version
 
     from fyralis.providers import goal_next_wire
 
-    turn = execution_request().model_copy(update={
-        "prompt_version": "pilot:goal-next-v19", "max_input_characters": 100_000,
-    })
+    turn = execution_request().model_copy(
+        update={
+            "prompt_version": "pilot:goal-next-v19",
+            "max_input_characters": 100_000,
+        }
+    )
     binding = turn.goal_next_context.execution_bindings[0].model_dump(mode="json")
     value = raw()
     recommendation = value["calls"][0]["goal_next"]["recommendation"]
@@ -530,7 +575,8 @@ def test_frozen_v19_saved_route_uses_original_canonical_wire_and_current_version
     assert "execution_choices" not in goal_next_wire.guidance(turn)
     route_schema = goal_next_wire.schema(turn, ["e1"], ["object-1"])
     action_branch = next(
-        option for option in route_schema["properties"]["recommendation"]["anyOf"]
+        option
+        for option in route_schema["properties"]["recommendation"]["anyOf"]
         if option.get("properties", {}).get("type", {}).get("const") == "action"
     )
     jsonschema.validate(binding, action_branch["properties"]["execution"])
@@ -540,10 +586,12 @@ def test_frozen_v19_saved_route_uses_original_canonical_wire_and_current_version
     recommendation["execution"] = {**binding, "binding_version": binding["binding_version"] + 1}
     with pytest.raises(ValueError, match="goal_next_execution_not_issued"):
         _parse_transport_response(turn, json.dumps(value).encode())
-    current = turn.model_copy(update={
-        "prompt_version": "pilot:goal-next-v20",
-        "instructions": "Host structured Goal grounding: v2 (goal-next-v20).\n",
-    })
+    current = turn.model_copy(
+        update={
+            "prompt_version": "pilot:goal-next-v20",
+            "instructions": "Host structured Goal grounding: v2 (goal-next-v20).\n",
+        }
+    )
     assert "execution_bindings" not in goal_next_wire.model_context(current)
     assert "goal-next-v20" in goal_next_wire.guidance(current)
     assert "basis" in json.dumps(_call_schema(current, SemanticToolName.ANSWER))

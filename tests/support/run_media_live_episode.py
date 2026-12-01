@@ -25,9 +25,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from fyralis.answering import QuestionRequest
 from fyralis.app import GoalHostPolicy, compose_runtime
+from fyralis.app.capability_inquiries import HumanAnswer
 from fyralis.app.human_inquiry_qualification import HumanInquiryDispatchGate, source_files
 from fyralis.app.media_contributions import MediaSubmission
-from fyralis.app.capability_inquiries import HumanAnswer
 from fyralis.app.runtime_settings import AutomationSettings, ProviderSettings
 from fyralis.app.understanding import UnderstandingContext, read_understanding
 from fyralis.connectors import LocalRawObjectStore, inspect_media
@@ -60,6 +60,8 @@ CAPTION = (
     "The photo and PDF show the same bill, not independent corroboration. "
     "Please keep what I heard separate from what the documents actually show."
 )
+
+
 class EmployeeReply(BaseModel):
     model_config = ConfigDict(extra="forbid")
     response_text: str = Field(min_length=1, max_length=800)
@@ -80,8 +82,10 @@ def employee_reply(model, question, fixtures):
         + json.dumps({"question": question.question, "private_notes": facts})
     )
     raw = model._run_structured_stage(
-        prompt=prompt, schema=EmployeeReply.model_json_schema(),
-        stage_slug="synthetic-employee-reply", response_label="employee reply",
+        prompt=prompt,
+        schema=EmployeeReply.model_json_schema(),
+        stage_slug="synthetic-employee-reply",
+        response_label="employee reply",
     )
     return EmployeeReply.model_validate_json(raw)
 
@@ -125,8 +129,12 @@ def fingerprint(fixtures):
         "limits": LIMITS,
         "fixtures": result,
         "runner_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-        "employee_private_sha256": hashlib.sha256((fixtures / "employee-private.json").read_bytes()).hexdigest(),
-        "acceptance_sha256": hashlib.sha256((fixtures / "expected-private.json").read_bytes()).hexdigest(),
+        "employee_private_sha256": hashlib.sha256(
+            (fixtures / "employee-private.json").read_bytes()
+        ).hexdigest(),
+        "acceptance_sha256": hashlib.sha256(
+            (fixtures / "expected-private.json").read_bytes()
+        ).hexdigest(),
     }
 
 
@@ -328,7 +336,9 @@ def run(fixtures, output, native, audit, preflight, *, authorized):
         save(output / "before.json", receipt["before"])
         mark("save-raw-media-report")
         before_calls = calls.budget.snapshot()["physical_calls"]
-        receipt["saved"] = asyncio.run(submit(app, owner, None, originals, "original-media", CAPTION))
+        receipt["saved"] = asyncio.run(
+            submit(app, owner, None, originals, "original-media", CAPTION)
+        )
         assert calls.budget.snapshot()["physical_calls"] == before_calls
         mark("read-intake-discover-media")
         receipt["media_worker"] = app.human_inquiry_worker.run_once(PROCESSOR, limit=1)
@@ -338,7 +348,13 @@ def run(fixtures, output, native, audit, preflight, *, authorized):
             raise ValueError("Raw media did not complete native understanding review")
         receipt["after_media"] = snapshot(app, owner)
         save(output / "after-media.json", receipt["after_media"])
-        save(output / "coverage-after-media.json", [c.model_dump(mode="json") for c in app.reconciliation_store.coverage(TENANT, PROCESSOR)])
+        save(
+            output / "coverage-after-media.json",
+            [
+                c.model_dump(mode="json")
+                for c in app.reconciliation_store.coverage(TENANT, PROCESSOR)
+            ],
+        )
         if any(not c.complete for c in app.reconciliation_store.coverage(TENANT, PROCESSOR)):
             raise ValueError("Raw-media native routes remain unsettled")
         questions = app.human_inquiries.inbox(EMPLOYEE)
@@ -357,7 +373,10 @@ def run(fixtures, output, native, audit, preflight, *, authorized):
         mark("save-employee-answer")
         before_calls = calls.budget.snapshot()["physical_calls"]
         receipt["answer_saved"] = app.human_inquiries.submit_answer(
-            EMPLOYEE, HumanAnswer(command_id="elicited-reply", question_id=question, response_text=reply.response_text)
+            EMPLOYEE,
+            HumanAnswer(
+                command_id="elicited-reply", question_id=question, response_text=reply.response_text
+            ),
         ).model_dump(mode="json")
         assert calls.budget.snapshot()["physical_calls"] == before_calls
         mark("intake-review-elicited-answer")
@@ -384,7 +403,9 @@ def run(fixtures, output, native, audit, preflight, *, authorized):
                 tenant_id=TENANT,
                 principal=PROCESSOR,
                 question_run_id=RunId("live-media-cited-answer"),
-                config=app.config.model_copy(update={"prompt_version": PROMPT_VERSION, "protocol_version": PROTOCOL_VERSION}),
+                config=app.config.model_copy(
+                    update={"prompt_version": PROMPT_VERSION, "protocol_version": PROTOCOL_VERSION}
+                ),
                 question="Why is CementCo bill B-017 still held, what quantities and exact units are known versus uncertain, what did Maya's answer establish, and what is the useful next evidence? Distinguish original bill, fallible voice, attributed report, approval and payment.",
             )
         )

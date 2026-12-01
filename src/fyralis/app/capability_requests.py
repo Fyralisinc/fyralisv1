@@ -927,7 +927,7 @@ class CapabilityRequestService:
             result = runner.run(
                 origin,
                 (command.evidence_id,),
-                **({"route_event_ids": (route[2],)} if route[0] else {}),
+                route_event_ids=(route[2],) if route[0] else None,
             )
             if not result.acknowledged or result.batch.status != "complete":
                 raise CapabilityRequestConflict(

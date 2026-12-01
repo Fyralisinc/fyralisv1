@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 
-from fyralis.connectors.http import EnvironmentSecretReferenceV1
+from fyralis.connectors import EnvironmentSecretReferenceV1
 from fyralis.foundation import Contract
 
 

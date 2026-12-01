@@ -175,10 +175,7 @@ def run_checks(root: Path) -> tuple[int, tuple[str, ...]]:
                 check=False,
             ).returncode
 
-    executed = [
-        ("screen-" + str(i), screen[i::4])
-        for i in range(min(4, len(screen)))
-    ]
+    executed = [("screen-" + str(i), screen[i::4]) for i in range(min(4, len(screen)))]
     # Same four-process ceiling in both phases. Every started worker finishes
     # fixture cleanup; a failed critical phase never starts the broad phase.
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -244,15 +241,19 @@ def source_manifest() -> dict[str, str]:
 
 def require_goal_loop_proof(path: Path, *, qualification=None) -> dict:
     from scripts.company_release import manifest_digest
+
     try:
         proof = json.loads(path.read_bytes())
         log = path.parent / "pytest.log"
         junit = path.parent / "junit.xml"
         if qualification is None:
-            matches = proof["checkout"] == str(ROOT.resolve()) and proof["manifest"] == source_manifest()
+            matches = (
+                proof["checkout"] == str(ROOT.resolve()) and proof["manifest"] == source_manifest()
+            )
         else:
             matches = (
-                hashlib.sha256(proof["checkout"].encode()).hexdigest() == qualification.goal_checkout_sha256
+                hashlib.sha256(proof["checkout"].encode()).hexdigest()
+                == qualification.goal_checkout_sha256
                 and manifest_digest(proof["manifest"]) == qualification.goal_files_sha256
             )
         valid = (

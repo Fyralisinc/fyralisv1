@@ -80,8 +80,14 @@ class AskCalls:
     """Fresh, bounded preview allowance; every dispatch is reserved before contact."""
 
     def __init__(
-        self, directory: Path, *, calls: int, runner: Any = _run_process, resume: bool = False,
-        input_bytes: int = 20_000_000, input_tokens: int = 2_000_000,
+        self,
+        directory: Path,
+        *,
+        calls: int,
+        runner: Any = _run_process,
+        resume: bool = False,
+        input_bytes: int = 20_000_000,
+        input_tokens: int = 2_000_000,
         before_contact: Any = lambda: None,
     ) -> None:
         before_contact()
@@ -166,9 +172,13 @@ class AskCalls:
                                 "Unsettled Ask dispatch; preserve receipts before restart"
                             )
                         receipt = json.loads(response.read_text())
-                        self.budget.restore_call(int(contact), input_token_reservation=record["reserved"])
+                        self.budget.restore_call(
+                            int(contact), input_token_reservation=record["reserved"]
+                        )
                         self.finish_http(
-                            contact, receipt["body"].encode(), receipt["status"],
+                            contact,
+                            receipt["body"].encode(),
+                            receipt["status"],
                             receipt.get("failure"),
                         )
                     elif record["state"] == "unknown":
@@ -274,21 +284,37 @@ class AskCalls:
         self.before_contact()
 
     def check_pursuit_contact(self, pursuit_id: str = "") -> None:
-        if self.pursuit_gate is None or self._closed or self._blocked or (self.directory / "blocked.json").exists():
+        if (
+            self.pursuit_gate is None
+            or self._closed
+            or self._blocked
+            or (self.directory / "blocked.json").exists()
+        ):
             raise PermissionError("Pursuit transport is closed, unqualified or has unknown usage")
         self.pursuit_gate()
         self.check_host_contact()
         if self.budget.snapshot()["physical_calls"] >= self.call_limit:
-            raise PursuitDispatchDenied("The shared host allowance is exhausted", reason="model_limit")
+            raise PursuitDispatchDenied(
+                "The shared host allowance is exhausted", reason="model_limit"
+            )
 
-    def configure_pursuits(self, config: Any, require_proof: Any, *, auth_source: Path | None = None) -> None:
+    def configure_pursuits(
+        self, config: Any, require_proof: Any, *, auth_source: Path | None = None
+    ) -> None:
         from fyralis.providers.qualified_transport import QualifiedPursuitTransport
+
         require_proof()
         self.pursuit_gate = require_proof
-        self.pursuit_transport = QualifiedPursuitTransport(model=config.model, require_proof=require_proof,
-            authorize_contact=self.check_pursuit_contact, receipts=self.directory / "pursuit-http",
-            auth_source=auth_source or Path.home() / ".codex/auth.json", call_timeout=config.timeout_seconds,
-            host_reserve=self.reserve_http, host_finish=self.finish_http)
+        self.pursuit_transport = QualifiedPursuitTransport(
+            model=config.model,
+            require_proof=require_proof,
+            authorize_contact=self.check_pursuit_contact,
+            receipts=self.directory / "pursuit-http",
+            auth_source=auth_source or Path.home() / ".codex/auth.json",
+            call_timeout=config.timeout_seconds,
+            host_reserve=self.reserve_http,
+            host_finish=self.finish_http,
+        )
 
     def reserve_http(self, raw: bytes) -> str:
         with self._dispatch_lock, self._receipt_lock:
@@ -307,7 +333,9 @@ class AskCalls:
             self.save("usage.json", self.budget.snapshot())
             return str(ordinal)
 
-    def finish_http(self, contact: str, raw: bytes, status: int | None, failure: str | None) -> None:
+    def finish_http(
+        self, contact: str, raw: bytes, status: int | None, failure: str | None
+    ) -> None:
         usage = http_usage(raw)
         fingerprint = hashlib.sha256(json.dumps([status, failure]).encode() + raw).hexdigest()
         with self._receipt_lock:
@@ -372,10 +400,13 @@ class AskCalls:
         abort: Any = None,
     ) -> Any:
         from fyralis.providers.pursuit_dispatch import current_pursuit_id
+
         if current_pursuit_id() is not None:
             self.check_pursuit_contact()
             assert self.pursuit_transport is not None
-            return self.pursuit_transport.runner("work_A")(command, prompt, workspace, timeout, environment, abort)
+            return self.pursuit_transport.runner("work_A")(
+                command, prompt, workspace, timeout, environment, abort
+            )
         ordinal = None
         primary_error: BaseException | None = None
         # Maintenance's CLI process must not block independent Product API dispatch.
@@ -386,10 +417,14 @@ class AskCalls:
                 schema = Path(command[command.index("--output-schema") + 1]).read_bytes()
                 ordinal = self.budget.begin_call(prompt, schema)
                 self.save_budget()
-                self.save(f"call-{ordinal:04d}-request.json", {
-                    "prompt": prompt, "schema": json.loads(schema),
-                    "timeout_seconds": timeout,
-                })
+                self.save(
+                    f"call-{ordinal:04d}-request.json",
+                    {
+                        "prompt": prompt,
+                        "schema": json.loads(schema),
+                        "timeout_seconds": timeout,
+                    },
+                )
                 child_environment = dict(environment or {})
                 child_environment["FYRALIS_GOAL_API_TOKEN"] = ""
 
@@ -415,8 +450,10 @@ class AskCalls:
             primary_error = error
             if ordinal is not None:
                 try:
-                    self.save(f"call-{ordinal:04d}-failure.json",
-                              {"type": type(error).__name__, "message": str(error)})
+                    self.save(
+                        f"call-{ordinal:04d}-failure.json",
+                        {"type": type(error).__name__, "message": str(error)},
+                    )
                 except BaseException as receipt_error:
                     error.add_note("Failure receipt also failed: " + type(receipt_error).__name__)
             raise
@@ -441,6 +478,7 @@ class AskCalls:
         from uuid import uuid4
 
         from fyralis.providers.pursuit_dispatch import current_dispatch
+
         scope = current_dispatch()
         if scope is None:
             # Ordinary Ask reports an unsettled charge to its caller as an allowance hold.
@@ -454,10 +492,12 @@ class AskCalls:
         request_id = "responses:" + uuid4().hex
         scope.reserve(request_id, "model")
         sent = False
+
         def checked_send(value):
             nonlocal sent
             sent = True
             return send(value)
+
         try:
             result = self._invoke_response(body, checked_send)
         except BaseException as error:
@@ -469,7 +509,11 @@ class AskCalls:
                 raise PursuitDispatchDenied(str(error), reason="model_limit") from error
             raise
         known = validated_http_usage(result.get("usage")) is not None
-        scope.settle(request_id, known=known, receipt={"usage": result.get("usage"), "provider_dispatched": True})
+        scope.settle(
+            request_id,
+            known=known,
+            receipt={"usage": result.get("usage"), "provider_dispatched": True},
+        )
         if not known:
             self._blocked = True
             self.save("blocked.json", {"reason": "unknown_model_usage"})
@@ -484,11 +528,14 @@ class AskCalls:
         with self._dispatch_lock, self._receipt_lock:
             self.check_host_contact()
             ordinal = self.budget.begin_call(
-                body.get("instructions", "") + body["input"], schema, input_token_reservation=reserved
+                body.get("instructions", "") + body["input"],
+                schema,
+                input_token_reservation=reserved,
             )
             self.save(f"call-{ordinal:04d}-request.json", body)
             self._http_contacts[str(ordinal)] = {
-                "state": "reserved", "reserved": reserved,
+                "state": "reserved",
+                "reserved": reserved,
                 "request_sha256": hashlib.sha256(json.dumps(body).encode()).hexdigest(),
             }
             self.save_budget()
@@ -554,8 +601,12 @@ def preview_host(
     bulk_reads = asyncio.Semaphore(1)
     catalog_reads = asyncio.Semaphore(1)
     bulk_paths = {
-        "/company/home", "/company/projection", "/company/cards",
-        "/company/personal-goals", "/company/review-queue", "/company/context",
+        "/company/home",
+        "/company/projection",
+        "/company/cards",
+        "/company/personal-goals",
+        "/company/review-queue",
+        "/company/context",
         "/company/assessment-coverage",
     }
 
@@ -602,20 +653,41 @@ def preview_host(
         if path.startswith("/api/"):
             api_path = path[4:]
             route = api_path.strip("/").split("/")
-            admitted_work_write = work_writes and method == "POST" and (
-                api_path == "/work" or api_path.startswith("/work/")
-                or api_path == "/artifacts" or api_path.startswith("/artifacts/")
-                or api_path == "/demonstrations" or api_path.startswith("/demonstrations/")
-                or (len(route) == 5 and route[0] == "goals" and route[2] == "next"
-                    and route[4] == "work" and bool(route[1]) and bool(route[3]))
-                or re.fullmatch(
-                    r"/goals/[^/]+/pursuits/goal-pursuit:[0-9a-f]{64}/commands", api_path
+            admitted_work_write = (
+                work_writes
+                and method == "POST"
+                and (
+                    api_path == "/work"
+                    or api_path.startswith("/work/")
+                    or api_path == "/artifacts"
+                    or api_path.startswith("/artifacts/")
+                    or api_path == "/demonstrations"
+                    or api_path.startswith("/demonstrations/")
+                    or (
+                        len(route) == 5
+                        and route[0] == "goals"
+                        and route[2] == "next"
+                        and route[4] == "work"
+                        and bool(route[1])
+                        and bool(route[3])
+                    )
+                    or re.fullmatch(
+                        r"/goals/[^/]+/pursuits/goal-pursuit:[0-9a-f]{64}/commands", api_path
+                    )
+                    or (
+                        len(route) == 3
+                        and route[0] == "capability-requests"
+                        and route[2] == "work"
+                        and bool(route[1])
+                    )
+                    or (
+                        len(route) == 4
+                        and route[:2] == ["workflows", "authoring"]
+                        and bool(route[2])
+                        and route[3] == "commands"
+                    )
+                    or re.fullmatch(r"/decisions/work-decision:[0-9a-f]{64}/commit", api_path)
                 )
-                or (len(route) == 3 and route[0] == "capability-requests"
-                    and route[2] == "work" and bool(route[1]))
-                or (len(route) == 4 and route[:2] == ["workflows", "authoring"]
-                    and bool(route[2]) and route[3] == "commands")
-                or re.fullmatch(r"/decisions/work-decision:[0-9a-f]{64}/commit", api_path)
             )
             if (
                 not company_writes
@@ -780,9 +852,8 @@ def compose_company_profile(
         normal_write_capabilities=frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE})
         if policy.capability_provider_object_id
         else None,
-        capability_inquiry_authorizer=human_inquiry_authorizer or (policy.human_inquiry_authorizer
-        if policy.human_report_owner_object_ids
-        else None),
+        capability_inquiry_authorizer=human_inquiry_authorizer
+        or (policy.human_inquiry_authorizer if policy.human_report_owner_object_ids else None),
         capability_operation_authorizer=policy.capability_operation_authorizer,
         capability_operation_learning_principal=learning_principal,
         semantic_config=semantic_config,
@@ -846,8 +917,11 @@ def main() -> None:
     parser.add_argument("--goal-loop-proof", type=Path)
     parser.add_argument("--work-proof", type=Path)
     parser.add_argument("--work-proof-run-id")
-    parser.add_argument("--work-worker-seconds", type=int,
-                        help="Explicitly poll eligible saved work for 1 to 3600 seconds")
+    parser.add_argument(
+        "--work-worker-seconds",
+        type=int,
+        help="Explicitly poll eligible saved work for 1 to 3600 seconds",
+    )
     parser.add_argument(
         "--authorize-company",
         action="store_true",
@@ -916,7 +990,9 @@ def main() -> None:
         from fyralis.app.human_inquiry_qualification import HumanInquiryDispatchGate
 
         human_gate = HumanInquiryDispatchGate(
-            args.human_inquiry_proof, Path(__file__).resolve().parents[1], installed=team_processing is not None
+            args.human_inquiry_proof,
+            Path(__file__).resolve().parents[1],
+            installed=team_processing is not None,
         )
         human_gate()
     elif args.human_inquiry_proof or args.human_inquiry_audit_proof:
@@ -1016,9 +1092,14 @@ def main() -> None:
             from scripts.work_system_gate import config_digest
 
             if config_digest(args.work_config) != work_config_digest:
-                raise PermissionError("The reviewed Work configuration changed; dispatch is blocked")
-            require_work_proof(args.work_proof, run_id=args.work_proof_run_id,
-                               configuration_sha256=frozenset({work_config_digest}))
+                raise PermissionError(
+                    "The reviewed Work configuration changed; dispatch is blocked"
+                )
+            require_work_proof(
+                args.work_proof,
+                run_id=args.work_proof_run_id,
+                configuration_sha256=frozenset({work_config_digest}),
+            )
 
         work_guard()
         assert args.max_calls is not None
@@ -1026,8 +1107,14 @@ def main() -> None:
             parser.error(
                 "Work per-request model ceiling cannot exceed the existing global allowance"
             )
-    elif any((args.work_config is not None, args.work_worker_seconds is not None,
-              args.work_proof is not None, args.work_proof_run_id is not None)):
+    elif any(
+        (
+            args.work_config is not None,
+            args.work_worker_seconds is not None,
+            args.work_proof is not None,
+            args.work_proof_run_id is not None,
+        )
+    ):
         parser.error("Work configuration and polling require --authorize-work")
     if args.work_worker_seconds is not None and not 1 <= args.work_worker_seconds <= 3600:
         parser.error("Choose a finite --work-worker-seconds between 1 and 3600")
@@ -1349,8 +1436,11 @@ def main() -> None:
     if work_config is not None:
         if work_config.goal_completion_scope is not None:
             if args.goal_loop_proof is None:
-                parser.error("Goal execution requires --goal-loop-proof in addition to the existing Work proof")
+                parser.error(
+                    "Goal execution requires --goal-loop-proof in addition to the existing Work proof"
+                )
             from scripts.qualify_goal_work_loop import require_goal_loop_proof
+
             calls.configure_pursuits(config, lambda: require_goal_loop_proof(args.goal_loop_proof))
         from fyralis.providers import CodexWorkModel
         from fyralis.providers.workflow_authoring import CodexWorkflowAuthoringModel
@@ -1466,10 +1556,13 @@ def main() -> None:
 
     def shutdown() -> None:
         if automatic is not None:
-            automatic.close(timeout=(
-                max(config.timeout_seconds, config.learning_goal_timeout_seconds)
-                * active_settings.automation.learning_max_passes_per_cycle + 30
-            ))
+            automatic.close(
+                timeout=(
+                    max(config.timeout_seconds, config.learning_goal_timeout_seconds)
+                    * active_settings.automation.learning_max_passes_per_cycle
+                    + 30
+                )
+            )
         if worker is not None:
             worker.close()
         pool.close(timeout=0)

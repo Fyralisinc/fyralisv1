@@ -142,9 +142,13 @@ def test_worker_native_search_read_rejection_correction_and_acknowledgment(
                     continuation = None
                     while True:
                         read = (
-                            await sdk.call_tool("read_identity_source", {
-                                "source": source["handle"], "continuation": continuation,
-                            })
+                            await sdk.call_tool(
+                                "read_identity_source",
+                                {
+                                    "source": source["handle"],
+                                    "continuation": continuation,
+                                },
+                            )
                         ).structured_content
                         continuation = read["continuation"]
                         if mapping in read["text"] or continuation is None:

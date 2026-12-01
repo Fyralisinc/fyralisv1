@@ -2,7 +2,7 @@
 
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from typing import Annotated, Any
+from typing import Annotated, Any, cast
 from uuid import uuid4
 
 from psycopg import Connection
@@ -104,12 +104,13 @@ class DecisionService:
         def borrowed() -> Iterator[Connection[Any]]:
             yield connection
 
+        borrowed_factory = cast(Any, borrowed)
         service = DecisionService(
-            retrieval=PostgresRetrieval(borrowed, in_write_transaction=lambda: True),
-            goals=PostgresGoalStore(borrowed),
-            authorities=PostgresAuthorityBindingStore(borrowed),
-            decisions=PostgresDecisionStore(borrowed),
-            delegations=PostgresDelegationStore(borrowed),
+            retrieval=PostgresRetrieval(borrowed_factory, in_write_transaction=lambda: True),
+            goals=PostgresGoalStore(borrowed_factory),
+            authorities=PostgresAuthorityBindingStore(borrowed_factory),
+            decisions=PostgresDecisionStore(borrowed_factory),
+            delegations=PostgresDelegationStore(borrowed_factory),
             authorizer=self._authorizer,
             clock=self._clock,
         )

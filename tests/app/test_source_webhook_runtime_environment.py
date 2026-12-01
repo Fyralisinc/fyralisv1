@@ -61,16 +61,16 @@ def test_composes_exact_github_route_with_lifecycle_and_raw_custody(
         authority=authority,
         policy=None,
         private_key_target=lambda: KubernetesSecretTargetV1(
-            namespace="fyralis", secret_name="github-private", secret_key="private-key.pem"),
+            namespace="fyralis", secret_name="github-private", secret_key="private-key.pem"
+        ),
         _reference=lambda value: (
-            f"secret://kubernetes/{value.namespace}/{value.secret_name}/{value.secret_key}"),
+            f"secret://kubernetes/{value.namespace}/{value.secret_name}/{value.secret_key}"
+        ),
         webhook_target=lambda: target,
     )
     monkeypatch.setattr(
         "fyralis.app.source_webhook_runtime_environment.load_source_onboarding_runtime_config_v1",
-        lambda path: SimpleNamespace(
-            github=github, machine_sources=(), tenant_id="tenant-atlas"
-        ),
+        lambda path: SimpleNamespace(github=github, machine_sources=(), tenant_id="tenant-atlas"),
     )
     observed: dict[str, Any] = {}
 
@@ -170,9 +170,7 @@ def test_rejects_invalid_listen_port_before_binding(
     )
     monkeypatch.setattr(
         "fyralis.app.source_webhook_runtime_environment.load_source_onboarding_runtime_config_v1",
-        lambda path: SimpleNamespace(
-            github=github, machine_sources=(), tenant_id="tenant-atlas"
-        ),
+        lambda path: SimpleNamespace(github=github, machine_sources=(), tenant_id="tenant-atlas"),
     )
     environment = _environment()
     environment["FYRALIS_WEBHOOK_LISTEN_PORT"] = port
@@ -271,9 +269,7 @@ def test_composes_hibob_signed_wakeup_route_and_closes_transports(
         def server_close(self) -> None:
             events.append("server-close")
 
-    monkeypatch.setattr(
-        "fyralis.app.source_webhook_runtime_environment.S3RawObjectStore", Objects
-    )
+    monkeypatch.setattr("fyralis.app.source_webhook_runtime_environment.S3RawObjectStore", Objects)
     monkeypatch.setattr(
         "fyralis.app.source_webhook_runtime_environment.KafkaConfirmedPublisher", Broker
     )
@@ -465,7 +461,8 @@ def test_composes_figma_passcode_wakeup_route(
     )
     loaded: list[object] = []
     for name in (
-        "load_current_figma_configuration_v1", "load_current_prepared_figma_configuration_v1"
+        "load_current_figma_configuration_v1",
+        "load_current_prepared_figma_configuration_v1",
     ):
         monkeypatch.setattr(
             "fyralis.app.source_webhook_runtime_environment." + name,
@@ -562,9 +559,7 @@ def test_composes_fireflies_custody_route_and_closes_transports(
         def close(self) -> None:
             events.append("broker-close")
 
-    monkeypatch.setattr(
-        "fyralis.app.source_webhook_runtime_environment.S3RawObjectStore", Objects
-    )
+    monkeypatch.setattr("fyralis.app.source_webhook_runtime_environment.S3RawObjectStore", Objects)
     monkeypatch.setattr(
         "fyralis.app.source_webhook_runtime_environment.KafkaConfirmedPublisher", Broker
     )
@@ -679,9 +674,7 @@ def test_composes_slack_signed_event_route_with_mounted_app_secret(
         def close(self) -> None:
             events.append("broker-close")
 
-    monkeypatch.setattr(
-        "fyralis.app.source_webhook_runtime_environment.S3RawObjectStore", Objects
-    )
+    monkeypatch.setattr("fyralis.app.source_webhook_runtime_environment.S3RawObjectStore", Objects)
     monkeypatch.setattr(
         "fyralis.app.source_webhook_runtime_environment.KafkaConfirmedPublisher", Broker
     )
@@ -746,14 +739,16 @@ def test_composes_slack_signed_event_route_with_mounted_app_secret(
         assert observed["notion"]["objects"].__class__ is Objects
         with pytest.raises(PermissionError):
             observed["notion"]["require_operator"]()
-        assert observed["application"].handle(
-            "POST", "/webhooks/notion/setup/nonce", {}, b"{}"
-        ).status == 200
+        assert (
+            observed["application"].handle("POST", "/webhooks/notion/setup/nonce", {}, b"{}").status
+            == 200
+        )
     else:
         assert "notion" not in observed
-        assert observed["application"].handle(
-            "POST", "/webhooks/notion/setup/nonce", {}, b"{}"
-        ).status == 404
+        assert (
+            observed["application"].handle("POST", "/webhooks/notion/setup/nonce", {}, b"{}").status
+            == 404
+        )
     assert observed["objects"].__class__ is Objects
     assert observed["broker"].__class__ is Broker
     assert callable(observed["load_lifecycle"])

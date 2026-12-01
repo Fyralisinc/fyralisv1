@@ -1,4 +1,8 @@
-import { findAskSurface, getAskReturn, queryAskSurface } from '../test/askSurface';
+import {
+  findAskSurface,
+  getAskReturn,
+  queryAskSurface,
+} from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -59,7 +63,9 @@ it("keeps Ask outside navigation and puts the follow-up at the same workspace ed
     within(entry).getByRole("button", { name: "Send to Fyralis" }),
   );
   const answer = await findAskSurface();
-  await within(answer).findByText("What does Atlas need from me?", {selector:'.conversation-question'});
+  await within(answer).findByText("What does Atlas need from me?", {
+    selector: ".conversation-question",
+  });
   const followup = within(answer).getByRole("textbox", { name: "Ask Fyralis" });
   expect(followup.closest(".conversation-composer")).not.toBeNull();
   expect(followup.closest(".ask-result-content")).toBeNull();
@@ -82,9 +88,9 @@ it("opens and folds immediately through the keyboard without losing writing", as
   fireEvent.keyDown(input, { key: "Escape" });
   expect(queryAskSurface()).toBeNull();
   fireEvent.keyDown(document, { key: "k", metaKey: true });
-  expect(await screen.findByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(
-    "Keep my exact thought — 東京",
-  );
+  expect(
+    await screen.findByRole("textbox", { name: "Ask Fyralis" }),
+  ).toHaveValue("Keep my exact thought — 東京");
 });
 
 it("returns visible focus immediately when the Close button is activated by keyboard", async () => {
@@ -103,7 +109,7 @@ it("returns visible focus immediately when the Close button is activated by keyb
   expect(trigger).toHaveFocus();
   expect(trigger).toBeVisible();
   await user.click(trigger);
-  expect(await screen.findByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(
-    "Keep this thought when I close Ask.",
-  );
+  expect(
+    await screen.findByRole("textbox", { name: "Ask Fyralis" }),
+  ).toHaveValue("Keep this thought when I close Ask.");
 });

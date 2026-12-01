@@ -23,7 +23,12 @@ from fyralis.execution.runner import operation_id
 from fyralis.execution.store import WorkConflict
 from fyralis.foundation import AccessLabel, Contract, EvidenceId, PrincipalContext, SourceInstanceId
 from fyralis.tools import (
-    ToolDescription, ToolInvocation, ToolRef, ToolRejected, ToolResult, canonical_json,
+    ToolDescription,
+    ToolInvocation,
+    ToolRef,
+    ToolRejected,
+    ToolResult,
+    canonical_json,
 )
 
 if TYPE_CHECKING:
@@ -119,18 +124,21 @@ class WorkReplyIntake:
     @staticmethod
     def _wait_posts(frame: WorkFrame, wait: WorkWait) -> tuple[ToolResult, ...]:
         return tuple(
-            result for result in frame.results
+            result
+            for result in frame.results
             if result.tool == POST
             and result.status == "completed"
             and result.command_id not in frame.invalidated_commands
             and wait.originating_action_id in (None, result.command_id)
         )
 
-    def resolve_wait(self, p: PrincipalContext, frame: WorkFrame, wait: WorkWait) -> WorkWait | None:
+    def resolve_wait(
+        self, p: PrincipalContext, frame: WorkFrame, wait: WorkWait
+    ) -> WorkWait | None:
         posts = self._wait_posts(frame, wait)
         if len(posts) != 1 or READ not in frame.request.tools:
             return None
-        result, = posts
+        (result,) = posts
         origin = self._origin(frame, result.command_id)
         resources = {
             (resource.connection_id, resource.resource_id)
@@ -198,14 +206,19 @@ class WorkReplyIntake:
             for result in frame.results
         ):
             return False
-        posts = [result for result in frame.results if result.tool == POST and result.status == "completed"]
+        posts = [
+            result
+            for result in frame.results
+            if result.tool == POST and result.status == "completed"
+        ]
         if len(posts) != 1:
             return False
         post = SlackDmRecord.model_validate_json(posts[0].data_json or "null")
         if any(
             SlackDmRecord.model_validate_json(result.data_json or "null").conversation_id
             != post.conversation_id
-            for result in frame.results if result.tool == OPEN and result.status == "completed"
+            for result in frame.results
+            if result.tool == OPEN and result.status == "completed"
         ):
             return False
         for item in frame.inputs:

@@ -36,9 +36,7 @@ class State:
     def __init__(self) -> None:
         self.wakes: list[tuple[object, object, datetime]] = []
 
-    def wake_resource(
-        self, installation: object, resource: object, *, now: datetime
-    ) -> bool:
+    def wake_resource(self, installation: object, resource: object, *, now: datetime) -> bool:
         self.wakes.append((installation, resource, now))
         return True
 
@@ -79,11 +77,7 @@ def _handler(
     lifecycle = SimpleNamespace(
         snapshot=SimpleNamespace(
             state=lifecycle_state
-            or (
-                SourceConnectionStateV1.ACTIVE
-                if value.enabled
-                else SourceConnectionStateV1.READY
-            )
+            or (SourceConnectionStateV1.ACTIVE if value.enabled else SourceConnectionStateV1.READY)
         )
     )
     return FigmaWebhookWakeHandlerV1(

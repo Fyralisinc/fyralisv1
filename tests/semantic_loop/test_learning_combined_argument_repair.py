@@ -67,11 +67,14 @@ def test_native_mistake_saves_account_then_corrects_effect_and_replays(
                 await session.initialize()
                 selected = await session.call_tool(
                     "select_learning_questions",
-                    current_authored_arguments("select_learning_questions", {
-                        "result": handles.issue(
-                            model.discover_learning(discovery).model_dump(mode="json")
-                        )
-                    }),
+                    current_authored_arguments(
+                        "select_learning_questions",
+                        {
+                            "result": handles.issue(
+                                model.discover_learning(discovery).model_dump(mode="json")
+                            )
+                        },
+                    ),
                 )
                 assert not selected.is_error, selected
                 seed_id = selected.structured_content["seed_ids"][0]

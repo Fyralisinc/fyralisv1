@@ -154,7 +154,9 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         "table_overrides": {
             **{
                 name: privileges
-                for name, privileges in policy["principals"]["notion-aggregate"]["table_overrides"].items()
+                for name, privileges in policy["principals"]["notion-aggregate"][
+                    "table_overrides"
+                ].items()
                 if not name.startswith("connector_runtime.")
             },
             **projection_connector_reads,
@@ -163,7 +165,8 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         },
     }
     assert {
-        name: privileges for name, privileges in document_projection["table_overrides"].items()
+        name: privileges
+        for name, privileges in document_projection["table_overrides"].items()
         if name.startswith("connector_runtime.")
     } == projection_connector_reads
     assert "memory" not in policy["principals"]["notion-aggregate"]["tables"]
@@ -531,7 +534,12 @@ def test_database_object_inventory_rejects_missing_extra_or_wrong_kind() -> None
     assert validate_database_object_inventory(policy, tuple(changed))
 
     functions = tuple(
-        (item["schema"], item["name"], item["arguments"], item.get("security_definer_sha256", False))
+        (
+            item["schema"],
+            item["name"],
+            item["arguments"],
+            item.get("security_definer_sha256", False),
+        )
         for item in policy["functions"]
     )
     assert validate_database_function_inventory(policy, functions) == ()

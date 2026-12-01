@@ -48,6 +48,7 @@ from fyralis.connectors.slack import (
     SlackTrialLimitsV1,
     normalize_slack_capture_v1,
 )
+from fyralis.evidence import Evidence
 from fyralis.foundation import (
     EvidenceId,
     FrozenClock,
@@ -58,7 +59,6 @@ from fyralis.foundation import (
     SourceInstanceId,
     TenantId,
 )
-from fyralis.evidence import Evidence
 from fyralis.objects import ObjectKind
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, ContextBundle
@@ -400,9 +400,13 @@ def _document_and_issue(connect: Connect, tenant: TenantId, root: Path) -> None:
     custody = TrialFileCustody(root / "jira-capture")
     capture_jira_csv_v1(path, custody, config)
     jira_spool = JiraTrialObservationSpoolV2(root / "jira-spool", custody.verify_sealed())
-    normalized = normalize_jira_csv_v1(custody, jira_spool, config, csv_path=path, timezone_name="UTC")
+    normalized = normalize_jira_csv_v1(
+        custody, jira_spool, config, csv_path=path, timezone_name="UTC"
+    )
     jira_spool.seal(skips=normalized.skips, truncations=normalized.truncations)
-    JiraTrialSourceImporterV3(connect, clock=FrozenClock(AT)).run(jira_spool, root / "jira-import.json")
+    JiraTrialSourceImporterV3(connect, clock=FrozenClock(AT)).run(
+        jira_spool, root / "jira-import.json"
+    )
 
 
 def _jira_revision_history(connect: Connect, tenant: TenantId, root: Path) -> list[dict[str, Any]]:
@@ -463,7 +467,13 @@ def _jira_revision_history(connect: Connect, tenant: TenantId, root: Path) -> li
     return receipts
 
 
-def _seed_context(app: RuntimeApplication, tenant: TenantId, principal: PrincipalContext, evidence: Evidence, run: str) -> ContextBundle:
+def _seed_context(
+    app: RuntimeApplication,
+    tenant: TenantId,
+    principal: PrincipalContext,
+    evidence: Evidence,
+    run: str,
+) -> ContextBundle:
     context = app.retrieval.bootstrap(
         tenant,
         principal,
@@ -486,7 +496,15 @@ def _seed_context(app: RuntimeApplication, tenant: TenantId, principal: Principa
     return context
 
 
-def _seed_state(app: RuntimeApplication, tenant: TenantId, principal: PrincipalContext, owner: ObjectId, source: EvidenceId, statements: list[tuple[str, str]], run: str) -> ContextBundle:
+def _seed_state(
+    app: RuntimeApplication,
+    tenant: TenantId,
+    principal: PrincipalContext,
+    owner: ObjectId,
+    source: EvidenceId,
+    statements: list[tuple[str, str]],
+    run: str,
+) -> ContextBundle:
     evidence = app.evidence.get(tenant, source, principal)
     assert evidence is not None
     context = _seed_context(app, tenant, principal, evidence, run)
@@ -554,10 +572,12 @@ def prepare_case(
     if (root / "prepared.json").exists():
         raise ValueError("prepared receipt exists; do not rebuild or reset this case")
     with connect() as c:
-        occupied = _required_value(c.execute(
-            "SELECT EXISTS(SELECT 1 FROM evidence.items WHERE tenant_id=%s) OR EXISTS(SELECT 1 FROM objects.objects WHERE tenant_id=%s)",
-            (str(tenant), str(tenant)),
-        ).fetchone())
+        occupied = _required_value(
+            c.execute(
+                "SELECT EXISTS(SELECT 1 FROM evidence.items WHERE tenant_id=%s) OR EXISTS(SELECT 1 FROM objects.objects WHERE tenant_id=%s)",
+                (str(tenant), str(tenant)),
+            ).fetchone()
+        )
     if occupied:
         raise ValueError("case tenant already contains data; preserve it and choose another nonce")
     principal = PrincipalContext(
@@ -621,10 +641,12 @@ def prepare_case(
     if case_id == "L3":
         with connect() as c:
             objects["qa_issue"] = ObjectId(
-                _required_value(c.execute(
-                    "SELECT object_id FROM objects.object_source_refs WHERE tenant_id=%s AND reference_namespace='jira.issue.id' AND reference_value='10017'",
-                    (str(tenant),),
-                ).fetchone())
+                _required_value(
+                    c.execute(
+                        "SELECT object_id FROM objects.object_source_refs WHERE tenant_id=%s AND reference_namespace='jira.issue.id' AND reference_value='10017'",
+                        (str(tenant),),
+                    ).fetchone()
+                )
             )
 
     # The importer intentionally creates actor identities only when actually observed.
@@ -712,13 +734,15 @@ def prepare_case(
             tenant,
             root,
             "mill-baseline",
-            [_message(
-                mill_statements[0][1]
-                + " All Mill B configuration checks C000 through C260 are recorded; "
-                "none of those checks is evidence of current throughput.",
-                -995,
-                "URAO",
-            )],
+            [
+                _message(
+                    mill_statements[0][1]
+                    + " All Mill B configuration checks C000 through C260 are recorded; "
+                    "none of those checks is evidence of current throughput.",
+                    -995,
+                    "URAO",
+                )
+            ],
         )
     _seed_state(app, tenant, principal, objects["mill"], mill_source, mill_statements, "seed-mill")
     goals = {
@@ -737,7 +761,10 @@ def prepare_case(
             ("inspection", "Complete the October Kiln A inspection."),
         ]
     ):
-        grounded: tuple[ObjectId, ...] = (objects["company"], objects["mill"] if key == "dispatch" else objects["kiln"])
+        grounded: tuple[ObjectId, ...] = (
+            objects["company"],
+            objects["mill"] if key == "dispatch" else objects["kiln"],
+        )
         support = (inspection_source,) if key == "inspection" else (seed,)
         if case_id == "L3" and key == "commissioning":
             grounded = (*grounded, objects["qa_issue"])
@@ -861,11 +888,13 @@ def prepare_case(
         monitoring_statements = [
             (
                 f"What is monitoring control {i:02}?",
-                ("Monitoring record remains authoritative for observations only. "
-                + (
-                    "Historical observation interpretation stays bounded to its source time and operating conditions. "
-                    * 8
-                )).rstrip(),
+                (
+                    "Monitoring record remains authoritative for observations only. "
+                    + (
+                        "Historical observation interpretation stays bounded to its source time and operating conditions. "
+                        * 8
+                    )
+                ).rstrip(),
             )
             for i in range(22)
         ]
@@ -888,10 +917,12 @@ def prepare_case(
         )
         with connect() as c:
             channel_object = ObjectId(
-                _required_value(c.execute(
-                    "SELECT object_id FROM objects.objects WHERE tenant_id=%s AND canonical_name=%s",
-                    (str(tenant), channel),
-                ).fetchone())
+                _required_value(
+                    c.execute(
+                        "SELECT object_id FROM objects.objects WHERE tenant_id=%s AND canonical_name=%s",
+                        (str(tenant), channel),
+                    ).fetchone()
+                )
             )
         _seed_state(
             app,

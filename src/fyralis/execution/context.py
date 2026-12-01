@@ -191,7 +191,9 @@ def inspect_record(
 
 
 def build_work_context(
-    frame: WorkFrame, tools: tuple[ToolDescription, ...], *,
+    frame: WorkFrame,
+    tools: tuple[ToolDescription, ...],
+    *,
     pursuit_allowance: PursuitAllowanceView | None = None,
     correctable_commands: tuple[str, ...] = (),
 ) -> WorkContext:
@@ -262,9 +264,9 @@ def build_work_context(
         if page.feedback is None:
             pages.append(page)
     if pages:
-        context = context.model_copy(update={"frame": context.frame.model_copy(
-            update={"prior_inspections": tuple(pages)}
-        )})
+        context = context.model_copy(
+            update={"frame": context.frame.model_copy(update={"prior_inspections": tuple(pages)})}
+        )
         if not fits(context):
             raise ContextCapacityError(
                 "Together the selected records exceed this decision's context. "
@@ -274,9 +276,15 @@ def build_work_context(
     # still page to any other original through the same revision-pinned inspection.
     if len(records["inputs"]) > len(recent["inputs"]):
         source_index = tuple(_reference(frame, k, v) for k, v in records["inputs"][-32:])
-        indexed = context.model_copy(update={"frame": context.frame.model_copy(update={
-            "records": {**recent, "inputs": source_index},
-        })})
+        indexed = context.model_copy(
+            update={
+                "frame": context.frame.model_copy(
+                    update={
+                        "records": {**recent, "inputs": source_index},
+                    }
+                )
+            }
+        )
         if fits(indexed):
             context = indexed
     tool_bytes = INLINE_TOOL_BYTES
@@ -336,7 +344,8 @@ def build_work_context(
                         item.command_id,
                     )
             candidate = WorkContext(
-                frame=WorkFrameView.model_validate(payload), tools=context.tools,
+                frame=WorkFrameView.model_validate(payload),
+                tools=context.tools,
                 pursuit_allowance=pursuit_allowance,
             )
             if fits(candidate):

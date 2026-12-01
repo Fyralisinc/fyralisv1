@@ -79,7 +79,7 @@ def source_turn(case):
                                 "handle": handle,
                                 "source_type": "isolated-source-replay",
                                 "semantic_role": "Original source text in a mechanical fixture",
-                            "authority_notes": "No company authority context in this fixture",
+                                "authority_notes": "No company authority context in this fixture",
                                 "freshness_notes": "Original capture and event dates retained",
                             }
                         )

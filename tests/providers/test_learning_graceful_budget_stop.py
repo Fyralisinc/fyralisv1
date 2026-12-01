@@ -272,7 +272,7 @@ def test_standalone_terminal_pause_restarts_only_pending_questions_with_fresh_au
                         prompt.split("Prepare and continue only these unfinished seed IDs: ", 1)[1]
                     )[0]
                     # Short handles are issued afresh for each physical contact.
-                    assert len(pending) == len(chosen[len(contacts) - 1:])
+                    assert len(pending) == len(chosen[len(contacts) - 1 :])
                     pending = pending[:1]
                     resumed_choices.append(chosen[len(contacts) - 1])
                 for number, seed_id in enumerate(pending):
@@ -283,37 +283,49 @@ def test_standalone_terminal_pause_restarts_only_pending_questions_with_fresh_au
                     assert not response.is_error, response
                     packet = response.structured_content
                     reference = next(row for row in packet["index"] if row["kind"] == "observed")
-                    material = await sdk.call_tool("read_learning_material", {
-                        "seed_id": seed_id,
-                        "entry_version_ids": [reference["entry_version_id"]],
-                    })
+                    material = await sdk.call_tool(
+                        "read_learning_material",
+                        {
+                            "seed_id": seed_id,
+                            "entry_version_ids": [reference["entry_version_id"]],
+                        },
+                    )
                     assert not material.is_error, material
                     entry = material.structured_content["entries"][0]
                     reason = "This scripted comparison declines a new scientific claim."
-                    response = await sdk.call_tool("submit_learning_result", {
-                        "seed_id": seed_id,
-                        "explanation": reason,
-                        "result": {
-                            "decision": "no_candidate", "reason": reason,
-                            "capability_review": {
-                                "disposition": "not_supported",
-                                "reason": "This fixture does not establish a reusable program.",
-                                "observations": [{
-                                    "entry_version_id": entry["entry_version_id"],
-                                    "quote": entry["statement"],
-                                }],
+                    response = await sdk.call_tool(
+                        "submit_learning_result",
+                        {
+                            "seed_id": seed_id,
+                            "explanation": reason,
+                            "result": {
+                                "decision": "no_candidate",
+                                "reason": reason,
+                                "capability_review": {
+                                    "disposition": "not_supported",
+                                    "reason": "This fixture does not establish a reusable program.",
+                                    "observations": [
+                                        {
+                                            "entry_version_id": entry["entry_version_id"],
+                                            "quote": entry["statement"],
+                                        }
+                                    ],
+                                },
                             },
                         },
-                    })
+                    )
                     assert response.structured_content["status"] == "accepted", response
                     submitted.append((len(contacts), chosen[len(contacts) - 1]))
                 # Preserve terminal-ACK recovery, and also exercise host-owned stopping
                 # before an ACK through the same durable native resume/replay boundaries.
                 clock[0] = 209.532
                 if native_checkpoint and len(contacts) == 1:
-                    stopped = await sdk.call_tool("prepare_learning_question", {
-                        "seed_id": chosen[1],
-                    })
+                    stopped = await sdk.call_tool(
+                        "prepare_learning_question",
+                        {
+                            "seed_id": chosen[1],
+                        },
+                    )
                     assert stopped.structured_content["status"] == "budget_paused"
 
         asyncio.run(actor())
@@ -325,7 +337,8 @@ def test_standalone_terminal_pause_restarts_only_pending_questions_with_fresh_au
 
     provider = CodexCliProvider(
         CodexCliConfig(executable="/providers-disabled/codex", timeout_seconds=240),
-        runner=forbidden, tool_runner=driver,
+        runner=forbidden,
+        tool_runner=driver,
     )
     loop, frontier, seed = _runtime(
         connection_factory,
@@ -359,7 +372,8 @@ def test_standalone_terminal_pause_restarts_only_pending_questions_with_fresh_au
             "SELECT budget_checkpoint FROM semantic_runs.learning_passes"
         ).fetchone()[0]
     assert checkpoint["pending_tool"]["arguments"]["pending_tool"] == {
-        "tool": "submit_learning_result", "arguments": {"seed_id": canonical_chosen[0]}
+        "tool": "submit_learning_result",
+        "arguments": {"seed_id": canonical_chosen[0]},
     }
     assert checkpoint["reason"] == "question_yield"
     assert checkpoint["paused_seed_ids"] == canonical_chosen[1:]
@@ -367,9 +381,12 @@ def test_standalone_terminal_pause_restarts_only_pending_questions_with_fresh_au
     frozen_clock = FrozenClock(instant)
     states = PostgresObjectLocalStateStore(connection_factory, clock=frozen_clock)
     restarted = PostgresScientificLearningLoop(
-        connection_factory, provider, states,
+        connection_factory,
+        provider,
+        states,
         PostgresLearningStateWriter(connection_factory, states, clock=frozen_clock),
-        PostgresInvestigationStore(connection_factory, clock=frozen_clock), clock=frozen_clock,
+        PostgresInvestigationStore(connection_factory, clock=frozen_clock),
+        clock=frozen_clock,
     )
     replay = restarted.run_pass_with_tools(frontier, seed)
     assert replay.replayed and replay.paused_seed_ids == paused.paused_seed_ids
@@ -394,21 +411,28 @@ def test_standalone_terminal_pause_restarts_only_pending_questions_with_fresh_au
     assert restarted.run_pass_with_tools(frontier, seed).replayed
     assert len(contacts) == 4
     with connection_factory() as connection:
-        assert connection.execute(
-            "SELECT seed_id,terminal_outcome FROM semantic_runs.learning_seeds "
-            "WHERE seed_id=ANY(%s) ORDER BY seed_ordinal", (canonical_chosen[:1],)
-        ).fetchall() == prefix
+        assert (
+            connection.execute(
+                "SELECT seed_id,terminal_outcome FROM semantic_runs.learning_seeds "
+                "WHERE seed_id=ANY(%s) ORDER BY seed_ordinal",
+                (canonical_chosen[:1],),
+            ).fetchall()
+            == prefix
+        )
         assert connection.execute("SELECT count(*) FROM semantic_runs.attempts").fetchone() == (4,)
 
 
-@pytest.mark.parametrize("tool,completed_count,elapsed", [
-    ("prepare_learning_question", 1, 190),
-    ("search_state_history", 1, 190),
-    ("lookup_investigations", 1, 190),
-    ("read_learning_capabilities", 1, 190),
-    # First discretionary boundary after the reserve in the retained actual CLI timeline.
-    ("prepare_learning_question", 1, 184.326),
-])
+@pytest.mark.parametrize(
+    "tool,completed_count,elapsed",
+    [
+        ("prepare_learning_question", 1, 190),
+        ("search_state_history", 1, 190),
+        ("lookup_investigations", 1, 190),
+        ("read_learning_capabilities", 1, 190),
+        # First discretionary boundary after the reserve in the retained actual CLI timeline.
+        ("prepare_learning_question", 1, 184.326),
+    ],
+)
 def test_standalone_reserve_checkpoints_before_more_research(tool, completed_count, elapsed):
     clock, checkpoints, completions, preparations = [0.0], [], {}, []
     seeds = tuple(f"seed-{number}" for number in range(1, 5))
@@ -427,17 +451,24 @@ def test_standalone_reserve_checkpoints_before_more_research(tool, completed_cou
 
     def prepare(seed):
         preparations.append(seed)
-        context = original.initial.model_copy(update={
-            "seed_id": seed, "working_explanation": "A bounded supported account.",
-        })
+        context = original.initial.model_copy(
+            update={
+                "seed_id": seed,
+                "working_explanation": "A bounded supported account.",
+            }
+        )
 
         def submit(output):
             completions[seed] = output
             return {"status": "accepted", "outcome": {"disposition": "no_candidate"}}
 
         return replace(
-            original, initial=context, current=lambda: context,
-            submit=submit, outcome=lambda: completions.get(seed), checkpoint_budget=checkpoint,
+            original,
+            initial=context,
+            current=lambda: context,
+            submit=submit,
+            outcome=lambda: completions.get(seed),
+            checkpoint_budget=checkpoint,
         )
 
     async def actor(sdk):
@@ -448,10 +479,13 @@ def test_standalone_reserve_checkpoints_before_more_research(tool, completed_cou
             if index:
                 prepared = await sdk.call_tool("prepare_learning_question", {"seed_id": seed})
                 assert not prepared.is_error
-            accepted = await sdk.call_tool("submit_learning_result", {
-                "seed_id": seed,
-                "result": {"decision": "no_candidate", "reason": "Bounded supported result."},
-            })
+            accepted = await sdk.call_tool(
+                "submit_learning_result",
+                {
+                    "seed_id": seed,
+                    "result": {"decision": "no_candidate", "reason": "Bounded supported result."},
+                },
+            )
             assert accepted.structured_content["status"] == "accepted"
 
         completed_before_pause = dict(completions)
@@ -461,19 +495,25 @@ def test_standalone_reserve_checkpoints_before_more_research(tool, completed_cou
         if tool == "search_state_history":
             arguments["questions"] = ["Another discretionary search"]
         elif tool == "lookup_investigations":
-            arguments = {"query": {
-                "seed_id": pending[0], "question": "Another inquiry",
-                "resolution_need": "A later answer",
-            }}
+            arguments = {
+                "query": {
+                    "seed_id": pending[0],
+                    "question": "Another inquiry",
+                    "resolution_need": "A later answer",
+                }
+            }
         elif tool == "read_learning_capabilities":
             arguments["query"] = {}
         for name, payload in (
             (tool, arguments),
             # A normal submission after the checkpoint cannot publish pending work.
-            ("submit_learning_result", {
-                "seed_id": pending[0],
-                "result": {"decision": "no_candidate", "reason": "Too late."},
-            }),
+            (
+                "submit_learning_result",
+                {
+                    "seed_id": pending[0],
+                    "result": {"decision": "no_candidate", "reason": "Too late."},
+                },
+            ),
         ):
             paused = await sdk.call_tool(name, payload)
             assert not paused.is_error, paused
@@ -503,20 +543,28 @@ def test_standalone_reserve_checkpoints_before_more_research(tool, completed_cou
 
     forbidden = Mock(side_effect=AssertionError("No model transport is authorized in this test"))
     provider = CodexCliProvider(
-        CodexCliConfig(timeout_seconds=240), runner=forbidden, tool_runner=runner,
+        CodexCliConfig(timeout_seconds=240),
+        runner=forbidden,
+        tool_runner=runner,
     )
     with patch("fyralis.providers.codex_cli.monotonic", side_effect=lambda: clock[0]):
         provider.run_learning_pass_with_tools(
             LearningDiscoveryRequest(
-                learning_run_id="standalone-graceful-stop", frontier_entries=(
+                learning_run_id="standalone-graceful-stop",
+                frontier_entries=(
                     LearningFrontierEntry(
-                        learning_sequence=1, entry_id="entry", entry_version_id="entry-0",
-                        object_id="project", object_name="Project", dimension="ownership",
+                        learning_sequence=1,
+                        entry_id="entry",
+                        entry_version_id="entry-0",
+                        object_id="project",
+                        object_name="Project",
+                        dimension="ownership",
                         statement="Ownership remains qualified.",
                     ),
                 ),
             ),
-            lambda output: seeds, prepare,
+            lambda output: seeds,
+            prepare,
         )
 
     assert preparations == list(seeds[:completed_count])
@@ -540,8 +588,13 @@ def test_standalone_reserve_keeps_exact_read_correction_and_atomic_submission():
         return {"status": "accepted", "outcome": {"disposition": "no_candidate"}}
 
     question = replace(
-        original, initial=context, current=lambda: context, read_source=source,
-        submit=submit, outcome=lambda: outcome[0], checkpoint_budget=checkpoint,
+        original,
+        initial=context,
+        current=lambda: context,
+        read_source=source,
+        submit=submit,
+        outcome=lambda: outcome[0],
+        checkpoint_budget=checkpoint,
     )
 
     async def actor(sdk):
@@ -549,20 +602,32 @@ def test_standalone_reserve_keeps_exact_read_correction_and_atomic_submission():
         clock[0] = 190
         continuation = None
         for _ in range(2):
-            page = await sdk.call_tool("read_learning_source", {
-                "seed_id": "seed", "source_locator": "selected-source",
-                "continuation": continuation,
-            })
+            page = await sdk.call_tool(
+                "read_learning_source",
+                {
+                    "seed_id": "seed",
+                    "source_locator": "selected-source",
+                    "continuation": continuation,
+                },
+            )
             assert not page.is_error, page
             assert page.structured_content["context"]["evidence"]
             continuation = page.structured_content["continuation"]
-        wrong = await sdk.call_tool("submit_learning_result", {
-            "seed_id": "seed", "result": {"decision": "unsupported", "reason": "Mistake"},
-        })
+        wrong = await sdk.call_tool(
+            "submit_learning_result",
+            {
+                "seed_id": "seed",
+                "result": {"decision": "unsupported", "reason": "Mistake"},
+            },
+        )
         assert wrong.structured_content["remaining_corrections"] == 2
-        accepted = await sdk.call_tool("submit_learning_result", {
-            "seed_id": "seed", "result": {"decision": "no_candidate", "reason": "Bounded."},
-        })
+        accepted = await sdk.call_tool(
+            "submit_learning_result",
+            {
+                "seed_id": "seed",
+                "result": {"decision": "no_candidate", "reason": "Bounded."},
+            },
+        )
         assert accepted.structured_content["status"] == "accepted"
         assert accepted.structured_content["session_time_budget"]["remaining_seconds"] == 45
 

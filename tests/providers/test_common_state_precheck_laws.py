@@ -162,12 +162,15 @@ def test_actual_native_common_root_corrects_rejected_state_and_returns_canonical
                 )
                 validate({"submission": payload}, tool.input_schema)
                 rejected = (
-                    await assess_fixture_support(sdk, await sdk.call_tool(
-                        "stage_state_changes",
-                        {
-                            "submission": payload,
-                        },
-                    ))
+                    await assess_fixture_support(
+                        sdk,
+                        await sdk.call_tool(
+                            "stage_state_changes",
+                            {
+                                "submission": payload,
+                            },
+                        ),
+                    )
                 ).structured_content
                 calls.append(copy.deepcopy(rejected))
                 assert not rejected["settled"], rejected
@@ -199,12 +202,15 @@ def test_actual_native_common_root_corrects_rejected_state_and_returns_canonical
                         ]
                     }
                 accepted = (
-                    await assess_fixture_support(sdk, await sdk.call_tool(
-                        "amend_state_changes",
-                        {
-                            "amendment": correction,
-                        },
-                    ))
+                    await assess_fixture_support(
+                        sdk,
+                        await sdk.call_tool(
+                            "amend_state_changes",
+                            {
+                                "amendment": correction,
+                            },
+                        ),
+                    )
                 ).structured_content
                 assert accepted["settled"], accepted
                 return {"result": {"done": True}}

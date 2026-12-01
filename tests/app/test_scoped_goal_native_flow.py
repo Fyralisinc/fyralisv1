@@ -17,9 +17,9 @@ from tests.app.test_author_only_assimilation import (
     _rows,
 )
 from tests.support.app_shared_identity_batch import CONFIG
+from tests.support.draft_edit_choices import assess_fixture_support
 from tests.support.native_mcp import client, short_context
 from tests.support.semantic_loop_object_states import _start_run
-from tests.support.draft_edit_choices import assess_fixture_support
 
 
 def test_native_scoped_current_lookup_reads_basis_before_first_stage_and_cold_replays(
@@ -199,7 +199,10 @@ def test_native_scoped_current_lookup_reads_basis_before_first_stage_and_cold_re
                     }
                     self.stages += 1
                     settled = (
-                        await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": proposal}))
+                        await assess_fixture_support(
+                            sdk,
+                            await sdk.call_tool("stage_state_changes", {"submission": proposal}),
+                        )
                     ).structured_content
                     assert settled.get("settled"), settled
                     return {"result": {"reviewed_draft": settled["draft_digest"]}}

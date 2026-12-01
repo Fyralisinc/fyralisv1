@@ -271,6 +271,7 @@ def test_fireflies_f0_native_current_read_and_route_fences(tmp_path, monkeypatch
                     raw_delivery = RawDeliveryV1(
                         stream_name=msg.stream_name, partition=0, offset=offset, message=wire
                     )
+
                     class IndexConsumer:
                         def __init__(self, delivery):
                             self.delivery = delivery

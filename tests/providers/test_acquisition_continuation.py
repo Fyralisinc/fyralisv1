@@ -54,9 +54,15 @@ def test_native_eof_bounds_exhaustion_and_corrected_completion():
             first, repeated = mixed.structured_content["reads"]
             assert first["continuation"]["after"] is None
             assert first["passages"] == repeated["passages"]
-            eof = nav.read([{
-                "evidence": "E1", "start": len(text), "end": len(text) + 1,
-            }])
+            eof = nav.read(
+                [
+                    {
+                        "evidence": "E1",
+                        "start": len(text),
+                        "end": len(text) + 1,
+                    }
+                ]
+            )
             assert eof["reads"][0]["end_of_record"]
             assert len(nav.receipts) == 1
             good = await sdk.call_tool("lookup_goals", {"query": {"owner": "O1"}})
@@ -164,7 +170,8 @@ def test_author_registers_document_and_goal_original_reads_before_native_staging
     def transport(command, prompt, workspace, timeout, environment, abort=None):
         delivered_request = json.loads(
             prompt.split("BELIEF_RECONCILIATION_REQUEST_JSON_BEGIN\n", 1)[1].split(
-                "\nBELIEF_RECONCILIATION_REQUEST_JSON_END", 1,
+                "\nBELIEF_RECONCILIATION_REQUEST_JSON_END",
+                1,
             )[0]
         )
         source_ref = delivered_request["evidence"][0]["handle"]
@@ -185,20 +192,23 @@ def test_author_registers_document_and_goal_original_reads_before_native_staging
                     "read_evidence", {"reads": [{"evidence": basis_ref, "part": "full"}]}
                 )
                 assert answer.structured_content["reads"][0]["passages"][0]["text"] == original
-                staged = await assess_fixture_support(sdk, await sdk.call_tool(
-                    "stage_state_changes",
-                    {
-                        "submission": {
-                            "identity_batch": None,
-                            "response": {
-                                "kind": "finalize",
-                                "objects": [],
-                                "open_investigations": [],
-                                "investigation_decisions": [],
-                            },
-                        }
-                    },
-                ))
+                staged = await assess_fixture_support(
+                    sdk,
+                    await sdk.call_tool(
+                        "stage_state_changes",
+                        {
+                            "submission": {
+                                "identity_batch": None,
+                                "response": {
+                                    "kind": "finalize",
+                                    "objects": [],
+                                    "open_investigations": [],
+                                    "investigation_decisions": [],
+                                },
+                            }
+                        },
+                    ),
+                )
                 assert staged.structured_content.get("settled"), staged.structured_content.get(
                     "issues", staged.structured_content
                 )

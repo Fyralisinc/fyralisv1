@@ -94,7 +94,9 @@ desired outcome. Source reporter/author metadata alone establishes attribution, 
 requesting or execution role. Apply this same distinction when reviewing an existing Goal.
 """
 
-GUIDANCE = SELECTION_GUIDANCE + """
+GUIDANCE = (
+    SELECTION_GUIDANCE
+    + """
 GOALS AND PROPOSED PURSUITS (goal-v2)
 A Goal is a material intended outcome, capability or artifact pursued by an identifiable entity.
 Its owner is that pursuing entity, which can be a company; owner does not mean an assigned person.
@@ -207,6 +209,7 @@ Use only issued Goal handles and Object/Evidence handles, never IDs or
 versions. Goal proposals staged with State remain frozen through State amendments; do not
 regenerate them at terminal finalization.
 """
+)
 
 
 def lookup_schema(request: BeliefReconciliationRequest) -> dict[str, Any]:
@@ -237,7 +240,13 @@ def lookup_schema(request: BeliefReconciliationRequest) -> dict[str, Any]:
 
 def parse_lookup(request: BeliefReconciliationRequest, raw: object) -> GoalLookupCall:
     if not isinstance(raw, dict) or set(raw) - {
-        "owner", "objects", "goal", "cursor", "limit", "query", "status"
+        "owner",
+        "objects",
+        "goal",
+        "cursor",
+        "limit",
+        "query",
+        "status",
     }:
         raise ValueError("Goal lookup has unknown fields")
     if raw.get("cursor") is not None:

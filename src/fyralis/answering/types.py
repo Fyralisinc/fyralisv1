@@ -85,9 +85,15 @@ class QuestionRequest(Contract):
     )
     goal_next_context: GoalNextContext | None = Field(default=None, exclude_if=lambda v: v is None)
     user_message: str | None = Field(default=None, exclude_if=lambda v: v is None)
-    display_message: str | None = Field(default=None,max_length=4000,exclude_if=lambda v:v is None)
-    thread_id: str | None = Field(default=None, min_length=1, max_length=160, exclude_if=lambda v: v is None)
-    parent_request_id: str | None = Field(default=None, min_length=1, max_length=200, exclude_if=lambda v: v is None)
+    display_message: str | None = Field(
+        default=None, max_length=4000, exclude_if=lambda v: v is None
+    )
+    thread_id: str | None = Field(
+        default=None, min_length=1, max_length=160, exclude_if=lambda v: v is None
+    )
+    parent_request_id: str | None = Field(
+        default=None, min_length=1, max_length=200, exclude_if=lambda v: v is None
+    )
     message_context: str | None = Field(default=None, exclude_if=lambda v: v is None)
     # Product Ask resolves this operational reference through the native Work reader.
     message_work_id: str | None = Field(
@@ -119,7 +125,8 @@ class QuestionRequest(Contract):
     @model_validator(mode="after")
     def coherent_request(self) -> "QuestionRequest":
         if self.required_evidence_ids and (
-            self.goal_id is None or not set(self.required_evidence_ids) <= set(self.context_evidence_ids)
+            self.goal_id is None
+            or not set(self.required_evidence_ids) <= set(self.context_evidence_ids)
         ):
             raise ValueError("Required Goal originals must belong to the authorized context")
         if self.goal_assessment_context is not None and (
@@ -128,15 +135,20 @@ class QuestionRequest(Contract):
             or not set(self.goal_assessment_context.required_evidence_ids)
             <= set(self.context_evidence_ids)
         ):
-            raise ValueError("Pursuit assessment requires selected Goal and original source closure")
+            raise ValueError(
+                "Pursuit assessment requires selected Goal and original source closure"
+            )
         if self.priority_evidence_ids and (
-            not self.config.goal_gap or self.goal_id is None
+            not self.config.goal_gap
+            or self.goal_id is None
             or not set(self.priority_evidence_ids) <= set(self.context_evidence_ids)
             or len(self.priority_evidence_ids) != len(set(self.priority_evidence_ids))
         ):
             raise ValueError("Goal evidence priority requires unique authorized context IDs")
-        if self.display_message is not None and (self.user_message is not None or not self.config.product_question):
-            raise ValueError('Read-only display text is separate from interpreted instructions')
+        if self.display_message is not None and (
+            self.user_message is not None or not self.config.product_question
+        ):
+            raise ValueError("Read-only display text is separate from interpreted instructions")
         if self.goal_saved_context is not None and (
             not self.config.product_question
             or self.config.goal_gap
@@ -149,12 +161,17 @@ class QuestionRequest(Contract):
             )
         ):
             raise ValueError("Saved assessment context requires its selected Goal Product Question")
-        if (self.goal_saved_context is not None and self.goal_saved_context.records
-                and not self.goal_feedback_inputs):
+        if (
+            self.goal_saved_context is not None
+            and self.goal_saved_context.records
+            and not self.goal_feedback_inputs
+        ):
             raise ValueError("Saved Goal records require their complete input dependencies")
         if self.user_message is not None and (
-            not self.config.product_question or self.config.goal_gap
-            or self.goal_next_context is not None or self.goal_outcome_context is not None
+            not self.config.product_question
+            or self.config.goal_gap
+            or self.goal_next_context is not None
+            or self.goal_outcome_context is not None
         ):
             raise ValueError("Conversational interpretation requires a plain Product Question")
         if self.goal_outcome_context is not None and (

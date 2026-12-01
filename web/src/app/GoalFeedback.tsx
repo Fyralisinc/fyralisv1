@@ -16,7 +16,12 @@ import {
   useSession,
   useStateContext,
 } from "./useProductData";
-import { briefDate, recordExcerpt, goalTitle, currentSupportingQuestions } from "./goalPresentation";
+import {
+  briefDate,
+  recordExcerpt,
+  goalTitle,
+  currentSupportingQuestions,
+} from "./goalPresentation";
 import { useGoalDraft } from "./GoalDrafts";
 import { savedGoalReply, type ReplyReceipt } from "./goalReplies";
 import { useDialogFocus } from "./useDialogFocus";
@@ -442,7 +447,9 @@ export function GoalOutcomes({
       <summary>Tracked action outcomes</summary>
       {section}
     </details>
-  ) : section;
+  ) : (
+    section
+  );
 }
 function Outcome({
   item,

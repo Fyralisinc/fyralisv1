@@ -37,9 +37,7 @@ class State:
     def __init__(self) -> None:
         self.wakes: list[tuple[object, object, datetime]] = []
 
-    def wake_resource(
-        self, installation: object, resource: object, *, now: datetime
-    ) -> bool:
+    def wake_resource(self, installation: object, resource: object, *, now: datetime) -> bool:
         self.wakes.append((installation, resource, now))
         return len(self.wakes) == 1
 
@@ -57,9 +55,7 @@ def test_setup_ping_is_side_effect_free_before_authority_or_secret_exists() -> N
     handler = HiBobWebhookWakeHandlerV1(
         state=cast(PostgresAcquisitionState, state),
         load_authority=lambda: (_ for _ in ()).throw(AssertionError("authority loaded")),
-        load_lifecycle=lambda _authority: (_ for _ in ()).throw(
-            AssertionError("lifecycle loaded")
-        ),
+        load_lifecycle=lambda _authority: (_ for _ in ()).throw(AssertionError("lifecycle loaded")),
         resolve_signing_secret=lambda: (_ for _ in ()).throw(AssertionError("secret read")),
         objects=InMemoryRawObjectStore(),
         broker=InMemoryRawBroker(),
@@ -67,9 +63,7 @@ def test_setup_ping_is_side_effect_free_before_authority_or_secret_exists() -> N
     )
 
     response = handler(
-        WebhookIngressRequestV1(
-            path="/webhooks/hibob", headers={}, body=b'{"text":"Ping test"}'
-        )
+        WebhookIngressRequestV1(path="/webhooks/hibob", headers={}, body=b'{"text":"Ping test"}')
     )
 
     assert response is not None and response.status == 200

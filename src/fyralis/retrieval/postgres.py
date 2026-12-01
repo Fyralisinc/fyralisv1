@@ -270,51 +270,85 @@ class _PreparedEvidenceHydration:
 
     def select(self, evidence_ids: tuple[EvidenceId, ...]) -> "_PreparedEvidenceHydration":
         """Retain already acquired originals in this requested scope, never issue them."""
-        evidence = {identifier: self.state.evidence[identifier] for identifier in evidence_ids
-                    if identifier in self.state.evidence}
-        objects = {identifier for record in evidence.values()
-                   for identifier in record.context_object_ids}
+        evidence = {
+            identifier: self.state.evidence[identifier]
+            for identifier in evidence_ids
+            if identifier in self.state.evidence
+        }
+        objects = {
+            identifier for record in evidence.values() for identifier in record.context_object_ids
+        }
         sources = {(record.source_id, record.descriptor_version) for record in evidence.values()}
-        return _PreparedEvidenceHydration(self.tenant_id, self.principal, self.snapshot, _State(
-            evidence, {key: value for key, value in self.state.objects.items() if key in objects},
-            {key: value for key, value in self.state.sources.items() if key in sources}, {},
-        ))
+        return _PreparedEvidenceHydration(
+            self.tenant_id,
+            self.principal,
+            self.snapshot,
+            _State(
+                evidence,
+                {key: value for key, value in self.state.objects.items() if key in objects},
+                {key: value for key, value in self.state.sources.items() if key in sources},
+                {},
+            ),
+        )
 
     def merge(self, other: "_PreparedEvidenceHydration") -> "_PreparedEvidenceHydration":
         """Combine originals only inside the caller's same freshly checked read view."""
         if (self.tenant_id, self.principal, self.snapshot) != (
-            other.tenant_id, other.principal, other.snapshot,
+            other.tenant_id,
+            other.principal,
+            other.snapshot,
         ):
             raise RetrievalHandleError("prepared Evidence scope changed")
         for field in ("evidence", "objects", "sources"):
             old, new = getattr(self.state, field), getattr(other.state, field)
             if any(old[key] != new[key] for key in old.keys() & new.keys()):
                 raise RetrievalHandleError("prepared Evidence view changed")
-        return _PreparedEvidenceHydration(self.tenant_id, self.principal, self.snapshot, _State(
-            {**self.state.evidence, **other.state.evidence},
-            {**self.state.objects, **other.state.objects},
-            {**self.state.sources, **other.state.sources}, {},
-        ))
+        return _PreparedEvidenceHydration(
+            self.tenant_id,
+            self.principal,
+            self.snapshot,
+            _State(
+                {**self.state.evidence, **other.state.evidence},
+                {**self.state.objects, **other.state.objects},
+                {**self.state.sources, **other.state.sources},
+                {},
+            ),
+        )
 
     def exposure_hint(self) -> CanonicalExposure:
         """Pure ID candidates only; consumers must still perform current-rights SQL."""
         object_ids = set(self.state.objects)
         return CanonicalExposure(
             snapshot=self.snapshot,
-            evidence=tuple(ExposedEvidence(
-                handle=_handle(self.tenant_id, self.snapshot, HandleKind.EVIDENCE, str(eid)),
-                evidence_id=eid,
-                bound_object_ids=tuple(sorted(set(item.object_ids) & object_ids, key=str)),
-                author_object_id=(item.author_object_id
-                                  if item.author_object_id in object_ids else None),
-                identity_support_evidence_ids=item.identity_support_evidence_ids,
-            ) for eid, item in self.state.evidence.items()),
-            objects=tuple(ExposedObject(
-                handle=_handle(self.tenant_id, self.snapshot, HandleKind.OBJECT, str(oid)),
-                object_id=oid,
-            ) for oid in self.state.objects), propositions=(),
-            current_binding_ids=tuple(sorted({binding for item in self.state.evidence.values()
-                                              for binding in item.binding_ids})),
+            evidence=tuple(
+                ExposedEvidence(
+                    handle=_handle(self.tenant_id, self.snapshot, HandleKind.EVIDENCE, str(eid)),
+                    evidence_id=eid,
+                    bound_object_ids=tuple(sorted(set(item.object_ids) & object_ids, key=str)),
+                    author_object_id=(
+                        item.author_object_id if item.author_object_id in object_ids else None
+                    ),
+                    identity_support_evidence_ids=item.identity_support_evidence_ids,
+                )
+                for eid, item in self.state.evidence.items()
+            ),
+            objects=tuple(
+                ExposedObject(
+                    handle=_handle(self.tenant_id, self.snapshot, HandleKind.OBJECT, str(oid)),
+                    object_id=oid,
+                )
+                for oid in self.state.objects
+            ),
+            propositions=(),
+            current_binding_ids=tuple(
+                sorted(
+                    {
+                        binding
+                        for item in self.state.evidence.values()
+                        for binding in item.binding_ids
+                    }
+                )
+            ),
         )
 
 
@@ -763,9 +797,14 @@ class PostgresRetrieval:
             principal,
             snapshot,
             proposition_ids=frozenset({*candidate_proposition_ids, *direct_ids}),
-            evidence_ids=frozenset({
-                *candidate_evidence_ids, *neighbor_evidence_ids, *trigger_ids, *thread_context,
-            }),
+            evidence_ids=frozenset(
+                {
+                    *candidate_evidence_ids,
+                    *neighbor_evidence_ids,
+                    *trigger_ids,
+                    *thread_context,
+                }
+            ),
             required_object_ids=required_object_ids,
             include_historical=True,
         )
@@ -897,8 +936,11 @@ class PostgresRetrieval:
                 *_candidate_backend_omissions(snapshot),
                 *_execution_omissions(executions),
                 *((BOOTSTRAP_LEXICAL_OMISSION,) if _bootstrap_lexical_text(query) != query else ()),
-                *(("Slack thread context omitted older replies outside its bounded window",)
-                  if thread_truncated else ()),
+                *(
+                    ("Slack thread context omitted older replies outside its bounded window",)
+                    if thread_truncated
+                    else ()
+                ),
             ),
             planned_propositions=planned_propositions,
             planned_evidence=planned_evidence,
@@ -926,18 +968,31 @@ class PostgresRetrieval:
         return result, pages
 
     def _search_with_replay_and_exposure(
-        self, tenant_id: TenantId, principal: PrincipalContext, request: SearchRequest,
-        *, source_pages: bool = True,
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        request: SearchRequest,
+        *,
+        source_pages: bool = True,
     ) -> tuple[
-        SearchResultBundle, tuple[SourceReadPage, ...], SearchReplayPayload, CanonicalExposure,
+        SearchResultBundle,
+        tuple[SourceReadPage, ...],
+        SearchReplayPayload,
+        CanonicalExposure,
         _PreparedEvidenceHydration,
     ]:
         """Hand off the Search's own authorized material, not a second original read."""
         result, pages, exposure, state = self._search(
-            tenant_id, principal, request, source_pages=source_pages,
+            tenant_id,
+            principal,
+            request,
+            source_pages=source_pages,
         )
         originals = _PreparedEvidenceHydration(
-            tenant_id, principal, request.snapshot, state,
+            tenant_id,
+            principal,
+            request.snapshot,
+            state,
         ).select(tuple(item.evidence_id for item in exposure.evidence))
         return result, pages, _replay_payload_from_exposure(result, exposure), exposure, originals
 
@@ -1375,19 +1430,25 @@ class PostgresRetrieval:
                         if page.next_offset is None:
                             break
                         offset = page.next_offset
-            return (result, tuple(pages),
-                    _canonical_exposure_from_state(tenant_id, context, state), state)
+            return (
+                result,
+                tuple(pages),
+                _canonical_exposure_from_state(tenant_id, context, state),
+                state,
+            )
 
     def expose(
         self,
         tenant_id: TenantId,
         principal: PrincipalContext,
         context: ContextBundle,
-        *, _known_exposure: CanonicalExposure | None = None,
+        *,
+        _known_exposure: CanonicalExposure | None = None,
     ) -> CanonicalExposure:
         """Resolve issued handles for trusted runtime code, never for the model."""
-        return self._expose(tenant_id, principal, context, historical=False,
-                            _known_exposure=_known_exposure)
+        return self._expose(
+            tenant_id, principal, context, historical=False, _known_exposure=_known_exposure
+        )
 
     def expose_historical(
         self, tenant_id: TenantId, principal: PrincipalContext, context: ContextBundle
@@ -1539,9 +1600,13 @@ class PostgresRetrieval:
             }
 
     def _resolve_evidence_handles(
-        self, tenant_id: TenantId, principal: PrincipalContext, snapshot: RetrievalSnapshot,
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
         handles: tuple[RunHandle, ...],
-        *, _known_exposure: CanonicalExposure | None = None,
+        *,
+        _known_exposure: CanonicalExposure | None = None,
     ) -> tuple[EvidenceId, ...]:
         """Resolve exact IDs with current authority, without loading original bodies."""
         _same_tenant(tenant_id, principal)
@@ -1551,19 +1616,30 @@ class PostgresRetrieval:
             self._prepare_read(cursor)
             _validate_snapshot(cursor, tenant_id, principal, snapshot)
             identifiers = _resolve_context_handles(
-                cursor, tenant_id, principal, snapshot, handles, HandleKind.EVIDENCE,
+                cursor,
+                tenant_id,
+                principal,
+                snapshot,
+                handles,
+                HandleKind.EVIDENCE,
                 _known_ids=tuple(str(item.evidence_id) for item in _known_exposure.evidence)
-                if _known_exposure is not None and _known_exposure.snapshot == snapshot else (),
+                if _known_exposure is not None and _known_exposure.snapshot == snapshot
+                else (),
             )
         return tuple(EvidenceId(value) for value in identifiers)
 
     def hydrate_evidence_handles(
-        self, tenant_id: TenantId, principal: PrincipalContext, snapshot: RetrievalSnapshot,
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
         handles: tuple[RunHandle, ...],
     ) -> EvidenceHydration:
         """Resolve issued opaque references, then use the existing authorized exact reader."""
         return self.hydrate_evidence(
-            tenant_id, principal, snapshot,
+            tenant_id,
+            principal,
+            snapshot,
             self._resolve_evidence_handles(tenant_id, principal, snapshot, handles),
         )
 
@@ -1577,7 +1653,10 @@ class PostgresRetrieval:
         """Hydrate exact frozen Evidence IDs for a trusted, already-bounded caller."""
 
         return self._prepare_evidence_hydration(
-            tenant_id, principal, snapshot, evidence_ids,
+            tenant_id,
+            principal,
+            snapshot,
+            evidence_ids,
         )[0]
 
     def hydrate_historical_evidence(
@@ -1595,7 +1674,6 @@ class PostgresRetrieval:
             evidence_ids,
             historical=True,
         )[0]
-
 
     def _prepare_evidence_hydration(
         self,
@@ -1689,12 +1767,18 @@ class PostgresRetrieval:
             snapshot=snapshot,
             anchors=SearchAnchorSet(mode=BootstrapMode.ANSWER),
         )
+
         def resolve(cursor: Any) -> tuple[str, tuple[EvidenceId, ...]]:
             source_scopes: dict[str, str] = {}
             source_members: dict[str, tuple[EvidenceId, ...]] = {}
             _exact_source_reads(
-                cursor, tenant_id, principal, request, complete=True,
-                source_scopes=source_scopes, source_members=source_members,
+                cursor,
+                tenant_id,
+                principal,
+                request,
+                complete=True,
+                source_scopes=source_scopes,
+                source_members=source_members,
             )
             if scope == "conversation":
                 return _slack_conversation_scope(
@@ -1737,8 +1821,15 @@ class PostgresRetrieval:
             scope=scope,
         )
         return self._read_resolved_source_page(
-            tenant_id, principal, snapshot, source_locator, source_scope_id, ordered,
-            offset=offset, _issued_pages=_issued_pages, scope=scope,
+            tenant_id,
+            principal,
+            snapshot,
+            source_locator,
+            source_scope_id,
+            ordered,
+            offset=offset,
+            _issued_pages=_issued_pages,
+            scope=scope,
         )
 
     def reauthorize_source_pages(
@@ -1774,13 +1865,18 @@ class PostgresRetrieval:
                 key = (page.source_locator, page.read_scope)
                 if key not in resolved:
                     resolved[key] = self._resolve_source_read(
-                        tenant_id, principal, snapshot, page.source_locator,
-                        scope=page.read_scope, historical=historical, _cursor=cursor,
+                        tenant_id,
+                        principal,
+                        snapshot,
+                        page.source_locator,
+                        scope=page.read_scope,
+                        historical=historical,
+                        _cursor=cursor,
                     )
         if historical:
-            members = tuple(dict.fromkeys(
-                member for _, ordered in resolved.values() for member in ordered
-            ))
+            members = tuple(
+                dict.fromkeys(member for _, ordered in resolved.values() for member in ordered)
+            )
             visible = EvidenceLedger(self._connect).visible_ids(tenant_id, members, principal)
             if visible != frozenset(members):
                 raise RetrievalNotFound("Saved source membership is no longer authorized")
@@ -1789,8 +1885,15 @@ class PostgresRetrieval:
             # Yield incrementally so the caller rejects the first changed page before
             # attempting a later offset that may no longer exist after withdrawal.
             yield self._read_resolved_source_page(
-                tenant_id, principal, snapshot, page.source_locator, source_scope_id, ordered,
-                offset=page.offset, _issued_pages=(page,), scope=page.read_scope,
+                tenant_id,
+                principal,
+                snapshot,
+                page.source_locator,
+                source_scope_id,
+                ordered,
+                offset=page.offset,
+                _issued_pages=(page,),
+                scope=page.read_scope,
             )
 
     def _read_resolved_source_page(
@@ -1810,7 +1913,8 @@ class PostgresRetrieval:
             previous = tuple(
                 page
                 for page in _issued_pages
-                if page.read_scope == scope and (
+                if page.read_scope == scope
+                and (
                     page.source_scope_id == source_scope_id
                     or (page.source_scope_id is None and page.source_locator == source_locator)
                 )
@@ -1853,7 +1957,8 @@ class PostgresRetrieval:
             ordered,
             offset,
             lambda selected: self.hydrate_evidence(tenant_id, principal, snapshot, selected),
-            source_scope_id=source_scope_id, read_scope=scope,
+            source_scope_id=source_scope_id,
+            read_scope=scope,
         )
 
     def source_scope_basis(
@@ -1959,16 +2064,27 @@ class PostgresRetrieval:
                 HandleKind.PROPOSITION,
             )
         return _replay_payload_from_ids(
-            result, evidence_ids, object_ids, current_ids, historical_ids, direct_ids,
+            result,
+            evidence_ids,
+            object_ids,
+            current_ids,
+            historical_ids,
+            direct_ids,
         )
 
     def hydrate_search_replay(
-        self, tenant_id: TenantId, principal: PrincipalContext, request: SearchRequest,
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        request: SearchRequest,
         payload: SearchReplayPayload,
     ) -> SearchResultBundle:
         """Hydrate exact recorded Search members without compiling or ranking again."""
         return self._hydrate_search_replay_with_exposure(
-            tenant_id, principal, request, payload,
+            tenant_id,
+            principal,
+            request,
+            payload,
         )[0]
 
     def _hydrate_search_replay_with_exposure(
@@ -3330,7 +3446,8 @@ def _source_page(
     ordered: tuple[EvidenceId, ...],
     offset: int,
     hydrate: Callable[[tuple[EvidenceId, ...]], EvidenceHydration],
-    *, source_scope_id: str | None = None,
+    *,
+    source_scope_id: str | None = None,
     read_scope: Literal["item", "conversation"] = "item",
 ) -> SourceReadPage:
     """One page definition for direct reads and acquisition-time coverage proofs."""
@@ -3378,7 +3495,8 @@ def _notion_page_id(reference: str) -> str | None:
         return None
     match = re.search(
         r"(?:^|[-/])([a-f0-9]{32}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$",
-        parsed.path.rstrip("/"), re.IGNORECASE,
+        parsed.path.rstrip("/"),
+        re.IGNORECASE,
     )
     return None if match is None else match.group(1).replace("-", "").casefold()
 
@@ -3433,20 +3551,38 @@ def _slack_conversation_scope(
                  substring(item.source_locator FROM '[^/]+$')::numeric,item.evidence_id
         """,
         (
-            str(tenant_id), seed["source_instance_id"], snapshot.evidence_cutoff_sequence,
-            prefix + "/", prefix + "/", root, thread, snapshot.evidence_cutoff_sequence,
-            sorted(principal.compartments), str(principal.principal_id),
-            sorted(principal.compartments), snapshot.document_catalog_version,
-            snapshot.document_entitlement_version, root,
+            str(tenant_id),
+            seed["source_instance_id"],
+            snapshot.evidence_cutoff_sequence,
+            prefix + "/",
+            prefix + "/",
+            root,
+            thread,
+            snapshot.evidence_cutoff_sequence,
+            sorted(principal.compartments),
+            str(principal.principal_id),
+            sorted(principal.compartments),
+            snapshot.document_catalog_version,
+            snapshot.document_entitlement_version,
+            root,
         ),
     )
     members = tuple(EvidenceId(row["evidence_id"]) for row in cursor.fetchall())
     if not members:
         raise RetrievalNotFound("Conversation is not available in the authorized snapshot")
-    scope_id = hashlib.sha256(json.dumps(
-        [str(tenant_id), snapshot.model_dump(mode="json"), seed["source_instance_id"],
-         root, "conversation"], sort_keys=True, separators=(",", ":"),
-    ).encode()).hexdigest()
+    scope_id = hashlib.sha256(
+        json.dumps(
+            [
+                str(tenant_id),
+                snapshot.model_dump(mode="json"),
+                seed["source_instance_id"],
+                root,
+                "conversation",
+            ],
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode()
+    ).hexdigest()
     return scope_id, members
 
 
@@ -3494,7 +3630,8 @@ def _exact_source_reads(
         citing_match = re.fullmatch(
             r"\s*(sources|evidence|documents|issues|messages)\s+"
             r"(?:citing|referencing|linking to)\s+<?([a-z][a-z0-9+.-]*://[^\s<>]+)>?\s*",
-            question, flags=re.IGNORECASE,
+            question,
+            flags=re.IGNORECASE,
         )
         if citing_match is not None:
             source_type = {"issues": "jira", "messages": "slack", "documents": "document"}.get(
@@ -3515,9 +3652,9 @@ def _exact_source_reads(
         if notion_id is None:
             reference_pattern = re.escape(reference)
         else:
-            page_pattern = "-?".join((
-                notion_id[:8], notion_id[8:12], notion_id[12:16], notion_id[16:20], notion_id[20:]
-            ))
+            page_pattern = "-?".join(
+                (notion_id[:8], notion_id[8:12], notion_id[12:16], notion_id[16:20], notion_id[20:])
+            )
             reference_pattern = (
                 r"(?:https?://(?:app\.notion\.com|(?:www\.)?notion\.so|"
                 r"[a-z0-9.-]+\.notion\.site)|notion://[^/]+)/"
@@ -3606,8 +3743,10 @@ def _exact_source_reads(
                 for row in rows
             )
             continue
-        if len({(row["source_instance_id"], row["source_locator"]) for row in rows}) != 1 \
-                and "://" not in reference:
+        if (
+            len({(row["source_instance_id"], row["source_locator"]) for row in rows}) != 1
+            and "://" not in reference
+        ):
             raise RetrievalSourceReferenceError(
                 "Source key is ambiguous; use its exact locator", code="ambiguous_source_reference"
             )
@@ -3731,7 +3870,11 @@ def _exact_source_reads(
                     request.snapshot.document_catalog_version,
                     request.snapshot.document_entitlement_version,
                     root.get("scope_locator", root["source_locator"])
-                    + (":comment:" if root["source_locator"].startswith("jira:issue:") else "/comment/"),
+                    + (
+                        ":comment:"
+                        if root["source_locator"].startswith("jira:issue:")
+                        else "/comment/"
+                    ),
                 ),
             )
             selected.extend(cursor.fetchall())
@@ -3739,15 +3882,22 @@ def _exact_source_reads(
             # Computed from the resolver's root, never a caller alias or page slice.
             # Snapshot fixes revisions/membership; source instance and the selected
             # root/section locator keep independently registered scopes distinct.
-            source_scopes[reference] = hashlib.sha256(json.dumps(
-                [str(tenant_id), request.snapshot.model_dump(mode="json"),
-                 root["source_instance_id"], root.get("scope_locator", root["source_locator"])],
-                sort_keys=True, separators=(",", ":"),
-            ).encode()).hexdigest()
+            source_scopes[reference] = hashlib.sha256(
+                json.dumps(
+                    [
+                        str(tenant_id),
+                        request.snapshot.model_dump(mode="json"),
+                        root["source_instance_id"],
+                        root.get("scope_locator", root["source_locator"]),
+                    ],
+                    sort_keys=True,
+                    separators=(",", ":"),
+                ).encode()
+            ).hexdigest()
         if source_members is not None and family:
-            source_members[reference] = tuple(dict.fromkeys(
-                EvidenceId(row["evidence_id"]) for row in selected
-            ))
+            source_members[reference] = tuple(
+                dict.fromkeys(EvidenceId(row["evidence_id"]) for row in selected)
+            )
         result[question] = tuple(
             dict.fromkeys(
                 (
@@ -3843,7 +3993,8 @@ def _resolve_exact_handles(
 
 
 def _replay_payload_from_exposure(
-    result: SearchResultBundle, exposure: CanonicalExposure,
+    result: SearchResultBundle,
+    exposure: CanonicalExposure,
 ) -> SearchReplayPayload:
     if result.results.snapshot != exposure.snapshot:
         raise RetrievalHandleError("Search handoff exposure snapshot changed")
@@ -3863,15 +4014,22 @@ def _replay_payload_from_exposure(
 
     context = result.results
     return _replay_payload_from_ids(
-        result, ids(context.visible_evidence), ids(context.resolved_objects),
-        ids(context.current_propositions), ids(context.historical_predecessors),
+        result,
+        ids(context.visible_evidence),
+        ids(context.resolved_objects),
+        ids(context.current_propositions),
+        ids(context.historical_predecessors),
         ids(context.directly_affected_propositions),
     )
 
 
 def _replay_payload_from_ids(
-    result: SearchResultBundle, evidence_ids: tuple[str, ...], object_ids: tuple[str, ...],
-    current_ids: tuple[str, ...], historical_ids: tuple[str, ...], direct_ids: tuple[str, ...],
+    result: SearchResultBundle,
+    evidence_ids: tuple[str, ...],
+    object_ids: tuple[str, ...],
+    current_ids: tuple[str, ...],
+    historical_ids: tuple[str, ...],
+    direct_ids: tuple[str, ...],
 ) -> SearchReplayPayload:
     context = result.results
     evidence_by_handle = {
@@ -3902,7 +4060,9 @@ def _replay_payload_from_ids(
 
 
 def _canonical_exposure_from_state(
-    tenant_id: TenantId, context: ContextBundle, state: _State,
+    tenant_id: TenantId,
+    context: ContextBundle,
+    state: _State,
 ) -> CanonicalExposure:
     """Project the exact namespace from the raw state this read already authorized."""
     evidence_handles = {item.handle for item in context.visible_evidence}
@@ -4005,18 +4165,23 @@ def _resolve_context_handles(
     snapshot: RetrievalSnapshot,
     handles: tuple[RunHandle, ...],
     kind: HandleKind,
-    *, _known_ids: tuple[str, ...] = (),
+    *,
+    _known_ids: tuple[str, ...] = (),
 ) -> tuple[str, ...]:
     if not handles:
         return ()
-    hinted = {_handle(tenant_id, snapshot, kind, identifier): identifier
-              for identifier in _known_ids}
+    hinted = {
+        _handle(tenant_id, snapshot, kind, identifier): identifier for identifier in _known_ids
+    }
     known_handles = tuple(handle for handle in handles if handle in hinted)
     unknown = tuple(handle for handle in handles if handle not in hinted)
     # Restrict only a completely known batch. Unknown/mixed handles keep the
     # original exact resolver, so a partial hint cannot hide a valid result.
-    point_ids = (tuple(dict.fromkeys(hinted[h] for h in known_handles))
-                 if known_handles and not unknown else ())
+    point_ids = (
+        tuple(dict.fromkeys(hinted[h] for h in known_handles))
+        if known_handles and not unknown
+        else ()
+    )
     tokens = [item.token for item in handles]
     if kind == HandleKind.EVIDENCE:
         cursor.execute(
@@ -4740,11 +4905,16 @@ def _load_thread_context(
             continue
         if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", thread):
             continue
-        seeds.append({
-            "seed": str(row["evidence_id"]), "source": row["source_instance_id"],
-            "prefix": prefix + "/", "root": prefix + "/" + thread,
-            "thread": thread, "timestamp": timestamp,
-        })
+        seeds.append(
+            {
+                "seed": str(row["evidence_id"]),
+                "source": row["source_instance_id"],
+                "prefix": prefix + "/",
+                "root": prefix + "/" + thread,
+                "thread": thread,
+                "timestamp": timestamp,
+            }
+        )
     if not seeds:
         return (), False
     cursor.execute(
@@ -4781,10 +4951,15 @@ def _load_thread_context(
         ORDER BY seed.seed,(context.source_locator=seed.root) DESC,context.message_time DESC
         """,
         (
-            json.dumps(seeds), str(tenant_id), snapshot.evidence_cutoff_sequence,
-            sorted(principal.compartments), str(principal.principal_id),
-            sorted(principal.compartments), snapshot.document_catalog_version,
-            snapshot.document_entitlement_version, MAX_THREAD_CONTEXT_REPLIES + 2,
+            json.dumps(seeds),
+            str(tenant_id),
+            snapshot.evidence_cutoff_sequence,
+            sorted(principal.compartments),
+            str(principal.principal_id),
+            sorted(principal.compartments),
+            snapshot.document_catalog_version,
+            snapshot.document_entitlement_version,
+            MAX_THREAD_CONTEXT_REPLIES + 2,
         ),
     )
     groups: dict[str, list[EvidenceId]] = {}

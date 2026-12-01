@@ -3,8 +3,8 @@ import subprocess
 
 import pytest
 
-from fyralis.execution.context import build_work_context
 from fyralis.execution import WorkContext, WorkDecision
+from fyralis.execution.context import build_work_context
 from fyralis.providers import CodexWorkModel
 from fyralis.providers.codex_transport import CodexCliConfig
 from tests.execution.test_runner import frame
@@ -471,9 +471,9 @@ def test_current_bound_tools_and_host_owned_handoffs_complete_first_attempt():
     assert value.plan_history[-1].unknowns == ("Whether the source count is sufficient",)
     # Invalidated predecessors cannot be offered as reusable input sources.
     invalid = value.model_copy(update={"invalidated_commands": (value.results[0].command_id,)})
-    choices = _work_schema(build_work_context(frame=invalid, tools=dispatcher.discover(P)))["properties"][
-        "decision"
-    ]["anyOf"]
+    choices = _work_schema(build_work_context(frame=invalid, tools=dispatcher.discover(P)))[
+        "properties"
+    ]["decision"]["anyOf"]
     assert not any(
         c["properties"]["kind"]["const"] == "invoke"
         and c["properties"]["step_key"].get("const") == "verify"
@@ -572,12 +572,16 @@ def test_exhausted_tool_budget_still_offers_completion_from_saved_read():
     def transport(command, prompt, workspace, timeout):
         context = WorkContext.model_validate_json(prompt.split("WORK_CONTEXT_JSON\n", 1)[1])
         schema = json.loads((workspace / "company-work-response.schema.json").read_text())
-        choices = [item["properties"]["kind"]["const"] for item in schema["properties"]["decision"]["anyOf"]]
+        choices = [
+            item["properties"]["kind"]["const"]
+            for item in schema["properties"]["decision"]["anyOf"]
+        ]
         menus.append(choices)
         if context.frame.tool_calls == 0:
             assert "inspect" in choices and "invoke" in choices
             response = WorkDecision(
-                kind="invoke", invocation=request('{"resource_id":"F-1","count":2}', command="read"),
+                kind="invoke",
+                invocation=request('{"resource_id":"F-1","count":2}', command="read"),
             )
         else:
             assert "inspect" not in choices and "invoke" not in choices
@@ -647,6 +651,7 @@ def test_completion_step_key_feedback_corrects_through_native_transport_and_runn
 
 def test_inspection_union_corrects_then_completes_through_native_provider_and_runner(monkeypatch):
     from fyralis.execution import context as context_module
+
     monkeypatch.setattr(context_module, "INLINE_TOOL_BYTES", 0)
     import pytest
     from pydantic import ValidationError
@@ -669,9 +674,14 @@ def test_inspection_union_corrects_then_completes_through_native_provider_and_ru
         schema = json.loads((workspace / "company-work-response.schema.json").read_text())
         if len(calls) <= 4:
             choices = schema["properties"]["decision"]["anyOf"]
-            inspect = next(choice for choice in choices if choice["properties"]["kind"]["const"] == "inspect")
+            inspect = next(
+                choice for choice in choices if choice["properties"]["kind"]["const"] == "inspect"
+            )
             inspection = inspect["properties"]["inspection"]
-            assert {variant["properties"]["mode"]["const"] for variant in inspection["anyOf"]} == {"list", "read"}
+            assert {variant["properties"]["mode"]["const"] for variant in inspection["anyOf"]} == {
+                "list",
+                "read",
+            }
         if len(calls) == 1:
             raw = {"kind": "inspect", "inspection": {"mode": "list", "collection": "tools"}}
         elif len(calls) in {2, 3}:

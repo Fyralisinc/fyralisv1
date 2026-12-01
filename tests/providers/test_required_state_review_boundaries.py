@@ -17,9 +17,11 @@ def review_case():
     request, historical = case("Still supported answer", "Changed supported answer", existing=True)
     direct = question_review.normalize(historical, request)
     owner = request.objects[-1]
-    request = request.model_copy(update={
-        "required_state_review_entry_handles": (owner.beliefs[0].belief,),
-    })
+    request = request.model_copy(
+        update={
+            "required_state_review_entry_handles": (owner.beliefs[0].belief,),
+        }
+    )
     return request, historical, direct
 
 
@@ -51,13 +53,24 @@ def test_each_lawful_required_decision_passes_normalization_parser_and_compiler(
     owner = direct["response"]["objects"][0]
     belief = owner["beliefs"][0]
     if decision == "unaffected":
-        belief.update(decision="unaffected", stable_question=None, current_answer=None,
-                      inherit_prior_support=False, admission_path=None, consequence=None,
-                      basis_evidence_handles=[])
+        belief.update(
+            decision="unaffected",
+            stable_question=None,
+            current_answer=None,
+            inherit_prior_support=False,
+            admission_path=None,
+            consequence=None,
+            basis_evidence_handles=[],
+        )
     elif decision == "remove":
-        owner["remove"] = [{"belief": belief["belief"], "disposition": "resolved",
-                            "reason": "The cited source establishes completion.",
-                            "basis_evidence_handles": belief["basis_evidence_handles"]}]
+        owner["remove"] = [
+            {
+                "belief": belief["belief"],
+                "disposition": "resolved",
+                "reason": "The cited source establishes completion.",
+                "basis_evidence_handles": belief["basis_evidence_handles"],
+            }
+        ]
         owner["beliefs"] = []
     normalized = question_review.normalize(direct, request)
     output = _parse_belief_reconciliation_response(
@@ -74,12 +87,20 @@ def test_missing_review_feedback_supports_explicit_addition_and_same_session_com
     feedback = session.stage_issued(missing)
     assert feedback["settled"] is False
     review = feedback["required_state_reviews"][0]
-    assert review == {"object": request.objects[-1].object.token,
-                      "belief": request.objects[-1].beliefs[0].belief.token,
-                      "question": request.objects[-1].beliefs[0].topic}
-    fixed = session.amend_issued({"additions": [{
-        "target": draft_choice(feedback, kind="collection", label="objects"),
-        "value": direct["response"]["objects"][0],
-    }]})
+    assert review == {
+        "object": request.objects[-1].object.token,
+        "belief": request.objects[-1].beliefs[0].belief.token,
+        "question": request.objects[-1].beliefs[0].topic,
+    }
+    fixed = session.amend_issued(
+        {
+            "additions": [
+                {
+                    "target": draft_choice(feedback, kind="collection", label="objects"),
+                    "value": direct["response"]["objects"][0],
+                }
+            ]
+        }
+    )
     assert fixed["settled"] is True
     assert session.finalize({"result": {"done": True}}) == direct

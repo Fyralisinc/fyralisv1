@@ -1080,7 +1080,9 @@
   font-size: 14px;
 }
 
-:is(.work-hub, .work-receipt) :is(input:not([type="checkbox"]), textarea) { font-size: var(--type-reading); }
+:is(.work-hub, .work-receipt) :is(input:not([type="checkbox"]), textarea) {
+  font-size: var(--type-reading);
+}
 
 .assignment-title-row {
   display: flex;
@@ -1370,7 +1372,12 @@
   margin-bottom: 0.75rem;
 }
 
-:is(.assignment-decision-change, .assignment-step-links, .assignment-step-context) a {
+:is(
+    .assignment-decision-change,
+    .assignment-step-links,
+    .assignment-step-context
+  )
+  a {
   color: var(--accent);
   text-underline-offset: 0.15em;
 }

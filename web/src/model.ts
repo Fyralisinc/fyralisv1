@@ -871,8 +871,14 @@ export interface WorkFrame {
     } | null;
   } | null;
   phase?: "idle" | "model_reserved" | "tool_reserved";
-  pending: { command_id?: string; tool?: { tool_id: string; version: number } } | null;
-  pending_reads?: { command_id: string; tool?: { tool_id: string; version: number } }[];
+  pending: {
+    command_id?: string;
+    tool?: { tool_id: string; version: number };
+  } | null;
+  pending_reads?: {
+    command_id: string;
+    tool?: { tool_id: string; version: number };
+  }[];
   messages: string[];
   plan_history?: {
     version: number;
@@ -890,11 +896,14 @@ export interface WorkFrame {
     arguments_json: string;
   }[];
   invocation_steps?: Record<string, string>;
-  invocation_sources?: Record<string, {
-    source_command_id: string;
-    output_pointer: string;
-    target_pointer: string;
-  }[]>;
+  invocation_sources?: Record<
+    string,
+    {
+      source_command_id: string;
+      output_pointer: string;
+      target_pointer: string;
+    }[]
+  >;
   invalidated_commands?: string[];
   completion_commands?: string[];
   verified_checks?: Record<string, string>;
@@ -925,7 +934,11 @@ export interface WorkFrame {
     command_id: string;
     tool: { tool_id: string; version: number };
     status: string;
-    feedback: { code: string; message: string; retry_not_before?: string | null } | null;
+    feedback: {
+      code: string;
+      message: string;
+      retry_not_before?: string | null;
+    } | null;
     data_json?: string | null;
     resources?: {
       resource_id: string;

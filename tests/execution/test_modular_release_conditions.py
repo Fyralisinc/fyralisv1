@@ -157,6 +157,7 @@ def test_native_neutral_release_r3_r4_same_mandate(connection_factory, tmp_path,
         message="Reviewer: Preparer. I supplied the passing R3 report.",
         wait_key=waiting.wait.key,
     )
+
     def is_ready(frame):
         return frame.status == "waiting" and frame.outcome.condition == "ready"
 

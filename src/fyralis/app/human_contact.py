@@ -1,8 +1,10 @@
 """Trusted local attention windows. Never mutate inquiry eligibility or reply permission."""
 
-from datetime import datetime, timedelta, UTC
+from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
 from pydantic import Field, field_validator
+
 from fyralis.foundation import Contract
 
 

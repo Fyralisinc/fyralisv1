@@ -11,9 +11,9 @@ import jsonschema
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.semantic_loop import SemanticToolName, compile_reconciliation, reconciliation_request
 from fyralis.semantic_loop.goals import GoalContext, GoalHandle
+from tests.support.draft_edit_choices import assess_fixture_support
 from tests.support.native_mcp import client
 from tests.support.providers_native_belief_search import native_turn
-from tests.support.draft_edit_choices import assess_fixture_support
 
 
 def test_sdk_lookup_only_issues_goal_corrects_and_finishes_current_ordinary_schema():
@@ -113,11 +113,15 @@ def test_sdk_lookup_only_issues_goal_corrects_and_finishes_current_ordinary_sche
                 # validation and current-membership checks. An expected shape mistake is cheap.
                 bad = copy.deepcopy(proposal)
                 bad["response"]["goal_updates"][0]["reason"] = []
-                refused = await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": bad}))
+                refused = await assess_fixture_support(
+                    sdk, await sdk.call_tool("stage_state_changes", {"submission": bad})
+                )
                 assert refused.is_error and validations == [], refused
                 foreign = copy.deepcopy(proposal)
                 foreign["response"]["goal_updates"][0]["goal"] = "unissued-goal"
-                rejected = await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": foreign}))
+                rejected = await assess_fixture_support(
+                    sdk, await sdk.call_tool("stage_state_changes", {"submission": foreign})
+                )
                 packet = rejected.structured_content
                 assert not rejected.is_error and packet["settled"] is False, rejected
                 assert validations == []
@@ -145,15 +149,18 @@ def test_sdk_lookup_only_issues_goal_corrects_and_finishes_current_ordinary_sche
                     for row in packet["edit_targets"]
                     if row["kind"] == "collection" and row["label"] == "goal_updates"
                 )
-                staged = await assess_fixture_support(sdk, await sdk.call_tool(
-                    "amend_state_changes",
-                    {
-                        "amendment": {
-                            "removals": [old],
-                            "additions": [{"target": collection, "value": revision}],
-                        }
-                    },
-                ))
+                staged = await assess_fixture_support(
+                    sdk,
+                    await sdk.call_tool(
+                        "amend_state_changes",
+                        {
+                            "amendment": {
+                                "removals": [old],
+                                "additions": [{"target": collection, "value": revision}],
+                            }
+                        },
+                    ),
+                )
                 assert not staged.is_error and staged.structured_content["settled"], staged
                 retained = await sdk.call_tool("read_state_draft", {"query": {}})
                 assert not retained.is_error, retained

@@ -18,22 +18,44 @@ from tests.retrieval.conftest import principal
 @pytest.mark.parametrize("delivery", ["post", "events"])
 def test_fresh_delivery_rechecks_authority_and_restoration_reads_without_rerun(origin, delivery):
     actor = principal(TenantId("delivery-authority"))
-    request = QuestionRequest(tenant_id=actor.tenant_id, principal=actor,
-        question_run_id="product-ask:delivery", question="What is established?")
-    answer = SimpleNamespace(rendered_text="Private established answer.", segments=(),
-        coverage_statement="bounded", matched_question=None,
+    request = QuestionRequest(
+        tenant_id=actor.tenant_id,
+        principal=actor,
+        question_run_id="product-ask:delivery",
+        question="What is established?",
+    )
+    answer = SimpleNamespace(
+        rendered_text="Private established answer.",
+        segments=(),
+        coverage_statement="bounded",
+        matched_question=None,
         state_entry_version_id="selected-state" if origin == "stored_state" else None,
-        answer_origin=origin, semantic_calls=int(origin == "synthesis"), searches=0, replayed=False)
+        answer_origin=origin,
+        semantic_calls=int(origin == "synthesis"),
+        searches=0,
+        replayed=False,
+    )
 
     class Store:
         allowed = True
         executions = 0
         answer_reads = 0
+
         def __init__(self):
-            self.row = {"request_id": str(request.question_run_id), "status": "pending",
-                        "question_request": request.model_dump(mode="json"), "elapsed_ms": 12,
-                        "release_receipt": {} if origin == "synthesis" else None,
-                        "body_digest": hashlib.sha256(ProductAskRequest(question=request.question,request_id='delivery').resolved().model_copy(update={'request_id':None}).model_dump_json().encode()).hexdigest()}
+            self.row = {
+                "request_id": str(request.question_run_id),
+                "status": "pending",
+                "question_request": request.model_dump(mode="json"),
+                "elapsed_ms": 12,
+                "release_receipt": {} if origin == "synthesis" else None,
+                "body_digest": hashlib.sha256(
+                    ProductAskRequest(question=request.question, request_id="delivery")
+                    .resolved()
+                    .model_copy(update={"request_id": None})
+                    .model_dump_json()
+                    .encode()
+                ).hexdigest(),
+            }
 
         def read(self, viewer, request_id):
             assert viewer == actor and request_id == self.row["request_id"]
@@ -57,8 +79,11 @@ def test_fresh_delivery_rechecks_authority_and_restoration_reads_without_rerun(o
             return answer
 
     store = Store()
-    service = SimpleNamespace(product_requests=store, product_config=SemanticExecutionConfig(),
-                              freeze_product_request=lambda _: None)
+    service = SimpleNamespace(
+        product_requests=store,
+        product_config=SemanticExecutionConfig(),
+        freeze_product_request=lambda _: None,
+    )
     app = ProductAskHttpApp(service, authenticate=lambda _: actor)
 
     async def invoke(path, method="GET", body=None):
@@ -70,14 +95,14 @@ def test_fresh_delivery_rechecks_authority_and_restoration_reads_without_rerun(o
         async def send(message):
             sent.append(message)
 
-        await app({"type": "http", "path": path, "method": method, "headers": []},
-                  receive, send)
+        await app({"type": "http", "path": path, "method": method, "headers": []}, receive, send)
         return sent
 
     async def exercise():
-        denied = await invoke("/ask", "POST", {"question": request.question,
-                              "request_id": "delivery"}) if delivery == "post" else (
-            await invoke("/ask/product-ask:delivery/events")
+        denied = (
+            await invoke("/ask", "POST", {"question": request.question, "request_id": "delivery"})
+            if delivery == "post"
+            else (await invoke("/ask/product-ask:delivery/events"))
         )
         assert store.answer_reads == 1
         assert b"Private established answer" not in b"".join(m.get("body", b"") for m in denied)
@@ -85,7 +110,8 @@ def test_fresh_delivery_rechecks_authority_and_restoration_reads_without_rerun(o
             assert denied[0]["status"] == 403
         else:
             assert json.loads(denied[-1]["body"].decode().removeprefix("data: ")) == {
-                "status": "failed", "error": "answer_unavailable",
+                "status": "failed",
+                "error": "answer_unavailable",
             }
         store.allowed = True
         restored = await invoke("/ask/product-ask:delivery")
@@ -99,10 +125,17 @@ def test_fresh_delivery_rechecks_authority_and_restoration_reads_without_rerun(o
 @pytest.mark.parametrize("phase", ["headers", "waiting", "final"])
 def test_disconnected_sse_stops_socket_writes_without_cancelling_durable_task(monkeypatch, phase):
     actor = principal(TenantId("delivery-disconnect"))
-    request = QuestionRequest(tenant_id=actor.tenant_id, principal=actor,
-        question_run_id="product-ask:disconnect", question="What is established?")
-    row = {"request_id": str(request.question_run_id), "status": "running",
-           "question_request": request.model_dump(mode="json")}
+    request = QuestionRequest(
+        tenant_id=actor.tenant_id,
+        principal=actor,
+        question_run_id="product-ask:disconnect",
+        question="What is established?",
+    )
+    row = {
+        "request_id": str(request.question_run_id),
+        "status": "running",
+        "question_request": request.model_dump(mode="json"),
+    }
     store = SimpleNamespace(read=lambda *_: dict(row), answer=lambda *_: None)
     app = ProductAskHttpApp(SimpleNamespace(product_requests=store), authenticate=lambda _: actor)
 
@@ -132,14 +165,23 @@ def test_disconnected_sse_stops_socket_writes_without_cancelling_durable_task(mo
                 raise OSError("client disconnected")
 
         try:
-            await app({"type": "http", "path": "/ask/product-ask:disconnect/events",
-                       "method": "GET", "headers": []}, None, send)
+            await app(
+                {
+                    "type": "http",
+                    "path": "/ask/product-ask:disconnect/events",
+                    "method": "GET",
+                    "headers": [],
+                },
+                None,
+                send,
+            )
             assert not task.cancelled()
             if phase != "final":
                 assert not task.done()
             assert [message["type"] for message in sent] == (
-                ["http.response.start"] if phase == "headers" else
-                ["http.response.start", "http.response.body"]
+                ["http.response.start"]
+                if phase == "headers"
+                else ["http.response.start", "http.response.body"]
             )
         finally:
             finish.set()

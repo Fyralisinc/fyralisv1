@@ -147,7 +147,8 @@ def test_repeated_command_stops_and_same_work_resumes_from_saved_result(work_dat
     from fyralis.execution import WorkDecision
 
     invoke = WorkDecision(
-        kind="invoke", invocation=request('{"resource_id":"F-1","count":2}', command="read-once"),
+        kind="invoke",
+        invocation=request('{"resource_id":"F-1","count":2}', command="read-once"),
     )
     svc, tool_state, model = service(
         work_database,
@@ -164,11 +165,16 @@ def test_repeated_command_stops_and_same_work_resumes_from_saved_result(work_dat
     assert stopped.tool_calls == 1 and stopped.results == first.results
     assert svc.tick(P, req.command_id) == stopped and len(model.contexts) == 3
     svc.control_response(
-        P, req.command_id, kind="resume", command_id="resume-after-repeated-command",
+        P,
+        req.command_id,
+        kind="resume",
+        command_id="resume-after-repeated-command",
         expected_version=stopped.version,
     )
     complete = svc.tick(P, req.command_id)
-    assert complete.status == "completed" and complete.completion_commands == (first.results[0].command_id,)
+    assert complete.status == "completed" and complete.completion_commands == (
+        first.results[0].command_id,
+    )
     assert len(tool_state["calls"]) == 1 and complete.model_calls == 4
 
 
@@ -264,7 +270,9 @@ def test_uncertain_write_restart_reconciles_same_command_without_repost(work_dat
         state["calls"].append(ctx.command_id)
         raise TimeoutError("lost")
 
-    binding = replace(binding, invoke=lost, reconcile=confirmed_readback(lambda c, a: remote.get(c.command_id)))
+    binding = replace(
+        binding, invoke=lost, reconcile=confirmed_readback(lambda c, a: remote.get(c.command_id))
+    )
     d = dispatcher(state, binding, PostgresActionExecutor(work_database))
     model = Script(
         [
@@ -313,7 +321,9 @@ def test_write_response_after_lease_expiry_keeps_one_effect_and_current_work_rec
         return effects[context.command_id]
 
     binding = replace(
-        binding, invoke=invoke, reconcile=confirmed_readback(lambda context, _: effects.get(context.command_id))
+        binding,
+        invoke=invoke,
+        reconcile=confirmed_readback(lambda context, _: effects.get(context.command_id)),
     )
     executor = PostgresActionExecutor(work_database)
     req = frame(command_id="late-write-callback", max_model_calls=2, max_tool_calls=1).request
@@ -340,8 +350,13 @@ def test_write_response_after_lease_expiry_keeps_one_effect_and_current_work_rec
             clock._instant += older.lease_duration + timedelta(seconds=1)
             uncertain = newer.tick(P, req.command_id)
             assert uncertain.status == "needs_attention" and uncertain.pending.command_id == intent
-            newer.control(P, req.command_id, command_id="resume-original", expected_version=uncertain.version,
-                          kind="resume")
+            newer.control(
+                P,
+                req.command_id,
+                command_id="resume-original",
+                expected_version=uncertain.version,
+                kind="resume",
+            )
             reconciled = newer.tick(P, req.command_id)
             assert reconciled.results[-1].command_id == intent
             assert executor.dispatch_state(P, intent) == "confirmed"

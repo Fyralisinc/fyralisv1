@@ -15,7 +15,11 @@ export type Assignment = Pick<
   title: string;
   instruction: string;
   current_goal: boolean;
-  next_action?: "external_reply" | "approval" | "apply_approved_change" | "resume_verification";
+  next_action?:
+    | "external_reply"
+    | "approval"
+    | "apply_approved_change"
+    | "resume_verification";
 };
 
 export type AssignmentObservation = {
@@ -44,7 +48,8 @@ export type AssignmentDetail = {
   criteria?: {
     key: string;
     statement: string;
-    assessment: "unreviewed" | "satisfied" | "unsatisfied" | "blocked" | "unknown";
+    assessment:
+      "unreviewed" | "satisfied" | "unsatisfied" | "blocked" | "unknown";
   }[];
 };
 

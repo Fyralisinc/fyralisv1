@@ -36,7 +36,8 @@ def test_owner_choices_require_trusted_grant_and_authorized_object_read():
             objects=SimpleNamespace(get=get),
             goal_declarations=SimpleNamespace(_authorizer=policy.declaration_authorizer),
             goal_clarifications=SimpleNamespace(_authorizer=policy.clarification_authorizer),
-        ), policy
+        ),
+        policy,
     )
     assert owners == ({"object_id": "visible", "name": "Rook"},)
     assert operations["goal_create"] and operations["clarification"]

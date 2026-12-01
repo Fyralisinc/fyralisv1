@@ -56,8 +56,10 @@ class CapabilityReference(Contract):
 
 class CapabilityStep(Contract):
     key: Key
-    action: Text = Field(description="Underlying work performed or described, not a retelling "
-        "of its evidence. Use reporting when producing a report is itself the supported work.")
+    action: Text = Field(
+        description="Underlying work performed or described, not a retelling "
+        "of its evidence. Use reporting when producing a report is itself the supported work."
+    )
     role: Text
     inputs: Annotated[tuple[Text, ...], Field(max_length=12)] = ()
     outputs: Annotated[tuple[Text, ...], Field(max_length=12)] = ()
@@ -76,8 +78,10 @@ class CapabilityHandoff(Contract):
     source_step: Key
     target_step: Key
     condition: Text
-    transferred: Text = Field(description="Source-supported resource, information or decision "
-        "connecting these operating steps; shared actor/date alone establishes no handoff.")
+    transferred: Text = Field(
+        description="Source-supported resource, information or decision "
+        "connecting these operating steps; shared actor/date alone establishes no handoff."
+    )
     support: Annotated[tuple[CapabilitySupport, ...], Field(min_length=1, max_length=16)]
 
 
@@ -99,9 +103,11 @@ class CapabilityDefinition(Contract):
         "admission prerequisites here, not only in the working explanation or grounding limits.",
     )
     exclusions: Annotated[tuple[Text, ...], Field(max_length=12)] = ()
-    unknowns: Annotated[tuple[Text, ...], Field(max_length=12)] = Field(default=(),
+    unknowns: Annotated[tuple[Text, ...], Field(max_length=12)] = Field(
+        default=(),
         description="Specific unverified facets after reconciling known partial progress. "
-        "Preserve that progress in the episode; missing full validation does not erase it.")
+        "Preserve that progress in the episode; missing full validation does not erase it.",
+    )
     steps: Annotated[tuple[CapabilityStep, ...], Field(min_length=1, max_length=24)]
     handoffs: Annotated[tuple[CapabilityHandoff, ...], Field(max_length=32)] = ()
 
@@ -122,9 +128,11 @@ class CapabilityEpisode(Contract):
     """Authored episode; unversioned immutable legacy records have unknown provenance."""
 
     key: Key
-    summary: Text = Field(description="Dated actions and material later progress, attributed "
+    summary: Text = Field(
+        description="Dated actions and material later progress, attributed "
         "to their actual actors. Distinguish reported progress, verified results and "
-        "unproven causal/accepted handoff links; do not turn them into a reusable procedure.")
+        "unproven causal/accepted handoff links; do not turn them into a reusable procedure."
+    )
     step_status: dict[Key, Literal["reported_done", "blocked", "unknown"]]
     support: Annotated[tuple[CapabilitySupport, ...], Field(min_length=1, max_length=16)]
 
@@ -321,7 +329,8 @@ def normalize_capability_publication(
             )
         )
     return CapabilityPublication(
-        command_id=authored.command_id, changes=tuple(changes),
+        command_id=authored.command_id,
+        changes=tuple(changes),
         read_coverage=authored.read_coverage,
     )
 
@@ -340,7 +349,8 @@ def capability_model_schema(*, legacy: bool = False) -> dict[str, Any]:
         # current authoring interface that asks for host-known metadata again.
         items = schema["properties"]["changes"]["items"]
         items["anyOf"] = [
-            alternative for alternative in items["anyOf"]
+            alternative
+            for alternative in items["anyOf"]
             if alternative.get("$ref") != "#/$defs/CapabilityChange"
         ]
     return schema
@@ -359,17 +369,20 @@ def normalize_native_capability_publication(
     another identity. The enclosing store already binds tenant, principal and seed.
     Historical internal callers keep normalize_capability_publication unchanged.
     """
-    publication = normalize_capability_publication(
-        {**payload, "command_id": "host-pending"}, views
+    publication = normalize_capability_publication({**payload, "command_id": "host-pending"}, views)
+    publication = publication.model_copy(
+        update={
+            "changes": tuple(sorted(publication.changes, key=lambda change: change.key)),
+            "read_coverage": publication.read_coverage or read_coverage,
+        }
     )
-    publication = publication.model_copy(update={
-        "changes": tuple(sorted(publication.changes, key=lambda change: change.key)),
-        "read_coverage": publication.read_coverage or read_coverage,
-    })
     content = publication.model_dump(mode="json", exclude={"command_id"})
-    command_id = "native-capability:" + hashlib.sha256(
-        json.dumps(content, sort_keys=True, separators=(",", ":")).encode()
-    ).hexdigest()[:40]
+    command_id = (
+        "native-capability:"
+        + hashlib.sha256(
+            json.dumps(content, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest()[:40]
+    )
     return publication.model_copy(update={"command_id": command_id})
 
 

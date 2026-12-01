@@ -657,6 +657,7 @@ def test_embedding_build_search_and_incremental_reuse_are_generation_bound(
     first_root = tmp_path / "first"
     _repository(first_root)
     model = _EmbeddingModel()
+
     def restricted_connect():
         connection = connection_factory()
         connection.execute("SET search_path TO pg_catalog")

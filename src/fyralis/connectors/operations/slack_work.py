@@ -514,7 +514,7 @@ def slack_work_bindings(
             SlackSearchResult if is_search else SlackDmRecord,
             resolver(write=effect == "write", search=is_search),
             with_source_read_feedback(invoke) if effect == "read" else invoke,
-            confirmed_readback(reconcile),
+            confirmed_readback(reconcile) if reconcile is not None else None,
         )
         for name, description, effect, input_type, invoke, reconcile, is_search in specs
     )

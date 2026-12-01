@@ -272,11 +272,17 @@ def test_draft_review_binds_declared_inputs_and_corrects_unknown_proposal(
     )
     propose = model.propose
     source = host.references.candidates(p)[0]
-    stale = source.model_copy(update={
-        "reference": source.reference.model_copy(update={
-            "key": "stale-workspace", "native_kind": "stale-workspace", "source_version": "old",
-        })
-    })
+    stale = source.model_copy(
+        update={
+            "reference": source.reference.model_copy(
+                update={
+                    "key": "stale-workspace",
+                    "native_kind": "stale-workspace",
+                    "source_version": "old",
+                }
+            )
+        }
+    )
     monkeypatch.setattr(host.references, "candidates", lambda _: (stale, source))
 
     def supplied(request):
@@ -447,9 +453,12 @@ def test_removed_case_slot_recovers_reviewed_trial_without_another_planning_cont
                 values = proposal.values
                 if mode == "legacy-approved":
                     values = {**previous_command.values, **values}
-                return PreparationCommand.model_validate({
-                    **previous_command.model_dump(), "values": values,
-                })
+                return PreparationCommand.model_validate(
+                    {
+                        **previous_command.model_dump(),
+                        "values": values,
+                    }
+                )
 
             with monkeypatch.context() as patch:
                 patch.setattr("fyralis.app.workflow_authoring.bind_values", historical_bind)

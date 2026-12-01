@@ -33,9 +33,7 @@ def test_invalid_withdrawal_preserves_original_proposal_and_budget(
                 dimension="What is the approval status?",
                 statement="Atlas is approved.",
                 epistemic_form=StateEntryEpistemicForm.QUALIFIED_SYNTHESIS,
-                basis_evidence_handles=(
-                    RunHandle(kind=HandleKind.EVIDENCE, token="h_unissued"),
-                ),
+                basis_evidence_handles=(RunHandle(kind=HandleKind.EVIDENCE, token="h_unissued"),),
             ),
         ),
     )
@@ -50,13 +48,7 @@ def test_invalid_withdrawal_preserves_original_proposal_and_budget(
         }
     )
     final = original.model_copy(
-        update={
-            "add": (
-                original.add[0].model_copy(
-                    update={"basis_evidence_handles": (handle,)}
-                ),
-            )
-        }
+        update={"add": (original.add[0].model_copy(update={"basis_evidence_handles": (handle,)}),)}
     )
     store = PostgresObjectLocalStateStore(connection_factory, clock=FrozenClock(instant))
     journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))

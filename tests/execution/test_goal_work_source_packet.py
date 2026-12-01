@@ -171,6 +171,7 @@ def test_native_original_manifest_authorizer_checks_membership_route_and_current
         (original,) if actor == p and next_id == current.next_run_id else ()
     )
     service.pursuits = SimpleNamespace(read=lambda actor, pursuit_id: current)
+
     def original_packet(actor, *, run_id):
         if actor == p and run_id == current.next_run_id:
             return current.goal_id, current.goal_version, (original.evidence_id,)

@@ -34,7 +34,6 @@ from fyralis.semantic_loop.object_states import (
     ObjectLocalStateSnapshot,
 )
 from fyralis.semantic_loop.prompts import STATE_ONLY_PROMPT_VERSION, STATE_ONLY_PROTOCOL_VERSION
-from fyralis.semantic_loop.state_entry_routing import StateEntryRoutingObjectMetadata
 from fyralis.semantic_loop.runtime import (
     _ExecutionState,
     _mentioned_state_seed_ids,
@@ -42,6 +41,7 @@ from fyralis.semantic_loop.runtime import (
     _object_state_target_handles,
     _required_state_review_entry_handles,
 )
+from fyralis.semantic_loop.state_entry_routing import StateEntryRoutingObjectMetadata
 from tests.retrieval.conftest import (
     bind_objects,
     commit_evidence,
@@ -113,9 +113,11 @@ def test_unbound_exact_candidate_exposes_prior_state_on_first_turn(
     assert _mentioned_state_seed_ids(
         "The ledger records changed.",
         (ledger.object_id,),
-        {ledger.object_id: StateEntryRoutingObjectMetadata(
-            object_id=ledger.object_id, name="Ledger"
-        )},
+        {
+            ledger.object_id: StateEntryRoutingObjectMetadata(
+                object_id=ledger.object_id, name="Ledger"
+            )
+        },
     ) == (ledger.object_id,)
 
 
@@ -181,11 +183,27 @@ def test_runtime_routes_large_state_snapshot_without_changing_mutation_authority
     # Office facts intentionally carry no lexical status match. Merely naming
     # another project must no longer globally erase the common word "Project".
     # Keep this fixture focused on structural routing and mandatory synthesis.
-    targets = tuple(target.model_copy(update={"current": target.current.model_copy(update={
-        "active_entries": tuple(entry.model_copy(update={
-            "statement": f"Office floor {ordinal:02d} has assigned space.",
-        }) if ordinal else entry for entry in target.current.active_entries),
-    })}) for ordinal, target in enumerate(targets))
+    targets = tuple(
+        target.model_copy(
+            update={
+                "current": target.current.model_copy(
+                    update={
+                        "active_entries": tuple(
+                            entry.model_copy(
+                                update={
+                                    "statement": f"Office floor {ordinal:02d} has assigned space.",
+                                }
+                            )
+                            if ordinal
+                            else entry
+                            for entry in target.current.active_entries
+                        ),
+                    }
+                )
+            }
+        )
+        for ordinal, target in enumerate(targets)
+    )
     snapshot = ObjectLocalStateSnapshot(
         access_scope_digest=context.snapshot.access_scope_digest,
         targets=targets,

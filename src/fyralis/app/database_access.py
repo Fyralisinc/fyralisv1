@@ -1202,9 +1202,9 @@ def _inspect_database_access_policy(
                 if object_schema == schema_name
             )
             has_function_grant = any(
-                _function_privileges(principal, schema=schema_name, name=function["name"])
-                for function in policy["functions"]
-                if function["schema"] == schema_name
+                _function_privileges(principal, schema=schema_name, name=entry["name"])
+                for entry in policy["functions"]
+                if entry["schema"] == schema_name
             )
             expected_usage = (
                 principal_name == "migrator" or has_relation_grant or has_function_grant
@@ -1415,12 +1415,11 @@ def apply_database_access_policy(
                     for object_schema, object_name, kind in inventory
                     if object_schema == schema_name
                 )
-                has_function_grant = any(
-                    _function_privileges(principal, schema=schema_name, name=function["name"])
-                    for function in policy["functions"]
-                    if function["schema"] == schema_name
-                )
-                if has_object_grant or has_function_grant:
+                if has_object_grant or any(
+                    _function_privileges(principal, schema=schema_name, name=entry["name"])
+                    for entry in policy["functions"]
+                    if entry["schema"] == schema_name
+                ):
                     connection.execute(
                         sql.SQL("GRANT USAGE ON SCHEMA {} TO {}").format(
                             schema_identifier,

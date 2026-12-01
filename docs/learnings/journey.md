@@ -1,5 +1,58 @@
 # Implementation journey
 
+## Current position — 2026-12-01 — Reconcile ingestion with the canonical CI baseline
+
+The user authorized resolving the six overlaps with consolidated e668d7cd, preserving both
+branches, scoped checks, a normal push of codex/design-partner-ingestion-v1 and a draft PR.
+Used the existing clean isolated integration worktree after a fresh-worktree attempt hit disk
+capacity. Retained both dated learning histories, canonical CI/formatting and target function-grant
+cleanup, plus ingestion GitHub authority/code-metadata privileges. Effective ingestion policy bytes,
+all other ingestion Python semantics and both donors' historical SQL bytes are preserved in the
+merge. The incoming architecture gate then identified four internal imports in committed scheduler/
+Jira work: use the public packages and expose the same existing protocol/exception, retaining
+class implementations, transport and durable recovery behavior. The bundle
+still contains 278 migrations. No new schema, compatibility runtime, provider configuration or
+live workload change is part of this reconciliation. Think stays disabled; prior live/embedding,
+cloud/domain and employee-access deferrals remain. Qualification results and publication status
+are recorded in docs/reports/ingestion-consolidated-reconciliation-20261201.md.
+
+Executed proof: 249 mandatory consolidation/mutation cases passed; 39 database/role cases and
+58 retrieval/package cases passed. Scheduler/Jira public-import checks passed26/27 initially;
+the remaining non-owner pipeline finished its assertions but hit the zero-client cleanup check.
+That isolated case passes on both parent and candidate rerun; retain the intermittent failure,
+without weakening guards or claiming lower failure incidence. Architecture has zero new violations
+against its unchanged532-item baseline. Contracts, reviewed109-guarantee custody, scoped lint/format,
+lock and whitespace checks pass. All38 workload specifications are unchanged. Completed synthetic
+copy and wheel environment retired only after proof and identity/client checks; receipts retained.
+Candidate is ready for the requested normal branch push and draft PR; CI and owner review remain
+separate, and this does not close live source/embedding/production qualifications.
+
+## 2026-11-24 — Canonical CI blocks new regressions while exposing inherited debt
+
+Current position: the `current` workflow is split into independently bounded static/package,
+provider-free backend, frontend and WhatsApp jobs and runs for pull requests plus updates to `main`
+or the temporary canonical branch. It uses ordinary GitHub-hosted Actions and needs no GitHub plan
+upgrade. `test-current` now names the reviewed consolidation behavior gate; the exhaustive suite
+remains available as `test-all`. Canonical Ruff and Prettier output is applied once so formatting is
+an executable gate rather than an inherited failure.
+
+Requirement→affected paths→proof: the static job covers consolidation custody, formatting, lint,
+typing, the exact 532-occurrence architecture debt ratchet, contracts and installed-wheel contents.
+The provider-free current-behavior target passes with stale authority-count and standalone-contact
+fixtures corrected to the active runtime contract. The reproducible frontend inventory collects 675
+tests: 650 pass and exactly 25 reviewed failures remain; a new failure, a stale failure entry or a
+lower collection count fails. Its production build passes. PostgreSQL migrations and all 32
+WhatsApp gateway tests pass. GitHub execution, human review and merge remain pending; local checks
+do not claim live-model quality, provider qualification or production operation.
+
+Lifecycle accounting: added two exact debt baselines and the frontend ratchet; modified the current
+workflow, Make targets, formatter configuration, affected proof fixtures and engineering records.
+Superseded the single serial 30-minute workflow and the ambiguous exhaustive `test-current` alias.
+Retired no runtime, schema, migration, receipt or historical proof. Preserved the exhaustive/raw
+test commands and all active production paths. Cleanup of 532 architecture occurrences, 25 frontend
+failures, the developer-owned prototype fixture and eventual exhaustive-suite promotion remains
+explicitly deferred in `todo.md`.
+
 ## 2026-11-23 — Reconciled ingestion against consolidated; publication qualification
 
 Checkpointed current ingestion as b98012f0 and resolved all 11 conflict paths in an isolated

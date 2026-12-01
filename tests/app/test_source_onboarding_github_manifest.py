@@ -121,9 +121,7 @@ def test_manifest_flow_derives_app_owner_and_generated_credentials() -> None:
     coordinator = _coordinator(opener=opener)
 
     start = coordinator.begin(organization_login="atlas")
-    assert start.registration_url == (
-        "https://github.com/organizations/atlas/settings/apps/new"
-    )
+    assert start.registration_url == ("https://github.com/organizations/atlas/settings/apps/new")
     assert start.state == "one-use-manifest-state"
     assert json.loads(start.manifest_json) == {
         "default_events": [
@@ -146,9 +144,7 @@ def test_manifest_flow_derives_app_owner_and_generated_credentials() -> None:
         },
         "name": "Fyralis Atlas",
         "public": False,
-        "redirect_url": (
-            "https://fyralis.example/sources/github/setup/manifest/callback"
-        ),
+        "redirect_url": ("https://fyralis.example/sources/github/setup/manifest/callback"),
         "url": "https://fyralis.example",
     }
 
@@ -165,9 +161,7 @@ def test_manifest_flow_derives_app_owner_and_generated_credentials() -> None:
     assert request.get_method() == "POST"
     assert request.data == b""
     assert timeout == 30
-    assert unquote(urlsplit(request.full_url).path) == (
-        "/app-manifests/temporary/code/conversions"
-    )
+    assert unquote(urlsplit(request.full_url).path) == ("/app-manifests/temporary/code/conversions")
     assert request.headers["X-github-api-version"] == "2022-11-28"
 
     with pytest.raises(GitHubAppManifestError, match="already used"):

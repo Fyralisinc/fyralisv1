@@ -64,8 +64,20 @@ def setup(tmp_path, monkeypatch):
 def test_active_backend_snapshot_survives_rejection_and_explicit_retirement(tmp_path, monkeypatch):
     metadata, admin = setup(tmp_path, monkeypatch)
     instant = datetime.now(UTC)
-    admin.clients = [(82, "client backend", "qa-owned-client", "idle", "Client", "ClientRead",
-                      instant, None, instant, instant)]
+    admin.clients = [
+        (
+            82,
+            "client backend",
+            "qa-owned-client",
+            "idle",
+            "Client",
+            "ClientRead",
+            instant,
+            None,
+            instant,
+            instant,
+        )
+    ]
     with pytest.raises(AssertionError, match="retirement blocked"):
         harness.retire(tmp_path)
     (receipt,) = tmp_path.glob("retirement-blocked-*.json")
@@ -75,17 +87,35 @@ def test_active_backend_snapshot_survives_rejection_and_explicit_retirement(tmp_
     assert diagnostic["database"] == metadata["database"]
     assert diagnostic["expected_oid"] == metadata["oid"]
     assert diagnostic["backends"][0] == {
-        "pid": 82, "backend_type": "client backend", "application_name": "qa-owned-client",
-        "state": "idle", "wait_event_type": "Client", "wait_event": "ClientRead",
-        "backend_start": str(instant), "xact_start": None, "query_start": str(instant),
+        "pid": 82,
+        "backend_type": "client backend",
+        "application_name": "qa-owned-client",
+        "state": "idle",
+        "wait_event_type": "Client",
+        "wait_event": "ClientRead",
+        "backend_start": str(instant),
+        "xact_start": None,
+        "query_start": str(instant),
         "database_now": str(instant),
     }
     assert not admin.dropped and not (tmp_path / "retired.json").exists()
 
     # Other backend types also block; do not assume that an unobserved old failure
     # was autovacuum or silently remove non-client backends from the guard.
-    admin.clients = [(83, "autovacuum worker", "", "active", "IO", "DataFileRead",
-                      instant, instant, instant, instant)]
+    admin.clients = [
+        (
+            83,
+            "autovacuum worker",
+            "",
+            "active",
+            "IO",
+            "DataFileRead",
+            instant,
+            instant,
+            instant,
+            instant,
+        )
+    ]
     with pytest.raises(AssertionError, match="retirement blocked"):
         harness.retire(tmp_path)
     assert len(list(tmp_path.glob("retirement-blocked-*.json"))) == 2

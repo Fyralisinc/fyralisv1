@@ -119,8 +119,12 @@ def install_production_style_decisions(
     for key, spec in descriptions.items():
         suffix = hashlib.sha256(
             json.dumps(
-                [str(principal.tenant_id), str(principal.principal_id),
-                 str(seed.actor.object_id), goal_ids[key]],
+                [
+                    str(principal.tenant_id),
+                    str(principal.principal_id),
+                    str(seed.actor.object_id),
+                    goal_ids[key],
+                ],
                 separators=(",", ":"),
             ).encode()
         ).hexdigest()[:24]

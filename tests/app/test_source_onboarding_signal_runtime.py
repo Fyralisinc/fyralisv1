@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import hashlib
 import json
-import tempfile
-import sys
 import os
 import socket
 import stat
+import sys
+import tempfile
 import time
 import uuid
 from pathlib import Path
@@ -183,7 +183,10 @@ def signal_socket():
         yield Path(directory) / "rpc.sock"
 
 
-@pytest.mark.skipif(sys.platform != "linux", reason="Signal daemon authority requires Linux /run or /var/run; no runtime guard is weakened")
+@pytest.mark.skipif(
+    sys.platform != "linux",
+    reason="Signal daemon authority requires Linux /run or /var/run; no runtime guard is weakened",
+)
 def test_signal_runtime_links_inventories_canaries_activates_and_recovers(
     tmp_path: Path,
 ) -> None:
@@ -209,12 +212,15 @@ def test_signal_runtime_links_inventories_canaries_activates_and_recovers(
             time.sleep(0.01)
         else:
             raise AssertionError("linked-device fixture did not complete")
-        assert _post(
-            runtime.mounted_app,
-            "/selection",
-            "csrf",
-            conversation_id=["group:Z3JvdXAtMQ==", f"recipient:{CONTACT}"],
-        ).status == 303
+        assert (
+            _post(
+                runtime.mounted_app,
+                "/selection",
+                "csrf",
+                conversation_id=["group:Z3JvdXAtMQ==", f"recipient:{CONTACT}"],
+            ).status
+            == 303
+        )
         assert _post(runtime.mounted_app, "/canary", "csrf").status == 303
         assert runtime.binding.lifecycle.snapshot.canary_item_count == 2
         assert _post(runtime.mounted_app, "/ready", "csrf").status == 303

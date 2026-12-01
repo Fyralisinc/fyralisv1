@@ -41,9 +41,7 @@ def _authority(
                 display_name=f"channel-{channel_id.casefold()}",
                 access=AccessLabel(
                     tenant_id=tenant_id,
-                    required_compartments=frozenset(
-                        {"engineering", f"slack.channel:{channel_id}"}
-                    ),
+                    required_compartments=frozenset({"engineering", f"slack.channel:{channel_id}"}),
                 ),
             )
             for channel_id in public_ids
@@ -114,9 +112,7 @@ def test_exact_slack_authority_restarts_and_derives_evidence_authority(
 
     store.record(authority, recorded_at=NOW)
     store.record(authority, recorded_at=NOW)
-    loaded = PostgresSlackInstallationAuthorityStore(connection_factory).load(
-        _assertion(authority)
-    )
+    loaded = PostgresSlackInstallationAuthorityStore(connection_factory).load(_assertion(authority))
 
     assert loaded == authority
     trusted = trusted_slack_authority_v1(loaded)
@@ -130,8 +126,7 @@ def test_exact_slack_authority_restarts_and_derives_evidence_authority(
     )
     with connection_factory() as connection:
         payload = connection.execute(
-            "SELECT authority_payload::text "
-            "FROM connector_runtime.slack_installation_authorities"
+            "SELECT authority_payload::text FROM connector_runtime.slack_installation_authorities"
         ).fetchone()
     assert payload is not None
     assert "secret://" not in payload[0]
@@ -225,8 +220,7 @@ def test_corrupt_slack_authority_digest_fails_closed(connection_factory) -> None
     store.record(authority, recorded_at=NOW)
     with connection_factory() as connection, connection.transaction():
         connection.execute(
-            "UPDATE connector_runtime.slack_installation_authorities "
-            "SET authority_digest = %s",
+            "UPDATE connector_runtime.slack_installation_authorities SET authority_digest = %s",
             ("f" * 64,),
         )
 

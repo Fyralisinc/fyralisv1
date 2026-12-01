@@ -24,10 +24,12 @@ class FreshnessModel(ScientificModel):
         ids = resume_seed_ids or select(self.discover_learning(request))
         question = prepare(ids[0])
         output = LearningHypothesisOutput(
-            decision="no_candidate", reason="Retain unresolved inquiry.",
+            decision="no_candidate",
+            reason="Retain unresolved inquiry.",
             capability_review=(
                 capability_review(question.current())
-                if question.current().capability_review_required else None
+                if question.current().capability_review_required
+                else None
             ),
         )
         if resume_seed_ids:

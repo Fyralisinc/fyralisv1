@@ -137,33 +137,39 @@ def validate_preparation(
                 step.key for step in steps if check.exact_write.write_tool in step.tools
             )
             if (
-                not check.resources or write is None or write.effect != "write"
-                or write.connection_id != tool.connection_id or len(writers) != 1
+                not check.resources
+                or write is None
+                or write.effect != "write"
+                or write.connection_id != tool.connection_id
+                or len(writers) != 1
                 or not any(
                     check.tool in step.tools and order[step.key] > order[writers[0]]
                     for step in steps
                 )
             ):
-                raise ValueError("Exact readback needs one preceding write and the same scoped account")
+                raise ValueError(
+                    "Exact readback needs one preceding write and the same scoped account"
+                )
             requirements = {r.step_key: r.depends_on for r in template.step_requirements}
             prerequisites: dict[str, set[str]] = {}
             for step in steps:
                 parents = requirements.get(step.key, ())
-                prerequisites[step.key] = set(parents).union(
-                    *(prerequisites[p] for p in parents)
-                )
+                prerequisites[step.key] = set(parents).union(*(prerequisites[p] for p in parents))
             if not any(
-                check.tool in step.tools and writers[0] in prerequisites[step.key]
-                for step in steps
+                check.tool in step.tools and writers[0] in prerequisites[step.key] for step in steps
             ):
                 raise ValueError("Exact readback must depend on its write step")
             read_schema = json.loads(tool.output_schema_json)
             for field in check.exact_write.fields:
                 write_schema = json.loads(
-                    write.input_schema_json if field.source == "arguments" else write.output_schema_json
+                    write.input_schema_json
+                    if field.source == "arguments"
+                    else write.output_schema_json
                 )
                 expected = PreparationSchemaValidation.schema_at(write_schema, field.source_pointer)
-                observed = PreparationSchemaValidation.schema_at(read_schema, field.readback_pointer)
+                observed = PreparationSchemaValidation.schema_at(
+                    read_schema, field.readback_pointer
+                )
                 if not PreparationSchemaValidation.schema_compatible(
                     expected, observed, write_schema, read_schema
                 ):

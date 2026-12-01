@@ -17,17 +17,16 @@ def test_passage_locator_maps_one_same_word_mention_to_raw_source() -> None:
     assert locate_surface(source, passages[0], "fluid") == (25, 30)
     with pytest.raises(PassageLocationError, match="ambiguous"):
         locate_surface(source, passages[0], "Circle")
-    assert source[slice(*locate_surface(source, passages[0], "Circle", occurrence=2))] == (
-        "Circle"
-    )
+    assert source[slice(*locate_surface(source, passages[0], "Circle", occurrence=2))] == ("Circle")
 
 
 def test_unique_source_support_excerpt_disambiguates_repeated_mention() -> None:
     source = "Agora may sign.\n\nLater, Agora signed the term sheet."
     passage = issue_passages("S1", source)[0]
-    assert locate_surface(
-        source, passage, "Agora", support_quotes=("Later, Agora signed",)
-    ) == (source.rindex("Agora"), source.rindex("Agora") + 5)
+    assert locate_surface(source, passage, "Agora", support_quotes=("Later, Agora signed",)) == (
+        source.rindex("Agora"),
+        source.rindex("Agora") + 5,
+    )
     with pytest.raises(PassageLocationError, match="ambiguous"):
         locate_surface(source, passage, "Agora", support_quotes=("Agora",))
     with pytest.raises(PassageLocationError, match="ambiguous"):
@@ -35,9 +34,15 @@ def test_unique_source_support_excerpt_disambiguates_repeated_mention() -> None:
     with pytest.raises(PassageLocationError, match="ambiguous"):
         locate_surface(source, passage, "Agora", support_quotes=(source,))
     with pytest.raises(PassageLocationError, match="ambiguous"):
-        locate_surface(source, passage, "Agora", support_quotes=(
-            "Agora may sign.", "Later, Agora signed",
-        ))
+        locate_surface(
+            source,
+            passage,
+            "Agora",
+            support_quotes=(
+                "Agora may sign.",
+                "Later, Agora signed",
+            ),
+        )
 
 
 def test_exact_support_can_select_an_adjacent_issued_passage() -> None:
@@ -46,12 +51,16 @@ def test_exact_support_can_select_an_adjacent_issued_passage() -> None:
     assert locate_supported_surface(
         source, (first, second), "Nick Vanek", ("Nick Vanek's perspective",)
     ) == (source.index("Nick Vanek"), source.index("Nick Vanek") + 10)
-    assert locate_supported_surface(
-        source, (first,), "Nick Vanek", ("Nick Vanek's perspective",)
-    ) is None
-    assert locate_supported_surface(
-        source, (first, second), "Nick Vanek", ("Nick Varek's perspective",)
-    ) is None
+    assert (
+        locate_supported_surface(source, (first,), "Nick Vanek", ("Nick Vanek's perspective",))
+        is None
+    )
+    assert (
+        locate_supported_surface(
+            source, (first, second), "Nick Vanek", ("Nick Varek's perspective",)
+        )
+        is None
+    )
 
 
 def test_support_cannot_choose_repeated_or_conflicting_mentions() -> None:
@@ -62,7 +71,9 @@ def test_support_cannot_choose_repeated_or_conflicting_mentions() -> None:
     distinct_passages = issue_passages("S2", distinct)
     with pytest.raises(PassageLocationError, match="conflicting"):
         locate_supported_surface(
-            distinct, distinct_passages, "Agora",
+            distinct,
+            distinct_passages,
+            "Agora",
             ("Agora maybe agreed.", "Agora denied."),
         )
 
@@ -140,12 +151,14 @@ def test_ambiguous_surface_issues_source_bound_choices_without_position_counting
     assert set(chosen) == {"choice", "text", "context"}
     assert "occurrence" not in chosen and "start" not in chosen
     assert locate_surface(source, passage, "Circle", choice=chosen["choice"]) == (
-        source.rindex("Circle"), source.rindex("Circle") + len("Circle")
+        source.rindex("Circle"),
+        source.rindex("Circle") + len("Circle"),
     )
     # Identical replay/reconstructed passage resolves the identical raw source span.
     rebuilt = issue_passages("S4", source)[0]
     assert locate_surface(source, rebuilt, "circle", choice=chosen["choice"]) == (
-        source.rindex("Circle"), source.rindex("Circle") + len("Circle")
+        source.rindex("Circle"),
+        source.rindex("Circle") + len("Circle"),
     )
     with pytest.raises(PassageLocationError, match="not issued"):
         locate_surface(source, passage, "Later", choice=chosen["choice"])
@@ -155,8 +168,10 @@ def test_ambiguous_surface_issues_source_bound_choices_without_position_counting
         locate_surface(source + " changed", passage, "Circle", choice=chosen["choice"])
     with pytest.raises(PassageLocationError, match="not issued"):
         locate_surface(
-            source + " changed", issue_passages("S4", source + " changed")[0],
-            "Circle", choice=chosen["choice"],
+            source + " changed",
+            issue_passages("S4", source + " changed")[0],
+            "Circle",
+            choice=chosen["choice"],
         )
     with pytest.raises(PassageLocationError, match="without a legacy occurrence"):
         locate_surface(source, passage, "Circle", choice=chosen["choice"], occurrence=2)
@@ -170,9 +185,11 @@ def test_explicit_choice_wins_over_conflicting_support_hint_and_bounded_choices_
     assert failure.value.total_matches == 12 and failure.value.choices_truncated
     assert len(failure.value.choices) == 8
     chosen = failure.value.choices[0]["choice"]
-    assert locate_surface(source, passage, "Circle", choice=chosen,
-                          support_quotes=("Circle report 7.",)) == (0, 6)
+    assert locate_surface(
+        source, passage, "Circle", choice=chosen, support_quotes=("Circle report 7.",)
+    ) == (0, 6)
     # A meaningful unique source excerpt selects a later unlisted mention, without counting.
     assert locate_surface(source, passage, "Circle", support_quotes=("Circle report 11.",)) == (
-        source.index("Circle report 11."), source.index("Circle report 11.") + 6,
+        source.index("Circle report 11."),
+        source.index("Circle report 11.") + 6,
     )

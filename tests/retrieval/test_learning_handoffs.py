@@ -78,13 +78,17 @@ def test_bare_issued_evidence_read_corrects_unknown_reference_without_topical_pa
         evidence_ledger, tenant, source="basis", item="one", content="The exact original."
     )
     commit_evidence(
-        evidence_ledger, tenant, source="basis", item="distractor",
+        evidence_ledger,
+        tenant,
+        source="basis",
+        item="distractor",
         content="Evidence evidence evidence for another unrelated record.",
     )
     cutoff = snapshot(retrieval, tenant)
     reference = make_run_handle(tenant, cutoff, HandleKind.EVIDENCE, str(source.evidence_id))
     anchors = SearchAnchorSet(
-        mode=BootstrapMode.ANSWER, shown_handles=(reference,),
+        mode=BootstrapMode.ANSWER,
+        shown_handles=(reference,),
         shown_evidence_handles=(reference,),
     )
     with pytest.raises(RetrievalHandleError, match="issued Evidence"):
@@ -107,14 +111,18 @@ def test_bare_evidence_reference_does_not_grant_source_read_authority(
 ):
     cutoff = snapshot(retrieval, tenant) if restriction == "future" else None
     source = commit_evidence(
-        evidence_ledger, TenantId("another") if restriction == "other_tenant" else tenant,
-        source="basis", item="restricted", content="Restricted exact original.",
+        evidence_ledger,
+        TenantId("another") if restriction == "other_tenant" else tenant,
+        source="basis",
+        item="restricted",
+        content="Restricted exact original.",
         compartments=frozenset({"secret"}) if restriction == "private" else frozenset(),
     )
     cutoff = cutoff or snapshot(retrieval, tenant)
     reference = make_run_handle(tenant, cutoff, HandleKind.EVIDENCE, str(source.evidence_id))
     anchors = SearchAnchorSet(
-        mode=BootstrapMode.ANSWER, shown_handles=(reference,),
+        mode=BootstrapMode.ANSWER,
+        shown_handles=(reference,),
         shown_evidence_handles=(reference,),
     )
     result = search(retrieval, tenant, cutoff, "evidence:" + reference.token, anchors)

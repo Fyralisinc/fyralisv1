@@ -174,8 +174,11 @@ def _prepare_state_history_text(
 ) -> _PreparedStateHistoryText:
     """Prepare content only; neither this value nor its reuse grants read authority."""
     ordered = tuple(sorted(candidates, key=lambda item: item.state_version))
-    if (previous is not None and previous.current_state == current_state
-            and previous.candidates == ordered):
+    if (
+        previous is not None
+        and previous.current_state == current_state
+        and previous.candidates == ordered
+    ):
         return previous
     old_text = (
         {item.state_version: item.summary for item in previous.candidates} if previous else {}
@@ -198,7 +201,8 @@ def _prepare_state_history_text(
             previous.candidate_tokens[item.state_version]
             if previous is not None and old_text.get(item.state_version) == item.summary
             else shared_tokens(item.summary)
-        ) for item in ordered
+        )
+        for item in ordered
     }
     current_tokens = (
         previous.current_tokens
@@ -212,21 +216,31 @@ def _prepare_state_history_text(
     )
     normalized = {
         item.state_version: (
-            None if candidate_tokens[item.state_version]
-            and candidate_tokens[item.state_version] <= current_tokens else
-            previous.normalized_candidates[item.state_version]
-            if previous is not None and old_text.get(item.state_version) == item.summary
-            and previous.normalized_candidates[item.state_version] is not None else
-            normalized_current if item.summary == current_state else _normalized(item.summary)
-        ) for item in ordered
+            None
+            if candidate_tokens[item.state_version]
+            and candidate_tokens[item.state_version] <= current_tokens
+            else previous.normalized_candidates[item.state_version]
+            if previous is not None
+            and old_text.get(item.state_version) == item.summary
+            and previous.normalized_candidates[item.state_version] is not None
+            else normalized_current
+            if item.summary == current_state
+            else _normalized(item.summary)
+        )
+        for item in ordered
     }
     common = (
         frozenset.intersection(current_tokens, *candidate_tokens.values())
-        if ordered else frozenset()
+        if ordered
+        else frozenset()
     )
     return _PreparedStateHistoryText(
-        current_state=current_state, candidates=ordered, candidate_tokens=candidate_tokens,
-        normalized_candidates=normalized, current_tokens=current_tokens, common_terms=common,
+        current_state=current_state,
+        candidates=ordered,
+        candidate_tokens=candidate_tokens,
+        normalized_candidates=normalized,
+        current_tokens=current_tokens,
+        common_terms=common,
         normalized_current=normalized_current,
         candidate_set_digest=_digest([item.model_dump(mode="json") for item in ordered]),
     )
@@ -242,14 +256,21 @@ def select_same_object_state_history(
 ) -> StateHistorySelectionReceipt:
     """Select at most two lexical anchors and their bounded adjacent State windows."""
     return _select_prepared_state_history(
-        object_id=object_id, trigger=trigger, current_state=current_state,
-        candidates=candidates, config=config,
+        object_id=object_id,
+        trigger=trigger,
+        current_state=current_state,
+        candidates=candidates,
+        config=config,
     )
 
 
 def _select_prepared_state_history(
-    *, object_id: ObjectId, trigger: str, current_state: str,
-    candidates: tuple[StateHistoryCandidate, ...], config: StateHistorySelectorConfig | None = None,
+    *,
+    object_id: ObjectId,
+    trigger: str,
+    current_state: str,
+    candidates: tuple[StateHistoryCandidate, ...],
+    config: StateHistorySelectorConfig | None = None,
     prepared: _PreparedStateHistoryText | None = None,
 ) -> StateHistorySelectionReceipt:
 

@@ -385,20 +385,30 @@ def test_requested_subject_survives_long_broad_company_accounts(reverse):
     company_id = ObjectId("a-company")
     company_entries = tuple(
         _candidate(
-            f"broad-{n:03}", owner=str(company_id),
+            f"broad-{n:03}",
+            owner=str(company_id),
             dimension="Fullnode incident recovery report",
             statement="The fullnode incident recovery is unknown. " * (80 if n < 2 else 10),
-        ).entry for n in range(40)
+        ).entry
+        for n in range(40)
     )
-    company = target.model_copy(update={
-        "object_id": company_id, "canonical_name": "Company",
-        "current": target.current.model_copy(update={
-            "object_id": company_id, "active_entries": company_entries,
-        }),
-    })
-    state.object_state_snapshot = state.object_state_snapshot.model_copy(update={
-        "targets": (*state.object_state_snapshot.targets, company),
-    })
+    company = target.model_copy(
+        update={
+            "object_id": company_id,
+            "canonical_name": "Company",
+            "current": target.current.model_copy(
+                update={
+                    "object_id": company_id,
+                    "active_entries": company_entries,
+                }
+            ),
+        }
+    )
+    state.object_state_snapshot = state.object_state_snapshot.model_copy(
+        update={
+            "targets": (*state.object_state_snapshot.targets, company),
+        }
+    )
     source = state.exposure.evidence[0].evidence_id
     intents = ((source, company_id), (source, target.object_id))
     if reverse:
@@ -409,8 +419,14 @@ def test_requested_subject_survives_long_broad_company_accounts(reverse):
     assert len(requested) == 2
     assert all(owner.entries for owner in requested)
     assert 0 < sum(len(owner.entries) for owner in requested) <= 32
-    assert sum(len(entry.dimension or "") + len(entry.statement)
-               for owner in requested for entry in owner.entries) <= 8000
+    assert (
+        sum(
+            len(entry.dimension or "") + len(entry.statement)
+            for owner in requested
+            for entry in owner.entries
+        )
+        <= 8000
+    )
     # A warm repeated read is exactly the same bounded selection, not progressive disclosure.
     assert _object_local_state_contexts(selected, state) == contexts
 

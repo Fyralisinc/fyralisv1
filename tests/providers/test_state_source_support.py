@@ -286,7 +286,8 @@ def test_opened_inquiry_premise_is_qualified_before_typed_finalization():
     )
     payload["response"]["objects"] = []
     payload["response"]["investigation_assessment"] = {
-        "disposition": "open", "reason": "A material handover question remains.",
+        "disposition": "open",
+        "reason": "A material handover question remains.",
         "covered_investigation": None,
     }
     payload["response"]["open_investigations"] = [
@@ -349,17 +350,25 @@ def test_unit_equivalence_correction_preserves_attribution_and_ambiguous_tons(bi
             "15.5 ms from a separate trace. Fyralis has not inspected that original trace. "
             "The incident cause and whether this represents a speed improvement are unknown."
         )
-    current = [request.model_copy(update={
-        "evidence": (request.evidence[0].model_copy(update={"content": original}),
-                     *request.evidence[1:]),
-    })]
+    current = [
+        request.model_copy(
+            update={
+                "evidence": (
+                    request.evidence[0].model_copy(update={"content": original}),
+                    *request.evidence[1:],
+                ),
+            }
+        )
+    ]
     title = (
         "What duration comparison is supported for request R-17?"
-        if bill_unit == "milliseconds" else "What quantity comparison is supported for B-017?"
+        if bill_unit == "milliseconds"
+        else "What quantity comparison is supported for B-017?"
     )
     mistaken = (
         "The unit in '17 tonnes' is unconfirmed, so it cannot be compared with metric tonnes."
-        if bill_unit != "tons" else "A verified 1.5 metric tonne delivery shortage occurred."
+        if bill_unit != "tons"
+        else "A verified 1.5 metric tonne delivery shortage occurred."
     )
     if bill_unit == "milliseconds":
         mistaken = "Milliseconds might differ from ms, so Maya must confirm the unit definition."
@@ -367,7 +376,9 @@ def test_unit_equivalence_correction_preserves_attribution_and_ambiguous_tons(bi
     row.update(stable_question=title, current_answer=mistaken)
     checkpoints = []
     session = StateReviewSession(
-        lambda: current[0], schema=schema, require_source_support=True,
+        lambda: current[0],
+        schema=schema,
+        require_source_support=True,
         checkpoint=checkpoints.append,
     )
     pending = session.stage_issued(payload)
@@ -389,34 +400,57 @@ def test_unit_equivalence_correction_preserves_attribution_and_ambiguous_tons(bi
     corrected = original + " " + (ambiguity if bill_unit == "tons" else comparison)
     if bill_unit != "milliseconds":
         corrected += " This comparison does not verify delivery shortage, approval or payment."
-    changed = session.amend_issued({"updates": [{
-        "target": draft_choice(rejected, label=title),
-        "fields": {"current_answer": corrected},
-    }]})
+    changed = session.amend_issued(
+        {
+            "updates": [
+                {
+                    "target": draft_choice(rejected, label=title),
+                    "fields": {"current_answer": corrected},
+                }
+            ]
+        }
+    )
     assert not session.amend_issued(assessment(pending))["settled"]  # Old assessment is stale.
     assert session.amend_issued(assessment(changed))["settled"]
 
     # An explicit later source can settle genuinely ambiguous "tons" without rewriting history.
     if bill_unit == "tons":
-        current[0] = current[0].model_copy(update={"evidence": (
-            current[0].evidence[0].model_copy(update={
-                "content": original + " Clarification: this bill's tons means metric tonnes.",
-            }), *current[0].evidence[1:],
-        )})
+        current[0] = current[0].model_copy(
+            update={
+                "evidence": (
+                    current[0]
+                    .evidence[0]
+                    .model_copy(
+                        update={
+                            "content": original
+                            + " Clarification: this bill's tons means metric tonnes.",
+                        }
+                    ),
+                    *current[0].evidence[1:],
+                )
+            }
+        )
         refreshed = session.amend_issued({})
         assert not refreshed["settled"]
         corrected = current[0].evidence[0].content + " " + comparison
         corrected += " The comparison still does not verify shortage, approval or payment."
-        changed = session.amend_issued({"updates": [{
-            "target": draft_choice(refreshed, label=title),
-            "fields": {"current_answer": corrected},
-        }]})
+        changed = session.amend_issued(
+            {
+                "updates": [
+                    {
+                        "target": draft_choice(refreshed, label=title),
+                        "fields": {"current_answer": corrected},
+                    }
+                ]
+            }
+        )
         assert session.amend_issued(assessment(changed))["settled"]
 
     final = session.finalize({"result": {"done": True}})
     normalized = question_review.normalize(final, current[0])
     typed = _parse_belief_reconciliation_response(
-        current[0], json.dumps({"response": normalized["response"]}).encode(),
+        current[0],
+        json.dumps({"response": normalized["response"]}).encode(),
     )
     assert corrected in typed.model_dump_json()
     assert not typed.open_investigations  # Unit-label equivalence needs no new inquiry.
@@ -426,7 +460,9 @@ def test_unit_equivalence_correction_preserves_attribution_and_ambiguous_tons(bi
         assert "original note" in corrected and "approval and payment are unknown" in corrected
     assert payload["response"]["objects"][0]["beliefs"][0]["current_answer"] == mistaken
     restored = StateReviewSession(
-        lambda: current[0], schema=schema, require_source_support=True,
+        lambda: current[0],
+        schema=schema,
+        require_source_support=True,
         restored=copy.deepcopy(checkpoints[-1]),
     )
     assert restored.amend_issued({"updates": []})["settled"]

@@ -299,13 +299,22 @@ class NotionDataSourceIngestionService:
         )
 
     def project_managed_row(
-        self, *, installation: AcquisitionInstallationV1, authority: ManagedNotionAuthorityV2,
-        data_source_id: str, row_id: str, closing_capture_id: str,
-        entitlements: DocumentEntitlement, principal: PrincipalContext,
+        self,
+        *,
+        installation: AcquisitionInstallationV1,
+        authority: ManagedNotionAuthorityV2,
+        data_source_id: str,
+        row_id: str,
+        closing_capture_id: str,
+        entitlements: DocumentEntitlement,
+        principal: PrincipalContext,
     ) -> tuple[NotionDocumentProjectionReceiptV1, ...]:
         return self.project_managed_latest(
-            installation=installation, authority=authority, data_source_id=data_source_id,
-            entitlements=entitlements, principal=principal,
+            installation=installation,
+            authority=authority,
+            data_source_id=data_source_id,
+            entitlements=entitlements,
+            principal=principal,
             _row_observation=(canonical_notion_object_id(row_id), closing_capture_id),
         )
 
@@ -363,9 +372,11 @@ class NotionDataSourceIngestionService:
             row_id, closing_capture_id = row_observation
             prefix = f"data_source/{canonical_data_source_id}/page/{row_id}/"
             attempts = self.acquisition.completed_current_member_attempts(
-                installation, cycle_resource_id=f"data_source/{canonical_data_source_id}/query",
+                installation,
+                cycle_resource_id=f"data_source/{canonical_data_source_id}/query",
                 schema_resource_id=f"data_source/{canonical_data_source_id}/schema",
-                member_resource_prefix=prefix, closing_resource_id=prefix + "metadata",
+                member_resource_prefix=prefix,
+                closing_resource_id=prefix + "metadata",
                 closing_capture_id=closing_capture_id,
             )
         else:
@@ -382,8 +393,11 @@ class NotionDataSourceIngestionService:
                 )
             receipts.append(attempt.receipt)
         captures = load_notion_v3_capture_receipts(tuple(receipts), objects=self.objects)
-        prepared: (ManagedNotionPreparedDataSourceWindowV2
-                   | ManagedNotionPreparedRowObservationV1 | NotionPreparedDataSourceWindowV1)
+        prepared: (
+            ManagedNotionPreparedDataSourceWindowV2
+            | ManagedNotionPreparedRowObservationV1
+            | NotionPreparedDataSourceWindowV1
+        )
         coverage: list[NotionCoverageIssueV1] = []
         observations: list[tuple[str, RawCustodyReceiptV3, tuple[NotionCoverageIssueV1, ...]]] = []
         if managed_authority is not None:
@@ -391,12 +405,15 @@ class NotionDataSourceIngestionService:
                 raise ValueError(
                     "Notion managed row coverage requires its native visibility owner and grant"
                 )
-            managed_prepared: (ManagedNotionPreparedDataSourceWindowV2
-                               | ManagedNotionPreparedRowObservationV1)
+            managed_prepared: (
+                ManagedNotionPreparedDataSourceWindowV2 | ManagedNotionPreparedRowObservationV1
+            )
             if row_observation is not None:
                 managed_prepared = prepare_managed_notion_row_observation_from_v3_v1(
-                    captures, authority=managed_authority,
-                    data_source_id=canonical_data_source_id, row_id=row_observation[0],
+                    captures,
+                    authority=managed_authority,
+                    data_source_id=canonical_data_source_id,
+                    row_id=row_observation[0],
                 )
             else:
                 managed_prepared = prepare_managed_notion_data_source_capture_from_v3_v2(

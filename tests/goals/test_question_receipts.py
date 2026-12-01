@@ -44,6 +44,7 @@ def test_release_receipt_search_closure_and_zero_provider_cache_read(
     )
     assert len(released.receipt.inputs.contexts) > 1
     calls = len(provider.requests)
+
     def no_read_acquisition(*args, **kwargs):
         raise AssertionError("Saved answer reauthorization must not select new search results")
 
@@ -91,9 +92,9 @@ def test_receipt_answer_and_view_binding(connection_factory):
     )
     with pytest.raises(QuestionNotAnswered, match="does not match"):
         app.answering.reauthorize(other, released)
-    unknown_version = released.model_copy(update={
-        "receipt": released.receipt.model_copy(update={"version": 4})
-    })
+    unknown_version = released.model_copy(
+        update={"receipt": released.receipt.model_copy(update={"version": 4})}
+    )
     with pytest.raises(QuestionNotAnswered, match="does not match"):
         app.answering.reauthorize(request.principal, unknown_version)
 
@@ -250,9 +251,9 @@ def test_recovered_coverage_reads_both_legacy_receipts_and_keeps_v2_strict(
             issued = app.answering.ask_with_receipt(
                 request.model_copy(update={"question_run_id": RunId(run)})
             )
-            return issued.model_copy(update={
-                "receipt": issued.receipt.model_copy(update={"version": 1})
-            })
+            return issued.model_copy(
+                update={"receipt": issued.receipt.model_copy(update={"version": 1})}
+            )
 
     before_failure = issue_legacy("before-failure")
     calls_before_replay = len(provider.requests)
@@ -260,16 +261,19 @@ def test_recovered_coverage_reads_both_legacy_receipts_and_keeps_v2_strict(
     assert replay.answer.replayed
     assert len(provider.requests) == calls_before_replay
     added = commit_evidence(
-        app.evidence, request.tenant_id, source="receipt-recovery", item="original",
+        app.evidence,
+        request.tenant_id,
+        source="receipt-recovery",
+        item="original",
         content="A retained unrelated processing failure needs explicit recovery.",
     )
     # Claim this exact route rather than the fixture's other unsettled inputs.
     with connection_factory() as conn:
-        event_id, = conn.execute(
+        (event_id,) = conn.execute(
             "SELECT event_id FROM evidence.route_outbox WHERE tenant_id=%s AND evidence_id=%s",
             (str(request.tenant_id), str(added.evidence_id)),
         ).fetchone()
-    original, = app.evidence.claim_outbox_events(
+    (original,) = app.evidence.claim_outbox_events(
         request.tenant_id, (event_id,), "original", instant + timedelta(days=3650)
     )
     job = begin_processing(
@@ -284,7 +288,7 @@ def test_recovered_coverage_reads_both_legacy_receipts_and_keeps_v2_strict(
     )
     with pytest.raises(QuestionCoverageChanged):
         app.answering.reauthorize(request.principal, before_failure)
-    replacement, = app.evidence.claim_outbox_events(
+    (replacement,) = app.evidence.claim_outbox_events(
         request.tenant_id, routes, "repair", instant + timedelta(days=3650)
     )
     batch = begin_processing(
@@ -304,9 +308,13 @@ def test_recovered_coverage_reads_both_legacy_receipts_and_keeps_v2_strict(
         app.answering.reauthorize(request.principal, saved)
 
     # A v2 receipt cannot opt into original accounting.
-    forged = current.model_copy(update={
-        "receipt": current.receipt.model_copy(update={"coverage": after_failure.receipt.coverage})
-    })
+    forged = current.model_copy(
+        update={
+            "receipt": current.receipt.model_copy(
+                update={"coverage": after_failure.receipt.coverage}
+            )
+        }
+    )
     with pytest.raises(QuestionCoverageChanged):
         app.answering.reauthorize(request.principal, forged)
 
@@ -314,7 +322,7 @@ def test_recovered_coverage_reads_both_legacy_receipts_and_keeps_v2_strict(
     cited = {c.evidence_id for s in after_failure.answer.segments for c in s.citations}
     uncited = next(e for e in after_failure.receipt.evidence_ids if e not in cited)
     with connection_factory() as conn:
-        access, = conn.execute(
+        (access,) = conn.execute(
             "SELECT access_compartments FROM evidence.items WHERE tenant_id=%s AND evidence_id=%s",
             (str(request.tenant_id), str(uncited)),
         ).fetchone()
@@ -339,7 +347,10 @@ def test_recovered_coverage_reads_both_legacy_receipts_and_keeps_v2_strict(
     def concurrent_change(*args, **kwargs):
         verifier(*args, **kwargs)
         commit_evidence(
-            app.evidence, request.tenant_id, source="new-pending", item="unrelated",
+            app.evidence,
+            request.tenant_id,
+            source="new-pending",
+            item="unrelated",
             content="A genuinely unfinished source arrived during the saved read.",
         )
 

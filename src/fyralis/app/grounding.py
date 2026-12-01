@@ -56,6 +56,15 @@ class _GroundingEvidenceReader:
     ) -> Evidence | None:
         return self._ledger.get_for_grounding(tenant_id, evidence_id, principal)
 
+    def source_locators(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> dict[EvidenceId, str]:
+        return {
+            item.evidence_id: item.candidate.source_locator
+            for evidence_id in dict.fromkeys(evidence_ids)
+            if (item := self.get(tenant_id, evidence_id, principal)) is not None
+        }
+
     def through_sequence(
         self, tenant_id: TenantId, maximum_sequence: int, principal: PrincipalContext
     ) -> tuple[Evidence, ...]:

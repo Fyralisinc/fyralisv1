@@ -56,18 +56,18 @@ def _choose_missing_subject(packet):
     uncovered = _terms(packet["CURRENT_USER_MESSAGE"]) - _terms(known + " " + labels)
     unread = [lead for lead in packet["source_leads"] if lead["unread_original_references"]]
     assert unread
-    chosen = max(unread, key=lambda lead: len(
-        set(lead.get("matched_query_terms", ())) & uncovered
-    ))
+    chosen = max(unread, key=lambda lead: len(set(lead.get("matched_query_terms", ())) & uncovered))
     assert set(chosen.get("matched_query_terms", ())) & uncovered
     return chosen
 
 
 def _choice_turn():
     request = source_turn()
-    original = request.context.visible_evidence[0].model_copy(update={
-        "content": "Atlas AI SRE bot is reported Done; end-to-end acceptance remains unverified.",
-    })
+    original = request.context.visible_evidence[0].model_copy(
+        update={
+            "content": "Atlas AI SRE bot is reported Done; end-to-end acceptance remains unverified.",
+        }
+    )
     entries = []
     for index in range(19):
         if index == 0:
@@ -82,28 +82,43 @@ def _choice_turn():
         else:
             question = f"What did the {PREMISE} record about internal archive {index}?"
             references = (RunHandle(kind=HandleKind.EVIDENCE, token=f"archive-{index}"),)
-        entries.append(ObjectLocalStateEntryContext(
-            entry=ObjectLocalStateEntryHandle(token=f"choice-{index}"),
-            entry_version_id=f"choice-{index}-v1", dimension=question,
-            statement=f"The {PREMISE} says the work is definitely accepted and published.",
-            supporting_evidence_handles=references, support_evidence_count=len(references),
-        ))
-    return request.model_copy(update={
-        "question_user_message": QUESTION,
-        "context": request.context.model_copy(update={
-            "visible_evidence": (original,),
-            "trigger": request.context.trigger.model_copy(update={"question": QUESTION}),
-        }),
-        "object_local_states": (ObjectLocalStateContext(
-            object_handle=request.context.resolved_objects[0].handle, entries=tuple(entries),
-        ),),
-        "question_state_entry_version_ids": tuple(entry.entry_version_id for entry in entries),
-        "state_discovery_leads": (QuestionStateDiscoveryLead(
-            entry_version_id="outside-selected-v1",
-            question=f"Which permissionless-challenging fact did the {PREMISE} assert?",
-            original_references=(RunHandle(kind=HandleKind.EVIDENCE, token="outside-original"),),
-        ),),
-    })
+        entries.append(
+            ObjectLocalStateEntryContext(
+                entry=ObjectLocalStateEntryHandle(token=f"choice-{index}"),
+                entry_version_id=f"choice-{index}-v1",
+                dimension=question,
+                statement=f"The {PREMISE} says the work is definitely accepted and published.",
+                supporting_evidence_handles=references,
+                support_evidence_count=len(references),
+            )
+        )
+    return request.model_copy(
+        update={
+            "question_user_message": QUESTION,
+            "context": request.context.model_copy(
+                update={
+                    "visible_evidence": (original,),
+                    "trigger": request.context.trigger.model_copy(update={"question": QUESTION}),
+                }
+            ),
+            "object_local_states": (
+                ObjectLocalStateContext(
+                    object_handle=request.context.resolved_objects[0].handle,
+                    entries=tuple(entries),
+                ),
+            ),
+            "question_state_entry_version_ids": tuple(entry.entry_version_id for entry in entries),
+            "state_discovery_leads": (
+                QuestionStateDiscoveryLead(
+                    entry_version_id="outside-selected-v1",
+                    question=f"Which permissionless-challenging fact did the {PREMISE} assert?",
+                    original_references=(
+                        RunHandle(kind=HandleKind.EVIDENCE, token="outside-original"),
+                    ),
+                ),
+            ),
+        }
+    )
 
 
 def test_query_terms_choose_sixth_unread_group_without_derived_role_or_factual_body(provider):
@@ -137,14 +152,22 @@ def test_lead_terms_do_not_use_quoted_history_or_its_invented_role(provider, exp
         "Question: Compare permissionless-challenging write-up and AI SRE bot.\n"
         f"Answer: The {PREMISE} says publication is complete."
     )
-    request = request.model_copy(update={
-        "question_user_message": current if explicit_current else None,
-        "context": request.context.model_copy(update={
-            "trigger": request.context.trigger.model_copy(update={
-                "question": current + "\n\nReading context (earlier dialogue):\n" + dialogue,
-            }),
-        }),
-    })
+    request = request.model_copy(
+        update={
+            "question_user_message": current if explicit_current else None,
+            "context": request.context.model_copy(
+                update={
+                    "trigger": request.context.trigger.model_copy(
+                        update={
+                            "question": current
+                            + "\n\nReading context (earlier dialogue):\n"
+                            + dialogue,
+                        }
+                    ),
+                }
+            ),
+        }
+    )
     packet = _packet(provider.render_prompt(request))
     assert packet["quoted_dialogue_not_evidence"] == dialogue
     assert packet["context"]["trigger"]["question"] == current
@@ -157,7 +180,11 @@ def test_lead_terms_do_not_use_quoted_history_or_its_invented_role(provider, exp
 
 
 def test_original_hint_selects_native_search_answer_replay_and_source_withdrawal(
-    connection_factory, tenant, tmp_path, monkeypatch, record_property,
+    connection_factory,
+    tenant,
+    tmp_path,
+    monkeypatch,
+    record_property,
 ):
     commit = comparison.commit_evidence
 
@@ -176,62 +203,101 @@ def test_original_hint_selects_native_search_answer_replay_and_source_withdrawal
         schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
         assert len(prompt) + len(json.dumps(schema, ensure_ascii=False)) <= 100_000
         assert "object_local_states" not in packet and PREMISE not in prompt
-        assert all(not {"question", "excerpt", "statement"} & lead.keys()
-                   for lead in packet["source_leads"])
+        assert all(
+            not {"question", "excerpt", "statement"} & lead.keys()
+            for lead in packet["source_leads"]
+        )
         originals = packet["record_catalog"]["evidence"]
-        seen.append({"visible": [item["handle"] for item in originals],
-                     "lead_terms": [lead.get("matched_query_terms", [])
-                                    for lead in packet["source_leads"]]})
+        seen.append(
+            {
+                "visible": [item["handle"] for item in originals],
+                "lead_terms": [
+                    lead.get("matched_query_terms", []) for lead in packet["source_leads"]
+                ],
+            }
+        )
         if len(seen) == 1:
             assert any("AI SRE bot" in item["content"] for item in originals)
             assert not any("permissionless note" in item["content"] for item in originals)
             lead = _choose_missing_subject(packet)
             assert {"permissionless", "challenging"} <= set(lead["matched_query_terms"])
             chosen_references.append(lead["unread_original_references"][0])
-            wire = {"calls": [{"tool": "search_memory", "questions": [
-                "evidence:" + chosen_references[0],
-            ]}]}
+            wire = {
+                "calls": [
+                    {
+                        "tool": "search_memory",
+                        "questions": [
+                            "evidence:" + chosen_references[0],
+                        ],
+                    }
+                ]
+            }
         else:
             assert len(seen) == 2
             note = next(item for item in originals if item["handle"] == chosen_references[0])
             assert "permissionless note" in note["content"]
             sre = next(item for item in originals if "AI SRE bot" in item["content"])
-            wire = {"calls": [{
-                "tool": "answer",
-                "message_interpretation": {
-                    "report_kind": "none", "report_passages": [], "action": None,
-                },
-                "segments": [{"text": original["content"], "factual": True,
-
-                              "basis": [original["handle"]]}
-                             for original in (note, sre)],
-                "coverage_statement": "Two requested subjects' originals read; review targets "
-                                      "and Done status do not verify publication or acceptance.",
-            }]}
+            wire = {
+                "calls": [
+                    {
+                        "tool": "answer",
+                        "message_interpretation": {
+                            "report_kind": "none",
+                            "report_passages": [],
+                            "action": None,
+                        },
+                        "segments": [
+                            {
+                                "text": original["content"],
+                                "factual": True,
+                                "basis": [original["handle"]],
+                            }
+                            for original in (note, sre)
+                        ],
+                        "coverage_statement": "Two requested subjects' originals read; review targets "
+                        "and Done status do not verify publication or acceptance.",
+                    }
+                ]
+            }
         return output(command, wire, kwargs)
 
     ledger = AskCalls(tmp_path / "calls", calls=2, runner=runner)
-    app = compose_runtime(connection_factory, ProductAskCliProvider(
-        CodexCliConfig(), runner=ledger.invoke,
-    ))
+    app = compose_runtime(
+        connection_factory,
+        ProductAskCliProvider(
+            CodexCliConfig(),
+            runner=ledger.invoke,
+        ),
+    )
     request = QuestionRequest(
-        tenant_id=tenant, principal=viewer, question_run_id=RunId("original-query-term-choice"),
-        question=QUESTION, user_message=QUESTION,
+        tenant_id=tenant,
+        principal=viewer,
+        question_run_id=RunId("original-query-term-choice"),
+        question=QUESTION,
+        user_message=QUESTION,
         state_candidate_version_ids=("zz-sre-v1", "aa-note-v1"),
         config=SemanticExecutionConfig(
-            provider_id="codex-cli", prompt_version="product-ask-original-choice-proof",
-            protocol_version="capability-calls-v55", product_question=True,
-            bootstrap_max_characters=256, native_context_characters=100_000,
-            max_search_rounds=1, search_max_characters=40_000,
+            provider_id="codex-cli",
+            prompt_version="product-ask-original-choice-proof",
+            protocol_version="capability-calls-v55",
+            product_question=True,
+            bootstrap_max_characters=256,
+            native_context_characters=100_000,
+            max_search_rounds=1,
+            search_max_characters=40_000,
         ),
     )
     request = request.model_copy(update={"snapshot": app.answering.freeze_product_request(request)})
     try:
         released = app.answering.ask_with_receipt(request)
         assert released.answer.searches == 1 and released.answer.semantic_calls == 2
-        assert {citation.evidence_id for segment in released.answer.segments
-                for citation in segment.citations} == {
-            sources["aa-note-v1"].evidence_id, sources["zz-sre-v1"].evidence_id,
+        assert {
+            citation.evidence_id
+            for segment in released.answer.segments
+            for citation in segment.citations
+        } == {
+            sources["aa-note-v1"].evidence_id,
+            sources["zz-sre-v1"].evidence_id,
         }
         app.answering.reauthorize(viewer, released)
         replay = app.answering.ask_with_receipt(request)
@@ -240,14 +306,20 @@ def test_original_hint_selects_native_search_answer_replay_and_source_withdrawal
         source = sources["aa-note-v1"].evidence_id
         try:
             with connection_factory() as connection:
-                connection.execute("UPDATE evidence.items SET access_compartments=ARRAY['revoked'] "
-                                   "WHERE tenant_id=%s AND evidence_id=%s", (tenant, source))
+                connection.execute(
+                    "UPDATE evidence.items SET access_compartments=ARRAY['revoked'] "
+                    "WHERE tenant_id=%s AND evidence_id=%s",
+                    (tenant, source),
+                )
             with pytest.raises((QuestionNotAnswered, SemanticRunConflict, RetrievalError)):
                 app.answering.reauthorize(viewer, released, require_current_coverage=False)
         finally:
             with connection_factory() as connection:
-                connection.execute("UPDATE evidence.items SET access_compartments='{}' "
-                                   "WHERE tenant_id=%s AND evidence_id=%s", (tenant, source))
+                connection.execute(
+                    "UPDATE evidence.items SET access_compartments='{}' "
+                    "WHERE tenant_id=%s AND evidence_id=%s",
+                    (tenant, source),
+                )
         app.answering.reauthorize(viewer, released)
         assert app.answering.ask_with_receipt(request).answer.segments == released.answer.segments
         assert len(seen) == 2

@@ -50,7 +50,8 @@ export function GoalImpactLinks({
                     {onOpenEvidence &&
                       check.evidence_ids.map((id, index) => (
                         <button key={id} onClick={() => onOpenEvidence(id)}>
-                          Check source {index + 1} <ProductIcon name="external" size={16} />
+                          Check source {index + 1}{" "}
+                          <ProductIcon name="external" size={16} />
                         </button>
                       ))}
                   </li>

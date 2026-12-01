@@ -73,13 +73,7 @@ def test_product_cannot_import_qualification_adapter_or_retired_dispatcher(tmp_p
     assert "retired symbol" in retired_errors(tmp_path, policy)[0]
 
 
-
-
 # Registrations sharing a wire name remain separate selectable scopes.
-
-
-
-
 
 
 def test_model_producer_inventory_has_no_unmapped_active_or_fallback_entry():
@@ -226,12 +220,16 @@ def test_each_compact_state_branch_expands_full_fields_and_preserves_authorship(
 
 
 def test_current_goal_reasoning_registration_is_mapped_in_actual_scope():
-    expected = {("_register_goal_reasoning", tool)
-                for tool in MCP_FAMILIES["_register_goal_reasoning"]}
-    actual = {entry for entry in mcp_registrations()
-              if entry[0] == "_register_goal_reasoning"}
+    expected = {
+        ("_register_goal_reasoning", tool) for tool in MCP_FAMILIES["_register_goal_reasoning"]
+    }
+    actual = {entry for entry in mcp_registrations() if entry[0] == "_register_goal_reasoning"}
     assert actual == expected
     assert {tool for _, tool in actual} == {
-        "read_goal_reasoning", "read_goal_source", "read_goal_sources",
-        "search_goal_reasoning", "submit_goal_reasoning", "correct_goal_reasoning",
+        "read_goal_reasoning",
+        "read_goal_source",
+        "read_goal_sources",
+        "search_goal_reasoning",
+        "submit_goal_reasoning",
+        "correct_goal_reasoning",
     }

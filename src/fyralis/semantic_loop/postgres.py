@@ -286,10 +286,13 @@ class PostgresRunJournal:
             self._validate_lease_row(row, lease)
             existing = row["object_state_context"]
             if existing is not None:
-                if _validate_json(
-                    ObjectLocalStateSnapshot,
-                    unpack_run_snapshot(cursor, str(request.tenant_id), existing),
-                ) != context:
+                if (
+                    _validate_json(
+                        ObjectLocalStateSnapshot,
+                        unpack_run_snapshot(cursor, str(request.tenant_id), existing),
+                    )
+                    != context
+                ):
                     raise SemanticRunConflict("frozen Object-local state context changed")
                 return
             cursor.execute(

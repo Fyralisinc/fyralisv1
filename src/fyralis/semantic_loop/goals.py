@@ -137,7 +137,9 @@ class GoalSuccessCriterion(Contract):
 
     @model_validator(mode="after")
     def exact_proof_route(self) -> "GoalSuccessCriterion":
-        if (self.proof_item_key is not None or self.occurred_by is not None or self.proof_fields) and not self.proof_source:
+        if (
+            self.proof_item_key is not None or self.occurred_by is not None or self.proof_fields
+        ) and not self.proof_source:
             raise ValueError("A scoped or timed criterion requires an original proof source")
         json.dumps(self.proof_fields, allow_nan=False)
         return self

@@ -32,25 +32,38 @@ def rows(connect):
 @pytest.mark.parametrize("discovery", ["initial", "lookup"])
 @pytest.mark.parametrize("interrupt", [False, True], ids=["ordinary", "publication-rollback"])
 def test_required_review_sdk_correction_publication_and_fresh_process_replay(
-    connection_factory, postgres_database_url, tenant, tmp_path, discovery, interrupt,
+    connection_factory,
+    postgres_database_url,
+    tenant,
+    tmp_path,
+    discovery,
+    interrupt,
     record_property,
 ):
     with connection_factory() as connection:
-        record_property("owned_test_database", connection.execute(
-            "SELECT current_database(), oid FROM pg_database WHERE datname=current_database()"
-        ).fetchone())
+        record_property(
+            "owned_test_database",
+            connection.execute(
+                "SELECT current_database(), oid FROM pg_database WHERE datname=current_database()"
+            ).fetchone(),
+        )
     source_text = SOURCE + (
         " Mosaic retains its baseline control." if discovery == "initial" else ""
     )
     app, ids, viewer = staged(
-        connection_factory, tenant, (source_text,),
+        connection_factory,
+        tenant,
+        (source_text,),
         write_capabilities=frozenset({RunCapability.OBJECT_STATE}),
     )
     atlas = register_object(app.objects, tenant, "Atlas", "required-native-atlas")
     mosaic = register_object(app.objects, tenant, "Mosaic", "required-native-mosaic")
     trigger = app.evidence.get(tenant, ids[0], viewer)
     bind_objects(
-        app.objects, trigger, (atlas, mosaic) if discovery == "initial" else (atlas,), viewer,
+        app.objects,
+        trigger,
+        (atlas, mosaic) if discovery == "initial" else (atlas,),
+        viewer,
     )
     # Trusted lineage, rather than a fixture-injected required-list DTO, makes this
     # observed answer require review when its actual supporting trigger is processed.
@@ -68,24 +81,43 @@ def test_required_review_sdk_correction_publication_and_fresh_process_replay(
 
         def transport(self, command, prompt, workspace, timeout, environment, abort=None):
             contacts.append("native-author")
-            packet = json.loads(prompt.split("BELIEF_RECONCILIATION_REQUEST_JSON_BEGIN\n")[1].split(
-                "\nBELIEF_RECONCILIATION_REQUEST_JSON_END"
-            )[0])
-            owner = next(row["handle"] for row in packet["object_catalog"]
-                         if row["canonical_name"] == "Atlas")
+            packet = json.loads(
+                prompt.split("BELIEF_RECONCILIATION_REQUEST_JSON_BEGIN\n")[1].split(
+                    "\nBELIEF_RECONCILIATION_REQUEST_JSON_END"
+                )[0]
+            )
+            owner = next(
+                row["handle"]
+                for row in packet["object_catalog"]
+                if row["canonical_name"] == "Atlas"
+            )
             evidence = packet["trigger_evidence_handles"][0]
             assert owner.startswith("R") and evidence.startswith("R")
-            proposal = {"identity_batch": None, "response": {
-                "kind": "finalize", "objects": [{
-                    "object": owner,
-                    "beliefs": [{
-                        "decision": "current", "stable_question": "What is Atlas capacity?",
-                        "current_answer": "Atlas reports an operating capacity of eight jobs.",
-                        "admission_path": "direct_durable", "consequence": "Retains capacity.",
-                        "basis_evidence_handles": [evidence], "contextual_objects": [],
-                    }], "remove": [],
-                }], "open_investigations": [], "investigation_decisions": [],
-            }}
+            proposal = {
+                "identity_batch": None,
+                "response": {
+                    "kind": "finalize",
+                    "objects": [
+                        {
+                            "object": owner,
+                            "beliefs": [
+                                {
+                                    "decision": "current",
+                                    "stable_question": "What is Atlas capacity?",
+                                    "current_answer": "Atlas reports an operating capacity of eight jobs.",
+                                    "admission_path": "direct_durable",
+                                    "consequence": "Retains capacity.",
+                                    "basis_evidence_handles": [evidence],
+                                    "contextual_objects": [],
+                                }
+                            ],
+                            "remove": [],
+                        }
+                    ],
+                    "open_investigations": [],
+                    "investigation_decisions": [],
+                },
+            }
 
             async def drive():
                 async with client(command, environment) as sdk:
@@ -93,13 +125,28 @@ def test_required_review_sdk_correction_publication_and_fresh_process_replay(
                     assert "refresh" not in tools
                     if discovery == "lookup":
                         assert not packet.get("required_state_review_entry_handles")
-                        accepted = (await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {
-                            "submission": proposal,
-                        }))).structured_content
+                        accepted = (
+                            await assess_fixture_support(
+                                sdk,
+                                await sdk.call_tool(
+                                    "stage_state_changes",
+                                    {
+                                        "submission": proposal,
+                                    },
+                                ),
+                            )
+                        ).structured_content
                         assert accepted["settled"], accepted
-                        found = (await sdk.call_tool("lookup_objects", {"lookup": {
-                            "sources": [{"source": "S1", "names": ["Mosaic"]}],
-                        }})).structured_content
+                        found = (
+                            await sdk.call_tool(
+                                "lookup_objects",
+                                {
+                                    "lookup": {
+                                        "sources": [{"source": "S1", "names": ["Mosaic"]}],
+                                    }
+                                },
+                            )
+                        ).structured_content
                         assert found["draft_status"]["settled"] is False, found
                         assert found["draft_status"]["required_state_reviews"], found
                     else:
@@ -107,23 +154,52 @@ def test_required_review_sdk_correction_publication_and_fresh_process_replay(
                     # Repeat the original omission: every stage must reject it
                     # before the single canonical writer or another author contact.
                     for _ in range(2):
-                        rejected = (await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {
-                            "submission": proposal,
-                        }))).structured_content
+                        rejected = (
+                            await assess_fixture_support(
+                                sdk,
+                                await sdk.call_tool(
+                                    "stage_state_changes",
+                                    {
+                                        "submission": proposal,
+                                    },
+                                ),
+                            )
+                        ).structured_content
                         assert rejected["settled"] is False, rejected
                         assert "required State review" in str(rejected), rejected
                         assert rows(connection_factory) == before
                     (review,) = rejected["required_state_reviews"]
                     assert review["object"].startswith("R") and review["belief"].startswith("R")
                     assert review["question"] == "Recorded control 00"
-                    amended = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {
-                        "additions": [{
-                            "target": draft_choice(rejected, kind="collection", label="objects"),
-                            "value": {"object": review["object"], "beliefs": [{
-                                "belief": review["belief"], "decision": "unaffected",
-                            }], "remove": []},
-                        }],
-                    }}))).structured_content
+                    amended = (
+                        await assess_fixture_support(
+                            sdk,
+                            await sdk.call_tool(
+                                "amend_state_changes",
+                                {
+                                    "amendment": {
+                                        "additions": [
+                                            {
+                                                "target": draft_choice(
+                                                    rejected, kind="collection", label="objects"
+                                                ),
+                                                "value": {
+                                                    "object": review["object"],
+                                                    "beliefs": [
+                                                        {
+                                                            "belief": review["belief"],
+                                                            "decision": "unaffected",
+                                                        }
+                                                    ],
+                                                    "remove": [],
+                                                },
+                                            }
+                                        ],
+                                    }
+                                },
+                            ),
+                        )
+                    ).structured_content
                     assert amended["settled"], amended
                     assert rows(connection_factory) == before
                     proof.update(missing_choice=review, corrected_in_contact=True)
@@ -148,11 +224,16 @@ def test_required_review_sdk_correction_publication_and_fresh_process_replay(
     # A genuinely new process resumes an already authored candidate after rollback,
     # or reads a completed receipt. Both categorically forbid model dispatch.
     request = tmp_path / "cold-request.json"
-    request.write_text(json.dumps({
-        "dsn": postgres_database_url, "principal": viewer.model_dump(mode="json"),
-        "sources": list(ids),
-    }))
-    cold_code = r'''
+    request.write_text(
+        json.dumps(
+            {
+                "dsn": postgres_database_url,
+                "principal": viewer.model_dump(mode="json"),
+                "sources": list(ids),
+            }
+        )
+    )
+    cold_code = r"""
 import json,sys
 import psycopg
 from pathlib import Path
@@ -172,11 +253,14 @@ app=compose_runtime(connect,ScriptedProvider(()),identity_model=NoModel(),semant
 model=CodexCliProvider(CodexCliConfig(),runner=forbidden,tool_runner=forbidden)
 r=SharedIdentityBatchRunner(app,model,CONFIG).run(PrincipalContext.model_validate_json(json.dumps(p['principal'])),tuple(p['sources']))
 print(json.dumps({'acknowledged':r.acknowledged,'replayed':r.replayed}))
-'''
+"""
     mode = "publication" if interrupt else "readonly"
     completed = subprocess.run(
         [sys.executable, "-c", cold_code, str(request), mode],
-        env={**os.environ, "PYTHONPATH": "src:."}, text=True, capture_output=True, check=False,
+        env={**os.environ, "PYTHONPATH": "src:."},
+        text=True,
+        capture_output=True,
+        check=False,
     )
     assert completed.returncode == 0, completed.stdout + completed.stderr
     assert json.loads(completed.stdout)["acknowledged"]
@@ -192,11 +276,21 @@ print(json.dumps({'acknowledged':r.acknowledged,'replayed':r.replayed}))
     assert old[0].entry_version_id == before[0][0]["entry_version_id"]
     replayed = subprocess.run(
         [sys.executable, "-c", cold_code, str(request), "readonly"],
-        env={**os.environ, "PYTHONPATH": "src:."}, text=True, capture_output=True, check=False,
+        env={**os.environ, "PYTHONPATH": "src:."},
+        text=True,
+        capture_output=True,
+        check=False,
     )
     assert replayed.returncode == 0, replayed.stdout + replayed.stderr
     assert json.loads(replayed.stdout) == {"acknowledged": True, "replayed": True}
     assert rows(connection_factory) == after
     assert contacts == ["native-author"] and proof["corrected_in_contact"]
-    record_property("native_required_review", {"discovery": discovery, "rollback": interrupt,
-                                               "one_author": True, "fresh_readonly_replay": True})
+    record_property(
+        "native_required_review",
+        {
+            "discovery": discovery,
+            "rollback": interrupt,
+            "one_author": True,
+            "fresh_readonly_replay": True,
+        },
+    )

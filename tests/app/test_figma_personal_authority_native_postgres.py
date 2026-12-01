@@ -98,7 +98,7 @@ def test_personal_authority_cold_verified_selection_corrects_and_bad_artifact_ke
             app = compose()
 
             def post(path, **fields):
-                return app.mounted_app.handle(  # noqa: B023 - explicit restart rebinds app within this loop
+                return app.mounted_app.handle(  # noqa: B023
                     "POST",
                     path,
                     {

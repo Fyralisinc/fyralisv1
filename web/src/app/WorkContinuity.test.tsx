@@ -1,4 +1,4 @@
-import { getAskSurface } from '../test/askSurface';
+import { getAskSurface } from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
@@ -187,7 +187,11 @@ async function submit(surface: HTMLElement, text: string) {
   fireEvent.click(
     within(surface).getByRole("button", { name: "Send to Fyralis" }),
   );
-  const answer=await screen.findByRole('main',{name:surface.classList.contains('ask-conversation') ? 'Ask Fyralis conversation' : 'Ask result'});
+  const answer = await screen.findByRole("main", {
+    name: surface.classList.contains("ask-conversation")
+      ? "Ask Fyralis conversation"
+      : "Ask result",
+  });
   await within(answer).findByText(`Answer to ${text}`);
   return answer;
 }

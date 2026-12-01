@@ -31,7 +31,6 @@ from fyralis.answering.types import ReleasedQuestionAnswer
 from fyralis.foundation import Clock, PrincipalContext, SystemClock
 from fyralis.semantic_loop import GoalVersion
 
-
 PURSUIT_REFRESH_PREFIX = "pursuit:"
 _ADVISORY_REFRESH = (
     f"NOT starts_with(r.command_id, '{PURSUIT_REFRESH_PREFIX}') "
@@ -514,14 +513,18 @@ class PostgresGoalGapStore:
     def _fence(self, cur: Any, principal: PrincipalContext, lease: GapLease) -> Any:
         row = self._view(cur, principal, lease.view_id, lock=True)
         failures = [
-            reason for reason, failed in (
+            reason
+            for reason, failed in (
                 ("owner_changed", row["lease_owner"] != lease.owner),
                 ("generation_changed", row["lease_generation"] != lease.lease_generation),
                 ("refresh_changed", row["active_refresh_id"] != lease.refresh_id),
                 ("expiry_missing", row["lease_until"] is None),
-                ("expired", row["lease_until"] is not None
-                 and row["lease_until"] <= row["database_now"]),
-            ) if failed
+                (
+                    "expired",
+                    row["lease_until"] is not None and row["lease_until"] <= row["database_now"],
+                ),
+            )
+            if failed
         ]
         if failures:
             # Preserve the first failed fence in the existing exception/worker receipt.

@@ -1,4 +1,3 @@
-from fyralis.connectors.slack.governed import SlackGovernedAcquisitionConfigV1
 from fyralis.connectors.slack.client import (
     SlackAcquisitionError,
     SlackClientV1,
@@ -18,6 +17,7 @@ from fyralis.connectors.slack.export import (
     slack_export_selection_digest_v1,
 )
 from fyralis.connectors.slack.governed import (
+    SlackGovernedAcquisitionConfigV1,
     SlackGovernedAcquisitionWorker,
     SlackProviderFreeAcquisitionConfigV1,
     SlackResourceClientV1,
@@ -54,8 +54,6 @@ from fyralis.connectors.slack.types import (
 )
 
 __all__ = [
-    "SlackGovernedAcquisitionConfigV1",
-
     "SlackAcquisitionError",
     "SlackCaptureSummaryV1",
     "SlackClientV1",
@@ -66,6 +64,7 @@ __all__ = [
     "SlackExportReaderV1",
     "SlackExportSelectionV1",
     "SlackExportSummaryV1",
+    "SlackGovernedAcquisitionConfigV1",
     "SlackGovernedAcquisitionWorker",
     "SlackInstallationAuthorityV1",
     "SlackInstallationConfigV1",

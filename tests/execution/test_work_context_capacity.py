@@ -34,21 +34,29 @@ def test_repeated_decisions_fit_with_many_issued_originals_and_exact_readback(
             kind="evidence",
             reference=f"incident-evidence-{i}",
             version="r1",
-            content_json=json.dumps({
-                "next_run_id": "selected-action",
-                "original": {"candidate": {
-                    "source_instance_id": "incident-replay",
-                    "content": f"Observation {i}. " + 'Quoted "replay" data.\n' * 440,
-                }},
-            }),
+            content_json=json.dumps(
+                {
+                    "next_run_id": "selected-action",
+                    "original": {
+                        "candidate": {
+                            "source_instance_id": "incident-replay",
+                            "content": f"Observation {i}. " + 'Quoted "replay" data.\n' * 440,
+                        }
+                    },
+                }
+            ),
             access=AccessLabel(tenant_id=P.tenant_id),
         )
         for i in range(31)
     )
-    agreement = history[0].model_copy(update={
-        "key": "goal-next:follow-up", "kind": "goal_next", "reference": "admitted-next",
-        "content_json": '{"statement":"Read the exact observation and check it"}',
-    })
+    agreement = history[0].model_copy(
+        update={
+            "key": "goal-next:follow-up",
+            "kind": "goal_next",
+            "reference": "admitted-next",
+            "content_json": '{"statement":"Read the exact observation and check it"}',
+        }
+    )
     originals = (agreement, *history)
     _, state, binding = setup()
     binding = replace(binding, invoke=lambda c, a: Output(text="F-1:2"))
@@ -60,24 +68,27 @@ def test_repeated_decisions_fit_with_many_issued_originals_and_exact_readback(
     calls.pursuit_gate = lambda: None
     calls.budget = ConversationBudget(calls=contacts, input_bytes=2_000_000, input_tokens=1_600_000)
     initial = calls.reserve_http(b'{"model":"synthetic"}')
-    calls.finish_http(
-        initial, b'{"usage":{"input_tokens":1250000,"output_tokens":0}}', 200, None
-    )
+    calls.finish_http(initial, b'{"usage":{"input_tokens":1250000,"output_tokens":0}}', 200, None)
 
     class Model:
         def next(self, context):
             def render(command, prompt, workspace, timeout):
                 schema_path = Path(command[command.index("--output-schema") + 1])
-                raw = json.dumps({
-                    "model": "synthetic",
-                    "instructions": "Local transport envelope. " * 2000,
-                    "input": prompt,
-                    "schema": json.loads(schema_path.read_bytes()),
-                }, ensure_ascii=False, separators=(",", ":")).encode()
+                raw = json.dumps(
+                    {
+                        "model": "synthetic",
+                        "instructions": "Local transport envelope. " * 2000,
+                        "input": prompt,
+                        "schema": json.loads(schema_path.read_bytes()),
+                    },
+                    ensure_ascii=False,
+                    separators=(",", ":"),
+                ).encode()
                 contact = calls.reserve_http(raw)
                 decision = self.decide(context)
                 output = Path(command[command.index("--output-last-message") + 1])
                 from tests.support.work_decision_wire import work_wire
+
                 output.write_text(json.dumps(work_wire(decision)))
                 calls.finish_http(
                     contact, b'{"usage":{"input_tokens":25000,"output_tokens":0}}', 200, None
@@ -101,18 +112,26 @@ def test_repeated_decisions_fit_with_many_issued_originals_and_exact_readback(
                 assert original not in f.inputs
                 ref = next(r for r in f.records["inputs"] if r.reference == original.reference)
                 assert f"Observation {index}." in ref.label
-                return WorkDecision(kind="inspect", inspection=WorkRecordRead(
-                    mode="read", collection="inputs", key=ref.key, revision=ref.revision,
-                    pointer=ref.read_pointer, limit=40,
-                ))
+                return WorkDecision(
+                    kind="inspect",
+                    inspection=WorkRecordRead(
+                        mode="read",
+                        collection="inputs",
+                        key=ref.key,
+                        revision=ref.revision,
+                        pointer=ref.read_pointer,
+                        limit=40,
+                    ),
+                )
             selected = (f.inspection, *f.prior_inspections)
             assert {page.request.key: page.text for page in selected} == {
                 item.key: json.loads(item.content_json)["original"]["candidate"]["content"][:40]
                 for item in history[:inspections]
             }
-            return WorkDecision(kind="invoke", invocation=request(
-                '{"resource_id":"F-1","count":2}', command="checked"
-            ))
+            return WorkDecision(
+                kind="invoke",
+                invocation=request('{"resource_id":"F-1","count":2}', command="checked"),
+            )
 
     model = Model()
     executor = PostgresActionExecutor(work_database)
@@ -167,10 +186,17 @@ def test_omitted_tool_schemas_are_discoverable_within_the_same_work():
     assert context.frame.record_counts["tools"] == len(tools)
     assert tools[-1] not in context.tools
     ref = next(r for r in context.frame.records["tools"] if tools[-1].tool.tool_id in r.label)
-    result = inspect_record(saved, tools, WorkRecordRead(
-        mode="read", collection="tools", key=ref.key, revision=ref.revision,
-        pointer=ref.read_pointer + "/type",
-    ))
+    result = inspect_record(
+        saved,
+        tools,
+        WorkRecordRead(
+            mode="read",
+            collection="tools",
+            key=ref.key,
+            revision=ref.revision,
+            pointer=ref.read_pointer + "/type",
+        ),
+    )
     assert result.text == "object" and result.next_offset is None
 
 
@@ -229,7 +255,7 @@ def test_large_result_native_inspection_restart_and_checked_completion(work_data
     svc = service()
     req = frame(command_id="large-result-completion").request
     svc.submit(P, req)
-    for i in range(4):
+    for _i in range(4):
         svc = service()
         current = svc.tick(P, req.command_id)
         assert current.status != "needs_attention", current.messages
@@ -445,6 +471,7 @@ def test_omitted_original_can_be_inspected_before_plan_with_bounded_correction(
     work_database, wrong_first
 ):
     import json
+
     from fyralis.execution import WorkInput, WorkPlan, WorkPlanStep
     from fyralis.foundation import AccessLabel
 
@@ -564,6 +591,7 @@ def test_small_originals_remain_inline_when_whole_history_fits(inline):
 
 def test_final_issued_context_fits_with_actual_pursuit_allowance():
     from types import SimpleNamespace
+
     from fyralis.execution.context import CONTEXT_BYTES, build_work_context
     from fyralis.providers.pursuit_dispatch import PursuitDispatch, pursuit_dispatch
     from tests.execution.test_runner import Script
@@ -620,21 +648,31 @@ def test_selected_pages_stop_at_bytes_without_silent_eviction(monkeypatch):
 
     originals = tuple(
         WorkInput(
-            key=f"original-{i}", kind="evidence", reference=f"source-{i}", version="r1",
-            content_json=json.dumps({"text": "x" * 4096}), access=AccessLabel(tenant_id=P.tenant_id),
+            key=f"original-{i}",
+            kind="evidence",
+            reference=f"source-{i}",
+            version="r1",
+            content_json=json.dumps({"text": "x" * 4096}),
+            access=AccessLabel(tenant_id=P.tenant_id),
         )
         for i in range(4)
     )
     base = frame().model_copy(update={"inputs": originals})
     initial = build_work_context(base, ())
     pages = tuple(
-        WorkRecordRead(mode="read", collection="inputs", key=ref.key, revision=ref.revision,
-                       pointer="/data/text")
+        WorkRecordRead(
+            mode="read",
+            collection="inputs",
+            key=ref.key,
+            revision=ref.revision,
+            pointer="/data/text",
+        )
         for ref in initial.frame.records["inputs"]
     )
 
     class Model:
         decisions = iter((*pages[:3], pages[0], pages[3]))
+
         def next(self, _context):
             return WorkDecision(kind="inspect", inspection=next(self.decisions))
 
@@ -642,19 +680,32 @@ def test_selected_pages_stop_at_bytes_without_silent_eviction(monkeypatch):
     tools, _, _ = setup()
     runner = WorkRunner(tools, model, clock=FrozenClock(NOW))
     from fyralis.execution.context import inspect_record
+
     # Force the fourth independent page to cross the byte limit. Whole inline records
     # are optional and can yield to the selected pages.
-    selected = base.model_copy(update={
-        "inspection_reads": pages[:3], "inspection": inspect_record(base, (), pages[2]),
-    })
-    full = base.model_copy(update={
-        "inspection_reads": pages, "inspection": inspect_record(base, (), pages[3]),
-    })
+    selected = base.model_copy(
+        update={
+            "inspection_reads": pages[:3],
+            "inspection": inspect_record(base, (), pages[2]),
+        }
+    )
+    full = base.model_copy(
+        update={
+            "inspection_reads": pages,
+            "inspection": inspect_record(base, (), pages[3]),
+        }
+    )
     import fyralis.execution.context as context_module
-    monkeypatch.setattr(context_module, "INLINE_COLLECTION_BYTES",
-                        {**context_module.INLINE_COLLECTION_BYTES, "inputs": 0})
-    cap = (len(build_work_context(selected, tools.discover(P)).model_dump_json().encode()) +
-           len(build_work_context(full, tools.discover(P)).model_dump_json().encode())) // 2
+
+    monkeypatch.setattr(
+        context_module,
+        "INLINE_COLLECTION_BYTES",
+        {**context_module.INLINE_COLLECTION_BYTES, "inputs": 0},
+    )
+    cap = (
+        len(build_work_context(selected, tools.discover(P)).model_dump_json().encode())
+        + len(build_work_context(full, tools.discover(P)).model_dump_json().encode())
+    ) // 2
     monkeypatch.setattr(context_module, "CONTEXT_BYTES", cap)
     current = base
     for _ in range(5):

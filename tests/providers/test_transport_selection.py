@@ -19,8 +19,12 @@ def test_custom_terminal_transport_requires_explicit_native_transport_before_con
     provider = CodexCliProvider(CodexCliConfig(), runner=forbidden)
     with pytest.raises(SemanticModelPreflightError, match="native_tool_runner_required"):
         provider._tool_runner(
-            ("injected",), "private author prompt", "/synthetic", 10,
-            {"MCP": "secret"}, lambda: None,
+            ("injected",),
+            "private author prompt",
+            "/synthetic",
+            10,
+            {"MCP": "secret"},
+            lambda: None,
         )
     assert contacts == []
 
@@ -39,8 +43,10 @@ def test_explicit_native_transport_retains_mcp_environment_and_abort(monkeypatch
         return "transport-result"
 
     provider = CodexCliProvider(CodexCliConfig(), runner=forbidden, tool_runner=native)
+
     def abort():
         pass
+
     arguments = (("injected",), "private prompt", "/synthetic", 10, {"MCP": "secret"}, abort)
     assert provider._tool_runner(*arguments) == "transport-result"
     assert seen == [arguments]
@@ -56,8 +62,13 @@ def test_reported_cli_usage_stays_with_its_concurrent_invocation(monkeypatch, tm
     both_reported = Barrier(2)
 
     def process(command, prompt, workspace, timeout, *, diagnostic_sink):
-        diagnostic_sink({"event": "cli_progress", "cli_event": "turn.completed",
-                         "usage": {"input_tokens": int(prompt)}})
+        diagnostic_sink(
+            {
+                "event": "cli_progress",
+                "cli_event": "turn.completed",
+                "usage": {"input_tokens": int(prompt)},
+            }
+        )
         both_reported.wait(timeout=5)
         return subprocess.CompletedProcess(command, 0, "", "")
 

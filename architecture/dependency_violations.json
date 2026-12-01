@@ -1,0 +1,1081 @@
+{
+  "format": "fyralis-architecture-violations-v1",
+  "scope": "Exact path, diagnostic and multiplicity ratchet for pre-existing consolidated import debt. New violations fail; reductions may remove matching entries.",
+  "violations": [
+    {
+      "path": "answering/goal_next_store.py",
+      "message": "cross-component import must use public package fyralis.semantic_loop",
+      "count": 1
+    },
+    {
+      "path": "answering/goal_outcome_types.py",
+      "message": "cross-component import must use public package fyralis.foundation",
+      "count": 1
+    },
+    {
+      "path": "answering/service.py",
+      "message": "cross-component import must use public package fyralis.semantic_loop",
+      "count": 2
+    },
+    {
+      "path": "answering/types.py",
+      "message": "cross-component import must use public package fyralis.semantic_loop",
+      "count": 1
+    },
+    {
+      "path": "app/capability_execution.py",
+      "message": "cross-component import must use public package fyralis.execution",
+      "count": 1
+    },
+    {
+      "path": "app/code_index.py",
+      "message": "cross-component import must use public package fyralis.code_index",
+      "count": 1
+    },
+    {
+      "path": "app/company_work_installation.py",
+      "message": "cross-component import must use public package fyralis.providers",
+      "count": 2
+    },
+    {
+      "path": "app/company_work_installation.py",
+      "message": "cross-component import must use public package fyralis.tools",
+      "count": 1
+    },
+    {
+      "path": "app/decisions.py",
+      "message": "cross-component import must use public package fyralis.semantic_loop",
+      "count": 1
+    },
+    {
+      "path": "app/discord_gateway_authority_fence.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/discord_gateway_core.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 3
+    },
+    {
+      "path": "app/discord_gateway_discovery.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 4
+    },
+    {
+      "path": "app/discord_gateway_hydration.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 6
+    },
+    {
+      "path": "app/discord_gateway_hydration_runtime.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 4
+    },
+    {
+      "path": "app/discord_gateway_ingestion.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 6
+    },
+    {
+      "path": "app/discord_gateway_runtime.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 4
+    },
+    {
+      "path": "app/discord_gateway_transport.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/discord_normalized_retirement.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 7
+    },
+    {
+      "path": "app/discord_sourceauthority.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/document_route_runtime_environment.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 3
+    },
+    {
+      "path": "app/employee_provider_access.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/figma_authority.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/figma_folder_inventory.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 3
+    },
+    {
+      "path": "app/figma_ingestion_capability.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/fireflies_current_authority.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 4
+    },
+    {
+      "path": "app/fireflies_current_authority.py",
+      "message": "cross-component import must use public package fyralis.evidence",
+      "count": 1
+    },
+    {
+      "path": "app/fireflies_ingestion_capability.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/fireflies_ingestion_capability.py",
+      "message": "cross-component import must use public package fyralis.evidence",
+      "count": 1
+    },
+    {
+      "path": "app/generated_tools.py",
+      "message": "cross-component import must use public package fyralis.tools",
+      "count": 1
+    },
+    {
+      "path": "app/github_code_acquisition.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 6
+    },
+    {
+      "path": "app/github_code_ingestion.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/github_code_runtime.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 6
+    },
+    {
+      "path": "app/github_code_scheduler.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/github_ingestion_capability.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/goal_gap_inquiries.py",
+      "message": "cross-component import must use public package fyralis.semantic_loop",
+      "count": 3
+    },
+    {
+      "path": "app/goal_gaps.py",
+      "message": "cross-component import must use public package fyralis.answering",
+      "count": 1
+    },
+    {
+      "path": "app/goal_gaps.py",
+      "message": "cross-component import must use public package fyralis.providers",
+      "count": 1
+    },
+    {
+      "path": "app/goal_gaps.py",
+      "message": "cross-component import must use public package fyralis.semantic_loop",
+      "count": 2
+    },
+    {
+      "path": "app/goal_next.py",
+      "message": "cross-component import must use public package fyralis.foundation",
+      "count": 1
+    },
+    {
+      "path": "app/goal_next.py",
+      "message": "cross-component import must use public package fyralis.semantic_loop",
+      "count": 1
+    },
+    {
+      "path": "app/goal_pursuit.py",
+      "message": "cross-component import must use public package fyralis.answering",
+      "count": 2
+    },
+    {
+      "path": "app/goal_pursuit.py",
+      "message": "cross-component import must use public package fyralis.execution",
+      "count": 10
+    },
+    {
+      "path": "app/goal_pursuit.py",
+      "message": "cross-component import must use public package fyralis.foundation",
+      "count": 1
+    },
+    {
+      "path": "app/goal_pursuit.py",
+      "message": "cross-component import must use public package fyralis.providers",
+      "count": 4
+    },
+    {
+      "path": "app/goal_pursuit.py",
+      "message": "cross-component import must use public package fyralis.semantic_loop",
+      "count": 7
+    },
+    {
+      "path": "app/goal_pursuit.py",
+      "message": "cross-component import must use public package fyralis.tools",
+      "count": 1
+    },
+    {
+      "path": "app/goal_pursuit_closure.py",
+      "message": "cross-component import must use public package fyralis.answering",
+      "count": 1
+    },
+    {
+      "path": "app/goal_pursuit_closure.py",
+      "message": "cross-component import must use public package fyralis.execution",
+      "count": 1
+    },
+    {
+      "path": "app/goal_reasoning.py",
+      "message": "cross-component import must use public package fyralis.providers",
+      "count": 1
+    },
+    {
+      "path": "app/goal_source_packet.py",
+      "message": "cross-component import must use public package fyralis.execution",
+      "count": 1
+    },
+    {
+      "path": "app/goal_verification_recovery.py",
+      "message": "cross-component import must use public package fyralis.execution",
+      "count": 4
+    },
+    {
+      "path": "app/goal_work.py",
+      "message": "cross-component import must use public package fyralis.answering",
+      "count": 1
+    },
+    {
+      "path": "app/goal_work.py",
+      "message": "cross-component import must use public package fyralis.execution",
+      "count": 3
+    },
+    {
+      "path": "app/goal_work.py",
+      "message": "cross-component import must use public package fyralis.semantic_loop",
+      "count": 1
+    },
+    {
+      "path": "app/google_calendar_current_authority.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/google_calendar_current_authority.py",
+      "message": "cross-component import must use public package fyralis.evidence",
+      "count": 1
+    },
+    {
+      "path": "app/google_calendar_documents.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/google_calendar_documents.py",
+      "message": "cross-component import must use public package fyralis.evidence",
+      "count": 1
+    },
+    {
+      "path": "app/google_drive_current_file_acquisition.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/google_drive_documents.py",
+      "message": "cross-component import must use public package fyralis.evidence",
+      "count": 1
+    },
+    {
+      "path": "app/google_drive_initial_hydration.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/google_drive_native_current_authority.py",
+      "message": "cross-component import must use public package fyralis.evidence",
+      "count": 1
+    },
+    {
+      "path": "app/google_drive_normalized_retirement.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 6
+    },
+    {
+      "path": "app/google_drive_normalized_retirement.py",
+      "message": "cross-component import must use public package fyralis.evidence",
+      "count": 1
+    },
+    {
+      "path": "app/google_gmail_current_authority.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/google_gmail_current_authority.py",
+      "message": "cross-component import must use public package fyralis.evidence",
+      "count": 1
+    },
+    {
+      "path": "app/google_workspace_document_projection.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 7
+    },
+    {
+      "path": "app/google_workspace_document_projection.py",
+      "message": "cross-component import must use public package fyralis.evidence",
+      "count": 1
+    },
+    {
+      "path": "app/google_workspace_ingestion_capability.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 8
+    },
+    {
+      "path": "app/google_workspace_key_setup.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/grafana_ingestion_capability.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/hr_source_authority.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 4
+    },
+    {
+      "path": "app/hr_source_ingestion_capability.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 3
+    },
+    {
+      "path": "app/jira_publisher_app.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/knowledge_tools.py",
+      "message": "cross-component import must use public package fyralis.execution",
+      "count": 1
+    },
+    {
+      "path": "app/machine_normalized_retirement.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 7
+    },
+    {
+      "path": "app/maintained_reports.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/miro_app_credentials.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/miro_authority.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/miro_ingestion_capability.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/miro_runtime_checkpoint.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 3
+    },
+    {
+      "path": "app/notion_aggregate_composition.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/notion_aggregate_worker.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 4
+    },
+    {
+      "path": "app/notion_app_credentials.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/notion_configuration.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/notion_coverage_state.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 4
+    },
+    {
+      "path": "app/notion_documents.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/notion_event_reconciliation.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 6
+    },
+    {
+      "path": "app/notion_ingestion.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 6
+    },
+    {
+      "path": "app/notion_ingestion_capability.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/notion_ingestion_service_authorization.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/notion_installation_authority.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/notion_rich_revision.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 4
+    },
+    {
+      "path": "app/notion_rich_revision.py",
+      "message": "cross-component import must use public package fyralis.evidence",
+      "count": 1
+    },
+    {
+      "path": "app/notion_single_operator_authorization.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/notion_visibility_observation.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 8
+    },
+    {
+      "path": "app/notion_webhook_runtime.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 4
+    },
+    {
+      "path": "app/notion_webhook_setup.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/operational_accounts.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 3
+    },
+    {
+      "path": "app/preparation.py",
+      "message": "cross-component import must use public package fyralis.semantic_loop",
+      "count": 1
+    },
+    {
+      "path": "app/raw_normalizer.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/slack_app_credentials.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/source_activation_ashby.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 3
+    },
+    {
+      "path": "app/source_activation_aws.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/source_activation_discord.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 5
+    },
+    {
+      "path": "app/source_activation_discord_gateway.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 4
+    },
+    {
+      "path": "app/source_activation_figma.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 3
+    },
+    {
+      "path": "app/source_activation_google_workspace.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 6
+    },
+    {
+      "path": "app/source_activation_grafana.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 3
+    },
+    {
+      "path": "app/source_activation_hibob.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 3
+    },
+    {
+      "path": "app/source_activation_jira.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 4
+    },
+    {
+      "path": "app/source_activation_miro.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 4
+    },
+    {
+      "path": "app/source_activation_notion.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 6
+    },
+    {
+      "path": "app/source_activation_slack.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 4
+    },
+    {
+      "path": "app/source_activation_supervisor.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 6
+    },
+    {
+      "path": "app/source_ashby_webhook.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/source_credential_projection.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/source_document_projection_runtime_environment.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 5
+    },
+    {
+      "path": "app/source_evidence_runtime_environment.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 3
+    },
+    {
+      "path": "app/source_figma_webhook.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/source_grafana_webhook.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/source_hibob_webhook.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/source_notion_control_event.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/source_notion_webhook.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 3
+    },
+    {
+      "path": "app/source_onboarding_discord_runtime.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/source_onboarding_discord_successor.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/source_onboarding_figma.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/source_onboarding_figma_canary.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/source_onboarding_fireflies_canary.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 4
+    },
+    {
+      "path": "app/source_onboarding_github_canary.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 5
+    },
+    {
+      "path": "app/source_onboarding_github_http.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/source_onboarding_github_manifest.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/source_onboarding_github_runtime.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/source_onboarding_google_drive_canary.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 6
+    },
+    {
+      "path": "app/source_onboarding_google_workspace_http.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/source_onboarding_grafana_canary.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/source_onboarding_hr_canary.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 3
+    },
+    {
+      "path": "app/source_onboarding_jira_canary.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 5
+    },
+    {
+      "path": "app/source_onboarding_machine_http.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/source_onboarding_machine_runtime.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/source_onboarding_miro.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 3
+    },
+    {
+      "path": "app/source_onboarding_miro_canary.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 3
+    },
+    {
+      "path": "app/source_onboarding_miro_http.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/source_onboarding_miro_runtime.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/source_onboarding_notion_canary.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 10
+    },
+    {
+      "path": "app/source_onboarding_slack_canary.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 5
+    },
+    {
+      "path": "app/source_onboarding_slack_notion_http.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 4
+    },
+    {
+      "path": "app/source_onboarding_slack_notion_native.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/source_onboarding_slack_notion_runtime.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 6
+    },
+    {
+      "path": "app/source_onboarding_telegram_http.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 3
+    },
+    {
+      "path": "app/source_poll_runtime_environment.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 15
+    },
+    {
+      "path": "app/source_raw_normalizer_runtime_environment.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 6
+    },
+    {
+      "path": "app/source_slack_control_event.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 3
+    },
+    {
+      "path": "app/source_sync_progress.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/source_transport_recovery.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 8
+    },
+    {
+      "path": "app/telegram_app_credentials.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/telegram_current.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/telegram_grounding.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/telegram_managed_lifecycle.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/telegram_native_authority.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/telegram_normalized_retirement.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 5
+    },
+    {
+      "path": "app/telegram_session_ownership.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/trial_onboarding.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/whatsapp_gateway.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/whatsapp_media_runtime.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 3
+    },
+    {
+      "path": "app/whatsapp_media_runtime.py",
+      "message": "cross-component import must use public package fyralis.product",
+      "count": 1
+    },
+    {
+      "path": "app/whatsapp_questions.py",
+      "message": "cross-component import must use public package fyralis.answering",
+      "count": 1
+    },
+    {
+      "path": "app/whatsapp_questions.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 2
+    },
+    {
+      "path": "app/whatsapp_questions.py",
+      "message": "cross-component import must use public package fyralis.product",
+      "count": 1
+    },
+    {
+      "path": "app/work_deferred.py",
+      "message": "cross-component import must use public package fyralis.execution",
+      "count": 4
+    },
+    {
+      "path": "app/work_replies.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "app/work_replies.py",
+      "message": "cross-component import must use public package fyralis.execution",
+      "count": 4
+    },
+    {
+      "path": "app/workflow_authoring.py",
+      "message": "cross-component import must use public package fyralis.providers",
+      "count": 1
+    },
+    {
+      "path": "app/workflow_learning.py",
+      "message": "cross-component import must use public package fyralis.semantic_loop",
+      "count": 1
+    },
+    {
+      "path": "app/workflow_qualification.py",
+      "message": "cross-component import must use public package fyralis.execution",
+      "count": 1
+    },
+    {
+      "path": "connectors/fireflies/postgres.py",
+      "message": "connectors/fireflies cannot import forbidden component fyralis.evidence",
+      "count": 1
+    },
+    {
+      "path": "connectors/fireflies/postgres.py",
+      "message": "cross-component import must use public package fyralis.evidence",
+      "count": 1
+    },
+    {
+      "path": "connectors/notion/managed_documents.py",
+      "message": "connectors/notion cannot import forbidden component fyralis.evidence",
+      "count": 1
+    },
+    {
+      "path": "connectors/operations/company.py",
+      "message": "cross-component import must use public package fyralis.tools",
+      "count": 1
+    },
+    {
+      "path": "connectors/operations/jira_work.py",
+      "message": "cross-component import must use public package fyralis.tools",
+      "count": 1
+    },
+    {
+      "path": "connectors/operations/local_formats.py",
+      "message": "cross-component import must use public package fyralis.tools",
+      "count": 1
+    },
+    {
+      "path": "connectors/operations/mcp.py",
+      "message": "cross-component import must use public package fyralis.tools",
+      "count": 1
+    },
+    {
+      "path": "connectors/operations/mutations.py",
+      "message": "cross-component import must use public package fyralis.tools",
+      "count": 1
+    },
+    {
+      "path": "connectors/operations/repository.py",
+      "message": "cross-component import must use public package fyralis.tools",
+      "count": 1
+    },
+    {
+      "path": "connectors/operations/slack_work.py",
+      "message": "cross-component import must use public package fyralis.tools",
+      "count": 1
+    },
+    {
+      "path": "connectors/operations/workbench.py",
+      "message": "cross-component import must use public package fyralis.tools",
+      "count": 1
+    },
+    {
+      "path": "connectors/operations/workspace.py",
+      "message": "cross-component import must use public package fyralis.tools",
+      "count": 1
+    },
+    {
+      "path": "connectors/telegram/transport.py",
+      "message": "connectors/telegram cannot import forbidden component fyralis.evidence",
+      "count": 1
+    },
+    {
+      "path": "execution/__init__.py",
+      "message": "cross-component import must use public package fyralis.foundation",
+      "count": 1
+    },
+    {
+      "path": "execution/context.py",
+      "message": "cross-component import must use public package fyralis.foundation",
+      "count": 1
+    },
+    {
+      "path": "execution/contracts.py",
+      "message": "cross-component import must use public package fyralis.foundation",
+      "count": 1
+    },
+    {
+      "path": "execution/goal_pursuit.py",
+      "message": "cross-component import must use public package fyralis.foundation",
+      "count": 1
+    },
+    {
+      "path": "execution/preparation_contracts.py",
+      "message": "cross-component import must use public package fyralis.foundation",
+      "count": 1
+    },
+    {
+      "path": "execution/runner.py",
+      "message": "cross-component import must use public package fyralis.providers",
+      "count": 7
+    },
+    {
+      "path": "execution/runner.py",
+      "message": "cross-component import must use public package fyralis.tools",
+      "count": 1
+    },
+    {
+      "path": "execution/runner.py",
+      "message": "execution cannot import later/unapproved component providers",
+      "count": 7
+    },
+    {
+      "path": "execution/service.py",
+      "message": "cross-component import must use public package fyralis.providers",
+      "count": 1
+    },
+    {
+      "path": "execution/service.py",
+      "message": "cross-component import must use public package fyralis.tools",
+      "count": 1
+    },
+    {
+      "path": "execution/service.py",
+      "message": "execution cannot import later/unapproved component providers",
+      "count": 1
+    },
+    {
+      "path": "ingestion/native_chat.py",
+      "message": "cross-component import must use public package fyralis.connectors",
+      "count": 1
+    },
+    {
+      "path": "ingestion/native_chat.py",
+      "message": "ingestion cannot import later/unapproved component connectors",
+      "count": 1
+    },
+    {
+      "path": "product/ask.py",
+      "message": "cross-component import must use public package fyralis.answering",
+      "count": 1
+    },
+    {
+      "path": "product/conversation.py",
+      "message": "cross-component import must use public package fyralis.execution",
+      "count": 1
+    },
+    {
+      "path": "product/work.py",
+      "message": "cross-component import must use public package fyralis.execution",
+      "count": 1
+    },
+    {
+      "path": "product/work_assignments.py",
+      "message": "cross-component import must use public package fyralis.answering",
+      "count": 1
+    },
+    {
+      "path": "product/work_assignments.py",
+      "message": "cross-component import must use public package fyralis.app",
+      "count": 1
+    },
+    {
+      "path": "product/work_assignments.py",
+      "message": "cross-component import must use public package fyralis.execution",
+      "count": 1
+    },
+    {
+      "path": "providers/pursuit_dispatch.py",
+      "message": "cross-component import must use public package fyralis.foundation",
+      "count": 1
+    },
+    {
+      "path": "providers/workflow_authoring.py",
+      "message": "cross-component import must use public package fyralis.foundation",
+      "count": 2
+    },
+    {
+      "path": "providers/workflow_authoring.py",
+      "message": "cross-component import must use public package fyralis.semantic_loop",
+      "count": 2
+    },
+    {
+      "path": "semantic_loop/goal_assessment.py",
+      "message": "cross-component import must use public package fyralis.foundation",
+      "count": 1
+    },
+    {
+      "path": "semantic_loop/goal_next.py",
+      "message": "cross-component import must use public package fyralis.foundation",
+      "count": 1
+    },
+    {
+      "path": "semantic_loop/runtime.py",
+      "message": "cross-component import must use public package fyralis.providers",
+      "count": 6
+    },
+    {
+      "path": "semantic_loop/runtime.py",
+      "message": "semantic_loop cannot import later/unapproved component providers",
+      "count": 6
+    },
+    {
+      "path": "semantic_loop/types.py",
+      "message": "cross-component import must use public package fyralis.foundation",
+      "count": 1
+    }
+  ]
+}

@@ -50,7 +50,8 @@ export function GoalRecordedWork({
             key={id}
             onClick={() => onOpenEvidence(id)}
           >
-            Work source{ids.length > 1 ? ` ${index + 1}` : ""} <ProductIcon name="external" size={16} />
+            Work source{ids.length > 1 ? ` ${index + 1}` : ""}{" "}
+            <ProductIcon name="external" size={16} />
           </button>
         ))}
       </div>

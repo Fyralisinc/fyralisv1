@@ -281,8 +281,10 @@ def test_inquiry_continuation_retains_its_native_delivery_owner(item_count):
         assert query["seed_id"] == "seed" and query["question"] == "Existing investigation?"
         if not allowed[0]:
             raise ValueError("Inquiry inputs are no longer authorized")
-        return {"items": items if query["offset"] else [],
-                "next_offset": None if query["offset"] else 1}
+        return {
+            "items": items if query["offset"] else [],
+            "next_offset": None if query["offset"] else 1,
+        }
 
     def authorize(query):
         authorized.append(copy.deepcopy(query))
@@ -309,30 +311,42 @@ def test_inquiry_continuation_retains_its_native_delivery_owner(item_count):
             ):
                 missing = await sdk.call_tool("lookup_investigations", {"query": unscoped})
                 assert missing.is_error and not calls and server._host_defect is None
-            head = await sdk.call_tool("lookup_investigations", {
-                "query": {"seed_id": "seed", "question": "Existing investigation?"},
-            })
+            head = await sdk.call_tool(
+                "lookup_investigations",
+                {
+                    "query": {"seed_id": "seed", "question": "Existing investigation?"},
+                },
+            )
             head = await collect_material(sdk, head)
             choice = head["continuation"]
             assert choice and not head["items"]
             before = len(calls)
-            wrong = await sdk.call_tool("lookup_investigations", {
-                "query": {"continuation": choice, "seed_id": "other"},
-            })
+            wrong = await sdk.call_tool(
+                "lookup_investigations",
+                {
+                    "query": {"continuation": choice, "seed_id": "other"},
+                },
+            )
             assert wrong.is_error and len(calls) == before
             allowed[0] = False
-            denied = await sdk.call_tool("lookup_investigations", {
-                "query": {"continuation": choice},
-            })
+            denied = await sdk.call_tool(
+                "lookup_investigations",
+                {
+                    "query": {"continuation": choice},
+                },
+            )
             assert denied.structured_content["status"] == "rejected"
             assert "no longer authorized" in denied.structured_content["reason"]
             assert "items" not in denied.structured_content
             assert server._host_defect is None
             allowed[0] = True
             for _ in range(2):
-                response = await sdk.call_tool("lookup_investigations", {
-                    "query": {"continuation": choice},
-                })
+                response = await sdk.call_tool(
+                    "lookup_investigations",
+                    {
+                        "query": {"continuation": choice},
+                    },
+                )
                 assert not response.is_error, response
                 assert len(json.dumps(response.model_dump(mode="json"))) <= 100_000
                 if item_count > 1:
@@ -592,9 +606,13 @@ def test_started_history_pages_finish_before_complete_publication_then_succeed()
             assert rejected["code"] == "pending_material_read" and not published
             assert rejected["pending_material"][0]["continuation"]
             pending = rejected["pending_material"][0]
-            tail = await sdk.call_tool("prepare_learning_question", {
-                "seed_id": pending["seed_id"], "continuation": pending["continuation"],
-            })
+            tail = await sdk.call_tool(
+                "prepare_learning_question",
+                {
+                    "seed_id": pending["seed_id"],
+                    "continuation": pending["continuation"],
+                },
+            )
             assert not tail.is_error
             restored = {}
             merge_page(restored, read.structured_content["fields"])

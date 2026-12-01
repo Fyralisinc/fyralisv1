@@ -26,7 +26,9 @@ from fyralis.semantic_loop import (
 
 VERSION = "core-goal-participation-v13-issued-identity-navigation"
 
-GUIDANCE = SELECTION_GUIDANCE + """
+GUIDANCE = (
+    SELECTION_GUIDANCE
+    + """
 Review the joint proposal against original source meaning before core publication.
 Apply GOAL SELECTION to both proposed and omitted pursuits. Flag an unsupported proposed
 active Goal as well as a missing Goal or participant. In particular, reported completed work
@@ -89,6 +91,7 @@ If supporting originals or parent scope remain unavailable or ambiguous, retain 
 observation of that uncertainty rather than demanding a role transfer. This does not demote a
 well-supported historical designer/reviewer role or require completed implementation.
 """
+)
 
 
 def context(request: BeliefReconciliationRequest) -> dict[str, Any]:
@@ -141,12 +144,16 @@ def _author_context(request: BeliefReconciliationRequest) -> dict[str, Any]:
     goals = shared.pop("current_goals")
     people = {o.object.token for o in request.object_catalog if o.kind == "person"}
     source_people = {
-        e.handle.token: tuple(dict.fromkeys(
-            h.token for h in (
-                *((e.author_object_handle,) if e.author_object_handle else ()),
-                *e.bound_object_handles,
-            ) if h.token in people
-        ))
+        e.handle.token: tuple(
+            dict.fromkeys(
+                h.token
+                for h in (
+                    *((e.author_object_handle,) if e.author_object_handle else ()),
+                    *e.bound_object_handles,
+                )
+                if h.token in people
+            )
+        )
         for e in request.evidence
     }
     comparisons = []
@@ -156,25 +163,24 @@ def _author_context(request: BeliefReconciliationRequest) -> dict[str, Any]:
         basis = [h.token for h in goal.basis_evidence if h.token in source_people]
         if not basis:
             continue
-        linked = {h.token for h in (
-            goal.owner, *goal.grounded_objects, *goal.contextual_objects
-        )}
+        linked = {h.token for h in (goal.owner, *goal.grounded_objects, *goal.contextual_objects)}
         unlinked: dict[str, list[str]] = {}
         for evidence in basis:
             for person in source_people[evidence]:
                 if person not in linked:
                     unlinked.setdefault(person, []).append(evidence)
-        comparisons.append({
-            "goal": goal.handle.token,
-            "visible_basis_evidence": basis,
-            "unlinked_source_people": [
-                {"object": person, "evidence": evidence}
-                for person, evidence in unlinked.items()
-            ],
-        })
+        comparisons.append(
+            {
+                "goal": goal.handle.token,
+                "visible_basis_evidence": basis,
+                "unlinked_source_people": [
+                    {"object": person, "evidence": evidence}
+                    for person, evidence in unlinked.items()
+                ],
+            }
+        )
     shared["pursuit_sources"] = comparisons
     return {"goals": goals, "participation_context": shared}
-
 
 
 def validate_proposal_sources(
@@ -238,25 +244,38 @@ def packet(request: BeliefReconciliationRequest, proposal: dict[str, Any]) -> di
         ],
         "trigger_evidence": [h.token for h in request.trigger_evidence_handles],
         "evidence": [
-            {**lineage[e.handle.token], "source_handle": e.source_handle.token,
-             "content": e.content, "quality_flags": e.quality_flags,
-             "recorded_at": e.recorded_at.isoformat(),
-             "source_created_at": e.source_created_at.isoformat() if e.source_created_at else None,
-             "source_updated_at": e.source_updated_at.isoformat() if e.source_updated_at else None}
+            {
+                **lineage[e.handle.token],
+                "source_handle": e.source_handle.token,
+                "content": e.content,
+                "quality_flags": e.quality_flags,
+                "recorded_at": e.recorded_at.isoformat(),
+                "source_created_at": e.source_created_at.isoformat()
+                if e.source_created_at
+                else None,
+                "source_updated_at": e.source_updated_at.isoformat()
+                if e.source_updated_at
+                else None,
+            }
             for e in request.evidence
         ],
         **shared,
         "proposal": proposal,
     }
-    needed = set(referenced_strings(inputs)) | set(referenced_strings([
-        evidence.model_dump(mode="json") for evidence in request.evidence
-    ]))
+    needed = set(referenced_strings(inputs)) | set(
+        referenced_strings([evidence.model_dump(mode="json") for evidence in request.evidence])
+    )
     # Keep every visible Person so an omitted participant can still be found;
     # unrelated document/system identities add no source-to-proposal comparison.
     inputs["objects"] = [
-        {"handle": o.object.token, "name": o.canonical_name, "kind": o.kind,
-         **({"aliases": list(o.aliases)} if o.aliases else {})}
-        for o in request.object_catalog if o.kind == "person" or o.object.token in needed
+        {
+            "handle": o.object.token,
+            "name": o.canonical_name,
+            "kind": o.kind,
+            **({"aliases": list(o.aliases)} if o.aliases else {}),
+        }
+        for o in request.object_catalog
+        if o.kind == "person" or o.object.token in needed
     ]
     return inputs
 
@@ -298,14 +317,18 @@ def schema(inputs: dict[str, Any]) -> dict[str, Any]:
     result["properties"]["reviewed_evidence"]["const"] = list(inputs["trigger_evidence"])
     gap = result["$defs"]["ParticipationGap"]
     gap["required"].append("goal")
-    gap["properties"]["goal_index"]["maximum"] = len(inputs["proposal"]["response"].get(
-        "goal_updates", []
-    ))
+    gap["properties"]["goal_index"]["maximum"] = len(
+        inputs["proposal"]["response"].get("goal_updates", [])
+    )
     goals = [g["handle"] for g in inputs.get("current_goals", [])]
-    gap["properties"]["goal"] = ({"anyOf": [{"type": "string", "enum": goals}, {"type": "null"}]}
-                                    if goals else {"type": "null"})
+    gap["properties"]["goal"] = (
+        {"anyOf": [{"type": "string", "enum": goals}, {"type": "null"}]}
+        if goals
+        else {"type": "null"}
+    )
     gap["properties"]["evidence"] = {
-        "type": "string", "enum": [e["handle"] for e in inputs["evidence"]],
+        "type": "string",
+        "enum": [e["handle"] for e in inputs["evidence"]],
     }
     if inputs.get("contract") == VERSION:
         result["$defs"]["PursuitSupport"]["properties"]["evidence"] = copy.deepcopy(
@@ -336,7 +359,8 @@ def schema(inputs: dict[str, Any]) -> dict[str, Any]:
     new_goal["properties"]["goal_index"] = {"type": "integer", "const": count}
     new_goal["properties"]["goal"] = {"type": "null"}
     new_goal["properties"]["evidence"] = {
-        "type": "string", "enum": list(inputs["trigger_evidence"]),
+        "type": "string",
+        "enum": list(inputs["trigger_evidence"]),
     }
     variants.append(new_goal)
     result["properties"]["gaps"]["items"] = {"anyOf": variants}
@@ -402,7 +426,8 @@ def feedback(inputs: dict[str, Any], review: dict[str, Any]) -> dict[str, Any] |
     if len(reviewed) != len(set(reviewed)) or set(reviewed) != set(inputs["trigger_evidence"]):
         raise ValueError(
             "Core participation review must account for every trigger exactly once; "
-            "reviewed_evidence must equal " + json.dumps(inputs["trigger_evidence"])
+            "reviewed_evidence must equal "
+            + json.dumps(inputs["trigger_evidence"])
             + ". Supporting originals belong only in gap or observation evidence."
         )
     if review["complete"] != (not review["gaps"]):
@@ -424,16 +449,16 @@ def feedback(inputs: dict[str, Any], review: dict[str, Any]) -> dict[str, Any] |
                 item["quote"] = exact
             findings[name].append(item)
             for j, support in enumerate(item.get("pursuit_support", ())):
-                exact = resolve_delivered_quote(
-                    support["quote"], [sources[support["evidence"]]]
-                )
+                exact = resolve_delivered_quote(support["quote"], [sources[support["evidence"]]])
                 if exact is None:
                     issues.append(f"/{name}/{i}/pursuit_support/{j}/quote")
                 else:
                     support["quote"] = exact
     if issues:
-        raise ValueError("Core participation feedback must quote delivered original Evidence: "
-                         + ", ".join(issues))
+        raise ValueError(
+            "Core participation feedback must quote delivered original Evidence: "
+            + ", ".join(issues)
+        )
     for gap in findings["gaps"]:
         index = gap["goal_index"]
         goal = gap["goal"] if index == len(rows) else rows[index].get("goal")
@@ -455,10 +480,13 @@ def feedback(inputs: dict[str, Any], review: dict[str, Any]) -> dict[str, Any] |
                     "observations. Trigger scope alone does not prove an ongoing pursuit."
                 )
             if goal is not None and current[goal].get("close_reason") in {
-                "invalidated", "superseded"
+                "invalidated",
+                "superseded",
             }:
-                raise ValueError("Do not enrich invalidated/superseded extraction as a current "
-                                 "pursuit; select its valid survivor or retain uncertainty")
+                raise ValueError(
+                    "Do not enrich invalidated/superseded extraction as a current "
+                    "pursuit; select its valid survivor or retain uncertainty"
+                )
             if goal is None or goal not in append_goals:
                 append_goals.append(goal)
             continue
@@ -468,9 +496,15 @@ def feedback(inputs: dict[str, Any], review: dict[str, Any]) -> dict[str, Any] |
     if append_goals:
         if len(rows) + len(append_goals) > 16:
             raise ValueError("Missing Goal updates exceed the16-row proposal boundary")
-        targets.append({"path": "/response/goal_updates", "kind": "goal_appends",
-                        "goals": append_goals, "max_items": len(append_goals),
-                        "current_goals": [current[g] for g in append_goals if g is not None]})
+        targets.append(
+            {
+                "path": "/response/goal_updates",
+                "kind": "goal_appends",
+                "goals": append_goals,
+                "max_items": len(append_goals),
+                "current_goals": [current[g] for g in append_goals if g is not None],
+            }
+        )
     if not targets:
         return None
     return {

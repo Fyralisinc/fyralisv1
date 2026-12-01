@@ -113,9 +113,14 @@ def test_saved_inquiry_union_authorizes_many_inputs_without_per_inquiry_queries(
     context = _run(
         PostgresRetrieval(connection_factory),
         PostgresRunJournal(connection_factory, clock=FrozenClock(instant)),
-        tenant, viewer, seed, "union-open",
+        tenant,
+        viewer,
+        seed,
+        "union-open",
     )
-    opened = PostgresInvestigationStore(connection_factory, clock=FrozenClock(instant)).apply_effects(
+    opened = PostgresInvestigationStore(
+        connection_factory, clock=FrozenClock(instant)
+    ).apply_effects(
         tenant,
         RunId("union-open"),
         tuple(
@@ -128,7 +133,11 @@ def test_saved_inquiry_union_authorizes_many_inputs_without_per_inquiry_queries(
             ).model_copy(update={"input_object_ids": (atlas.object_id,)})
             for index in range(24)
         ),
-        (), max_open=100, inactivity_window=100, principal=viewer, snapshot=context.snapshot,
+        (),
+        max_open=100,
+        inactivity_window=100,
+        principal=viewer,
+        snapshot=context.snapshot,
     )
     ids = opened.opened_investigation_ids
     assert len(ids) == 24
@@ -159,22 +168,29 @@ def test_saved_inquiry_union_authorizes_many_inputs_without_per_inquiry_queries(
         assert visible(())
         assert not visible((*ids, "missing"))
         assert not visible(reader=viewer.model_copy(update={"tenant_id": TenantId("other")}))
-        assert not visible(snapshot=context.snapshot.model_copy(update={"object_cutoff_version": 0}))
-        assert not visible(snapshot=context.snapshot.model_copy(update={"evidence_cutoff_sequence": 0}))
+        assert not visible(
+            snapshot=context.snapshot.model_copy(update={"object_cutoff_version": 0})
+        )
+        assert not visible(
+            snapshot=context.snapshot.model_copy(update={"evidence_cutoff_sequence": 0})
+        )
         # Compartment revocation on any one input hides the complete sealed context.
         raw.execute(
             "UPDATE semantic_runs.investigations SET state_access_compartments=ARRAY['private'] "
-            "WHERE tenant_id=%s AND investigation_id=%s", (str(tenant), ids[-1]),
+            "WHERE tenant_id=%s AND investigation_id=%s",
+            (str(tenant), ids[-1]),
         )
         assert not visible()
         raw.execute(
             "UPDATE semantic_runs.investigations SET state_access_compartments='{}' "
-            "WHERE tenant_id=%s AND investigation_id=%s", (str(tenant), ids[-1]),
+            "WHERE tenant_id=%s AND investigation_id=%s",
+            (str(tenant), ids[-1]),
         )
         assert visible()
         raw.execute(
             "UPDATE evidence.items SET access_compartments=ARRAY['revoked'] "
-            "WHERE tenant_id=%s AND evidence_id=%s", (str(tenant), str(seed.evidence_id)),
+            "WHERE tenant_id=%s AND evidence_id=%s",
+            (str(tenant), str(seed.evidence_id)),
         )
         assert not visible()
         raw.execute(
@@ -190,7 +206,8 @@ def test_saved_inquiry_union_authorizes_many_inputs_without_per_inquiry_queries(
         assert visible()
         raw.execute(
             "UPDATE evidence.items SET access_compartments=ARRAY['revoked'] "
-            "WHERE tenant_id=%s AND evidence_id=%s", (str(tenant), str(identity_seed.evidence_id)),
+            "WHERE tenant_id=%s AND evidence_id=%s",
+            (str(tenant), str(identity_seed.evidence_id)),
         )
         assert not visible()
         raw.execute(
@@ -238,15 +255,29 @@ def test_saved_inquiry_union_keeps_current_and_frozen_document_entitlement(
     context = _run(
         PostgresRetrieval(connection_factory),
         PostgresRunJournal(connection_factory, clock=FrozenClock(instant)),
-        tenant, viewer, seed, "inquiry-document-open",
+        tenant,
+        viewer,
+        seed,
+        "inquiry-document-open",
     )
-    opened = PostgresInvestigationStore(connection_factory, clock=FrozenClock(instant)).apply_effects(
-        tenant, RunId("inquiry-document-open"),
-        (_open_effect(
-            question="Who approves the operating budget?",
-            seed_evidence_ids=(seed.evidence_id,), focus_object_ids=(project.object_id,),
-            resolution_need="An authoritative approval record.",
-        ),), (), max_open=100, inactivity_window=100, principal=viewer, snapshot=context.snapshot,
+    opened = PostgresInvestigationStore(
+        connection_factory, clock=FrozenClock(instant)
+    ).apply_effects(
+        tenant,
+        RunId("inquiry-document-open"),
+        (
+            _open_effect(
+                question="Who approves the operating budget?",
+                seed_evidence_ids=(seed.evidence_id,),
+                focus_object_ids=(project.object_id,),
+                resolution_need="An authoritative approval record.",
+            ),
+        ),
+        (),
+        max_open=100,
+        inactivity_window=100,
+        principal=viewer,
+        snapshot=context.snapshot,
     )
 
     def visible(reader=viewer):
@@ -258,10 +289,14 @@ def test_saved_inquiry_union_keeps_current_and_frozen_document_entitlement(
     assert visible()
     assert not visible(None)  # Legacy principal-free writers cannot infer document entitlement.
     for minute, allowed, expected in (
-        (1, (), False), (2, (str(viewer.principal_id),), True), (3, ("new-reader",), False)
+        (1, (), False),
+        (2, (str(viewer.principal_id),), True),
+        (3, ("new-reader",), False),
     ):
         ledger.append_document_entitlement(
-            tenant, SourceInstanceId("knowledge-docs"), "annual-plan",
+            tenant,
+            SourceInstanceId("knowledge-docs"),
+            "annual-plan",
             _entitlement(*allowed, observed_at=initial.observed_at + timedelta(minutes=minute)),
             f"inquiry-document-acl-{minute}",
         )

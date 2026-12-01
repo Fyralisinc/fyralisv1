@@ -50,7 +50,8 @@ export function goalAssessmentUpdate(goal: GoalSummary, gap?: GapRead) {
 // Keep headings as excerpts. The complete outcome remains available in the record.
 export function goalTitle(goal: GoalSummary, gap?: GapRead): string {
   if (
-    gap && gap.goal_version_id === goal.version_id &&
+    gap &&
+    gap.goal_version_id === goal.version_id &&
     gap.assessment_id &&
     gap.brief
   )

@@ -60,6 +60,12 @@ def test_rebased_missing_pursuit_original_gets_read_and_unchanged_proposal_reval
                 raise ValueError("Evidence is not currently issued and authorized")
             return {handle: visible[handle] for handle in handles}
 
+        def read_state_originals(self, *args):
+            raise AssertionError("Source-only rebased flow must not read State originals")
+
+        def read_state_originals_many(self, *args):
+            raise AssertionError("Source-only rebased flow must not batch State-original reads")
+
         def validate_proposal(self, response):
             admitted.append(response)
             return ()
@@ -186,16 +192,15 @@ def test_rebased_missing_pursuit_original_gets_read_and_unchanged_proposal_reval
     session.state_draft = {"payload": legacy, "feedback": old_feedback}
     # This old checkpoint did not depend on the subsequently acquired original.
     last = copy.deepcopy(runner.sessions.workspace["turns"][-1])
-    last["response"]["actions"] = [
-        {"kind": "stage_state", "arguments_json": legacy_bytes.decode()}
-    ]
+    last["response"]["actions"] = [{"kind": "stage_state", "arguments_json": legacy_bytes.decode()}]
     runner.sessions.workspace = transition(
         runner.sessions.workspace, turns=[last], new_material=old_feedback
     )
     old_replay = runner._run_rebased(session, [])
     assert old_replay.goal_rejection is None
     assert old_replay.goal_updates[0].contextual_objects == ()
-    assert hashlib.sha256(json.dumps(legacy, sort_keys=True).encode()).digest() == hashlib.sha256(
-        legacy_bytes
-    ).digest()
+    assert (
+        hashlib.sha256(json.dumps(legacy, sort_keys=True).encode()).digest()
+        == hashlib.sha256(legacy_bytes).digest()
+    )
     assert "contextual_objects" not in session.state_draft["payload"]["response"]["goal_updates"][0]

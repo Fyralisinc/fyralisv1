@@ -34,7 +34,8 @@ def test_host_allowance_reports_a_typed_pursuit_stop_before_contact(tmp_path, li
             calls.finish_http(contact, GOOD, 200, None)
         else:
             calls.budget = ConversationBudget(
-                calls=1, input_bytes=1 if limit == "prompt" else 2000,
+                calls=1,
+                input_bytes=1 if limit == "prompt" else 2000,
                 input_tokens=1 if limit == "tokens" else 2000,
             )
         before = calls.budget.snapshot()

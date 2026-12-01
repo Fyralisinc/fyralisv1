@@ -1,5 +1,3 @@
-from fyralis.connectors.runtime.local_objects import LocalRawObjectStore
-from fyralis.connectors.slack.governed import SlackGovernedAcquisitionConfigV1
 from fyralis.connectors.api import SourceConnector
 from fyralis.connectors.ashby import (
     AshbyAcquiredPageV1,
@@ -523,7 +521,6 @@ from fyralis.connectors.miro import (
     run_canary_v2 as run_miro_canary_v2,
 )
 from fyralis.connectors.normalization import SyntheticRawEvent, normalize_synthetic
-from fyralis.connectors.media import capture_media, inspect_media, media_document
 from fyralis.connectors.notion import (
     NotionAcquisitionError,
     NotionAttachmentDispositionV1,
@@ -686,6 +683,7 @@ from fyralis.connectors.runtime import (
     raw_broker_message_bytes_v2,
     raw_broker_message_bytes_v3,
 )
+from fyralis.connectors.runtime.local_objects import LocalRawObjectStore
 from fyralis.connectors.signal import SignalNativeAuthorityV1
 from fyralis.connectors.slack import (
     SlackAcquisitionError,
@@ -715,6 +713,7 @@ from fyralis.connectors.slack import (
     verify_slack_request_signature_v1,
     verify_slack_url_challenge_v1,
 )
+from fyralis.connectors.slack.governed import SlackGovernedAcquisitionConfigV1
 from fyralis.connectors.telegram import (
     TelegramAccountIdentityV1,
     TelegramAuthorizationStateKindV1,
@@ -751,9 +750,6 @@ from fyralis.connectors.telegram_media import (
 )
 
 __all__ = [
-    "LocalRawObjectStore",
-    "SlackGovernedAcquisitionConfigV1",
-
     "DISCORD_API_BASE",
     "GMAIL_READONLY_SCOPE",
     "GOOGLE_CALENDAR_ACLS_READONLY_SCOPE",
@@ -1075,6 +1071,7 @@ __all__ = [
     "KafkaManualConsumer",
     "KafkaNormalizationBroker",
     "KafkaRuntimeConfig",
+    "LocalRawObjectStore",
     "MiroCanaryReceiptV1",
     "MiroCheckpointV1",
     "MiroInstallationV1",
@@ -1148,6 +1145,7 @@ __all__ = [
     "SlackDiscoveryClientV1",
     "SlackDiscoveryConfigV1",
     "SlackDiscoveryResultV1",
+    "SlackGovernedAcquisitionConfigV1",
     "SlackGovernedAcquisitionWorker",
     "SlackInstallationAuthorityV1",
     "SlackInstallationConfigV1",
@@ -1222,7 +1220,6 @@ __all__ = [
     "capture_google_calendar_acl_page_v1",
     "capture_google_calendar_event_page_v1",
     "capture_google_calendar_list_page_v1",
-    "capture_media",
     "capture_grafana_raw_page_v1",
     "capture_grafana_webhook_v1",
     "capture_media",
@@ -1288,7 +1285,6 @@ __all__ = [
     "grafana_authority_digest_v1",
     "grafana_resource_lifecycle_mutation_v1",
     "hibob_authority_digest",
-    "inspect_media",
     "ingestion_topic_v1",
     "inspect_media",
     "load_notion_v3_capture_receipts",
@@ -1429,48 +1425,53 @@ __all__ += [
     "write_table",
 ]
 
-from fyralis.connectors.operations.local_formats import (
+from fyralis.connectors.operations.local_formats import (  # noqa: E402
     CSV,
     DOCX,
     PDF,
 )
 
-__all__ += ['CSV', 'DOCX', 'PDF']
+__all__ += ["CSV", "DOCX", "PDF"]
 
-from fyralis.connectors.operations.document_handoff import (
+from fyralis.connectors.operations.document_handoff import (  # noqa: E402
     document_handoff_bindings,
 )
 
-__all__ += ['document_handoff_bindings']
+__all__ += ["document_handoff_bindings"]
 
-from fyralis.connectors.discord.normalization import (
+from fyralis.connectors.discord.normalization import (  # noqa: E402
     DiscordNativeControlV1,
 )
 
-__all__ += ['DiscordNativeControlV1']
+__all__ += ["DiscordNativeControlV1"]
 
-from fyralis.connectors.document_projection import (
+from fyralis.connectors.document_projection import (  # noqa: E402
     DocumentNormalizationControlV1,
     DocumentRawNormalizerV1,
     decode_document_projection_v1,
 )
 
-__all__ += ['DocumentNormalizationControlV1', 'DocumentRawNormalizerV1', 'decode_document_projection_v1']
+__all__ += [
+    "DocumentNormalizationControlV1",
+    "DocumentRawNormalizerV1",
+    "decode_document_projection_v1",
+]
 
-from fyralis.connectors.fireflies.governed import (
+from fyralis.connectors.fireflies.governed import (  # noqa: E402
     FirefliesRawCustody,
 )
 
-__all__ += ['FirefliesRawCustody']
+__all__ += ["FirefliesRawCustody"]
 
-from fyralis.connectors.fireflies.replay import (
+from fyralis.connectors.fireflies.replay import (  # noqa: E402
     replay_fireflies_documents_v1,
 )
 
-__all__ += ['replay_fireflies_documents_v1']
+__all__ += ["replay_fireflies_documents_v1"]
 
-from fyralis.connectors.github import (
+from fyralis.connectors.github import (  # noqa: E402
     GitHubAcquisitionError,
+    GitHubAcquisitionUnavailable,
     GitHubGovernedAcquisitionWorker,
     GitHubInstallationTokenV1,
     GitHubResourceClientV1,
@@ -1481,151 +1482,163 @@ from fyralis.connectors.github import (
     wake_github_webhook_v1,
 )
 
-__all__ += ['GitHubAcquisitionError', 'GitHubGovernedAcquisitionWorker', 'GitHubInstallationTokenV1', 'GitHubResourceClientV1', 'GitHubRuntimeCredentialV1', 'github_acquisition_installation_v1', 'github_initial_work_resources_v1', 'verify_github_webhook_v1', 'wake_github_webhook_v1']
+__all__ += [
+    "GitHubAcquisitionError",
+    "GitHubAcquisitionUnavailable",
+    "GitHubGovernedAcquisitionWorker",
+    "GitHubInstallationTokenV1",
+    "GitHubResourceClientV1",
+    "GitHubRuntimeCredentialV1",
+    "github_acquisition_installation_v1",
+    "github_initial_work_resources_v1",
+    "verify_github_webhook_v1",
+    "wake_github_webhook_v1",
+]
 
-from fyralis.connectors.github.governed import (
+from fyralis.connectors.github.governed import (  # noqa: E402
     GitHubRawCustody,
 )
 
-__all__ += ['GitHubRawCustody']
+__all__ += ["GitHubRawCustody"]
 
-from fyralis.connectors.gmail.client import (
+from fyralis.connectors.gmail.client import (  # noqa: E402
     _exact_fields as gmail_exact_fields,
 )
-from fyralis.connectors.gmail.client import (
+from fyralis.connectors.gmail.client import (  # noqa: E402
     _nonblank_string as gmail_nonblank_string,
 )
-from fyralis.connectors.gmail.client import (
+from fyralis.connectors.gmail.client import (  # noqa: E402
     _nonnegative_integer as gmail_nonnegative_integer,
 )
-from fyralis.connectors.gmail.client import (
+from fyralis.connectors.gmail.client import (  # noqa: E402
     _references as gmail_message_references,
 )
 
-__all__ += ['gmail_exact_fields', 'gmail_nonblank_string', 'gmail_nonnegative_integer', 'gmail_message_references']
+__all__ += [
+    "gmail_exact_fields",
+    "gmail_message_references",
+    "gmail_nonblank_string",
+    "gmail_nonnegative_integer",
+]
 
-from fyralis.connectors.jira import (
-    JiraAuthModeV1,
-)
 
-__all__ += ['JiraAuthModeV1']
+__all__ += ["JiraAuthModeV1"]
 
-from fyralis.connectors.runtime import (
+from fyralis.connectors.runtime import (  # noqa: E402
     AcquisitionLaneV1,
     AcquisitionStateConflict,
 )
 
-__all__ += ['AcquisitionLaneV1', 'AcquisitionStateConflict']
+__all__ += ["AcquisitionLaneV1", "AcquisitionStateConflict"]
 
-from fyralis.connectors.signal.normalization import (
+from fyralis.connectors.signal.normalization import (  # noqa: E402
     SignalNativeControlV1,
 )
 
-__all__ += ['SignalNativeControlV1']
+__all__ += ["SignalNativeControlV1"]
 
-from fyralis.connectors.signal.types import (
+from fyralis.connectors.signal.types import (  # noqa: E402
     SignalNativeEventKindV1,
 )
 
-__all__ += ['SignalNativeEventKindV1']
+__all__ += ["SignalNativeEventKindV1"]
 
-from fyralis.connectors.telegram import (
+from fyralis.connectors.telegram import (  # noqa: E402
     TelegramAcquisitionClientV1,
     TelegramAcquisitionError,
     TelegramGovernedAcquisitionWorker,
-    TelegramProcessTransportV1,
     telegram_acquisition_installation_v1,
     telegram_live_resources_v1,
 )
 
-__all__ += ['TelegramAcquisitionClientV1', 'TelegramAcquisitionError', 'TelegramGovernedAcquisitionWorker', 'TelegramProcessTransportV1', 'telegram_acquisition_installation_v1', 'telegram_live_resources_v1']
+__all__ += [
+    "TelegramAcquisitionClientV1",
+    "TelegramAcquisitionError",
+    "TelegramGovernedAcquisitionWorker",
+    "TelegramProcessTransportV1",
+    "telegram_acquisition_installation_v1",
+    "telegram_live_resources_v1",
+]
 
-from fyralis.connectors.telegram.governed import (
+from fyralis.connectors.telegram.governed import (  # noqa: E402
     TelegramRawCustody,
 )
 
-__all__ += ['TelegramRawCustody']
+__all__ += ["TelegramRawCustody"]
 
-from fyralis.connectors.telegram.lifecycle import (
+from fyralis.connectors.telegram.lifecycle import (  # noqa: E402
     PostgresTelegramLifecycleState,
 )
 
-__all__ += ['PostgresTelegramLifecycleState']
+__all__ += ["PostgresTelegramLifecycleState"]
 
-from fyralis.connectors.telegram.transport import (
+from fyralis.connectors.telegram.transport import (  # noqa: E402
     TelegramNativeControlV1,
 )
 
-__all__ += ['TelegramNativeControlV1']
+__all__ += ["TelegramNativeControlV1"]
 
-from fyralis.connectors.telegram.types import (
+from fyralis.connectors.telegram.types import (  # noqa: E402
     TelegramProcessCommandV1,
     TelegramProcessMethodV1,
     TelegramRawPageResponseV1,
     telegram_process_command_bytes_v1,
 )
 
-__all__ += ['TelegramProcessCommandV1', 'TelegramProcessMethodV1', 'TelegramRawPageResponseV1', 'telegram_process_command_bytes_v1']
+__all__ += [
+    "TelegramProcessCommandV1",
+    "TelegramProcessMethodV1",
+    "TelegramRawPageResponseV1",
+    "telegram_process_command_bytes_v1",
+]
 
-from fyralis.connectors.fireflies.postgres import (
+from fyralis.connectors.fireflies.postgres import (  # noqa: E402
     FirefliesTranscriptCustodyStoreV1,
 )
-
-from fyralis.connectors.github.webhooks import (
+from fyralis.connectors.github.webhooks import (  # noqa: E402
     GitHubWebhookControlV1,
     custody_github_webhook_v1,
 )
-
-from fyralis.connectors.http import (
+from fyralis.connectors.http import (  # noqa: E402
     SourceHttpError,
 )
-
-from fyralis.connectors.jira.types import (
+from fyralis.connectors.jira.types import (  # noqa: E402
     jira_cloud_http_route,
 )
-
-from fyralis.connectors.notion.managed_types import (
+from fyralis.connectors.notion.managed_types import (  # noqa: E402
     ManagedNotionInstallationConfigV2,
 )
-
-from fyralis.connectors.runtime import (
+from fyralis.connectors.runtime import (  # noqa: E402
     TrialCustodyError,
 )
-
-from fyralis.connectors.telegram.custody import (
+from fyralis.connectors.telegram.custody import (  # noqa: E402
     telegram_raw_page_bundle_v1,
 )
-
-from fyralis.connectors.telegram.errors import (
+from fyralis.connectors.telegram.errors import (  # noqa: E402
     TelegramOwnerDiagnosticError,
     TelegramOwnerFailureCodeV1,
     TelegramOwnerPhaseV1,
 )
-
-from fyralis.connectors.telegram.history_policy import (
+from fyralis.connectors.telegram.history_policy import (  # noqa: E402
     TELEGRAM_MANAGED_HISTORY_ITEMS_PER_CHAT_V1,
 )
-
-from fyralis.connectors.telegram.managed import (
+from fyralis.connectors.telegram.managed import (  # noqa: E402
     TelegramManagedControlV2,
 )
-
-from fyralis.connectors.telegram.normalization import (
+from fyralis.connectors.telegram.normalization import (  # noqa: E402
     normalize_telegram_raw_page_v1,
 )
-
-from fyralis.connectors.telegram.types import (
+from fyralis.connectors.telegram.types import (  # noqa: E402
     TelegramAccountResponseV1,
     TelegramAuthorizationResponseV1,
 )
 
 __all__ += [
+    "TELEGRAM_MANAGED_HISTORY_ITEMS_PER_CHAT_V1",
     "FirefliesTranscriptCustodyStoreV1",
     "GitHubWebhookControlV1",
-    "custody_github_webhook_v1",
     "ManagedNotionInstallationConfigV2",
     "SourceHttpError",
-    "TELEGRAM_MANAGED_HISTORY_ITEMS_PER_CHAT_V1",
     "TelegramAccountResponseV1",
     "TelegramAuthorizationResponseV1",
     "TelegramManagedControlV2",
@@ -1633,6 +1646,7 @@ __all__ += [
     "TelegramOwnerFailureCodeV1",
     "TelegramOwnerPhaseV1",
     "TrialCustodyError",
+    "custody_github_webhook_v1",
     "jira_cloud_http_route",
     "normalize_telegram_raw_page_v1",
     "telegram_raw_page_bundle_v1",

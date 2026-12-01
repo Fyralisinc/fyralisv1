@@ -341,7 +341,7 @@ def approved_notion_state_init_source(source: str) -> str | None:
     """The existing closed state-directory initializer, also checked after rendering."""
     marker = (
         '      {{- if and (eq $role.name "webhook-api") $active '
-        '$.Values.notionWebhookSetup.enabled }}\n      initContainers:'
+        "$.Values.notionWebhookSetup.enabled }}\n      initContainers:"
     )
     if source.count(marker) != 1:
         return None

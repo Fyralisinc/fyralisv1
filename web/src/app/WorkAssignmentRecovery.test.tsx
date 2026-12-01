@@ -33,31 +33,83 @@ it("shows the saved export input and result as soon as its row opens", async () 
   const id = "goal-pursuit:packet";
   const tool = { tool_id: "drive.packet.export.start", version: 1 };
   const poll = { tool_id: "drive.packet.export.status", version: 1 };
-  const scope = "Verify the packet. Export the exact signed revision, preserve the receipt, wait for the export to finish, and confirm that later reviewers can inspect the verified copy from Work.";
+  const scope =
+    "Verify the packet. Export the exact signed revision, preserve the receipt, wait for the export to finish, and confirm that later reviewers can inspect the verified copy from Work.";
   vi.mocked(useDecision).mockReturnValue({} as ReturnType<typeof useDecision>);
   vi.spyOn(workApi, "assignment").mockResolvedValue({
     assignment: {
-      assignment_id: id, pursuit_id: id, goal_id: "goal", goal_version: "v1",
-      title: scope, instruction: "Complete this goal.",
-      version: 1, status: "achieved", phase: "close", wait_reason: null, current_goal: true,
+      assignment_id: id,
+      pursuit_id: id,
+      goal_id: "goal",
+      goal_version: "v1",
+      title: scope,
+      instruction: "Complete this goal.",
+      version: 1,
+      status: "achieved",
+      phase: "close",
+      wait_reason: null,
+      current_goal: true,
     },
-    earlier_runs: [], active_work_id: null, decision_id: null, baseline: null,
-    observation: null, history_limited: false,
-    criteria: [{ key: "signed-export", statement: "The signed packet is accessible.", assessment: "satisfied" }],
-    jobs: [{
-      request: { command_id: "export-work", outcome: "Verify the packet", goal_step: { pursuit_id: id, assessment_id: "baseline" } },
-      version: 1, status: "completed", wait: null, pending: null, messages: [],
-      invocations: [{ command_id: "start", tool, arguments_json: '{"resource_id":"packet","revision":"rev-7"}' }],
-      invocation_sources: {
-        check: [{ source_command_id: "start", output_pointer: "/job_id", target_pointer: "/job_id" }],
+    earlier_runs: [],
+    active_work_id: null,
+    decision_id: null,
+    baseline: null,
+    observation: null,
+    history_limited: false,
+    criteria: [
+      {
+        key: "signed-export",
+        statement: "The signed packet is accessible.",
+        assessment: "satisfied",
       },
-      results: [
-        { command_id: "start", tool, status: "completed", feedback: null,
-          data_json: '{"resource_id":"packet","job_id":"export-rev-7"}' },
-        { command_id: "check", tool: poll, status: "completed", feedback: null,
-          data_json: '{"resource_id":"packet","job_id":"export-rev-7","status":"completed","packet_revision":"rev-7","verified":true}' },
-      ],
-    }],
+    ],
+    jobs: [
+      {
+        request: {
+          command_id: "export-work",
+          outcome: "Verify the packet",
+          goal_step: { pursuit_id: id, assessment_id: "baseline" },
+        },
+        version: 1,
+        status: "completed",
+        wait: null,
+        pending: null,
+        messages: [],
+        invocations: [
+          {
+            command_id: "start",
+            tool,
+            arguments_json: '{"resource_id":"packet","revision":"rev-7"}',
+          },
+        ],
+        invocation_sources: {
+          check: [
+            {
+              source_command_id: "start",
+              output_pointer: "/job_id",
+              target_pointer: "/job_id",
+            },
+          ],
+        },
+        results: [
+          {
+            command_id: "start",
+            tool,
+            status: "completed",
+            feedback: null,
+            data_json: '{"resource_id":"packet","job_id":"export-rev-7"}',
+          },
+          {
+            command_id: "check",
+            tool: poll,
+            status: "completed",
+            feedback: null,
+            data_json:
+              '{"resource_id":"packet","job_id":"export-rev-7","status":"completed","packet_revision":"rev-7","verified":true}',
+          },
+        ],
+      },
+    ],
   });
   render(
     <QueryClientProvider client={new QueryClient()}>
@@ -66,25 +118,44 @@ it("shows the saved export input and result as soon as its row opens", async () 
       </GoalDraftProvider>
     </QueryClientProvider>,
   );
-  const exportRow = await screen.findByRole("button", { name: /Start Drive export.*export-rev-7/ });
-  expect(exportRow).toHaveTextContent("Passed its result to Check Drive export.");
+  const exportRow = await screen.findByRole("button", {
+    name: /Start Drive export.*export-rev-7/,
+  });
+  expect(exportRow).toHaveTextContent(
+    "Passed its result to Check Drive export.",
+  );
   expect(exportRow).toHaveAttribute("aria-expanded", "false");
   fireEvent.click(exportRow);
-  expect(screen.getByRole("heading", { name: "Verify the packet.", level: 1 })).toBeVisible();
+  expect(
+    screen.getByRole("heading", { name: "Verify the packet.", level: 1 }),
+  ).toBeVisible();
   expect(screen.getByText(scope)).not.toBeVisible();
   fireEvent.click(screen.getByText("Full assignment scope"));
   expect(screen.getByText(scope)).toBeVisible();
-  const panel = within(screen.getByRole("complementary", { name: "Start Drive export" }));
+  const panel = within(
+    screen.getByRole("complementary", { name: "Start Drive export" }),
+  );
   expect(panel.getByText("Input revision")).toBeVisible();
   expect(panel.getByText("rev-7", { selector: "dd" })).toBeVisible();
   expect(panel.getByText("export-rev-7", { selector: "dd" })).toBeVisible();
   expect(panel.getByText("drive.packet.export.start v1")).toBeVisible();
-  expect(panel.getByRole("heading", { name: "What used this result" })).toBeVisible();
-  fireEvent.click(panel.getByRole("link", { name: "Step 2. Check Drive export" }));
-  expect(screen.getByRole("complementary", { name: "Check Drive export" })).toBeVisible();
-  expect(screen.getByRole("region", { name: "Assignment complete" })).toBeVisible();
-  expect(within(screen.getByRole("list", { name: "Verified goal requirements" }))
-    .getByText("The signed packet is accessible.")).toBeVisible();
+  expect(
+    panel.getByRole("heading", { name: "What used this result" }),
+  ).toBeVisible();
+  fireEvent.click(
+    panel.getByRole("link", { name: "Step 2. Check Drive export" }),
+  );
+  expect(
+    screen.getByRole("complementary", { name: "Check Drive export" }),
+  ).toBeVisible();
+  expect(
+    screen.getByRole("region", { name: "Assignment complete" }),
+  ).toBeVisible();
+  expect(
+    within(
+      screen.getByRole("list", { name: "Verified goal requirements" }),
+    ).getByText("The signed packet is accessible."),
+  ).toBeVisible();
 });
 
 it("shows the policy, proposal and approval for the exact saved routing write", async () => {
@@ -96,7 +167,10 @@ it("shows the policy, proposal and approval for the exact saved routing write", 
   const action = {
     command_id: "write-route",
     tool,
-    arguments_json: JSON.stringify({ enterprise_queue: "blue", handover_ready: true }),
+    arguments_json: JSON.stringify({
+      enterprise_queue: "blue",
+      handover_ready: true,
+    }),
   };
   const decision: DecisionVersion = {
     decision_id: decisionId,
@@ -105,35 +179,72 @@ it("shows the policy, proposal and approval for the exact saved routing write", 
     blocking_reason: "The routing change needs exact approval.",
     authority_binding_id: "routing-approval",
     related_goal_ids: ["goal"],
-    options: [{ option_id: "approve", description: "Approve the routing change." }],
+    options: [
+      { option_id: "approve", description: "Approve the routing change." },
+    ],
     status: "committed",
     chosen_option_id: "approve",
     basis_evidence_ids: [],
-    constraints: ["Exact action and result basis: " + JSON.stringify({ work_id: workId, action })],
+    constraints: [
+      "Exact action and result basis: " +
+        JSON.stringify({ work_id: workId, action }),
+    ],
     version: 2,
     created_at: "2026-11-19T00:00:00Z",
   };
   const readApproval = vi.spyOn(api, "decision").mockResolvedValue(decision);
   vi.spyOn(workApi, "assignment").mockResolvedValue({
     assignment: {
-      assignment_id: id, pursuit_id: id, goal_id: "goal", goal_version: "v1",
-      title: "Reduce onboarding failures", instruction: "Complete this goal.",
-      version: 1, status: "achieved", phase: "close", wait_reason: null, current_goal: true,
+      assignment_id: id,
+      pursuit_id: id,
+      goal_id: "goal",
+      goal_version: "v1",
+      title: "Reduce onboarding failures",
+      instruction: "Complete this goal.",
+      version: 1,
+      status: "achieved",
+      phase: "close",
+      wait_reason: null,
+      current_goal: true,
     },
-    earlier_runs: [], active_work_id: workId, decision_id: null, baseline: null,
+    earlier_runs: [],
+    active_work_id: workId,
+    decision_id: null,
+    baseline: null,
     history_limited: false,
-    jobs: [{
-      request: { command_id: workId, outcome: "Correct the retry route", goal_step: { pursuit_id: id, assessment_id: "baseline" } },
-      version: 1, status: "completed", wait: null, pending: null,
-      messages: [`Native Decision ${decisionId}: approve`], invocations: [action],
-      results: [{ command_id: action.command_id, tool, status: "completed", feedback: null,
-        data_json: JSON.stringify({ enterprise_queue: "blue", handover_ready: true,
-          policy_text: "Approved onboarding instructions: enterprise requests use queue blue; A handover-only change does not fix routing.",
-          policy_evidence_id: "original-policy" }),
-      }],
-    }],
+    jobs: [
+      {
+        request: {
+          command_id: workId,
+          outcome: "Correct the retry route",
+          goal_step: { pursuit_id: id, assessment_id: "baseline" },
+        },
+        version: 1,
+        status: "completed",
+        wait: null,
+        pending: null,
+        messages: [`Native Decision ${decisionId}: approve`],
+        invocations: [action],
+        results: [
+          {
+            command_id: action.command_id,
+            tool,
+            status: "completed",
+            feedback: null,
+            data_json: JSON.stringify({
+              enterprise_queue: "blue",
+              handover_ready: true,
+              policy_text:
+                "Approved onboarding instructions: enterprise requests use queue blue; A handover-only change does not fix routing.",
+              policy_evidence_id: "original-policy",
+            }),
+          },
+        ],
+      },
+    ],
     observation: {
-      assessment_id: "verified", finding: "0 of 100 onboarding cases failed.",
+      assessment_id: "verified",
+      finding: "0 of 100 onboarding cases failed.",
       evidence_ids: ["retest-receipt"],
     },
   });
@@ -143,42 +254,75 @@ it("shows the policy, proposal and approval for the exact saved routing write", 
   const page = (
     <QueryClientProvider client={client}>
       <GoalDraftProvider>
-        <WorkAssignment id={id} onOpenGoal={vi.fn()} onOpenEvidence={openEvidence} />
+        <WorkAssignment
+          id={id}
+          onOpenGoal={vi.fn()}
+          onOpenEvidence={openEvidence}
+        />
       </GoalDraftProvider>
     </QueryClientProvider>
   );
   const first = render(page);
-  const select = await screen.findByRole("button", { name: /Routed enterprise onboarding to blue/ });
+  const select = await screen.findByRole("button", {
+    name: /Routed enterprise onboarding to blue/,
+  });
   expect(screen.queryByRole("complementary")).toBeNull();
   fireEvent.click(select);
-  const step = within(screen.getByRole("complementary", { name: "Routed enterprise onboarding to blue" }));
+  const step = within(
+    screen.getByRole("complementary", {
+      name: "Routed enterprise onboarding to blue",
+    }),
+  );
   expect(screen.getByRole("region", { name: "Verified result" })).toBeVisible();
-  expect(await step.findByText("Approved before the settings changed.")).toBeVisible();
-  expect(step.getByText("Send enterprise cases to the blue queue and mark the handover ready.")).toBeVisible();
-  expect(step.getByText("Source linked in the saved settings receipt.")).toBeVisible();
+  expect(
+    await step.findByText("Approved before the settings changed."),
+  ).toBeVisible();
+  expect(
+    step.getByText(
+      "Send enterprise cases to the blue queue and mark the handover ready.",
+    ),
+  ).toBeVisible();
+  expect(
+    step.getByText("Source linked in the saved settings receipt."),
+  ).toBeVisible();
   fireEvent.click(step.getByRole("button", { name: "Open onboarding rule" }));
   expect(openEvidence).toHaveBeenCalledWith("original-policy");
   fireEvent.click(step.getByRole("button", { name: "View exact approval" }));
   expect(useUI.getState().selectedDecisionId).toBe(decisionId);
   fireEvent.click(step.getByText("Open tool receipt"));
-  expect(step.getByText(/"enterprise_queue": "blue"/, { selector: "pre" })).toBeVisible();
+  expect(
+    step.getByText(/"enterprise_queue": "blue"/, { selector: "pre" }),
+  ).toBeVisible();
   fireEvent.click(step.getByRole("button", { name: "Close step details" }));
   expect(screen.queryByRole("complementary")).toBeNull();
   expect(select).toHaveFocus();
   fireEvent.click(select);
   first.unmount();
   render(page);
-  expect(await screen.findByRole("complementary", { name: "Routed enterprise onboarding to blue" })).toBeVisible();
+  expect(
+    await screen.findByRole("complementary", {
+      name: "Routed enterprise onboarding to blue",
+    }),
+  ).toBeVisible();
 
   readApproval.mockResolvedValue({
     ...decision,
-    constraints: ["Exact action and result basis: " + JSON.stringify({
-      work_id: workId,
-      action: { ...action, command_id: "another-write" },
-    })],
+    constraints: [
+      "Exact action and result basis: " +
+        JSON.stringify({
+          work_id: workId,
+          action: { ...action, command_id: "another-write" },
+        }),
+    ],
   });
-  await act(async () => { await client.invalidateQueries({ queryKey: ["recorded-work-approval"] }); });
-  await waitFor(() => expect(screen.queryByRole("button", { name: "View exact approval" })).toBeNull());
+  await act(async () => {
+    await client.invalidateQueries({ queryKey: ["recorded-work-approval"] });
+  });
+  await waitFor(() =>
+    expect(
+      screen.queryByRole("button", { name: "View exact approval" }),
+    ).toBeNull(),
+  );
   expect(screen.getByText("Proposed settings")).toBeVisible();
 });
 
@@ -188,86 +332,186 @@ it("explains a blocked write and its replacement from their exact approval recor
   const alarm = { tool_id: "mcp.cloudwatch.alarm.read", version: 1 };
   const post = { tool_id: "jira.comment.create", version: 1 };
   const reading = (command_id: string, state: string) => ({
-    command_id, tool: alarm, status: "completed", feedback: null,
-    data_json: JSON.stringify({ resource_id: "launch-alarm", native_id: "launch", record: { StateValue: state } }),
+    command_id,
+    tool: alarm,
+    status: "completed",
+    feedback: null,
+    data_json: JSON.stringify({
+      resource_id: "launch-alarm",
+      native_id: "launch",
+      record: { StateValue: state },
+    }),
   });
   const action = (command_id: string, text: string) => ({
-    command_id, tool: post, arguments_json: JSON.stringify({ resource_id: "launch-issue", text }),
+    command_id,
+    tool: post,
+    arguments_json: JSON.stringify({ resource_id: "launch-issue", text }),
   });
   const original = reading("old-alarm", "OK");
   const refreshed = reading("new-alarm", "ALARM");
   const blocked = action("blocked", "Proceed with North only.");
   const saved = action("saved", "Hold all cohorts.");
-  const approval = (digest: string, write: typeof saved, observation: typeof original): DecisionVersion => ({
+  const approval = (
+    digest: string,
+    write: typeof saved,
+    observation: typeof original,
+  ): DecisionVersion => ({
     decision_id: `work-decision:${digest}`,
     question: `Approve this exact ${post.tool_id} action for Goal goal? Digest ${digest}.`,
-    required_scope: "approval", blocking_reason: "Review the post.",
-    authority_binding_id: "review", related_goal_ids: ["goal"],
-    options: [{ option_id: "approve", description: "Approve the exact draft." }],
-    status: "committed", chosen_option_id: "approve", basis_evidence_ids: ["policy"],
-    constraints: ["Exact action and result basis: " + JSON.stringify({
-      work_id: workId, action: write, results: [observation],
-      inputs: [{ key: "goal-original:policy", kind: "evidence", reference: "policy" }],
-    })],
-    version: 2, created_at: "2026-11-19T00:00:00Z",
+    required_scope: "approval",
+    blocking_reason: "Review the post.",
+    authority_binding_id: "review",
+    related_goal_ids: ["goal"],
+    options: [
+      { option_id: "approve", description: "Approve the exact draft." },
+    ],
+    status: "committed",
+    chosen_option_id: "approve",
+    basis_evidence_ids: ["policy"],
+    constraints: [
+      "Exact action and result basis: " +
+        JSON.stringify({
+          work_id: workId,
+          action: write,
+          results: [observation],
+          inputs: [
+            {
+              key: "goal-original:policy",
+              kind: "evidence",
+              reference: "policy",
+            },
+          ],
+        }),
+    ],
+    version: 2,
+    created_at: "2026-11-19T00:00:00Z",
   });
   const oldDecision = approval("c".repeat(64), blocked, original);
   const newDecision = approval("d".repeat(64), saved, refreshed);
-  const readDecision = vi.spyOn(api, "decision").mockImplementation(async (key) =>
-    key === oldDecision.decision_id ? oldDecision : newDecision);
+  const readDecision = vi
+    .spyOn(api, "decision")
+    .mockImplementation(async (key) =>
+      key === oldDecision.decision_id ? oldDecision : newDecision,
+    );
   vi.mocked(useDecision).mockReturnValue({} as ReturnType<typeof useDecision>);
   vi.spyOn(workApi, "assignment").mockResolvedValue({
     assignment: {
-      assignment_id: id, pursuit_id: id, goal_id: "goal", goal_version: "v1",
-      title: "Record the release decision", instruction: "Complete this goal.",
-      version: 1, status: "achieved", phase: "close", wait_reason: null, current_goal: true,
+      assignment_id: id,
+      pursuit_id: id,
+      goal_id: "goal",
+      goal_version: "v1",
+      title: "Record the release decision",
+      instruction: "Complete this goal.",
+      version: 1,
+      status: "achieved",
+      phase: "close",
+      wait_reason: null,
+      current_goal: true,
     },
-    earlier_runs: [], active_work_id: null, decision_id: null, baseline: null,
-    observation: null, history_limited: false,
-    jobs: [{
-      request: { command_id: workId, outcome: "Save the approved post", goal_step: { pursuit_id: id, assessment_id: "baseline" } },
-      version: 1, status: "completed", wait: null, pending: null,
-      messages: [oldDecision, newDecision].map((decision) => `Native Decision ${decision.decision_id}: approve`),
-      invocations: [blocked, saved], invalidated_commands: [original.command_id],
-      results: [
-        original,
-        { command_id: blocked.command_id, tool: post, status: "rejected",
-          feedback: { code: "live_basis_changed", message: "Live evidence changed." } },
-        refreshed,
-        { command_id: saved.command_id, tool: post, status: "completed", feedback: null,
-          data_json: '{"native_id":"800", "text":"Hold all cohorts."}' },
-      ],
-    }],
+    earlier_runs: [],
+    active_work_id: null,
+    decision_id: null,
+    baseline: null,
+    observation: null,
+    history_limited: false,
+    jobs: [
+      {
+        request: {
+          command_id: workId,
+          outcome: "Save the approved post",
+          goal_step: { pursuit_id: id, assessment_id: "baseline" },
+        },
+        version: 1,
+        status: "completed",
+        wait: null,
+        pending: null,
+        messages: [oldDecision, newDecision].map(
+          (decision) => `Native Decision ${decision.decision_id}: approve`,
+        ),
+        invocations: [blocked, saved],
+        invalidated_commands: [original.command_id],
+        results: [
+          original,
+          {
+            command_id: blocked.command_id,
+            tool: post,
+            status: "rejected",
+            feedback: {
+              code: "live_basis_changed",
+              message: "Live evidence changed.",
+            },
+          },
+          refreshed,
+          {
+            command_id: saved.command_id,
+            tool: post,
+            status: "completed",
+            feedback: null,
+            data_json: '{"native_id":"800", "text":"Hold all cohorts."}',
+          },
+        ],
+      },
+    ],
   });
   const client = new QueryClient();
   const openEvidence = vi.fn();
   render(
     <QueryClientProvider client={client}>
       <GoalDraftProvider>
-        <WorkAssignment id={id} onOpenGoal={vi.fn()} onOpenEvidence={openEvidence} />
+        <WorkAssignment
+          id={id}
+          onOpenGoal={vi.fn()}
+          onOpenEvidence={openEvidence}
+        />
       </GoalDraftProvider>
     </QueryClientProvider>,
   );
-  const change = await screen.findByRole("heading", { name: "Why the decision changed" });
-  expect(change.parentElement).toHaveTextContent("CloudWatch went from OK to ALARM.");
-  const refreshedRow = screen.getByRole("button", { name: /Read CloudWatch alarm.*State ALARM/ });
-  expect(refreshedRow).toHaveTextContent("Included in approval for Post Jira comment.");
+  const change = await screen.findByRole("heading", {
+    name: "Why the decision changed",
+  });
+  expect(change.parentElement).toHaveTextContent(
+    "CloudWatch went from OK to ALARM.",
+  );
+  const refreshedRow = screen.getByRole("button", {
+    name: /Read CloudWatch alarm.*State ALARM/,
+  });
+  expect(refreshedRow).toHaveTextContent(
+    "Included in approval for Post Jira comment.",
+  );
   expect(refreshedRow).toHaveAttribute("aria-expanded", "false");
-  fireEvent.click(screen.getByRole("link", { name: "Proceed with North only." }));
-  const panel = within(screen.getByRole("complementary", { name: "Post Jira comment" }));
+  fireEvent.click(
+    screen.getByRole("link", { name: "Proceed with North only." }),
+  );
+  const panel = within(
+    screen.getByRole("complementary", { name: "Post Jira comment" }),
+  );
   expect(panel.getByText("Proceed with North only.")).toBeVisible();
-  fireEvent.click(panel.getByRole("button", { name: "Open original instruction" }));
+  fireEvent.click(
+    panel.getByRole("button", { name: "Open original instruction" }),
+  );
   expect(openEvidence).toHaveBeenCalledWith("policy");
   fireEvent.click(screen.getByRole("link", { name: "ALARM" }));
-  expect(within(screen.getByRole("complementary", { name: "Read CloudWatch alarm" }))
-    .getByRole("heading", { name: "What used this result" })).toBeVisible();
+  expect(
+    within(
+      screen.getByRole("complementary", { name: "Read CloudWatch alarm" }),
+    ).getByRole("heading", { name: "What used this result" }),
+  ).toBeVisible();
 
   const mismatched = approval("d".repeat(64), saved, {
-    ...refreshed, data_json: original.data_json,
+    ...refreshed,
+    data_json: original.data_json,
   });
-  readDecision.mockImplementation(async (key) => key === oldDecision.decision_id ? oldDecision : mismatched);
-  await act(async () => { await client.invalidateQueries({ queryKey: ["recorded-work-approval"] }); });
-  await waitFor(() => expect(screen.queryByRole("heading", { name: "Why the decision changed" })).toBeNull());
+  readDecision.mockImplementation(async (key) =>
+    key === oldDecision.decision_id ? oldDecision : mismatched,
+  );
+  await act(async () => {
+    await client.invalidateQueries({ queryKey: ["recorded-work-approval"] });
+  });
+  await waitFor(() =>
+    expect(
+      screen.queryByRole("heading", { name: "Why the decision changed" }),
+    ).toBeNull(),
+  );
   expect(refreshedRow).not.toHaveTextContent("Included in approval");
 });
 
@@ -437,15 +681,23 @@ it("leads with the assignment request and exact pending brief, then surfaces ver
         { key: "publish", tools: [{ tool_id: "artifact.write", version: 1 }] },
         { key: "verify", tools: [{ tool_id: "artifact.read", version: 1 }] },
       ],
-      step_requirements: [{
-        step_key: "verify", depends_on: ["publish"], readiness_checks: ["verified"],
-      }],
-      handoffs: [{
-        source_step: "publish", target_step: "verify",
-        source_tool: { tool_id: "artifact.write", version: 1 },
-        target_tool: { tool_id: "artifact.read", version: 1 },
-        output_pointer: "/artifact_id", argument_pointer: "/artifact_id",
-      }],
+      step_requirements: [
+        {
+          step_key: "verify",
+          depends_on: ["publish"],
+          readiness_checks: ["verified"],
+        },
+      ],
+      handoffs: [
+        {
+          source_step: "publish",
+          target_step: "verify",
+          source_tool: { tool_id: "artifact.write", version: 1 },
+          target_tool: { tool_id: "artifact.read", version: 1 },
+          output_pointer: "/artifact_id",
+          argument_pointer: "/artifact_id",
+        },
+      ],
       checks: [
         {
           key: "verified",
@@ -473,11 +725,13 @@ it("leads with the assignment request and exact pending brief, then surfaces ver
       failed_check: "verify",
     },
     invocation_sources: {
-      failed_check: [{
-        source_command_id: "inspected",
-        output_pointer: "/text",
-        target_pointer: "/basis",
-      }],
+      failed_check: [
+        {
+          source_command_id: "inspected",
+          output_pointer: "/text",
+          target_pointer: "/basis",
+        },
+      ],
     },
     invalidated_commands: ["old_check"],
     plan_history: [
@@ -611,24 +865,46 @@ it("leads with the assignment request and exact pending brief, then surfaces ver
   expect(blocks.indexOf("Current step")).toBeLessThan(
     blocks.indexOf("Remaining"),
   );
-  expect(completed.getByText("Release brief is ready for review.")).toBeVisible();
-  expect(completed.getByText("The merge checks are still pending.", {
-    selector: ".assignment-operation-result",
-  })).toBeVisible();
+  expect(
+    completed.getByText("Release brief is ready for review."),
+  ).toBeVisible();
+  expect(
+    completed.getByText("The merge checks are still pending.", {
+      selector: ".assignment-operation-result",
+    }),
+  ).toBeVisible();
   expect(completed.getByText("Superseded")).toBeVisible();
   expect(completed.getByText("Check needs attention")).toBeVisible();
-  fireEvent.click(completed.getByRole("button", { name: /Check needs attention/ }));
+  fireEvent.click(
+    completed.getByRole("button", { name: /Check needs attention/ }),
+  );
   const failedCheck = within(screen.getByRole("complementary"));
   expect(failedCheck.getByText("artifact.read v1")).toBeVisible();
-  expect(failedCheck.getByRole("link", { name: "Step 1. Review the release evidence." })).toBeVisible();
-  expect(failedCheck.getByText("/text", {
-    selector: ".assignment-operation-method code",
-  })).toBeVisible();
-  expect(failedCheck.getByText("/basis", {
-    selector: ".assignment-operation-method code",
-  })).toBeVisible();
-  expect(remaining.getByText("Publish to Company files", { selector: "summary > span" })).toBeVisible();
-  expect(remaining.getByText("Check the saved brief against the approved version.", { selector: "summary span" })).toBeVisible();
+  expect(
+    failedCheck.getByRole("link", {
+      name: "Step 1. Review the release evidence.",
+    }),
+  ).toBeVisible();
+  expect(
+    failedCheck.getByText("/text", {
+      selector: ".assignment-operation-method code",
+    }),
+  ).toBeVisible();
+  expect(
+    failedCheck.getByText("/basis", {
+      selector: ".assignment-operation-method code",
+    }),
+  ).toBeVisible();
+  expect(
+    remaining.getByText("Publish to Company files", {
+      selector: "summary > span",
+    }),
+  ).toBeVisible();
+  expect(
+    remaining.getByText("Check the saved brief against the approved version.", {
+      selector: "summary span",
+    }),
+  ).toBeVisible();
   expect(completed.queryByText("Plan updated")).toBeNull();
   const prepared = completed.getByText("Brief prepared");
   expect(prepared.closest("details")).not.toHaveAttribute("open");
@@ -638,12 +914,18 @@ it("leads with the assignment request and exact pending brief, then surfaces ver
       "Hold the release pending the merge checks.",
     ),
   ).toBeVisible();
-  fireEvent.click(completed.getByRole("button", { name: /Review the release evidence/ }));
-  const inspectedStep = within(screen.getByRole("complementary", { name: "Review the release evidence." }));
+  fireEvent.click(
+    completed.getByRole("button", { name: /Review the release evidence/ }),
+  );
+  const inspectedStep = within(
+    screen.getByRole("complementary", { name: "Review the release evidence." }),
+  );
   expect(inspectedStep.getByText("evidence.read v1")).toBeVisible();
   fireEvent.click(inspectedStep.getByText("Open tool receipt"));
   expect(
-    inspectedStep.getByText("The merge checks are still pending.", { selector: "pre" }),
+    inspectedStep.getByText("The merge checks are still pending.", {
+      selector: "pre",
+    }),
   ).toBeVisible();
   const retest = remaining.getByText(
     "Check the saved brief against the approved version.",
@@ -656,7 +938,11 @@ it("leads with the assignment request and exact pending brief, then surfaces ver
   expect(within(closedRetest).getByText("Done when")).toBeVisible();
   expect(closedRetest).toHaveTextContent("Check the published revision.");
   fireEvent.click(retest);
-  const retestDetail = within(retest.closest("details")!.querySelector<HTMLElement>(".assignment-plan-item-detail")!);
+  const retestDetail = within(
+    retest
+      .closest("details")!
+      .querySelector<HTMLElement>(".assignment-plan-item-detail")!,
+  );
   expect(retestDetail.getByText("Check the published revision.")).toBeVisible();
   expect(retestDetail.getByText("Planned inputs")).toBeVisible();
   expect(retestDetail.getByText(/from Publish to Company files/)).toBeVisible();
@@ -667,7 +953,9 @@ it("leads with the assignment request and exact pending brief, then surfaces ver
   ).toBeNull();
   const current = within(screen.getByRole("region", { name: "Current step" }));
   expect(current.getByText("Waiting for approval")).toBeVisible();
-  expect(current.getByText("Check the saved brief against the approved version.")).toBeVisible();
+  expect(
+    current.getByText("Check the saved brief against the approved version."),
+  ).toBeVisible();
   expect(
     within(screen.getByRole("region", { name: "Current step" })).getByText(
       "Hold the release pending the merge checks.",
@@ -677,8 +965,12 @@ it("leads with the assignment request and exact pending brief, then surfaces ver
     screen.getByRole("button", { name: "Read the proposed brief" }),
   ).toBeVisible();
   expect(screen.queryByRole("link", { name: "Review approval" })).toBeNull();
-  expect(screen.queryByRole("button", { name: "Review proposed change" })).toBeNull();
-  expect(current.getByText(/The approver needs to confirm the proposed change/)).toBeVisible();
+  expect(
+    screen.queryByRole("button", { name: "Review proposed change" }),
+  ).toBeNull();
+  expect(
+    current.getByText(/The approver needs to confirm the proposed change/),
+  ).toBeVisible();
   expect(
     screen.queryByRole("button", { name: "Approve publication" }),
   ).toBeNull();
@@ -688,36 +980,63 @@ it("leads with the assignment request and exact pending brief, then surfaces ver
     ...detail,
     assignment: { ...detail.assignment, status: "active", wait_reason: null },
     decision_id: null,
-    jobs: [{
-      ...step,
-      status: "running",
-      phase: "tool_reserved",
-      wait: null,
-      pending: {
-        command_id: "verify-release",
-        tool: { tool_id: "artifact.read", version: 1 },
-      },
-      invocation_steps: { ...step.invocation_steps, "verify-release": "verify" },
-      invocation_sources: {
-        "verify-release": [{ source_command_id: "inspected", output_pointer: "/text", target_pointer: "/basis" }],
-      },
-    } as WorkFrame],
+    jobs: [
+      {
+        ...step,
+        status: "running",
+        phase: "tool_reserved",
+        wait: null,
+        pending: {
+          command_id: "verify-release",
+          tool: { tool_id: "artifact.read", version: 1 },
+        },
+        invocation_steps: {
+          ...step.invocation_steps,
+          "verify-release": "verify",
+        },
+        invocation_sources: {
+          "verify-release": [
+            {
+              source_command_id: "inspected",
+              output_pointer: "/text",
+              target_pointer: "/basis",
+            },
+          ],
+        },
+      } as WorkFrame,
+    ],
   });
   await act(async () => {
-    await client.invalidateQueries({ queryKey: ["assignment", "test-actor", book] });
+    await client.invalidateQueries({
+      queryKey: ["assignment", "test-actor", book],
+    });
   });
   expect(await screen.findByText("Running")).toBeVisible();
   const running = within(screen.getByRole("region", { name: "Current step" }));
-  expect(screen.getByRole("complementary", { name: "Review the release evidence." })).toBeVisible();
-  expect(running.getByRole("heading", { name: "Check the saved brief against the approved version." })).toBeVisible();
-  expect(running.getByRole("link", { name: "1. Review the release evidence." })).toBeVisible();
-  expect(completed.getByRole("button", { name: /Review the release evidence/ })).toHaveTextContent("Feeds Current");
-  expect(running.getByText("The merge checks are still pending.", {
-    selector: ".assignment-handoff-finding",
-  })).toBeVisible();
-  expect(within(screen.getByRole("region", { name: "Remaining" })).queryByText(
-    "Check the saved brief against the approved version.",
-  )).toBeNull();
+  expect(
+    screen.getByRole("complementary", { name: "Review the release evidence." }),
+  ).toBeVisible();
+  expect(
+    running.getByRole("heading", {
+      name: "Check the saved brief against the approved version.",
+    }),
+  ).toBeVisible();
+  expect(
+    running.getByRole("link", { name: "1. Review the release evidence." }),
+  ).toBeVisible();
+  expect(
+    completed.getByRole("button", { name: /Review the release evidence/ }),
+  ).toHaveTextContent("Feeds Current");
+  expect(
+    running.getByText("The merge checks are still pending.", {
+      selector: ".assignment-handoff-finding",
+    }),
+  ).toBeVisible();
+  expect(
+    within(screen.getByRole("region", { name: "Remaining" })).queryByText(
+      "Check the saved brief against the approved version.",
+    ),
+  ).toBeNull();
 
   const file = {
     resource_id: "company-files",
@@ -803,17 +1122,29 @@ it("leads with the assignment request and exact pending brief, then surfaces ver
   );
   expect(result).toBeVisible();
   expect(preview).toHaveBeenCalledWith(file);
-  const completedWork = within(screen.getByRole("region", { name: "Completed" }));
+  const completedWork = within(
+    screen.getByRole("region", { name: "Completed" }),
+  );
   expect(completedWork.getByText("A brief is still needed.")).toBeVisible();
-  fireEvent.click(completedWork.getByRole("button", { name: "Open starting point source" }));
+  fireEvent.click(
+    completedWork.getByRole("button", { name: "Open starting point source" }),
+  );
   expect(openEvidence).toHaveBeenCalledWith("before-source");
   expect(
-    screen.getByRole("region", { name: "Completed" }).compareDocumentPosition(
-      screen.getByRole("region", { name: "Original request" }),
-    ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    screen
+      .getByRole("region", { name: "Completed" })
+      .compareDocumentPosition(
+        screen.getByRole("region", { name: "Original request" }),
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
-  expect(completedWork.getByText("Saved release-brief.md · revision 4.")).toBeVisible();
-  fireEvent.click(completedWork.getByRole("button", { name: /Saved release-brief.md · revision 4./ }));
+  expect(
+    completedWork.getByText("Saved release-brief.md · revision 4."),
+  ).toBeVisible();
+  fireEvent.click(
+    completedWork.getByRole("button", {
+      name: /Saved release-brief.md · revision 4./,
+    }),
+  );
   expect(
     within(screen.getByRole("complementary")).getByText("Open tool receipt"),
   ).toBeVisible();

@@ -15,7 +15,10 @@ class PassageLocationError(ValueError):
     """The selected passage cannot identify one explicit source occurrence."""
 
     def __init__(
-        self, message: str, *, choices: tuple[dict[str, str], ...] = (),
+        self,
+        message: str,
+        *,
+        choices: tuple[dict[str, str], ...] = (),
         total_matches: int = 0,
     ) -> None:
         super().__init__(message)
@@ -41,8 +44,12 @@ class IssuedPassage:
 
 
 def issue_passages(
-    source: str, content: str, *, target_size: int = 3500,
-    start: int = 0, end: int | None = None,
+    source: str,
+    content: str,
+    *,
+    target_size: int = 3500,
+    start: int = 0,
+    end: int | None = None,
 ) -> tuple[IssuedPassage, ...]:
     """Index exactly the delivered range, preserving offsets in the raw source."""
     if not source or target_size < 128:
@@ -122,7 +129,9 @@ def _display_with_raw_offsets(value: str) -> tuple[str, tuple[int, ...]]:
 
 
 def _surface_matches(
-    content: str, passage: IssuedPassage, surface: str,
+    content: str,
+    passage: IssuedPassage,
+    surface: str,
 ) -> list[tuple[int, int]]:
     if hashlib.sha256(content.encode()).hexdigest() != passage.source_sha256:
         raise PassageLocationError("source revision changed; refresh the passage")
@@ -149,31 +158,35 @@ def _surface_matches(
             end < len(display) and _word(display[end - 1]) and _word(display[end])
         ):
             continue
-        span = (passage.start + display_offsets[start],
-                passage.start + display_offsets[end - 1] + 1)
+        span = (
+            passage.start + display_offsets[start],
+            passage.start + display_offsets[end - 1] + 1,
+        )
         if not matches or matches[-1] != span:
             matches.append(span)
     return matches
 
 
 def _mention_choices(
-    content: str, passage: IssuedPassage, surface: str,
+    content: str,
+    passage: IssuedPassage,
+    surface: str,
     matches: Sequence[tuple[int, int]],
 ) -> tuple[dict[str, str], ...]:
     """Issue bounded semantic choices; raw positions are bound by the host, not authored."""
     normalized, _, _ = _fold_with_offsets(surface)
     choices = []
     for left, right in matches[:8]:
-        identity = (
-            f"{passage.handle}:{passage.source_sha256}:{normalized}:{left}:{right}"
+        identity = f"{passage.handle}:{passage.source_sha256}:{normalized}:{left}:{right}"
+        choices.append(
+            {
+                "choice": f"{passage.handle}/M{hashlib.sha256(identity.encode()).hexdigest()[:16]}",
+                "text": content[left:right],
+                "context": content[
+                    max(passage.start, left - 48) : min(passage.end, right + 48)
+                ].strip(),
+            }
         )
-        choices.append({
-            "choice": f"{passage.handle}/M{hashlib.sha256(identity.encode()).hexdigest()[:16]}",
-            "text": content[left:right],
-            "context": content[
-                max(passage.start, left - 48):min(passage.end, right + 48)
-            ].strip(),
-        })
     return tuple(choices)
 
 
@@ -197,7 +210,8 @@ def locate_surface(
                 return matches[index]
         raise PassageLocationError(
             "mention choice was not issued for this passage and surface",
-            choices=choices, total_matches=len(matches),
+            choices=choices,
+            total_matches=len(matches),
         )
     if occurrence is not None and occurrence < 1:
         raise PassageLocationError("passage occurrence must be positive")
@@ -212,10 +226,7 @@ def locate_surface(
             left = content.find(quote, passage.start, passage.end)
             if left < 0 or content.find(quote, left + 1, passage.end) >= 0:
                 continue
-            within = [
-                span for span in matches
-                if left <= span[0] and span[1] <= left + len(quote)
-            ]
+            within = [span for span in matches if left <= span[0] and span[1] <= left + len(quote)]
             if len(within) == 1:
                 hinted.add(within[0])
         if len(hinted) == 1:
@@ -223,8 +234,9 @@ def locate_surface(
     if occurrence is None:
         if len(matches) != 1:
             raise PassageLocationError(
-                "surface absent from passage" if not matches else
-                "surface ambiguous in passage; select an issued occurrence choice "
+                "surface absent from passage"
+                if not matches
+                else "surface ambiguous in passage; select an issued occurrence choice "
                 "or a unique exact source support excerpt",
                 choices=_mention_choices(content, passage, surface, matches),
                 total_matches=len(matches),
@@ -236,7 +248,9 @@ def locate_surface(
 
 
 def ambiguous_mention_choices(
-    content: str, passages: Sequence[IssuedPassage], names: Sequence[str],
+    content: str,
+    passages: Sequence[IssuedPassage],
+    names: Sequence[str],
 ) -> list[dict[str, object]]:
     """Expose the existing bounded locator choices during authorized name lookup."""
     result: list[dict[str, object]] = []
@@ -247,11 +261,14 @@ def ambiguous_mention_choices(
             except PassageLocationError as error:
                 if not error.choices:
                     continue
-                result.append({
-                    "text": name, "passage": passage.handle,
-                    "occurrence_choices": error.choices,
-                    "occurrence_choices_truncated": error.choices_truncated,
-                })
+                result.append(
+                    {
+                        "text": name,
+                        "passage": passage.handle,
+                        "occurrence_choices": error.choices,
+                        "occurrence_choices_truncated": error.choices_truncated,
+                    }
+                )
     return result
 
 

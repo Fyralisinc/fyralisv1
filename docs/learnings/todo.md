@@ -1,5 +1,29 @@
 # Explicitly deferred work
 
+## 2026-12-01 — Resume consolidated ingestion publication
+
+LOCAL RECONCILIATION COMPLETE: all six overlaps with consolidated e668d7cd are resolved with
+both behaviors retained. The249-case mandatory gate and scoped final checks pass; preserve the
+initial intermittent synthetic teardown failure and its passing isolated reruns. The user-authorized
+next action is a normal push of the existing ingestion branch and a draft PR. No target-branch push or PR merge authorized. This is publication/reconciliation,
+not full source or embedding completion. Preserve historical failed gates and report today's
+actual rerun separately; CI/human review and all previously deferred live gates remain independent.
+
+## 2026-11-23 — Retire the canonical CI debt baselines
+
+The bootstrap CI records 532 existing architecture violations by exact path, diagnostic and
+multiplicity, plus 25 existing frontend failures by exact test identity. These are reviewed debt,
+not accepted target behavior. Owner: engineering team. Remove entries only when the corresponding
+import boundary or frontend behavior is repaired and its ordinary check passes; the ratchets must
+never expand merely to make a PR green. Gate: both baseline files are empty and the raw architecture
+and frontend commands pass before claiming those surfaces debt-free.
+
+The prototype UI checks remain outside CI because they read an untracked developer snapshot under
+the local preview directory. Promote a stable, non-sensitive fixture into the repository and restore
+those tests to the ordinary Vitest inventory before claiming prototype coverage. The exhaustive
+`make test-all` suite remains available but is not the bootstrap production-blocking backend gate;
+promote it only after its scope, runtime and failures are inventoried and made maintainable.
+
 ## 2026-11-23 — Consolidated-base ingestion PR replaces direct pilot integration
 
 IN PROGRESS: checkpoint and conflict reconciliation completed; push current ingestion branch and

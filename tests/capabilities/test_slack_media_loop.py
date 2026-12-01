@@ -6,7 +6,6 @@ from datetime import timedelta
 from pathlib import Path
 
 import pytest
-from psycopg.types.json import Jsonb
 
 from fyralis.app import compose_runtime
 from fyralis.app.human_inquiry_qualification import CHECKS, HumanInquiryDispatchGate, source_files
@@ -20,8 +19,8 @@ from fyralis.app.slack_installation_authority import (
 )
 from fyralis.connectors import RawDeliveryV1
 from fyralis.connectors.runtime import (
-    InMemoryRawObjectStore,
     InMemoryRawBroker,
+    InMemoryRawObjectStore,
     PostgresAcquisitionState,
     deserialize_raw_capture_message,
 )
@@ -31,16 +30,15 @@ from fyralis.connectors.slack import (
     slack_acquisition_installation_v1,
     slack_incremental_public_resources_v1,
 )
-from fyralis.evidence import EvidenceLedger, SourceDescriptor, RevisionCapability
+from fyralis.evidence import EvidenceLedger, RevisionCapability, SourceDescriptor
 from fyralis.foundation import FrozenClock, PrincipalContext
 from fyralis.ingestion import IngestionCoordinator
 from fyralis.objects import ObjectKind
-from tests.app.test_slack_v3_ingestion_capability import _RawConsumer
 from tests.capabilities.test_human_inquiry_loop import HumanLearning
 from tests.capabilities.test_inquiry_loop import NoModel, observed
-from tests.capabilities.test_media_inquiry_loop import GroupIntake, VOICE
-from tests.connectors.test_media_reading_core import audio, FakeSpeechTransport
-from tests.connectors.test_slack_governed_acquisition import _config, _credential, _fixture, NOW
+from tests.capabilities.test_media_inquiry_loop import VOICE, GroupIntake
+from tests.connectors.test_media_reading_core import FakeSpeechTransport, audio
+from tests.connectors.test_slack_governed_acquisition import NOW, _config, _credential, _fixture
 from tests.connectors.test_source_http import mock_source
 from tests.retrieval.conftest import register_object
 
@@ -290,7 +288,9 @@ def test_slack_voice_acquisition_learning_original_withdrawal_restore_and_restar
 
     # Signed file lifecycle events withdraw old readings, reacquire and publish a fresh revision.
     import hmac
+
     from pydantic import SecretStr
+
     from fyralis.connectors.slack import capture_verified_slack_event_v1
 
     secret = SecretStr("synthetic-file-events")

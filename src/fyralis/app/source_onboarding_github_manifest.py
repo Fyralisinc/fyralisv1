@@ -95,9 +95,7 @@ class GitHubAppManifestCustodyV1:
             len({(target.namespace, target.secret_name) for target in targets}) != 1
             or len({target.secret_key for target in targets}) != 3
         ):
-            raise ValueError(
-                "GitHub manifest custody requires three distinct keys in one Secret"
-            )
+            raise ValueError("GitHub manifest custody requires three distinct keys in one Secret")
         self._private_key_target = private_key_target
         self._webhook_secret_target = webhook_secret_target
         self._context_target = context_target
@@ -144,9 +142,7 @@ class GitHubAppManifestCustodyV1:
                         "fyralis.io/connector-installation-digest": hashlib.sha256(
                             context.connector_installation_id.encode()
                         ).hexdigest(),
-                        "fyralis.io/installation-generation": str(
-                            context.installation_generation
-                        ),
+                        "fyralis.io/installation-generation": str(context.installation_generation),
                         "fyralis.io/source": "github",
                     }
                 },
@@ -174,10 +170,7 @@ class GitHubAppManifestCustodyV1:
 
     @staticmethod
     def _reference(target: KubernetesSecretTargetV1) -> str:
-        return (
-            "secret://kubernetes/"
-            f"{target.namespace}/{target.secret_name}/{target.secret_key}"
-        )
+        return f"secret://kubernetes/{target.namespace}/{target.secret_name}/{target.secret_key}"
 
 
 class _NoRedirects(HTTPRedirectHandler):
@@ -241,9 +234,10 @@ class GitHubAppManifestCoordinatorV1:
         return f"{self._public_base_url}/sources/github/setup/manifest/callback"
 
     def begin(self, *, organization_login: str | None) -> GitHubAppManifestStartV1:
-        if organization_login is not None and _ORGANIZATION_LOGIN.fullmatch(
-            organization_login
-        ) is None:
+        if (
+            organization_login is not None
+            and _ORGANIZATION_LOGIN.fullmatch(organization_login) is None
+        ):
             raise GitHubAppManifestError("GitHub organization login is invalid")
         state = self._token_factory()
         if type(state) is not str or not state or len(state) > 1024:
@@ -314,9 +308,7 @@ class GitHubAppManifestCoordinatorV1:
                 "GitHub App Manifest conversion transport failed"
             ) from error
         if status != 201:
-            raise GitHubAppManifestError(
-                f"GitHub App Manifest conversion failed (HTTP {status})"
-            )
+            raise GitHubAppManifestError(f"GitHub App Manifest conversion failed (HTTP {status})")
         if type(raw) is not bytes or len(raw) > _MAX_RESPONSE_BYTES:
             raise GitHubAppManifestError("GitHub App Manifest response exceeded byte bound")
         payload = self._closed_json(raw)
@@ -346,9 +338,7 @@ class GitHubAppManifestCoordinatorV1:
             payload.get("webhook_secret"), "webhook secret", maximum=65_536
         )
         try:
-            parsed_key = serialization.load_pem_private_key(
-                private_key.encode(), password=None
-            )
+            parsed_key = serialization.load_pem_private_key(private_key.encode(), password=None)
         except (TypeError, ValueError) as error:
             raise GitHubAppManifestError("GitHub returned malformed app private key") from error
         if not isinstance(parsed_key, rsa.RSAPrivateKey):

@@ -21,9 +21,11 @@ def empty_proposal(wire):
         payload = question_review.normalize(historical, request)
     payload["response"]["objects"] = []
     owner = request.objects[-1]
-    required = request.model_copy(update={
-        "required_state_review_entry_handles": (owner.beliefs[0].belief,),
-    })
+    required = request.model_copy(
+        update={
+            "required_state_review_entry_handles": (owner.beliefs[0].belief,),
+        }
+    )
     return request, required, payload
 
 
@@ -31,12 +33,19 @@ def required_keep(request):
     owner = request.objects[-1]
     return {
         "object": owner.object.token,
-        "beliefs": [{
-            "belief": owner.beliefs[0].belief.token, "decision": "unaffected",
-            "stable_question": None, "current_answer": None, "inherit_prior_support": False,
-            "admission_path": None, "consequence": None, "basis_evidence_handles": [],
-            "contextual_objects": [],
-        }],
+        "beliefs": [
+            {
+                "belief": owner.beliefs[0].belief.token,
+                "decision": "unaffected",
+                "stable_question": None,
+                "current_answer": None,
+                "inherit_prior_support": False,
+                "admission_path": None,
+                "consequence": None,
+                "basis_evidence_handles": [],
+                "contextual_objects": [],
+            }
+        ],
         "remove": [],
     }
 
@@ -60,14 +69,21 @@ def test_failed_terminal_after_new_review_retains_actionable_pending_correction(
         "belief": required.objects[-1].beliefs[0].belief.token,
         "question": required.objects[-1].beliefs[0].topic,
     }
-    accepted = session.amend_issued({"additions": [{
-        "target": draft_choice(view, kind="collection", label="objects"),
-        "value": required_keep(required),
-    }]})
+    accepted = session.amend_issued(
+        {
+            "additions": [
+                {
+                    "target": draft_choice(view, kind="collection", label="objects"),
+                    "value": required_keep(required),
+                }
+            ]
+        }
+    )
     assert accepted["settled"]
     final = session.finalize({"result": {"done": True}})
-    assert not question_review.missing_required_reviews(question_review.normalize(final, required),
-                                                      required)
+    assert not question_review.missing_required_reviews(
+        question_review.normalize(final, required), required
+    )
 
 
 def test_read_refreshes_a_real_context_change_and_explicit_revalidation_recovers():
@@ -92,16 +108,23 @@ def test_read_refreshes_a_real_context_change_and_explicit_revalidation_recovers
     current[0] = request
     assert session.amend_issued({"updates": []})["settled"]
     assert session.finalize({"result": {"done": True}}) == proposal
-    assert validations == [request, request.model_copy(update={
-        "protocol_issue_codes": ("writer_scope_changed",),
-    }), request]
+    assert validations == [
+        request,
+        request.model_copy(
+            update={
+                "protocol_issue_codes": ("writer_scope_changed",),
+            }
+        ),
+        request,
+    ]
 
 
 def test_unchanged_context_read_and_terminal_do_not_repeat_validation():
     request, proposal = case("Supported answer", "Refined answer", existing=True)
     validations = []
     session = StateReviewSession(
-        lambda: request, validator=lambda _payload, context: validations.append(context) or (),
+        lambda: request,
+        validator=lambda _payload, context: validations.append(context) or (),
     )
     first = session.stage_issued(proposal)
     assert first["settled"]
@@ -114,7 +137,8 @@ def test_authored_pending_work_cannot_inherit_live_context_retry_permission():
     request, proposal = case("Supported answer", "Refined answer", existing=True)
     current = [request]
     session = StateReviewSession(
-        lambda: current[0], validator=lambda _p, context: (
+        lambda: current[0],
+        validator=lambda _p, context: (
             ("writer scope unavailable",) if context.protocol_issue_codes else ()
         ),
     )
@@ -132,8 +156,10 @@ def test_authored_pending_work_cannot_inherit_live_context_retry_permission():
 def test_cold_checkpoint_cannot_restore_ephemeral_context_retry_approval():
     request, proposal = case("Supported answer", "Refined answer", existing=True)
     current, saved = [request], []
+
     def validate(_p, context):
         return ("writer scope unavailable",) if context.protocol_issue_codes else ()
+
     session = StateReviewSession(lambda: current[0], validator=validate, checkpoint=saved.append)
     assert session.stage_issued(proposal)["settled"]
     current[0] = request.model_copy(update={"protocol_issue_codes": ("scope_changed",)})

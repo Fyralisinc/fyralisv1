@@ -153,9 +153,7 @@ def test_slack_disabled_selection_probe_rejects_enabled_or_wrong_resource() -> N
             SourceRuntimeCredentialV1(secret=SecretStr("synthetic")),
         ).probe_disabled_selection(item_limit=1)
 
-    metadata = json.dumps(
-        {"ok": True, "channel": {"id": "C-OTHER", "name": "other"}}
-    ).encode()
+    metadata = json.dumps({"ok": True, "channel": {"id": "C-OTHER", "name": "other"}}).encode()
     with (
         mock_source([(200, {}, fixture("auth.json")), (200, {}, metadata)]) as (
             base_url,

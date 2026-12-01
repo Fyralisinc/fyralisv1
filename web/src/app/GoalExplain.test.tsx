@@ -1,5 +1,5 @@
-import { getAskReturn } from '../test/askSurface';
-import { findAskSurface, getAskSurface } from '../test/askSurface';
+import { getAskReturn } from "../test/askSurface";
+import { findAskSurface, getAskSurface } from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   render,
@@ -77,9 +77,7 @@ async function atlas(user: ReturnType<typeof userEvent.setup>) {
 it("explains the exact item in one read-only Ask and keeps the Goal draft and every request", async () => {
   const { user, fetch, preview } = setup();
   await atlas(user);
-  await user.click(
-    screen.getByRole("button", { name: "1 blocked" }),
-  );
+  await user.click(screen.getByRole("button", { name: "1 blocked" }));
   await user.click(
     screen.getByRole("button", {
       name: "Ask Fyralis about Launch Atlas for enterprise customers",
@@ -117,13 +115,15 @@ it("explains the exact item in one read-only Ask and keeps the Goal draft and ev
   expect(
     within(answer).getByRole("textbox", { name: "Ask Fyralis" }),
   ).toHaveValue("Keep my private staffing question.");
-  await waitFor(() => expect(within(answer).getByRole("textbox")).toHaveFocus());
-  expect(
-    within(answer).getByText('Explain Certification route chosen',{selector:".conversation-question"}),
-  ).toBeVisible();
-  await user.click(
-    getAskReturn(/^← /),
+  await waitFor(() =>
+    expect(within(answer).getByRole("textbox")).toHaveFocus(),
   );
+  expect(
+    within(answer).getByText("Explain Certification route chosen", {
+      selector: ".conversation-question",
+    }),
+  ).toBeVisible();
+  await user.click(getAskReturn(/^← /));
   expect(
     screen.getByRole("button", { name: /Review decision: Choose Atlas/ }),
   ).toBeVisible();
@@ -149,9 +149,7 @@ it("explains the exact item in one read-only Ask and keeps the Goal draft and ev
 it("uses the check map to reveal the real check, with no review or command", async () => {
   const { user, fetch } = setup();
   await atlas(user);
-  await user.click(
-    screen.getByRole("button", { name: "1 blocked" }),
-  );
+  await user.click(screen.getByRole("button", { name: "1 blocked" }));
   const thread = screen.getByRole("article", {
     name: "Certification route chosen",
   });
@@ -177,9 +175,7 @@ it.each([
     const { user, fetch } = setup();
     await atlas(user);
     if (label === "What’s done")
-      await user.click(
-        screen.getByRole("button", { name: "1 met" }),
-      );
+      await user.click(screen.getByRole("button", { name: "1 met" }));
     await user.click(
       screen.getByRole("button", { name: `Explain more: ${label}` }),
     );
@@ -201,9 +197,7 @@ it.each([
 it("keeps the exact item and answer in a follow-up without borrowing an earlier draft context", async () => {
   const { user, fetch, preview } = setup();
   await atlas(user);
-  await user.click(
-    screen.getByRole("button", { name: "1 blocked" }),
-  );
+  await user.click(screen.getByRole("button", { name: "1 blocked" }));
   await user.click(
     screen.getByRole("button", {
       name: "Explain more: Certification route chosen",
@@ -221,13 +215,16 @@ it("keeps the exact item and answer in a follow-up without borrowing an earlier 
     goal_version_id: "atlas-v1",
     message_text: "What would resolve this?",
   });
-  const first=JSON.parse(String(posts(fetch)[0][1]?.body));
+  const first = JSON.parse(String(posts(fetch)[0][1]?.body));
   expect(first.question).toContain("Certification route chosen");
-  expect(first.question).toContain(preview.data.focuses.atlas.gap.conditions.find(c=>c.label==='Certification route chosen')!.summary);
+  expect(first.question).toContain(
+    preview.data.focuses.atlas.gap.conditions.find(
+      (c) => c.label === "Certification route chosen",
+    )!.summary,
+  );
   expect(body.thread_id).toBe(first.thread_id);
   expect(body.parent_request_id).toBeTruthy();
   expect(body.message_context).toBeUndefined(); // Native history supplies the original item and answer.
-
 });
 
 it("does not take the founder back to a late explanation after returning to write", async () => {
@@ -246,10 +243,8 @@ it("does not take the founder back to a late explanation after returning to writ
   await user.dblClick(
     screen.getByRole("button", { name: "Explain more: Where things stand" }),
   );
-  await waitFor(()=>expect(posts(fetch)).toHaveLength(1));
-  await user.click(
-    getAskReturn(/^← /),
-  );
+  await waitFor(() => expect(posts(fetch)).toHaveLength(1));
+  await user.click(getAskReturn(/^← /));
   await user.click(
     screen.getByRole("button", {
       name: "Ask Fyralis about Launch Atlas for enterprise customers",
@@ -260,12 +255,13 @@ it("does not take the founder back to a late explanation after returning to writ
   await act(async () => {
     release(await preview.fetch(...submitted!));
   });
-  await waitFor(()=>expect(getAskSurface()).toBeVisible());
+  await waitFor(() => expect(getAskSurface()).toBeVisible());
   expect(input).toHaveValue("Keep working on my staffing question.");
   expect(input).toHaveFocus();
-  expect(screen.getAllByRole("textbox",{name:"Ask Fyralis"})).toHaveLength(1);
+  expect(screen.getAllByRole("textbox", { name: "Ask Fyralis" })).toHaveLength(
+    1,
+  );
   expect(posts(fetch)).toHaveLength(1);
-
 });
 
 it("recovers a lost accepted explanation through its native receipt without resubmitting", async () => {
@@ -294,19 +290,30 @@ it("recovers a lost accepted explanation through its native receipt without resu
   await user.click(
     screen.getByRole("button", { name: "Explain more: Where things stand" }),
   );
-  await waitFor(()=>expect(document.querySelector('.conversation-answer')).not.toBeNull());
+  await waitFor(() =>
+    expect(document.querySelector(".conversation-answer")).not.toBeNull(),
+  );
   expect(posts(fetch)).toHaveLength(1);
-  const answer=await findAskSurface();
+  const answer = await findAskSurface();
   // The accepted turn is in the native journal even when its response was lost.
-  await waitFor(()=>expect(answer.querySelector('.conversation-answer')).not.toBeNull());
-  await user.click(within(answer).getByRole('button',{name:/^← /}));
-  await user.click(screen.getByRole('button',{name:/Return to conversation/}));
-  const restored=await findAskSurface();
-  expect(await within(restored).findByRole('textbox')).toBeVisible();
-  await waitFor(()=>expect(restored.querySelector('.conversation-answer')).not.toBeNull());
+  await waitFor(() =>
+    expect(answer.querySelector(".conversation-answer")).not.toBeNull(),
+  );
+  await user.click(within(answer).getByRole("button", { name: /^← / }));
+  await user.click(
+    screen.getByRole("button", { name: /Return to conversation/ }),
+  );
+  const restored = await findAskSurface();
+  expect(await within(restored).findByRole("textbox")).toBeVisible();
+  await waitFor(() =>
+    expect(restored.querySelector(".conversation-answer")).not.toBeNull(),
+  );
   expect(posts(fetch)).toHaveLength(1);
-  expect(fetch.mock.calls.some(([url])=>String(url).startsWith('/api/ask/threads/'))).toBe(true);
-
+  expect(
+    fetch.mock.calls.some(([url]) =>
+      String(url).startsWith("/api/ask/threads/"),
+    ),
+  ).toBe(true);
 });
 
 it("keeps the selected item and native references when the goal explanation is long", async () => {
@@ -315,9 +322,7 @@ it("keeps the selected item and native references when the goal explanation is l
       "Long recorded goal. ".repeat(180);
   });
   await atlas(user);
-  await user.click(
-    screen.getByRole("button", { name: "1 blocked" }),
-  );
+  await user.click(screen.getByRole("button", { name: "1 blocked" }));
   await user.click(
     screen.getByRole("button", {
       name: "Explain more: Certification route chosen",

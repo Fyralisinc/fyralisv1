@@ -76,20 +76,22 @@ class RuntimeDatabaseScope:
                 "('bump_canonical_read_version','guard_canonical_read_version') "
                 "THEN p.prosrc END FROM pg_proc p "
                 "JOIN pg_namespace n ON n.oid=p.pronamespace "
-                "WHERE n.nspname=ANY(%s) ORDER BY 1,2", (schemas,),
+                "WHERE n.nspname=ANY(%s) ORDER BY 1,2",
+                (schemas,),
             ).fetchall()
             helpers = {
-                name: (oid, body) for schema, name, oid, _version, body in functions
+                name: (oid, body)
+                for schema, name, oid, _version, body in functions
                 if body is not None
             }
             expected_helpers = {
                 "bump_canonical_read_version": _REVISION_TRIGGER_SHA256,
                 "guard_canonical_read_version": _MARKER_GUARD_SHA256,
             }
-            if (helpers.keys() != expected_helpers.keys() or any(
+            if helpers.keys() != expected_helpers.keys() or any(
                 hashlib.sha256(helpers[name][1].encode()).hexdigest() != digest
                 for name, digest in expected_helpers.items()
-            )):
+            ):
                 raise RuntimeError("canonical read revision migration/function is not current")
             helper_oid = helpers["bump_canonical_read_version"][0]
             guard_oid = helpers["guard_canonical_read_version"][0]
@@ -98,7 +100,8 @@ class RuntimeDatabaseScope:
                 "encode(t.tgargs,'hex'),t.tgoldtable,t.tgnewtable,t.tgqual::text,t.xmin::text "
                 "FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid "
                 "JOIN pg_namespace n ON n.oid=c.relnamespace "
-                "WHERE n.nspname=ANY(%s) AND NOT t.tgisinternal ORDER BY 1,2", (schemas,),
+                "WHERE n.nspname=ANY(%s) AND NOT t.tgisinternal ORDER BY 1,2",
+                (schemas,),
             ).fetchall()
             by_table: dict[int, list[tuple[Any, ...]]] = {}
             for oid, *trigger in triggers:
@@ -107,24 +110,72 @@ class RuntimeDatabaseScope:
             for schema, table, oid, _node, _version, scoped in tables:
                 if (schema, table) == ("semantic_runs", "canonical_read_versions"):
                     expected_guards = [
-                        ("canonical_read_marker_immutable", 31, "A", guard_oid,
-                         "", None, None, None),
-                        ("canonical_read_marker_no_truncate", 34, "A", guard_oid,
-                         "", None, None, None),
+                        (
+                            "canonical_read_marker_immutable",
+                            31,
+                            "A",
+                            guard_oid,
+                            "",
+                            None,
+                            None,
+                            None,
+                        ),
+                        (
+                            "canonical_read_marker_no_truncate",
+                            34,
+                            "A",
+                            guard_oid,
+                            "",
+                            None,
+                            None,
+                            None,
+                        ),
                     ]
                     if by_table.get(oid) != expected_guards:
                         raise RuntimeError("canonical read marker protection is not current")
                     continue
                 argument = (b"tenant\0" if scoped else b"global\0").hex()
                 expected = [
-                    ("canonical_read_revision_delete", 8, "A", helper_oid,
-                     argument, "previous_rows", None, None),
-                    ("canonical_read_revision_insert", 4, "A", helper_oid,
-                     argument, None, "changed_rows", None),
-                    ("canonical_read_revision_truncate", 32, "A", helper_oid,
-                     argument, None, None, None),
-                    ("canonical_read_revision_update", 16, "A", helper_oid,
-                     argument, "previous_rows", "changed_rows", None),
+                    (
+                        "canonical_read_revision_delete",
+                        8,
+                        "A",
+                        helper_oid,
+                        argument,
+                        "previous_rows",
+                        None,
+                        None,
+                    ),
+                    (
+                        "canonical_read_revision_insert",
+                        4,
+                        "A",
+                        helper_oid,
+                        argument,
+                        None,
+                        "changed_rows",
+                        None,
+                    ),
+                    (
+                        "canonical_read_revision_truncate",
+                        32,
+                        "A",
+                        helper_oid,
+                        argument,
+                        None,
+                        None,
+                        None,
+                    ),
+                    (
+                        "canonical_read_revision_update",
+                        16,
+                        "A",
+                        helper_oid,
+                        argument,
+                        "previous_rows",
+                        "changed_rows",
+                        None,
+                    ),
                 ]
                 if by_table.get(oid) != expected:
                     raise RuntimeError(
@@ -133,7 +184,8 @@ class RuntimeDatabaseScope:
             rows = connection.execute(
                 "SELECT tenant_id,sum(revision)::text "
                 "FROM semantic_runs.canonical_read_versions "
-                "WHERE tenant_id IN ('',%s) GROUP BY tenant_id ORDER BY tenant_id", (tenant,),
+                "WHERE tenant_id IN ('',%s) GROUP BY tenant_id ORDER BY tenant_id",
+                (tenant,),
             ).fetchall()
         return hashlib.sha256(repr((tables, functions, triggers, rows)).encode()).hexdigest()
 

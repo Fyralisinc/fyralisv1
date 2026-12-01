@@ -60,9 +60,7 @@ class JiraInventoryIssueV1(Contract):
 
 
 class JiraReconciliationInventoryV1(Contract):
-    schema_version: Literal["jira-reconciliation-inventory-v1"] = (
-        "jira-reconciliation-inventory-v1"
-    )
+    schema_version: Literal["jira-reconciliation-inventory-v1"] = "jira-reconciliation-inventory-v1"
     installation_generation: PositiveInteger
     inventory_authority_version: PositiveInteger
     complete: bool
@@ -84,8 +82,7 @@ class JiraReconciliationInventoryV1(Contract):
         if any(issue.project_id not in self.project_ids for issue in self.issues):
             raise ValueError("Jira reconciliation issue Project is absent from inventory")
         if any(
-            issue.authority_version >= self.inventory_authority_version
-            for issue in self.issues
+            issue.authority_version >= self.inventory_authority_version for issue in self.issues
         ):
             raise ValueError("Jira inventory authority must follow all item authority")
         return self
@@ -140,9 +137,7 @@ class JiraReconciliationPlanV1(Contract):
 
 
 class JiraReconciliationRequestV1(Contract):
-    schema_version: Literal["jira-reconciliation-request-v1"] = (
-        "jira-reconciliation-request-v1"
-    )
+    schema_version: Literal["jira-reconciliation-request-v1"] = "jira-reconciliation-request-v1"
     previous: JiraReconciliationInventoryV1
     current: JiraReconciliationInventoryV1
     confirmed_deletions: tuple[JiraConfirmedDeletionV1, ...] = ()
@@ -214,9 +209,7 @@ def build_jira_reconciliation_inventory_v1(
 ) -> JiraReconciliationInventoryV1:
     """Earn a complete inventory from exact governed Project page chains."""
 
-    grouped: dict[str, list[JiraResourcePageV1]] = {
-        project_id: [] for project_id in project_ids
-    }
+    grouped: dict[str, list[JiraResourcePageV1]] = {project_id: [] for project_id in project_ids}
     for page in pages:
         if page.installation_generation != installation_generation:
             raise ValueError("Jira inventory page installation generation drift")
@@ -345,9 +338,7 @@ def plan_jira_reconciliation_v1(
     complete_pair = previous.complete and current.complete
     outputs: list[NormalizationOutputV1] = []
     conflicts: list[str] = []
-    _reject_duplicate_facts(
-        confirmed_deletions, confirmed_project_removals, restrictive_access
-    )
+    _reject_duplicate_facts(confirmed_deletions, confirmed_project_removals, restrictive_access)
 
     for access_fact in sorted(
         restrictive_access,
@@ -457,9 +448,7 @@ def plan_jira_reconciliation_v1(
         )
 
     missing = (
-        tuple(sorted((prior.keys() - observed.keys()) - confirmed_deleted))
-        if complete_pair
-        else ()
+        tuple(sorted((prior.keys() - observed.keys()) - confirmed_deleted)) if complete_pair else ()
     )
     for issue_id in missing:
         digest = hashlib.sha256(
@@ -517,10 +506,7 @@ def _validate_access_fact(
     current: JiraReconciliationInventoryV1,
 ) -> None:
     if fact.scope_kind is AccessScopeKindV1.INSTALLATION:
-        valid = (
-            fact.scope_reference_value
-            == authority.installation.connector_installation_id
-        )
+        valid = fact.scope_reference_value == authority.installation.connector_installation_id
     elif fact.scope_kind is AccessScopeKindV1.PROJECT:
         valid = fact.scope_reference_value in (
             previous.project_ids | current.project_ids | authority.allowed_project_ids

@@ -106,9 +106,7 @@ class GoalPursuitRestartAuthorization(Contract):
             raise ValueError("A new admission requires fresh separately authorized capacity")
         if self.assessment_only and self.allowance.tool_limit:
             raise ValueError("An evidence-only restart cannot authorize tools")
-        if self.verification_only and (
-            self.assessment_only or self.allowance.tool_limit != 1
-        ):
+        if self.verification_only and (self.assessment_only or self.allowance.tool_limit != 1):
             raise ValueError("Exact verification requires an allowance for one tool read")
         if len(set(self.retained_unsettled_requests)) != len(self.retained_unsettled_requests):
             raise ValueError("Retained unknown requests must be unique")
@@ -135,9 +133,9 @@ class GoalPursuit(Contract):
     status: Literal["active", "waiting", "paused", "needs_attention", "achieved", "cancelled"] = (
         "active"
     )
-    phase: Literal["assess", "select", "handoff", "execute", "observe", "verify", "reassess", "close"] = (
-        "assess"
-    )
+    phase: Literal[
+        "assess", "select", "handoff", "execute", "observe", "verify", "reassess", "close"
+    ] = "assess"
     version: int = Field(default=1, ge=1)
     cycle: int = Field(default=0, ge=0)
     attempt: int = Field(default=0, ge=0)
@@ -178,11 +176,14 @@ class GoalPursuit(Contract):
             or self.grant.tools != (self.verification.invocation.tool,)
             or self.phase not in {"observe", "verify", "reassess", "close"}
         ):
-            raise ValueError("Verification continuation requires exact read-only recovery authority")
+            raise ValueError(
+                "Verification continuation requires exact read-only recovery authority"
+            )
         if self.phase == "verify" and self.verification is None:
             raise ValueError("Verification requires the saved check")
         if self.assessment_only and (
-            self.grant.tools or self.allowance.tool_limit
+            self.grant.tools
+            or self.allowance.tool_limit
             or self.phase not in {"assess", "observe", "reassess", "close"}
         ):
             raise ValueError("An evidence-only pursuit may only assess admitted originals")
@@ -237,7 +238,10 @@ class GoalPursuit(Contract):
         elif reason == "observation":
             valid = (
                 self.phase == "observe"
-                or ((self.assessment_only or self.verification is not None) and self.phase == "reassess")
+                or (
+                    (self.assessment_only or self.verification is not None)
+                    and self.phase == "reassess"
+                )
             ) and self.wake_digest is not None
         else:
             valid = (

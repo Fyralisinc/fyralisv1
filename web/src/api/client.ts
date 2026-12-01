@@ -30,7 +30,7 @@ export interface PrivateGoalWriting {
   value: unknown;
   recovery: DraftRecovery | null;
 }
-import type { ReadingContext } from '../app/readingContext';
+import type { ReadingContext } from "../app/readingContext";
 export interface AskThreadSummary {
   thread_id: string;
   goal_id: string | null;
@@ -152,12 +152,22 @@ export async function requestBlob(path: string): Promise<Blob> {
   if (sessionSuspended) throw new ApiError(401, "session_changed");
   const headers = new Headers();
   if (sessionContext) headers.set("X-Fyralis-Session-Context", sessionContext);
-  const response = await fetch(`/api${path}`, { credentials: "same-origin", cache: "no-store", headers });
-  if (epoch !== sessionEpoch || sessionSuspended) throw new ApiError(401, "session_changed");
+  const response = await fetch(`/api${path}`, {
+    credentials: "same-origin",
+    cache: "no-store",
+    headers,
+  });
+  if (epoch !== sessionEpoch || sessionSuspended)
+    throw new ApiError(401, "session_changed");
   if (!response.ok) throw new ApiError(response.status, "original_unavailable");
-  if (contextRequired && response.headers.get("X-Fyralis-Session-Context") !== sessionContext) throw new ApiError(401, "session_changed");
+  if (
+    contextRequired &&
+    response.headers.get("X-Fyralis-Session-Context") !== sessionContext
+  )
+    throw new ApiError(401, "session_changed");
   const blob = await response.blob();
-  if (epoch !== sessionEpoch || sessionSuspended) throw new ApiError(401, "session_changed");
+  if (epoch !== sessionEpoch || sessionSuspended)
+    throw new ApiError(401, "session_changed");
   return blob;
 }
 
@@ -390,7 +400,11 @@ async function waitForAsk(id: string): Promise<AskResponse> {
   }
 }
 
-async function boundResponse(path: string, accept: string, signal?: AbortSignal) {
+async function boundResponse(
+  path: string,
+  accept: string,
+  signal?: AbortSignal,
+) {
   if (sessionSuspended) throw new ApiError(401, "session_changed");
   const epoch = sessionEpoch;
   const headers = new Headers({ Accept: accept });
@@ -418,7 +432,11 @@ const boundStream = (path: string, signal: AbortSignal) =>
 
 export async function requestFile(path: string, signal: AbortSignal) {
   const epoch = sessionEpoch;
-  const response = await boundResponse(path, "application/octet-stream", signal);
+  const response = await boundResponse(
+    path,
+    "application/octet-stream",
+    signal,
+  );
   if (!response.ok) throw new ApiError(response.status, "file_unavailable");
   const file = await response.blob();
   if (sessionEpoch !== epoch) throw new ApiError(401, "session_changed");
@@ -713,8 +731,13 @@ export const api = {
           request_id: requestId,
           ...options,
         }),
-      }).then(answer=>{
-        if(answer.status==='pending'||answer.status==='running'||answer.status==='completed') onAccepted?.();
+      }).then((answer) => {
+        if (
+          answer.status === "pending" ||
+          answer.status === "running" ||
+          answer.status === "completed"
+        )
+          onAccepted?.();
         return answer;
       }),
       "product-ask:" + requestId,
@@ -749,25 +772,58 @@ export const api = {
       `/ask/history?${query}`,
     );
   },
-  askThreads: (goalId?: string, cursor?: string, olderCursor?:string) => {
+  askThreads: (goalId?: string, cursor?: string, olderCursor?: string) => {
     const query = new URLSearchParams();
-    if (goalId) query.set('goal_id',goalId);
-    if (cursor) query.set('cursor',cursor);
-    if(olderCursor) query.set('older_cursor',olderCursor);
-    return request<{threads: AskThreadSummary[]; next_cursor: string | null; older_next_cursor?:string|null; older_answers?: {request_id:string;title:string;updated_at:string}[]}>(`/ask/threads?${query}`);
+    if (goalId) query.set("goal_id", goalId);
+    if (cursor) query.set("cursor", cursor);
+    if (olderCursor) query.set("older_cursor", olderCursor);
+    return request<{
+      threads: AskThreadSummary[];
+      next_cursor: string | null;
+      older_next_cursor?: string | null;
+      older_answers?: {
+        request_id: string;
+        title: string;
+        updated_at: string;
+      }[];
+    }>(`/ask/threads?${query}`);
   },
-  readAskReply: (id:string) => request<AskResponse>(`/ask/${encodeURIComponent(id)}`),
-  askThread: (id: string, before?: string) => request<AskThreadView>(`/ask/threads/${encodeURIComponent(id)}${before ? '?before='+encodeURIComponent(before) : ''}`),
-  askDraft: (id: string) => request<AskThreadView>(`/ask/threads/${encodeURIComponent(id)}?draft=1`),
-  saveAskDraft: (threadId: string, goalId: string | undefined, draft: string, revision: number, context?:ReadingContext,originRequestId?:string) =>
-    request<{draft_revision: number}>('/ask/threads/draft',{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({thread_id:threadId,goal_id:goalId,draft,revision,context:context ?? null,origin_request_id:originRequestId}),
+  readAskReply: (id: string) =>
+    request<AskResponse>(`/ask/${encodeURIComponent(id)}`),
+  askThread: (id: string, before?: string) =>
+    request<AskThreadView>(
+      `/ask/threads/${encodeURIComponent(id)}${before ? "?before=" + encodeURIComponent(before) : ""}`,
+    ),
+  askDraft: (id: string) =>
+    request<AskThreadView>(`/ask/threads/${encodeURIComponent(id)}?draft=1`),
+  saveAskDraft: (
+    threadId: string,
+    goalId: string | undefined,
+    draft: string,
+    revision: number,
+    context?: ReadingContext,
+    originRequestId?: string,
+  ) =>
+    request<{ draft_revision: number }>("/ask/threads/draft", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        thread_id: threadId,
+        goal_id: goalId,
+        draft,
+        revision,
+        context: context ?? null,
+        origin_request_id: originRequestId,
+      }),
     }),
-  privateGoalWriting: () => request<{drafts: PrivateGoalWriting[]}>('/ask/follow-up-drafts'),
-  savePrivateGoalWriting: (writing: PrivateGoalWriting) => request<{revision:number}>('/ask/follow-up-drafts',{
-    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(writing),
-  }),
+  privateGoalWriting: () =>
+    request<{ drafts: PrivateGoalWriting[] }>("/ask/follow-up-drafts"),
+  savePrivateGoalWriting: (writing: PrivateGoalWriting) =>
+    request<{ revision: number }>("/ask/follow-up-drafts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(writing),
+    }),
   cancelAsk: async (pendingScope?: string, requestId?: string) => {
     const id = requestId ?? pendingAskRequest(pendingScope);
     if (id)

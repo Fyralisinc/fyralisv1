@@ -25,21 +25,15 @@ from fyralis.connectors import (
     GitHubGovernedAcquisitionWorker,
     GitHubInstallationAuthorityV1,
     GitHubInstallationTokenV1,
+    GitHubRawCustody,
     GitHubResourceClientV1,
     GitHubRuntimeCredentialV1,
+    PostgresAcquisitionState,
+    RawBroker,
+    SourceHttpLimitsV1,
     github_acquisition_installation_v1,
     github_initial_work_resources_v1,
     mint_github_installation_token_v1,
-)
-from fyralis.connectors import (
-    GitHubRawCustody,
-)
-from fyralis.connectors import (
-    SourceHttpLimitsV1,
-)
-from fyralis.connectors import (
-    PostgresAcquisitionState,
-    RawBroker,
 )
 
 LoadGitHubAuthorityV1 = Callable[[], GitHubInstallationAuthorityV1 | None]

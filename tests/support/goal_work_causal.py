@@ -71,7 +71,8 @@ class Reading(Contract):
     policy_evidence_id: str
     policy_text: str
     cohort_measured_at: datetime | None = Field(
-        default=None, exclude_if=lambda value: value is None,
+        default=None,
+        exclude_if=lambda value: value is None,
         description="Time this operation independently executed the complete O001-O100 cohort.",
     )
 

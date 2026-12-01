@@ -50,7 +50,7 @@ export function DraftRecovery({
             </p>
           </div>
           <button aria-label="Close unsent writing" onClick={onClose}>
-            <ProductIcon name="close"/>
+            <ProductIcon name="close" />
           </button>
         </header>
         <p role="status">{message}</p>
@@ -205,7 +205,9 @@ export function DraftRecovery({
                         setDiscarding(undefined);
                         setMessage("Draft discarded.");
                       } catch {
-                        setMessage("Couldn’t discard the saved draft. Your writing is still here; try again.");
+                        setMessage(
+                          "Couldn’t discard the saved draft. Your writing is still here; try again.",
+                        );
                       }
                     }}
                   >

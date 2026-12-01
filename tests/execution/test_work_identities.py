@@ -7,7 +7,6 @@ from datetime import timedelta
 
 import pytest
 
-from fyralis.execution.context import build_work_context
 from fyralis.execution import (
     PostgresWorkStore,
     WorkConflict,
@@ -15,6 +14,7 @@ from fyralis.execution import (
     WorkRunner,
     WorkService,
 )
+from fyralis.execution.context import build_work_context
 from fyralis.foundation import FrozenClock, PrincipalId
 from fyralis.providers import CodexWorkModel
 from fyralis.providers.codex_transport import CodexCliConfig
@@ -69,7 +69,9 @@ def service(connect, state, binding, model):
 
 def test_reserved_context_replay_keeps_identity_and_next_reservation_changes_it():
     d, _, _ = setup()
-    context = build_work_context(frame=frame().model_copy(update={"model_calls": 1}), tools=d.discover(P))
+    context = build_work_context(
+        frame=frame().model_copy(update={"model_calls": 1}), tools=d.discover(P)
+    )
     assert "correctable_commands" not in context.model_dump(mode="json")
     assert WorkContext.model_validate_json(context.model_dump_json()) == context
     raw = json.dumps({"decision": invoke()}).encode()
@@ -196,7 +198,9 @@ def test_native_uncertain_write_reconciles_original_identity_after_cold_restart(
         remote[ctx.command_id] = Output(text="F-1:2")
         raise TimeoutError("lost acknowledgement")
 
-    binding = replace(binding, invoke=lost, reconcile=confirmed_readback(lambda c, a: remote.get(c.command_id)))
+    binding = replace(
+        binding, invoke=lost, reconcile=confirmed_readback(lambda c, a: remote.get(c.command_id))
+    )
     contacts = []
 
     def actor(context, schema):

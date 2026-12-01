@@ -30,17 +30,25 @@ SECRET = "preview-ask-test-secret-0123456789"
 ORIGIN = "http://127.0.0.1:5176"
 
 
-@pytest.mark.parametrize("authorize_ask,authorize_company", [(False, False), (True, False), (True, True)])
+@pytest.mark.parametrize(
+    "authorize_ask,authorize_company", [(False, False), (True, False), (True, True)]
+)
 def test_actual_preview_startup_records_product_and_native_goal_roles(
     maintained, tmp_path, monkeypatch, authorize_ask, authorize_company
 ):
     import sys
+
     import uvicorn
+
     from scripts import serve_company_preview as preview
 
     fixture, _, reader, goal = maintained
     actor = register_object(
-        fixture.objects, reader.tenant_id, "Preview operator", "preview-actor", kind=ObjectKind.PERSON
+        fixture.objects,
+        reader.tenant_id,
+        "Preview operator",
+        "preview-actor",
+        kind=ObjectKind.PERSON,
     )
     with fixture.connect() as connection:
         database = connection.info.dbname
@@ -50,17 +58,34 @@ def test_actual_preview_startup_records_product_and_native_goal_roles(
     static.mkdir()
     (static / "index.html").write_text("<html>native role fixture</html>")
     arguments = [
-        "preview", "--database", database, "--tenant", str(reader.tenant_id),
-        "--principal", str(reader.principal_id), "--company", "Atlas", "--static-root", str(static),
-        "--token-file", str(token), "--model", "gpt-6-luna", "--reasoning-effort", "medium",
+        "preview",
+        "--database",
+        database,
+        "--tenant",
+        str(reader.tenant_id),
+        "--principal",
+        str(reader.principal_id),
+        "--company",
+        "Atlas",
+        "--static-root",
+        str(static),
+        "--token-file",
+        str(token),
+        "--model",
+        "gpt-6-luna",
+        "--reasoning-effort",
+        "medium",
     ]
     receipts = tmp_path / "calls"
     if authorize_ask:
         arguments += ["--authorize-ask", "--max-calls", "2", "--receipts", str(receipts)]
     if authorize_company:
         arguments += [
-            "--authorize-company", "--actor-object-id", str(actor.object_id),
-            "--write-owner-object-id", str(goal.owner_object_id),
+            "--authorize-company",
+            "--actor-object-id",
+            str(actor.object_id),
+            "--write-owner-object-id",
+            str(goal.owner_object_id),
         ]
     captured = {}
     original = preview.compose_runtime
@@ -82,7 +107,9 @@ def test_actual_preview_startup_records_product_and_native_goal_roles(
             runtime = captured["runtime"]
             runner = SharedIdentityBatchRunner(runtime, captured["model"], runtime.config)
             feedback = GoalFeedbackMaintenance(
-                runtime, runner, owner_object_ids=frozenset({goal.owner_object_id}),
+                runtime,
+                runner,
+                owner_object_ids=frozenset({goal.owner_object_id}),
                 authorizer=lambda p, g: p == reader and g.owner_object_id == goal.owner_object_id,
             )
             captured["feedback"] = feedback.run_once(reader, goal_ids=(goal.goal_id,), limit=1)
@@ -93,7 +120,8 @@ def test_actual_preview_startup_records_product_and_native_goal_roles(
     assert product.provider_id == ("codex-cli" if authorize_ask else "disabled")
     assert product.model_version == "gpt-6-luna:medium"
     for service in (
-        captured["runtime"].goal_gaps, captured["runtime"].goal_next,
+        captured["runtime"].goal_gaps,
+        captured["runtime"].goal_next,
         captured["runtime"].goal_outcomes,
     ):
         assert service._config.provider_id == ("codex-cli" if authorize_ask else "disabled")
@@ -115,9 +143,10 @@ def test_actual_preview_startup_records_product_and_native_goal_roles(
         assert runtime.config.prompt_version == INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION
         assert runtime.config.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION
         assert runtime.answering.product_config.protocol_version == STATE_ONLY_PROTOCOL_VERSION
-        assert runtime.goal_gaps._config.protocol_version == captured["settings"][
-            "goal_gap_config"
-        ].protocol_version
+        assert (
+            runtime.goal_gaps._config.protocol_version
+            == captured["settings"]["goal_gap_config"].protocol_version
+        )
         assert captured["feedback"].status == "idle", captured["feedback"]
         assert json.loads((receipts / "usage.json").read_text())["physical_calls"] == 0
     else:
@@ -136,7 +165,8 @@ def test_preview_rejects_older_semantic_prefix_then_accepts_forward_upgrade(
     for component in prior["components"]:
         if component["name"] == "semantic_runs":
             component["migrations"] = [
-                path for path in component["migrations"]
+                path
+                for path in component["migrations"]
                 if int(Path(path).name.split("_", 1)[0]) < 91
             ]
         for relative in component["migrations"]:
@@ -163,7 +193,7 @@ def test_preview_rejects_older_semantic_prefix_then_accepts_forward_upgrade(
         migrate.apply_migrations(connection)
     with connection_factory() as connection:
         assert_preview_schema(connection)
-        connection.execute('SELECT message_receipt FROM semantic_runs.product_ask_requests LIMIT 0')
+        connection.execute("SELECT message_receipt FROM semantic_runs.product_ask_requests LIMIT 0")
         after = connection.execute(
             "SELECT component,migration_id,checksum FROM fyralis_migrations.applied_migrations"
         ).fetchall()
@@ -422,19 +452,27 @@ def test_work_preview_routes_only_exact_work_decisions(tmp_path):
     status, _, body = invoke(app, method="GET", path="/api/session", headers=headers)
     assert status == 200
     assert json.loads(body)["operations"] == {
-        "work": True, "decision_commit": True, "goal_create": False, "company_write": False,
+        "work": True,
+        "decision_commit": True,
+        "goal_create": False,
+        "company_write": False,
     }
     decision = "/decisions/work-decision:" + "a" * 64 + "/commit"
     assert invoke(app, method="POST", path="/api" + decision, headers=headers, body={})[0] == 200
-    assert invoke(app, method="POST", path="/api" + decision, headers=headers[:2], body={})[0] == 403
-    assert invoke(
-        app, method="POST", path="/api/decisions/ordinary/commit", headers=headers, body={}
-    )[0] == 403
+    assert (
+        invoke(app, method="POST", path="/api" + decision, headers=headers[:2], body={})[0] == 403
+    )
+    assert (
+        invoke(app, method="POST", path="/api/decisions/ordinary/commit", headers=headers, body={})[
+            0
+        ]
+        == 403
+    )
     assert handled == [decision]
     read_only = preview_host(browser, tmp_path)
-    assert invoke(
-        read_only, method="POST", path="/api" + decision, headers=headers, body={}
-    )[0] == 403
+    assert (
+        invoke(read_only, method="POST", path="/api" + decision, headers=headers, body={})[0] == 403
+    )
 
 
 def test_work_preview_admits_only_signed_goal_pursuit_commands(tmp_path):
@@ -490,9 +528,14 @@ def test_explicit_company_host_completes_native_feedback_correction_and_source(
     runtime = replace(runtime, goal_clarifications=service)
     app = preview_host(
         ProductGoalBrowserHttpApp(
-            runtime, bearer_secret=SecretStr(SECRET), policy=policy,
-            origin=ORIGIN, secure_cookie=False,
-        ), tmp_path, company_writes=True,
+            runtime,
+            bearer_secret=SecretStr(SECRET),
+            policy=policy,
+            origin=ORIGIN,
+            secure_cookie=False,
+        ),
+        tmp_path,
+        company_writes=True,
     )
     headers = (*session(app), (b"content-type", b"application/json"))
     status, _, raw = invoke(app, method="GET", path="/api/session", headers=headers)
@@ -511,7 +554,10 @@ def test_explicit_company_host_completes_native_feedback_correction_and_source(
     status, _, raw = invoke(app, method="POST", path=path, headers=headers, body=body)
     assert status == 200 and json.loads(raw)["evidence_id"] == evidence_id
     status, _, raw = invoke(
-        app, method="GET", path="/api/evidence/" + evidence_id, headers=headers,
+        app,
+        method="GET",
+        path="/api/evidence/" + evidence_id,
+        headers=headers,
     )
     assert status == 200 and json.loads(raw)["content"] == command.response_text
     assert model.calls == calls
@@ -571,7 +617,9 @@ def test_preview_normal_question_releases_real_evidence_without_company_mutation
     headers = session(app)
 
     async def complete():
-        status, answer = await request(app, headers, "/api/ask", "POST", {"question": question_text})
+        status, answer = await request(
+            app, headers, "/api/ask", "POST", {"question": question_text}
+        )
         if status == 202:
             return await request(app, headers, "/api/ask/" + answer["conversation_id"] + "/events")
         return status, answer
@@ -678,36 +726,53 @@ def test_restart_refuses_an_unsettled_dispatch_without_resetting_usage(tmp_path)
     assert json.loads((directory / "usage.json").read_text())["physical_calls"] == 1
 
 
-def test_preview_shutdown_closes_future_borrows_before_joining_read_workers(connection_factory,tmp_path):
+def test_preview_shutdown_closes_future_borrows_before_joining_read_workers(
+    connection_factory, tmp_path
+):
     import asyncio
-    from psycopg_pool import ConnectionPool,PoolClosed
-    with connection_factory() as c:database=c.info.dbname
-    pool=ConnectionPool(min_size=1,max_size=2,kwargs={'dbname':database})
+
+    from psycopg_pool import ConnectionPool, PoolClosed
+
+    with connection_factory() as c:
+        database = c.info.dbname
+    pool = ConnectionPool(min_size=1, max_size=2, kwargs={"dbname": database})
     pool.wait()
-    (tmp_path/'index.html').write_text('preview')
-    sent=[]
-    async def product(scope,receive,send):
-        assert (await receive())['type']=='lifespan.startup'
-        await send({'type':'lifespan.startup.complete'})
-        assert (await receive())['type']=='lifespan.shutdown'
+    (tmp_path / "index.html").write_text("preview")
+    sent = []
+
+    async def product(scope, receive, send):
+        assert (await receive())["type"] == "lifespan.startup"
+        await send({"type": "lifespan.startup.complete"})
+        assert (await receive())["type"] == "lifespan.shutdown"
         # Shutdown doesn't evict a transaction already using its connection.
-        assert borrowed.execute('SELECT 1').fetchone()[0]==1
-        with pytest.raises(PoolClosed):
-            with pool.connection():pass
-        await send({'type':'lifespan.shutdown.complete'})
+        assert borrowed.execute("SELECT 1").fetchone()[0] == 1
+        with pytest.raises(PoolClosed), pool.connection():
+            pass
+        await send({"type": "lifespan.shutdown.complete"})
+
     async def workflow():
-        messages=iter([{'type':'lifespan.startup'},{'type':'lifespan.shutdown'}])
-        async def receive():return next(messages)
-        async def send(message):sent.append(message)
-        await preview_host(product,tmp_path,on_shutdown=lambda:pool.close(timeout=0))({'type':'lifespan'},receive,send)
-    with pool.connection() as borrowed:asyncio.run(workflow())
-    assert sent[-1]['type']=='lifespan.shutdown.complete'
+        messages = iter([{"type": "lifespan.startup"}, {"type": "lifespan.shutdown"}])
+
+        async def receive():
+            return next(messages)
+
+        async def send(message):
+            sent.append(message)
+
+        await preview_host(product, tmp_path, on_shutdown=lambda: pool.close(timeout=0))(
+            {"type": "lifespan"}, receive, send
+        )
+
+    with pool.connection() as borrowed:
+        asyncio.run(workflow())
+    assert sent[-1]["type"] == "lifespan.shutdown.complete"
     assert borrowed.closed
 
 
 @pytest.mark.parametrize("missing_second_input", [False, True])
 def test_parallel_cli_reservations_preserve_ordinals_limits_and_unknown_holds(
-    tmp_path, missing_second_input,
+    tmp_path,
+    missing_second_input,
 ):
     from concurrent.futures import ThreadPoolExecutor
     from threading import Event
@@ -723,13 +788,16 @@ def test_parallel_cli_reservations_preserve_ordinals_limits_and_unknown_holds(
         schema, response = workspace / "schema.json", workspace / "response.json"
         schema.write_text(json.dumps({"type": "object", "description": name}))
         commands[name] = (
-            "codex", "--output-schema", str(schema), "--output-last-message", str(response),
+            "codex",
+            "--output-schema",
+            str(schema),
+            "--output-last-message",
+            str(response),
         )
 
     def runner(command, prompt, workspace, timeout, **kwargs):
         assert prompt in entered  # A refused third invocation cannot reach this runner.
-        requests = [json.loads(path.read_text())
-                    for path in directory.glob("call-*-request.json")]
+        requests = [json.loads(path.read_text()) for path in directory.glob("call-*-request.json")]
         assert any(row["prompt"] == prompt for row in requests)
         assert kwargs["child_environment"]["FYRALIS_GOAL_API_TOKEN"] == ""
         observed[prompt] = str(workspace)
@@ -739,12 +807,16 @@ def test_parallel_cli_reservations_preserve_ordinals_limits_and_unknown_holds(
         usage = {"output_tokens": 1 if prompt == "first" else 2}
         if prompt == "first" or not missing_second_input:
             usage["input_tokens"] = 13 if prompt == "first" else 17
-        kwargs["diagnostic_sink"]({
-            "event": "cli_progress", "cli_event": "turn.completed",
-            "call_id": "cli-" + prompt, "usage": usage,
-            # The actual host callback must overwrite this untrusted identity.
-            "physical_call_ordinal": 999,
-        })
+        kwargs["diagnostic_sink"](
+            {
+                "event": "cli_progress",
+                "cli_event": "turn.completed",
+                "call_id": "cli-" + prompt,
+                "usage": usage,
+                # The actual host callback must overwrite this untrusted identity.
+                "physical_call_ordinal": 999,
+            }
+        )
         Path(command[command.index("--output-last-message") + 1]).write_text(
             json.dumps({"answer": prompt})
         )
@@ -754,11 +826,19 @@ def test_parallel_cli_reservations_preserve_ordinals_limits_and_unknown_holds(
     executor = ThreadPoolExecutor(2)
     try:
         first = executor.submit(
-            ledger.invoke, commands["first"], "first", tmp_path / "first", 5,
+            ledger.invoke,
+            commands["first"],
+            "first",
+            tmp_path / "first",
+            5,
         )
         assert entered["first"].wait(5)
         second = executor.submit(
-            ledger.invoke, commands["second"], "second", tmp_path / "second", 5,
+            ledger.invoke,
+            commands["second"],
+            "second",
+            tmp_path / "second",
+            5,
         )
         assert entered["second"].wait(5)
         pending = json.loads((directory / "usage.json").read_text())
@@ -799,20 +879,29 @@ def test_parallel_cli_reservations_preserve_ordinals_limits_and_unknown_holds(
             response = json.loads((directory / f"call-{ordinal:04d}-response.json").read_text())
             assert request["prompt"] == name
             assert json.loads(response["text"]) == {"answer": name}
-        events = [json.loads(line)
-                  for line in (directory / "events.jsonl").read_text().splitlines()]
+        events = [
+            json.loads(line) for line in (directory / "events.jsonl").read_text().splitlines()
+        ]
         completed = [event for event in events if event.get("cli_event") == "turn.completed"]
-        assert [(event["physical_call_ordinal"], event["call_id"])
-                for event in completed] == [(2, "cli-second"), (1, "cli-first")]
+        assert [(event["physical_call_ordinal"], event["call_id"]) for event in completed] == [
+            (2, "cli-second"),
+            (1, "cli-first"),
+        ]
         assert ledger.budget.admission_status()["dispatch"] == "held"
         expected_reason = (
-            "conversation_unknown_input_usage" if missing_second_input
+            "conversation_unknown_input_usage"
+            if missing_second_input
             else "conversation_call_allowance_exhausted"
         )
         assert ledger.budget.admission_status()["reason"] == expected_reason
         if missing_second_input:
-            ledger.event({"event": "provider_completed", "physical_call_ordinal": 1,
-                          "usage": {"input_tokens": 90}})
+            ledger.event(
+                {
+                    "event": "provider_completed",
+                    "physical_call_ordinal": 1,
+                    "usage": {"input_tokens": 90},
+                }
+            )
             assert ledger.budget.snapshot() == usage  # Another call cannot settle unknown usage.
     finally:
         for signal in release.values():
@@ -846,16 +935,18 @@ def test_parallel_cli_reported_token_overrun_preserves_charge_and_holds_dispatch
         schema = workspace / "schema.json"
         schema.write_text("{}")
         commands[name] = (
-            "codex", "--output-schema", str(schema),
-            "--output-last-message", str(workspace / "response.json"),
+            "codex",
+            "--output-schema",
+            str(schema),
+            "--output-last-message",
+            str(workspace / "response.json"),
         )
 
     def runner(command, prompt, workspace, timeout, **kwargs):
         assert prompt in entered
         entered[prompt].set()
         assert release[prompt].wait(5)
-        kwargs["diagnostic_sink"]({"cli_event": "turn.completed",
-                                  "usage": {"input_tokens": 60}})
+        kwargs["diagnostic_sink"]({"cli_event": "turn.completed", "usage": {"input_tokens": 60}})
         # This is the existing real process poll's observation boundary, after
         # backend usage arrives. Both earlier reservations remain actual spend.
         kwargs["abort"]()
@@ -869,7 +960,11 @@ def test_parallel_cli_reported_token_overrun_preserves_charge_and_holds_dispatch
         first = executor.submit(ledger.invoke, commands["first"], "first", tmp_path / "first", 5)
         assert entered["first"].wait(5)
         second = executor.submit(
-            ledger.invoke, commands["second"], "second", tmp_path / "second", 5,
+            ledger.invoke,
+            commands["second"],
+            "second",
+            tmp_path / "second",
+            5,
         )
         assert entered["second"].wait(5)
         pending = ledger.budget.snapshot()

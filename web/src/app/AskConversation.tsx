@@ -44,7 +44,8 @@ export type ConversationEntry = {
 
 // A closing composer can still be saving when the same tab reopens its thread.
 const pendingDraftSaves = new Map<string, Promise<boolean>>();
-const draftSaveKey = (session: number, threadId: string) => `${session}:${threadId}`;
+const draftSaveKey = (session: number, threadId: string) =>
+  `${session}:${threadId}`;
 
 function contextIdentity(context?: ReadingContext | null) {
   return context
@@ -57,7 +58,6 @@ function contextIdentity(context?: ReadingContext | null) {
       )
     : "null";
 }
-
 
 function ThreadReceipt({
   answer,
@@ -164,8 +164,13 @@ export function AskConversation({
     setThreadId(id);
     setHistory(false);
     try {
-      const next = await (entry.composeOnly ? api.askDraft(id) : api.askThread(id));
-      if(!next.messages.length && entry.savedAnswer) next.messages=[await api.readAskReply(entry.savedAnswer.conversation_id)];
+      const next = await (entry.composeOnly
+        ? api.askDraft(id)
+        : api.askThread(id));
+      if (!next.messages.length && entry.savedAnswer)
+        next.messages = [
+          await api.readAskReply(entry.savedAnswer.conversation_id),
+        ];
       if (generation !== epoch.current) return;
       setGoalId(next.goal_id ?? undefined);
       setView(next);
@@ -174,12 +179,27 @@ export function AskConversation({
       onSelectThread?.(id, next.goal_id ?? undefined, true);
     } catch {
       if (generation === epoch.current) {
-        if(entry.localThread && entry.savedAnswer) {
+        if (entry.localThread && entry.savedAnswer) {
           try {
-            const original=await api.readAskReply(entry.savedAnswer.conversation_id);
-            if(generation!==epoch.current)return;
-            setView({thread_id:id,goal_id:entry.goalId ?? null,title:original.query,updated_at:'',draft:entry.recoveredDraft?.text ?? '',draft_context:entry.recoveredDraft?.context,draft_revision:0,messages:[original]});setLoaded(true);return;
-          } catch {/* Retain only private writing when the native answer is unavailable. */}
+            const original = await api.readAskReply(
+              entry.savedAnswer.conversation_id,
+            );
+            if (generation !== epoch.current) return;
+            setView({
+              thread_id: id,
+              goal_id: entry.goalId ?? null,
+              title: original.query,
+              updated_at: "",
+              draft: entry.recoveredDraft?.text ?? "",
+              draft_context: entry.recoveredDraft?.context,
+              draft_revision: 0,
+              messages: [original],
+            });
+            setLoaded(true);
+            return;
+          } catch {
+            /* Retain only private writing when the native answer is unavailable. */
+          }
         }
         if (entry.recoveredDraft)
           setView({
@@ -250,15 +270,40 @@ export function AskConversation({
   useEffect(() => {
     mounted.current = true;
     let active = true;
-    if(entry.savedRequestId) {
-      void api.readAskReply(entry.savedRequestId).then(answer=>{
-        if(!active) return;
-        const id=crypto.randomUUID();setThreadId(id);
-        setView({thread_id:id,goal_id:answer.goal_id,title:answer.query,origin_request_id:answer.conversation_id,updated_at:"",draft:"",draft_revision:0,messages:[answer]});
-        setGoalId(answer.goal_id ?? undefined);setLoaded(true);
-        onSelectThread?.(id,answer.goal_id ?? undefined);
-      }).catch(()=>{if(active){setError("This saved conversation could not be opened. Try again from Home.");setLoaded(true);}});
-      return()=>{active=false;mounted.current=false;++epoch.current;};
+    if (entry.savedRequestId) {
+      void api
+        .readAskReply(entry.savedRequestId)
+        .then((answer) => {
+          if (!active) return;
+          const id = crypto.randomUUID();
+          setThreadId(id);
+          setView({
+            thread_id: id,
+            goal_id: answer.goal_id,
+            title: answer.query,
+            origin_request_id: answer.conversation_id,
+            updated_at: "",
+            draft: "",
+            draft_revision: 0,
+            messages: [answer],
+          });
+          setGoalId(answer.goal_id ?? undefined);
+          setLoaded(true);
+          onSelectThread?.(id, answer.goal_id ?? undefined);
+        })
+        .catch(() => {
+          if (active) {
+            setError(
+              "This saved conversation could not be opened. Try again from Home.",
+            );
+            setLoaded(true);
+          }
+        });
+      return () => {
+        active = false;
+        mounted.current = false;
+        ++epoch.current;
+      };
     }
     if (entry.savedAnswer && !entry.threadId) {
       const id = crypto.randomUUID();
@@ -273,7 +318,7 @@ export function AskConversation({
         messages: [entry.savedAnswer],
       });
       setLoaded(true);
-      onSelectThread?.(id,entry.savedAnswer.goal_id ?? undefined);
+      onSelectThread?.(id, entry.savedAnswer.goal_id ?? undefined);
       return () => {
         mounted.current = false;
         ++epoch.current;
@@ -282,10 +327,17 @@ export function AskConversation({
     if (entry.threadId) {
       const id = entry.threadId;
       const open = async () => {
-        const pending = pendingDraftSaves.get(draftSaveKey(currentSessionVersion(), id));
+        const pending = pendingDraftSaves.get(
+          draftSaveKey(currentSessionVersion(), id),
+        );
         const saved = pending ? await pending : false;
         if (!active) return;
-        if (!saved && entry.localThread && !entry.savedAnswer && !pendingAskRequest(`thread:${id}`)) {
+        if (
+          !saved &&
+          entry.localThread &&
+          !entry.savedAnswer &&
+          !pendingAskRequest(`thread:${id}`)
+        ) {
           setView({
             thread_id: id,
             goal_id: entry.goalId ?? null,
@@ -326,176 +378,205 @@ export function AskConversation({
     if (history) historyHeading.current?.focus();
   }, [history]);
   return (
-    <main className={`ask-conversation${entry.composeOnly ? ' is-composing' : ''}${entry.goalId ? ' is-goal' : ''}`}
-      role={entry.composeOnly ? 'region' : undefined}
-      aria-label={entry.composeOnly ? 'Ask Fyralis' : 'Ask Fyralis conversation'}>
+    <main
+      className={`ask-conversation${entry.composeOnly ? " is-composing" : ""}${entry.goalId ? " is-goal" : ""}`}
+      role={entry.composeOnly ? "region" : undefined}
+      aria-label={
+        entry.composeOnly ? "Ask Fyralis" : "Ask Fyralis conversation"
+      }
+    >
       <div className="conversation-content">
-      {entry.composeOnly && <header className="conversation-inline-header">
-        <div><FyralisMark size={18} /><strong>Ask Fyralis</strong><span>{goalId ? `About ${contextTitle}` : 'About your company'}</span></div>
-        <button className="conversation-inline-history" onClick={() => { onConversationStarted?.(); setHistory(true); void list(); }}>Conversations</button>
-        <button aria-label="Close Ask Fyralis" onClick={onClose}>
-          <ProductIcon name="close" />
-        </button>
-      </header>}
-      <header className="conversation-header" hidden={entry.composeOnly}>
-        <button
-          className="goal-back"
-          aria-label={`← ${entry.returnLabel ?? contextTitle}`}
-          onClick={onClose}
-        >
-          <ReadingArrow direction="back" /> {entry.returnLabel ?? contextTitle}
-        </button>
-        {entry.returnLabel && (
-          <span className="conversation-note">{contextTitle}</span>
-        )}
-        <div className="conversation-tools">
-          <button
-            aria-current={history ? "page" : undefined}
-            onClick={() => {
-              setHistory(true);
-              void list();
-            }}
-          >
-            Conversations
-          </button>
-          <button onClick={() => newThread(true)}>New conversation</button>
-        </div>
-      </header>
-      {error && (
-        <p role="alert" className="conversation-error">
-          {error}{" "}
-          <button
-            onClick={() =>
-              threadId && !history ? void loadThread(threadId) : void list()
-            }
-          >
-            Try again
-          </button>
-        </p>
-      )}
-      {history ? (
-        <section className="conversation-history">
-          <h1 tabIndex={-1} ref={historyHeading}>
-            Conversations
-          </h1>
-          <p className="conversation-note">
-            {goalId ? `About ${contextTitle}` : "About your company"}
-          </p>
-          {listLoading && <p role="status">Loading conversations…</p>}
-          {!threads.length &&
-            !olderAnswers.length &&
-            loaded &&
-            !listLoading &&
-            !error && <p>Your conversations will be saved here.</p>}
-          {threads.map((thread) => (
-            <button
-              key={thread.thread_id}
-              className="conversation-history-row"
-              onClick={() => void loadThread(thread.thread_id)}
-            >
-              <strong>{thread.title || "Unfinished conversation"}</strong>
+        {entry.composeOnly && (
+          <header className="conversation-inline-header">
+            <div>
+              <FyralisMark size={18} />
+              <strong>Ask Fyralis</strong>
               <span>
-                {thread.has_draft ? "Draft · " : ""}
-                {new Date(thread.updated_at).toLocaleDateString(undefined, {
-                  month: "short",
-                  day: "numeric",
-                })}
+                {goalId ? `About ${contextTitle}` : "About your company"}
               </span>
+            </div>
+            <button
+              className="conversation-inline-history"
+              onClick={() => {
+                onConversationStarted?.();
+                setHistory(true);
+                void list();
+              }}
+            >
+              Conversations
             </button>
-          ))}
-          {cursor && (
-            <button onClick={() => void list(true)}>More conversations</button>
+            <button aria-label="Close Ask Fyralis" onClick={onClose}>
+              <ProductIcon name="close" />
+            </button>
+          </header>
+        )}
+        <header className="conversation-header" hidden={entry.composeOnly}>
+          <button
+            className="goal-back"
+            aria-label={`← ${entry.returnLabel ?? contextTitle}`}
+            onClick={onClose}
+          >
+            <ReadingArrow direction="back" />{" "}
+            {entry.returnLabel ?? contextTitle}
+          </button>
+          {entry.returnLabel && (
+            <span className="conversation-note">{contextTitle}</span>
           )}
-          {olderAnswers.length > 0 && (
-            <>
-              <h2>Older saved answers</h2>
-              {olderAnswers.map((answer) => (
-                <button
-                  key={answer.request_id}
-                  className="conversation-history-row"
-                  onClick={async () => {
-                    setError("");
-                    try {
-                      const reply = await api.readAskReply(answer.request_id);
-                      const id = crypto.randomUUID();
-                      setThreadId(id);
-                      setView({
-                        thread_id: id,
-                        goal_id: reply.goal_id ?? null,
-                        title: answer.title,
-                        updated_at: answer.updated_at,
-                        draft: "",
-                        draft_revision: 0,
-                        messages: [reply],
-                      });
-                      setHistory(false);
-                      setLoaded(true);
-                      bookmark();
-                    } catch {
-                      setError(
-                        "This saved answer is unavailable under current access.",
-                      );
-                    }
-                  }}
-                >
-                  <strong>{answer.title}</strong>
-                  <span>
-                    {new Date(answer.updated_at).toLocaleDateString(undefined, {
-                      month: "short",
-                      day: "numeric",
-                    })}
-                  </span>
-                </button>
-              ))}
-              {olderCursor && (
-                <button onClick={() => void list(false, true)}>
-                  More saved answers
-                </button>
-              )}
-            </>
-          )}
-        </section>
-      ) : !loaded ? (
-        <p role="status" className="conversation-loading">
-          {entry.composeOnly ? 'Opening your draft…' : 'Opening your conversation…'}
-        </p>
-      ) : (
-        view && (
-          <ConversationThread
-            key={view.thread_id}
-            view={view}
-            entry={{
-              ...entry,
-              title: contextTitle,
-              goalId,
-              ...(fresh
-                ? { context: undefined, question: undefined, autoSend: false }
-                : {}),
-            }}
-            onSaved={() => {
-              if (selectedThread.current === view.thread_id)
-                onSelectThread?.(
-                  view.thread_id,
-                  view.goal_id ?? undefined,
-                  true,
-                );
-              if (mounted.current && !entry.composeOnly) void list();
-            }}
-            onOpenEvidence={onOpenEvidence}
-            onRefresh={onRefresh}
-            onOpenGoal={onOpenGoal}
-            onOpenWork={onOpenWork}
-            goalTitle={goalTitle}
-            canAsk={canAsk}
-            resumeWorkflow={resumeWorkflow}
-            onWorkflowResumeHandled={onWorkflowResumeHandled}
-            onReply={onReply}
-            relatedGoals={relatedGoals}
-            onNewThread={() => newThread()}
-            onBegin={() => onConversationStarted?.()}
-          />
-        )
-      )}
+          <div className="conversation-tools">
+            <button
+              aria-current={history ? "page" : undefined}
+              onClick={() => {
+                setHistory(true);
+                void list();
+              }}
+            >
+              Conversations
+            </button>
+            <button onClick={() => newThread(true)}>New conversation</button>
+          </div>
+        </header>
+        {error && (
+          <p role="alert" className="conversation-error">
+            {error}{" "}
+            <button
+              onClick={() =>
+                threadId && !history ? void loadThread(threadId) : void list()
+              }
+            >
+              Try again
+            </button>
+          </p>
+        )}
+        {history ? (
+          <section className="conversation-history">
+            <h1 tabIndex={-1} ref={historyHeading}>
+              Conversations
+            </h1>
+            <p className="conversation-note">
+              {goalId ? `About ${contextTitle}` : "About your company"}
+            </p>
+            {listLoading && <p role="status">Loading conversations…</p>}
+            {!threads.length &&
+              !olderAnswers.length &&
+              loaded &&
+              !listLoading &&
+              !error && <p>Your conversations will be saved here.</p>}
+            {threads.map((thread) => (
+              <button
+                key={thread.thread_id}
+                className="conversation-history-row"
+                onClick={() => void loadThread(thread.thread_id)}
+              >
+                <strong>{thread.title || "Unfinished conversation"}</strong>
+                <span>
+                  {thread.has_draft ? "Draft · " : ""}
+                  {new Date(thread.updated_at).toLocaleDateString(undefined, {
+                    month: "short",
+                    day: "numeric",
+                  })}
+                </span>
+              </button>
+            ))}
+            {cursor && (
+              <button onClick={() => void list(true)}>
+                More conversations
+              </button>
+            )}
+            {olderAnswers.length > 0 && (
+              <>
+                <h2>Older saved answers</h2>
+                {olderAnswers.map((answer) => (
+                  <button
+                    key={answer.request_id}
+                    className="conversation-history-row"
+                    onClick={async () => {
+                      setError("");
+                      try {
+                        const reply = await api.readAskReply(answer.request_id);
+                        const id = crypto.randomUUID();
+                        setThreadId(id);
+                        setView({
+                          thread_id: id,
+                          goal_id: reply.goal_id ?? null,
+                          title: answer.title,
+                          updated_at: answer.updated_at,
+                          draft: "",
+                          draft_revision: 0,
+                          messages: [reply],
+                        });
+                        setHistory(false);
+                        setLoaded(true);
+                        bookmark();
+                      } catch {
+                        setError(
+                          "This saved answer is unavailable under current access.",
+                        );
+                      }
+                    }}
+                  >
+                    <strong>{answer.title}</strong>
+                    <span>
+                      {new Date(answer.updated_at).toLocaleDateString(
+                        undefined,
+                        {
+                          month: "short",
+                          day: "numeric",
+                        },
+                      )}
+                    </span>
+                  </button>
+                ))}
+                {olderCursor && (
+                  <button onClick={() => void list(false, true)}>
+                    More saved answers
+                  </button>
+                )}
+              </>
+            )}
+          </section>
+        ) : !loaded ? (
+          <p role="status" className="conversation-loading">
+            {entry.composeOnly
+              ? "Opening your draft…"
+              : "Opening your conversation…"}
+          </p>
+        ) : (
+          view && (
+            <ConversationThread
+              key={view.thread_id}
+              view={view}
+              entry={{
+                ...entry,
+                title: contextTitle,
+                goalId,
+                ...(fresh
+                  ? { context: undefined, question: undefined, autoSend: false }
+                  : {}),
+              }}
+              onSaved={() => {
+                if (selectedThread.current === view.thread_id)
+                  onSelectThread?.(
+                    view.thread_id,
+                    view.goal_id ?? undefined,
+                    true,
+                  );
+                if (mounted.current && !entry.composeOnly) void list();
+              }}
+              onOpenEvidence={onOpenEvidence}
+              onRefresh={onRefresh}
+              onOpenGoal={onOpenGoal}
+              onOpenWork={onOpenWork}
+              goalTitle={goalTitle}
+              canAsk={canAsk}
+              resumeWorkflow={resumeWorkflow}
+              onWorkflowResumeHandled={onWorkflowResumeHandled}
+              onReply={onReply}
+              relatedGoals={relatedGoals}
+              onNewThread={() => newThread()}
+              onBegin={() => onConversationStarted?.()}
+            />
+          )
+        )}
       </div>
     </main>
   );
@@ -592,15 +673,32 @@ function ConversationThread({
   const [historyLoading, setHistoryLoading] = useState(false);
   useEffect(() => {
     if (entry.composeOnly || !view.latest_request_id) return;
-    let active=true;
+    let active = true;
     setHistoryLoading(true);
-    void api.askThread(view.thread_id).then(next=>{
-      if (!active) return;
-      setMessages(all=>[...new Map([...next.messages,...all].map(message=>[message.conversation_id,message])).values()]);
-      setEarlierCursor(next.earlier_cursor);
-    }).catch(()=>{if(active)setEarlierError(true);}).finally(()=>{if(active)setHistoryLoading(false);});
-    return()=>{active=false;};
-  },[entry.composeOnly]);
+    void api
+      .askThread(view.thread_id)
+      .then((next) => {
+        if (!active) return;
+        setMessages((all) => [
+          ...new Map(
+            [...next.messages, ...all].map((message) => [
+              message.conversation_id,
+              message,
+            ]),
+          ).values(),
+        ]);
+        setEarlierCursor(next.earlier_cursor);
+      })
+      .catch(() => {
+        if (active) setEarlierError(true);
+      })
+      .finally(() => {
+        if (active) setHistoryLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [entry.composeOnly]);
   const [earlierCursor, setEarlierCursor] = useState(view.earlier_cursor);
   const [earlierError, setEarlierError] = useState(false);
   const [pending, setPending] = useState<string>();
@@ -641,7 +739,8 @@ function ConversationThread({
   const readingPlace = useRef(reading);
   const followEnd = useRef(reading.end);
   const [readingReady, setReadingReady] = useState(
-    Boolean(entry.composeOnly) || !reading.anchor ||
+    Boolean(entry.composeOnly) ||
+      !reading.anchor ||
       view.messages.some(
         (message) => message.conversation_id === reading.anchor,
       ),
@@ -725,7 +824,9 @@ function ConversationThread({
         text,
         revision.current,
         savedContext,
-        entry.savedAnswer?.conversation_id ?? view.origin_request_id ?? undefined,
+        entry.savedAnswer?.conversation_id ??
+          view.origin_request_id ??
+          undefined,
       );
       revision.current = result.draft_revision;
       persisted.current = text;
@@ -742,7 +843,9 @@ function ConversationThread({
         setSaveState("failed");
         if (error instanceof ApiError && error.code === "draft_changed") {
           try {
-            const other = await (entry.composeOnly ? api.askDraft(view.thread_id) : api.askThread(view.thread_id));
+            const other = await (entry.composeOnly
+              ? api.askDraft(view.thread_id)
+              : api.askThread(view.thread_id));
             if (
               other.draft === text &&
               contextIdentity(other.draft_context) === contextJson
@@ -905,16 +1008,22 @@ function ConversationThread({
     if (
       !canAsk ||
       pending ||
-      (!resumeId && ((entry.composeOnly && ['pending','running'].includes(view.latest_request_status ?? '')) || messages.some(message=>message.status==='pending'||message.status==='running'))) ||
+      (!resumeId &&
+        ((entry.composeOnly &&
+          ["pending", "running"].includes(view.latest_request_status ?? "")) ||
+          messages.some(
+            (message) =>
+              message.status === "pending" || message.status === "running",
+          ))) ||
       (!preserveDraft && text.length > messageLimit) ||
       !text.trim() ||
       session.current !== currentSessionVersion()
     )
       return;
     onBegin();
-    input.current?.focus({preventScroll:true});
+    input.current?.focus({ preventScroll: true });
     followEnd.current = true;
-    readingPlace.current={...readingPlace.current,end:true};
+    readingPlace.current = { ...readingPlace.current, end: true };
     setPending(text);
     setFailed(undefined);
     setStopNotice("");
@@ -930,32 +1039,38 @@ function ConversationThread({
     try {
       const answer = resumeId
         ? await api.resumeAsk(resumeId, scope)
-        : await api.ask(
-            questionWithContext(text, selectedContext),
-            entry.goalId,
-            preserveDraft && entry.autoSend ? "quick_answer" : "auto",
-            {
-              thread_id: view.thread_id,
-              parent_request_id: messages.at(-1)?.conversation_id ?? view.latest_request_id,
-              message_text: preserveDraft && entry.autoSend ? (entry.displayQuestion ?? text) : text,
-              message_context: selectedContext?.text.slice(0, 2200),
-              goal_version_id: entry.goalVersionId,
-            },
-            scope,
-            () => {
-              if (version !== currentSessionVersion()) return;
-              clearAcceptedDraft();
-              onSaved();
-              if (alive.current) {
-                bookmark(view.thread_id);
-                if (
-                  document.activeElement === document.body ||
-                  document.activeElement?.closest(".conversation-composer")
-                )
-                  input.current?.focus({ preventScroll: true });
-              }
-            },
-          ).then((submitted) => advanceSubmittedWorkflow(submitted, version));
+        : await api
+            .ask(
+              questionWithContext(text, selectedContext),
+              entry.goalId,
+              preserveDraft && entry.autoSend ? "quick_answer" : "auto",
+              {
+                thread_id: view.thread_id,
+                parent_request_id:
+                  messages.at(-1)?.conversation_id ?? view.latest_request_id,
+                message_text:
+                  preserveDraft && entry.autoSend
+                    ? (entry.displayQuestion ?? text)
+                    : text,
+                message_context: selectedContext?.text.slice(0, 2200),
+                goal_version_id: entry.goalVersionId,
+              },
+              scope,
+              () => {
+                if (version !== currentSessionVersion()) return;
+                clearAcceptedDraft();
+                onSaved();
+                if (alive.current) {
+                  bookmark(view.thread_id);
+                  if (
+                    document.activeElement === document.body ||
+                    document.activeElement?.closest(".conversation-composer")
+                  )
+                    input.current?.focus({ preventScroll: true });
+                }
+              },
+            )
+            .then((submitted) => advanceSubmittedWorkflow(submitted, version));
       if (version !== currentSessionVersion()) return;
       clearAcceptedDraft();
       onReply?.(answer, view.thread_id);
@@ -968,7 +1083,11 @@ function ConversationThread({
       if (alive.current) {
         setMessages((all) =>
           all.some((m) => m.conversation_id === answer.conversation_id)
-            ? all.map(message=>message.conversation_id===answer.conversation_id ? answer : message)
+            ? all.map((message) =>
+                message.conversation_id === answer.conversation_id
+                  ? answer
+                  : message,
+              )
             : [...all, answer],
         );
 
@@ -977,27 +1096,29 @@ function ConversationThread({
       }
     } catch (error) {
       if (version === currentSessionVersion() && alive.current) {
-        if(error instanceof ApiError && error.code==='ask_cancelled') {
+        if (error instanceof ApiError && error.code === "ask_cancelled") {
           setFailed(undefined);
-          setStopNotice('Reply stopped. Your writing is preserved.');
+          setStopNotice("Reply stopped. Your writing is preserved.");
           return;
         }
         const pendingId = pendingAskRequest(scope) ?? undefined;
         setFailed({
           text,
           id: pendingId,
-          reason: error instanceof ApiError && error.code === "ask_cancelled"
-            ? "Reply stopped. Your writing is preserved."
-            : resumeId && error instanceof ApiError && error.status === 404
-            ? "Your question wasn’t received. Your writing is still here; send it when you’re ready."
-            : pendingId
-            ? "The connection was interrupted. We couldn’t confirm your question was received. Your writing is preserved; check before sending again."
-            : error instanceof ApiError &&
-                ["conversation_changed", "conversation_context_limit"].includes(
-                  error.code,
-                )
-              ? error.message
-              : "The reply could not be completed. Your writing is preserved.",
+          reason:
+            error instanceof ApiError && error.code === "ask_cancelled"
+              ? "Reply stopped. Your writing is preserved."
+              : resumeId && error instanceof ApiError && error.status === 404
+                ? "Your question wasn’t received. Your writing is still here; send it when you’re ready."
+                : pendingId
+                  ? "The connection was interrupted. We couldn’t confirm your question was received. Your writing is preserved; check before sending again."
+                  : error instanceof ApiError &&
+                      [
+                        "conversation_changed",
+                        "conversation_context_limit",
+                      ].includes(error.code)
+                    ? error.message
+                    : "The reply could not be completed. Your writing is preserved.",
         });
         try {
           const current = await api.askThread(view.thread_id);
@@ -1032,14 +1153,19 @@ function ConversationThread({
       await api.cancelAsk(scope, id);
       const result = await api.readAskReply(id);
       if (!alive.current || version !== currentSessionVersion()) return;
-      setMessages(all => [...all.filter(message => message.conversation_id !== id), result]);
+      setMessages((all) => [
+        ...all.filter((message) => message.conversation_id !== id),
+        result,
+      ]);
       if (result.status === "cancelled") {
         setFailed(undefined);
         setStopNotice("Reply stopped. Nothing else was started.");
       } else setStopNotice("The reply finished before it could be stopped.");
     } catch {
       if (alive.current && version === currentSessionVersion())
-        setStopNotice("Couldn’t confirm a stop. Your writing is still here; check the reply before sending again.");
+        setStopNotice(
+          "Couldn’t confirm a stop. Your writing is still here; check the reply before sending again.",
+        );
     } finally {
       if (alive.current) setStopping(false);
     }
@@ -1120,16 +1246,20 @@ function ConversationThread({
         {earlierError && (
           <p role="alert">Earlier messages could not be loaded. Try again.</p>
         )}
-        {!messages.length && !pending && !failed && !earlierError && !historyLoading && (
-          <div className="conversation-empty">
-            <h1>What would help you move forward?</h1>
-            <p>
-              {entry.goalId
-                ? `Ask about ${entry.title}, or think through what to do next.`
-                : "Bring a question, a concern, or something you want to think through."}
-            </p>
-          </div>
-        )}
+        {!messages.length &&
+          !pending &&
+          !failed &&
+          !earlierError &&
+          !historyLoading && (
+            <div className="conversation-empty">
+              <h1>What would help you move forward?</h1>
+              <p>
+                {entry.goalId
+                  ? `Ask about ${entry.title}, or think through what to do next.`
+                  : "Bring a question, a concern, or something you want to think through."}
+              </p>
+            </div>
+          )}
         {messages.map((message) => (
           <article
             className="conversation-turn"
@@ -1168,9 +1298,15 @@ function ConversationThread({
                 >
                   Check reply
                 </button>
-                {canAsk && <button type="button" disabled={stopping} onClick={() => void stop(message.conversation_id)}>
-                  {stopping ? "Stopping…" : "Stop reply"}
-                </button>}
+                {canAsk && (
+                  <button
+                    type="button"
+                    disabled={stopping}
+                    onClick={() => void stop(message.conversation_id)}
+                  >
+                    {stopping ? "Stopping…" : "Stop reply"}
+                  </button>
+                )}
               </p>
             ) : message.status === "failed" ||
               message.status === "cancelled" ? (
@@ -1191,7 +1327,10 @@ function ConversationThread({
                     onOpenEvidence={onOpenEvidence}
                   />
                 </div>
-                <AnswerSources answer={message} onOpenEvidence={onOpenEvidence} />
+                <AnswerSources
+                  answer={message}
+                  onOpenEvidence={onOpenEvidence}
+                />
                 <ThreadReceipt
                   onOpenWork={onOpenWork}
                   answer={message}
@@ -1289,13 +1428,28 @@ function ConversationThread({
             )}
           </article>
         ))}
-        {pending && !messages.some(message=>message.query===pending && (message.status==='pending'||message.status==='running')) && (
-          <article className="conversation-turn">
-            <p className="conversation-question">{entry.autoSend && pending === entry.question ? (entry.displayQuestion ?? pending) : pending}</p>
-            <p role="status">Reading the relevant context…</p>
-            <button type="button" disabled={stopping} onClick={() => void stop()}>{stopping ? "Stopping…" : "Stop reply"}</button>
-          </article>
-        )}
+        {pending &&
+          !messages.some(
+            (message) =>
+              message.query === pending &&
+              (message.status === "pending" || message.status === "running"),
+          ) && (
+            <article className="conversation-turn">
+              <p className="conversation-question">
+                {entry.autoSend && pending === entry.question
+                  ? (entry.displayQuestion ?? pending)
+                  : pending}
+              </p>
+              <p role="status">Reading the relevant context…</p>
+              <button
+                type="button"
+                disabled={stopping}
+                onClick={() => void stop()}
+              >
+                {stopping ? "Stopping…" : "Stop reply"}
+              </button>
+            </article>
+          )}
         {failed && (
           <div role="alert" className="conversation-error">
             {!messages.some((message) => message.query === failed.text) && (
@@ -1320,9 +1474,20 @@ function ConversationThread({
           void send(draft);
         }}
       >
-        {stopNotice && <p role="status" className="conversation-note">{stopNotice}</p>}
-        {entry.composeOnly && ['pending','running'].includes(view.latest_request_status ?? '') &&
-          <p className="conversation-note" role="status">A reply is already in progress. <button type="button" onClick={onBegin}>Open conversation</button></p>}
+        {stopNotice && (
+          <p role="status" className="conversation-note">
+            {stopNotice}
+          </p>
+        )}
+        {entry.composeOnly &&
+          ["pending", "running"].includes(view.latest_request_status ?? "") && (
+            <p className="conversation-note" role="status">
+              A reply is already in progress.{" "}
+              <button type="button" onClick={onBegin}>
+                Open conversation
+              </button>
+            </p>
+          )}
         {stagedExplanation && (
           <div className="conversation-selection" role="status">
             <p>
@@ -1458,7 +1623,12 @@ function ConversationThread({
               draft.length > messageLimit ||
               !draft.trim() ||
               Boolean(pending) ||
-              Boolean(entry.composeOnly && ['pending','running'].includes(view.latest_request_status ?? '')) ||
+              Boolean(
+                entry.composeOnly &&
+                ["pending", "running"].includes(
+                  view.latest_request_status ?? "",
+                ),
+              ) ||
               messages.some(
                 (m) => m.status === "pending" || m.status === "running",
               )

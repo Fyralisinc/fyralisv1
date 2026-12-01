@@ -65,11 +65,14 @@ def support_view_flow(
             async with client(command, environment) as sdk:
                 chosen = await sdk.call_tool(
                     "select_learning_questions",
-                    current_authored_arguments("select_learning_questions", {
-                        "result": handles.issue(
-                            model.discover_learning(discovery).model_dump(mode="json")
-                        )
-                    }),
+                    current_authored_arguments(
+                        "select_learning_questions",
+                        {
+                            "result": handles.issue(
+                                model.discover_learning(discovery).model_dump(mode="json")
+                            )
+                        },
+                    ),
                 )
                 assert not chosen.is_error, chosen
                 seed_id = chosen.structured_content["seed_ids"][0]

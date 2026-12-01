@@ -42,7 +42,9 @@ def complete_processing(store, record, kind):
             semantic_run_id=record.current_attempt.semantic_run_id,
             mode=RunMode.ASSIMILATE,
             disposition=SemanticDisposition.COMPLETED_NO_CHANGE,
-            semantic_calls=0, searches=0, repairs=0,
+            semantic_calls=0,
+            searches=0,
+            repairs=0,
             no_change=NoChange(reason="Controlled processing-store terminal, not model proof."),
         ),
     )
@@ -68,18 +70,26 @@ def test_explicit_recovery_preserves_failure_and_unrelated_pending_work(
         "batch": PostgresAssimilationBatches(connection_factory, clock=FrozenClock(instant)),
     }
     source = commit_evidence(
-        ledger, tenant, source="recovery", item="failed-source",
+        ledger,
+        tenant,
+        source="recovery",
+        item="failed-source",
         content="A retained original needs explicit recovery.",
         compartments=frozenset({"legal"}) if private else frozenset(),
     )
-    original, = ledger.claim_outbox(
-        tenant, "original", 1, instant + timedelta(minutes=1),
+    (original,) = ledger.claim_outbox(
+        tenant,
+        "original",
+        1,
+        instant + timedelta(minutes=1),
         semantic_route=SemanticRoute.ASSIMILATE,
     )
     store = stores[original_kind]
     record = begin_processing(store, original, viewer, config, original_kind)
     failed = store.record_exhausted(
-        tenant, processing_id(record, original_kind), record.current_attempt.semantic_run_id,
+        tenant,
+        processing_id(record, original_kind),
+        record.current_attempt.semantic_run_id,
         "controlled_original_failure",
     )
     ledger.acknowledge_outbox(tenant, original.event_id, "original")
@@ -92,16 +102,21 @@ def test_explicit_recovery_preserves_failure_and_unrelated_pending_work(
     routes = stage_source_reassessment(
         connection_factory, viewer, original_event_ids=(original.event_id,), command_id="repair"
     )
-    assert stage_source_reassessment(
-        connection_factory, viewer, original_event_ids=(original.event_id,), command_id="repair"
-    ) == routes
-    replacement, = ledger.claim_outbox_events(
+    assert (
+        stage_source_reassessment(
+            connection_factory, viewer, original_event_ids=(original.event_id,), command_id="repair"
+        )
+        == routes
+    )
+    (replacement,) = ledger.claim_outbox_events(
         tenant, routes, "repair", instant + timedelta(minutes=1)
     )
     store = stores[replacement_kind]
     retry = begin_processing(store, replacement, viewer, config, replacement_kind)
     store.record_retryable_error(
-        tenant, processing_id(retry, replacement_kind), retry.current_attempt.semantic_run_id,
+        tenant,
+        processing_id(retry, replacement_kind),
+        retry.current_attempt.semantic_run_id,
         "controlled_retryable_error",
     )
     assert coverage.coverage(tenant, viewer)
@@ -115,7 +130,8 @@ def test_explicit_recovery_preserves_failure_and_unrelated_pending_work(
     assert coverage.legacy_coverage(tenant, viewer) == original_coverage
     original_store = stores[original_kind]
     retained = (
-        original_store.get_job(tenant, original.event_id) if original_kind == "job"
+        original_store.get_job(tenant, original.event_id)
+        if original_kind == "job"
         else original_store.get_batch(tenant, record.batch_id)
     )
     assert retained == failed
@@ -124,13 +140,15 @@ def test_explicit_recovery_preserves_failure_and_unrelated_pending_work(
     later_routes = stage_source_reassessment(
         connection_factory, viewer, original_event_ids=(original.event_id,), command_id="later"
     )
-    later, = ledger.claim_outbox_events(
+    (later,) = ledger.claim_outbox_events(
         tenant, later_routes, "later", instant + timedelta(minutes=1)
     )
     later_record = begin_processing(store, later, viewer, config, replacement_kind)
     store.record_exhausted(
-        tenant, processing_id(later_record, replacement_kind),
-        later_record.current_attempt.semantic_run_id, "later_failed_child",
+        tenant,
+        processing_id(later_record, replacement_kind),
+        later_record.current_attempt.semantic_run_id,
+        "later_failed_child",
     )
     ledger.acknowledge_outbox(tenant, later.event_id, "later")
     assert coverage.coverage(tenant, viewer)
@@ -148,7 +166,7 @@ def test_native_shared_runner_completes_explicit_recovery_and_idle_replay(
     app, ids, viewer, model, runner = setup(connection_factory, tenant)
     from datetime import UTC, datetime
 
-    original, = app.evidence.claim_identity_sources(
+    (original,) = app.evidence.claim_identity_sources(
         tenant, ids, "failed-original", datetime.now(UTC) + timedelta(minutes=1)
     )
     record = app.assimilation_batches.begin_or_load(

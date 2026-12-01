@@ -155,8 +155,7 @@ def test_current_product_corrects_an_old_answer_shape_and_cold_reads_complete_fi
         assert answer["segments"][1]["citations"]
         row = app.answering.product_requests.read(viewer, answer["conversation_id"])
         assert (
-            row["question_request"]["config"]["prompt_version"]
-            == "product-ask-v37-source-wording"
+            row["question_request"]["config"]["prompt_version"] == "product-ask-v37-source-wording"
         )
         return answer
 

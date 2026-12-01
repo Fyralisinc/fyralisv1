@@ -60,7 +60,8 @@ def test_embedding_cancellation_remains_charged_on_explicit_legal_restart(tmp_pa
     with pytest.raises(failure):
         first.embed(("known input",))
     assert json.loads((path / "usage.json").read_text()) == {
-        "physical_calls": 1, "input_bytes": len(b"known input")
+        "physical_calls": 1,
+        "input_bytes": len(b"known input"),
     }
     assert json.loads((path / "call-0001-failure.json").read_text())["error"] == failure.__name__
     first.close()
@@ -74,7 +75,9 @@ def test_embedding_cancellation_remains_charged_on_explicit_legal_restart(tmp_pa
 
 @pytest.mark.parametrize("failure", [KeyboardInterrupt, RuntimeError, None])
 def test_embedding_receipt_fault_preserves_primary_and_holds_unsettled_restart(
-    tmp_path, monkeypatch, failure,
+    tmp_path,
+    monkeypatch,
+    failure,
 ):
     primary = failure("transport failed") if failure is not None else None
     armed = False

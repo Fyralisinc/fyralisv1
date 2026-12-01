@@ -387,12 +387,20 @@ export function WorkReceipt({
         <details className="work-direction">
           <summary>Stop this step</summary>
           <p>Stops this step. Any effects already sent stay recorded.</p>
-          <button className="work-stop" disabled={controlsDisabled} onClick={() => void control("cancel")}>
+          <button
+            className="work-stop"
+            disabled={controlsDisabled}
+            onClick={() => void control("cancel")}
+          >
             Stop work
           </button>
         </details>
       ) : (
-        <button className="work-stop" disabled={controlsDisabled} onClick={() => void control("cancel")}>
+        <button
+          className="work-stop"
+          disabled={controlsDisabled}
+          onClick={() => void control("cancel")}
+        >
           Stop work
         </button>
       )}
@@ -662,7 +670,9 @@ export function WorkReceipt({
           </section>
         </details>
       )}
-      {showPlan && !plan && work.plan_history && <p>No work plan has been saved yet.</p>}
+      {showPlan && !plan && work.plan_history && (
+        <p>No work plan has been saved yet.</p>
+      )}
       {showPlan && work.plan_needs_revision && (
         <p>The plan needs revision before work continues.</p>
       )}

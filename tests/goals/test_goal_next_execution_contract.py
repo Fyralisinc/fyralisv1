@@ -168,9 +168,11 @@ def test_unavailable_choice_gets_actionable_native_feedback(case, code):
         assert selection in str(rejected.value)
         item["execution"] = selection
         canonical = parsed(turn, value).recommendation
-        forged = canonical.model_copy(update={"execution": SAVED.model_copy(
-            update={"binding_version": SAVED.binding_version + 1}
-        )})
+        forged = canonical.model_copy(
+            update={
+                "execution": SAVED.model_copy(update={"binding_version": SAVED.binding_version + 1})
+            }
+        )
         with pytest.raises(GoalNextAdmissionError, match=code) as rejected:
             validate_goal_next_execution_choice(forged, context)
         assert len(rejected.value.correction) > 40
@@ -227,7 +229,10 @@ def test_schema_only_offers_executable_choices_and_exact_owner_scope():
     action = next(
         b for b in branches if b.get("properties", {}).get("type", {}).get("const") == "action"
     )
-    assert action["properties"]["execution"] == {"type": "string", "enum": list(execution_choices(turn))}
+    assert action["properties"]["execution"] == {
+        "type": "string",
+        "enum": list(execution_choices(turn)),
+    }
     assert action["properties"]["existing_work_state_version_id"] == {"type": "null"}
     assert action["properties"]["existing_work_status"] == {"type": "null"}
     question = next(
@@ -302,7 +307,9 @@ def test_each_provider_rejects_then_accepts_the_corrected_offer(tmp_path, adapte
             for segment in response["calls"][0]["segments"]:
                 segment["basis"] = segment.pop("citation_handles")
         action = valid["calls"][0]["goal_next"]["recommendation"]
-        action["state_support"] = action.pop("state_entry_version_ids") + action.pop("capability_entry_version_ids")
+        action["state_support"] = action.pop("state_entry_version_ids") + action.pop(
+            "capability_entry_version_ids"
+        )
     values = iter((invalid, valid))
     prompts = []
 
@@ -443,20 +450,34 @@ def test_model_wire_checks_the_exact_offered_result_field(choice, destination, a
 
     turn = offer()
     tool = GoalNextTool(
-        tool_id="simulated.capacity", version=2, description="Read the staffing report.", effect="read",
+        tool_id="simulated.capacity",
+        version=2,
+        description="Read the staffing report.",
+        effect="read",
         output_schema={
             "type": "object",
             "properties": {
                 "confirmed_hours": {"type": "integer"},
                 "rows": {"type": "array", "items": {"$ref": "#/$defs/CapacityRevision"}},
             },
-            "$defs": {"CapacityRevision": {"type": "object", "properties": {"revision": {"type": "string"}}}},
+            "$defs": {
+                "CapacityRevision": {
+                    "type": "object",
+                    "properties": {"revision": {"type": "string"}},
+                }
+            },
         },
     )
     context = turn.goal_next_context
-    turn = turn.model_copy(update={"goal_next_context": context.model_copy(update={
-        "operations": context.operations.model_copy(update={"tools": (tool,)}),
-    })})
+    turn = turn.model_copy(
+        update={
+            "goal_next_context": context.model_copy(
+                update={
+                    "operations": context.operations.model_copy(update={"tools": (tool,)}),
+                }
+            )
+        }
+    )
     value = output(choice)
     recommendation = value["calls"][0]["goal_next"]["recommendation"]
     with pytest.raises(GoalNextAdmissionError, match="goal_next_tool_outputs_required"):

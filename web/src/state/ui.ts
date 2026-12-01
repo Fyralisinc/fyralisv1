@@ -139,7 +139,16 @@ export const useUI = create<UIState>((set, get) => ({
 
 export function resetIdentityNavigation() {
   const url = new URL(window.location.href);
-  for (const key of ["goal", "work", "ask", "thread", "view", "panel", "home", "approval"])
+  for (const key of [
+    "goal",
+    "work",
+    "ask",
+    "thread",
+    "view",
+    "panel",
+    "home",
+    "approval",
+  ])
     url.searchParams.delete(key);
   window.history.replaceState({}, "", url);
   useUI.setState({

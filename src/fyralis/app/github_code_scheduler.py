@@ -39,14 +39,18 @@ from fyralis.app.github_pull_overlay_composition import (
     PostgresGitHubPullEvidenceResolverV1,
 )
 from fyralis.code_index import (
+    CodeEmbeddingModelV1,
     CodeIndexAuthorityV1,
+    CodeIndexBuildInterrupted,
     CodeIndexGenerationIdentityV1,
     CodeIndexServiceV1,
 )
-from fyralis.code_index.service import CodeEmbeddingModelV1, CodeIndexBuildInterrupted
-from fyralis.connectors import S3CodeObjectStore
-from fyralis.connectors.github import GitHubInstallationAuthorityV1
-from fyralis.connectors.github.errors import GitHubAcquisitionError, GitHubAcquisitionUnavailable
+from fyralis.connectors import (
+    GitHubAcquisitionError,
+    GitHubAcquisitionUnavailable,
+    GitHubInstallationAuthorityV1,
+    S3CodeObjectStore,
+)
 from fyralis.connectors.runtime import RawObjectStoreUnavailable
 from fyralis.foundation import Clock
 

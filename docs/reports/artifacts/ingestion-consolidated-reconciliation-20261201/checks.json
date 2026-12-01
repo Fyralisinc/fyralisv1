@@ -1,0 +1,76 @@
+[
+  {
+    "receipt": "database-role-checks.xml",
+    "tests": 39,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "failed_cases": []
+  },
+  {
+    "receipt": "retrieval-packaging.xml",
+    "tests": 58,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "failed_cases": []
+  },
+  {
+    "receipt": "public-import-final.xml",
+    "tests": 27,
+    "errors": 0,
+    "failures": 1,
+    "skipped": 0,
+    "failed_cases": [
+      "test_managed_code_pipeline_uses_nonowner_role_and_tenant_rls"
+    ]
+  },
+  {
+    "receipt": "nonowner-parent-baseline.xml",
+    "tests": 1,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "failed_cases": []
+  },
+  {
+    "receipt": "nonowner-candidate-rerun.xml",
+    "tests": 1,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "failed_cases": []
+  },
+  {
+    "command": "make test-consolidation-behaviors",
+    "passed": 249,
+    "failures": 0,
+    "skipped": 0,
+    "duration_seconds": 974.92,
+    "source_log": "consolidation-behaviors.log",
+    "classification": "provider-free behavior/mutation checks; not a live/performance qualification"
+  },
+  {
+    "command": "contracts",
+    "result": "PASS"
+  },
+  {
+    "command": "architecture",
+    "result": "PASS",
+    "reviewed_baseline": 532,
+    "new_violations": 0
+  },
+  {
+    "command": "consolidation-check",
+    "result": "PASS",
+    "required_guarantees": 109
+  },
+  {
+    "command": "scoped Ruff lint and format",
+    "result": "PASS"
+  },
+  {
+    "command": "git diff --check against target",
+    "result": "PASS"
+  }
+]

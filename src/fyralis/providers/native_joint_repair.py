@@ -212,8 +212,7 @@ def apply(
         return None
     editable = editable_rows(previous, feedback)
     identity_allowed = {
-        (item["source_index"], item["proposal_index"])
-        for item in editable["identity_rows"]
+        (item["source_index"], item["proposal_index"]) for item in editable["identity_rows"]
     }
     state_allowed = {
         (item["object_index"], item["belief_index"]) for item in editable["state_rows"]
@@ -222,9 +221,7 @@ def apply(
     updated = copy.deepcopy(previous)
     seen_identity: set[tuple[int, int]] = set()
     for edit in identity_edits:
-        if not isinstance(edit, dict) or set(edit) != {
-            "source_index", "proposal_index", "mention"
-        }:
+        if not isinstance(edit, dict) or set(edit) != {"source_index", "proposal_index", "mention"}:
             raise ValueError("invalid identity mention edit")
         source_index, proposal_index = edit["source_index"], edit["proposal_index"]
         key = (source_index, proposal_index)
@@ -235,7 +232,8 @@ def apply(
             or key not in identity_allowed
             or key in seen_identity
             or not isinstance(mention, dict)
-            or set(mention) not in (
+            or set(mention)
+            not in (
                 {"text", "passage", "quote", "occurrence"},
                 {"text", "passage", "quote", "occurrence", "choice"},
                 {"text", "passage", "quote", "choice"},
@@ -244,25 +242,30 @@ def apply(
             or not mention["text"].strip()
             or not isinstance(mention["passage"], str)
             or mention["quote"] is not None
-            or (mention.get("occurrence") is not None and (
-                type(mention["occurrence"]) is not int or mention["occurrence"] < 1
-            ))
-            or (mention.get("choice") is not None and (
-                not isinstance(mention["choice"], str) or not mention["choice"]
-                or mention.get("occurrence") is not None
-            ))
+            or (
+                mention.get("occurrence") is not None
+                and (type(mention["occurrence"]) is not int or mention["occurrence"] < 1)
+            )
+            or (
+                mention.get("choice") is not None
+                and (
+                    not isinstance(mention["choice"], str)
+                    or not mention["choice"]
+                    or mention.get("occurrence") is not None
+                )
+            )
         ):
             raise ValueError("unrelated or malformed identity mention edit")
-        original = updated["identity_batch"]["sources"][source_index]["decisions"][
-            "proposals"
-        ][proposal_index]["mention"]
+        original = updated["identity_batch"]["sources"][source_index]["decisions"]["proposals"][
+            proposal_index
+        ]["mention"]
         # This path fixes a locator. Changing the subject, target or action needs
         # the explicit full repair path.
         if mention["text"] != original.get("text"):
             raise ValueError("identity locator repair changed the mention subject")
-        updated["identity_batch"]["sources"][source_index]["decisions"][
-            "proposals"
-        ][proposal_index]["mention"] = mention
+        updated["identity_batch"]["sources"][source_index]["decisions"]["proposals"][
+            proposal_index
+        ]["mention"] = mention
         seen_identity.add(key)
     response = updated.get("response")
     if not isinstance(response, dict):
@@ -320,10 +323,9 @@ def apply(
             and _meaning(item.get("desired_state")) == _meaning(previous_goal.get("desired_state"))
         }
         if feedback.get("code") == "canonical_admission_rejected":
-            if (
-                replacement.get("operation") != previous_goal.get("operation")
-                or replacement.get("goal") != previous_goal.get("goal")
-            ):
+            if replacement.get("operation") != previous_goal.get("operation") or replacement.get(
+                "goal"
+            ) != previous_goal.get("goal"):
                 raise ValueError("Goal repair changed the target pursuit")
         elif previous_goal.get("operation") == "add":
             if (
@@ -353,7 +355,8 @@ def _check_basis(row: Any, key: str, readable: set[str]) -> None:
     missing = sorted(set(basis) - readable)
     if missing:
         raise ValueError(
-            "context repair cites Evidence not delivered in full: " + ", ".join(missing)
+            "context repair cites Evidence not delivered in full: "
+            + ", ".join(missing)
             + ". Read these sources with read_evidence, then resubmit the correction."
         )
 
@@ -378,8 +381,12 @@ def _target_schema(joint_schema: dict[str, Any], kind: str) -> dict[str, Any]:
     if "goal_updates" in final:
         rows["goal_row"] = final["goal_updates"]["items"]
         rows["goal_append"] = final["goal_updates"]["items"]  # Saved v9 feedback only.
-        rows["goal_appends"] = {"type": "array", "items": final["goal_updates"]["items"],
-                                "minItems": 1, "maxItems": 16}
+        rows["goal_appends"] = {
+            "type": "array",
+            "items": final["goal_updates"]["items"],
+            "minItems": 1,
+            "maxItems": 16,
+        }
     if "investigation_assessment" in final:
         rows["investigation_assessment"] = final["investigation_assessment"]
     if kind not in rows:
@@ -387,9 +394,7 @@ def _target_schema(joint_schema: dict[str, Any], kind: str) -> dict[str, Any]:
     return copy.deepcopy(rows[kind])
 
 
-def target_schema(
-    joint_schema: dict[str, Any], feedback: dict[str, Any]
-) -> dict[str, Any]:
+def target_schema(joint_schema: dict[str, Any], feedback: dict[str, Any]) -> dict[str, Any]:
     """One replacement shape per exact host-selected path."""
     targets = feedback.get("targets", [])
     if not targets:
@@ -423,9 +428,14 @@ def target_schema(
     # Removing an uncommitted operation never deletes a saved Goal. Full
     # admission/review still decides whether omitting that operation is valid.
     options.extend(
-        _object({"path": {"type": "string", "const": target["path"]},
-                 "remove": {"type": "boolean", "const": True}})
-        for target in targets if target["kind"] == "goal_row"
+        _object(
+            {
+                "path": {"type": "string", "const": target["path"]},
+                "remove": {"type": "boolean", "const": True},
+            }
+        )
+        for target in targets
+        if target["kind"] == "goal_row"
     )
     return result
 
@@ -481,7 +491,8 @@ def apply_targets(
     removals = []
     for edit in edits:
         if not isinstance(edit, dict) or set(edit) not in (
-            {"path", "replacement"}, {"path", "remove"}
+            {"path", "replacement"},
+            {"path", "remove"},
         ):
             raise ValueError("path repair has an invalid edit")
         path = edit["path"]
@@ -490,38 +501,49 @@ def apply_targets(
         kind = allowed[path]
         if "remove" in edit:
             parts = path.split("/")
-            if (kind != "goal_row" or edit["remove"] is not True
-                    or len(parts) != 4 or parts[1:3] != ["response", "goal_updates"]
-                    or not parts[3].isdecimal()):
+            if (
+                kind != "goal_row"
+                or edit["remove"] is not True
+                or len(parts) != 4
+                or parts[1:3] != ["response", "goal_updates"]
+                or not parts[3].isdecimal()
+            ):
                 raise ValueError("Only a selected pending Goal operation can be withdrawn")
             target_value(previous, path)
-            removals.append({"path": ["response", "goal_updates", int(parts[3])],
-                             "remove": True})
+            removals.append({"path": ["response", "goal_updates", int(parts[3])], "remove": True})
             seen.add(path)
             continue
         if kind == "goal_appends":
             target = next(t for t in feedback["targets"] if t["path"] == path)
             rows = previous["response"].get("goal_updates", [])
             appended = edit["replacement"]
-            if (path != "/response/goal_updates" or not isinstance(appended, list)
-                    or not 1 <= len(appended) <= target["max_items"]
-                    or len(rows) + len(appended) > 16):
+            if (
+                path != "/response/goal_updates"
+                or not isinstance(appended, list)
+                or not 1 <= len(appended) <= target["max_items"]
+                or len(rows) + len(appended) > 16
+            ):
                 raise ValueError("Goal appends exceed the issued bounded correction")
             remaining = list(target["goals"])
             originals = {g["handle"]: g for g in target["current_goals"]}
             for row in appended:
                 _check_basis(row, "basis_evidence", readable_evidence)
                 goal = row.get("goal")
-                if goal not in remaining or row.get("operation") != ("add" if goal is None
-                                                                      else "revise"):
-                    raise ValueError("Goal append must revise a named missing Goal or add a "
-                                     "named missing pursuit once")
+                if goal not in remaining or row.get("operation") != (
+                    "add" if goal is None else "revise"
+                ):
+                    raise ValueError(
+                        "Goal append must revise a named missing Goal or add a "
+                        "named missing pursuit once"
+                    )
                 remaining.remove(goal)
                 if goal is not None:
                     original = originals[goal]
-                    if (row.get("desired_state") != original["desired_state"]
-                            or row.get("standing") != original["standing"]
-                            or row.get("owner") not in {None, original["owner"]}):
+                    if (
+                        row.get("desired_state") != original["desired_state"]
+                        or row.get("standing") != original["standing"]
+                        or row.get("owner") not in {None, original["owner"]}
+                    ):
                         raise ValueError(
                             "Participation append changed ownership, standing or pursuit"
                         )
@@ -541,10 +563,7 @@ def apply_targets(
         original = target_value(previous, path)
         replacement = edit["replacement"]
         if kind == "identity_mention":
-            if (
-                not isinstance(replacement, dict)
-                or replacement.get("text") != original.get("text")
-            ):
+            if not isinstance(replacement, dict) or replacement.get("text") != original.get("text"):
                 raise ValueError("identity locator repair changed the mention subject")
         elif kind == "identity_proposal":
             old_mention = original.get("mention") if isinstance(original, dict) else None
@@ -574,16 +593,14 @@ def apply_targets(
         elif kind == "opening_row":
             _check_basis(replacement, "seed_evidence_handles", readable_evidence)
             if isinstance(original, dict) and any(
-                replacement.get(key) != original.get(key)
-                for key in ("question", "resolution_need")
+                replacement.get(key) != original.get(key) for key in ("question", "resolution_need")
             ):
                 raise ValueError("Investigation repair changed the question")
         elif kind == "object_row":
             if not isinstance(replacement, dict):
                 raise ValueError("Object repair requires a complete replacement row")
-            if (
-                not isinstance(replacement.get("beliefs"), list)
-                or not isinstance(replacement.get("remove"), list)
+            if not isinstance(replacement.get("beliefs"), list) or not isinstance(
+                replacement.get("remove"), list
             ):
                 raise ValueError("Object repair requires complete belief and removal rows")
             if (
@@ -598,7 +615,8 @@ def apply_targets(
                     before != after
                     for key in ("beliefs", "remove")
                     for before, after in zip(original[key], replacement[key], strict=True)
-                ) > 1
+                )
+                > 1
             ):
                 raise ValueError("Object repair changed ownership or sibling State decisions")
             for row in (*replacement.get("beliefs", []), *replacement.get("remove", [])):
@@ -606,8 +624,7 @@ def apply_targets(
         elif kind == "investigation_decision_row":
             basis = replacement.get("evidence_handles") if isinstance(replacement, dict) else None
             if not isinstance(basis, list) or any(
-                not isinstance(handle, str) or handle not in readable_evidence
-                for handle in basis
+                not isinstance(handle, str) or handle not in readable_evidence for handle in basis
             ):
                 raise ValueError("Investigation repair cites Evidence not delivered in full")
             if isinstance(original, dict) and any(
@@ -632,11 +649,14 @@ def check_candidate_scope(
     # exactly and privately restore the old order before applying existing scope
     # checks. No row identity, support or field constraint is relaxed.
     row_keys = {
-        "objects": ("object",), "beliefs": ("belief", "stable_question"),
-        "remove": ("belief",), "goal_updates": ("operation", "goal", "desired_state"),
+        "objects": ("object",),
+        "beliefs": ("belief", "stable_question"),
+        "remove": ("belief",),
+        "goal_updates": ("operation", "goal", "desired_state"),
         "open_investigations": ("question", "resolution_need"),
         "investigation_decisions": ("investigation", "disposition"),
-        "sources": ("source",), "proposals": ("mention",),
+        "sources": ("source",),
+        "proposals": ("mention",),
     }
     parents: dict[str, set[int]] = {}
     for target in feedback.get("targets", []):
@@ -665,8 +685,9 @@ def check_candidate_scope(
         keys = row_keys[path.rsplit("/", 1)[1]]
         for position in sorted(selected):
             signature = tuple(before[position].get(key) for key in keys)
-            matches = [i for i in remaining
-                       if tuple(after[i].get(key) for key in keys) == signature]
+            matches = [
+                i for i in remaining if tuple(after[i].get(key) for key in keys) == signature
+            ]
             if len(matches) == 1:
                 aligned[position] = matches[0]
                 remaining.remove(matches[0])
@@ -687,8 +708,11 @@ def check_candidate_scope(
         changed_rows = 0
         for field in ("beliefs", "remove"):
             before, after = original.get(field), changed.get(field)
-            if (not isinstance(before, list) or not isinstance(after, list)
-                    or len(before) != len(after)):
+            if (
+                not isinstance(before, list)
+                or not isinstance(after, list)
+                or len(before) != len(after)
+            ):
                 break  # Existing object-row validation reports the shape/count error.
             remaining = set(range(len(after)))
             aligned = {}
@@ -722,26 +746,41 @@ def check_candidate_scope(
         if align_goals:
             canonical_before = expand(previous)["response"].get("goal_updates", [])
             canonical_after = expand(candidate)["response"].get("goal_updates", [])
-            goal_paths = {int(t["path"].rsplit("/", 1)[1]): t["path"]
-                       for t in feedback["targets"] if t["kind"] == "goal_row"}
+            goal_paths = {
+                int(t["path"].rsplit("/", 1)[1]): t["path"]
+                for t in feedback["targets"]
+                if t["kind"] == "goal_row"
+            }
 
             @lru_cache(None)
             def align(i: int, j: int) -> tuple[dict[str, Any], ...] | None:
                 if i == len(before_goals):
                     if j == len(after_goals):
                         return ()
-                    append = next((t for t in feedback["targets"]
-                                   if t["kind"] in {"goal_append", "goal_appends"}), None)
+                    append = next(
+                        (
+                            t
+                            for t in feedback["targets"]
+                            if t["kind"] in {"goal_append", "goal_appends"}
+                        ),
+                        None,
+                    )
                     if append is None:
                         return None
                     tail = after_goals[j:]
-                    edit = {"path": append["path"], "replacement":
-                            tail if append["kind"] == "goal_appends" else tail[0]}
+                    edit = {
+                        "path": append["path"],
+                        "replacement": tail if append["kind"] == "goal_appends" else tail[0],
+                    }
                     if append["kind"] == "goal_append" and len(tail) != 1:
                         return None
                     try:
-                        apply_targets(previous, {"full_repair_required": False, "edits": [edit]},
-                                      feedback=feedback, readable_evidence=readable_evidence)
+                        apply_targets(
+                            previous,
+                            {"full_repair_required": False, "edits": [edit]},
+                            feedback=feedback,
+                            readable_evidence=readable_evidence,
+                        )
                     except (ValueError, KeyError, TypeError):
                         return None
                     return (edit,)
@@ -754,9 +793,12 @@ def check_candidate_scope(
                     else:
                         edit = {"path": goal_paths[i], "replacement": after_goals[j]}
                         try:
-                            apply_targets(previous,
-                                          {"full_repair_required": False, "edits": [edit]},
-                                          feedback=feedback, readable_evidence=readable_evidence)
+                            apply_targets(
+                                previous,
+                                {"full_repair_required": False, "edits": [edit]},
+                                feedback=feedback,
+                                readable_evidence=readable_evidence,
+                            )
                         except (ValueError, KeyError, TypeError):
                             pass
                         else:

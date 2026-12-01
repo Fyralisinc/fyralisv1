@@ -481,9 +481,15 @@ def run_alpen_partner_launch(connection_factory, tmp_path, tenant, instant, *, d
             host, _ = construct()
             app = ProductWorkHttpApp(host.work, authenticate=lambda _: actor)
             worker = host.worker(principal=lambda *_: actor)
-            blocked = tick(operation(
-                "publish", POST, "while-export-pending", resource_id=ISSUE_ID, text="Premature publish"
-            ))
+            blocked = tick(
+                operation(
+                    "publish",
+                    POST,
+                    "while-export-pending",
+                    resource_id=ISSUE_ID,
+                    text="Premature publish",
+                )
+            )
             assert "only independent steps" in blocked["messages"][-1]
             assert "await" in blocked["messages"][-1]
             assert not jira["writes"]

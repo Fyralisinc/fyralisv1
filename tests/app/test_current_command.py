@@ -18,7 +18,9 @@ from tests.support.native_mcp import client
 
 @pytest.mark.parametrize("failure", [KeyboardInterrupt, RuntimeError, None])
 def test_current_runner_receipt_fault_keeps_primary_error_and_finishes_charge(
-    tmp_path, monkeypatch, failure,
+    tmp_path,
+    monkeypatch,
+    failure,
 ):
     primary = failure("original transport failure") if failure is not None else None
     captured = []
@@ -48,8 +50,12 @@ def test_current_runner_receipt_fault_keeps_primary_error_and_finishes_charge(
         def __init__(self, config, **kwargs):
             schema, output = tmp_path / "schema.json", tmp_path / "response.json"
             schema.write_text("{}")
-            kwargs["tool_runner"](("fixture", "--output-schema", str(schema),
-                                   "--output-last-message", str(output)), "prompt", tmp_path, 1)
+            kwargs["tool_runner"](
+                ("fixture", "--output-schema", str(schema), "--output-last-message", str(output)),
+                "prompt",
+                tmp_path,
+                1,
+            )
 
     monkeypatch.setattr(Path, "open", faulted_open)
     monkeypatch.setattr(run_current, "ConversationBudget", budget_factory)
@@ -57,9 +63,20 @@ def test_current_runner_receipt_fault_keeps_primary_error_and_finishes_charge(
     monkeypatch.setattr(run_current, "CodexCliProvider", Provider)
     monkeypatch.setenv("FYRALIS_DATABASE_URL", "postgresql://unused-provider-free")
     with pytest.raises(type(primary) if primary is not None else OSError) as caught:
-        run_current.main(["assimilate", "--authorize-live", "--tenant", "tenant",
-                          "--principal", "principal", "--source", "source",
-                          "--receipts", str(receipts)])
+        run_current.main(
+            [
+                "assimilate",
+                "--authorize-live",
+                "--tenant",
+                "tenant",
+                "--principal",
+                "principal",
+                "--source",
+                "source",
+                "--receipts",
+                str(receipts),
+            ]
+        )
     if primary is not None:
         assert caught.value is primary
         assert any("receipt also failed: OSError" in note for note in primary.__notes__)
@@ -162,8 +179,14 @@ def test_command_uses_shared_identity_service_and_replays(
     if not goals:
         changed.append("--goals")
     changed_output = tmp_path / "changed-selection"
-    with pytest.raises(ValueError, match=("claimed frozen routes differ" if frozen
-                                         else "fresh held sources for this capability selection")):
+    with pytest.raises(
+        ValueError,
+        match=(
+            "claimed frozen routes differ"
+            if frozen
+            else "fresh held sources for this capability selection"
+        ),
+    ):
         run_current.main([*changed, "--receipts", str(changed_output)])
     assert not (changed_output / "result.json").exists()
     # The rejected selection change does not damage exact replay of the original contract.
@@ -187,40 +210,92 @@ def test_current_atomic_cli_wire_publishes_identity_state_goal_and_replays(
 ):
     import jsonschema
 
-    fixture_app, sources, viewer = staged(connection_factory, tenant, (
-        "Start Project Lantern, our continuing recovery engine. "
-        "Its delivery milestone is August 7.",
-    ))
+    fixture_app, sources, viewer = staged(
+        connection_factory,
+        tenant,
+        (
+            "Start Project Lantern, our continuing recovery engine. "
+            "Its delivery milestone is August 7.",
+        ),
+    )
     stages = []
 
     def transport(command, prompt, workspace, timeout, **kwargs):
         schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
         if "NATIVE RUNTIME BINDING (atomic-joint-v3-acquisition)" in prompt:
             stages.append("atomic_joint")
-            payload = json.loads(prompt.split("BELIEF_RECONCILIATION_REQUEST_JSON_BEGIN\n")[1]
-                                 .split("\nBELIEF_RECONCILIATION_REQUEST_JSON_END")[0])
+            payload = json.loads(
+                prompt.split("BELIEF_RECONCILIATION_REQUEST_JSON_BEGIN\n")[1].split(
+                    "\nBELIEF_RECONCILIATION_REQUEST_JSON_END"
+                )[0]
+            )
             cards = json.loads(prompt.split("identity_sources=")[1].splitlines()[0])
             evidence = payload["trigger_evidence_handles"][0]
-            result = {"result": {
-                "identity_batch": {"sources": [{"source": "S1", "decisions": {"proposals": [{
-                    "action": "create", "mention": {"text": "Project Lantern",
-                    "passage": cards[0]["passages"][0]["handle"], "choice": None},
-                    "local_id": "N1", "name": "Project Lantern", "kind": "project",
-                    "support": [], "reason": "The source introduces a continuing project.",
-                    "author_fallback": False,
-                }]}, "withdrawal_reason": None}], "finish": True},
-                "response": {"kind": "finalize", "objects": [{"object": "S1/N1", "beliefs": [{
-                    "decision": "current", "stable_question": "What is the delivery milestone?",
-                    "current_answer": "Project Lantern's delivery milestone is August 7.",
-                    "admission_path": "direct_durable", "consequence": "Defines its milestone.",
-                    "basis_evidence_handles": [evidence], "contextual_objects": [],
-                }], "remove": []}], "open_investigations": [], "investigation_decisions": [],
-                "goal_updates": [{"operation": "add", "owner": "S1/N1",
-                    "desired_state": "Deliver Project Lantern by August 7.", "standing": "inferred",
-                    "grounded_objects": ["S1/N1"], "contextual_objects": [],
-                    "basis_evidence": [evidence], "reason": "The source establishes its pursuit."}],
-                },
-            }}
+            result = {
+                "result": {
+                    "identity_batch": {
+                        "sources": [
+                            {
+                                "source": "S1",
+                                "decisions": {
+                                    "proposals": [
+                                        {
+                                            "action": "create",
+                                            "mention": {
+                                                "text": "Project Lantern",
+                                                "passage": cards[0]["passages"][0]["handle"],
+                                                "choice": None,
+                                            },
+                                            "local_id": "N1",
+                                            "name": "Project Lantern",
+                                            "kind": "project",
+                                            "support": [],
+                                            "reason": "The source introduces a continuing project.",
+                                            "author_fallback": False,
+                                        }
+                                    ]
+                                },
+                                "withdrawal_reason": None,
+                            }
+                        ],
+                        "finish": True,
+                    },
+                    "response": {
+                        "kind": "finalize",
+                        "objects": [
+                            {
+                                "object": "S1/N1",
+                                "beliefs": [
+                                    {
+                                        "decision": "current",
+                                        "stable_question": "What is the delivery milestone?",
+                                        "current_answer": "Project Lantern's delivery milestone is August 7.",
+                                        "admission_path": "direct_durable",
+                                        "consequence": "Defines its milestone.",
+                                        "basis_evidence_handles": [evidence],
+                                        "contextual_objects": [],
+                                    }
+                                ],
+                                "remove": [],
+                            }
+                        ],
+                        "open_investigations": [],
+                        "investigation_decisions": [],
+                        "goal_updates": [
+                            {
+                                "operation": "add",
+                                "owner": "S1/N1",
+                                "desired_state": "Deliver Project Lantern by August 7.",
+                                "standing": "inferred",
+                                "grounded_objects": ["S1/N1"],
+                                "contextual_objects": [],
+                                "basis_evidence": [evidence],
+                                "reason": "The source establishes its pursuit.",
+                            }
+                        ],
+                    },
+                }
+            }
             proposal = result["result"]
             wrong = copy.deepcopy(proposal)
             mistakes = {"locator", "state_owner", "goal_owner"}
@@ -239,9 +314,11 @@ def test_current_atomic_cli_wire_publishes_identity_state_goal_and_replays(
                     assert "apply_identity_decisions" not in listed
                     assert "submit_core_goal_participation" not in listed
                     assert "identity_batch" in str(listed["stage_state_changes"].input_schema)
-                    packet = (await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {
-                        "submission": wrong
-                    }))).structured_content
+                    packet = (
+                        await assess_fixture_support(
+                            sdk, await sdk.call_tool("stage_state_changes", {"submission": wrong})
+                        )
+                    ).structured_content
                     if mistake in mistakes:
                         if "settled" in packet:
                             assert packet["settled"] is False, packet
@@ -249,42 +326,71 @@ def test_current_atomic_cli_wire_publishes_identity_state_goal_and_replays(
                         else:
                             assert packet["code"] == "unissued_reference", packet
                         with connection_factory() as c:
-                            assert c.execute(
-                                "SELECT count(*) FROM objects.objects"
-                            ).fetchone() == (0,)
+                            assert c.execute("SELECT count(*) FROM objects.objects").fetchone() == (
+                                0,
+                            )
                             assert c.execute(
                                 "SELECT count(*) FROM semantic_runs.goal_versions"
                             ).fetchone() == (0,)
                         if not packet.get("edit_targets"):
                             # Wire rejection precedes a retained draft. Explicitly
                             # correct the initial envelope with the issued reference.
-                            packet = (await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {
-                                "submission": proposal,
-                            }))).structured_content
+                            packet = (
+                                await assess_fixture_support(
+                                    sdk,
+                                    await sdk.call_tool(
+                                        "stage_state_changes",
+                                        {
+                                            "submission": proposal,
+                                        },
+                                    ),
+                                )
+                            ).structured_content
                             amendment = None
                         elif mistake == "locator":
-                            amendment = {"updates": [{
-                                "target": draft_choice(packet, fields=("text", "passage")),
-                                "fields": {"choice": None},
-                            }]}
+                            amendment = {
+                                "updates": [
+                                    {
+                                        "target": draft_choice(packet, fields=("text", "passage")),
+                                        "fields": {"choice": None},
+                                    }
+                                ]
+                            }
                         else:
                             collection = "objects" if mistake == "state_owner" else "goal_updates"
-                            fields = ("beliefs", "remove") if mistake == "state_owner" else (
-                                "desired_state", "standing",
+                            fields = (
+                                ("beliefs", "remove")
+                                if mistake == "state_owner"
+                                else (
+                                    "desired_state",
+                                    "standing",
+                                )
                             )
                             amendment = {
                                 "removals": [draft_choice(packet, fields=fields)],
-                                "additions": [{
-                                    "target": draft_choice(
-                                        packet, kind="collection", label=collection,
-                                    ),
-                                    "value": proposal["response"][collection][0],
-                                }],
+                                "additions": [
+                                    {
+                                        "target": draft_choice(
+                                            packet,
+                                            kind="collection",
+                                            label=collection,
+                                        ),
+                                        "value": proposal["response"][collection][0],
+                                    }
+                                ],
                             }
                         if amendment is not None:
-                            packet = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {
-                                "amendment": amendment,
-                            }))).structured_content
+                            packet = (
+                                await assess_fixture_support(
+                                    sdk,
+                                    await sdk.call_tool(
+                                        "amend_state_changes",
+                                        {
+                                            "amendment": amendment,
+                                        },
+                                    ),
+                                )
+                            ).structured_content
                     assert packet["settled"], packet
                     with connection_factory() as c:
                         assert c.execute("SELECT count(*) FROM objects.objects").fetchone() == (0,)
@@ -294,8 +400,12 @@ def test_current_atomic_cli_wire_publishes_identity_state_goal_and_replays(
                     if mistake == "registry":
                         from tests.retrieval.conftest import register_object
 
-                        register_object(fixture_app.objects, tenant, "Concurrent unrelated project",
-                                        "concurrent-native-staging")
+                        register_object(
+                            fixture_app.objects,
+                            tenant,
+                            "Concurrent unrelated project",
+                            "concurrent-native-staging",
+                        )
                     return {"result": {"done": True}}
 
             result = asyncio.run(stage())
@@ -316,9 +426,19 @@ def test_current_atomic_cli_wire_publishes_identity_state_goal_and_replays(
     monkeypatch.setattr(run_current, "CodexCliProvider", ForbiddenReviewer)
     monkeypatch.setattr(run_current, "_run_process", transport)
     monkeypatch.setenv("FYRALIS_DATABASE_URL", postgres_database_url)
-    arguments = ["assimilate", "--goals", "--authorize-live", "--tenant", str(tenant),
-                 "--principal", str(viewer.principal_id), "--source", str(sources[0]),
-                 "--max-calls", "1"]
+    arguments = [
+        "assimilate",
+        "--goals",
+        "--authorize-live",
+        "--tenant",
+        str(tenant),
+        "--principal",
+        str(viewer.principal_id),
+        "--source",
+        str(sources[0]),
+        "--max-calls",
+        "1",
+    ]
     if mistake == "registry":
         from fyralis.objects import IdentityValidationError
 
@@ -362,6 +482,7 @@ def test_operator_reserves_durably_before_transport_and_preserves_failure(
 ):
     _, ids, viewer = staged(connection_factory, tenant, ("Project Lantern has a scope update.",))
     receipts = tmp_path / "reserved-failure"
+
     def interrupted(*args, **kwargs):
         assert json.loads((receipts / "usage.json").read_text())["physical_calls"] == 1
         assert (receipts / "call-0001-request.json").is_file()
@@ -370,12 +491,25 @@ def test_operator_reserves_durably_before_transport_and_preserves_failure(
     monkeypatch.setenv("FYRALIS_DATABASE_URL", postgres_database_url)
     monkeypatch.setattr(run_current, "_run_process", interrupted)
     with pytest.raises(CodexCliExecutionError, match="could not be started"):
-        run_current.main([
-            "assimilate", "--authorize-live", "--tenant", str(tenant),
-            "--principal", str(viewer.principal_id), "--source", str(ids[0]),
-            "--receipts", str(receipts),
-            *[arg for compartment in viewer.compartments for arg in ("--compartment", compartment)],
-        ])
+        run_current.main(
+            [
+                "assimilate",
+                "--authorize-live",
+                "--tenant",
+                str(tenant),
+                "--principal",
+                str(viewer.principal_id),
+                "--source",
+                str(ids[0]),
+                "--receipts",
+                str(receipts),
+                *[
+                    arg
+                    for compartment in viewer.compartments
+                    for arg in ("--compartment", compartment)
+                ],
+            ]
+        )
     assert json.loads((receipts / "usage.json").read_text())["physical_calls"] == 1
     failure = json.loads((receipts / "call-0001-failure.json").read_text())
     assert failure == {"type": "TimeoutError", "message": "known test transport failure"}
@@ -401,14 +535,27 @@ def test_learning_watch_uses_bounded_cycles_and_stops_at_required_attention(
     monkeypatch.setenv("FYRALIS_DATABASE_URL", postgres_database_url)
     monkeypatch.setattr(BackgroundLearningWorker, "run_once", tick)
     monkeypatch.setattr(
-        run_current.time, "sleep",
+        run_current.time,
+        "sleep",
         lambda _: (_ for _ in ()).throw(AssertionError("Paused work must stop watch")),
     )
     receipts = tmp_path / "bounded-learning"
-    assert run_current.main([
-        "learn", "--watch", "--authorize-live", "--tenant", "bounded-learning",
-        "--principal", "operator", "--receipts", str(receipts),
-    ]) == 1
+    assert (
+        run_current.main(
+            [
+                "learn",
+                "--watch",
+                "--authorize-live",
+                "--tenant",
+                "bounded-learning",
+                "--principal",
+                "operator",
+                "--receipts",
+                str(receipts),
+            ]
+        )
+        == 1
+    )
     assert calls == [{"max_passes": 1, "fallback_owner_object_id": None}]
     assert json.loads((receipts / "poll-0001.json").read_text())["status"] == status
 

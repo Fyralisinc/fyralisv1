@@ -43,7 +43,8 @@ def test_local_main_migration_history_upgrades_without_rewriting_sql(
         bundle = load_migration_bundle(current_root)
         assert set(after) == {
             (component.name, path, bundle.file_digests[path])
-            for component in bundle.components for path in component.migrations
+            for component in bundle.components
+            for path in component.migrations
         }
         assert set(before) <= set(after)
 

@@ -130,7 +130,9 @@ def test_native_cold_reader_requires_current_authority_and_explicit_null_correct
         async with sdk_client(server) as sdk:
             omitted = copy.deepcopy(proposal()[1])
             omitted["response"]["objects"][0]["beliefs"][0].pop("contextual_objects")
-            refused = await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": omitted}))
+            refused = await assess_fixture_support(
+                sdk, await sdk.call_tool("stage_state_changes", {"submission": omitted})
+            )
             assert refused.is_error and not contexts and not validations
             view = (await sdk.call_tool("read_state_draft", {"query": {}})).structured_content
             assert (
@@ -138,44 +140,59 @@ def test_native_cold_reader_requires_current_authority_and_explicit_null_correct
                 not in view["submission"]["response"]["objects"][0]["beliefs"][0]
             )
             denied = (
-                await assess_fixture_support(sdk, await sdk.call_tool(
-                    "amend_state_changes",
-                    {
-                        "amendment": {
-                            "updates": [],
-                        }
-                    },
-                ))
+                await assess_fixture_support(
+                    sdk,
+                    await sdk.call_tool(
+                        "amend_state_changes",
+                        {
+                            "amendment": {
+                                "updates": [],
+                            }
+                        },
+                    ),
+                )
             ).structured_content
             assert not denied["settled"] and "access denied" in str(denied)
             revoked[0] = False
             before = (len(contexts), len(validations))
             explicit_null = (
-                await assess_fixture_support(sdk, await sdk.call_tool(
-                    "amend_state_changes",
-                    {
-                        "amendment": {
-                            "updates": [{
-                                "target": draft_choice(denied, fields=("current_answer",)),
-                                "fields": {"contextual_objects": None},
-                            }],
-                        }
-                    },
-                ))
+                await assess_fixture_support(
+                    sdk,
+                    await sdk.call_tool(
+                        "amend_state_changes",
+                        {
+                            "amendment": {
+                                "updates": [
+                                    {
+                                        "target": draft_choice(denied, fields=("current_answer",)),
+                                        "fields": {"contextual_objects": None},
+                                    }
+                                ],
+                            }
+                        },
+                    ),
+                )
             ).structured_content
             assert not explicit_null["settled"] and (len(contexts), len(validations)) == before
             accepted = (
-                await assess_fixture_support(sdk, await sdk.call_tool(
-                    "amend_state_changes",
-                    {
-                        "amendment": {
-                            "updates": [{
-                                "target": draft_choice(explicit_null, fields=("current_answer",)),
-                                "fields": {"contextual_objects": []},
-                            }],
-                        }
-                    },
-                ))
+                await assess_fixture_support(
+                    sdk,
+                    await sdk.call_tool(
+                        "amend_state_changes",
+                        {
+                            "amendment": {
+                                "updates": [
+                                    {
+                                        "target": draft_choice(
+                                            explicit_null, fields=("current_answer",)
+                                        ),
+                                        "fields": {"contextual_objects": []},
+                                    }
+                                ],
+                            }
+                        },
+                    ),
+                )
             ).structured_content
             assert accepted["settled"], accepted
             return accepted

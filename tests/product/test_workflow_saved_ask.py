@@ -126,19 +126,30 @@ def test_valid_saved_reply_displays_the_employee_message_without_model_context(t
         config={"product_question": True},
     )
     answer = SimpleNamespace(
-        segments=(), rendered_text="The report is ready.", state_entry_version_id="state:1",
-        coverage_statement="Current work", matched_question=None, answer_origin="synthesis",
-        semantic_calls=0, searches=0, replayed=True,
+        segments=(),
+        rendered_text="The report is ready.",
+        state_entry_version_id="state:1",
+        coverage_statement="Current work",
+        matched_question=None,
+        answer_origin="synthesis",
+        semantic_calls=0,
+        searches=0,
+        replayed=True,
         snapshot=SimpleNamespace(frozen_at=datetime(2026, 10, 26, tzinfo=UTC)),
     )
     row = {
-        "request_id": "valid-saved-work", "status": "completed", "elapsed_ms": 1,
+        "request_id": "valid-saved-work",
+        "status": "completed",
+        "elapsed_ms": 1,
         "question_request": request.model_dump(mode="json"),
     }
     app = ProductAskHttpApp(
-        SimpleNamespace(product_requests=SimpleNamespace(
-            read=lambda *args: row, answer=lambda *args: answer,
-        )),
+        SimpleNamespace(
+            product_requests=SimpleNamespace(
+                read=lambda *args: row,
+                answer=lambda *args: answer,
+            )
+        ),
         authenticate=lambda headers: p,
     )
 
@@ -153,7 +164,8 @@ def test_valid_saved_reply_displays_the_employee_message_without_model_context(t
 
         await app(
             {"type": "http", "method": "GET", "path": "/ask/valid-saved-work", "headers": []},
-            receive, send,
+            receive,
+            send,
         )
         return sent[0]["status"], json.loads(sent[1]["body"])
 

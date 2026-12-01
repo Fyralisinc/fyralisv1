@@ -153,10 +153,8 @@ def test_file_column_metadata_observations_preserve_scope_and_native_current_del
         def transform(path, body):
             if mode[0] == "absent":
                 return body
-            if (
-                path.endswith("/query")
-                or (path.startswith("/v1/pages/row-")
-                and "/properties/" not in path)
+            if path.endswith("/query") or (
+                path.startswith("/v1/pages/row-") and "/properties/" not in path
             ):
                 rows = body["results"] if path.endswith("/query") else [body]
                 for row in rows:
@@ -357,11 +355,15 @@ def test_file_column_metadata_observations_preserve_scope_and_native_current_del
             obsolete_ids = all_member_ids - current_ids
             assert obsolete_ids
             claimed = outbox.claim_document_outbox(
-                tenant, "interrupted-owner", 10, clock.now() + timedelta(seconds=5),
+                tenant,
+                "interrupted-owner",
+                10,
+                clock.now() + timedelta(seconds=5),
                 source_instance_id=instance,
             )
             mixed = next(
-                event for event in claimed
+                event
+                for event in claimed
                 if {member.new_evidence_id for member in event.members} & current_ids
                 and {member.new_evidence_id for member in event.members} & obsolete_ids
             )
@@ -371,9 +373,12 @@ def test_file_column_metadata_observations_preserve_scope_and_native_current_del
             with pytest.raises(DocumentOutboxClaimConflict):
                 outbox.acknowledge_document_outbox(tenant, mixed.event_id, "interrupted-owner")
             with _route() as connection:
-                assert connection.execute(
-                    "SELECT count(*) FROM evidence.route_outbox WHERE tenant_id=%s", (tenant,)
-                ).fetchone()[0] == 0
+                assert (
+                    connection.execute(
+                        "SELECT count(*) FROM evidence.route_outbox WHERE tenant_id=%s", (tenant,)
+                    ).fetchone()[0]
+                    == 0
+                )
             lc.resume_to_ready(installation_generation=1)
             lc.activate(installation_generation=1)
             restarted_clock = FrozenClock(clock.now() + timedelta(seconds=10))

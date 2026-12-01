@@ -367,12 +367,14 @@ export function GoalBrief({
                       <button
                         className="brief-source"
                         key={id}
-                        onClick={() => onOpenEvidence(id,{claim:condition?.summary})}
+                        onClick={() =>
+                          onOpenEvidence(id, { claim: condition?.summary })
+                        }
                       >
                         {contextEvidenceIds.length === 1
                           ? "Source"
                           : `Source ${sourceIndex + 1}`}{" "}
-                        <ReadingArrow/>
+                        <ReadingArrow />
                       </button>
                     ))}
                   </span>
@@ -661,7 +663,9 @@ export function GoalBrief({
           <button
             className="brief-source"
             key={id}
-            onClick={() => claim ? onOpenEvidence(id,{claim}) : onOpenEvidence(id)}
+            onClick={() =>
+              claim ? onOpenEvidence(id, { claim }) : onOpenEvidence(id)
+            }
           >
             {label}
             {unique.length > 1 ? ` ${index + 1}` : ""} <ReadingArrow />
@@ -741,7 +745,7 @@ export function GoalBrief({
                   key={id}
                   onClick={() => onOpenEvidence(id)}
                 >
-                  Suggestion source {index + 1} <ReadingArrow/>
+                  Suggestion source {index + 1} <ReadingArrow />
                 </button>
               ))}
             </div>
@@ -776,28 +780,32 @@ export function GoalBrief({
                 </small>
               )}
             </>
-          ) : !personalNext && (
-            <p className="brief-scope-note">
-              {goal.standing !== "declared"
-                ? "This is a proposed pursuit. Confirm that it is your Goal before asking for an action recommendation."
-                : !hasAssessment || stale
-                  ? "A current assessment is needed before recommending a next move."
-                  : nextMatches && nextRun?.status === "failed"
-                    ? "The last attempt could not produce a next move. Your assessment is saved."
-                    : nextMatches && nextRun?.status === "indeterminate"
-                      ? "The last attempt needs review before continuing. Your assessment is saved."
-                      : nextMatches &&
-                          ["pending", "running"].includes(nextRun?.status ?? "")
-                        ? "A next move is being prepared. Your assessment is saved."
+          ) : (
+            !personalNext && (
+              <p className="brief-scope-note">
+                {goal.standing !== "declared"
+                  ? "This is a proposed pursuit. Confirm that it is your Goal before asking for an action recommendation."
+                  : !hasAssessment || stale
+                    ? "A current assessment is needed before recommending a next move."
+                    : nextMatches && nextRun?.status === "failed"
+                      ? "The last attempt could not produce a next move. Your assessment is saved."
+                      : nextMatches && nextRun?.status === "indeterminate"
+                        ? "The last attempt needs review before continuing. Your assessment is saved."
                         : nextMatches &&
-                            nextRun?.answer?.goal_next?.status === "no_next"
-                          ? "The assessment does not warrant a useful next commitment right now."
+                            ["pending", "running"].includes(
+                              nextRun?.status ?? "",
+                            )
+                          ? "A next move is being prepared. Your assessment is saved."
                           : nextMatches &&
-                              nextRun?.answer?.goal_next?.status ===
-                                "insufficient_context"
-                            ? "More evidence is needed to recommend a useful next move."
-                            : "A next move has not been generated for this assessment yet."}
-            </p>
+                              nextRun?.answer?.goal_next?.status === "no_next"
+                            ? "The assessment does not warrant a useful next commitment right now."
+                            : nextMatches &&
+                                nextRun?.answer?.goal_next?.status ===
+                                  "insufficient_context"
+                              ? "More evidence is needed to recommend a useful next move."
+                              : "A next move has not been generated for this assessment yet."}
+              </p>
+            )
           )}
           {!showPersonalNext && !personalRequest && !stale && assignment}
           {findNext &&
@@ -1153,7 +1161,11 @@ export function GoalBrief({
                         <div className="brief-condition-content">
                           <GoalReadingPoints text={condition.summary} />
                           {checkWork(condition)}
-                          {sources(condition.evidence_ids,"Source",condition.summary)}
+                          {sources(
+                            condition.evidence_ids,
+                            "Source",
+                            condition.summary,
+                          )}
                           {updateRequirement(condition)}
                           {!closed &&
                             gap &&
@@ -1363,7 +1375,10 @@ export function GoalBrief({
     closed || stale || beforeDecision || assessmentUpdate,
   );
   const assessmentAction =
-    refresh && !closed && !loading && (stale || !hasAssessment || beforeDecision)
+    refresh &&
+    !closed &&
+    !loading &&
+    (stale || !hasAssessment || beforeDecision)
       ? refresh
       : undefined;
   const assessmentGuidance = [
@@ -1376,8 +1391,8 @@ export function GoalBrief({
     .filter(Boolean)
     .join(" ");
   const assessmentFeedback = assessmentAction?.pending
-    ? assessmentAction.message ??
-      (assessmentUpdate ? undefined : "Assessing evidence…")
+    ? (assessmentAction.message ??
+      (assessmentUpdate ? undefined : "Assessing evidence…"))
     : hasAssessment || gap?.freshness !== "unavailable"
       ? assessmentAction?.message
       : undefined;
@@ -1444,7 +1459,8 @@ export function GoalBrief({
                   className="brief-source"
                   onClick={() => onOpenEvidence(id)}
                 >
-                  {hasAssessment ? "Source" : "Goal source"} {index + 1} <ReadingArrow/>
+                  {hasAssessment ? "Source" : "Goal source"} {index + 1}{" "}
+                  <ReadingArrow />
                 </button>
               ))}
             </div>
@@ -1507,12 +1523,19 @@ export function GoalBrief({
           )}
         </section>
       )}
-      {focus && !loading && !failed && <RequirementRecovery goal={goal} conditions={conditions}
-        allowed={canUpdate} onOpenEvidence={onOpenEvidence} onReview={onRetry} />}
+      {focus && !loading && !failed && (
+        <RequirementRecovery
+          goal={goal}
+          conditions={conditions}
+          allowed={canUpdate}
+          onOpenEvidence={onOpenEvidence}
+          onReview={onRetry}
+        />
+      )}
     </header>
   );
-  const recordedDecisions =
-    !beforeDecision && Boolean(focus?.decision_updates?.length) && (
+  const recordedDecisions = !beforeDecision &&
+    Boolean(focus?.decision_updates?.length) && (
       <section
         className="brief-recorded-decisions"
         aria-label="Recorded decisions"
@@ -1578,7 +1601,14 @@ export function GoalBrief({
             </div>
           )}
         </section>
-        {goalRecord && <section className="brief-assessment-reading" aria-label="How we know">{positionTools}</section>}
+        {goalRecord && (
+          <section
+            className="brief-assessment-reading"
+            aria-label="How we know"
+          >
+            {positionTools}
+          </section>
+        )}
       </div>
     );
   return (
@@ -1637,7 +1667,8 @@ export function GoalBrief({
                   className="brief-source"
                   onClick={() => onOpenEvidence(id)}
                 >
-                  Read completion evidence{ids.length > 1 ? ` ${index + 1}` : ""}
+                  Read completion evidence
+                  {ids.length > 1 ? ` ${index + 1}` : ""}
                 </button>
               ))}
             </div>
@@ -1649,7 +1680,9 @@ export function GoalBrief({
           <summary>Recorded decisions</summary>
           {recordedDecisions}
         </details>
-      ) : recordedDecisions}
+      ) : (
+        recordedDecisions
+      )}
       <div
         className="goal-working-view"
         data-has-checks={
@@ -1703,40 +1736,77 @@ export function GoalBrief({
             <div className="brief-section-top">
               {assessmentAction && (
                 <AssessmentAction
-                  label={hasAssessment ? "Update assessment" : "Assess this goal"}
+                  label={
+                    hasAssessment ? "Update assessment" : "Assess this goal"
+                  }
                   guidance={assessmentGuidance}
                   pending={assessmentAction.pending}
                   run={assessmentAction.run}
                 />
               )}
-              <span className="goal-assessed-context"
+              <span
+                className="goal-assessed-context"
                 onMouseEnter={() => setAssessmentDateVisible(true)}
-                onMouseLeave={() => setAssessmentDateVisible(false)}>
-                <h2 className={beforeDecision ? undefined : "brief-position-label"}>
-                  {date ? <button type="button" className="goal-assessed-heading"
-                    aria-describedby={assessmentDateId}
-                    onFocus={() => setAssessmentDateVisible(true)}
-                    onBlur={() => setAssessmentDateVisible(false)}
-                    onClick={() => setAssessmentDateVisible(true)}
-                    onKeyDown={(event) => { if (event.key === "Escape") { setAssessmentDateVisible(false); event.stopPropagation(); } }}>
-                    {beforeDecision ? "Your decision is recorded" : "Where things stand"}
-                  </button> : beforeDecision ? "Your decision is recorded" : "Where things stand"}
+                onMouseLeave={() => setAssessmentDateVisible(false)}
+              >
+                <h2
+                  className={
+                    beforeDecision ? undefined : "brief-position-label"
+                  }
+                >
+                  {date ? (
+                    <button
+                      type="button"
+                      className="goal-assessed-heading"
+                      aria-describedby={assessmentDateId}
+                      onFocus={() => setAssessmentDateVisible(true)}
+                      onBlur={() => setAssessmentDateVisible(false)}
+                      onClick={() => setAssessmentDateVisible(true)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Escape") {
+                          setAssessmentDateVisible(false);
+                          event.stopPropagation();
+                        }
+                      }}
+                    >
+                      {beforeDecision
+                        ? "Your decision is recorded"
+                        : "Where things stand"}
+                    </button>
+                  ) : beforeDecision ? (
+                    "Your decision is recorded"
+                  ) : (
+                    "Where things stand"
+                  )}
                 </h2>
-                {date && <span role="tooltip" id={assessmentDateId} className="goal-assessed-tooltip" hidden={!assessmentDateVisible}>
-                  Last assessed {briefDate(date)}
-                </span>}
+                {date && (
+                  <span
+                    role="tooltip"
+                    id={assessmentDateId}
+                    className="goal-assessed-tooltip"
+                    hidden={!assessmentDateVisible}
+                  >
+                    Last assessed {briefDate(date)}
+                  </span>
+                )}
               </span>
               {positionExplanation}
             </div>
             {(assessmentUpdate || !hasAssessment) && (
               <p className="goal-position-date">
-                {assessmentUpdate?.label ?? (gap?.freshness === "unavailable" ? "Assessment unavailable" : "Not assessed yet")}
+                {assessmentUpdate?.label ??
+                  (gap?.freshness === "unavailable"
+                    ? "Assessment unavailable"
+                    : "Not assessed yet")}
               </p>
             )}
             {beforeDecision ? (
               <>
                 {recordedChoices.map((receipt) => (
-                  <div key={receipt.decisionId} className="brief-recorded-choice">
+                  <div
+                    key={receipt.decisionId}
+                    className="brief-recorded-choice"
+                  >
                     <strong>{receipt.question}</strong>
                     <p>{receipt.choice}</p>
                   </div>
@@ -2051,7 +2121,11 @@ export function GoalBrief({
                                 <small>Met</small>
                                 <GoalReadingPoints text={condition.summary} />
                                 {checkWork(condition)}
-                                {sources(condition.evidence_ids,"Source",condition.summary)}
+                                {sources(
+                                  condition.evidence_ids,
+                                  "Source",
+                                  condition.summary,
+                                )}
                                 {updateRequirement(condition)}
                               </div>
                             </li>
@@ -2159,7 +2233,7 @@ export function GoalBrief({
           </section>
 
           <div className="goal-supporting-actions">
-              {!closed &&
+            {!closed &&
               !hasAssessment &&
               !blockedWork.length &&
               !personalRequest &&

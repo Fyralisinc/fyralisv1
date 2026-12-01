@@ -1,4 +1,3 @@
-# ruff: noqa: E501 -- HTML fragments stay legible as rendered markup.
 from __future__ import annotations
 
 import html

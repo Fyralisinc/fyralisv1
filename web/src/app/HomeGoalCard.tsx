@@ -30,7 +30,9 @@ export function HomeGoalCard({
       : undefined);
   const title = goalTitle(entry.goal, gap);
   const firstRequest = entry.requests[0];
-  const decisionAction = canRecordDecision ? "Review decision" : "View decision";
+  const decisionAction = canRecordDecision
+    ? "Review decision"
+    : "View decision";
   const interventions = (item?.checks ?? []).flatMap((check) =>
     item!.interventions.filter((i) => i.conditionId === check.condition_id),
   );
@@ -133,10 +135,16 @@ export function HomeGoalCard({
           type="button"
           className="home-primary home-decision-action"
           aria-label={`${decisionAction}: ${firstRequest.title}`}
-          aria-describedby={[
-            effect && effect !== reason ? `${descriptionId}-effect` : undefined,
-            canRecordDecision ? undefined : `${descriptionId}-access`,
-          ].filter(Boolean).join(" ") || undefined}
+          aria-describedby={
+            [
+              effect && effect !== reason
+                ? `${descriptionId}-effect`
+                : undefined,
+              canRecordDecision ? undefined : `${descriptionId}-access`,
+            ]
+              .filter(Boolean)
+              .join(" ") || undefined
+          }
           onClick={(event) => {
             event.currentTarget.focus({ preventScroll: true });
             onOpenDecision(firstRequest.item_id);

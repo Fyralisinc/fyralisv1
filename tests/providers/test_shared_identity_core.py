@@ -12,8 +12,8 @@ from mcp.client.streamable_http import streamable_http_client
 from fyralis.providers import CodexCliConfig, CodexCliProtocolError, CodexCliProvider
 from fyralis.semantic_loop import OBJECT_STATE_MEANING_GUIDANCE
 from tests.providers.shared_identity_fixture import SharedFixture
-from tests.support.providers_shared_identity_core import final
 from tests.support.draft_edit_choices import assess_fixture_support
+from tests.support.providers_shared_identity_core import final
 
 
 def proposal(f):
@@ -99,8 +99,10 @@ def test_new_identity_in_same_session_and_final_reference_membership(fabricate, 
                 response["response"].pop("investigation_assessment")
                 response["response"].pop("no_change_evidence_handles")
                 if not fabricate:
-                    staged = await assess_fixture_support(session, await session.call_tool(
-                        "stage_state_changes", {"submission": response}))
+                    staged = await assess_fixture_support(
+                        session,
+                        await session.call_tool("stage_state_changes", {"submission": response}),
+                    )
                     assert staged.structured_content["settled"], staged
                     return {"done": True}
                 return response

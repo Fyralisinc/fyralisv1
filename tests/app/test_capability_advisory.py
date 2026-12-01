@@ -117,11 +117,14 @@ class CapabilityModel(SourceModel):
             reason="Two distinct release notices were delivered; current availability is separate.",
             capability_review=CapabilityReview(
                 disposition="not_supported",
-                reason=("These deliveries support a reliability estimate; the fixture does not "
-                        "establish a callable program's inputs, steps or completion contract."),
-                observations=tuple(LearningObservation(
-                    entry_version_id=e.entry_version_id, quote=e.statement
-                ) for e in selected),
+                reason=(
+                    "These deliveries support a reliability estimate; the fixture does not "
+                    "establish a callable program's inputs, steps or completion contract."
+                ),
+                observations=tuple(
+                    LearningObservation(entry_version_id=e.entry_version_id, quote=e.statement)
+                    for e in selected
+                ),
             ),
             assessment=assessment(
                 assessed,
@@ -371,7 +374,8 @@ def test_sources_learning_goal_advisory_and_replay(
     with connection_factory() as connection:
         connection.execute(
             "UPDATE evidence.items SET access_compartments=ARRAY['revoked'] "
-            "WHERE tenant_id=%s AND evidence_id=%s", (str(principal.tenant_id), str(hidden)),
+            "WHERE tenant_id=%s AND evidence_id=%s",
+            (str(principal.tenant_id), str(hidden)),
         )
     assert app.evidence.get(principal.tenant_id, hidden, principal) is None
     calls = len(model.requests)
@@ -380,7 +384,8 @@ def test_sources_learning_goal_advisory_and_replay(
     with connection_factory() as connection:
         connection.execute(
             "UPDATE evidence.items SET access_compartments='{}' "
-            "WHERE tenant_id=%s AND evidence_id=%s", (str(principal.tenant_id), str(hidden)),
+            "WHERE tenant_id=%s AND evidence_id=%s",
+            (str(principal.tenant_id), str(hidden)),
         )
     app.answering.reauthorize(principal, current)
     assert len(model.requests) == calls

@@ -33,9 +33,7 @@ def project_goal_gap_grounding(answer: AnswerOutcome) -> AnswerOutcome:
     additions: list[AnswerSegment] = []
     for text, basis in grounded:
         if not any(
-            segment.factual
-            and segment.text == text
-            and set(basis) <= set(segment.citation_handles)
+            segment.factual and segment.text == text and set(basis) <= set(segment.citation_handles)
             for segment in (*answer.segments, *additions)
         ):
             additions.append(AnswerSegment(text=text, factual=True, citation_handles=basis))
@@ -104,9 +102,9 @@ def validate_goal_gap(answer: AnswerOutcome, turn: SemanticTurnRequest) -> Answe
     details = answer.goal_gap
     if details is None:
         if turn.goal_assessment_context is not None:
-            return answer.model_copy(update={"goal_gap_rejection": reject_goal_gap(
-                {}, "goal_achievement_required"
-            )})
+            return answer.model_copy(
+                update={"goal_gap_rejection": reject_goal_gap({}, "goal_achievement_required")}
+            )
         return answer
     code = None
     objects = {item.handle for item in turn.context.resolved_objects}
@@ -183,11 +181,12 @@ def validate_goal_gap(answer: AnswerOutcome, turn: SemanticTurnRequest) -> Answe
         code = "goal_gap_not_enabled"
     elif turn.goal_assessment_context is not None and details.achievement is None:
         code = "goal_achievement_required"
-    elif any(i.investigation_id not in inquiries or not set(i.basis_evidence) <= factual for i in details.answered_inquiries):
+    elif any(
+        i.investigation_id not in inquiries or not set(i.basis_evidence) <= factual
+        for i in details.answered_inquiries
+    ):
         code = "goal_inquiry_answer_not_issued_or_cited"
-    elif details.achievement is not None and not set(
-        details.achievement.basis_evidence
-    ) <= factual:
+    elif details.achievement is not None and not set(details.achievement.basis_evidence) <= factual:
         code = "goal_achievement_basis_not_factually_cited"
     elif invalid_intervention:
         code = "goal_gap_intervention_person_or_evidence_not_issued"

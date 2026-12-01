@@ -70,9 +70,15 @@ def _standalone(clock, session, actor, *, setup_seconds=0, preflight_seconds=0):
 async def _read_complete(sdk, source):
     page = (await sdk.call_tool("read_goal_source", {"source": source})).structured_content
     while page["continuation"] is not None:
-        page = (await sdk.call_tool("read_goal_source", {
-            "source": page["handle"], "continuation": page["continuation"],
-        })).structured_content
+        page = (
+            await sdk.call_tool(
+                "read_goal_source",
+                {
+                    "source": page["handle"],
+                    "continuation": page["continuation"],
+                },
+            )
+        ).structured_content
     assert page["complete"]
 
 
@@ -92,9 +98,9 @@ def test_actual_session_clock_precedes_native_preparation_and_start_is_idempoten
         clock[0] += 5
         yield prepared
 
-    loop = SimpleNamespace(conversation=Mock(return_value=nullcontext(
-        SimpleNamespace(turn=native_turn)
-    )))
+    loop = SimpleNamespace(
+        conversation=Mock(return_value=nullcontext(SimpleNamespace(turn=native_turn)))
+    )
     with patch("fyralis.app.goal_reasoning.monotonic", side_effect=lambda: clock[0]):
         session = GoalReasoningSession(SimpleNamespace(answer_steps=answer_steps), loop, steps())
         try:
@@ -109,8 +115,9 @@ def test_actual_session_clock_precedes_native_preparation_and_start_is_idempoten
             session.close()
 
 
-@pytest.mark.parametrize("started_at,elapsed", [(100.0, 14), (None, 7)],
-                         ids=["prepared", "deferred"])
+@pytest.mark.parametrize(
+    "started_at,elapsed", [(100.0, 14), (None, 7)], ids=["prepared", "deferred"]
+)
 def test_sdk_goal_deadline_includes_prior_preparation_setup_and_preflight(started_at, elapsed):
     clock = [107.0]
     turn, output = _case()
@@ -120,7 +127,8 @@ def test_sdk_goal_deadline_includes_prior_preparation_setup_and_preflight(starte
     async def actor(sdk):
         initial = (await sdk.call_tool("read_goal_reasoning", {})).structured_content
         assert initial["session_time_budget"] == {
-            "limit_seconds": 400, "elapsed_seconds": elapsed,
+            "limit_seconds": 400,
+            "elapsed_seconds": elapsed,
             "remaining_seconds": 400 - elapsed,
         }
         clock[0] += 5
@@ -128,12 +136,13 @@ def test_sdk_goal_deadline_includes_prior_preparation_setup_and_preflight(starte
             await _read_complete(sdk, reference)
         view = (await sdk.call_tool("read_goal_reasoning", {})).structured_content
         assert view["session_time_budget"] == {
-            "limit_seconds": 400, "elapsed_seconds": elapsed + 5,
+            "limit_seconds": 400,
+            "elapsed_seconds": elapsed + 5,
             "remaining_seconds": 400 - elapsed - 5,
         }
-        final = (await sdk.call_tool(
-            "submit_goal_reasoning", {"result": output}
-        )).structured_content
+        final = (
+            await sdk.call_tool("submit_goal_reasoning", {"result": output})
+        ).structured_content
         assert final["status"] == "completed"
 
     timeouts = _standalone(clock, session, actor, setup_seconds=3, preflight_seconds=4)
@@ -144,9 +153,11 @@ def test_sdk_goal_deadline_includes_prior_preparation_setup_and_preflight(starte
 def test_sdk_goal_reserve_blocks_new_research_then_required_read_correction_completes():
     clock = [0.0]
     turn, output = _case()
-    turn = turn.model_copy(update={
-        "allowed_tools": (*turn.allowed_tools, SemanticToolName.SEARCH_MEMORY),
-    })
+    turn = turn.model_copy(
+        update={
+            "allowed_tools": (*turn.allowed_tools, SemanticToolName.SEARCH_MEMORY),
+        }
+    )
     session = NativeSession(turn)
     session.started_at = 0.0
     search = Mock(side_effect=AssertionError("No discretionary Search in finalization reserve"))
@@ -155,31 +166,49 @@ def test_sdk_goal_reserve_blocks_new_research_then_required_read_correction_comp
     async def actor(sdk):
         await sdk.call_tool("read_goal_reasoning", {})
         clock[0] = 270
-        held = (await sdk.call_tool("search_goal_reasoning", {
-            "questions": ["Start another broad investigation"],
-        })).structured_content
+        held = (
+            await sdk.call_tool(
+                "search_goal_reasoning",
+                {
+                    "questions": ["Start another broad investigation"],
+                },
+            )
+        ).structured_content
         assert held["status"] == "goal_time_reserved_for_finalization"
         assert held["context_delta"] == held["record_catalog_delta"] == {}
         assert held["session_time_budget"] == {
-            "limit_seconds": 400, "elapsed_seconds": 270, "remaining_seconds": 130,
+            "limit_seconds": 400,
+            "elapsed_seconds": 270,
+            "remaining_seconds": 130,
         }
-        routed = (await sdk.call_tool("submit_goal_reasoning", {"result": {
-            "calls": [{"tool": "search_memory", "questions": ["Another broad investigation"]}],
-        }})).structured_content
+        routed = (
+            await sdk.call_tool(
+                "submit_goal_reasoning",
+                {
+                    "result": {
+                        "calls": [
+                            {"tool": "search_memory", "questions": ["Another broad investigation"]}
+                        ],
+                    }
+                },
+            )
+        ).structured_content
         assert routed["status"] == "goal_time_reserved_for_finalization"
         search.assert_not_called()
-        mistaken = (await sdk.call_tool(
-            "submit_goal_reasoning", {"result": output}
-        )).structured_content
+        mistaken = (
+            await sdk.call_tool("submit_goal_reasoning", {"result": output})
+        ).structured_content
         assert mistaken["status"] == "rejected"
         assert {row["handle"] for row in mistaken["original_sources"]} == {
-            "e1", "e_human", "e_condition",
+            "e1",
+            "e_human",
+            "e_condition",
         }
         for reference in ("e1", "e_human", "e_condition"):
             await _read_complete(sdk, reference)
-        corrected = (await sdk.call_tool(
-            "submit_goal_reasoning", {"result": output}
-        )).structured_content
+        corrected = (
+            await sdk.call_tool("submit_goal_reasoning", {"result": output})
+        ).structured_content
         assert corrected["status"] == "completed"
 
     assert _standalone(clock, session, actor) == [400]

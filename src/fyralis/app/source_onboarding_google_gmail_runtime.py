@@ -27,8 +27,6 @@ from fyralis.app.source_onboarding_google_gmail import GoogleGmailSourceOnboardi
 from fyralis.app.source_onboarding_google_gmail_http import GoogleGmailSourceOnboardingHttpApp
 from fyralis.connectors import (
     GmailInstallationConfigV1,
-)
-from fyralis.connectors import (
     GoogleWorkspaceDwdAuthorityV1,
 )
 from fyralis.foundation import Contract

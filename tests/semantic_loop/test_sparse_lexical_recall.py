@@ -9,44 +9,80 @@ from tests.support.semantic_loop_state_discovery import answer_snapshot, seed
 
 
 def test_sparse_sql_keeps_compounds_stopwords_names_seeds_and_retained_rows(
-    connection_factory, evidence_ledger, object_registry, tenant,
+    connection_factory,
+    evidence_ledger,
+    object_registry,
+    tenant,
 ):
-    owners = tuple(register_object(object_registry, tenant, name, f"sparse-{n}")
-                   for n, name in enumerate(("Copper", "Kiln-42", "Mill B", "River Gate")))
-    for owner, text in zip(owners, (
-        "Cooling delivery is waiting for the receiving reviewer.",
-        "Pressure reached 42 units and production remains unknown.",
-        "Copper inspection requires acceptance at gate 17.",
-        "All batches are received and held for release.",
-    ), strict=True):
+    owners = tuple(
+        register_object(object_registry, tenant, name, f"sparse-{n}")
+        for n, name in enumerate(("Copper", "Kiln-42", "Mill B", "River Gate"))
+    )
+    for owner, text in zip(
+        owners,
+        (
+            "Cooling delivery is waiting for the receiving reviewer.",
+            "Pressure reached 42 units and production remains unknown.",
+            "Copper inspection requires acceptance at gate 17.",
+            "All batches are received and held for release.",
+        ),
+        strict=True,
+    ):
         seed(connection_factory, evidence_ledger, object_registry, tenant, owner, text)
     viewer = principal(tenant)
     snapshot = answer_snapshot(connection_factory, tenant, viewer)
     questions = (
-        "Copper", "delivery", "Kiln-42", "copper-42", "pressure-42", "receiving reviews",
-        "and the", "unknown", "Mill B gate", "What changed recently at the company?",
-        "no-such-12345", "River Gate", "batches received",
+        "Copper",
+        "delivery",
+        "Kiln-42",
+        "copper-42",
+        "pressure-42",
+        "receiving reviews",
+        "and the",
+        "unknown",
+        "Mill B gate",
+        "What changed recently at the company?",
+        "no-such-12345",
+        "River Gate",
+        "batches received",
     )
     with connection_factory() as c, c.cursor(row_factory=dict_row) as cursor:
         for seeds, retained in (
-            ((), ()), ((owners[0].object_id,), ()),
+            ((), ()),
+            ((owners[0].object_id,), ()),
             ((), (f"{owners[2].object_id}-role-v1",)),
         ):
-            expected = [original_rows(cursor, tenant, viewer, snapshot, q, seeds, retained)
-                        for q in questions]
+            expected = [
+                original_rows(cursor, tenant, viewer, snapshot, q, seeds, retained)
+                for q in questions
+            ]
             actual = states._lexical_candidate_rows(
-                cursor, tenant, viewer, snapshot, questions, seeds, retained,
+                cursor,
+                tenant,
+                viewer,
+                snapshot,
+                questions,
+                seeds,
+                retained,
             )
             assert [
-                [{key: value for key, value in row.items()
-                  if key not in {"question_ordinal", "question_rank"}}
-                 for row in actual if row["question_ordinal"] == ordinal]
+                [
+                    {
+                        key: value
+                        for key, value in row.items()
+                        if key not in {"question_ordinal", "question_rank"}
+                    }
+                    for row in actual
+                    if row["question_ordinal"] == ordinal
+                ]
                 for ordinal in range(len(questions))
             ] == expected
 
 
 def test_priority_prefix_keeps_entire_boundary_peer_group_before_exact_ranking(
-    connection_factory, tenant, monkeypatch,
+    connection_factory,
+    tenant,
+    monkeypatch,
 ):
     import tests.support.lexical_before_query as oracle
     from tests.app.test_catalog_state_lookup_flow import _seed_state
@@ -56,11 +92,18 @@ def test_priority_prefix_keeps_entire_boundary_peer_group_before_exact_ranking(
     monkeypatch.setattr(states, "MAX_QUESTION_STATE_ENTRIES", 1)  # Existing shortlist cap is four.
     monkeypatch.setattr(oracle, "MAX_QUESTION_STATE_ENTRIES", 1)
     app, _, viewer = staged(connection_factory, tenant, ())
-    owners = tuple(register_object(app.objects, tenant, name, f"prefix-{n}")
-                   for n, name in enumerate(("Atlas", "Boreal")))
+    owners = tuple(
+        register_object(app.objects, tenant, name, f"prefix-{n}")
+        for n, name in enumerate(("Atlas", "Boreal"))
+    )
     for owner, count in zip(owners, (3, 6), strict=True):
-        source = commit_evidence(app.evidence, tenant, source=owner.canonical_name, item="controls",
-                                 content=f"{owner.canonical_name} baseline controls remain.")
+        source = commit_evidence(
+            app.evidence,
+            tenant,
+            source=owner.canonical_name,
+            item="controls",
+            content=f"{owner.canonical_name} baseline controls remain.",
+        )
         _seed_state(app, tenant, viewer, owner, source, count)
     snapshot = answer_snapshot(connection_factory, tenant, viewer)
     questions, seeds = ("baseline control", "Boreal"), (owners[0].object_id,)
@@ -81,15 +124,28 @@ def test_priority_prefix_keeps_entire_boundary_peer_group_before_exact_ranking(
     with connection_factory() as c, c.cursor(row_factory=dict_row) as cursor:
         expected = [original_rows(cursor, tenant, viewer, snapshot, q, seeds) for q in questions]
         actual = states._lexical_candidate_rows(
-            Capture(cursor), tenant, viewer, snapshot, questions, seeds, (),
+            Capture(cursor),
+            tenant,
+            viewer,
+            snapshot,
+            questions,
+            seeds,
+            (),
         )
         for ordinal, rows in enumerate(expected):
-            assert [{key: value for key, value in row.items()
-                     if key not in {"question_ordinal", "question_rank"}}
-                    for row in actual if row["question_ordinal"] == ordinal] == rows
+            assert [
+                {
+                    key: value
+                    for key, value in row.items()
+                    if key not in {"question_ordinal", "question_rank"}
+                }
+                for row in actual
+                if row["question_ordinal"] == ordinal
+            ] == rows
         query, params = captured[-1]
-        plan = c.execute("EXPLAIN (ANALYZE,VERBOSE,FORMAT JSON) " + query,
-                         params).fetchone()[0][0]["Plan"]
+        plan = c.execute("EXPLAIN (ANALYZE,VERBOSE,FORMAT JSON) " + query, params).fetchone()[0][0][
+            "Plan"
+        ]
 
     def nodes(node):
         yield node
@@ -106,7 +162,11 @@ def test_priority_prefix_keeps_entire_boundary_peer_group_before_exact_ranking(
 
 
 def test_question_packing_validates_union_heads_once_before_selected_states(
-    connection_factory, evidence_ledger, object_registry, tenant, monkeypatch,
+    connection_factory,
+    evidence_ledger,
+    object_registry,
+    tenant,
+    monkeypatch,
 ):
     from tests.semantic_loop.test_lexical_batch_preparation import population
 
@@ -122,8 +182,12 @@ def test_question_packing_validates_union_heads_once_before_selected_states(
 
     monkeypatch.setattr(states, "_state_record", record)
     result = states.PostgresObjectLocalStateStore(connection_factory)._search_lexical_many(
-        tenant, viewer, snapshot, ("waiting receiving reviewer", "Atlas"),
-        max_objects=1, max_entries=1,
+        tenant,
+        viewer,
+        snapshot,
+        ("waiting receiving reviewer", "Atlas"),
+        max_objects=1,
+        max_entries=1,
     )
     assert len(result) == 2 and all(len(found.targets) == 1 for found in result)
     assert result[1].targets[0].object_id == owners[0].object_id

@@ -863,16 +863,23 @@ class PostgresInvestigationStore:
             # at least one exact focus has a readable representative. Other receipts'
             # visible identities cannot supply that missing per-row focus.
             current_receipts = {row["investigation_id"]: _inquiry_read_receipt(row) for row in rows}
-        changed = tuple(receipt for receipt in receipts
-                        if current_receipts.get(receipt.investigation_id) != receipt)
+        changed = tuple(
+            receipt
+            for receipt in receipts
+            if current_receipts.get(receipt.investigation_id) != receipt
+        )
         if not changed:
             return
         # Current equality already proved the issued inputs visible. For changed or
         # resolved rows, check their frozen support before distinguishing stale input
         # from an access denial or accepting this run's own committed resolution.
         self.reauthorize_question_reads(
-            tenant_id, principal, changed, evidence_cutoff_sequence=evidence_cutoff_sequence,
-            snapshot=snapshot, historical=True,
+            tenant_id,
+            principal,
+            changed,
+            evidence_cutoff_sequence=evidence_cutoff_sequence,
+            snapshot=snapshot,
+            historical=True,
         )
         effects = {effect.investigation_id: effect for effect in committed_effects}
         for receipt in changed:
@@ -895,9 +902,7 @@ class PostgresInvestigationStore:
                     ).fetchone()
                     if row is not None and (
                         row["status"] == "resolved"
-                        and row["closed_by_run"]
-                        == row["last_effect_run"]
-                        == str(committed_run_id)
+                        and row["closed_by_run"] == row["last_effect_run"] == str(committed_run_id)
                         and row["last_effect_ordinal"] == effect.effect_ordinal
                         and row["last_effect_disposition"] == "resolved"
                         and row["last_effect_digest"] == _decision_digest(effect)

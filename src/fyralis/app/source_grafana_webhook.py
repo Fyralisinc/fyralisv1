@@ -30,9 +30,7 @@ class GrafanaWebhookCustodyHandlerV1:
         self,
         *,
         load_configuration: Callable[[], GrafanaInstallationConfigV1],
-        load_lifecycle: Callable[
-            [GrafanaInstallationConfigV1], SourceConnectionLifecycleV1 | None
-        ],
+        load_lifecycle: Callable[[GrafanaInstallationConfigV1], SourceConnectionLifecycleV1 | None],
         resolve_signing_secret: Callable[[], SecretStr],
         replay_guard: Callable[[GrafanaInstallationConfigV1], GrafanaWebhookReplayGuard],
         objects: RawObjectStore,

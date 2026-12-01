@@ -38,7 +38,8 @@ export function GoalInterventionDetails({
         key={id}
         onClick={() => onOpenSource(id)}
       >
-        Intervention source {index + 1} <ProductIcon name="external" size={16} />
+        Intervention source {index + 1}{" "}
+        <ProductIcon name="external" size={16} />
       </button>
     ));
   const label = replySaved

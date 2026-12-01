@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from functools import wraps
+from math import ceil
 
 from fyralis.connectors.http import (
     SourceAccessOrExistenceUnknown,
@@ -43,9 +44,8 @@ def _feedback(error: BaseException | None) -> ToolRejected | None:
             if error.retry_after_seconds is not None
             else "Check the provider before retrying. No bounded retry time was supplied."
         )
-        return ToolRejected(
-            code, f"{detail} {guidance}", retry_after_seconds=error.retry_after_seconds
-        )
+        retry_after = None if error.retry_after_seconds is None else ceil(error.retry_after_seconds)
+        return ToolRejected(code, f"{detail} {guidance}", retry_after_seconds=retry_after)
     if isinstance(error, SourceAuthenticationError):
         return ToolRejected(
             "connection_authentication_required", "Reconnect this provider account before retrying."

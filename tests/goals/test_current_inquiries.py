@@ -182,9 +182,8 @@ def test_two_goals_share_current_progress_and_keep_history_through_restart(maint
         )
     import pytest
 
-    from fyralis.answering import PostgresGoalGapStore
+    from fyralis.answering import PostgresGoalGapStore, QuestionInputsChanged
     from fyralis.app.learning_goals import GoalLearningReader
-    from fyralis.answering import QuestionInputsChanged
 
     context = GoalLearningReader(
         app.connect,

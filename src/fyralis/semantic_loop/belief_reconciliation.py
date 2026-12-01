@@ -716,10 +716,14 @@ def reconciliation_request(
     if RunCapability.MEMORY_EDIT in turn.capabilities:
         raise ValueError("belief reconciliation requires the State-only path")
     allowed_tools = turn.allowed_tools
-    if (identity_pending and turn.mode == RunMode.ASSIMILATE
-            and not turn.object_state_target_handles
-            and turn.phase != SemanticPhase.SEMANTIC_REPAIR and turn.repair_scope is None
-            and SemanticToolName.UPDATE_OBJECT_STATE not in allowed_tools):
+    if (
+        identity_pending
+        and turn.mode == RunMode.ASSIMILATE
+        and not turn.object_state_target_handles
+        and turn.phase != SemanticPhase.SEMANTIC_REPAIR
+        and turn.repair_scope is None
+        and SemanticToolName.UPDATE_OBJECT_STATE not in allowed_tools
+    ):
         # The capability check above is authoritative; absence of an existing
         # target is not a denial of initial State for a declared joint creation.
         # Existing owners still require issued targets, and publication checks
@@ -755,7 +759,8 @@ def reconciliation_request(
                 state_entry_count=None if state is None else state.state_entry_count,
                 legacy_orientation=(
                     state.legacy_orientation
-                    if state is not None and state.state_entry_count is not None else None
+                    if state is not None and state.state_entry_count is not None
+                    else None
                 ),
             )
         )
@@ -780,8 +785,10 @@ def reconciliation_request(
     evidence = tuple(
         ReconciliationEvidence(
             handle=item.handle,
-            document_key=item.document_key, section_key=item.section_key,
-            section_ordinal=item.section_ordinal, section_count=item.section_count,
+            document_key=item.document_key,
+            section_key=item.section_key,
+            section_ordinal=item.section_ordinal,
+            section_count=item.section_count,
             content=item.content,
             source_handle=item.source_handle,
             signal_type=cast(str, item.signal_type),
@@ -1296,7 +1303,11 @@ class JointResponsePathError(ValueError):
     """A joint response error with one exact existing field or row to review."""
 
     def __init__(
-        self, message: str, path: str, kind: str, *,
+        self,
+        message: str,
+        path: str,
+        kind: str,
+        *,
         required_state_reviews: tuple[dict[str, str], ...] = (),
     ) -> None:
         super().__init__(message)

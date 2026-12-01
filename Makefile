@@ -1,4 +1,4 @@
-.PHONY: setup format lint typecheck architecture contracts test migrate check test-current test-unit test-historical test-demo package-check consolidation-check setup format lint typecheck architecture contracts test migrate check test-current test-unit test-historical test-demo package-check release-contracts release-check release-candidate deployment-check long-horizon-corpus
+.PHONY: setup format lint typecheck architecture contracts test migrate check test-current test-all test-unit test-historical test-demo package-check consolidation-check setup format lint typecheck architecture contracts test migrate check test-current test-all test-unit test-historical test-demo package-check release-contracts release-check release-candidate deployment-check long-horizon-corpus
 
 setup:
 	uv sync --all-groups
@@ -320,7 +320,9 @@ test-learning-audit: consolidation-check architecture contracts
 	  tests/goals/test_learning_publication_review.py::test_approved_publication_recovers_transaction_and_lost_ack_without_model \
 	  tests/capabilities/test_request_work_events.py::test_planned_question_verified_native_reply_restart_and_same_inquiry_learning
 
-test-current: consolidation-check
+test-current: test-consolidation-behaviors
+
+test-all: consolidation-check
 	PYTHONPATH=src:. uv run pytest tests demo/rook/tests/test_server.py
 
 # Same-operation work bounds with successful native publication and fresh authorization.
@@ -771,7 +773,19 @@ test-consolidation-behaviors: consolidation-check
 	  tests/semantic_loop/test_state_discovery.py::test_state_semantic_discovery_history_reuse_and_no_evidence_embeddings \
 	  tests/semantic_loop/test_state_discovery.py::test_native_routing_credits_semantic_hit_only_to_its_discovering_trigger \
 	  tests/architecture/test_consolidation_preservation.py \
-	  tests/architecture/test_provider_free_gate.py
+	  tests/architecture/test_provider_free_gate.py \
+	  tests/providers/test_learning_reference_shape.py \
+	  tests/semantic_loop/test_learning_inquiry_input_reuse.py::test_inquiry_reuse_keeps_fresh_source_and_changed_record_checks \
+	  tests/providers/test_learning_effective_contract.py::test_actual_sdk_uses_current_phase_schema_for_validation_feedback_and_correction \
+	  tests/providers/test_learning_effect_phase_contract.py::test_strict_admission_phase_feedback_matches_decoder_without_decoding_raw_handles \
+	  tests/providers/test_learning_restore.py::test_native_binding_selects_delivered_observed_bodies_without_attaching_unread_tail \
+	  tests/providers/test_product_ask_host_contract.py::test_product_direct_and_inherited_search_use_same_prepared_schema_and_state_compiler \
+	  tests/providers/test_product_ask_host_contract.py::test_quote_choice_binds_its_own_citation_without_recopying_source_and_keeps_bad_refs \
+	  tests/providers/test_assimilation_intent_ownership.py::test_typed_native_correction_preserves_siblings_and_current_authority \
+	  tests/app/test_state_original_selection_postgres.py::test_native_changed_entry_body_reference_resolves_and_rechecks_full_source_authority \
+	  tests/semantic_loop/test_native_learning_pass.py::test_actual_mcp_question_contacts_preserve_whole_pass \
+	  tests/providers/test_goal_fixed_fields.py::test_actual_mcp_no_people_omission_then_explicit_copied_field_correction_completes \
+	  tests/providers/test_product_ask_host_contract.py::test_current_next_state_support_does_not_require_model_to_classify_capability_storage
 
 # Offline intake recovery, reference discovery and bounded native source reads.
 .PHONY: test-notion-recovery

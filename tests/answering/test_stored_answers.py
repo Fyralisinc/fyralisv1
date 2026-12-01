@@ -216,9 +216,9 @@ def test_stored_answer_native_release_selection_ambiguity_scope_and_original(
     assert len(embeddings.calls) == spent
     assert not compatible_question("What budget did Quasar approve?", question)
     assert not compatible_question("What budget did Quasar propose in 2027?", question)
-    assert index.equivalent(
-        tenant, "What budget did Quasar propose, and what was its cost?"
-    ) is None
+    assert (
+        index.equivalent(tenant, "What budget did Quasar propose, and what was its cost?") is None
+    )
     assert index.equivalent(tenant, "What verified budget did Quasar propose?") is None
     assert not compatible_question(
         "What did Bob request from Alice?", "What did Alice request from Bob?"
@@ -273,8 +273,12 @@ def test_stored_answer_native_release_selection_ambiguity_scope_and_original(
                     AnswerCall(
                         segments=(
                             AnswerSegment(
-                                text='Draft proposal: "' + quote + '" [' + citation_label
-                                     + raw.handle.token + ']',
+                                text='Draft proposal: "'
+                                + quote
+                                + '" ['
+                                + citation_label
+                                + raw.handle.token
+                                + "]",
                                 factual=True,
                                 citation_handles=(raw.handle,),
                             ),
@@ -324,6 +328,7 @@ def test_stored_answer_native_release_selection_ambiguity_scope_and_original(
     # Reproduce a signed answer from the earlier publisher, which preserved this
     # model annotation. Current readers must format it without rewriting the receipt.
     import fyralis.answering.service as release_module
+
     original_strip = release_module.strip_citations
     with monkeypatch.context() as historical:
         historical.setattr(
@@ -358,8 +363,16 @@ def test_stored_answer_native_release_selection_ambiguity_scope_and_original(
         async def send(message):
             sent.append(message)
 
-        await http_app({"type": "http", "method": "GET", "headers": [],
-                       "path": "/ask/" + str(quote_request.question_run_id)}, None, send)
+        await http_app(
+            {
+                "type": "http",
+                "method": "GET",
+                "headers": [],
+                "path": "/ask/" + str(quote_request.question_run_id),
+            },
+            None,
+            send,
+        )
         assert sent[0]["status"] == 200
         return json.loads(sent[-1]["body"])
 
@@ -378,20 +391,27 @@ def test_stored_answer_native_release_selection_ambiguity_scope_and_original(
     assert "Memory mutation is forbidden" in prompt
     assert "mutable_proposition_handles` for replace" not in prompt
     transport.preflight(provider.turns[-1])
-    comparison_turn = provider.turns[-1].model_copy(update={
-        "context": provider.turns[-1].context.model_copy(update={
-            "trigger": provider.turns[-1].context.trigger.model_copy(update={
-                "question": "Compare the original sources for the Quasar proposal."
-            })
-        })
-    })
+    comparison_turn = provider.turns[-1].model_copy(
+        update={
+            "context": provider.turns[-1].context.model_copy(
+                update={
+                    "trigger": provider.turns[-1].context.trigger.model_copy(
+                        update={"question": "Compare the original sources for the Quasar proposal."}
+                    )
+                }
+            )
+        }
+    )
     comparison_payload = transport.render_payload(comparison_turn)
-    leads = [entry for state in comparison_payload["object_local_states"]
-             for entry in state["entries"]]
+    leads = [
+        entry for state in comparison_payload["object_local_states"] for entry in state["entries"]
+    ]
     assert leads and all("statement" not in entry for entry in leads)
     assert comparison_payload["state_leads_compacted"]
-    assert all(set(entry) == {"dimension", "statement_excerpt", "supporting_evidence_handles"}
-               for entry in leads)
+    assert all(
+        set(entry) == {"dimension", "statement_excerpt", "supporting_evidence_handles"}
+        for entry in leads
+    )
     assert all(entry["supporting_evidence_handles"] for entry in leads)
     assert provider.turns[-1].object_local_states[0].entries[0].statement
     final_comparison = transport.render_payload(
@@ -400,14 +420,18 @@ def test_stored_answer_native_release_selection_ambiguity_scope_and_original(
     assert "object_local_states" not in final_comparison
     assert final_comparison["record_catalog"] == comparison_payload["record_catalog"]
     assert final_comparison["search_results"] == comparison_payload["search_results"]
-    state_comparison = comparison_turn.model_copy(update={
-        "context": comparison_turn.context.model_copy(update={
-            "trigger": comparison_turn.context.trigger.model_copy(update={
-                "question": "Compare sources for the Quasar proposal."
-            })
-        }),
-        "remaining_search_rounds": 0,
-    })
+    state_comparison = comparison_turn.model_copy(
+        update={
+            "context": comparison_turn.context.model_copy(
+                update={
+                    "trigger": comparison_turn.context.trigger.model_copy(
+                        update={"question": "Compare sources for the Quasar proposal."}
+                    )
+                }
+            ),
+            "remaining_search_rounds": 0,
+        }
+    )
     state_payload = transport.render_payload(state_comparison)
     delivered = state_payload["object_local_states"][0]["entries"][0]
     issued = state_comparison.object_local_states[0].entries[0]
@@ -478,31 +502,48 @@ def test_stored_answer_native_release_selection_ambiguity_scope_and_original(
 
     # A saved response must not turn an old State version into a second truth store.
     revised_context = retrieval.bootstrap(
-        tenant, viewer, BootstrapRequest(
+        tenant,
+        viewer,
+        BootstrapRequest(
             mode=BootstrapMode.ASSIMILATION,
             scope_id=RunId("revise-stored-answer"),
             trigger_evidence_id=support.evidence_id,
+        ),
+    )
+    journal.begin_or_load(
+        SemanticRunRequest(
+            tenant_id=tenant,
+            semantic_run_id=revised_context.snapshot.scope_id,
+            principal=viewer,
+            mode=RunMode.ASSIMILATE,
+            capabilities=frozenset({RunCapability.OBJECT_STATE}),
+            context=revised_context,
         )
     )
-    journal.begin_or_load(SemanticRunRequest(
-        tenant_id=tenant, semantic_run_id=revised_context.snapshot.scope_id,
-        principal=viewer, mode=RunMode.ASSIMILATE,
-        capabilities=frozenset({RunCapability.OBJECT_STATE}), context=revised_context,
-    ))
     revision = make_object_local_state_entry_mutation(
-        operation_ordinal=1, operation="revise", dimension=question,
-        entry_id=mutation.entry_id, entry_version=2, entry_version_id="quasar-budget-v2",
+        operation_ordinal=1,
+        operation="revise",
+        dimension=question,
+        entry_id=mutation.entry_id,
+        entry_version=2,
+        entry_version_id="quasar-budget-v2",
         statement="Quasar's draft budget is 42 million, pending approval.",
-        basis_evidence_ids=(support.evidence_id,), grounded_object_ids=(owner.object_id,),
-        predecessor_version_id=mutation.entry_version_id, close_disposition=None,
+        basis_evidence_ids=(support.evidence_id,),
+        grounded_object_ids=(owner.object_id,),
+        predecessor_version_id=mutation.entry_version_id,
+        close_disposition=None,
         close_reason=None,
     )
     revision_effect = make_object_local_state_entry_effect(
-        effect_ordinal=1, object_id=owner.object_id,
-        expected_object_version=owner.object_version, expected_state_version=1,
+        effect_ordinal=1,
+        object_id=owner.object_id,
+        expected_object_version=owner.object_version,
+        expected_state_version=1,
         expected_prior_effect_digest=effect.effect_digest,
-        supporting_evidence_ids=(support.evidence_id,), grounded_object_ids=(owner.object_id,),
-        entry_mutations=(revision,), active_entry_version_ids=(revision.entry_version_id,),
+        supporting_evidence_ids=(support.evidence_id,),
+        grounded_object_ids=(owner.object_id,),
+        entry_mutations=(revision,),
+        active_entry_version_ids=(revision.entry_version_id,),
         access_scope_digest=context.snapshot.access_scope_digest,
         formation_context=effect.formation_context,
     )
@@ -529,7 +570,7 @@ def test_original_intent_is_shared_and_keeps_business_audit_in_state():
     assert not requires_originals("What did the Further Testing Plan propose?")
     goal_orientation = (
         "\nSelected pursuit (orientation, not independent Evidence):\n"
-        'Obtain a quote; compare the original sources and clarify my authority.'
+        "Obtain a quote; compare the original sources and clarify my authority."
     )
     # Every intent consumer classifies the user's question, not attached Goal text.
     ordinary = "Has the proposed policy been issued?" + goal_orientation

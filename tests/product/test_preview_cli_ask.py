@@ -28,8 +28,9 @@ def test_actual_entrypoint_cli_ask_saved_source_withdrawal_and_restoration(
         calls.append(command)
         packet = json.JSONDecoder().raw_decode(prompt.partition("QUESTION_RECORDS_JSON\n")[2])[0]
         assert "object_local_states" not in packet and "question_uncertainties" not in packet
-        assert all("question" not in lead and "excerpt" not in lead
-                   for lead in packet["source_leads"])
+        assert all(
+            "question" not in lead and "excerpt" not in lead for lead in packet["source_leads"]
+        )
         original = packet["record_catalog"]["evidence"][0]
         return output(
             command,

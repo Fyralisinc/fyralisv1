@@ -35,7 +35,9 @@ def test_original_comparison_and_followup_deliver_both_subjects_and_recover_acce
     viewer = principal(tenant)
     evidence_ledger = EvidenceLedger(connection_factory, clock=FrozenClock(instant))
     object_registry = ObjectRegistry(
-        connection_factory, evidence_ledger, clock=FrozenClock(instant),
+        connection_factory,
+        evidence_ledger,
+        clock=FrozenClock(instant),
     )
     store = PostgresObjectLocalStateStore(connection_factory)
     rows = []
@@ -54,7 +56,11 @@ def test_original_comparison_and_followup_deliver_both_subjects_and_recover_acce
     ):
         owner = register_object(object_registry, tenant, name, name.lower())
         raw = commit_evidence(
-            evidence_ledger, tenant, source=name, item="1", content=name + ": " + text,
+            evidence_ledger,
+            tenant,
+            source=name,
+            item="1",
+            content=name + ": " + text,
         )
         bind_objects(object_registry, raw, (owner,), viewer)
         run = RunId("seed-" + name)
@@ -185,7 +191,9 @@ def test_original_comparison_and_followup_deliver_both_subjects_and_recover_acce
             )
         denied = store.search(tenant, viewer, snapshot, question, max_entries=2)
         assert not any(t.object_id == rows[1][0].object_id for t in denied.targets)
-        with pytest.raises(Exception, match="inaccessible|visible|authorized|unresolvable|coverage"):
+        with pytest.raises(
+            Exception, match=r"inaccessible|visible|authorized|unresolvable|coverage"
+        ):
             app.answering.reauthorize(viewer, released)
     finally:
         with connection_factory() as c:
@@ -209,7 +217,8 @@ def test_original_comparison_and_followup_deliver_both_subjects_and_recover_acce
         }
     )
     monkeypatch.setattr(
-        app.retrieval, "bootstrap",
+        app.retrieval,
+        "bootstrap",
         lambda *a, **kw: pytest.fail("Source follow-up must start from its user subjects"),
     )
     answer = app.answering.ask_with_receipt(followup)

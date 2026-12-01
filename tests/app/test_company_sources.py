@@ -124,7 +124,8 @@ class SourceModel:
             keep = tuple(
                 StateEntryKeep(entry=e.entry, reason="Other captured records remain unchanged.")
                 for e in (() if state is None else state.entries)
-                if e.formation_mode == "observed" and e.presentation == "detailed"
+                if e.formation_mode == "observed"
+                and e.presentation == "detailed"
                 and state.write_scope in {"direct", "affected_existing", "referenced_close_only"}
             )
             if entries or keep:

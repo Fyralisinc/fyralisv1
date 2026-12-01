@@ -136,7 +136,8 @@ def test_source_adjudicated_role_correction_retains_identity_uncertainty_and_col
 
         def propose_atomic_joint_batch(self, request, sources, *args, **kwargs):
             self.request = short_context(
-                reconciliation_request(request, identity_pending=True), sources,
+                reconciliation_request(request, identity_pending=True),
+                sources,
             )
             return super().propose_atomic_joint_batch(request, sources, *args, **kwargs)
 
@@ -189,20 +190,31 @@ def test_source_adjudicated_role_correction_retains_identity_uncertainty_and_col
 
             async def invoke():
                 async with client(command, environment) as sdk:
-                    person = next(o for o in self.request.object_catalog
-                                  if o.canonical_name == case["role"]["person_name"])
-                    candidate_person = next(o for o in self.request.object_catalog
-                                            if o.canonical_name == "Abishkar Chhetri")
+                    person = next(
+                        o
+                        for o in self.request.object_catalog
+                        if o.canonical_name == case["role"]["person_name"]
+                    )
+                    candidate_person = next(
+                        o
+                        for o in self.request.object_catalog
+                        if o.canonical_name == "Abishkar Chhetri"
+                    )
                     assert person.object != candidate_person.object
                     assert "reviewer@alpenlabs.io" in prompt
-                    goal = next(g for g in self.request.goals
-                                if g.desired_state == case["goals"]["audit"]["desired_state"])
+                    goal = next(
+                        g
+                        for g in self.request.goals
+                        if g.desired_state == case["goals"]["audit"]["desired_state"]
+                    )
                     row = {
-                        "operation": "revise", "goal": goal.handle.token,
-                        "standing": goal.standing, "desired_state": goal.desired_state,
+                        "operation": "revise",
+                        "goal": goal.handle.token,
+                        "standing": goal.standing,
+                        "desired_state": goal.desired_state,
                         "grounded_objects": [h.token for h in goal.grounded_objects],
                         "contextual_objects": [h.token for h in goal.contextual_objects]
-                                              + [person.object.token],
+                        + [person.object.token],
                         "basis_evidence": [self.basis["audit_report"]],
                         "inherit_prior_support": True,
                         "reason": case["role"]["reason"],
@@ -211,10 +223,12 @@ def test_source_adjudicated_role_correction_retains_identity_uncertainty_and_col
                     mistaken = copy.deepcopy(argument)
                     if mistake == "goal-reference":
                         mistaken["submission"]["response"]["goal_updates"][0]["goal"] = (
-                            "goal:dd11105cf5ab5f70d98b54")
+                            "goal:dd11105cf5ab5f70d98b54"
+                        )
                     else:
-                        mistaken["submission"]["response"]["goal_updates"][0][
-                            "basis_evidence"] = ["h_not_issued"]
+                        mistaken["submission"]["response"]["goal_updates"][0]["basis_evidence"] = [
+                            "h_not_issued"
+                        ]
                     bad = await sdk.call_tool(tool, mistaken)
                     rejected = bad.structured_content or {}
                     assert bad.is_error or not rejected.get("settled", False), bad
@@ -224,15 +238,31 @@ def test_source_adjudicated_role_correction_retains_identity_uncertainty_and_col
                             "SELECT count(*) FROM semantic_runs.goal_versions"
                         ).fetchone() == (2,)
                     if rejected.get("edit_targets"):
-                        receipt = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {
-                            "removals": [draft_choice(rejected, fields=("desired_state",))],
-                            "additions": [{
-                                "target": draft_choice(
-                                    rejected, kind="collection", label="goal_updates",
+                        receipt = (
+                            await assess_fixture_support(
+                                sdk,
+                                await sdk.call_tool(
+                                    "amend_state_changes",
+                                    {
+                                        "amendment": {
+                                            "removals": [
+                                                draft_choice(rejected, fields=("desired_state",))
+                                            ],
+                                            "additions": [
+                                                {
+                                                    "target": draft_choice(
+                                                        rejected,
+                                                        kind="collection",
+                                                        label="goal_updates",
+                                                    ),
+                                                    "value": row,
+                                                }
+                                            ],
+                                        }
+                                    },
                                 ),
-                                "value": row,
-                            }],
-                        }}))).structured_content
+                            )
+                        ).structured_content
                     else:
                         receipt = (await sdk.call_tool(tool, argument)).structured_content
                     assert receipt.get("settled"), receipt

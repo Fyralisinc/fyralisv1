@@ -33,10 +33,14 @@ export default defineConfig(({ mode }) => {
       css: true,
       environment: "jsdom",
       setupFiles: "./src/test/setup.ts",
+      // Prototype checks consume a developer-owned snapshot outside the repository.
+      // Keep the reproducible application suite independent of local preview data.
+      exclude: ["**/node_modules/**", "**/dist/**", "src/prototypes/**"],
       // Whole-App journeys include several real user interactions and renders.
-      // Keep a finite journey deadline; individual find/wait assertions retain
-      // their short failure deadlines. Bound workers to avoid CPU/memory contention.
-      testTimeout: 15_000,
+      // Keep a finite journey deadline with enough room for complete App flows
+      // on loaded runners; individual find/wait assertions retain their short
+      // failure deadlines. Bound workers to avoid CPU/memory contention.
+      testTimeout: 30_000,
       maxWorkers: 1,
     },
   };

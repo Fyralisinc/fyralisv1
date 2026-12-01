@@ -95,8 +95,28 @@ select {
     outline-color: Highlight;
   }
 }
-:where(h1) { font-size: var(--type-page-title); font-weight: 600; line-height: 1.25; text-wrap: balance; }
-:where(h2) { font-size: var(--type-section-title); font-weight: 600; line-height: 1.4; text-wrap: balance; }
-:where(h3) { font-size: var(--type-subheading); font-weight: 600; line-height: 1.4; }
-:where(p, li) { text-wrap: pretty; }
-input, textarea, select { font-size: var(--type-reading); }
+:where(h1) {
+  font-size: var(--type-page-title);
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+:where(h2) {
+  font-size: var(--type-section-title);
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+:where(h3) {
+  font-size: var(--type-subheading);
+  font-weight: 600;
+  line-height: 1.4;
+}
+:where(p, li) {
+  text-wrap: pretty;
+}
+input,
+textarea,
+select {
+  font-size: var(--type-reading);
+}

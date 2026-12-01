@@ -183,7 +183,11 @@ def test_lexical_packing_shares_identity_projection_but_keeps_question_context(
     ]
     for owner, person in zip(owners, people, strict=True):
         seed(
-            connection_factory, evidence_ledger, object_registry, tenant, owner,
+            connection_factory,
+            evidence_ledger,
+            object_registry,
+            tenant,
+            owner,
             f"{owner.canonical_name} is waiting for {person.canonical_name} to review delivery.",
             participants=(person,),
         )
@@ -211,7 +215,12 @@ def test_lexical_packing_shares_identity_projection_but_keeps_question_context(
     monkeypatch.setattr(states, "_state_context_objects", context)
     monkeypatch.setattr(states, "visible_identity_representatives", representatives)
     actual = store._search_lexical_many(
-        tenant, viewer, snapshot, questions, max_objects=1, max_entries=1,
+        tenant,
+        viewer,
+        snapshot,
+        questions,
+        max_objects=1,
+        max_entries=1,
     )
     assert actual == expected
     assert len(reads) == 1
@@ -221,5 +230,6 @@ def test_lexical_packing_shares_identity_projection_but_keeps_question_context(
     for result, owner, person in zip(actual, owners, people, strict=True):
         assert result.targets[0].object_id == owner.object_id
         assert {obj.object_id for obj in result.context_objects} == {
-            owner.object_id, person.object_id,
+            owner.object_id,
+            person.object_id,
         }

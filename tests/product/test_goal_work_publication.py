@@ -1,4 +1,5 @@
 """A reserved Goal handoff identifier is not an issued Work record."""
+
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from threading import Event
@@ -38,7 +39,8 @@ def test_reserved_handoff_becomes_readable_only_after_native_work_admission(
             reserved = response["goal_pursuit"]
             assert reserved["phase"] == "handoff" and reserved["work_id"]
             assert asyncio.run(call(work_api, "/work/" + reserved["work_id"])) == (
-                404, {"error": "work_unavailable"}
+                404,
+                {"error": "work_unavailable"},
             )
             assert effects.read_text() == "{}" and not model.decisions
         finally:

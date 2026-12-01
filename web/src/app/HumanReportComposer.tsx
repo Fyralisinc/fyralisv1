@@ -18,7 +18,12 @@ export function HumanReportComposer({
   initialSubject = "",
 }: {
   correction?: Correction;
-  mediaCorrection?: { submission_id: string; owner_object_id: string | null; subject_object_ids: string[]; occurred_at: string | null };
+  mediaCorrection?: {
+    submission_id: string;
+    owner_object_id: string | null;
+    subject_object_ids: string[];
+    occurred_at: string | null;
+  };
   investigationId?: string;
   initialOwner?: string;
   initialSubject?: string;
@@ -28,14 +33,24 @@ export function HumanReportComposer({
     {
       text: "",
       command: crypto.randomUUID(),
-      owner: mediaCorrection?.owner_object_id ?? correction?.owner_object_id ?? initialOwner,
-      subject: mediaCorrection?.subject_object_ids[0] ?? correction?.subject_object_ids[0] ?? initialSubject,
+      owner:
+        mediaCorrection?.owner_object_id ??
+        correction?.owner_object_id ??
+        initialOwner,
+      subject:
+        mediaCorrection?.subject_object_ids[0] ??
+        correction?.subject_object_ids[0] ??
+        initialSubject,
       occurredAt: mediaCorrection?.occurred_at ?? correction?.occurred_at ?? "",
       timeEdited: false,
     },
     (v) => !!v.text,
   );
-  const media = useMediaAttachments(`report:${mediaCorrection?.submission_id ?? correction?.evidence_id ?? investigationId ?? "new"}`, draft, setDraft);
+  const media = useMediaAttachments(
+    `report:${mediaCorrection?.submission_id ?? correction?.evidence_id ?? investigationId ?? "new"}`,
+    draft,
+    setDraft,
+  );
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [saved, setSaved] = useState(false);
@@ -44,31 +59,24 @@ export function HumanReportComposer({
     setDraft({ ...draft, ...patch, command: crypto.randomUUID() });
   };
   async function save() {
-    if (busy || media.recording || !draft.owner || (!draft.text.trim() && !media.files.length) || !media.ready) return;
+    if (
+      busy ||
+      media.recording ||
+      !draft.owner ||
+      (!draft.text.trim() && !media.files.length) ||
+      !media.ready
+    )
+      return;
     setBusy(true);
     try {
       if (media.files.length || mediaCorrection) {
-        await submitMedia({ command_id: draft.command, kind: "report", caption: draft.text,
-          upload_ids: await uploadMedia(draft.command, media.files), owner_object_id: draft.owner,
-          subject_object_ids: draft.subject ? [draft.subject] : [],
-          ...(draft.occurredAt ? { occurred_at: draft.timeEdited ? new Date(draft.occurredAt).toISOString() : draft.occurredAt } : {}),
-          ...(correction ? { corrects_evidence_id: correction.evidence_id } : {}),
-          ...(mediaCorrection ? { corrects_submission_id: mediaCorrection.submission_id } : {}),
-        });
-      } else await request("/ask/feedback", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+        await submitMedia({
           command_id: draft.command,
-          text: draft.text,
-          kind: correction ? "correction" : "update",
+          kind: "report",
+          caption: draft.text,
+          upload_ids: await uploadMedia(draft.command, media.files),
           owner_object_id: draft.owner,
-          subject_object_ids:
-            correction && draft.subject === correction.subject_object_ids[0]
-              ? correction.subject_object_ids
-              : draft.subject
-                ? [draft.subject]
-                : [],
+          subject_object_ids: draft.subject ? [draft.subject] : [],
           ...(draft.occurredAt
             ? {
                 occurred_at: draft.timeEdited
@@ -79,9 +87,38 @@ export function HumanReportComposer({
           ...(correction
             ? { corrects_evidence_id: correction.evidence_id }
             : {}),
-          ...(investigationId ? { investigation_id: investigationId } : {}),
-        }),
-      });
+          ...(mediaCorrection
+            ? { corrects_submission_id: mediaCorrection.submission_id }
+            : {}),
+        });
+      } else
+        await request("/ask/feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            command_id: draft.command,
+            text: draft.text,
+            kind: correction ? "correction" : "update",
+            owner_object_id: draft.owner,
+            subject_object_ids:
+              correction && draft.subject === correction.subject_object_ids[0]
+                ? correction.subject_object_ids
+                : draft.subject
+                  ? [draft.subject]
+                  : [],
+            ...(draft.occurredAt
+              ? {
+                  occurred_at: draft.timeEdited
+                    ? new Date(draft.occurredAt).toISOString()
+                    : draft.occurredAt,
+                }
+              : {}),
+            ...(correction
+              ? { corrects_evidence_id: correction.evidence_id }
+              : {}),
+            ...(investigationId ? { investigation_id: investigationId } : {}),
+          }),
+        });
       setSaved(true);
       media.update([]);
       setDraft({ ...draft, text: "", command: crypto.randomUUID() });
@@ -133,14 +170,30 @@ export function HumanReportComposer({
           onChange={(e) => edit({ text: e.target.value })}
         />
       </label>
-      <MediaAttachments files={media.files} onChange={files => { media.update(files); edit({}); }} disabled={busy} recoveryIssue={media.recoveryIssue} onRecordingChange={media.setRecording} />
+      <MediaAttachments
+        files={media.files}
+        onChange={(files) => {
+          media.update(files);
+          edit({});
+        }}
+        disabled={busy}
+        recoveryIssue={media.recoveryIssue}
+        onRecordingChange={media.setRecording}
+      />
       <button
         type="button"
         onClick={save}
-        disabled={busy || media.recording || saved || !draft.owner || !media.ready || (!draft.text.trim() && !media.files.length)}
+        disabled={
+          busy ||
+          media.recording ||
+          saved ||
+          !draft.owner ||
+          !media.ready ||
+          (!draft.text.trim() && !media.files.length)
+        }
         aria-busy={busy}
       >
-        {(correction || mediaCorrection) ? "Save correction" : "Save explanation"}
+        {correction || mediaCorrection ? "Save correction" : "Save explanation"}
       </button>
       <p role="status">{message}</p>
     </div>

@@ -27,7 +27,8 @@ def _scalar_candidates(scene):
             (str(scene.tenant), "admission-work", []),
         )
         return {
-            row["investigation_id"] for row in cursor.fetchall()
+            row["investigation_id"]
+            for row in cursor.fetchall()
             if runtime._inquiry_writer_visible(
                 cursor, scene.tenant, scene.viewer, row["investigation_id"], scene.snapshot
             )
@@ -38,13 +39,23 @@ def test_canonical_admission_batches_candidate_authority_and_rechecks_after_roll
     scene, monkeypatch, record_property
 ):
     for command in ("admission-work", "admission-corrected"):
-        _run(PostgresRetrieval(scene.connect), PostgresRunJournal(scene.connect),
-             scene.tenant, scene.viewer, scene.seed, command)
+        _run(
+            PostgresRetrieval(scene.connect),
+            PostgresRunJournal(scene.connect),
+            scene.tenant,
+            scene.viewer,
+            scene.seed,
+            command,
+        )
     with scene.connect() as connection:
-        ids = tuple(row[0] for row in connection.execute(
-            "SELECT investigation_id FROM semantic_runs.investigations "
-            "WHERE tenant_id=%s ORDER BY creation_ordinal", (str(scene.tenant),)
-        ).fetchall())
+        ids = tuple(
+            row[0]
+            for row in connection.execute(
+                "SELECT investigation_id FROM semantic_runs.investigations "
+                "WHERE tenant_id=%s ORDER BY creation_ordinal",
+                (str(scene.tenant),),
+            ).fetchall()
+        )
         assert set(ids) == {receipt.investigation_id for receipt in scene.receipts}
         connection.execute(
             "UPDATE semantic_runs.investigations SET input_evidence_ids="
@@ -52,30 +63,34 @@ def test_canonical_admission_batches_candidate_authority_and_rechecks_after_roll
             ([str(scene.identity.evidence_id)], ids[1]),
         )
         connection.execute(
-            "UPDATE semantic_runs.investigations SET input_object_ids=%s "
-            "WHERE investigation_id=%s", ([str(scene.other.object_id)], ids[2]),
+            "UPDATE semantic_runs.investigations SET input_object_ids=%s WHERE investigation_id=%s",
+            ([str(scene.other.object_id)], ids[2]),
         )
         connection.execute(
             "UPDATE semantic_runs.investigations SET state_access_compartments=ARRAY['private'] "
-            "WHERE investigation_id=%s", (ids[3],),
+            "WHERE investigation_id=%s",
+            (ids[3],),
         )
         connection.execute(
             "UPDATE semantic_runs.investigations SET input_evidence_ids="
-            "input_evidence_ids || ARRAY['missing-input'] WHERE investigation_id=%s", (ids[4],),
+            "input_evidence_ids || ARRAY['missing-input'] WHERE investigation_id=%s",
+            (ids[4],),
         )
         connection.execute(
             "UPDATE semantic_runs.investigations SET status='resolved', "
             "closed_by_run=created_by_run,closed_at=clock_timestamp(),"
             "close_reason='fixture closure' "
-            "WHERE investigation_id=%s", (ids[5],),
+            "WHERE investigation_id=%s",
+            (ids[5],),
         )
         connection.execute(
             "UPDATE semantic_runs.investigations SET frontier_contract_version=1 "
-            "WHERE investigation_id=%s", (ids[6],),
+            "WHERE investigation_id=%s",
+            (ids[6],),
         )
         connection.execute(
-            "UPDATE evidence.items SET access_compartments=ARRAY['private'] "
-            "WHERE evidence_id=%s", (str(scene.identity.evidence_id),),
+            "UPDATE evidence.items SET access_compartments=ARRAY['private'] WHERE evidence_id=%s",
+            (str(scene.identity.evidence_id),),
         )
     # Inquiry 7 has a private focus member but no strict input Object. Writer policy
     # retains it; changing this to a focus-visibility requirement would be a regression.
@@ -100,17 +115,25 @@ def test_canonical_admission_batches_candidate_authority_and_rechecks_after_roll
             focus_object_ids=(scene.owner.object_id,),
             effect_ordinal=ordinal,
             reviewed_investigation_ids=(identifier,),
-        ).model_copy(update={
-            "reuse_investigation_id": identifier,
-            "input_object_ids": (scene.owner.object_id,),
-        })
+        ).model_copy(
+            update={
+                "reuse_investigation_id": identifier,
+                "input_object_ids": (scene.owner.object_id,),
+            }
+        )
         for ordinal, identifier in enumerate((ids[0], ids[7]), 1)
     )
 
     def apply(command, chosen=openings):
         return store.apply_effects(
-            scene.tenant, RunId(command), chosen, (), max_open=100,
-            inactivity_window=1000, principal=scene.viewer, snapshot=scene.snapshot,
+            scene.tenant,
+            RunId(command),
+            chosen,
+            (),
+            max_open=100,
+            inactivity_window=1000,
+            principal=scene.viewer,
+            snapshot=scene.snapshot,
         )
 
     receipt = apply("admission-work")
@@ -135,10 +158,13 @@ def test_canonical_admission_batches_candidate_authority_and_rechecks_after_roll
         apply("admission-corrected", openings[:1])
     assert selected == [{ids[7]}]
     with scene.connect() as connection:
-        assert connection.execute(
-            "SELECT count(*) FROM semantic_runs.investigation_opening_admissions "
-            "WHERE semantic_run_id='admission-corrected'"
-        ).fetchone()[0] == 0
+        assert (
+            connection.execute(
+                "SELECT count(*) FROM semantic_runs.investigation_opening_admissions "
+                "WHERE semantic_run_id='admission-corrected'"
+            ).fetchone()[0]
+            == 0
+        )
         connection.execute(
             "UPDATE evidence.items SET access_compartments='{}' WHERE evidence_id=%s",
             (str(scene.identity.evidence_id),),

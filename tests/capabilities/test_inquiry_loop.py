@@ -244,11 +244,14 @@ class PlantLearning:
                     await session.initialize()
 
                     native_choices = {}
+
                     async def call(name, value):
                         result = await session.call_tool(name, value)
                         assert not result.is_error, result
                         from tests.providers.test_learning_delivery_budget import collect_material
+
                         packet = await collect_material(session, result)
+
                         def remember(node):
                             if isinstance(node, dict):
                                 native_choices.update(node.get("capability_choices", {}))
@@ -257,6 +260,7 @@ class PlantLearning:
                             elif isinstance(node, list):
                                 for child in node:
                                     remember(child)
+
                         remember(packet)
                         if native_choices:
                             packet["capability_choices"] = dict(native_choices)
@@ -571,34 +575,54 @@ class PlantLearning:
                         ]
                         # Historical canonical inputs retain the stale-version controls;
                         # fresh authors cannot supply the now host-owned version field.
-                        from fyralis_evaluation.learning_meaning_fixture import fixture_output
                         from fyralis.semantic_loop import LearningProposal
+                        from fyralis_evaluation.learning_meaning_fixture import fixture_output
+
                         legacy_output = fixture_output(
-                            q.current(), decision="investigation", reason=stale["reason"],
-                            grounding_trajectory_ids=tuple(t.trajectory_id for t in q.current().trajectories),
-                            basis_entry_version_ids=tuple(e.entry_version_id for t in q.current().trajectories for e in t.entries),
+                            q.current(),
+                            decision="investigation",
+                            reason=stale["reason"],
+                            grounding_trajectory_ids=tuple(
+                                t.trajectory_id for t in q.current().trajectories
+                            ),
+                            basis_entry_version_ids=tuple(
+                                e.entry_version_id
+                                for t in q.current().trajectories
+                                for e in t.entries
+                            ),
                             proposal=LearningProposal(text=QUESTION, resolution_test=CONDITION),
-                        ).model_copy(update={
-                            "request_assessment": CapabilityRequestAssessment.model_validate_json(json.dumps(stale["request_assessment"])),
-                            "capability_review": CapabilityReview.model_validate_json(json.dumps(stale["capability_review"])),
-                        })
+                        ).model_copy(
+                            update={
+                                "request_assessment": CapabilityRequestAssessment.model_validate_json(
+                                    json.dumps(stale["request_assessment"])
+                                ),
+                                "capability_review": CapabilityReview.model_validate_json(
+                                    json.dumps(stale["capability_review"])
+                                ),
+                            }
+                        )
                         issues = []
                         try:
                             validate_capability_review(
                                 legacy_output.capability_review,
-                                statements={e.entry_version_id: e.statement
-                                            for t in q.current().trajectories for e in t.entries},
+                                statements={
+                                    e.entry_version_id: e.statement
+                                    for t in q.current().trajectories
+                                    for e in t.entries
+                                },
                                 views=q.current().capability_context,
                                 writes=q.current().capability_writes,
                             )
                         except ValueError as error:
-                            issues.append({"path": "/result/capability_review",
-                                           "message": str(error)})
+                            issues.append(
+                                {"path": "/result/capability_review", "message": str(error)}
+                            )
                         try:
                             validate_capability_need_result(q.current(), legacy_output)
                         except ValueError as error:
-                            issues.append({"path": "/result/request_assessment",
-                                           "message": str(error)})
+                            issues.append(
+                                {"path": "/result/request_assessment", "message": str(error)}
+                            )
                         assert f"version {capref.version}" in json.dumps(issues)
                         assert "received version 1" in json.dumps(issues)
                         assert {i["path"] for i in issues} == {

@@ -239,35 +239,57 @@ def test_alpen_jira_saved_comment_without_ack_recovers_after_restart(
 
 
 def test_alpen_jira_can_recover_a_lost_post_response_without_another_write(work_database, tmp_path):
+    from pydantic import SecretStr
+
     from fyralis.connectors.http import SourceRuntimeCredentialV1
     from fyralis.connectors.operations.company import OperationalHttpClient, jira_bindings
-    from pydantic import SecretStr
 
     ref = ToolRef(tool_id="jira.comment.create", version=1)
     account = ToolConnection(
-        connection_id="jira-ready-readback", tenant_id=P.tenant_id, provider="jira",
-        actor_id="jira-fixture", generation=1,
+        connection_id="jira-ready-readback",
+        tenant_id=P.tenant_id,
+        provider="jira",
+        actor_id="jira-fixture",
+        generation=1,
     )
     label = AccessLabel(tenant_id=P.tenant_id)
     grant = ToolGrant(
-        grant_id="jira-first-readback", issuer_id="test-owner", tenant_id=P.tenant_id,
-        principal_id=P.principal_id, tool=ref, connection_id=account.connection_id,
-        connection_generation=1, effect="write", resource_ids=frozenset({"100"}),
+        grant_id="jira-first-readback",
+        issuer_id="test-owner",
+        tenant_id=P.tenant_id,
+        principal_id=P.principal_id,
+        tool=ref,
+        connection_id=account.connection_id,
+        connection_generation=1,
+        effect="write",
+        resource_ids=frozenset({"100"}),
         valid_until=frame().request.deadline,
     )
     with company(tmp_path) as (sim, url):
         sim["drop_next_comment_response"] = True
         dispatcher = ToolDispatcher(
-            connections=lambda _: account, grants=lambda *_: grant,
-            effects=PostgresActionExecutor(work_database), clock=FrozenClock(NOW),
+            connections=lambda _: account,
+            grants=lambda *_: grant,
+            effects=PostgresActionExecutor(work_database),
+            clock=FrozenClock(NOW),
         )
         client = OperationalHttpClient(
-            base_url=url, credential=SourceRuntimeCredentialV1(secret=SecretStr("local-only")),
+            base_url=url,
+            credential=SourceRuntimeCredentialV1(secret=SecretStr("local-only")),
         )
-        dispatcher.register(next(b for b in jira_bindings(account.connection_id, client, {"100": label}) if b.ref == ref))
+        dispatcher.register(
+            next(
+                b
+                for b in jira_bindings(account.connection_id, client, {"100": label})
+                if b.ref == ref
+            )
+        )
         request = ToolInvocation(
-            command_id="approved-lost-response", tool=ref,
-            arguments_json=canonical_json({"resource_id": "100", "text": "Approved packet handoff"}),
+            command_id="approved-lost-response",
+            tool=ref,
+            arguments_json=canonical_json(
+                {"resource_id": "100", "text": "Approved packet handoff"}
+            ),
         )
         result = dispatcher.invoke(P, request)
         assert result.status == "completed", result.feedback

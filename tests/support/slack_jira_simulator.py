@@ -201,7 +201,9 @@ def company(directory, *, existing_issue=None, timestamp_seconds=1794000000):
                     }
                 )
             if self.path == "/api/chat.postMessage":
-                timestamp = timestamp_seconds() if callable(timestamp_seconds) else timestamp_seconds
+                timestamp = (
+                    timestamp_seconds() if callable(timestamp_seconds) else timestamp_seconds
+                )
                 ts = str(timestamp) + "." + str(len(state["messages"]) + 1).zfill(6)
                 state["messages"][ts] = {"ts": ts, "user": "UACTOR", **body}
                 return self.reply({"ok": True, "channel": body["channel"], "ts": ts})

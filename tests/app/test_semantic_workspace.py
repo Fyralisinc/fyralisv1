@@ -535,17 +535,23 @@ def test_sparse_rebased_identity_refresh_retains_existing_state_for_update(
         ).fetchall()
         canonical_before_replay = c.execute(
             "SELECT to_jsonb(v) FROM semantic_runs.object_local_state_entry_versions v "
-            "WHERE tenant_id=%s ORDER BY entry_id,entry_version", (str(tenant),),
+            "WHERE tenant_id=%s ORDER BY entry_id,entry_version",
+            (str(tenant),),
         ).fetchall()
     assert len(versions) == 2
     assert versions[-1][1] == versions[0][1] + 1
     assert versions[-1][2:] == ("revise", source_text, versions[0][0])
-    record_property("rebased_state_revision_proof", json.dumps({
-        "existing_entry": model.old_entry,
-        "persisted_versions": versions,
-        "saved_lookup_read_selections": saved["recovery"]["state_read_selections"],
-        "saved_state_context_object_ids": saved["recovery"]["state_context_object_ids"],
-    }))
+    record_property(
+        "rebased_state_revision_proof",
+        json.dumps(
+            {
+                "existing_entry": model.old_entry,
+                "persisted_versions": versions,
+                "saved_lookup_read_selections": saved["recovery"]["state_read_selections"],
+                "saved_state_context_object_ids": saved["recovery"]["state_context_object_ids"],
+            }
+        ),
+    )
 
     class NoMoreModel:
         supports_identity_selectors = True
@@ -557,12 +563,19 @@ def test_sparse_rebased_identity_refresh_retains_existing_state_for_update(
 
     cold_model = NoMoreModel()
     replay = SharedIdentityBatchRunner(
-        app, cold_model, CONFIG, execution_mode="rebased",
+        app,
+        cold_model,
+        CONFIG,
+        execution_mode="rebased",
     ).run(viewer, (source_id,))
     assert replay.replayed and replay.batch.terminal_outcome == result.batch.terminal_outcome
     assert model.calls == 4 and cold_model.calls == 0
     with connection_factory() as c:
-        assert c.execute(
-            "SELECT to_jsonb(v) FROM semantic_runs.object_local_state_entry_versions v "
-            "WHERE tenant_id=%s ORDER BY entry_id,entry_version", (str(tenant),),
-        ).fetchall() == canonical_before_replay
+        assert (
+            c.execute(
+                "SELECT to_jsonb(v) FROM semantic_runs.object_local_state_entry_versions v "
+                "WHERE tenant_id=%s ORDER BY entry_id,entry_version",
+                (str(tenant),),
+            ).fetchall()
+            == canonical_before_replay
+        )

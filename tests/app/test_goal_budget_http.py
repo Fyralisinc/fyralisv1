@@ -19,7 +19,9 @@ from tests.product.test_goal_projections import invoke
 
 
 def test_late_goal_budget_is429_and_completed_results_replay_without_new_dispatch(
-    maintained, tmp_path, monkeypatch,
+    maintained,
+    tmp_path,
+    monkeypatch,
 ):
     runtime, scripted, reader, goal = maintained
     budget = ConversationBudget(calls=4, input_bytes=20_000, input_tokens=100)
@@ -42,22 +44,31 @@ def test_late_goal_budget_is429_and_completed_results_replay_without_new_dispatc
                 completed.append(session.result[0])
                 # Match the real producer's late-report ordering: native writes
                 # are acknowledged before final backend input usage arrives.
-                budget.observe({
-                    "event": "provider_completed", "physical_call_ordinal": ordinal,
-                    "usage": {"input_tokens": 101, "output_tokens": 1},
-                })
+                budget.observe(
+                    {
+                        "event": "provider_completed",
+                        "physical_call_ordinal": ordinal,
+                        "usage": {"input_tokens": 101, "output_tokens": 1},
+                    }
+                )
                 budget.check_observed_input_bytes()
             finally:
                 budget.finish_call(ordinal)
 
     actor = MeteredNativeGoal()
     coordinator = GoalReasoningCoordinator(
-        actor, runtime.answering, runtime.semantic_loop, runtime.goal_gaps, runtime.goal_next,
+        actor,
+        runtime.answering,
+        runtime.semantic_loop,
+        runtime.goal_gaps,
+        runtime.goal_next,
     )
     monkeypatch.setattr(runtime.goal_gaps, "_reasoner", coordinator.refresh)
     monkeypatch.setattr(runtime.goal_next, "_reasoner", coordinator.resolve)
     host = GoalGapHttpApp(
-        runtime.goal_gaps, authenticate=lambda _: reader, next_service=runtime.goal_next,
+        runtime.goal_gaps,
+        authenticate=lambda _: reader,
+        next_service=runtime.goal_next,
     )
     path = f"/goals/{goal.goal_id}/brief/refresh"
     command = {"command_id": "late-budget", "expected_goal_version_id": goal.version_id}
@@ -91,7 +102,9 @@ def test_late_goal_budget_is429_and_completed_results_replay_without_new_dispatc
     code, replay = invoke(host, path=path, method="POST", body=command)
     assert code == 200
     assert replay == {
-        "refresh": native["gap"], "next_status": "completed", "next_run_id": next_id,
+        "refresh": native["gap"],
+        "next_status": "completed",
+        "next_run_id": next_id,
     }
     assert actor.attempts == actor.contacts == 1
     assert len(scripted.requests) == 4 and budget.snapshot() == charged
@@ -103,9 +116,13 @@ def test_late_goal_budget_is429_and_completed_results_replay_without_new_dispatc
     assert actor.attempts == 2 and actor.contacts == 1
     assert len(scripted.requests) == 4 and budget.snapshot() == charged
     assert len(completed) == 1
-    assert runtime.goal_gaps._store.get_assessment(
-        reader, assessment_id,
-    ).released.model_dump(mode="json") == expected_assessment
+    assert (
+        runtime.goal_gaps._store.get_assessment(
+            reader,
+            assessment_id,
+        ).released.model_dump(mode="json")
+        == expected_assessment
+    )
     code, after_hold = invoke(host, path=next_path)
     assert code == 200 and after_hold["status"] == "completed"
     assert after_hold["answer"]["segments"] == expected_next_segments
@@ -113,7 +130,10 @@ def test_late_goal_budget_is429_and_completed_results_replay_without_new_dispatc
     original_authorizer = runtime.goal_gaps._authorizer
     monkeypatch.setattr(runtime.goal_gaps, "_authorizer", lambda *_: False)
     assert invoke(
-        host, path=path, method="POST", body={**command, "command_id": "denied"},
+        host,
+        path=path,
+        method="POST",
+        body={**command, "command_id": "denied"},
     ) == (403, {"error": "goal_gap_denied"})
     monkeypatch.setattr(runtime.goal_gaps, "_authorizer", original_authorizer)
     assert actor.attempts == 2 and actor.contacts == 1 and budget.snapshot() == charged
@@ -123,24 +143,39 @@ def test_late_goal_budget_is429_and_completed_results_replay_without_new_dispatc
 
     monkeypatch.setattr(runtime.goal_gaps, "_reasoner", unexpected)
     assert invoke(
-        host, path=path, method="POST", body={**command, "command_id": "unexpected"},
+        host,
+        path=path,
+        method="POST",
+        body={**command, "command_id": "unexpected"},
     ) == (500, {"error": "goal_gap_unavailable"})
     assert actor.contacts == 1 and len(scripted.requests) == 4
     assert budget.snapshot() == charged
-    (tmp_path / "late-goal-budget-http.json").write_text(json.dumps({
-        "proof": "Scripted native Goal session and real meter; no CLI/live model",
-        "initial_http_status": 429, "saved_replay_http_status": code,
-        "assessment_id": assessment_id, "next_run_id": next_id,
-        "native_completed_results": len(completed), "scripted_native_turns": len(scripted.requests),
-        "metered_contacts": actor.contacts, "usage": charged,
-        "held_new_command_http_status": 429, "unauthorized_http_status": 403,
-        "unexpected_fault_http_status": 500,
-    }, indent=2) + "\n")
-
+    (tmp_path / "late-goal-budget-http.json").write_text(
+        json.dumps(
+            {
+                "proof": "Scripted native Goal session and real meter; no CLI/live model",
+                "initial_http_status": 429,
+                "saved_replay_http_status": code,
+                "assessment_id": assessment_id,
+                "next_run_id": next_id,
+                "native_completed_results": len(completed),
+                "scripted_native_turns": len(scripted.requests),
+                "metered_contacts": actor.contacts,
+                "usage": charged,
+                "held_new_command_http_status": 429,
+                "unauthorized_http_status": 403,
+                "unexpected_fault_http_status": 500,
+            },
+            indent=2,
+        )
+        + "\n"
+    )
 
 
 def test_goal_timeout_after_gap_preserves_completed_assessment_and_failed_next_without_retry(
-    maintained, tmp_path, monkeypatch,
+    maintained,
+    tmp_path,
+    monkeypatch,
 ):
     from fyralis.providers.codex_transport import CodexCliTimeout
     from fyralis.semantic_loop import goal_digest
@@ -169,22 +204,31 @@ def test_goal_timeout_after_gap_preserves_completed_assessment_and_failed_next_w
 
     actor = TimeoutAfterGap()
     coordinator = GoalReasoningCoordinator(
-        actor, runtime.answering, runtime.semantic_loop, runtime.goal_gaps, runtime.goal_next,
+        actor,
+        runtime.answering,
+        runtime.semantic_loop,
+        runtime.goal_gaps,
+        runtime.goal_next,
     )
     monkeypatch.setattr(runtime.goal_gaps, "_reasoner", coordinator.refresh)
     monkeypatch.setattr(runtime.goal_next, "_reasoner", coordinator.resolve)
     host = GoalGapHttpApp(
-        runtime.goal_gaps, authenticate=lambda _: reader, next_service=runtime.goal_next,
+        runtime.goal_gaps,
+        authenticate=lambda _: reader,
+        next_service=runtime.goal_next,
     )
     path = f"/goals/{goal.goal_id}/brief/refresh"
     command = {"command_id": "timeout-after-gap", "expected_goal_version_id": goal.version_id}
-    assert invoke(host, path=path, method="POST", body=command) == (504, {
-        "error": "model_timed_out",
-        "message": (
-            "The model timed out. Saved results remain available; "
-            "unfinished work was not completed."
-        ),
-    })
+    assert invoke(host, path=path, method="POST", body=command) == (
+        504,
+        {
+            "error": "model_timed_out",
+            "message": (
+                "The model timed out. Saved results remain available; "
+                "unfinished work was not completed."
+            ),
+        },
+    )
     assert actor.contacts == len(published) == 1
     assert len(scripted.requests) == 2  # Only Gap Search/Answer were answered.
     assessment_id = published[0]
@@ -211,20 +255,27 @@ def test_goal_timeout_after_gap_preserves_completed_assessment_and_failed_next_w
     with runtime.connect() as connection:
         assert connection.execute(
             "SELECT status, failure_code, released FROM semantic_runs.goal_next_runs "
-            "WHERE run_id=%s", (next_id,),
+            "WHERE run_id=%s",
+            (next_id,),
         ).fetchone() == ("failed", "CodexCliTimeout", None)
 
     code, replay = invoke(host, path=path, method="POST", body=command)
     assert code == 200 and replay == {
-        "refresh": saved_refresh, "next_status": "failed", "next_run_id": next_id,
+        "refresh": saved_refresh,
+        "next_status": "failed",
+        "next_run_id": next_id,
     }
     assert invoke(host, path=current_path) == (200, current_gap)
     assert invoke(host, path=refresh_path) == (200, saved_refresh)
     assert invoke(host, path=next_path) == (500, saved_next)
     assert actor.contacts == 1 and len(scripted.requests) == 2
-    assert runtime.goal_gaps._store.get_assessment(
-        reader, assessment_id,
-    ).released.model_dump(mode="json") == expected_assessment
+    assert (
+        runtime.goal_gaps._store.get_assessment(
+            reader,
+            assessment_id,
+        ).released.model_dump(mode="json")
+        == expected_assessment
+    )
     runtime.answering.reauthorize(reader, saved.released)
 
     original_authorizer = runtime.goal_gaps._reader_authorizer
@@ -233,12 +284,23 @@ def test_goal_timeout_after_gap_preserves_completed_assessment_and_failed_next_w
     monkeypatch.setattr(runtime.goal_gaps, "_reader_authorizer", original_authorizer)
     assert invoke(host, path=current_path) == (200, current_gap)
     assert actor.contacts == 1 and len(scripted.requests) == 2
-    (tmp_path / "goal-timeout-after-gap-http.json").write_text(json.dumps({
-        "proof": "Scripted native Goal session; no CLI, live model or usage/refund simulation",
-        "initial_http_status": 504, "same_command_replay_http_status": code,
-        "assessment_id": assessment_id, "next_run_id": next_id,
-        "saved_gap_status": "completed", "saved_next_status": "failed",
-        "saved_next_failure_code": "CodexCliTimeout", "saved_next_answer": None,
-        "native_model_contacts": actor.contacts, "scripted_answered_turns": len(scripted.requests),
-        "unauthorized_gap_http_status": 403,
-    }, indent=2) + "\n")
+    (tmp_path / "goal-timeout-after-gap-http.json").write_text(
+        json.dumps(
+            {
+                "proof": "Scripted native Goal session; no CLI, live model or usage/refund simulation",
+                "initial_http_status": 504,
+                "same_command_replay_http_status": code,
+                "assessment_id": assessment_id,
+                "next_run_id": next_id,
+                "saved_gap_status": "completed",
+                "saved_next_status": "failed",
+                "saved_next_failure_code": "CodexCliTimeout",
+                "saved_next_answer": None,
+                "native_model_contacts": actor.contacts,
+                "scripted_answered_turns": len(scripted.requests),
+                "unauthorized_gap_http_status": 403,
+            },
+            indent=2,
+        )
+        + "\n"
+    )

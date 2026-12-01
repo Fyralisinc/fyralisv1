@@ -295,7 +295,11 @@ def test_native_next_whole_envelope_is_bounded_without_a_wording_switch(suffix):
 
 @pytest.mark.parametrize("next_delivery_failure", [False, True])
 def test_blackbox_goal_correction_publishes_gap_next_and_cold_replays(
-    maintained, tmp_path, record_property, next_delivery_failure, page_limit=None,
+    maintained,
+    tmp_path,
+    record_property,
+    next_delivery_failure,
+    page_limit=None,
     known_reference_reads=False,
 ):
     """The actor sees only SDK data; the observer independently checks durable publication."""
@@ -326,8 +330,11 @@ def test_blackbox_goal_correction_publishes_gap_next_and_cold_replays(
     if known_reference_reads:
         for index in range(5):
             extra = commit_evidence(
-                app.evidence, reader.tenant_id, source="native-known-reference",
-                item=str(index), content=(
+                app.evidence,
+                reader.tenant_id,
+                source="native-known-reference",
+                item=str(index),
+                content=(
                     f"{owner.canonical_name} Atlas certificate readiness, "
                     "coordinator and back-test cost supporting "
                     f"note {index}: this note establishes no additional completion."
@@ -396,11 +403,18 @@ def test_blackbox_goal_correction_publishes_gap_next_and_cold_replays(
                 if known_reference_reads:
                     # Actual canonical executor, exhausted discovery, five journaled reads:
                     # reference receipt ordinal is not the exploratory Search allowance.
-                    references = list(dict.fromkeys([
-                        *(ref for lead in view.context.get("source_leads", ())
-                          for ref in lead["original_references"]),
-                        *(card["handle"] for card in packet["original_sources"]),
-                    ]))[:5]
+                    references = list(
+                        dict.fromkeys(
+                            [
+                                *(
+                                    ref
+                                    for lead in view.context.get("source_leads", ())
+                                    for ref in lead["original_references"]
+                                ),
+                                *(card["handle"] for card in packet["original_sources"]),
+                            ]
+                        )
+                    )[:5]
                     assert len(references) == 5
                     state_search = Mock(wraps=app.object_states.search)
                     state_search_many = Mock(wraps=app.object_states.search_many)
@@ -409,20 +423,28 @@ def test_blackbox_goal_correction_publishes_gap_next_and_cold_replays(
                         patch.object(app.object_states, "search_many", state_search_many),
                     ):
                         for reference in references:
-                            acquired = await sdk.call_tool("search_goal_reasoning", {
-                                "questions": ["evidence:" + reference],
-                            })
+                            acquired = await sdk.call_tool(
+                                "search_goal_reasoning",
+                                {
+                                    "questions": ["evidence:" + reference],
+                                },
+                            )
                             assert not acquired.is_error, acquired
                             packet = await collect(sdk, acquired.structured_content, view)
                             assert view.context["remaining_search_rounds"] == 0
                             assert "search_memory" not in view.context["allowed_tools"]
                     state_search.assert_not_called()  # Exact reads do not rediscover State.
                     state_search_many.assert_not_called()
-                    exhausted = await sdk.call_tool("search_goal_reasoning", {
-                        "questions": ["Find another previously unknown Atlas readiness update"],
-                    })
-                    assert (exhausted.is_error
-                            or exhausted.structured_content.get("status") == "rejected")
+                    exhausted = await sdk.call_tool(
+                        "search_goal_reasoning",
+                        {
+                            "questions": ["Find another previously unknown Atlas readiness update"],
+                        },
+                    )
+                    assert (
+                        exhausted.is_error
+                        or exhausted.structured_content.get("status") == "rejected"
+                    )
                     reference_trace.append({"stage": stage, "known_reads": references})
                 for old, current in packet.get("evidence_reference_aliases", {}).items():
                     if old in known_originals:

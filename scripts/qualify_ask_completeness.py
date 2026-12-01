@@ -326,9 +326,7 @@ async def ask(connect, case, model, out, variant):
     assert status == 200 and body.get("status") in ("completed", "failed"), body
     row = app.answering.product_requests.read(v, body["conversation_id"])
     save(out / "request-row.json", row)
-    assert (
-        row["question_request"]["config"]["prompt_version"] == "product-ask-v37-source-wording"
-    )
+    assert row["question_request"]["config"]["prompt_version"] == "product-ask-v37-source-wording"
     status, again = await request(http, (), "/ask/" + body["conversation_id"])
     assert (
         status == 200

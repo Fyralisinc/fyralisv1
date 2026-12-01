@@ -24,7 +24,8 @@ RECONCILIATION_DELTA_GUIDANCE = (
     "State is incomplete; do not infer absent knowledge from omitted entries.\n"
 )
 
-COMPACT_IDENTITY_GUIDANCE = """
+COMPACT_IDENTITY_GUIDANCE = (
+    """
 SHARED IDENTITY — compact-v1
 Read the source once to understand both its participants and what changed. Resolve material
 participants, enduring entities and meaningful ambiguity, including related people/projects and
@@ -95,7 +96,9 @@ stable_question and current_answer, and flat handle strings. Unchanged sources a
 are not repeated. Continue here and
 return the ordinary final belief reconciliation. Candidate IDs are not State-write handles;
 use only the State handles issued after identity acceptance.
-""" + RECONCILIATION_DELTA_GUIDANCE
+"""
+    + RECONCILIATION_DELTA_GUIDANCE
+)
 
 
 SHARED_SELECTOR_GUIDANCE = (
@@ -188,8 +191,11 @@ def compact_identity_context(
         sources.append(item)
     return {
         "protocol": "compact-v1",
-        **({"creation_policy": context.creation_policy}
-           if context.creation_policy is not None else {}),
+        **(
+            {"creation_policy": context.creation_policy}
+            if context.creation_policy is not None
+            else {}
+        ),
         "trigger": sources[0],
         "context": sources[1:],
         "candidates": [
@@ -204,13 +210,18 @@ def compact_identity_context(
 def reconciliation_belief_upserts(owner: dict[str, Any]) -> list[dict[str, Any]]:
     """Read belief rows from either an initial owner or its keyed delivery delta."""
     beliefs = owner.get("current_beliefs", [])
-    return cast(list[dict[str, Any]],
-                beliefs.get("upsert", []) if isinstance(beliefs, dict) else beliefs)
+    return cast(
+        list[dict[str, Any]], beliefs.get("upsert", []) if isinstance(beliefs, dict) else beliefs
+    )
 
 
 def _keyed_delta(
-    old: list[dict[str, Any]], new: list[dict[str, Any]], key_field: str, *,
-    beliefs: bool = False, include_order: bool = False,
+    old: list[dict[str, Any]],
+    new: list[dict[str, Any]],
+    key_field: str,
+    *,
+    beliefs: bool = False,
+    include_order: bool = False,
 ) -> dict[str, Any]:
     def key(item: dict[str, Any]) -> str:
         handle = item[key_field]
@@ -232,23 +243,32 @@ def _keyed_delta(
                 ("content", "text_from_evidence", "handle"),
                 ("current_answer", "current_answer_from_belief", "belief"),
             ):
-                if (key_field == keyed_by and isinstance(item.get(body), str)
-                        and item[body] == previous.get(body)):
+                if (
+                    key_field == keyed_by
+                    and isinstance(item.get(body), str)
+                    and item[body] == previous.get(body)
+                ):
                     changed.pop(body)
                     changed[reference] = copy.deepcopy(item[key_field])
-        if (beliefs and previous is not None
-                and isinstance(previous.get("current_beliefs"), list)
-                and isinstance(item.get("current_beliefs"), list)):
+        if (
+            beliefs
+            and previous is not None
+            and isinstance(previous.get("current_beliefs"), list)
+            and isinstance(item.get("current_beliefs"), list)
+        ):
             if previous["current_beliefs"] == item["current_beliefs"]:
                 changed.pop("current_beliefs")
             else:
                 changed["current_beliefs"] = _keyed_delta(
-                    previous["current_beliefs"], item["current_beliefs"], "belief",
+                    previous["current_beliefs"],
+                    item["current_beliefs"],
+                    "belief",
                     include_order=True,
                 )
         changes.append(changed)
     result: dict[str, Any] = {
-        "remove": sorted(before.keys() - after.keys()), "upsert": changes,
+        "remove": sorted(before.keys() - after.keys()),
+        "upsert": changes,
     }
     if include_order and list(before) != list(after):
         result["order"] = list(after)
@@ -267,8 +287,11 @@ class ReconciliationDelta:
         def required_reviews(view: dict[str, Any]) -> list[dict[str, Any]]:
             required = set(view.get("required_state_review_entry_handles", ()))
             return [
-                {"object": owner["object"], "belief": belief["belief"],
-                 "question": belief.get("stable_question", belief.get("question", ""))}
+                {
+                    "object": owner["object"],
+                    "belief": belief["belief"],
+                    "question": belief.get("stable_question", belief.get("question", "")),
+                }
                 for owner in view.get("objects", [])
                 for belief in reconciliation_belief_upserts(owner)
                 if belief["belief"] in required
@@ -276,8 +299,13 @@ class ReconciliationDelta:
 
         # Stable State-first order matters when a tool result is projected or truncated.
         for field in dict.fromkeys(
-            ("objects", "required_state_review_entry_handles", "required_state_reviews",
-             *current, *self.previous)
+            (
+                "objects",
+                "required_state_review_entry_handles",
+                "required_state_reviews",
+                *current,
+                *self.previous,
+            )
         ):
             old, new = (
                 (required_reviews(self.previous), required_reviews(current))

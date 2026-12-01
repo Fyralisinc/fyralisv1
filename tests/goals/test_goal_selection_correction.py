@@ -11,24 +11,36 @@ class CorrectMisclassifiedStep(GoalProvider):
         response = super().deliberate(request)
         calls = list(response.calls)
         if self.operation == "add":
-            calls[-1] = calls[-1].model_copy(update={
-                "desired_state": "Rename Atlas's fee helper.",
-                "reason": "Historical erroneous promotion of an implementation step.",
-            })
-            calls[0] = calls[0].model_copy(update={
-                "add": (calls[0].add[0].model_copy(update={
-                    "dimension": "What implementation work remains in Atlas's fee model?",
-                    "statement": "Rook's Atlas fee-model work includes renaming the fee helper.",
-                }),),
-            })
+            calls[-1] = calls[-1].model_copy(
+                update={
+                    "desired_state": "Rename Atlas's fee helper.",
+                    "reason": "Historical erroneous promotion of an implementation step.",
+                }
+            )
+            calls[0] = calls[0].model_copy(
+                update={
+                    "add": (
+                        calls[0]
+                        .add[0]
+                        .model_copy(
+                            update={
+                                "dimension": "What implementation work remains in Atlas's fee model?",
+                                "statement": "Rook's Atlas fee-model work includes renaming the fee helper.",
+                            }
+                        ),
+                    ),
+                }
+            )
         else:
-            calls[-1] = calls[-1].model_copy(update={
-                "close_reason": "invalidated",
-                "reason": (
-                    "Original support establishes a helper rename within fee-model work, "
-                    "not an independent pursuit. Preserve that implementation State."
-                ),
-            })
+            calls[-1] = calls[-1].model_copy(
+                update={
+                    "close_reason": "invalidated",
+                    "reason": (
+                        "Original support establishes a helper rename within fee-model work, "
+                        "not an independent pursuit. Preserve that implementation State."
+                    ),
+                }
+            )
         return SemanticTurnResponse(calls=tuple(calls))
 
 
@@ -45,7 +57,8 @@ def test_invalidated_step_preserves_state_support_history_and_replays(
         state_before = c.execute(
             "SELECT entry_version_id,statement,basis_evidence_ids "
             "FROM semantic_runs.object_local_state_entry_versions "
-            "WHERE tenant_id=%s ORDER BY entry_version_id", (str(tenant),)
+            "WHERE tenant_id=%s ORDER BY entry_version_id",
+            (str(tenant),),
         ).fetchall()
     model.operation = "close"
     model.sibling_state = False
@@ -79,13 +92,21 @@ def test_invalidated_step_preserves_state_support_history_and_replays(
     assert corrected.predecessor_version_id == original.version_id
     assert set(original.supporting_evidence_ids) <= set(corrected.supporting_evidence_ids)
     with connection_factory() as c:
-        assert c.execute(
-            "SELECT entry_version_id,statement,basis_evidence_ids "
-            "FROM semantic_runs.object_local_state_entry_versions "
-            "WHERE tenant_id=%s ORDER BY entry_version_id", (str(tenant),)
-        ).fetchall() == state_before
-        assert c.execute(
-            "SELECT count(*) FROM semantic_runs.goal_versions WHERE tenant_id=%s", (str(tenant),)
-        ).fetchone()[0] == 2
+        assert (
+            c.execute(
+                "SELECT entry_version_id,statement,basis_evidence_ids "
+                "FROM semantic_runs.object_local_state_entry_versions "
+                "WHERE tenant_id=%s ORDER BY entry_version_id",
+                (str(tenant),),
+            ).fetchall()
+            == state_before
+        )
+        assert (
+            c.execute(
+                "SELECT count(*) FROM semantic_runs.goal_versions WHERE tenant_id=%s",
+                (str(tenant),),
+            ).fetchone()[0]
+            == 2
+        )
     assert app.semantic_loop.run(request).replayed
     assert len(model.requests) == 2

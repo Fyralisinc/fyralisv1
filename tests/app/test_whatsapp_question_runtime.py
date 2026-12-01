@@ -56,7 +56,9 @@ def test_media_ask_composition_rejects_a_different_media_principal(
         monkeypatch.setenv(name, value)
     with pytest.raises(ValueError, match="one exact shared principal"):
         attach_environment_whatsapp_media_v1(
-            object(), object(), questions=object()  # type: ignore[arg-type]
+            object(),
+            object(),
+            questions=object(),  # type: ignore[arg-type]
         )
 
 

@@ -178,19 +178,19 @@ class GoalReviewMaterial:
             "source_locator": source.candidate.source_locator,
             "source_created_at": (
                 source.candidate.source_created_at.isoformat()
-                if source.candidate.source_created_at else None
+                if source.candidate.source_created_at
+                else None
             ),
             "source_updated_at": (
                 source.candidate.source_updated_at.isoformat()
-                if source.candidate.source_updated_at else None
+                if source.candidate.source_updated_at
+                else None
             ),
         }
         self._inputs((eid,))
         return handle
 
-    def search(
-        self, goal: str, query: str, *, include_goals: bool = True
-    ) -> dict[str, Any]:
+    def search(self, goal: str, query: str, *, include_goals: bool = True) -> dict[str, Any]:
         if goal not in self.data["goals"]:
             raise ValueError("Unknown Goal")
         sources = IdentityReviewReader(self.connect, self.evidence, self.objects).search_sources(
@@ -319,7 +319,8 @@ class GoalReviewMaterial:
                         if v["evidence_id"] in g["supporting_evidence_ids"]
                     ],
                 }
-                for h, g in self.data["goals"].items() if include_goals
+                for h, g in self.data["goals"].items()
+                if include_goals
             ],
             "sources": [
                 {"handle": h, **{k: v for k, v in s.items() if k != "evidence_id"}}

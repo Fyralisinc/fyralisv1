@@ -6042,8 +6042,9 @@ def test_inline_search_uses_one_provider_attempt_and_replays_without_search_or_p
     assert (first.semantic_calls, first.searches) == (1, 2), first
     assert provider.calls == 1
     recorded = journal.begin_or_load(request)
-    assert [(s.request.budget.max_results, s.request.budget.max_characters)
-            for s in recorded.searches] == [(16, 16_000), (40, 40_000)]
+    assert [
+        (s.request.budget.max_results, s.request.budget.max_characters) for s in recorded.searches
+    ] == [(16, 16_000), (40, 40_000)]
 
     with connection_factory() as connection:
         connection.execute(

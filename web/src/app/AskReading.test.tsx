@@ -1,4 +1,4 @@
-import { findAskSurface } from '../test/askSurface';
+import { findAskSurface } from "../test/askSurface";
 import type { ComponentProps } from "react";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -291,7 +291,12 @@ describe("continue reading with Ask", () => {
       }),
     ).toHaveValue("Keep my next thought");
     expect(
-      fetch.mock.calls.filter(([url,init]) => String(url).startsWith("/api/ask/") && !String(url).startsWith("/api/ask/history") && !(String(url)==="/api/ask/follow-up-drafts" && !init?.method)),
+      fetch.mock.calls.filter(
+        ([url, init]) =>
+          String(url).startsWith("/api/ask/") &&
+          !String(url).startsWith("/api/ask/history") &&
+          !(String(url) === "/api/ask/follow-up-drafts" && !init?.method),
+      ),
     ).toHaveLength(0);
     await act(async () => {
       complete(
@@ -602,9 +607,9 @@ describe("continue reading with Ask", () => {
       within(item).getByRole("button", { name: /Ask about this/ }),
     );
     const dialog = await findAskSurface();
-    await within(dialog).findByRole('textbox');
-    await user.click(dialog.querySelector('.conversation-selection summary')!);
-    expect(dialog.querySelector('.conversation-selection p')).toBeVisible();
+    await within(dialog).findByRole("textbox");
+    await user.click(dialog.querySelector(".conversation-selection summary")!);
+    expect(dialog.querySelector(".conversation-selection p")).toBeVisible();
     expect(
       within(dialog).getByRole("textbox", { name: "Ask Fyralis" }),
     ).toBeVisible();
@@ -646,10 +651,12 @@ it("keeps a long original message available without making it the answer-page he
     message + "{Enter}",
   );
   const answer = await findAskSurface();
-  const original=await within(answer).findByText(message,{selector:'.conversation-question'});
+  const original = await within(answer).findByText(message, {
+    selector: ".conversation-question",
+  });
   expect(original).toBeVisible();
-  expect(original.tagName).toBe('P');
-  expect(within(answer).queryByRole('heading',{name:message})).toBeNull();
+  expect(original.tagName).toBe("P");
+  expect(within(answer).queryByRole("heading", { name: message })).toBeNull();
   expect(original.textContent).toBe(message);
   expect(
     fetch.mock.calls.filter(

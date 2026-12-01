@@ -120,9 +120,7 @@ def _envelope(
         EvidenceSnapshotEnvelopeV1(
             schema_version=1,
             record_kind=NormalizedRecordKindV1.EVIDENCE_SNAPSHOT,
-            authority_assertion=AuthorityAssertionV1(
-                **installation.model_dump(exclude={"active"})
-            ),
+            authority_assertion=AuthorityAssertionV1(**installation.model_dump(exclude={"active"})),
             raw_lineage=RawLineageV1(
                 raw_object_key=f"raw/v3/{'a' * 64}",
                 raw_content_digest_algorithm="sha256",
@@ -176,9 +174,7 @@ def test_native_chat_adapter_reauthorizes_selected_conversation(
     source: str, namespace: str, relationship: str, reference: str, digest_key: str
 ) -> None:
     authority = _authority(source, namespace, reference)
-    envelope = _envelope(
-        source, namespace, relationship, reference, digest_key, authority
-    )
+    envelope = _envelope(source, namespace, relationship, reference, digest_key, authority)
 
     adapted = adapt_native_chat_snapshot_v1(
         envelope, authority=authority, active_descriptor=_descriptor(source)
@@ -194,9 +190,7 @@ def test_native_chat_adapter_rejects_unselected_or_wrong_digest(
     source: str, namespace: str, relationship: str, reference: str, digest_key: str
 ) -> None:
     authority = _authority(source, namespace, reference)
-    envelope = _envelope(
-        source, namespace, relationship, reference, digest_key, authority
-    )
+    envelope = _envelope(source, namespace, relationship, reference, digest_key, authority)
     assert isinstance(envelope.root, EvidenceSnapshotEnvelopeV1)
     changed_payload = envelope.root.payload.model_copy(
         update={"attributes": ((digest_key, "e" * 64),)}
@@ -224,9 +218,7 @@ def test_native_chat_coordinator_persists_retrieval_candidate_once(
 ) -> None:
     authority = _authority(source, namespace, reference)
     descriptor = _descriptor(source)
-    envelope = _envelope(
-        source, namespace, relationship, reference, digest_key, authority
-    )
+    envelope = _envelope(source, namespace, relationship, reference, digest_key, authority)
     ledger = EvidenceLedger(connection_factory, clock=FrozenClock(NOW))
     ledger.register_source(descriptor)
     coordinator = IngestionCoordinator(
@@ -246,9 +238,7 @@ def test_native_chat_coordinator_persists_retrieval_candidate_once(
     first = coordinator.coordinate_native_chat_v1(
         delivery, authority=authority, active_descriptor=descriptor
     )
-    NativeChatAuthorityObserverV1(AuthorizationCoordinator(connection_factory))(
-        envelope, authority
-    )
+    NativeChatAuthorityObserverV1(AuthorizationCoordinator(connection_factory))(envelope, authority)
     replay = coordinator.coordinate_native_chat_v1(
         delivery, authority=authority, active_descriptor=descriptor
     )

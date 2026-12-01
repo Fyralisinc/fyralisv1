@@ -27,11 +27,11 @@ from fyralis.answering import (
 )
 from fyralis.app.goal_declarations import GoalDeclarationAuthorizer
 from fyralis.app.goal_feedback import (
+    _original_packet_config,
     authorize_inputs,
     load_feedback_sources,
     lock_feedback,
     next_inputs,
-    _original_packet_config,
     release_inputs,
     unique_inputs,
 )
@@ -322,22 +322,33 @@ class GoalOutcomeService:
                 goal_outcome_context=context,
                 goal_feedback_inputs=inputs,
                 required_evidence_ids=command.source_evidence_ids,
-                context_evidence_ids=tuple(dict.fromkeys((
-                    *command.source_evidence_ids,
-                    *load_feedback_sources(
-                        self._connect, principal, goal_id, boot.snapshot,
-                        expectation_id=expectation_id,
-                    ),
-                    *prior_sources,
-                    *(citation.evidence_id
-                      for segment in baseline.released.answer.segments
-                      for citation in segment.citations),
-                ))),
+                context_evidence_ids=tuple(
+                    dict.fromkeys(
+                        (
+                            *command.source_evidence_ids,
+                            *load_feedback_sources(
+                                self._connect,
+                                principal,
+                                goal_id,
+                                boot.snapshot,
+                                expectation_id=expectation_id,
+                            ),
+                            *prior_sources,
+                            *(
+                                citation.evidence_id
+                                for segment in baseline.released.answer.segments
+                                for citation in segment.citations
+                            ),
+                        )
+                    )
+                ),
                 config=SemanticExecutionConfig.model_validate(
                     (
                         _original_packet_config(self._config, search_rounds=1)
-                        if command.source_evidence_ids else self._config
-                    ).model_dump() | {
+                        if command.source_evidence_ids
+                        else self._config
+                    ).model_dump()
+                    | {
                         "goal_gap": False,
                         "max_search_rounds": min(self._config.max_search_rounds, 1),
                         "prompt_version": self._config.prompt_version + ":goal-outcome-v2",
@@ -512,7 +523,9 @@ class GoalOutcomeService:
                     )
                     with self._connect() as conn:
                         check_next_changes(
-                            conn, principal, check,
+                            conn,
+                            principal,
+                            check,
                             capability_reader=self._answering.capability_reader,
                         )
                 except (ValueError, FyralisError):

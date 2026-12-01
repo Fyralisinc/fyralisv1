@@ -643,7 +643,7 @@ class SourceOnboardingAdminHttpApp:
                     else "Not recorded yet"
                 )
                 rows.append(
-                    '<li><b>GitHub code indexing</b>: '
+                    "<li><b>GitHub code indexing</b>: "
                     f"Current snapshots: {code.repositories} repositories, "
                     f"{code.snapshot_files} files ({code.analyzed_files} analyzed), "
                     f"{code.chunks} chunks and {code.symbols} symbols. "

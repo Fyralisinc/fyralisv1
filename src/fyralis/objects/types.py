@@ -223,8 +223,11 @@ class ContextualBindEvidenceRequest(BindEvidenceRequest):
         if self.mention is None:
             if (
                 self.expected_current_binding_id is None
-                or self.decision_key is None or self.subject is None
-                or self.selected_object_ids or self.author_fallback or self.collective
+                or self.decision_key is None
+                or self.subject is None
+                or self.selected_object_ids
+                or self.author_fallback
+                or self.collective
             ):
                 raise ValueError("source-local history permits only explicit existing invalidation")
         elif self.decision_key is not None or self.subject is not None:

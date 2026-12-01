@@ -1,0 +1,10 @@
+{
+  "formatted_paths": [
+    "scripts/check_release.py",
+    "src/fyralis/app/source_onboarding_admin_http.py",
+    "src/fyralis/retrieval/postgres.py",
+    "tests/code_index/test_postgres_runtime.py",
+    "tests/retrieval/test_source_reference_contract.py"
+  ],
+  "all_python_asts_unchanged": true
+}

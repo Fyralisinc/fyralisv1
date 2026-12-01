@@ -74,9 +74,7 @@ it("keeps all requirements reachable without an uncertainty status", async () =>
   const reading = screen.getByRole("region", {
     name: "How we know",
   });
-  await user.click(
-    within(reading).getByText("How we know", { exact: true }),
-  );
+  await user.click(within(reading).getByText("How we know", { exact: true }));
   expect(
     screen.getByRole("region", { name: "Full saved assessment" }),
   ).toBeVisible();

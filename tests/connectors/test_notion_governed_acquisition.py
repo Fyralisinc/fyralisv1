@@ -156,9 +156,9 @@ def test_governed_notion_refreshes_oauth_credential_once_after_401() -> None:
     ) as (base_url, requests):
         configuration = _config(base_url)
         authority = configuration.authority
-        resource = notion_selected_page_resources_v1(
-            _installation(authority), authority=authority
-        )[0]
+        resource = notion_selected_page_resources_v1(_installation(authority), authority=authority)[
+            0
+        ]
         refreshes: list[bool] = []
 
         page = NotionResourceClientV1(

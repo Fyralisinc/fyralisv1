@@ -27,7 +27,10 @@ const json = (status: number, value: unknown) =>
   });
 export function createPreviewApi(founderHandoff = false) {
   const data = createScenario();
-  const privateWriting = new Map<string, import('../api/client').PrivateGoalWriting>();
+  const privateWriting = new Map<
+    string,
+    import("../api/client").PrivateGoalWriting
+  >();
   let revision = 1;
   const listeners = new Set<(sequence: string) => void>();
   const changed = () => {
@@ -58,13 +61,15 @@ export function createPreviewApi(founderHandoff = false) {
     const read = personal(data, incomplete);
     const { goal } = data.focuses.retention;
     if (!founderHandoff || incomplete || goal.status !== "active") return read;
-    const proof = [{
-      evidence_id: "synthetic-retention-source",
-      quote: "Enterprise retention is 96%.",
-      source_locator: "preview://rook/retention",
-      source_created_at: scenarioDate,
-      source_updated_at: scenarioDate,
-    }];
+    const proof = [
+      {
+        evidence_id: "synthetic-retention-source",
+        quote: "Enterprise retention is 96%.",
+        source_locator: "preview://rook/retention",
+        source_created_at: scenarioDate,
+        source_updated_at: scenarioDate,
+      },
+    ];
     read.view = {
       person_id: founder,
       person_name: "Alex Morgan",
@@ -74,25 +79,28 @@ export function createPreviewApi(founderHandoff = false) {
       coverage: "Synthetic founder handoff example",
       unresolved_goal_count: 1,
       reviewed_goal_count: 1,
-      cards: [{
-        goal_id: goal.goal_id,
-        goal_version_id: goal.version_id,
-        person_id: founder,
-        rank: 1,
-        title: goal.desired_state,
-        standing: "declared",
-        relationship: "You’re following the portfolio’s retention target.",
-        relationship_support: proof,
-        priority: "next",
-        priority_reason: "The October 22 checkpoint is next.",
-        priority_support: proof,
-        status: "moving",
-        position: "Retention is at 96% against a 95% target.",
-        status_support: proof,
-        next_move: "Prepare a short brief for the October 22 renewal review.",
-        next_reason: "Maya can compare the latest 96% result with the 95% target and flag accounts that could bring it below target.",
-        next_support: proof,
-      }],
+      cards: [
+        {
+          goal_id: goal.goal_id,
+          goal_version_id: goal.version_id,
+          person_id: founder,
+          rank: 1,
+          title: goal.desired_state,
+          standing: "declared",
+          relationship: "You’re following the portfolio’s retention target.",
+          relationship_support: proof,
+          priority: "next",
+          priority_reason: "The October 22 checkpoint is next.",
+          priority_support: proof,
+          status: "moving",
+          position: "Retention is at 96% against a 95% target.",
+          status_support: proof,
+          next_move: "Prepare a short brief for the October 22 renewal review.",
+          next_reason:
+            "Maya can compare the latest 96% result with the 95% target and flag accounts that could bring it below target.",
+          next_support: proof,
+        },
+      ],
     };
     return read;
   };
@@ -233,7 +241,7 @@ export function createPreviewApi(founderHandoff = false) {
     next_cursor: null,
     complete: true,
   });
-  const askThreads = new Map<string, import('../api/client').AskThreadView>();
+  const askThreads = new Map<string, import("../api/client").AskThreadView>();
   let authenticated = true;
   let personalFailure = false;
   let incomplete = false;
@@ -321,7 +329,11 @@ export function createPreviewApi(founderHandoff = false) {
         ? json(503, { error: "synthetic_personal_read_failure" })
         : json(200, personalRead(incomplete));
     if (founderHandoff && path === "/api/work/context")
-      return json(200, { actor_object_id: founder, provider_object_id: "rook", workspace_ids: [] });
+      return json(200, {
+        actor_object_id: founder,
+        provider_object_id: "rook",
+        workspace_ids: [],
+      });
     if (founderHandoff && path === "/api/work")
       return json(200, { items: [], next_cursor: null });
     if (founderHandoff && path === "/api/work/assignments") {
@@ -332,7 +344,11 @@ export function createPreviewApi(founderHandoff = false) {
         next_cursor: null,
       });
     }
-    if (founderHandoff && retentionWork && path === `/api/work/assignments/${retentionWork.assignment.assignment_id}`)
+    if (
+      founderHandoff &&
+      retentionWork &&
+      path === `/api/work/assignments/${retentionWork.assignment.assignment_id}`
+    )
       return json(200, retentionWork);
     if (founderHandoff && path.startsWith("/api/ask/") && method === "GET") {
       const reply = startReplies.get(path.slice("/api/ask/".length));
@@ -413,8 +429,7 @@ export function createPreviewApi(founderHandoff = false) {
         : json(404, { error: "source_not_found" });
     }
     if (path === "/api/ask/feedback" && method === "POST") {
-      if (!operations.feedback)
-        return json(403, { error: "feedback_denied" });
+      if (!operations.feedback) return json(403, { error: "feedback_denied" });
       const prior = feedbackCommands.get(body.command_id);
       if (prior && prior.body !== JSON.stringify(body))
         return json(409, { error: "feedback_conflict" });
@@ -451,27 +466,61 @@ export function createPreviewApi(founderHandoff = false) {
         status: "saved_for_processing",
       });
     }
-    if(path === '/api/ask/follow-up-drafts') {
-      if(method==='GET') return json(200,{drafts:[...privateWriting.values()]});
-      const existing=privateWriting.get(body.key);
-      if((existing?.revision ?? 0)!==body.revision) return json(409,{error:'draft_changed'});
-      const revision=body.revision+1;
-      privateWriting.set(body.key,{...body,revision});
-      return json(200,{revision});
+    if (path === "/api/ask/follow-up-drafts") {
+      if (method === "GET")
+        return json(200, { drafts: [...privateWriting.values()] });
+      const existing = privateWriting.get(body.key);
+      if ((existing?.revision ?? 0) !== body.revision)
+        return json(409, { error: "draft_changed" });
+      const revision = body.revision + 1;
+      privateWriting.set(body.key, { ...body, revision });
+      return json(200, { revision });
     }
-    if (path === '/api/ask/threads/draft' && method === 'POST') {
-      const existing=askThreads.get(body.thread_id);
-      if(existing && existing.draft_revision!==body.revision) return json(409,{error:'draft_changed'});
-      const view: import('../api/client').AskThreadView=existing ?? {thread_id:body.thread_id,goal_id:body.goal_id ?? null,title:'',updated_at:new Date().toISOString(),draft:'',draft_revision:0,messages:[]};
-      view.draft=body.draft;view.draft_context=body.context ?? null;view.draft_revision++;view.updated_at=new Date().toISOString();askThreads.set(view.thread_id,view);
-      return json(200,{draft_revision:view.draft_revision});
+    if (path === "/api/ask/threads/draft" && method === "POST") {
+      const existing = askThreads.get(body.thread_id);
+      if (existing && existing.draft_revision !== body.revision)
+        return json(409, { error: "draft_changed" });
+      const view: import("../api/client").AskThreadView = existing ?? {
+        thread_id: body.thread_id,
+        goal_id: body.goal_id ?? null,
+        title: "",
+        updated_at: new Date().toISOString(),
+        draft: "",
+        draft_revision: 0,
+        messages: [],
+      };
+      view.draft = body.draft;
+      view.draft_context = body.context ?? null;
+      view.draft_revision++;
+      view.updated_at = new Date().toISOString();
+      askThreads.set(view.thread_id, view);
+      return json(200, { draft_revision: view.draft_revision });
     }
-    if(path === '/api/ask/threads' && method === 'GET') return json(200,{
-      threads:[...askThreads.values()].filter(t=>t.goal_id===(url.searchParams.get('goal_id') ?? null)).reverse().map(t=>({...t,has_draft:Boolean(t.draft)})),next_cursor:null,
-    });
-    if(path.startsWith('/api/ask/threads/') && method === 'GET') {
-      const view=askThreads.get(decodeURIComponent(path.split('/').at(-1)!));
-      return view ? json(200,url.searchParams.get('draft')==='1' ? {...view,messages:[],latest_request_id:view.messages.at(-1)?.conversation_id,latest_request_status:view.messages.at(-1)?.status} : view) : json(403,{error:'navigation_denied'});
+    if (path === "/api/ask/threads" && method === "GET")
+      return json(200, {
+        threads: [...askThreads.values()]
+          .filter(
+            (t) => t.goal_id === (url.searchParams.get("goal_id") ?? null),
+          )
+          .reverse()
+          .map((t) => ({ ...t, has_draft: Boolean(t.draft) })),
+        next_cursor: null,
+      });
+    if (path.startsWith("/api/ask/threads/") && method === "GET") {
+      const view = askThreads.get(decodeURIComponent(path.split("/").at(-1)!));
+      return view
+        ? json(
+            200,
+            url.searchParams.get("draft") === "1"
+              ? {
+                  ...view,
+                  messages: [],
+                  latest_request_id: view.messages.at(-1)?.conversation_id,
+                  latest_request_status: view.messages.at(-1)?.status,
+                }
+              : view,
+          )
+        : json(403, { error: "navigation_denied" });
     }
     if (path === "/api/ask" && method === "POST") {
       const query = String(body.question ?? "");
@@ -479,7 +528,11 @@ export function createPreviewApi(founderHandoff = false) {
       const goalId =
         body.goal_id ??
         data.goals.find((g) => text.includes(g.goal_id))?.goal_id;
-      if (founderHandoff && goalId === "retention" && body.message_text === "Complete this goal.") {
+      if (
+        founderHandoff &&
+        goalId === "retention" &&
+        body.message_text === "Complete this goal."
+      ) {
         if (body.goal_version_id !== data.focuses.retention.goal.version_id)
           return json(409, { error: "goal_changed" });
         const pursuit: NonNullable<AskResponse["goal_pursuit"]> = {
@@ -520,20 +573,40 @@ export function createPreviewApi(founderHandoff = false) {
         return json(200, answer);
       }
       const result = {
-        conversation_id: body.thread_id && body.request_id ? `product-ask:${body.request_id}` : `synthetic-${requests.length}`,
+        conversation_id:
+          body.thread_id && body.request_id
+            ? `product-ask:${body.request_id}`
+            : `synthetic-${requests.length}`,
         query: String(body.message_text ?? query),
         goal_id: goalId ?? null,
       };
       const respond = (answer: AskResponse) => {
-        answer.status ??='completed';
-        answer.requested_at ??=new Date().toISOString();
-        if(body.thread_id) {
-          const view: import('../api/client').AskThreadView=askThreads.get(body.thread_id) ?? {thread_id:body.thread_id,goal_id:body.goal_id ?? null,title:answer.query.slice(0,140),updated_at:new Date().toISOString(),draft:'',draft_revision:0,messages:[]};
-          answer.thread_id=body.thread_id;
-          if(!view.messages.some(m=>m.conversation_id===answer.conversation_id)) view.messages.push(answer);
-          view.title ||= answer.query.slice(0,140);view.updated_at=new Date().toISOString();askThreads.set(view.thread_id,view);
+        answer.status ??= "completed";
+        answer.requested_at ??= new Date().toISOString();
+        if (body.thread_id) {
+          const view: import("../api/client").AskThreadView = askThreads.get(
+            body.thread_id,
+          ) ?? {
+            thread_id: body.thread_id,
+            goal_id: body.goal_id ?? null,
+            title: answer.query.slice(0, 140),
+            updated_at: new Date().toISOString(),
+            draft: "",
+            draft_revision: 0,
+            messages: [],
+          };
+          answer.thread_id = body.thread_id;
+          if (
+            !view.messages.some(
+              (m) => m.conversation_id === answer.conversation_id,
+            )
+          )
+            view.messages.push(answer);
+          view.title ||= answer.query.slice(0, 140);
+          view.updated_at = new Date().toISOString();
+          askThreads.set(view.thread_id, view);
         }
-        return json(200,answer);
+        return json(200, answer);
       };
       const requestsFor = (id: string) => {
         const { goal, gap } = data.focuses[id];
@@ -629,7 +702,10 @@ export function createPreviewApi(founderHandoff = false) {
           return json(422, { error: "action_unavailable" });
         const action =
           body.action.type === "set_goal_pin"
-            ? { type: "set_goal_pin" as const, pinned: Boolean(body.action.pinned) }
+            ? {
+                type: "set_goal_pin" as const,
+                pinned: Boolean(body.action.pinned),
+              }
             : body.action.type === "refresh_goal_next" &&
                 focus.gap.assessment_id
               ? {

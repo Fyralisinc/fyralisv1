@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Callable
+from contextlib import AbstractContextManager
 from datetime import datetime
 from typing import Annotated, Any, Literal, cast
 
@@ -22,7 +23,7 @@ from .types import (
     gmail_authority_digest_v1,
 )
 
-ConnectionFactory = Callable[[], Connection[Any]]
+ConnectionFactory = Callable[[], AbstractContextManager[Connection[Any]]]
 NonBlank = Annotated[str, Field(min_length=1, max_length=4_096, pattern=r"\S")]
 Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 
@@ -165,7 +166,7 @@ class PostgresGmailMailboxState:
         configuration = GmailInstallationConfigV1.model_validate(
             configuration.model_dump(mode="python"), strict=True
         )
-        PostgresAcquisitionState(self._connect).register_installation(
+        PostgresAcquisitionState(cast(Any, self._connect)).register_installation(
             gmail_acquisition_installation_v1(configuration), now=now
         )
 

@@ -10,9 +10,9 @@ class Boto3AwsSdkV1:
 
     def __init__(self) -> None:
         try:
-            import boto3  # type: ignore[import-untyped]
-            from botocore.config import Config  # type: ignore[import-untyped]
-            from botocore.exceptions import (  # type: ignore[import-untyped]
+            import boto3  # type: ignore[import-not-found]
+            from botocore.config import Config  # type: ignore[import-not-found]
+            from botocore.exceptions import (  # type: ignore[import-not-found]
                 BotoCoreError,
                 ClientError,
             )

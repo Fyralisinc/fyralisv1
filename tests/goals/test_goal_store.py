@@ -102,9 +102,10 @@ def test_goal_lifecycle_preserves_support_history_and_exact_replay(scenario):
         publication_sequence=first.versions[0].publication_sequence,
     )
     assert old.goals[0].desired_state.endswith("September 30.")
-    assert store.load_versions(
-        tenant, viewer, context.snapshot, (first.versions[0].version_id,)
-    ) == first.versions
+    assert (
+        store.load_versions(tenant, viewer, context.snapshot, (first.versions[0].version_id,))
+        == first.versions
+    )
     run("close", 2)
     close = op(
         operation="close",
@@ -145,14 +146,14 @@ def test_goal_contextual_participant_is_retrievable_without_source_binding(scena
     other = register_object(registry, tenant, "OL", "other")
     context = run("contextual")
     accepted = store.apply(
-        tenant, RunId("contextual"), viewer,
+        tenant,
+        RunId("contextual"),
+        viewer,
         (op(contextual_object_ids=(other.object_id,)),),
         expected_publication_sequence=0,
     )
     assert accepted.versions[0].contextual_object_ids == (other.object_id,)
-    found = store.load(
-        tenant, viewer, context.snapshot, object_ids=(other.object_id,)
-    )
+    found = store.load(tenant, viewer, context.snapshot, object_ids=(other.object_id,))
     assert len(found.goals) == 1
     assert found.goals[0].contextual_object_ids == (other.object_id,)
     assert other.object_id not in found.goals[0].grounded_object_ids
@@ -209,9 +210,7 @@ def test_hidden_contextual_object_cannot_select_a_public_goal(scenario, connecti
             trigger_evidence_id=sources[0].evidence_id,
         ),
     )
-    by_goal = store.load(
-        tenant, public, context.snapshot, goal_ids=(accepted.versions[0].goal_id,)
-    )
+    by_goal = store.load(tenant, public, context.snapshot, goal_ids=(accepted.versions[0].goal_id,))
     assert len(by_goal.goals) == 1
     assert by_goal.goals[0].contextual_object_ids == ()
     by_hidden = store.load(tenant, public, context.snapshot, object_ids=(hidden.object_id,))
@@ -239,13 +238,16 @@ def test_hidden_unbound_outcome_participant_hides_goal_from_public_reader(
             (str(tenant), str(hidden.object_id), [str(private.evidence_id)]),
         )
     accepted = store.apply(
-        tenant, RunId("first"), viewer,
+        tenant,
+        RunId("first"),
+        viewer,
         (op(grounded_object_ids=(*op().grounded_object_ids, hidden.object_id)),),
         expected_publication_sequence=0,
     )
     public = principal(tenant)
     context = retrieval.bootstrap(
-        tenant, public,
+        tenant,
+        public,
         BootstrapRequest(
             mode=BootstrapMode.ASSIMILATION,
             scope_id=RunId("public-grounded"),
@@ -284,7 +286,8 @@ def test_goal_revision_can_remove_inferred_context_without_losing_source_support
     )
     assert second.versions[0].contextual_object_ids == ()
     assert set(second.versions[0].supporting_evidence_ids) == {
-        sources[0].evidence_id, sources[1].evidence_id
+        sources[0].evidence_id,
+        sources[1].evidence_id,
     }
 
 
@@ -740,6 +743,7 @@ def test_store_preserves_proposal_standing_and_rejects_implicit_adoption(scenari
             expected_publication_sequence=first.versions[0].publication_sequence,
         )
 
+
 @pytest.mark.parametrize("merged_owner", [False, True])
 def test_visibility_batches_resolvers_without_borrowing_another_goals_support(
     scenario, connection_factory, monkeypatch, merged_owner
@@ -765,10 +769,15 @@ def test_visibility_batches_resolvers_without_borrowing_another_goals_support(
     query_owner = owner
     if merged_owner:
         successor = register_object(registry, tenant, "Atlas successor", "owner-successor")
-        registry.merge(MergeObjectsRequest(
-            tenant_id=tenant, source_object_id=owner, target_object_id=successor.object_id,
-            expected_object_registry_version=registry.object_registry_version(tenant),
-        ), "merge-goal-owner")
+        registry.merge(
+            MergeObjectsRequest(
+                tenant_id=tenant,
+                source_object_id=owner,
+                target_object_id=successor.object_id,
+                expected_object_registry_version=registry.object_registry_version(tenant),
+            ),
+            "merge-goal-owner",
+        )
         context = run("after-owner-merge")
         query_owner = successor.object_id
     original = goal_store.visible_identity_representatives

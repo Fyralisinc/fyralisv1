@@ -166,6 +166,8 @@ def test_successful_delegate_with_failed_sink_raises_sink_fault_without_losing_c
     with pytest.raises(OSError, match="receipt disk unavailable"):
         adapter.deliberate(SemanticTurnRequest.model_construct())
     assert adapter.remaining_calls == 0 and adapter.records[0].succeeded
+
+
 def test_evaluation_adapter_forwards_inline_search_and_separates_its_accounting() -> None:
     response = SemanticTurnResponse(calls=(NoChangeCall(reason="control response"),))
 

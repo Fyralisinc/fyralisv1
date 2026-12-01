@@ -33,7 +33,8 @@ def resolve_handles(
     aliases: dict[str, RunHandle] | None = None,
 ) -> tuple[RunHandle, ...]:
     permitted_aliases = {
-        token: handle for token, handle in (aliases or {}).items()
+        token: handle
+        for token, handle in (aliases or {}).items()
         if issued.get(handle.token) == handle
     }
     if not isinstance(value, list) or any(

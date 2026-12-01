@@ -106,8 +106,14 @@ def restore_native_allocators(connection):
             connection.execute("SELECT setval(%s,%s,true)", (sequence, maximum))
             last, called = maximum, True
         proofs.append(
-            {"sequence": sequence, "table": f"{schema}.{table}", "column": column,
-             "maximum": maximum, "last_value": last, "is_called": called}
+            {
+                "sequence": sequence,
+                "table": f"{schema}.{table}",
+                "column": column,
+                "maximum": maximum,
+                "last_value": last,
+                "is_called": called,
+            }
         )
     return proofs
 
@@ -697,8 +703,7 @@ def verify_historical_identity_output(proof, row, target, target_oid, tenant):
         == (target, target_oid, tenant)
         and row.get("status") == "completed"
         and row.get("tenant_id") == tenant
-        and proof.get("outputs_sha256", {}).get(row.get("command_id"))
-        == digest(row["output_json"])
+        and proof.get("outputs_sha256", {}).get(row.get("command_id")) == digest(row["output_json"])
     ):
         raise ValueError("historical identity receipt lacks exact original-protocol proof")
 
@@ -758,8 +763,7 @@ def normalize_native_storage(args):
     if historical_proof:
         decoder = Path(historical_proof["original_decoder"])
         assert (
-            hashlib.sha256(decoder.read_bytes()).hexdigest()
-            == historical_proof["decoder_sha256"]
+            hashlib.sha256(decoder.read_bytes()).hexdigest() == historical_proof["decoder_sha256"]
         )
     started = time.monotonic()
     with psycopg.connect(dbname=args.target) as conn, gzip.open(archive, "xt") as audit:

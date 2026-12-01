@@ -113,19 +113,26 @@ def import_company_sources(
     expected = sum(receipt.evidence_count for receipt, _ in receipts)
     if expected > limits.max_evidence:
         raise TrialSourceImportError("company Evidence bound exceeded; Think remains disabled")
-    exact_ids = tuple(
-        str(evidence_id)
-        for receipt, _ in receipts
-        for evidence_id in receipt.evidence_ids or ()
-    ) if all(receipt.evidence_ids is not None for receipt, _ in receipts) else None
+    exact_ids = (
+        tuple(
+            str(evidence_id)
+            for receipt, _ in receipts
+            for evidence_id in receipt.evidence_ids or ()
+        )
+        if all(receipt.evidence_ids is not None for receipt, _ in receipts)
+        else None
+    )
     with connect() as connection:
         rows = connection.execute(
             """SELECT evidence_id FROM evidence.items WHERE tenant_id=%s
                AND source_instance_id=ANY(%s)
                AND (%s::text[] IS NULL OR evidence_id=ANY(%s::text[])) ORDER BY evidence_id""",
-            (str(tenant), list(sources),
-             None if exact_ids is None else list(exact_ids),
-             None if exact_ids is None else list(exact_ids)),
+            (
+                str(tenant),
+                list(sources),
+                None if exact_ids is None else list(exact_ids),
+                None if exact_ids is None else list(exact_ids),
+            ),
         ).fetchall()
     if len(rows) != expected:
         raise TrialSourceImportError("company source instances contain unexpected Evidence")
@@ -142,7 +149,8 @@ def import_company_sources(
         ),
         historical_evidence_count=sum(
             item.historical_evidence_count
-            for item, _ in receipts if isinstance(item, TrialCanonicalImportReceiptV3)
+            for item, _ in receipts
+            if isinstance(item, TrialCanonicalImportReceiptV3)
         ),
         published_evidence_count=sum(item.published_evidence_count for item, _ in receipts),
         assimilation_batch_size=limits.assimilation_batch_size,
@@ -178,19 +186,23 @@ def company_source_status(
             (str(plan.tenant_id), ids),
         ).fetchall()
         batch_ids = [str(row[0]) for row in batches]
-        shared_searches = connection.execute(
+        shared_search_row = connection.execute(
             """SELECT COALESCE(sum(jsonb_array_length(searches_json)),0)
                FROM workflow_assimilation.shared_identity_sessions
                WHERE tenant_id=%s AND batch_id=ANY(%s::text[])""",
             (str(plan.tenant_id), batch_ids),
-        ).fetchone()[0]
-        semantic_searches = connection.execute(
+        ).fetchone()
+        assert shared_search_row is not None
+        shared_searches = shared_search_row[0]
+        semantic_search_row = connection.execute(
             """SELECT count(*) FROM semantic_runs.searches s
                JOIN workflow_assimilation.batches b
                  ON b.tenant_id=s.tenant_id AND b.semantic_run_id=s.semantic_run_id
                WHERE b.tenant_id=%s AND b.batch_id=ANY(%s::text[])""",
             (str(plan.tenant_id), batch_ids),
-        ).fetchone()[0]
+        ).fetchone()
+        assert semantic_search_row is not None
+        semantic_searches = semantic_search_row[0]
         current_state = connection.execute(
             """SELECT v.basis_evidence_ids
                FROM semantic_runs.object_local_state_entry_versions v

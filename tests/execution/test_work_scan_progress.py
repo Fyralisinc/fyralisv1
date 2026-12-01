@@ -151,8 +151,8 @@ def test_unmatched_old_event_does_not_starve_later_matchable_reply(work_database
     events.register(P, current.request.command_id, expectation, expected_version=current.version)
     assert work.read(P, current.request.command_id) == current
     events.authorize_event = lambda *_: True
-    older, = events.retry_pending(P, limit=1)
-    later, = events.retry_pending(P, limit=1)
+    (older,) = events.retry_pending(P, limit=1)
+    (later,) = events.retry_pending(P, limit=1)
     assert (older.native_event_id, older.status) == (unmatched.native_event_id, "pending")
     assert (later.native_event_id, later.status) == (matched.native_event_id, "delivered")
     assert work.read(P, current.request.command_id).status == "queued"

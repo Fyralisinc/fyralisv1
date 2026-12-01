@@ -30,21 +30,27 @@ def _old_reauthorize(store, connect, tenant, viewer, receipts, snapshot, histori
                     (str(tenant), receipt.investigation_id),
                 )
                 row = cursor.fetchone()
-                if (row is None or not set((*row["access_compartments"],
-                                           *row["state_access_compartments"]))
-                        <= viewer.compartments
-                        or not _support_visible(
-                            cursor, tenant, viewer, receipt.evidence_ids, snapshot
-                        ) or not _input_objects_visible(
-                            cursor, tenant, viewer, receipt.object_ids, snapshot
-                        )):
+                if (
+                    row is None
+                    or not set((*row["access_compartments"], *row["state_access_compartments"]))
+                    <= viewer.compartments
+                    or not _support_visible(cursor, tenant, viewer, receipt.evidence_ids, snapshot)
+                    or not _input_objects_visible(
+                        cursor, tenant, viewer, receipt.object_ids, snapshot
+                    )
+                ):
                     raise InvestigationStoreConflict("historical inaccessible")
         return
     for receipt in receipts:
         result = store.read_for_question(
-            tenant, viewer, "", receipt.object_ids,
-            evidence_cutoff_sequence=snapshot.evidence_cutoff_sequence, max_results=1,
-            snapshot=snapshot, investigation_ids=(receipt.investigation_id,),
+            tenant,
+            viewer,
+            "",
+            receipt.object_ids,
+            evidence_cutoff_sequence=snapshot.evidence_cutoff_sequence,
+            max_results=1,
+            snapshot=snapshot,
+            investigation_ids=(receipt.investigation_id,),
         )
         if receipt not in result.question_read_receipts:
             raise InvestigationStoreConflict("current changed or inaccessible")
@@ -56,15 +62,24 @@ def scene(connection_factory, evidence_ledger, object_registry, tenant):
     owner = register_object(object_registry, tenant, "Atlas", "question-batch-owner")
     other = register_object(object_registry, tenant, "Harbor", "question-batch-other")
     seed = commit_evidence(
-        evidence_ledger, tenant, source="question-batch", item="seed",
+        evidence_ledger,
+        tenant,
+        source="question-batch",
+        item="seed",
         content="Atlas and Harbor scope approval remains unknown.",
     )
     support = commit_evidence(
-        evidence_ledger, tenant, source="question-batch", item="input",
+        evidence_ledger,
+        tenant,
+        source="question-batch",
+        item="input",
         content="Atlas scope approval has no dated confirmation.",
     )
     identity = commit_evidence(
-        evidence_ledger, tenant, source="question-batch", item="identity",
+        evidence_ledger,
+        tenant,
+        source="question-batch",
+        item="identity",
         content="Harbor identity is currently readable.",
     )
     bind_objects(object_registry, seed, (owner, other), viewer)
@@ -74,55 +89,89 @@ def scene(connection_factory, evidence_ledger, object_registry, tenant):
             (str(tenant), str(other.object_id), [str(identity.evidence_id)]),
         )
     context = _run(
-        PostgresRetrieval(connection_factory), PostgresRunJournal(connection_factory),
-        tenant, viewer, seed, "question-batch-open",
+        PostgresRetrieval(connection_factory),
+        PostgresRunJournal(connection_factory),
+        tenant,
+        viewer,
+        seed,
+        "question-batch-open",
     )
     store = PostgresInvestigationStore(connection_factory)
-    openings = tuple(_open_effect(
-        question=f"Which Atlas scope approval establishes milestone {i}?",
-        resolution_need=f"Dated scope approval for Atlas milestone {i}.",
-        seed_evidence_ids=(seed.evidence_id,),
-        focus_object_ids=(owner.object_id, other.object_id) if i == 7 else (owner.object_id,),
-        effect_ordinal=i + 1,
-    ).model_copy(update={
-        "input_evidence_ids": tuple(sorted((seed.evidence_id, support.evidence_id))),
-        # Legacy rows permit a partially visible focus if another focus matches.
-        "input_object_ids": () if i == 7 else (owner.object_id,),
-    }) for i in range(8))
+    openings = tuple(
+        _open_effect(
+            question=f"Which Atlas scope approval establishes milestone {i}?",
+            resolution_need=f"Dated scope approval for Atlas milestone {i}.",
+            seed_evidence_ids=(seed.evidence_id,),
+            focus_object_ids=(owner.object_id, other.object_id) if i == 7 else (owner.object_id,),
+            effect_ordinal=i + 1,
+        ).model_copy(
+            update={
+                "input_evidence_ids": tuple(sorted((seed.evidence_id, support.evidence_id))),
+                # Legacy rows permit a partially visible focus if another focus matches.
+                "input_object_ids": () if i == 7 else (owner.object_id,),
+            }
+        )
+        for i in range(8)
+    )
     store.apply_effects(
-        tenant, RunId("question-batch-open"), openings, (), max_open=100,
-        inactivity_window=1000, principal=viewer, snapshot=context.snapshot,
+        tenant,
+        RunId("question-batch-open"),
+        openings,
+        (),
+        max_open=100,
+        inactivity_window=1000,
+        principal=viewer,
+        snapshot=context.snapshot,
     )
     read = store.read_for_question(
-        tenant, viewer, "Atlas scope approval", (owner.object_id,),
+        tenant,
+        viewer,
+        "Atlas scope approval",
+        (owner.object_id,),
         evidence_cutoff_sequence=context.snapshot.evidence_cutoff_sequence,
-        max_results=20, snapshot=context.snapshot,
+        max_results=20,
+        snapshot=context.snapshot,
     )
     assert len(read.question_read_receipts) == 8
     return SimpleNamespace(
-        connect=connection_factory, tenant=tenant, viewer=viewer, owner=owner, other=other,
-        seed=seed, support=support, identity=identity, store=store, registry=object_registry,
-        snapshot=context.snapshot, receipts=read.question_read_receipts,
+        connect=connection_factory,
+        tenant=tenant,
+        viewer=viewer,
+        owner=owner,
+        other=other,
+        seed=seed,
+        support=support,
+        identity=identity,
+        store=store,
+        registry=object_registry,
+        snapshot=context.snapshot,
+        receipts=read.question_read_receipts,
     )
 
 
 def _reauthorize(scene, receipts=None, *, historical=False, snapshot=None, counted=None):
     (counted or scene.store).reauthorize_question_reads(
-        scene.tenant, scene.viewer, scene.receipts if receipts is None else receipts,
+        scene.tenant,
+        scene.viewer,
+        scene.receipts if receipts is None else receipts,
         evidence_cutoff_sequence=(snapshot or scene.snapshot).evidence_cutoff_sequence,
-        snapshot=snapshot or scene.snapshot, historical=historical,
+        snapshot=snapshot or scene.snapshot,
+        historical=historical,
     )
 
 
 def test_current_and_historical_exact_receipts_use_one_fresh_union(scene, record_property):
     queries = []
-    counted = PostgresInvestigationStore(
-        lambda: _CountConnection(scene.connect(), queries)
-    )
+    counted = PostgresInvestigationStore(lambda: _CountConnection(scene.connect(), queries))
     for historical in (False, True):
         _old_reauthorize(
-            counted, lambda: _CountConnection(scene.connect(), queries), scene.tenant,
-            scene.viewer, scene.receipts, scene.snapshot, historical,
+            counted,
+            lambda: _CountConnection(scene.connect(), queries),
+            scene.tenant,
+            scene.viewer,
+            scene.receipts,
+            scene.snapshot,
+            historical,
         )
         old_count = len(queries)
         queries.clear()
@@ -138,30 +187,31 @@ def test_current_and_historical_exact_receipts_use_one_fresh_union(scene, record
         connection.execute(
             "UPDATE semantic_runs.investigations SET working_state='Changed state', "
             "next_needed='A new dated approval' "
-            "WHERE investigation_id=%s", (identifier,),
+            "WHERE investigation_id=%s",
+            (identifier,),
         )
     with pytest.raises(InvestigationStoreConflict):
-        _old_reauthorize(scene.store, scene.connect, scene.tenant, scene.viewer,
-                         scene.receipts, scene.snapshot)
+        _old_reauthorize(
+            scene.store, scene.connect, scene.tenant, scene.viewer, scene.receipts, scene.snapshot
+        )
     with pytest.raises(InvestigationStoreConflict):
         _reauthorize(scene)
-    _old_reauthorize(scene.store, scene.connect, scene.tenant, scene.viewer,
-                     scene.receipts, scene.snapshot, True)
+    _old_reauthorize(
+        scene.store, scene.connect, scene.tenant, scene.viewer, scene.receipts, scene.snapshot, True
+    )
     _reauthorize(scene, historical=True)
-    for column, value, original in (
-        ("state_access_compartments", ["private"], []),
-    ):
+    for column, value, original in (("state_access_compartments", ["private"], []),):
         with scene.connect() as connection:
             connection.execute(
-                f"UPDATE semantic_runs.investigations SET {column}=%s "
-                "WHERE investigation_id=%s", (value, identifier),
+                f"UPDATE semantic_runs.investigations SET {column}=%s WHERE investigation_id=%s",
+                (value, identifier),
             )
         with pytest.raises(InvestigationStoreConflict):
             _reauthorize(scene, historical=True)
         with scene.connect() as connection:
             connection.execute(
-                f"UPDATE semantic_runs.investigations SET {column}=%s "
-                "WHERE investigation_id=%s", (original, identifier),
+                f"UPDATE semantic_runs.investigations SET {column}=%s WHERE investigation_id=%s",
+                (original, identifier),
             )
     _reauthorize(scene, historical=True)
     for historical in (False, True):
@@ -170,8 +220,8 @@ def test_current_and_historical_exact_receipts_use_one_fresh_union(scene, record
             _reauthorize(scene, (hidden,), historical=historical)
     with scene.connect() as connection:
         connection.execute(
-            "UPDATE evidence.items SET access_compartments=ARRAY['private'] "
-            "WHERE evidence_id=%s", (str(scene.support.evidence_id),),
+            "UPDATE evidence.items SET access_compartments=ARRAY['private'] WHERE evidence_id=%s",
+            (str(scene.support.evidence_id),),
         )
     with pytest.raises(InvestigationStoreConflict):
         _reauthorize(scene, historical=True)
@@ -187,15 +237,20 @@ def test_exact_replay_preserves_partial_focus_and_frozen_merge_cutoff(scene):
     legacy = next(r for r in scene.receipts if scene.other.object_id in r.object_ids)
     with scene.connect() as connection:
         connection.execute(
-            "UPDATE evidence.items SET access_compartments=ARRAY['private'] "
-            "WHERE evidence_id=%s", (str(scene.identity.evidence_id),),
+            "UPDATE evidence.items SET access_compartments=ARRAY['private'] WHERE evidence_id=%s",
+            (str(scene.identity.evidence_id),),
         )
-    _old_reauthorize(scene.store, scene.connect, scene.tenant, scene.viewer,
-                     (legacy,), scene.snapshot)
+    _old_reauthorize(
+        scene.store, scene.connect, scene.tenant, scene.viewer, (legacy,), scene.snapshot
+    )
     partial_focus_read = scene.store.read_for_question(
-        scene.tenant, scene.viewer, "", legacy.object_ids,
+        scene.tenant,
+        scene.viewer,
+        "",
+        legacy.object_ids,
         evidence_cutoff_sequence=scene.snapshot.evidence_cutoff_sequence,
-        max_results=1, snapshot=scene.snapshot,
+        max_results=1,
+        snapshot=scene.snapshot,
         investigation_ids=(legacy.investigation_id,),
     )
     assert partial_focus_read.question_read_receipts == (legacy,)
@@ -206,20 +261,29 @@ def test_exact_replay_preserves_partial_focus_and_frozen_merge_cutoff(scene):
     forged = normal.model_copy(update={"object_ids": (ObjectId("missing"),)})
     with pytest.raises(InvestigationStoreConflict):
         _reauthorize(scene, (forged,))
-    scene.registry.merge(MergeObjectsRequest(
-        tenant_id=scene.tenant, source_object_id=scene.owner.object_id,
-        target_object_id=scene.other.object_id,
-        expected_object_registry_version=scene.registry.object_registry_version(scene.tenant),
-    ), "question-batch-merge")
+    scene.registry.merge(
+        MergeObjectsRequest(
+            tenant_id=scene.tenant,
+            source_object_id=scene.owner.object_id,
+            target_object_id=scene.other.object_id,
+            expected_object_registry_version=scene.registry.object_registry_version(scene.tenant),
+        ),
+        "question-batch-merge",
+    )
     after = PostgresRetrieval(scene.connect).freeze_snapshot(
         scene.tenant, scene.viewer, RunId("question-batch-after-merge")
     )
-    _old_reauthorize(scene.store, scene.connect, scene.tenant, scene.viewer,
-                     (normal,), scene.snapshot)
+    _old_reauthorize(
+        scene.store, scene.connect, scene.tenant, scene.viewer, (normal,), scene.snapshot
+    )
     frozen_read = scene.store.read_for_question(
-        scene.tenant, scene.viewer, "", normal.object_ids,
+        scene.tenant,
+        scene.viewer,
+        "",
+        normal.object_ids,
         evidence_cutoff_sequence=scene.snapshot.evidence_cutoff_sequence,
-        max_results=1, snapshot=scene.snapshot,
+        max_results=1,
+        snapshot=scene.snapshot,
         investigation_ids=(normal.investigation_id,),
     )
     assert frozen_read.question_read_receipts == (normal,)
@@ -236,18 +300,30 @@ def test_exact_replay_preserves_partial_focus_and_frozen_merge_cutoff(scene):
     _old_reauthorize(scene.store, scene.connect, scene.tenant, scene.viewer, (normal,), after)
     _reauthorize(scene, (normal,), snapshot=after)
     with pytest.raises(InvestigationStoreConflict):
-        _reauthorize(scene, (normal,), snapshot=after.model_copy(update={
-            "object_cutoff_version": 0,
-        }))
+        _reauthorize(
+            scene,
+            (normal,),
+            snapshot=after.model_copy(
+                update={
+                    "object_cutoff_version": 0,
+                }
+            ),
+        )
     with pytest.raises(InvestigationStoreConflict):
-        _reauthorize(scene, (normal,), snapshot=after.model_copy(update={
-            "evidence_cutoff_sequence": 0,
-        }))
+        _reauthorize(
+            scene,
+            (normal,),
+            snapshot=after.model_copy(
+                update={
+                    "evidence_cutoff_sequence": 0,
+                }
+            ),
+        )
 
 
 def test_historical_question_denial_translates_and_restores_without_model(scene):
-    from fyralis.app import compose_runtime
     from fyralis.answering import QuestionNotAnswered
+    from fyralis.app import compose_runtime
     from fyralis.retrieval import BootstrapMode, BootstrapRequest
     from fyralis.semantic_loop import RunCapability, RunMode, SemanticRunRequest
     from fyralis.semantic_loop.types import QuestionInputClosure
@@ -255,38 +331,62 @@ def test_historical_question_denial_translates_and_restores_without_model(scene)
 
     app = compose_runtime(scene.connect, NoModel())
     context = app.retrieval.bootstrap(
-        scene.tenant, scene.viewer,
-        BootstrapRequest(mode=BootstrapMode.ANSWER, scope_id=scene.snapshot.scope_id,
-                         question="Atlas scope approval", snapshot=scene.snapshot),
-    ).model_copy(update={
-        "resolved_objects": (), "visible_evidence": (), "source_context": (),
-        "current_propositions": (), "historical_predecessors": (),
-        "directly_affected_propositions": (), "counterevidence_candidates": (),
-        "why_retrieved": (), "evidence_candidates": (),
-    })
-    context = context.model_copy(update={
-        "retrieval_coverage": context.retrieval_coverage.model_copy(update={"searched_sources": ()})
-    })
+        scene.tenant,
+        scene.viewer,
+        BootstrapRequest(
+            mode=BootstrapMode.ANSWER,
+            scope_id=scene.snapshot.scope_id,
+            question="Atlas scope approval",
+            snapshot=scene.snapshot,
+        ),
+    ).model_copy(
+        update={
+            "resolved_objects": (),
+            "visible_evidence": (),
+            "source_context": (),
+            "current_propositions": (),
+            "historical_predecessors": (),
+            "directly_affected_propositions": (),
+            "counterevidence_candidates": (),
+            "why_retrieved": (),
+            "evidence_candidates": (),
+        }
+    )
+    context = context.model_copy(
+        update={
+            "retrieval_coverage": context.retrieval_coverage.model_copy(
+                update={"searched_sources": ()}
+            )
+        }
+    )
     inputs = QuestionInputClosure(
-        evidence_ids=(), object_ids=(), contexts=(context,), inquiries=scene.receipts,
+        evidence_ids=(),
+        object_ids=(),
+        contexts=(context,),
+        inquiries=scene.receipts,
         exposure=app.retrieval.expose_historical(scene.tenant, scene.viewer, context),
     )
     request = SemanticRunRequest(
-        tenant_id=scene.tenant, principal=scene.viewer, mode=RunMode.QUESTION,
-        semantic_run_id=scene.snapshot.scope_id, context=context,
+        tenant_id=scene.tenant,
+        principal=scene.viewer,
+        mode=RunMode.QUESTION,
+        semantic_run_id=scene.snapshot.scope_id,
+        context=context,
         capabilities=frozenset({RunCapability.SEARCH, RunCapability.ANSWER}),
     )
     app.answering._reauthorize_inputs(request, inputs, historical=True)
     with scene.connect() as connection:
         connection.execute(
             "UPDATE evidence.items SET access_compartments=ARRAY['private'] "
-            "WHERE tenant_id=%s AND evidence_id=%s", (scene.tenant, scene.support.evidence_id),
+            "WHERE tenant_id=%s AND evidence_id=%s",
+            (scene.tenant, scene.support.evidence_id),
         )
     with pytest.raises(QuestionNotAnswered, match="inaccessible"):
         app.answering._reauthorize_inputs(request, inputs, historical=True)
     with scene.connect() as connection:
         connection.execute(
             "UPDATE evidence.items SET access_compartments=ARRAY[]::text[] "
-            "WHERE tenant_id=%s AND evidence_id=%s", (scene.tenant, scene.support.evidence_id),
+            "WHERE tenant_id=%s AND evidence_id=%s",
+            (scene.tenant, scene.support.evidence_id),
         )
     app.answering._reauthorize_inputs(request, inputs, historical=True)

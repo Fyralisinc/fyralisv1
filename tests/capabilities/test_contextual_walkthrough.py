@@ -2,18 +2,19 @@
 
 import json
 from pathlib import Path
+
 import pytest
 
 from fyralis.app import compose_runtime
 from fyralis.app.goal_clarifications import HumanFeedbackRequest
 from fyralis.app.goal_declarations import GoalDeclarationGrant
 from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
-from fyralis.foundation import FrozenClock, EvidenceId, PrincipalId
+from fyralis.foundation import EvidenceId, FrozenClock, PrincipalId
 from fyralis.objects import ObjectKind
 from fyralis.providers import IdentityBatchLookup
 from fyralis.semantic_loop import reconciliation_request
 from tests.capabilities.test_human_inquiry_loop import HumanLearning
-from tests.capabilities.test_inquiry_loop import AnswerIntake, CONFIG, NoModel
+from tests.capabilities.test_inquiry_loop import CONFIG, AnswerIntake, NoModel
 from tests.retrieval.conftest import principal, register_object
 from tests.support.providers_shared_identity_core import final
 
@@ -86,7 +87,11 @@ def test_first_explanation_creates_real_state_and_inquiry(
     actor = None
 
     def grant(p, owner):
-        return GoalDeclarationGrant(actor_object_id=actor.object_id) if owner==company.object_id else None
+        return (
+            GoalDeclarationGrant(actor_object_id=actor.object_id)
+            if owner == company.object_id
+            else None
+        )
 
     app = compose_runtime(
         connection_factory,
@@ -100,7 +105,7 @@ def test_first_explanation_creates_real_state_and_inquiry(
     )
     actor = register_object(app.objects, tenant, "Maya", "maya", kind=ObjectKind.PERSON)
     company = register_object(app.objects, tenant, "Alpen", "alpen", kind=ObjectKind.ORGANIZATION)
-    subject = register_object(app.objects,tenant,"Line 2","line2",kind=ObjectKind.SYSTEM)
+    subject = register_object(app.objects, tenant, "Line 2", "line2", kind=ObjectKind.SYSTEM)
     viewer = principal(tenant)
     employee = viewer.model_copy(update={"principal_id": PrincipalId("maya")})
     with connection_factory() as c:
@@ -127,12 +132,12 @@ def test_first_explanation_creates_real_state_and_inquiry(
     identifier = EvidenceId(first["evidence_id"])
     app.human_inquiries.ingest_report(viewer, identifier, runner=runner)
     if needs_context:
-        from fyralis.app.human_inquiry_worker import HumanInquiryWorker
         from fyralis.app.human_inquiry_qualification import (
-            HumanInquiryDispatchGate,
             CHECKS,
+            HumanInquiryDispatchGate,
             source_files,
         )
+        from fyralis.app.human_inquiry_worker import HumanInquiryWorker
 
         root = Path(__file__).resolve().parents[2]
         proof = tmp_path / "authored-gate.json"
@@ -156,7 +161,7 @@ def test_first_explanation_creates_real_state_and_inquiry(
         assert held["issue"]["kind"] == "needs_context"
         assert not worker.run_once(viewer)["items"]
         intake.no_state_change = False
-        correction = app.goal_clarifications.submit_feedback(
+        app.goal_clarifications.submit_feedback(
             employee,
             HumanFeedbackRequest(
                 command_id="context-correction",
@@ -205,8 +210,8 @@ def test_first_explanation_creates_real_state_and_inquiry(
     ).result.replayed
     assert learning.calls == before
     from fyralis.answering import QuestionRequest
-    from fyralis.semantic_loop import AnswerCall, AnswerSegment, SemanticTurnResponse
     from fyralis.foundation import RunId
+    from fyralis.semantic_loop import AnswerCall, AnswerSegment, SemanticTurnResponse
 
     class Reader:
         def deliberate(self, turn):
@@ -250,16 +255,18 @@ def test_first_explanation_creates_real_state_and_inquiry(
 
 def test_named_team_save_worker_read_and_restart(connection_factory, tenant, instant, tmp_path):
     import asyncio
+
     import httpx2 as httpx
     from pydantic import SecretStr
+
     from fyralis.app import GoalHostPolicy
-    from fyralis.product import ProductGoalBrowserHttpApp
     from fyralis.app.human_inquiry_qualification import (
-        HumanInquiryDispatchGate,
         CHECKS,
+        HumanInquiryDispatchGate,
         source_files,
     )
     from fyralis.app.runtime_settings import AutomationSettings
+    from fyralis.product import ProductGoalBrowserHttpApp
     from scripts.company_human_processing import TeamHumanProcessing, install_processing
     from scripts.serve_company_preview import compose_company_profile
 
@@ -346,7 +353,7 @@ def test_named_team_save_worker_read_and_restart(connection_factory, tenant, ins
         owner_object_ids=frozenset({company.object_id}),
         automation=AutomationSettings(enabled=True, run_work=False),
     )
-    worker, loop = install_processing(
+    _worker, loop = install_processing(
         connection_factory,
         config,
         model=model,
@@ -367,33 +374,77 @@ def test_named_team_save_worker_read_and_restart(connection_factory, tenant, ins
     asyncio.run(authenticated(employee(noor), read))
 
     # A contextual account remains a readable historical answer after the inquiry evolves.
-    from fyralis.product.ask import ProductAskHttpApp
     from fyralis.app import read_understanding
+    from fyralis.product.ask import ProductAskHttpApp
+
     class Reader:
-        calls=0
-        def deliberate(self,turn):
-            from fyralis.semantic_loop import AnswerCall,AnswerSegment,SemanticTurnResponse,SearchCall
-            self.calls+=1
-            sources=[*turn.context.visible_evidence,*(e for p in turn.search_results for e in p.results.visible_evidence)]
-            source=next((e for e in sources if "Maya" in e.content),None)
-            if source is None:return SemanticTurnResponse(calls=(SearchCall(questions=("Maya release",)),))
-            return SemanticTurnResponse(calls=(AnswerCall(segments=(AnswerSegment(text=source.content,factual=True,citation_handles=(source.handle,)),),coverage_statement="The original attributed account."),))
-    reader=Reader()
-    reading_runtime=compose_runtime(connection_factory,reader,semantic_config=CONFIG)
-    colleague=processor.model_copy(update={"principal_id":PrincipalId("noor")})
-    allowed=frozenset({company.object_id})
-    reading_http=ProductAskHttpApp(reading_runtime.answering,authenticate=lambda _:colleague,object_reader=reading_runtime.objects,
-        understanding_owner_object_ids=allowed,understanding_reader=lambda p,c:read_understanding(reading_runtime,p,c,allowed))
-    saved=[]
+        calls = 0
+
+        def deliberate(self, turn):
+            from fyralis.semantic_loop import (
+                AnswerCall,
+                AnswerSegment,
+                SearchCall,
+                SemanticTurnResponse,
+            )
+
+            self.calls += 1
+            sources = [
+                *turn.context.visible_evidence,
+                *(e for p in turn.search_results for e in p.results.visible_evidence),
+            ]
+            source = next((e for e in sources if "Maya" in e.content), None)
+            if source is None:
+                return SemanticTurnResponse(calls=(SearchCall(questions=("Maya release",)),))
+            return SemanticTurnResponse(
+                calls=(
+                    AnswerCall(
+                        segments=(
+                            AnswerSegment(
+                                text=source.content, factual=True, citation_handles=(source.handle,)
+                            ),
+                        ),
+                        coverage_statement="The original attributed account.",
+                    ),
+                )
+            )
+
+    reader = Reader()
+    reading_runtime = compose_runtime(connection_factory, reader, semantic_config=CONFIG)
+    colleague = processor.model_copy(update={"principal_id": PrincipalId("noor")})
+    allowed = frozenset({company.object_id})
+    reading_http = ProductAskHttpApp(
+        reading_runtime.answering,
+        authenticate=lambda _: colleague,
+        object_reader=reading_runtime.objects,
+        understanding_owner_object_ids=allowed,
+        understanding_reader=lambda p, c: read_understanding(reading_runtime, p, c, allowed),
+    )
+    saved = []
+
     async def ask_original():
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=reading_http),base_url="http://test") as c:
-            response=await c.post("/ask",json={"question":"What does Maya report about release?","request_id":"team-account","mode":"quick_answer","understanding_context":{"owner_object_id":str(company.object_id)}})
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=reading_http), base_url="http://test"
+        ) as c:
+            response = await c.post(
+                "/ask",
+                json={
+                    "question": "What does Maya report about release?",
+                    "request_id": "team-account",
+                    "mode": "quick_answer",
+                    "understanding_context": {"owner_object_id": str(company.object_id)},
+                },
+            )
             for _ in range(100):
-                if response.status_code != 202:break
-                await asyncio.sleep(.05);response=await c.get("/ask/product-ask:team-account")
-            assert response.status_code==200,response.text
+                if response.status_code != 202:
+                    break
+                await asyncio.sleep(0.05)
+                response = await c.get("/ask/product-ask:team-account")
+            assert response.status_code == 200, response.text
             saved.append(response.json())
+
     asyncio.run(ask_original())
+
     async def reply(c):
         cards = (await c.get("/human-questions")).json()["items"]
         saved = await c.post(
@@ -410,16 +461,20 @@ def test_named_team_save_worker_read_and_restart(connection_factory, tenant, ins
     assert model.calls == 2 and model.learning.calls == 2
     with connection_factory() as c:
         assert c.execute("SELECT count(*) FROM semantic_runs.investigations").fetchone() == (1,)
-    calls_before=reader.calls
+    calls_before = reader.calls
+
     async def read_historical():
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=reading_http),base_url="http://test") as c:
-            result=await c.get("/ask/product-ask:team-account")
-            assert result.status_code==200,result.text
-            assert result.json()["segments"]==saved[0]["segments"]
-            assert reader.calls==calls_before
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=reading_http), base_url="http://test"
+        ) as c:
+            result = await c.get("/ask/product-ask:team-account")
+            assert result.status_code == 200, result.text
+            assert result.json()["segments"] == saved[0]["segments"]
+            assert reader.calls == calls_before
+
     asyncio.run(read_historical())
     # Same immutable intake/review receipts are recovered without invoking another provider.
-    worker2, loop2 = install_processing(
+    _worker2, loop2 = install_processing(
         connection_factory,
         config,
         model=model,

@@ -49,15 +49,11 @@ def test_checkpoint_restart_and_capture_lookup_are_exact(
         captured_at=NOW,
     )
     successor = initial.model_copy(update={"kind": "discovery", "page_number": 1})
-    store = PostgresMiroCheckpointStore(
-        connection_factory, authority, now=lambda: NOW
-    )
+    store = PostgresMiroCheckpointStore(connection_factory, authority, now=lambda: NOW)
 
     assert store.initialize(initial) == initial
     store.advance(initial, successor)
-    restarted = PostgresMiroCheckpointStore(
-        connection_factory, authority, now=lambda: NOW
-    )
+    restarted = PostgresMiroCheckpointStore(connection_factory, authority, now=lambda: NOW)
     assert restarted.current(initial.run_id) == successor
 
     resource_id = miro_checkpoint_resource_id_v1(initial)
@@ -88,11 +84,7 @@ def test_checkpoint_restart_and_capture_lookup_are_exact(
 
     done = successor.model_copy(update={"kind": "done", "page_number": 2})
     restarted.advance(successor, done)
-    assert restarted.restart_if_due(
-        initial.run_id, now=NOW + timedelta(minutes=4)
-    ) == done
-    next_run = restarted.restart_if_due(
-        initial.run_id, now=NOW + timedelta(minutes=5)
-    )
+    assert restarted.restart_if_due(initial.run_id, now=NOW + timedelta(minutes=4)) == done
+    next_run = restarted.restart_if_due(initial.run_id, now=NOW + timedelta(minutes=5))
     assert next_run.kind == "context"
     assert next_run.captured_at == NOW + timedelta(minutes=5)

@@ -26,17 +26,28 @@ class BudgetAuthor(OneNativeAuthor):
 
     def recorded_transport(self, command, prompt, workspace, timeout, **kwargs):
         result = super().transport(
-            command, prompt, workspace, timeout, kwargs["child_environment"], kwargs["abort"],
+            command,
+            prompt,
+            workspace,
+            timeout,
+            kwargs["child_environment"],
+            kwargs["abort"],
         )
-        kwargs["diagnostic_sink"]({
-            "event": "provider_completed", "usage": {"input_tokens": 0},
-        })
+        kwargs["diagnostic_sink"](
+            {
+                "event": "provider_completed",
+                "usage": {"input_tokens": 0},
+            }
+        )
         return result
 
 
 @pytest.mark.parametrize("mode", ["atomic", "shared", "rebased"])
 def test_known_unaffordable_fresh_contact_does_no_source_or_state_preparation(
-    connection_factory, tenant, monkeypatch, mode,
+    connection_factory,
+    tenant,
+    monkeypatch,
+    mode,
 ):
     app, ids, viewer, _, _ = _case(connection_factory, tenant)
     budget = _budget("calls")
@@ -46,7 +57,10 @@ def test_known_unaffordable_fresh_contact_does_no_source_or_state_preparation(
         model.supports_identity_selectors = False
     model._stage_preflight = lambda stage: budget.require_calls(1, stage)
     runner = SharedIdentityBatchRunner(
-        app, model, CONFIG, execution_mode="rebased" if mode == "rebased" else "native",
+        app,
+        model,
+        CONFIG,
+        execution_mode="rebased" if mode == "rebased" else "native",
     )
 
     def forbidden(*args, **kwargs):
@@ -68,7 +82,10 @@ def test_known_unaffordable_fresh_contact_does_no_source_or_state_preparation(
 
 @pytest.mark.parametrize("interrupt", [False, True], ids=["ordinary", "saved-candidate"])
 def test_one_admitted_native_contact_corrects_and_cold_recovers_with_exhausted_budget(
-    connection_factory, tenant, tmp_path, interrupt,
+    connection_factory,
+    tenant,
+    tmp_path,
+    interrupt,
 ):
     app, ids, viewer, _, _ = _case(connection_factory, tenant, correction=True)
     model = BudgetAuthor(tmp_path / "ledger", correction=True)
@@ -92,8 +109,12 @@ def test_one_admitted_native_contact_corrects_and_cold_recovers_with_exhausted_b
     finally:
         model.ledger.close()
 
-    resumed = AskCalls(tmp_path / "ledger", calls=1, resume=True,
-                       runner=lambda *a, **k: pytest.fail("Recovery contacted a provider"))
+    resumed = AskCalls(
+        tmp_path / "ledger",
+        calls=1,
+        resume=True,
+        runner=lambda *a, **k: pytest.fail("Recovery contacted a provider"),
+    )
     try:
         cold = _cold(connection_factory)
         cold.model._stage_preflight = resumed.stage_preflight
@@ -111,7 +132,10 @@ def test_one_admitted_native_contact_corrects_and_cold_recovers_with_exhausted_b
 
 
 def test_rejected_contact_and_durable_retry_refuse_before_rebuilding_context(
-    connection_factory, tenant, tmp_path, monkeypatch,
+    connection_factory,
+    tenant,
+    tmp_path,
+    monkeypatch,
 ):
     app, ids, viewer, _, _ = _case(connection_factory, tenant)
     model = BudgetAuthor(tmp_path / "ledger", correction=False)
@@ -130,10 +154,13 @@ def test_rejected_contact_and_durable_retry_refuse_before_rebuilding_context(
 
     def reject(*args, **kwargs):
         rejected.append(True)
-        raise _AtomicJointRejected({
-            "code": "joint_response_invalid", "error": "Explicitly correct the rejected row",
-            "targets": [{"path": "/response/goal_updates/0", "kind": "goal_row"}],
-        })
+        raise _AtomicJointRejected(
+            {
+                "code": "joint_response_invalid",
+                "error": "Explicitly correct the rejected row",
+                "targets": [{"path": "/response/goal_updates/0", "kind": "goal_row"}],
+            }
+        )
 
     monkeypatch.setattr(_BatchSession, "turn", guarded_turn)
     monkeypatch.setattr(app.retrieval, "bootstrap", guarded_bootstrap)
@@ -158,15 +185,18 @@ def test_rejected_contact_and_durable_retry_refuse_before_rebuilding_context(
         with pytest.raises(ConversationAllowanceExceeded):
             cold.run(viewer, ids)
         assert resumed.budget.snapshot() == spent
-        assert cold.sessions.load(tenant, batch_id)["recovery"]["state_draft"] == (
-            recovery["state_draft"]
+        assert (
+            cold.sessions.load(tenant, batch_id)["recovery"]["state_draft"]
+            == (recovery["state_draft"])
         )
     finally:
         resumed.close()
 
 
 def test_rebased_unanswered_resume_refuses_before_preparing_saved_workspace(
-    connection_factory, tenant, monkeypatch,
+    connection_factory,
+    tenant,
+    monkeypatch,
 ):
     app, ids, viewer, _, _ = _case(connection_factory, tenant)
     budget = ConversationBudget(calls=1, input_bytes=1_000_000, input_tokens=1000)
@@ -179,17 +209,29 @@ def test_rebased_unanswered_resume_refuses_before_preparing_saved_workspace(
         contacts.append(ordinal)
         body = json.loads(rendered.split("\nCURRENT REBASED TURN\n", 1)[1])
         workspace = body["workspace"]
-        budget.observe({
-            "event": "provider_completed", "ordinal": ordinal, "usage": {"input_tokens": 0},
-        })
+        budget.observe(
+            {
+                "event": "provider_completed",
+                "ordinal": ordinal,
+                "usage": {"input_tokens": 0},
+            }
+        )
         return {
             "expected_revision": workspace["revision"],
             "expected_digest": workspace["context_digest"],
             "working_account": "Compare the existing project before updating its State.",
-            "open_needs": [], "pin_requests": [],
-            "actions": [{"kind": "identity_lookup", "arguments_json": json.dumps({
-                "sources": [{"source": "S1", "names": ["Project Lantern"]}],
-            })}],
+            "open_needs": [],
+            "pin_requests": [],
+            "actions": [
+                {
+                    "kind": "identity_lookup",
+                    "arguments_json": json.dumps(
+                        {
+                            "sources": [{"source": "S1", "names": ["Project Lantern"]}],
+                        }
+                    ),
+                }
+            ],
         }
 
     model.rebased_identity_turn = author
