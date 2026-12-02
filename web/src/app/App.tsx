@@ -4,6 +4,7 @@ import { AskConversation, type ConversationEntry } from "./AskConversation";
 import { privateWritingIdentity, sessionIdentity } from "../api/session";
 import { HomeReplyHandoff, HomeWorkAttention } from "./HomeWorkAttention";
 import { WorkHub } from "./WorkHub";
+import { InvoicePilot } from "./InvoicePilot";
 import { isAssignment } from "./WorkAssignment";
 import { CapabilityRequests, type PreparedRequest } from "./CapabilityRequests";
 import { RuntimeSettingsDialog } from "./RuntimeSettings";
@@ -20,7 +21,7 @@ import type {
   WorkFrame,
   ProductSession,
 } from "../model";
-import { resetIdentityNavigation, useUI } from "../state/ui";
+import { resetIdentityNavigation, useUI, type ProductSection } from "../state/ui";
 import {
   ApiError,
   api,
@@ -770,7 +771,7 @@ function ProductApp() {
     ui.setAskOpen(false);
     ui.openWork(id);
   };
-  const openMainView = (section: "home" | "goals" | "work" | "requests") => {
+  const openMainView = (section: ProductSection) => {
     removeThreadBookmark();
     rememberConversation();
     setConversationEntry(undefined);
@@ -2051,6 +2052,9 @@ function ProductApp() {
           <span className="company-name">{companyName}</span>
           {!writes &&
             !session.data?.operations?.capability_requests &&
+            !session.data?.operations?.invoice_import &&
+            !session.data?.operations?.invoice_review &&
+            !session.data?.operations?.invoice_reconcile &&
             !session.data?.operations?.work && !session.data?.operations?.feedback && (
               <small className="brief-scope-note">
                 Saved view · changes unavailable
@@ -2111,6 +2115,15 @@ function ProductApp() {
           )}
           {session.data?.operations?.decisions_navigation && (
             <a href="/?home=decisions">Decisions</a>
+          )}
+          {session.data?.operations?.invoices && (
+            <button
+              aria-current={ui.section === "invoices" && !ui.utility && !showingAnswer ? "page" : undefined}
+              className={ui.section === "invoices" && !ui.utility && !showingAnswer ? "active" : ""}
+              onClick={() => openMainView("invoices")}
+            >
+              Invoices
+            </button>
           )}
           {session.data?.operations?.capability_requests && (
             <button
@@ -3093,16 +3106,36 @@ function ProductApp() {
             />
           </div>
         )}
+      {ui.section === "invoices" && session.data?.operations?.invoices && (
+        <div className={`home-surface ${showingAnswer || conversationEntry || openingSavedAnswer || ui.utility ? "workspace-hidden" : ""}`}>
+          <InvoicePilot
+            identity={sessionIdentity(session.data)}
+            canImport={Boolean(session.data.operations.invoice_import)}
+            canReview={Boolean(session.data.operations.invoice_review)}
+            onOpenWork={session.data.operations.invoice_reconcile ? openWork : undefined}
+            onAsk={
+              canAsk && canRunWork
+                ? (instruction) => openConversation({
+                    question: instruction,
+                    title: "Invoice reconciliation",
+                    returnLabel: "Invoices",
+                  })
+                : undefined
+            }
+          />
+        </div>
+      )}
       {!showingAnswer &&
         !ui.inspectorOpen &&
         !ui.utility &&
         ((ui.section === "work" && !canRunWork && !canBrowseWork) ||
           (ui.section === "requests" &&
-            !session.data?.operations?.capability_requests)) && (
+            !session.data?.operations?.capability_requests) ||
+          (ui.section === "invoices" && !session.data?.operations?.invoices)) && (
           <main className="goal-home" aria-label="Feature unavailable">
             <div className="goal-home-inner">
               <h1>
-                {ui.section === "work" ? "Work" : "Delivery requests"} isn’t
+                {ui.section === "work" ? "Work" : ui.section === "invoices" ? "Invoices" : "Delivery requests"} isn’t
                 available in this workspace
               </h1>
               <p className="brief-scope-note">
@@ -3126,7 +3159,7 @@ function ProductApp() {
         </main>
       )}
       <div
-        className={`home-surface ${ui.section === "requests" || ui.section === "work" || ui.inspectorOpen || showingAnswer || openingSavedAnswer || ui.utility === "notifications" ? "workspace-hidden" : ""}`}
+        className={`home-surface ${ui.section === "requests" || ui.section === "work" || ui.section === "invoices" || ui.inspectorOpen || showingAnswer || openingSavedAnswer || ui.utility === "notifications" ? "workspace-hidden" : ""}`}
       >
         <div
           className={`home-surface ${ui.section !== "home" ? "workspace-hidden" : ""}`}

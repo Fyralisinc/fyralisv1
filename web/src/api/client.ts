@@ -236,13 +236,16 @@ export async function request<T>(
       throw new ApiError(401, "session_changed");
     return request<T>(path, init, false);
   }
-  // Only this native correction contract exposes public guidance in `detail`.
-  // Other exception details and raw validation dumps are not browser messages.
+  // Native correction contracts allow public guidance in `detail`.
   const workflowCorrection =
     response.status === 422 &&
     /^\/workflows\/authoring\/[^/]+\/commands$/.test(path) &&
     body.error === "workflow_needs_correction";
-  const correctionMessage = workflowCorrection
+  const invoiceCorrection =
+    response.status === 422 &&
+    path === "/invoices/import" &&
+    body.error === "invoice_needs_correction";
+  const correctionMessage = workflowCorrection || invoiceCorrection
     ? typeof body.detail === "string" &&
       body.detail.trim().length > 0 &&
       body.detail.length <= 2000 &&
@@ -250,7 +253,9 @@ export async function request<T>(
         body.detail,
       )
       ? body.detail.trim()
-      : "Review the named inputs and current example revisions before trying again."
+      : invoiceCorrection
+        ? "Review the ERP export and its Finance control total."
+        : "Review the named inputs and current example revisions before trying again."
     : undefined;
   if (!response.ok)
     throw new ApiError(

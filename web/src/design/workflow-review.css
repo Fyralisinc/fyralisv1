@@ -290,6 +290,55 @@
 .workflow-reviewed-approach[open] > summary {
   margin-bottom: 8px;
 }
+.invoice-qualification-form :is(form, fieldset),
+.workflow-review .invoice-qualification-form label {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.invoice-qualification-form form > button,
+.invoice-qualification-form fieldset > button,
+.invoice-qualification-row > button {
+  justify-self: start;
+}
+.invoice-qualification-form select {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.invoice-qualification-form select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.invoice-qualification-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.invoice-qualification-row > button {
+  grid-column: 1 / -1;
+}
+.invoice-qualification-result h5 {
+  margin: 8px 0 0;
+}
+.invoice-qualification-result :is(ul, dl, dd) {
+  margin: 0;
+}
+.invoice-qualification-result dl > div {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 8px;
+}
+.invoice-qualification-result dt {
+  color: var(--muted);
+}
 .workflow-review .workflow-correction label,
 .workflow-review .workflow-save label,
 .workflow-review .workflow-correction legend {

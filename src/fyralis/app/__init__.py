@@ -28,6 +28,7 @@ from fyralis.app.capability_requests import (
 )
 from fyralis.app.company_work_installation import CompanyWorkInstallation
 from fyralis.app.invoice_exports import InvoiceExports
+from fyralis.app.jagadamba_reconciliation import ReconciliationQuery
 from fyralis.app.compose import (
     RuntimeApplication,
     compose_runtime,
@@ -171,6 +172,7 @@ __all__ = [
     "CapabilityReviewCommand",
     "CompanyWorkInstallation",
     "InvoiceExports",
+    "ReconciliationQuery",
     "ConditionEvidenceObserver",
     "ConditionProbe",
     "ConditionReading",

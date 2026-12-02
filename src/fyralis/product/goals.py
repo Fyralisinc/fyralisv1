@@ -2894,6 +2894,7 @@ class ProductGoalApiHttpApp:
         ask_enabled: bool = True,
         invoice_access: InvoiceAccess | None = None,
         invoice_review: Any = None,
+        invoice_reconciliation: Any = None,
     ) -> None:
         self._legacy = GoalApiHttpApp(runtime, bearer_secret=bearer_secret, policy=policy)
         from fyralis.product.runtime_settings import ProductRuntimeSettingsHttpApp
@@ -2916,7 +2917,8 @@ class ProductGoalApiHttpApp:
             from fyralis.product.invoices import ProductInvoiceHttpApp
 
             self._invoices = ProductInvoiceHttpApp(
-                installation.artifacts, self._legacy.authenticate, invoice_access
+                installation.artifacts, self._legacy.authenticate, invoice_access,
+                reconciliation=invoice_reconciliation,
             )
         self._work.context = (
             (
@@ -3220,6 +3222,7 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
         release_id: str | None = None,
         invoice_access: InvoiceAccess | None = None,
         invoice_review: Any = None,
+        invoice_reconciliation: Any = None,
     ) -> None:
         operations, owner_options = product_availability(runtime, policy)
         if runtime.runtime_settings is not None:
@@ -3234,6 +3237,7 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
                 invoices=True,
                 invoice_import=invoice_access == "import",
                 invoice_review=invoice_review is not None,
+                invoice_reconcile=invoice_reconciliation is not None,
                 goal_create=False,
             )
         capability_options: tuple[dict[str, str], ...] = ()
@@ -3252,6 +3256,7 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
             ProductGoalApiHttpApp(
                 runtime, bearer_secret=bearer_secret, policy=policy, ask_enabled=operations["ask"],
                 invoice_access=invoice_access, invoice_review=invoice_review,
+                invoice_reconciliation=invoice_reconciliation,
             ),
             bearer_secret=bearer_secret,
             origin=origin,

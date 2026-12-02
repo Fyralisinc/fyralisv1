@@ -7,6 +7,7 @@ export const workResources = {
   tools: "Run a tool",
 } as const;
 export type WorkResource = keyof typeof workResources;
+export type ProductSection = "home" | "goals" | "requests" | "work" | "invoices";
 
 export function workResourceHref(resource?: WorkResource, workId?: string) {
   const url = new URL(window.location.href);
@@ -29,9 +30,11 @@ function locationState() {
         ? ("work" as const)
         : params.get("view") === "requests"
           ? ("requests" as const)
-          : params.get("view") === "company"
-            ? ("goals" as const)
-            : ("home" as const),
+          : params.get("view") === "invoices"
+            ? ("invoices" as const)
+            : params.get("view") === "company"
+              ? ("goals" as const)
+              : ("home" as const),
     workResource: params.get("view") === "work" && resource && Object.hasOwn(workResources, resource) ? resource as WorkResource : undefined,
     selectedGoalId,
     homeFilter:
@@ -48,7 +51,7 @@ function locationState() {
 }
 
 function navigate(
-  section: "home" | "goals" | "requests" | "work",
+  section: ProductSection,
   goalId?: string,
   workId?: string,
   homeFilter: "all" | "decisions" = "all",
@@ -61,6 +64,7 @@ function navigate(
   else url.searchParams.delete("home");
   if (section === "work") url.searchParams.set("view", "work");
   else if (section === "requests") url.searchParams.set("view", "requests");
+  else if (section === "invoices") url.searchParams.set("view", "invoices");
   else if (section === "goals") url.searchParams.set("view", "company");
   else url.searchParams.delete("view");
   if (section === "work" && workId) url.searchParams.set("work", workId);
@@ -71,7 +75,7 @@ function navigate(
 }
 
 interface UIState {
-  section: "home" | "goals" | "requests" | "work";
+  section: ProductSection;
   homeFilter: "all" | "decisions";
   setHomeFilter: (filter: "all" | "decisions") => void;
   selectedGoalId?: string;
@@ -83,7 +87,7 @@ interface UIState {
   selectedDecisionId?: string;
   utility?: "scenarios" | "delegations" | "notifications";
   selectGoal: (goalId?: string) => void;
-  setSection: (section: "home" | "goals" | "requests" | "work") => void;
+  setSection: (section: ProductSection) => void;
   selectWork: (workId?: string) => void;
   openWork: (workId: string) => void;
   setAskOpen: (open: boolean) => void;

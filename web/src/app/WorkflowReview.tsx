@@ -11,6 +11,10 @@ import {
 } from "../api/workflows";
 import { workApi, type ArtifactRef } from "../api/work";
 import { WorkReceipt } from "./WorkReceipt";
+import {
+  InvoiceQualificationComparison,
+  InvoiceQualificationForm,
+} from "./InvoiceQualification";
 import { PreparationFields } from "./PreparationFields";
 import { useGoalDraft } from "./GoalDrafts";
 import "../design/workflow-review.css";
@@ -799,6 +803,14 @@ export function WorkflowReview({
     !workflow.feedback.length &&
     review.draft_digest === draft?.digest &&
     !writingNeedsReview;
+  const invoiceBinding = workflow.invoice_qualification;
+  const invoiceQualification = invoiceBinding?.invoice_slot && invoiceBinding.output_slot
+    ? {
+        invoice_slot: invoiceBinding.invoice_slot,
+        output_slot: invoiceBinding.output_slot,
+        resource_id: invoiceBinding.resource_id,
+      }
+    : undefined;
   const canSave =
     workflow.can_promote &&
     !disabled &&
@@ -807,6 +819,7 @@ export function WorkflowReview({
     workflow.trial_work?.status === "completed" &&
     !!workflow.trial_work_id &&
     !!workflow.review_digest &&
+    !workflow.qualification_differences?.length &&
     (workflow.qualification_status === "completed" ||
       (!workflow.qualification_status && !workflow.requires_qualification_case)) &&
     !!reuseScope.trim() &&
@@ -1496,9 +1509,38 @@ export function WorkflowReview({
             <button type="button" disabled={disabled} onClick={() => command("advance")}>Recover independent case</button>
           )}
           {workflow.qualification_issue_error && <p role="alert">{workflow.qualification_issue_error}</p>}
+          {workflow.invoice_qualification && (
+            <InvoiceQualificationComparison
+              expectation={workflow.qualification_expectation}
+              differences={workflow.qualification_differences}
+            />
+          )}
           {workflow.can_author && workflow.can_promote &&
             (!workflow.qualification_status || ["completed", "failed", "cancelled"].includes(workflow.qualification_status)) && (
-              <QualificationCase key={identity} workflow={workflow} disabled={disabled || writingNeedsReview} submit={(payload) => command("qualify_case", payload)} />
+              workflow.invoice_qualification ? (
+                workflow.qualification_expectation ? (
+                  workflow.qualification_status !== "completed" && (
+                    <button
+                      type="button"
+                      disabled={disabled || writingNeedsReview}
+                      onClick={() => command("qualify_case", {})}
+                    >
+                      Rerun independent case
+                    </button>
+                  )
+                ) : invoiceQualification ? (
+                  <InvoiceQualificationForm
+                    key={identity}
+                    binding={invoiceQualification}
+                    disabled={disabled || writingNeedsReview}
+                    submit={(payload) => command("qualify_case", payload)}
+                  />
+                ) : (
+                  <p>The reviewed method needs a selectable invoice and report output before validation.</p>
+                )
+              ) : (
+                <QualificationCase key={identity} workflow={workflow} disabled={disabled || writingNeedsReview} submit={(payload) => command("qualify_case", payload)} />
+              )
             )}
           <label>
             Use this method when
@@ -1546,8 +1588,9 @@ export function WorkflowReview({
       )}
       {workflow.phase === "reusable" && (
         <p className="workflow-saved">
-          This exact method is available for applicable future requests. New
-          work gets its own inputs and permissions.
+          {invoiceBinding && workflow.method
+            ? `Version ${workflow.method.capability_version} is available for future invoice requests.`
+            : "This exact method is available for applicable future requests. New work gets its own inputs and permissions."}
         </p>
       )}
       {pending && !busy && (

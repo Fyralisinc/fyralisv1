@@ -86,6 +86,12 @@ export type WorkflowPhase =
   | "reusable"
   | "blocked"
   | "cancelled";
+export type InvoiceQualificationRow = {
+  line_id: string;
+  gap: string;
+  unit: string;
+  receipt_ids: string[];
+};
 export type WorkflowProjection = {
   format_version: 1;
   authoring_id: string;
@@ -114,6 +120,22 @@ export type WorkflowProjection = {
   qualification_status?: WorkFrame["status"] | "starting" | null;
   qualification_issue_error?: string | null;
   qualification_work?: WorkFrame | null;
+  invoice_qualification?: {
+    invoice_slot?: string;
+    output_slot?: string;
+    resource_id: string;
+  } | null;
+  qualification_expectation?: {
+    evidence_id: string;
+    digest: string;
+    rows: InvoiceQualificationRow[];
+    invoice_key: string;
+  } | null;
+  qualification_differences?: {
+    line_id: string;
+    expected: InvoiceQualificationRow | null;
+    actual: InvoiceQualificationRow | null;
+  }[] | null;
   requires_qualification_case?: boolean;
   policy?: { scope: string[]; expires_at: string };
   pending_control?: boolean;
@@ -140,6 +162,7 @@ export type WorkflowCommand = {
     values?: Record<string, unknown>;
     scope?: string;
     trial_work_id?: string;
+    invoice_revision?: number;
     expected_artifacts?: {
       resource_id: string;
       artifact_id: string;

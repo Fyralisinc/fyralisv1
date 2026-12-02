@@ -15,6 +15,7 @@ from psycopg import Connection
 from psycopg.types.json import Jsonb
 from pydantic import Field, model_validator
 
+from fyralis.app.workflow_qualification import InvoiceRowDifference
 from fyralis.execution import (
     CapabilityBindingRef,
     PreparationCommand,
@@ -82,6 +83,16 @@ class AuthoringFrame(Contract):
     qualification_trial_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
     qualification_issue_error: str | None = Field(default=None, exclude_if=lambda v: v is None)
     qualification_case: bool = Field(default=False, exclude_if=lambda v: not v)
+    qualification_expectation_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    qualification_expectation_json: str | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    qualification_invoice_labels_json: str | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    qualification_differences: tuple[InvoiceRowDifference, ...] = Field(
+        default=(), exclude_if=lambda v: not v
+    )
     qualification_json: str | None = None
     published_capability_id: str | None = None
     published_capability_version: int | None = None
@@ -103,6 +114,10 @@ class AuthoringFrame(Contract):
             raise ValueError("Review requires exact native proposal and terms custody")
         if (self.approval_reference is None) != (self.approval_revision is None):
             raise ValueError("Trial approval pins both the native reference and journal revision")
+        if (self.qualification_expectation_id is None) != (
+            self.qualification_expectation_json is None
+        ):
+            raise ValueError("Invoice qualification requires its signed immutable expectation")
         return self
 
 
@@ -130,7 +145,7 @@ _FIND_COMMAND = (
 )
 
 
-def _compact_authoring_event(event: dict, origin: dict) -> dict:
+def _compact_authoring_event(event: dict[str, Any], origin: dict[str, Any]) -> dict[str, Any]:
     repeated = {
         key for key in _ORIGIN_FIELDS
         if key in event and canonical_json(event[key]) == canonical_json(origin[key])

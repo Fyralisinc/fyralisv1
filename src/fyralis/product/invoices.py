@@ -8,9 +8,9 @@ from datetime import datetime
 from typing import Any, Literal
 from urllib.parse import parse_qs
 
-from pydantic import Field, ValidationError
+from pydantic import Field, ValidationError, model_validator
 
-from fyralis.app import InvoiceExports
+from fyralis.app import InvoiceExports, ReconciliationQuery
 from fyralis.foundation import Contract
 from fyralis.product.ask import ProductAskHttpApp
 from fyralis.tools import ToolRejected
@@ -28,13 +28,21 @@ class InvoiceUpload(Contract):
     expected_total: str = Field(min_length=1, max_length=64)
     sheet: str | None = Field(default=None, max_length=31)
     expected_revision: int | None = Field(default=None, ge=1)
+    expected_invoice: str | None = Field(default=None, pattern=r"^invoice-[0-9a-f]{64}$")
+
+    @model_validator(mode="after")
+    def revision_target(self):
+        if (self.expected_revision is None) != (self.expected_invoice is None):
+            raise ValueError("Choose the exact invoice and accepted revision to correct")
+        return self
 
 
 class ProductInvoiceHttpApp:
-    def __init__(self, store, authenticate, access: InvoiceAccess):
+    def __init__(self, store, authenticate, access: InvoiceAccess, reconciliation=None):
         self.exports = InvoiceExports(store)
         self.authenticate = authenticate
         self.access = access
+        self.reconciliation = reconciliation
 
     async def __call__(self, scope: Mapping[str, Any], receive, send) -> None:
         reply = ProductAskHttpApp._send
@@ -48,7 +56,21 @@ class ProductInvoiceHttpApp:
             return
         path, method = scope["path"], scope["method"]
         try:
-            if path == "/invoices/import" and method == "POST":
+            if method == "POST" and path.startswith("/invoices/invoice-") and path.endswith(
+                "/reconcile"
+            ):
+                if self.reconciliation is None:
+                    raise PermissionError("Reconciliation requires a Finance session")
+                request_body = await ProductAskHttpApp._body(receive)
+                if request_body is None:
+                    await reply(send, 413, {"error": "request_too_large"})
+                    return
+                query = ReconciliationQuery.model_validate_json(request_body)
+                if path != f"/invoices/{query.invoice}/reconcile":
+                    raise ValueError("Use the invoice selected for reconciliation")
+                result = await asyncio.to_thread(self.reconciliation.start, principal, query)
+                await reply(send, 202, {"work": result.model_dump(mode="json")})
+            elif path == "/invoices/import" and method == "POST":
                 if self.access != "import":
                     raise PermissionError("Invoice import requires an importer session")
                 body = bytearray()
@@ -104,6 +126,7 @@ class ProductInvoiceHttpApp:
             upload.expected_total,
             sheet=upload.sheet,
             expected_revision=upload.expected_revision,
+            expected_invoice=upload.expected_invoice,
         ).model_dump(mode="json")
 
     def _list(self, principal, offset: int, limit: int) -> dict[str, Any]:

@@ -25,11 +25,12 @@ class InvoiceExports:
         *,
         sheet: str | None,
         expected_revision: int | None,
+        expected_invoice: str | None,
     ):
         return jagadamba_invoice.import_invoice_export(
             self.artifacts, principal, jagadamba_invoice.ERP_RESOURCE,
             command_id, content, media_type, expected_total,
-            sheet=sheet, expected_revision=expected_revision,
+            sheet=sheet, expected_revision=expected_revision, expected_invoice=expected_invoice,
         )
 
     def page(self, principal: PrincipalContext, offset: int, limit: int):

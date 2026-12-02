@@ -765,6 +765,8 @@ def preview_host(
                     invoice_writes and method == "POST"
                     and (api_path == "/invoices/import" or re.fullmatch(
                         r"/jagadamba/whatsapp/intake/[^/]+/review", api_path
+                    ) or re.fullmatch(
+                        r"/invoices/invoice-[0-9a-f]{64}/reconcile", api_path
                     ))
                 )
                 and not (
@@ -820,7 +822,7 @@ def preview_host(
                     operations = body.get("operations", {})
                     permitted = {"ask", "understanding", "human_attention", "invoices"}
                     if invoice_writes:
-                        permitted.update(("invoice_import", "invoice_review"))
+                        permitted.update(("invoice_import", "invoice_review", "invoice_reconcile"))
                     if settings_writes:
                         permitted.add("runtime_settings")
                     if feedback_writes:

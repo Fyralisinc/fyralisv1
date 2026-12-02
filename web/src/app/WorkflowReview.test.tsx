@@ -11,6 +11,7 @@ import { useState } from "react";
 import { ApiError } from "../api/client";
 import { workflowsApi, type WorkflowProjection } from "../api/workflows";
 import { workApi, type ArtifactRef } from "../api/work";
+import { invoicesApi } from "../api/invoices";
 import { WorkflowReview } from "./WorkflowReview";
 import { GoalDraftProvider } from "./GoalDrafts";
 
@@ -22,6 +23,7 @@ vi.mock("../api/client", async (importOriginal) => ({
 vi.mock("../api/workflows", () => ({
   workflowsApi: { read: vi.fn(), command: vi.fn() },
 }));
+vi.mock("../api/invoices", () => ({ invoicesApi: { list: vi.fn() } }));
 vi.mock("../api/work", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../api/work")>()),
   workApi: { context: vi.fn(), index: vi.fn(), preview: vi.fn() },
@@ -186,8 +188,9 @@ function availableReport() {
 }
 
 async function mount(initial = ready) {
-  render(<WorkflowReview initial={initial} actorId="employee-1" />);
+  const view = render(<WorkflowReview initial={initial} actorId="employee-1" />);
   await screen.findByRole("heading", { name: "Supplier exceptions" });
+  return view;
 }
 
 it("keeps a proposal validation failure calm and explicitly revises the same saved plan", async () => {
@@ -647,6 +650,124 @@ it("records a fresh input and independent output before enabling publication", a
     }),
   ));
   expect(screen.getByRole("button", { name: "Use this method next time" })).toBeDisabled();
+});
+
+it("submits independent invoice rows, shows a blocked save, and retries the saved expectation", async () => {
+  const completed: WorkflowProjection = {
+    ...ready,
+    revision: 7,
+    phase: "save_review",
+    requires_qualification_case: true,
+    invoice_qualification: {
+      invoice_slot: "invoice",
+      output_slot: "output_id",
+      resource_id: "invoice-reports",
+    },
+    values: { invoice: "accepted-A" },
+    trial_work_id: "trial-1",
+    trial_work: {
+      request: { command_id: "trial-1", outcome: "Prepare the report" },
+      status: "completed",
+      version: 1,
+      wait: null,
+      pending: null,
+      messages: [],
+      results: [],
+    },
+  };
+  const invoice = {
+    key: "synthetic/supplier/B",
+    invoice_id: "INV-B",
+    supplier_id: "Supplier",
+    plant_id: "Plant",
+    revision: { ...report, resource_id: "erp-invoices", artifact_id: "accepted-B" },
+  };
+  const expected = {
+    line_id: "B-1",
+    gap: "2.0",
+    unit: "t",
+    receipt_ids: ["B-R1", "B-R2"],
+  };
+  const extra = { ...expected, line_id: "B-2", gap: "1.0", receipt_ids: ["B-R3"] };
+  const reviewed: WorkflowProjection = {
+    ...completed,
+    revision: 8,
+    qualification_status: "completed",
+    qualification_expectation: {
+      evidence_id: "expectation-B",
+      digest: "b".repeat(64),
+      invoice_key: invoice.key,
+      rows: [expected],
+    },
+  };
+  const compared: WorkflowProjection = {
+    ...reviewed,
+    revision: 9,
+    qualification_differences: [{ line_id: "B-2", expected: null, actual: extra }],
+  };
+  const afterCorrection: WorkflowProjection = {
+    ...completed,
+    revision: 10,
+    review_digest: "corrected-digest",
+    qualification_expectation: reviewed.qualification_expectation,
+  };
+  vi.mocked(invoicesApi.list).mockResolvedValue({ invoices: [invoice], next_offset: null });
+  vi.mocked(workflowsApi.read).mockResolvedValue({ workflow: completed });
+  vi.mocked(workflowsApi.command)
+    .mockResolvedValueOnce({ workflow: reviewed })
+    .mockResolvedValueOnce({ workflow: compared })
+    .mockResolvedValueOnce({ workflow: { ...afterCorrection, revision: 11, qualification_status: "completed" } })
+    .mockResolvedValueOnce({
+      workflow: {
+        ...afterCorrection,
+        revision: 12,
+        phase: "reusable",
+        method: { capability_id: "invoice-exceptions", capability_version: 1, binding_version: 1 },
+      },
+    });
+  const view = await mount(completed);
+  expect(screen.getByRole("button", { name: "Use this method next time" })).toBeDisabled();
+  fireEvent.click(screen.getByText("Set up an independent case"));
+  await screen.findByRole("option", { name: "INV-B · Supplier · Plant" });
+  fireEvent.change(screen.getByLabelText("Independent invoice"), { target: { value: invoice.key } });
+  fireEvent.change(screen.getByLabelText("Expected invoice line"), { target: { value: "B-1" } });
+  fireEvent.change(screen.getByLabelText("Expected quantity"), { target: { value: "2.0" } });
+  fireEvent.change(screen.getByLabelText("Expected receipt IDs"), { target: { value: "B-R1, B-R2" } });
+  fireEvent.click(screen.getByRole("button", { name: "Run independent case" }));
+  await screen.findByRole("region", { name: "Saved independent expectation" });
+  const issued = vi.mocked(workflowsApi.command).mock.calls[0][1];
+  expect(issued.operation).toBe("qualify_case");
+  expect(issued.payload.invoice_revision).toBe(invoice.revision.logical_revision);
+  expect(issued.payload.values?.invoice).toBe("accepted-B");
+  expect(issued.payload.expected_artifacts).toEqual([{
+    resource_id: "invoice-reports",
+    artifact_id: issued.payload.values?.output_id,
+    format: "json",
+    expected_json: JSON.stringify([expected]),
+  }]);
+  fireEvent.click(screen.getByRole("button", { name: "Use this method next time" }));
+  const comparison = await screen.findByRole("region", { name: "Independent case comparison" });
+  expect(within(comparison).getByText("Line B-2")).toBeVisible();
+  expect(within(comparison).getByText("No expected line")).toBeVisible();
+  expect(within(comparison).getByText("1.0 t · B-R3")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Use this method next time" })).toBeDisabled();
+
+  vi.mocked(workflowsApi.read).mockResolvedValue({ workflow: afterCorrection });
+  // A fresh saved review after the corrected A trial must still have the same B expectation.
+  view.unmount();
+  await mount(afterCorrection);
+  fireEvent.click(screen.getByRole("button", { name: "Rerun independent case" }));
+  await waitFor(() => expect(workflowsApi.command).toHaveBeenLastCalledWith(
+    "workflow/1",
+    expect.objectContaining({
+      operation: "qualify_case",
+      target_digest: "corrected-digest",
+      payload: {},
+    }),
+  ));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Use this method next time" })).toBeEnabled());
+  fireEvent.click(screen.getByRole("button", { name: "Use this method next time" }));
+  expect(await screen.findByText("Version 1 is available for future invoice requests.")).toBeVisible();
 });
 
 it("requires a new review for changed future scope instead of saving beyond the trial", async () => {
