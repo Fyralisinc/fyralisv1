@@ -68,6 +68,14 @@ class GoalPursuitFailure(Contract):
     recovery: Literal["correct", "replan"] | None = None
 
 
+class GoalPursuitAuthorityError(PermissionError):
+    """A current admission check with a safe, actionable status for Work."""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.error_code = "pursuit_authority_" + code
+
+
 class GoalWorkRetirement(Contract):
     kind: Literal["native_work_retirement"] = "native_work_retirement"
     record_role: Literal["execution_record"] = "execution_record"

@@ -54,6 +54,7 @@ from fyralis.foundation import (
 )
 from fyralis.product.artifacts import ProductArtifactHttpApp
 from fyralis.product.ask import ProductAskHttpApp
+from fyralis.product.invoices import InvoiceAccess
 from fyralis.product.availability import product_availability
 from fyralis.product.changes import ProductChangeReader
 from fyralis.product.demonstrations import ProductDemonstrationHttpApp
@@ -2891,6 +2892,8 @@ class ProductGoalApiHttpApp:
         bearer_secret: SecretStr,
         policy: GoalHostPolicy,
         ask_enabled: bool = True,
+        invoice_access: InvoiceAccess | None = None,
+        invoice_review: Any = None,
     ) -> None:
         self._legacy = GoalApiHttpApp(runtime, bearer_secret=bearer_secret, policy=policy)
         from fyralis.product.runtime_settings import ProductRuntimeSettingsHttpApp
@@ -2905,6 +2908,16 @@ class ProductGoalApiHttpApp:
         )
         self._work = ProductWorkHttpApp(runtime.work, authenticate=self._legacy.authenticate)
         installation = runtime.work_installation
+        self._invoice_review = invoice_review
+        self._invoices = None
+        if invoice_access is not None:
+            if installation is None:
+                raise ValueError("Invoice access requires the native Work installation")
+            from fyralis.product.invoices import ProductInvoiceHttpApp
+
+            self._invoices = ProductInvoiceHttpApp(
+                installation.artifacts, self._legacy.authenticate, invoice_access
+            )
         self._work.context = (
             (
                 lambda p: {
@@ -2916,10 +2929,20 @@ class ProductGoalApiHttpApp:
             else None
         )
         self._work.improvement = installation.read_improvement if installation else None
+        upload = installation.upload if installation else None
+        if invoice_access is not None:
+            from fyralis.app import InvoiceExports
+
+            def invoice_profile_upload(p, args, raw):
+                if args.resource_id in InvoiceExports.managed_resources:
+                    raise PermissionError("Use the invoice import or approved report operation")
+                return installation.upload(p, args, raw)
+
+            upload = invoice_profile_upload
         self._artifacts = ProductArtifactHttpApp(
             installation.artifacts if installation else None,
             authenticate=self._legacy.authenticate,
-            upload=installation.upload if installation else None,
+            upload=upload,
             capture=installation.capture if installation else None,
             authorize_read=installation.authorize_artifact_read if installation else None,
         )
@@ -3067,6 +3090,24 @@ class ProductGoalApiHttpApp:
     ) -> None:
         path = str(scope.get("path", ""))
         parts = path.strip("/").split("/")
+        if scope["type"] == "http" and self._invoices is not None:
+            if path == "/invoices" or path.startswith("/invoices/"):
+                await self._invoices(scope, receive, send)
+                return
+            if path.startswith("/jagadamba/whatsapp/intake") and self._invoice_review is not None:
+                headers = {
+                    key.decode("latin-1").lower(): value.decode("latin-1")
+                    for key, value in scope.get("headers", ())
+                }
+                principal = self._legacy.authenticate(headers)
+                if principal is None:
+                    await ProductAskHttpApp._send(send, 401, {"error": "authentication_required"})
+                    return
+                if await self._invoice_review.handle(scope, receive, send, principal):
+                    return
+            if scope.get("method") in {"POST", "PUT", "PATCH", "DELETE"} and parts[0] == "goals":
+                await ProductAskHttpApp._send(send, 403, {"error": "goal_actions_unavailable"})
+                return
         if scope["type"] == "http" and path == "/runtime-settings":
             await self._settings(scope, receive, send)
             return
@@ -3177,6 +3218,8 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
         direct_local_access: bool = False,
         require_session_context: bool = False,
         release_id: str | None = None,
+        invoice_access: InvoiceAccess | None = None,
+        invoice_review: Any = None,
     ) -> None:
         operations, owner_options = product_availability(runtime, policy)
         if runtime.runtime_settings is not None:
@@ -3186,6 +3229,13 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
                 name: permitted and operation_availability.get(name, permitted)
                 for name, permitted in operations.items()
             }
+        if invoice_access is not None:
+            operations.update(
+                invoices=True,
+                invoice_import=invoice_access == "import",
+                invoice_review=invoice_review is not None,
+                goal_create=False,
+            )
         capability_options: tuple[dict[str, str], ...] = ()
         if (
             operations.get("capability_requests")
@@ -3199,8 +3249,10 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
                     {"object_id": str(provider.object_id), "name": provider.canonical_name},
                 )
         super().__init__(
-            ProductGoalApiHttpApp(runtime, bearer_secret=bearer_secret, policy=policy,
-                                  ask_enabled=operations["ask"]),
+            ProductGoalApiHttpApp(
+                runtime, bearer_secret=bearer_secret, policy=policy, ask_enabled=operations["ask"],
+                invoice_access=invoice_access, invoice_review=invoice_review,
+            ),
             bearer_secret=bearer_secret,
             origin=origin,
             secure_cookie=secure_cookie,

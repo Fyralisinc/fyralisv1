@@ -657,6 +657,7 @@ def preview_host(
     company_writes: bool = False,
     work_reads: bool = False,
     work_writes: bool = False,
+    invoice_writes: bool = False,
     settings_writes: bool = False,
     feedback_writes: bool = False,
     human_report_writes: bool = False,
@@ -761,6 +762,12 @@ def preview_host(
                 not company_writes
                 and not admitted_work_write
                 and not (
+                    invoice_writes and method == "POST"
+                    and (api_path == "/invoices/import" or re.fullmatch(
+                        r"/jagadamba/whatsapp/intake/[^/]+/review", api_path
+                    ))
+                )
+                and not (
                     human_report_writes
                     and method == "POST"
                     and (
@@ -811,7 +818,9 @@ def preview_host(
                         b"".join(message.get("body", b"") for message in messages[1:])
                     )
                     operations = body.get("operations", {})
-                    permitted = {"ask", "understanding", "human_attention"}
+                    permitted = {"ask", "understanding", "human_attention", "invoices"}
+                    if invoice_writes:
+                        permitted.update(("invoice_import", "invoice_review"))
                     if settings_writes:
                         permitted.add("runtime_settings")
                     if feedback_writes:
@@ -1126,6 +1135,8 @@ def main() -> None:
         from scripts.company_release import verify_release
 
         release = verify_release(args.release_manifest, static_root=args.static_root)
+        if release.profile == "jagadamba" and args.authorize_work:
+            parser.error("Use the reviewed Jagadamba team launcher for authorized Work")
     if args.operators_config is not None:
         if any(
             (

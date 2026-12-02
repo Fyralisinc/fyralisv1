@@ -479,6 +479,29 @@ class AssignmentQuestionContext(Contract):
     waiting_for: str | None = None
 
 
+class RecordCreationProposal(Contract):
+    kind: Literal["goal", "workflow"]
+    passage: Annotated[str, Field(min_length=1, max_length=4000)]
+    desired_state: Annotated[str, Field(min_length=1, max_length=4000)] | None = None
+    owner: Annotated[str, Field(min_length=1, max_length=200)] | None = None
+    pursue: bool = False
+
+    @model_validator(mode="after")
+    def goal_terms(self) -> "RecordCreationProposal":
+        if self.kind == "goal" and (
+            self.desired_state is None
+            or not self.desired_state.strip()
+            or self.desired_state not in self.passage
+            or (self.owner is not None and self.owner not in self.passage)
+        ):
+            raise ValueError("A Goal declaration requires the exact stated outcome")
+        if self.kind == "workflow" and (
+            self.desired_state is not None or self.owner is not None or self.pursue
+        ):
+            raise ValueError("Only a Goal declaration carries Goal terms")
+        return self
+
+
 class MessageInterpretation(Contract):
     """A proposed interpretation of the current user message, never write authority."""
 
@@ -517,9 +540,22 @@ class MessageInterpretation(Contract):
     workflow_control: WorkflowControlProposal | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    create_record: RecordCreationProposal | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def coherent(self) -> "MessageInterpretation":
+        if self.create_record is not None and (
+            self.work_outcome is not None
+            or self.work_control is not None
+            or self.work_values
+            or self.workflow_control is not None
+            or self.goal_reply is not None
+            or self.report_kind != "none"
+            or self.action is not None
+        ):
+            raise ValueError("A conversation creates one Goal or workflow at a time")
         if self.work_decision_choice is not None and self.work_control != "reply":
             raise ValueError("Only a Work reply proposes a decision choice")
         if self.goal_reply is not None and (

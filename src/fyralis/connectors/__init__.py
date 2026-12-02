@@ -583,6 +583,7 @@ from fyralis.connectors.notion_documents import (
     adapt_notion_page_tombstone_v1,
     normalize_notion_document_v1,
 )
+from fyralis.connectors.operations import jagadamba_invoice
 from fyralis.connectors.operations import (
     McpOperation,
     McpSessionTransport,
@@ -1418,6 +1419,7 @@ __all__ += [
     "jira_mutation_bindings",
     "jira_work_bindings",
     "local_format_bindings",
+    "jagadamba_invoice",
     "mcp_bindings",
     "read_table",
     "render_document",

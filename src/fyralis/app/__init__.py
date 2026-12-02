@@ -27,6 +27,7 @@ from fyralis.app.capability_requests import (
     CapabilityReviewCommand,
 )
 from fyralis.app.company_work_installation import CompanyWorkInstallation
+from fyralis.app.invoice_exports import InvoiceExports
 from fyralis.app.compose import (
     RuntimeApplication,
     compose_runtime,
@@ -169,6 +170,7 @@ __all__ = [
     "CapabilityRequestService",
     "CapabilityReviewCommand",
     "CompanyWorkInstallation",
+    "InvoiceExports",
     "ConditionEvidenceObserver",
     "ConditionProbe",
     "ConditionReading",
