@@ -1,6 +1,7 @@
 import asyncio
 import hashlib
 import json
+from base64 import b64encode
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -19,6 +20,7 @@ from fyralis.connectors.operations.jagadamba_invoice import (
 from fyralis.connectors.operations.jagadamba_review import reviewed_media_bindings
 from fyralis.execution import PostgresWorkStore, WorkRunner, WorkService
 from fyralis.foundation import AccessLabel, FrozenClock
+from fyralis.product.artifacts import ProductArtifactHttpApp
 from fyralis.product.invoices import ProductInvoiceHttpApp
 from fyralis.product.session import ProductBrowserSessionApp
 from fyralis.product.work import ProductWorkHttpApp
@@ -106,7 +108,7 @@ def test_reconciliation_read_waits_for_correction_and_checks_exact_originals(tmp
         tool.invoke(context, query)
 
 
-def make_reconciliation_fixture(tmp_path, principal):
+def make_reconciliation_fixture(tmp_path, principal, *, signed_import=False):
     label = AccessLabel(tenant_id=principal.tenant_id)
     scope = frozenset({ERP_RESOURCE, REPORTS_RESOURCE})
     workspaces = {resource: tmp_path / resource for resource in scope}
@@ -124,9 +126,26 @@ def make_reconciliation_fixture(tmp_path, principal):
             ("receipt", "line-1", "shipment-1", "15.5", "t", ""),
         ],
     )
-    invoice = import_invoice_export(
-        store, principal, ERP_RESOURCE, "import-g1", raw, "text/csv", "17"
-    )
+    if signed_import:
+        request = signed_reconciliation_requests(
+            store, principal, None, None, None, tmp_path, importer=True
+        )
+        status, _, body = request(
+            "POST",
+            "/api/invoices/import",
+            {
+                "command_id": "import-g1",
+                "content_base64": b64encode(raw).decode(),
+                "media_type": "text/csv",
+                "expected_total": "17",
+            },
+        )
+        assert status == 201, body
+        invoice = ArtifactRef.model_validate_json(body)
+    else:
+        invoice = import_invoice_export(
+            store, principal, ERP_RESOURCE, "import-g1", raw, "text/csv", "17"
+        )
     query = ReconciliationQuery(
         invoice=invoice.artifact_id,
         invoice_revision=invoice.logical_revision,
@@ -218,6 +237,7 @@ def signed_reconciliation_requests(
         store, authenticate, "import" if importer else "read", reconciliation=controller
     )
     assignments = ProductWorkHttpApp(work, authenticate=authenticate)
+    artifacts = ProductArtifactHttpApp(store, authenticate=authenticate)
 
     async def route(scope, receive, send):
         if review is not None and scope["path"].startswith("/jagadamba/whatsapp/intake"):
@@ -227,6 +247,8 @@ def signed_reconciliation_requests(
             assert await review.handle(scope, receive, send, actor)
         elif scope["path"].startswith("/invoices"):
             await invoices(scope, receive, send)
+        elif scope["path"].startswith("/artifacts/"):
+            await artifacts(scope, receive, send)
         else:
             await assignments(scope, receive, send)
 
@@ -246,6 +268,7 @@ def signed_reconciliation_requests(
 
     def request(method, path, data=None):
         events = []
+        path, _, query = path.partition("?")
 
         async def receive():
             return {"type": "http.request", "body": json.dumps(data).encode()}
@@ -260,7 +283,7 @@ def signed_reconciliation_requests(
                     "method": method,
                     "path": path,
                     "headers": headers,
-                    "query_string": b"",
+                    "query_string": query.encode(),
                 },
                 receive,
                 send,
@@ -289,7 +312,7 @@ def signed_reconciliation_requests(
 def test_finance_work_waits_then_reopens_independently_verified_report(
     connection_factory, tmp_path
 ):
-    store, query = make_reconciliation_fixture(tmp_path, P)
+    store, query = make_reconciliation_fixture(tmp_path, P, signed_import=True)
     reviewed: list[dict[str, str | int]] = []
     allowed = True
 

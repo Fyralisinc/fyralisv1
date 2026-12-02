@@ -378,9 +378,10 @@ def test_intake_custody_evidence_denial_and_replay_without_whatsapp_sends(
             drive_reconciliation,
             install_reconciliation_fixture,
             make_reconciliation_fixture,
+            signed_reconciliation_requests,
         )
 
-        invoice_store, query = make_reconciliation_fixture(tmp_path, reviewer)
+        invoice_store, query = make_reconciliation_fixture(tmp_path, reviewer, signed_import=True)
         invoice_key = query.invoice.removeprefix("invoice-")
     else:
         invoice_key = "c" * 64
@@ -397,10 +398,30 @@ def test_intake_custody_evidence_denial_and_replay_without_whatsapp_sends(
         work, controller = install_reconciliation_fixture(
             connection_factory, invoice_store, reviewer, reviewer_api
         )
-        work_id = controller.start(reviewer, query).request.command_id
+        signed_finance = signed_reconciliation_requests(
+            invoice_store, reviewer, work, controller, reviewer_api, tmp_path
+        )
+        other_actors = {
+            actor.principal_id: signed_reconciliation_requests(
+                invoice_store, actor, work, None, reviewer_api, tmp_path
+            )
+            for actor in (work_reader, denied)
+        }
+        start = f"/api/invoices/{query.invoice}/reconcile"
+        admission = query.model_dump(mode="json")
+        assert other_actors[work_reader.principal_id]("POST", start, admission)[0] == 403
+        status, _, body = signed_finance("POST", start, admission)
+        assert status == 202, body
+        work_id = json.loads(body)["work"]["request"]["command_id"]
         waiting = drive_reconciliation(work, reviewer, work_id, "waiting")
+        status, _, body = signed_finance("GET", f"/api/work/{work_id}")
+        assert status == 200 and json.loads(body)["work"]["status"] == "waiting"
 
     def request(method, path, actor, body=None):
+        if edge:
+            signed = signed_finance if actor == reviewer else other_actors[actor.principal_id]
+            status, _, result = signed(method, f"/api/jagadamba/whatsapp/intake{path}", body)
+            return status, result
         sent = []
 
         async def receive():
@@ -475,15 +496,18 @@ def test_intake_custody_evidence_denial_and_replay_without_whatsapp_sends(
         )
         assert status == 200
         assert waiting.wait is not None
-        work.control(
-            reviewer,
-            work_id,
-            command_id="reviewed-real-custody",
-            expected_version=waiting.version,
-            kind="reply",
-            message="Both originals reviewed",
-            wait_key=waiting.wait.key,
+        status, _, body = signed_finance(
+            "POST",
+            f"/api/work/{work_id}/control",
+            {
+                "command_id": "reviewed-real-custody",
+                "expected_version": waiting.version,
+                "kind": "reply",
+                "message": "Both originals reviewed",
+                "wait_key": waiting.wait.key,
+            },
         )
+        assert status == 200, body
         for _ in range(20):
             written = work.tick(reviewer, work_id)
             if any(entry.tool == REPORT_INVOICE for entry in written.results):
@@ -491,14 +515,23 @@ def test_intake_custody_evidence_denial_and_replay_without_whatsapp_sends(
         else:
             pytest.fail("Work never wrote the reviewed reconciliation")
         assert written.status == "running" and not written.completion_commands
-        work, _ = install_reconciliation_fixture(
+        work, controller = install_reconciliation_fixture(
             connection_factory, invoice_store, reviewer, reviewer_api
+        )
+        signed_finance = signed_reconciliation_requests(
+            invoice_store, reviewer, work, controller, reviewer_api, tmp_path
         )
         completed = drive_reconciliation(work, reviewer, work_id, "completed")
         assert len(completed.completion_commands) == 2
         (report,) = [entry for entry in completed.results if entry.tool == REPORT_INVOICE]
         ref = ArtifactRef.model_validate(json.loads(report.data_json)["artifacts"][0])
-        assert json.loads(invoice_store.read(reviewer, ref)) == [
+        status, _, body = signed_finance(
+            "GET",
+            f"/api/artifacts/{ref.resource_id}/{ref.artifact_id}"
+            f"?revision={ref.logical_revision}&download=1",
+        )
+        assert status == 200
+        assert json.loads(body) == [
             {
                 "gap": "1.5",
                 "line_id": "line-1",
@@ -506,9 +539,14 @@ def test_intake_custody_evidence_denial_and_replay_without_whatsapp_sends(
                 "unit": "t",
             }
         ]
-        assert work.read(reviewer, work_id).status == "completed"
+
+        def reopen():
+            return signed_finance("GET", f"/api/work/{work_id}")
+
+        status, _, body = reopen()
+        assert status == 200 and json.loads(body)["work"]["status"] == "completed"
         current_grants.clear()
-        with pytest.raises(PermissionError):
-            work.read(reviewer, work_id)
+        assert reopen()[0] == 403
         current_grants.add(invoice_key)
-        assert work.read(reviewer, work_id).status == "completed"
+        status, _, body = reopen()
+        assert status == 200 and json.loads(body)["work"]["status"] == "completed"
