@@ -264,7 +264,9 @@ def test_intake_custody_evidence_denial_and_replay_without_whatsapp_sends(
             intake_audience=audience,
         )
 
-    def envelope(offset, message_kind, mime, filename, content, number="15550000000"):
+    def envelope(
+        offset, message_kind, mime, filename, content, number="15550000000", *, chat_jid=None
+    ):
         digest = hashlib.sha256(content).hexdigest()
         event = f"{offset:064x}"
         envelope = WhatsAppGatewayInboundV1(
@@ -273,7 +275,7 @@ def test_intake_custody_evidence_denial_and_replay_without_whatsapp_sends(
             installation_id=INSTALLATION,
             installation_generation=1,
             provider_message_id=f"simulated-{offset}",
-            chat_jid=f"{number}@s.whatsapp.net",
+            chat_jid=chat_jid or f"{number}@s.whatsapp.net",
             sender_jid=f"{number}@s.whatsapp.net",
             admission_mode="bot",
             from_me=False,
@@ -342,6 +344,10 @@ def test_intake_custody_evidence_denial_and_replay_without_whatsapp_sends(
         .outcome
         == "NO_ROUTE_COMPLETE"
     )
+    group_delivery = envelope(
+        6, "file", "image/png", "invoice.png", b"group original", chat_jid="120000001@g.us"
+    )
+    assert make_core().process(group_delivery).outcome == "NO_ROUTE_COMPLETE"
     # Restart the worker at each checkpoint to test durable recovery rather than in-process state.
     for _ in range(20):
         if not make_worker().run_once():

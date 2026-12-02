@@ -466,6 +466,7 @@ class WhatsAppGatewayCoreV1:
                 self.intake_allowed_senders is not None
                 and (
                     message.admission_mode != "bot"
+                    or not message.chat_jid.endswith(("@s.whatsapp.net", "@lid"))
                     or not message.sender_jid.endswith("@s.whatsapp.net")
                     or message.sender_jid.split("@", 1)[0] not in self.intake_allowed_senders
                 )

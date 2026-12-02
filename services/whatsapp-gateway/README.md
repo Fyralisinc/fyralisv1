@@ -21,6 +21,21 @@ inside the app and signs any correction against a visible ERP invoice.
 Use `FYRALIS_WHATSAPP_READERS` for additional principal IDs allowed to read
 reviewed attachments through their own current invoice grants.
 
+The provider-free Jagadamba rehearsal uses a simulated handset socket and
+controlled media readings. Run it against disposable PostgreSQL, Kafka and
+an S3-compatible loopback endpoint. Create the raw, control and dead-letter
+topics in a fresh broker. The rehearsal creates its own test database and
+bucket, checks custody and review, and reads the verified Work report after a
+restart.
+
+```sh
+npm --prefix services/whatsapp-gateway ci
+npm --prefix services/whatsapp-gateway run build
+FYRALIS_WHATSAPP_SIMULATED_KAFKA=127.0.0.1:9092 \
+FYRALIS_WHATSAPP_SIMULATED_S3=http://127.0.0.1:9000 \
+  uv run --extra ingestion-runtime pytest -q tests/app/test_jagadamba_whatsapp_intake.py
+```
+
 This service links one tenant-owned WhatsApp account through Baileys. It accepts direct text,
 audio, video, image and document messages. Media bytes are streamed through a bounded local spool
 into private S3-compatible object storage; Kafka and PostgreSQL contain metadata and object
