@@ -25,6 +25,9 @@ from fyralis.answering import (
 )
 from fyralis.answering.product_requests import ProductRequestConflict
 from fyralis.app import InvoiceAnswerReader, InvoiceAskContext, asks_for_invoice_breakdown
+from fyralis.app.workflow_authoring import WorkflowCommand
+from fyralis.app.workflow_authoring_store import AuthoringConflict, AuthoringNotFound
+from fyralis.connectors.operations.jagadamba_invoice import REPORT_INVOICE
 from fyralis.execution import WorkConflict, WorkFrame, WorkNotFound, WorkRequest, WorkService
 from fyralis.foundation import Contract, EvidenceId, ObjectId, PrincipalContext, RunId
 from fyralis.objects import ObjectReader
@@ -33,7 +36,16 @@ from fyralis.product.analytics_context import (
     analytics_answer_text,
     analytics_question_supported,
 )
-from fyralis.product.private_writing import PrivateGoalWriting, PrivateWritingList, PrivateWritingReceipt
+from fyralis.product.invoice_workflow_text import (
+    InvoiceWorkflowBasis,
+    InvoiceWorkflowTurn,
+    plan_invoice_workflow,
+)
+from fyralis.product.private_writing import (
+    PrivateGoalWriting,
+    PrivateWritingList,
+    PrivateWritingReceipt,
+)
 from fyralis.product.questions import ProductQuestionCoordinator
 from fyralis.product.work_assignments import AssignmentDetail, read_assignment
 from fyralis.product.work_intent import assessment_only
@@ -183,6 +195,9 @@ class ProductAskRequest(Contract):
         default=None, exclude_if=lambda v: v is None
     )
     invoice_context: InvoiceAskContext | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    invoice_workflow_basis: InvoiceWorkflowBasis | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
     analytics_context: AnalyticsAskContext | None = Field(
@@ -408,6 +423,11 @@ class ProductAskHttpApp:
         self._understanding_reader = understanding_reader
         self._understanding_owners = understanding_owner_object_ids
         self._invoice_reader = invoice_reader
+        authoring = getattr(conversation, "workflow_authoring", None)
+        self._invoice_workflows = (
+            authoring if invoice_reader is not None and authoring is not None
+            and REPORT_INVOICE in authoring.policy.tools else None
+        )
         self._analytics_reader = analytics_reader
         self._tasks: dict[str, asyncio.Task[Any]] = {}
         self._run_slots = asyncio.Semaphore(4)
@@ -634,6 +654,16 @@ class ProductAskHttpApp:
                 ask = issued
                 await self._analytics_response(send, principal, issued)
                 return
+            if (
+                self._invoice_workflows is not None and issued.mode == "auto"
+                and issued.thread_id and issued.message_text and not issued.goal_id
+                and not issued.work_id and not issued.message_intent and not issued.understanding_context
+            ):
+                ask = issued
+                response = await asyncio.to_thread(self._invoice_workflow_submission, principal, issued)
+                if response is not None:
+                    await self._send(send, 200, response)
+                    return
             assignment_scoped = _is_assignment_id(issued.work_id)
             read_only = assignment_scoped or bool(issued.thread_id and issued.mode == "quick_answer")
             ask = issued.resolved()
@@ -988,7 +1018,9 @@ class ProductAskHttpApp:
                     origin = await asyncio.to_thread(self._questions.read,principal,ask.parent_request_id)
                     if origin['question_request'].get('goal_id')!=ask.goal_id or origin['status']!='completed':
                         raise PermissionError('Conversation parent is unavailable')
-                    if origin.get('control_request'):
+                    if "invoice_workflow_turn" in (origin.get("control_request") or {}):
+                        content = "An earlier invoice workflow instruction was recorded."
+                    elif origin.get('control_request'):
                         content=json.dumps(await asyncio.to_thread(
                             self._control_result,principal,
                             ProductAskRequest.model_validate_json(json.dumps(origin['control_request'])),
@@ -998,7 +1030,14 @@ class ProductAskHttpApp:
                         if answer is None:
                             raise QuestionNotAnswered('Earlier answer is unavailable')
                         content=answer.rendered_text
-                    context='Founder: '+(origin['question_request'].get('display_message') or origin['question_request'].get('user_message') or origin['question_request']['question'])+'\n\nAssistant (earlier interpretation, not company evidence): '+content
+                    origin_message = (
+                        "Invoice workflow instruction."
+                        if "invoice_workflow_turn" in (origin.get("control_request") or {})
+                        else origin['question_request'].get('display_message')
+                        or origin['question_request'].get('user_message')
+                        or origin['question_request']['question']
+                    )
+                    context='Founder: '+origin_message+'\n\nAssistant (earlier interpretation, not company evidence): '+content
                     if len(context)>48000:
                         raise QuestionNotAnswered('Earlier answer exceeds conversation context limit')
                     question_request = question_request.model_copy(update={
@@ -1105,6 +1144,110 @@ class ProductAskHttpApp:
             if self._authorize_goal is None:
                 raise PermissionError('Goal reading is unavailable')
             await asyncio.to_thread(self._authorize_goal, principal, goal_id)
+
+    def _invoice_workflow_submission(
+        self, principal: PrincipalContext, ask: ProductAskRequest
+    ) -> dict[str, Any] | None:
+        service = self._invoice_workflows
+        store = self._answering.product_requests
+        if service is None or store is None:
+            return None
+        assert ask.message_text and ask.thread_id
+        request_id = "product-ask:" + (ask.request_id or uuid4().hex)
+        digest = hashlib.sha256(ask.model_copy(update={"request_id": None}).model_dump_json().encode()).hexdigest()
+        existing = None
+        if ask.request_id:
+            with suppress(PermissionError):
+                existing = store.read(principal, request_id)
+        if existing is not None:
+            raw_turn = (existing.get("control_request") or {}).get("invoice_workflow_turn")
+            if raw_turn is None:
+                return None
+            if existing["body_digest"] != digest:
+                raise ProductRequestConflict("Request ID already belongs to a different question")
+            return self._invoice_workflow_reply(principal, existing, execute=True)
+        basis = ask.invoice_workflow_basis
+        if basis is not None:
+            thread = store.thread(principal, ask.thread_id)
+            for item in reversed(thread["request_ids"]):
+                saved = store.read(principal, item)
+                native = (saved.get("control_request") or {}).get("invoice_workflow_turn") or {}
+                projection = (saved.get("message_receipt") or {}).get("workflow") or {}
+                if basis.authoring_id in {native.get("workflow_id"), projection.get("authoring_id")}:
+                    break
+            else:
+                raise PermissionError("The reviewed invoice workflow is outside this conversation")
+        try:
+            turn = plan_invoice_workflow(service, principal, ask.message_text, request_id, basis)
+        except ValueError as error:
+            turn = InvoiceWorkflowTurn(
+                workflow_id=basis.authoring_id if basis else None, message=str(error),
+            )
+        if turn is None:
+            return None
+        request = self._questions.request(
+            principal,
+            request_id=request_id,
+            question=ask.message_text,
+            display_message=ask.message_text,
+            thread_id=ask.thread_id,
+            parent_request_id=ask.parent_request_id,
+        )
+        row = store.record_control(request, digest, {"invoice_workflow_turn": turn.model_dump(mode="json")})
+        return self._invoice_workflow_reply(principal, row, execute=True)
+
+    def _invoice_workflow_reply(
+        self, principal: PrincipalContext, row: dict[str, Any], *, execute: bool = False,
+    ) -> dict[str, Any]:
+        service = self._invoice_workflows
+        if service is None:
+            raise PermissionError("The saved invoice workflow is unavailable")
+        turn = InvoiceWorkflowTurn.model_validate(row["control_request"]["invoice_workflow_turn"])
+        request = row["question_request"]
+        message = turn.message
+        workflow = None
+        if turn.workflow_id:
+            if execute:
+                try:
+                    if turn.preparation is not None:
+                        service.begin(
+                            principal, turn.preparation, draft_only=turn.kind == "teach",
+                            saved_method_only=turn.kind == "reuse",
+                        )
+                        service.command(principal, turn.workflow_id, WorkflowCommand(
+                            command_id=row["request_id"] + ":plan",
+                            expected_revision=1,
+                            operation="advance",
+                        ))
+                    elif turn.command is not None:
+                        service.command(principal, turn.workflow_id, turn.command)
+                        if turn.command.operation == "revise_method":
+                            service.command(principal, turn.workflow_id, WorkflowCommand(
+                                command_id=row["request_id"] + ":plan",
+                                expected_revision=turn.command.expected_revision + 1,
+                                operation="advance",
+                            ))
+                except (AuthoringConflict, WorkConflict, ValueError) as error:
+                    message = str(error)
+                except PermissionError:
+                    message = "Your current role cannot perform that invoice workflow action."
+            try:
+                workflow = service.read(principal, turn.workflow_id)
+            except AuthoringNotFound:
+                message = message or "The workflow instruction has no completed receipt. Reopen or submit it again."
+            except PermissionError:
+                message = "The invoice workflow is unavailable under current access."
+        return {
+            "conversation_id": row["request_id"],
+            "thread_id": request["thread_id"],
+            "status": "completed",
+            "mode": "quick_answer",
+            "goal_id": None,
+            "query": request["display_message"],
+            "answer": message or "",
+            "invoice_workflow_text": True,
+            "message_receipt": {"workflow": workflow} if workflow else {},
+        }
 
     async def _invoice_response(
         self, send: Any, principal: PrincipalContext, ask: ProductAskRequest
@@ -1462,6 +1605,10 @@ class ProductAskHttpApp:
         store = self._answering.product_requests
         assert store is not None
         if row.get('control_request'):
+            if "invoice_workflow_turn" in row["control_request"]:
+                result = await asyncio.to_thread(self._invoice_workflow_reply, principal, row)
+                await self._send(send, 200, result)
+                return
             control=ProductAskRequest.model_validate_json(json.dumps(row['control_request']))
             result=await asyncio.to_thread(self._control_result,principal,control,row['request_id'])
             await self._send(send,200,{**result,'thread_id':control.thread_id,'status':'completed',

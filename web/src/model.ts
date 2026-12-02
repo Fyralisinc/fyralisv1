@@ -711,6 +711,7 @@ export interface AnalyticsAskContext {
 }
 
 export interface AskResponse {
+  invoice_workflow_text?: boolean;
   analytics_answer?: {
     context: AnalyticsAskContext;
     original: import("./api/work").ArtifactRef;

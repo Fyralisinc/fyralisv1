@@ -1,5 +1,9 @@
 # Current implementation context
 
+## 2026-12-02 — Text-first Jagadamba invoice workflows
+
+The pilot owner can draft, run, correct, independently validate, publish and reuse an invoice workflow from the Ask composer. The conversation shows verified rows and the original ERP export. The text interaction uses the same workflow authority, review digest and private expectation as the detailed controls. The installed browser witness uses controlled model responses. [Pilot acceptance](../plans/jagadamba-steel-pilot-20261202.md#required-before-onboarding--create-and-reuse-a-workflow-through-ask)
+
 ## 2026-12-02 — Jagadamba accelerated staging passed
 
 Release `jagadamba-9837c2be` passed 72 simulated hours in 44 seconds end to end on private loopback HTTPS. Five signed executives completed 13 rounds, each with a verified ERP refresh. The initial and final PostgreSQL and ERP workspace restores preserved the original Ask answer, the checkpoint’s invoice and access policy. The runner made zero model calls. Continuous availability, gateway and media recovery, rollback and customer rollout have separate evidence requirements. [Staging runbook](../runbooks/jagadamba-synthetic-staging.md)

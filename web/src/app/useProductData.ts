@@ -260,7 +260,7 @@ export function useLogout() {
 // A fresh Ask submission can start the first proposal. Reading or resuming a saved answer cannot.
 export async function advanceSubmittedWorkflow(answer: AskResponse, submittedSession: number): Promise<AskResponse> {
   const workflow = answer.message_receipt?.workflow;
-  if (workflow?.phase === "drafting" && workflow.revision === 1 && currentSessionVersion() === submittedSession) {
+  if (!answer.invoice_workflow_text && workflow?.phase === "drafting" && workflow.revision === 1 && currentSessionVersion() === submittedSession) {
     try {
       const result = await workflowsApi.command(workflow.authoring_id, {
         command_id: `${workflow.authoring_id}:first-plan`,

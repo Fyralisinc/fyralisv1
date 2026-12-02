@@ -207,6 +207,10 @@ class PostgresProductRequests:
             row = self.read(principal,request_id)
             if row['status'] in {'pending','running'}:
                 raise ProductRequestConflict('The preceding reply is still pending')
+            # Independent invoice expectations are private verifier inputs.
+            if "invoice_workflow_turn" in (row.get("control_request") or {}):
+                parts.append("Earlier invoice workflow instruction (private inputs omitted).")
+                continue
             request = row['question_request']
             parts.append('Founder: '+(request.get('display_message') or request.get('user_message') or request['question']))
             original = without_conversation_history(request['question'])

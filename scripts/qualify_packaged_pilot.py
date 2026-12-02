@@ -13,7 +13,9 @@ def main():
         "output", type=Path, help="New directory for receipts and browser screenshots"
     )
     parser.add_argument("--native-only", action="store_true", help="Exercise HTTP without Chrome")
-    parser.add_argument("--journey", choices=("standard", "jagadamba-abc"), default="standard")
+    parser.add_argument(
+        "--journey", choices=("standard", "jagadamba-abc", "jagadamba-text"), default="standard"
+    )
     parser.add_argument("--model-mode", choices=("deterministic", "real"), default="deterministic")
     parser.add_argument("--proof", type=Path, help="Passing deterministic Jagadamba receipt")
     parser.add_argument(
@@ -33,11 +35,13 @@ def main():
         )
     sys.path.insert(0, str(release))
     sys.path.insert(1, str(source))
-    if args.journey == "jagadamba-abc":
+    if args.journey in {"jagadamba-abc", "jagadamba-text"}:
         if args.native_only or args.skip_permission_tests:
             parser.error("Jagadamba A/B/C requires the signed browser and permission assertions")
         if (args.model_mode == "real") != (args.proof is not None):
             parser.error("Only real-model Jagadamba requires a deterministic --proof")
+        if args.journey == "jagadamba-text" and args.model_mode != "deterministic":
+            parser.error("The text-first witness uses controlled model responses")
         from tests.support.jagadamba_rehearsal import rehearse_jagadamba
 
         rehearse_jagadamba(
@@ -46,6 +50,7 @@ def main():
             source=source,
             mode=args.model_mode,
             proof=args.proof,
+            text_first=args.journey == "jagadamba-text",
         )
         return
     if args.model_mode != "deterministic" or args.proof:

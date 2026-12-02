@@ -35,6 +35,7 @@ from fyralis.app.workflow_qualification import (
     WorkflowQualificationLabels,
     WorkflowQualificationReader,
     WorkflowQualificationSource,
+    invoice_row_differences,
     invoice_rows,
     workflow_method_digest,
 )
@@ -366,19 +367,27 @@ class WorkflowAuthoringService:
     def begin_draft(self, p: PrincipalContext, command: PreparationCommand) -> dict[str, Any]:
         return self.begin(p, command, draft_only=True)
 
+    @staticmethod
+    def authoring_id(p: PrincipalContext, command_id: str) -> str:
+        return "workflow:" + intent_digest([str(p.tenant_id), str(p.principal_id), command_id])[:32]
+
     def begin(
-        self, p: PrincipalContext, command: PreparationCommand, *, draft_only: bool = False
+        self, p: PrincipalContext, command: PreparationCommand, *,
+        draft_only: bool = False, saved_method_only: bool = False,
     ) -> dict[str, Any]:
         if self.host.saved_reads_only:
             raise PermissionError("This workspace has saved reads only")
-        selection_only = False
-        try:
-            op = self.operator(p, "author")
-        except PermissionError:
-            if draft_only:
-                raise
+        selection_only = saved_method_only
+        if saved_method_only:
             op = self.operator(p, "use")
-            selection_only = True
+        else:
+            try:
+                op = self.operator(p, "author")
+            except PermissionError:
+                if draft_only:
+                    raise
+                op = self.operator(p, "use")
+                selection_only = True
         if command.context.kind == "workflow_trial":
             raise ValueError("A trial cannot recursively create an authoring session")
         # Resolve native origin now; fulfillment is never replaced with an uncommitted method.
@@ -387,12 +396,13 @@ class WorkflowAuthoringService:
             raise PermissionError(
                 "Revise and reassess committed Request terms before teaching a replacement"
             )
-        aid = (
-            "workflow:"
-            + intent_digest([str(p.tenant_id), str(p.principal_id), command.command_id])[:32]
-        )
+        aid = self.authoring_id(p, command.command_id)
         payload = command.model_dump(mode="json")
-        digest = intent_digest({"draft_only": True, "command": payload} if draft_only else payload)
+        if draft_only:
+            payload = {"draft_only": True, "command": payload}
+        if saved_method_only:
+            payload = {"saved_method_only": True, "command": payload}
+        digest = intent_digest(payload)
         old = self.store.command(p, aid, command.command_id, digest)
         if old is not None:
             return self.project(p, self.store.read(p, aid))
@@ -489,6 +499,19 @@ class WorkflowAuthoringService:
                 "rows": invoice.rows,
             }
         invoice_binding = self._invoice_qualification_binding(frame)
+        invoice_report = self._invoice_report(p, work) if (
+            invoice_binding is not None or REPORT_INVOICE in self.policy.tools
+        ) else None
+        comparison = None
+        if expectation is not None and qualification_status == "completed":
+            case_report = self._invoice_report(p, qualification_work)
+            if case_report is not None:
+                differences = invoice_row_differences(expectation["rows"], case_report["rows"])
+                comparison = {
+                    "invoice_id": case_report["invoice_id"],
+                    "report": case_report,
+                    "differences": [item.model_dump(mode="json") for item in differences],
+                }
         return {
             "format_version": 1,
             "authoring_id": frame.authoring_id,
@@ -519,6 +542,8 @@ class WorkflowAuthoringService:
                 row.model_dump(mode="json") for row in frame.qualification_differences
             ] if can_promote and frame.qualification_differences else None,
             "invoice_qualification": invoice_binding,
+            **({"invoice_report": invoice_report} if invoice_report is not None else {}),
+            **({"invoice_comparison": comparison} if comparison is not None else {}),
             "requires_qualification_case": invoice_binding is not None or self.qualify is None or (
                 isinstance(self.qualify, WorkflowQualificationReader) and not self.qualify.sources
             ),
@@ -534,6 +559,38 @@ class WorkflowAuthoringService:
             "preparation_feedback": frame.preparation_feedback.model_dump(mode="json")
             if frame.preparation_feedback
             else None,
+        }
+
+    def _invoice_report(
+        self, p: PrincipalContext, work: WorkFrame | None
+    ) -> dict[str, Any] | None:
+        if work is None or work.status != "completed":
+            return None
+        reports = [
+            result for result in work.results if result.tool == REPORT_INVOICE
+            and result.status == "completed" and result.data_json is not None
+            and result.command_id not in work.invalidated_commands
+        ]
+        if len(reports) != 1:
+            return None
+        data = json.loads(reports[0].data_json or "{}")
+        if len(data.get("artifacts", ())) != 1:
+            return None
+        ref = ArtifactRef.model_validate(data["artifacts"][0])
+        try:
+            manifest = self.host.artifacts.manifest(p, ref)
+            if len(manifest.sources) != 1:
+                return None
+            invoice = load_invoice(self.host.artifacts, p, manifest.sources[0])
+            self.host.artifacts.manifest(p, invoice.source.original)
+            rows = invoice_rows(json.loads(self.host.artifacts.read(p, ref)))
+        except (KeyError, PermissionError):
+            return None
+        return {
+            "invoice_id": invoice.invoice_id,
+            "rows": rows,
+            "source": invoice.source.original.model_dump(mode="json"),
+            "report": ref.model_dump(mode="json"),
         }
 
     def command(self, p: PrincipalContext, aid: str, command: WorkflowCommand) -> dict[str, Any]:

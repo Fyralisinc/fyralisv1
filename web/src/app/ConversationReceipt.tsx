@@ -12,6 +12,7 @@ import {
   useResolveNext,
   useSetGoalPinned,
 } from "./useProductData";
+import type { WorkflowProjection } from "../api/workflows";
 
 export function ConversationReceipt({
   answer,
@@ -24,6 +25,8 @@ export function ConversationReceipt({
   showActions = true,
   workflowResumeRequest,
   onWorkflowResumeHandled,
+  onInvoiceWorkflowChange,
+  showInvoiceWorkflow = true,
 }: {
   answer: AskResponse;
   goal?: GoalSummary;
@@ -35,6 +38,8 @@ export function ConversationReceipt({
   showActions?: boolean;
   workflowResumeRequest?: number;
   onWorkflowResumeHandled?: (request: number) => void;
+  onInvoiceWorkflowChange?: (workflow: WorkflowProjection) => void;
+  showInvoiceWorkflow?: boolean;
 }) {
   const [recovered, setRecovered] = useGoalDraft<AskResponse | undefined>(
     `ask-receipt:${answer.conversation_id}`,
@@ -53,6 +58,9 @@ export function ConversationReceipt({
   const ui = useUI();
   const current = recovered ?? answer;
   const pursuit = current.goal_pursuit ?? current.message_receipt?.goal_pursuit;
+  const workflow = !current.invoice_workflow_text || showInvoiceWorkflow
+    ? current.message_receipt?.workflow
+    : undefined;
   const report = current.message_receipt?.report;
   const workProposal = current.message_receipt?.work_proposal;
   const action = showActions ? current.proposed_action : undefined;
@@ -81,7 +89,7 @@ export function ConversationReceipt({
   };
   if (
     !pursuit &&
-    !current.message_receipt?.workflow &&
+    !workflow &&
     !current.work &&
     !current.message_receipt?.work &&
     !workProposal &&
@@ -101,13 +109,15 @@ export function ConversationReceipt({
           onOpenWork={onOpenWork}
         />
       )}
-      {current.message_receipt?.workflow && (
+      {workflow && (
         <WorkflowReview
-          initial={current.message_receipt.workflow}
+          initial={workflow}
           conversationId={answer.conversation_id}
           resumeRequest={workflowResumeRequest}
           onResumeHandled={onWorkflowResumeHandled}
           onOpenEvidence={onOpenEvidence}
+          textFirst={current.invoice_workflow_text}
+          onChange={onInvoiceWorkflowChange}
         />
       )}
       {(current.work ?? current.message_receipt?.work) && (

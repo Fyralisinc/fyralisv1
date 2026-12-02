@@ -98,6 +98,8 @@ python scripts/qualify_packaged_pilot.py RELEASE_DIR REAL_OUT --journey jagadamb
 
 In deterministic mode control the model responses only. In real mode exercise each model call through the installed provider. In both, use the native signed routes, ERP store, Work executor, verifier, catalog, and report reads. Disable the supplier fixture qualifier and per-method host labels before startup. Check on an isolated control draft that publication is unavailable until the owner supplies B and validation passes. Only the owner’s explicit case submission may start B’s trial. Trace the actual B trial to its signed browser command and evidence ID. [Supplier test harness](../../tests/support/workflow_teaching_browser.py) · [Native qualification path](../../src/fyralis/app/workflow_authoring.py)
 
+Run `qualify_packaged_pilot.py RELEASE_DIR OUT --journey jagadamba-text` for the provider-free text interaction witness. The owner and reuse-only colleague use the Ask composer for workflow actions. The witness checks the inline reports, the failed and corrected comparisons, and exact-version reuse. The signed browser proof with live model responses has its own release gate.
+
 **G2 acceptance procedure for each mode**
 
 1. **Teach A.** Record release/configuration digests and catalog state showing the new method is absent. The signed importer supplies A. In Ask the owner teaches a positive-gap slip, trials it, then explicitly changes the rule to include lines *at or after* the deadline. Run the intermediate version. A’s 1.5 t overdue line stays and the within-grace line drops out. Use the same intermediate instruction in both modes so the later mismatch follows from the reviewed rule.

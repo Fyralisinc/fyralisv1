@@ -440,3 +440,19 @@
 .workflow-summary :is(.workflow-rules, .workflow-stop-rules) ul {
   margin-top: 8px;
 }
+.invoice-workflow-reply {
+  min-width: 0;
+  margin-block: 0.75rem 1rem;
+  color: var(--ink);
+  font-size: var(--type-reading);
+}
+
+.invoice-workflow-reply > details {
+  margin-top: 0.65rem;
+  color: var(--muted);
+  font-size: var(--type-control);
+}
+
+.invoice-workflow-reply li {
+  overflow-wrap: anywhere;
+}

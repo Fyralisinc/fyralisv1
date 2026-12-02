@@ -703,6 +703,11 @@ export const api = {
       message_text?: string;
       message_intent?: "start_work" | "add_workflow";
       invoice_context?: import("../model").InvoiceAskContext;
+      invoice_workflow_basis?: {
+        authoring_id: string;
+        revision: number;
+        review_digest: string | null;
+      };
       analytics_context?: import("../model").AnalyticsAskContext;
       message_context?: string;
       goal_version_id?: string;

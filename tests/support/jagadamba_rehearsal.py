@@ -16,6 +16,7 @@ from tests.support.jagadamba_fixture_models import DeterministicModels
 from tests.support.jagadamba_fixtures import CASE_TIME, fixture_sha256
 from tests.support.jagadamba_host import mount
 from tests.support.jagadamba_model import open_real_models, write_deterministic_proof
+from tests.support.jagadamba_text_browser import InvoiceTextJourney
 from tests.support.packaged_pilot.browser.browser_probe import PilotBrowser
 from tests.support.packaged_pilot.database import owned
 from tests.support.packaged_pilot.pilot_host import Host
@@ -55,7 +56,7 @@ def _guard_deterministic():
     sys.addaudithook(check)
 
 
-def rehearse_jagadamba(root, directory, *, source, mode, proof):
+def rehearse_jagadamba(root, directory, *, source, mode, proof, text_first=False):
     release = verify_release(root / "release.json", static_root=root / "web/dist")
     if release.profile != "jagadamba":
         raise ValueError("Use a release built with --profile jagadamba")
@@ -83,6 +84,9 @@ def rehearse_jagadamba(root, directory, *, source, mode, proof):
         ),
     )
     runner_start = {path: hashlib.sha256(path.read_bytes()).digest() for path in runner_sources}
+    if text_first:
+        runner_sources += (Path(__file__).with_name("jagadamba_text_browser.py"),)
+        runner_start = {path: hashlib.sha256(path.read_bytes()).digest() for path in runner_sources}
     scope = dict(
         release_root=root,
         fixture_sha256=fixture_sha256(),
@@ -99,6 +103,7 @@ def rehearse_jagadamba(root, directory, *, source, mode, proof):
         "mode": mode,
         "status": "running",
         "last_step": "preflight",
+        "interaction": "text" if text_first else "review_controls",
     }
 
     def checkpoint(step):
@@ -119,7 +124,10 @@ def rehearse_jagadamba(root, directory, *, source, mode, proof):
     try:
         with provider_context as models:
             try:
-                result["evidence"] = _execute(root, directory, mode, models, release, checkpoint)
+                result["evidence"] = _execute(
+                    root, directory, mode, models, release, checkpoint,
+                    journey=InvoiceTextJourney if text_first else InvoiceJourney,
+                )
                 if any(
                     hashlib.sha256(path.read_bytes()).digest() != digest
                     for path, digest in runner_start.items()
@@ -129,7 +137,7 @@ def rehearse_jagadamba(root, directory, *, source, mode, proof):
                 result["usage"] = usage
                 usage_key = "physical_model_calls" if mode == "deterministic" else "physical_calls"
                 result["evidence"]["physical_model_calls"] = usage[usage_key]
-                if mode == "deterministic":
+                if mode == "deterministic" and not text_first:
                     write_deterministic_proof(
                         directory / "g2.json", evidence=result["evidence"], **scope
                     )
@@ -144,7 +152,7 @@ def rehearse_jagadamba(root, directory, *, source, mode, proof):
     checkpoint("complete")
 
 
-def _execute(root, directory, mode, models, release, checkpoint):
+def _execute(root, directory, mode, models, release, checkpoint, *, journey):
     app = Host(directory, release, root, roles=ROLES)
     browser = None
     stop = threading.Event()
@@ -184,7 +192,7 @@ def _execute(root, directory, mode, models, release, checkpoint):
                     },
                 },
             )
-            evidence = InvoiceJourney(browser, app, str(provider), checkpoint).execute()
+            evidence = journey(browser, app, str(provider), checkpoint).execute()
             if worker_errors:
                 raise worker_errors[0]
             return evidence

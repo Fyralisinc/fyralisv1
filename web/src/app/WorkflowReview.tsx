@@ -200,6 +200,7 @@ export function WorkflowReview({
   conversationId,
   resumeRequest,
   onResumeHandled,
+  textFirst = false,
 }: {
   initial: WorkflowProjection;
   onOpenEvidence?: (id: string) => void;
@@ -208,6 +209,7 @@ export function WorkflowReview({
   conversationId?: string;
   resumeRequest?: number;
   onResumeHandled?: (request: number) => void;
+  textFirst?: boolean;
 }) {
   const sessionVersion = currentSessionVersion();
   const identity = `${initial.authoring_id}:${actorId ?? ""}:${sessionVersion}`;
@@ -1241,7 +1243,7 @@ export function WorkflowReview({
       </dl>
     </div>
   );
-  return (
+  const fullReview = (
     <section
       className="workflow-review"
       ref={sectionRef}
@@ -1614,5 +1616,97 @@ export function WorkflowReview({
           </button>
         )}
     </section>
+  );
+  if (!textFirst) return fullReview;
+  return (
+    <section className="invoice-workflow-reply" aria-label="Invoice workflow">
+      {readState === "stale" ? (
+        <p role="status">{error || "Read the current plan before sending another instruction."}</p>
+      ) : (
+        <InvoiceWorkflowText workflow={workflow} />
+      )}
+      <details>
+        <summary>Workflow details and controls</summary>
+        {fullReview}
+      </details>
+    </section>
+  );
+}
+
+function InvoiceWorkflowText({ workflow }: { workflow: WorkflowProjection }) {
+  const comparison = workflow.invoice_comparison;
+  const failed = comparison && comparison.differences.length > 0;
+  const report = workflow.qualification_status
+    ? (!failed ? comparison?.report : undefined)
+    : workflow.invoice_report;
+  const trialStatus = workflow.trial_work?.status;
+  const stopped = trialStatus && ["failed", "cancelled", "needs_attention", "waiting"].includes(trialStatus);
+  let next: string | undefined;
+  if (workflow.phase === "review") next = "Type “Run this plan” when you’re ready.";
+  else if (workflow.phase === "needs_input") next = "Reply with “Answer:” followed by the missing information.";
+  else if (workflow.phase === "blocked") next = workflow.message ?? "Open the workflow details to see what needs attention.";
+  else if (workflow.phase === "save_review" && workflow.qualification_issue_error)
+    next = workflow.qualification_issue_error;
+  else if (workflow.phase === "save_review" && failed)
+    next = "Tell Ask how to correct the method for future invoices.";
+  else if (workflow.phase === "save_review" && comparison)
+    next = "Type “Save this method for future invoices” to publish the reviewed version.";
+  else if (workflow.phase === "save_review" && workflow.qualification_expectation &&
+    !workflow.qualification_status)
+    next = "Type “Rerun validation” to use your original expectation.";
+  else if (workflow.phase === "save_review" && !workflow.qualification_status)
+    next = "Type “Validate on invoice” followed by its invoice ID, or tell Ask what to change.";
+  else if (workflow.phase === "drafting") next = "Type “Continue” to prepare the plan.";
+
+  return (
+    <div aria-live="polite">
+      {workflow.phase === "review" && workflow.draft && (
+        <>
+          <p><strong>{workflow.review?.name ?? workflow.draft.name}</strong></p>
+          <ul>{workflow.draft.method.steps.map((step) => <li key={step.key}>{step.action}</li>)}</ul>
+        </>
+      )}
+      {workflow.phase === "needs_input" && workflow.question && <p>{workflow.question}</p>}
+      {workflow.phase === "trial" && !report && (
+        <p>{stopped
+          ? "The trial stopped before producing a verified result. Open its details to see what needs attention."
+          : trialStatus === "completed"
+          ? "Work is complete. Open its details to inspect the result."
+          : "The reviewed invoice trial is running."}</p>
+      )}
+      {report && (
+        <div>
+          <p><strong>{report.invoice_id}</strong> · {comparison ? "Passed validation" : "Verified result"}</p>
+          {report.rows.length ? <ul>{report.rows.map((row) => (
+            <li key={row.line_id}>
+              {row.line_id} · {row.gap} {row.unit}
+              {row.receipt_ids.length > 0 && <> · {row.receipt_ids.join(", ")}</>}
+            </li>
+          ))}</ul> : <p>No lines met this method’s rule.</p>}
+          <ArtifactDownload file={report.source}>Download original ERP export</ArtifactDownload>
+        </div>
+      )}
+      {workflow.qualification_status && ["queued", "running", "starting"].includes(workflow.qualification_status) && (
+        <p>Independent validation is running.</p>
+      )}
+      {failed && comparison && (
+        <div>
+          <p><strong>{comparison.invoice_id} didn’t match your expected result.</strong></p>
+          <ul>{comparison.differences.map(({line_id, expected, actual}) => (
+            <li key={line_id}>
+              {line_id} · Expected {expected ? `${expected.gap} ${expected.unit}` : "no line"} ·
+              Found {actual ? `${actual.gap} ${actual.unit}` : "no line"}
+            </li>
+          ))}</ul>
+        </div>
+      )}
+      {workflow.phase === "reusable" && workflow.method && (
+        <p>Method saved as version {workflow.method.capability_version}. Ask to run the saved method on another invoice.</p>
+      )}
+      {workflow.phase === "save_review" && comparison && !failed && workflow.draft && (
+        <p>Future use is limited to {workflow.draft.limits.scope}</p>
+      )}
+      {next && <p>{next}</p>}
+    </div>
   );
 }

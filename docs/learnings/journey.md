@@ -38505,3 +38505,7 @@ Restored the reviewed publisher's exact capability reference and added an early 
 ## 2026-12-02 — Exercise Jagadamba staging on an accelerated clock
 
 Stopped the continuous staging run and retired its synthetic database. The first accelerated attempt exposed a duplicate seed and refresh cutoff. After assigning the seed an earlier cutoff, the sealed candidate passed all 13 signed rounds, two intermediate checkpoints and both replacement drills. Measured p95 was 0.053 s for Overview, 1.91 s for queries and 0.383 s for Ask. Verified the journal chain and retirement of all three synthetic databases. [Staging runbook](../runbooks/jagadamba-synthetic-staging.md)
+
+## 2026-12-02 — Teach and reuse the invoice method by typing
+
+Reproduced a plain-text request completing without an invoice workflow. Routed explicit text instructions through the native invoice workflow journal and rendered verified rows and validation comparisons in Ask. A failing B save exposed a stale review version in the next turn. The composer now uses the newest received review for the same workflow and the backend continues to require its exact revision and digest. The installed A/B/C text witness covers that sequence. [Witness](../../tests/support/jagadamba_text_browser.py)

@@ -14,6 +14,7 @@ import {
   type AskThreadView,
 } from "../api/client";
 import type { AskResponse } from "../model";
+import type { WorkflowProjection } from "../api/workflows";
 import { analyticsApi } from "../api/analytics";
 import { analyticsRowReferences } from "./analyticsViews";
 import { ArtifactDownload } from "./ArtifactDownload";
@@ -660,6 +661,10 @@ function ConversationThread({
       setDraftContext(entry.context);
   }, []);
   const [messages, setMessages] = useState(view.messages);
+  const visibleInvoiceReview = useRef<WorkflowProjection | undefined>(undefined);
+  const currentInvoiceTurn = messages.filter(
+    (message) => message.invoice_workflow_text && message.message_receipt?.workflow,
+  ).at(-1);
   const [historyLoading, setHistoryLoading] = useState(false);
   useEffect(() => {
     if (entry.composeOnly || !view.latest_request_id) return;
@@ -1007,6 +1012,20 @@ function ConversationThread({
     setStopNotice("");
     const version = currentSessionVersion();
     const selectedContext = preserveDraft ? explicitContext : draftContext;
+    const visibleReview = visibleInvoiceReview.current;
+    const receivedReview = currentInvoiceTurn?.message_receipt?.workflow;
+    const invoiceReview = visibleReview && receivedReview &&
+      visibleReview.authoring_id === receivedReview.authoring_id &&
+      visibleReview.revision >= receivedReview.revision
+      ? visibleReview
+      : receivedReview;
+    const invoiceBasis = !selectedContext && invoiceReview
+      ? {
+          authoring_id: invoiceReview.authoring_id,
+          revision: invoiceReview.revision,
+          review_digest: invoiceReview.review_digest ?? null,
+        }
+      : undefined;
     const submittedDraftGeneration = draftGeneration;
     const submittedContextGeneration = contextGeneration;
     const clearAcceptedDraft = () => {
@@ -1027,6 +1046,7 @@ function ConversationThread({
               message_text: preserveDraft && entry.autoSend ? (entry.displayQuestion ?? text) : text,
               message_context: selectedContext?.text.slice(0, 2200),
               invoice_context: selectedContext?.invoice ?? messages.at(-1)?.invoice_answer?.context,
+              invoice_workflow_basis: invoiceBasis,
               analytics_context: selectedContext?.analytics ?? (
                 !selectedContext && !entry.goalId ? messages.at(-1)?.analytics_answer?.context : undefined
               ),
@@ -1327,6 +1347,10 @@ function ConversationThread({
                   onOpenEvidence={onOpenEvidence}
                   onRefresh={onRefresh}
                   onOpenGoal={(id) => onOpenGoal(id, view.thread_id)}
+                  showInvoiceWorkflow={message === currentInvoiceTurn}
+                  onInvoiceWorkflowChange={message === currentInvoiceTurn
+                    ? (workflow) => { visibleInvoiceReview.current = workflow; }
+                    : undefined}
                 />
                 {message.current_view && (
                   <p className="conversation-note">

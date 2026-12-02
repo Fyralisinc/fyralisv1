@@ -92,6 +92,17 @@ export type InvoiceQualificationRow = {
   unit: string;
   receipt_ids: string[];
 };
+export type InvoiceQualificationDifference = {
+  line_id: string;
+  expected: InvoiceQualificationRow | null;
+  actual: InvoiceQualificationRow | null;
+};
+type InvoiceWorkflowReport = {
+  invoice_id: string;
+  rows: InvoiceQualificationRow[];
+  source: ArtifactRef;
+  report: ArtifactRef;
+};
 export type WorkflowProjection = {
   format_version: 1;
   authoring_id: string;
@@ -131,11 +142,13 @@ export type WorkflowProjection = {
     rows: InvoiceQualificationRow[];
     invoice_key: string;
   } | null;
-  qualification_differences?: {
-    line_id: string;
-    expected: InvoiceQualificationRow | null;
-    actual: InvoiceQualificationRow | null;
-  }[] | null;
+  qualification_differences?: InvoiceQualificationDifference[] | null;
+  invoice_report?: InvoiceWorkflowReport;
+  invoice_comparison?: {
+    invoice_id: string;
+    report: InvoiceWorkflowReport;
+    differences: InvoiceQualificationDifference[];
+  };
   requires_qualification_case?: boolean;
   policy?: { scope: string[]; expires_at: string };
   pending_control?: boolean;

@@ -1,5 +1,9 @@
 # Decision record
 
+## 2026-12-02 — Use the Ask composer for Jagadamba invoice methods
+
+Type the instruction and show the verified outcome in the same conversation. Bind changes to the reviewed workflow and current signed role, and reserve the independent expectation for the verifier. Keep native workflow details available alongside the text path. [Pilot acceptance](../plans/jagadamba-steel-pilot-20261202.md#required-before-onboarding--create-and-reuse-a-workflow-through-ask)
+
 ## 2026-12-02 — Default Jagadamba staging to accelerated simulation
 
 Advance the application clock in six-hour steps while the installed app serves signed traffic, imports ERP revisions and restores checkpoints. Measure requests, refresh and restores with real elapsed time. Simulation and continuous uptime have distinct verdicts. [Staging runbook](../runbooks/jagadamba-synthetic-staging.md)
