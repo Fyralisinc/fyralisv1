@@ -62,7 +62,9 @@ def test_current_author_guidance_preserves_roles_without_promising_a_later_seman
         repair_feedback=None,
     )
     assert "Preserve people whose source-supported involvement matters to the pursuit" in prompt
-    assert "The host rechecks mechanical admission and atomic publication" in prompt
+    assert "validates the joint proposal, and commits accepted changes" in prompt
+    assert "Successful validation is not proof of correct interpretation." in prompt
+    assert "atomic canonical publication; a current authority or admission failure" in prompt
     assert "publication independently checks participation" not in prompt
     assert "reviewer is a check" not in prompt
     assert "The host independently reviews configured semantics" not in prompt

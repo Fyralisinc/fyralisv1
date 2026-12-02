@@ -19,10 +19,10 @@ from fyralis.retrieval import RetrievalHandleError, RetrievalStaleSnapshot
 from fyralis.semantic_loop import GoalOperation, RunCapability, reconciliation_request
 from tests.retrieval.conftest import bind_objects, register_object
 from tests.support.app_shared_identity_batch import CONFIG, staged
+from tests.support.draft_edit_choices import assess_fixture_support
 from tests.support.native_mcp import client, short_context
 from tests.support.retrieval_document_retrieval import _entitlement, _ledger, _occurrence
 from tests.support.semantic_loop_object_states import _start_run
-from tests.support.draft_edit_choices import assess_fixture_support
 
 SOURCE = "Project Lantern's launch plan remains unapproved."
 ORIGINAL = "Project Lantern's existing launch plan requires release review, not miner-fee approval."
@@ -156,9 +156,12 @@ def test_native_author_original_reads_reauthorize_without_a_reviewer(
                         after_first = None
                         for _ in range(2):
                             read = await sdk.call_tool("read_evidence", {"reads": [{
-                                "evidence": basis, "start": 0, "end": len(ORIGINAL),
+                                "evidence": basis, "part": "full",
                             }]})
                             assert not read.is_error and "reads" in read.structured_content, read
+                            delivered = read.structured_content["reads"][0]
+                            if after_first is None:
+                                assert delivered["passages"][0]["text"] == ORIGINAL
                             if after_first is not None:
                                 assert work == after_first, "Repeated author read rebuilt State"
                             after_first = work.copy()
@@ -168,11 +171,7 @@ def test_native_author_original_reads_reauthorize_without_a_reviewer(
                         assert not response.is_error and response.structured_content["settled"], (
                             response
                         )
-                        return {
-                            "result": {
-                                "reviewed_draft": response.structured_content["draft_digest"]
-                            }
-                        }
+                        return {"result": {"done": True}}
 
                 result = asyncio.run(stage())
                 if withdraw is True:

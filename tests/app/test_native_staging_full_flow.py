@@ -889,7 +889,6 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                                             "mention": {
                                                 "text": "Maya" if identity_mode == "existing_match"
                                                 else "Project Lantern",
-                                                "choice": None,
                                                 "passage": card["passages"][0][
                                                     "handle"
                                                 ],
@@ -905,7 +904,6 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                                 },
                             }
                         ],
-                        "finish": True,
                     }
                 response = proposal["response"]
                 response.pop("investigation_assessment")
@@ -946,7 +944,6 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                                             "action": "create",
                                             "mention": {
                                                 "text": "Obscura",
-                                                "choice": None,
                                                 "passage": self.source_cards[0]["passages"][0][
                                                     "handle"
                                                 ],
@@ -966,7 +963,6 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                                 },
                             }
                         ],
-                        "finish": True,
                     }
                     newest = make_run_handle(
                         tenant, self.snapshot, HandleKind.EVIDENCE, str(documents[-1][0])
@@ -1021,7 +1017,6 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                                             "action": "create",
                                             "mention": {
                                                 "text": "Lumen",
-                                                "choice": None,
                                                 "passage": self.source_cards[1]["passages"][0][
                                                     "handle"
                                                 ],
@@ -1187,7 +1182,6 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                                                     "action": "match",
                                                     "mention": {
                                                         "text": "auxiliary",
-                                                        "choice": None,
                                                         "passage": self.source_cards[0]["passages"][
                                                             0
                                                         ]["handle"],
@@ -1201,7 +1195,6 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                                         },
                                     }
                                 ],
-                                "finish": True,
                             }
                         before = len(preparations), len(identity_reads)
                         before_work = dict(work)

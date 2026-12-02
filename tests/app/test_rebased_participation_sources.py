@@ -60,6 +60,12 @@ def test_rebased_missing_pursuit_original_gets_read_and_unchanged_proposal_reval
                 raise ValueError("Evidence is not currently issued and authorized")
             return {handle: visible[handle] for handle in handles}
 
+        def read_state_originals(self, belief, continuation):
+            pytest.fail("Pursuit original recovery must read the issued Evidence")
+
+        def read_state_originals_many(self, reads):
+            pytest.fail("Pursuit original recovery must read the issued Evidence")
+
         def validate_proposal(self, response):
             admitted.append(response)
             return ()

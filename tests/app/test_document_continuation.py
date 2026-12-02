@@ -61,19 +61,25 @@ def test_document_continuation_recovers_and_publishes_only_trigger(
         )
     calls = []
     initial_reads = []
+    incremental_reads = []
     prepare = app.semantic_loop._read_initial_object_state
 
     def counted(*args, **kwargs):
-        initial_reads.append(True)
+        if kwargs.get("previous_snapshot") is None:
+            initial_reads.append(True)
+        else:
+            incremental_reads.append(kwargs["previous_snapshot"])
         return prepare(*args, **kwargs)
 
     monkeypatch.setattr(app.semantic_loop, "_read_initial_object_state", counted)
     advances = []
+    advance_snapshots = []
     advance = app.semantic_loop.advance_identity_context
 
-    def advancing(request, prepared):
+    def advancing(request, prepared, **acquisitions):
         advances.append(request)
-        return advance(request, prepared)
+        advance_snapshots.append(prepared.state.object_state_snapshot)
+        return advance(request, prepared, **acquisitions)
 
     monkeypatch.setattr(app.semantic_loop, "advance_identity_context", advancing)
 
@@ -93,8 +99,14 @@ def test_document_continuation_recovers_and_publishes_only_trigger(
             with pytest.raises(ValueError, match="unique issued"):
                 read(("h_unissued",))
             before_read = len(initial_reads)
+            before_increment = len(incremental_reads)
             result, turn = read((seed,))
             assert len(initial_reads) == before_read
+            if recover and len(calls) > 1:
+                assert len(incremental_reads) == before_increment
+            else:
+                assert len(incremental_reads) == before_increment + 1
+                assert incremental_reads[-1] is advance_snapshots[-1]
             assert turn == app.semantic_loop.preview_identity_turn(
                 advances[-1], retain_issued_state_entries=True
             )
