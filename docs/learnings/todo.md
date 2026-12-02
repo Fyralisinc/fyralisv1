@@ -1,5 +1,14 @@
 # Explicitly deferred work
 
+## 2026-12-02 — Live transport correction complete; native source recovery pending
+
+COMPLETED original GitHub transport correction and five-role replacement; all seven Deployments
+Ready and repeat recovery no-op. Only two address fields changed; credentials/specs/installation
+flags preserved. Source ACTION_REQUIRED remains; native reconciliation correctly hides code head.
+Attempt35/cache/vector publication unchanged. Native verification/canary/review/activation approval
+requested before resuming local inference. Final publication/current-read/restart and reboot-safe
+operation remain OPEN. No new compatibility path or owned database/copy cleanup.
+
 ## 2026-12-02 — Recovery preflight implemented; live correction still open
 
 COMPLETED first takeover slice: trusted ID/mount plus credential-bound storage preflight and

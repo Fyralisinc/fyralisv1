@@ -1,5 +1,16 @@
 # Implementation journey
 
+## Current position — 2026-12-02 — Live GitHub transport repaired; authority fence preserved
+
+Applied identity-checked recovery to original GitHub dependencies. Only the S3 endpoint and Kafka
+proxy address changed; five affected Deployments replaced. All seven GitHub Deployments Ready;
+second dry run is a no-op. Compared all Secret hashes/specs: only two transport fields and restart
+annotations differ. Source generation2 remains ACTION_REQUIRED, installation flags unchanged,
+code2CPU/2GiB and Think/routes off. Native code reconciliation hides the fenced head; retained
+56,735chunks/0vectors, cache40,242 and stale attempt35 unchanged. No provider/model calls or source
+activation. Native recovery approval is pending because activation resumes local embedding work.
+See ingestion-recovery-preflight-20261202 report for exact private before/apply/no-op/after receipts.
+
 ## Current position — 2026-12-02 — Identity-checked transport recovery prepared
 
 Implemented the first takeover slice on fix/ingestion-production-foundation: local recovery now

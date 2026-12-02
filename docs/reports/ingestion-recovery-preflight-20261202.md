@@ -49,3 +49,32 @@ continuation executed. Native correction, final vectors/current-read audit and m
 remain OPEN. This component/provider-free plus live read-only preflight is not complete recovery,
 unattended reboot safety, sustained operation or production qualification. Existing quantitative,
 release, source-profile and external deferrals remain unchanged.
+
+## Live transport correction — December 2, 13:00 Nepal time
+
+Applied the verified existing CLI in fyralis-github after a fresh read-only check that generation2
+was still ACTION_REQUIRED and installation enabled/pause flags were unchanged. The original named
+PostgreSQL and Kafka dependencies were running. The trusted original S3 ID/mount/credential check
+passed. Changed only transport-runtime FYRALIS_RAW_S3_ENDPOINT_URL and LOCAL_KAFKA_IP; replaced
+code, poll, raw, Evidence and webhook deployments. A second real dry run authenticates successfully
+and reports zero changes/restarts. All seven GitHub Deployments are Ready at the final observation.
+
+Post-apply comparison proves every Secret field hash is unchanged except those two transport fields,
+and every Deployment spec matches the before snapshot except its restart annotation. Code stays
+2CPU/2GiB; Think/routes stay false. Lifecycle and installation flags are unchanged. Attempt35 and
+its December1 timestamp, cache40,242 and56,735chunks/0vectors remain. The native worker reconciled
+the fenced source by changing head visibility from true to false; this is correct current-authority
+denial, not loss of the retained graph. No manual job/lifecycle SQL, new generation, activation,
+provider verification or embedding inference was performed. Initial broker connection-refused lines
+during startup are retained; Ready is not a sustained delivery/freshness claim.
+
+Private evidence in the same production-foundation directory: transport-apply-before-20261202.json,
+transport-apply-20261202.json, transport-noop-20261202.json and transport-after-20261202.json.
+The before snapshot is private; do not commit its deployment configuration. No new database/copy,
+image, schema or credentials. No historical data or evidence removed. Rollback to stale IPs is not
+a safe recovery; if dependency checks regress, keep source admission fenced and reconcile verified
+identity again. Native verification/canary/review/activation and full publication/restart remain
+open, with explicit approval requested because activation resumes local model inference.
+
+No executable repository behavior changed in this live step; the prior eleven focused checks are
+reused. Scoped documentation review/whitespace checks suffice for these record updates.
