@@ -7,7 +7,7 @@ export const workResources = {
   tools: "Run a tool",
 } as const;
 export type WorkResource = keyof typeof workResources;
-export type ProductSection = "home" | "goals" | "requests" | "work" | "invoices";
+export type ProductSection = "home" | "goals" | "requests" | "work" | "invoices" | "analytics";
 
 export function workResourceHref(resource?: WorkResource, workId?: string) {
   const url = new URL(window.location.href);
@@ -32,9 +32,11 @@ function locationState() {
           ? ("requests" as const)
           : params.get("view") === "invoices"
             ? ("invoices" as const)
-            : params.get("view") === "company"
-              ? ("goals" as const)
-              : ("home" as const),
+            : params.get("view") === "analytics"
+              ? ("analytics" as const)
+              : params.get("view") === "company"
+                ? ("goals" as const)
+                : ("home" as const),
     workResource: params.get("view") === "work" && resource && Object.hasOwn(workResources, resource) ? resource as WorkResource : undefined,
     selectedGoalId,
     homeFilter:
@@ -65,6 +67,7 @@ function navigate(
   if (section === "work") url.searchParams.set("view", "work");
   else if (section === "requests") url.searchParams.set("view", "requests");
   else if (section === "invoices") url.searchParams.set("view", "invoices");
+  else if (section === "analytics") url.searchParams.set("view", "analytics");
   else if (section === "goals") url.searchParams.set("view", "company");
   else url.searchParams.delete("view");
   if (section === "work" && workId) url.searchParams.set("work", workId);

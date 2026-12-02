@@ -19,11 +19,15 @@ from fyralis.answering import (
     GroundedAnswer,
     PostgresGoalGapStore,
     PostgresGoalNextStore,
+    QuestionNotAnswered,
     QuestionRequest,
     gap_principal_digest,
 )
 from fyralis.answering.types import SavedGoalSelection
 from fyralis.app import (
+    AnalyticsNotFound,
+    AnalyticsPreferences,
+    AnalyticsService,
     AuthorityBindingHttpApp,
     DecisionHttpApp,
     DelegationHttpApp,
@@ -37,6 +41,7 @@ from fyralis.app import (
     GoalWithGap,
     InvoiceAnswerReader,
     PersonGoalHttpApp,
+    PreferenceFinding,
     RuntimeApplication,
     ScenarioHttpApp,
     next_inputs,
@@ -55,6 +60,7 @@ from fyralis.foundation import (
 )
 from fyralis.product.artifacts import ProductArtifactHttpApp
 from fyralis.product.ask import ProductAskHttpApp
+from fyralis.product.analytics_context import AnalyticsAccess, AnalyticsAskContext, AnalyticsDomain
 from fyralis.product.invoices import InvoiceAccess
 from fyralis.product.availability import product_availability
 from fyralis.product.changes import ProductChangeReader
@@ -2896,6 +2902,8 @@ class ProductGoalApiHttpApp:
         invoice_access: InvoiceAccess | None = None,
         invoice_review: Any = None,
         invoice_reconciliation: Any = None,
+        analytics_access: Mapping[AnalyticsDomain, AnalyticsAccess] | None = None,
+        analytics_service: AnalyticsService | None = None,
     ) -> None:
         self._legacy = GoalApiHttpApp(runtime, bearer_secret=bearer_secret, policy=policy)
         from fyralis.product.runtime_settings import ProductRuntimeSettingsHttpApp
@@ -2910,6 +2918,56 @@ class ProductGoalApiHttpApp:
         )
         self._work = ProductWorkHttpApp(runtime.work, authenticate=self._legacy.authenticate)
         installation = runtime.work_installation
+        self._analytics = None
+        analytics_reader = None
+        access = dict(analytics_access or {})
+        if access:
+            from fyralis.product.analytics import ProductAnalyticsHttpApp
+
+            if analytics_service is None:
+                if installation is None:
+                    raise ValueError("Analytics requires an installed ERP workspace")
+                analytics_service = AnalyticsService(
+                    installation.artifacts,
+                    can_import=lambda p, domain: (
+                        p == policy.principal and access.get(domain) == "import"
+                    ),
+                )
+            service = analytics_service
+
+            def authorize_analytics(p: PrincipalContext, domain: AnalyticsDomain) -> None:
+                if p != policy.principal or domain not in access:
+                    raise PermissionError("The selected analytics workspace is unavailable")
+
+            def read_analytics(p: PrincipalContext, context: AnalyticsAskContext):
+                authorize_analytics(p, context.domain)
+                try:
+                    return service.query(
+                        p, context.domain, as_of=context.as_of,
+                        revision=context.revision, filters=context.filters,
+                    )
+                except AnalyticsNotFound:
+                    raise QuestionNotAnswered("Import an accepted ERP export for this view") from None
+
+            def visible_findings(p: PrincipalContext, domain: AnalyticsDomain):
+                authorize_analytics(p, domain)
+                try:
+                    findings = service.query(p, domain).findings
+                except AnalyticsNotFound:
+                    return ()
+                return tuple(
+                    PreferenceFinding(
+                        finding_id=f.finding_id, category=f.category, amount=f.amount,
+                        unit=f.unit, status=f.status,
+                    )
+                    for f in findings
+                )
+
+            self._analytics = ProductAnalyticsHttpApp(
+                service, self._legacy.authenticate, access,
+                preferences=AnalyticsPreferences(runtime.connect, visible_findings),
+            )
+            analytics_reader = read_analytics
         self._invoice_review = invoice_review
         self._invoices = None
         if invoice_access is not None:
@@ -3039,6 +3097,7 @@ class ProductGoalApiHttpApp:
             runtime.answering,
             invoice_reader=InvoiceAnswerReader(installation.artifacts)
             if self._invoices is not None and installation is not None else None,
+            analytics_reader=analytics_reader,
             understanding_reader=lambda p, context: read_understanding(
                 runtime, p, context, read_owners
             ),
@@ -3095,6 +3154,12 @@ class ProductGoalApiHttpApp:
     ) -> None:
         path = str(scope.get("path", ""))
         parts = path.strip("/").split("/")
+        if scope["type"] == "http" and path.startswith("/analytics/"):
+            if self._analytics is None:
+                await ProductAskHttpApp._send(send, 403, {"error": "analytics_access_denied"})
+            else:
+                await self._analytics(scope, receive, send)
+            return
         if scope["type"] == "http" and self._invoices is not None:
             if path == "/invoices" or path.startswith("/invoices/"):
                 await self._invoices(scope, receive, send)
@@ -3226,6 +3291,8 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
         invoice_access: InvoiceAccess | None = None,
         invoice_review: Any = None,
         invoice_reconciliation: Any = None,
+        analytics_access: Mapping[AnalyticsDomain, AnalyticsAccess] | None = None,
+        analytics_service: AnalyticsService | None = None,
     ) -> None:
         operations, owner_options = product_availability(runtime, policy)
         if runtime.runtime_settings is not None:
@@ -3243,6 +3310,12 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
                 invoice_reconcile=invoice_reconciliation is not None,
                 goal_create=False,
             )
+        if analytics_access:
+            operations.update(analytics=True, goal_create=False)
+            for domain, access in analytics_access.items():
+                operations["analytics_" + domain] = True
+                operations["analytics_import_" + domain] = access == "import"
+                operations["analytics_preferences_" + domain] = True
         capability_options: tuple[dict[str, str], ...] = ()
         if (
             operations.get("capability_requests")
@@ -3260,6 +3333,7 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
                 runtime, bearer_secret=bearer_secret, policy=policy, ask_enabled=operations["ask"],
                 invoice_access=invoice_access, invoice_review=invoice_review,
                 invoice_reconciliation=invoice_reconciliation,
+                analytics_access=analytics_access, analytics_service=analytics_service,
             ),
             bearer_secret=bearer_secret,
             origin=origin,

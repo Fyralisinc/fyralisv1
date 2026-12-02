@@ -68261,6 +68261,66 @@
       "receipt"
     ]
   },
+  "fyralis.app.analytics_preferences.PreferenceFinding": {
+    "additionalProperties": false,
+    "properties": {
+      "amount": {
+        "anyOf": [
+          {
+            "pattern": "^-?[0-9]{1,24}(\\.[0-9]{1,16})?$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Amount"
+      },
+      "category": {
+        "maxLength": 160,
+        "minLength": 1,
+        "pattern": "^\\S+$",
+        "title": "Category",
+        "type": "string"
+      },
+      "finding_id": {
+        "maxLength": 160,
+        "minLength": 1,
+        "pattern": "^\\S+$",
+        "title": "Finding Id",
+        "type": "string"
+      },
+      "status": {
+        "default": "open",
+        "enum": [
+          "open",
+          "resolved"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "unit": {
+        "anyOf": [
+          {
+            "maxLength": 16,
+            "minLength": 1,
+            "pattern": "^[A-Za-z%][A-Za-z0-9/%_-]*$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Unit"
+      }
+    },
+    "required": [
+      "finding_id",
+      "category"
+    ]
+  },
   "fyralis.app.authority_bindings.AuthorityBindingWriteRequest": {
     "$defs": {
       "AuthorityBinding": {
@@ -84407,6 +84467,553 @@
     "required": [
       "invoice",
       "as_of"
+    ]
+  },
+  "fyralis.app.jagadamba_analytics.AnalyticsFinding": {
+    "$defs": {
+      "ArtifactRef": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "byte_count": {
+            "maximum": 16777216,
+            "minimum": 0,
+            "title": "Byte Count",
+            "type": "integer"
+          },
+          "evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Evidence Id"
+          },
+          "logical_revision": {
+            "minimum": 1,
+            "title": "Logical Revision",
+            "type": "integer"
+          },
+          "media_type": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Media Type",
+            "type": "string"
+          },
+          "payload_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Payload Digest"
+          },
+          "resource_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource_id",
+          "artifact_id",
+          "logical_revision",
+          "sha256",
+          "media_type",
+          "byte_count"
+        ],
+        "title": "ArtifactRef",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "amount": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Amount"
+      },
+      "category": {
+        "maxLength": 100,
+        "minLength": 1,
+        "title": "Category",
+        "type": "string"
+      },
+      "changed_at": {
+        "format": "date-time",
+        "title": "Changed At",
+        "type": "string"
+      },
+      "description": {
+        "maxLength": 1000,
+        "minLength": 1,
+        "title": "Description",
+        "type": "string"
+      },
+      "finding_id": {
+        "title": "Finding Id",
+        "type": "string"
+      },
+      "key": {
+        "maxLength": 512,
+        "minLength": 1,
+        "title": "Key",
+        "type": "string"
+      },
+      "opened_at": {
+        "format": "date-time",
+        "title": "Opened At",
+        "type": "string"
+      },
+      "severity": {
+        "maxLength": 64,
+        "minLength": 1,
+        "title": "Severity",
+        "type": "string"
+      },
+      "source": {
+        "$ref": "#/$defs/ArtifactRef"
+      },
+      "source_rows": {
+        "items": {
+          "minimum": 2,
+          "type": "integer"
+        },
+        "title": "Source Rows",
+        "type": "array"
+      },
+      "status": {
+        "enum": [
+          "open",
+          "resolved"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "unit": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Unit"
+      }
+    },
+    "required": [
+      "key",
+      "category",
+      "severity",
+      "description",
+      "source_rows",
+      "finding_id",
+      "status",
+      "source",
+      "opened_at",
+      "changed_at"
+    ]
+  },
+  "fyralis.app.jagadamba_analytics.AnalyticsImport": {
+    "$defs": {
+      "ArtifactRef": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "byte_count": {
+            "maximum": 16777216,
+            "minimum": 0,
+            "title": "Byte Count",
+            "type": "integer"
+          },
+          "evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Evidence Id"
+          },
+          "logical_revision": {
+            "minimum": 1,
+            "title": "Logical Revision",
+            "type": "integer"
+          },
+          "media_type": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Media Type",
+            "type": "string"
+          },
+          "payload_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Payload Digest"
+          },
+          "resource_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource_id",
+          "artifact_id",
+          "logical_revision",
+          "sha256",
+          "media_type",
+          "byte_count"
+        ],
+        "title": "ArtifactRef",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "domain": {
+        "enum": [
+          "procurement",
+          "inventory",
+          "receivables"
+        ],
+        "title": "Domain",
+        "type": "string"
+      },
+      "original": {
+        "$ref": "#/$defs/ArtifactRef"
+      },
+      "rows": {
+        "maximum": 5000,
+        "minimum": 1,
+        "title": "Rows",
+        "type": "integer"
+      },
+      "sheet": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Sheet"
+      },
+      "snapshot": {
+        "$ref": "#/$defs/ArtifactRef"
+      },
+      "source_as_of": {
+        "format": "date-time",
+        "title": "Source As Of",
+        "type": "string"
+      }
+    },
+    "required": [
+      "domain",
+      "snapshot",
+      "original",
+      "sheet",
+      "source_as_of",
+      "rows"
+    ]
+  },
+  "fyralis.app.jagadamba_analytics.AnalyticsResult": {
+    "$defs": {
+      "AnalyticsFinding": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Amount"
+          },
+          "category": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Category",
+            "type": "string"
+          },
+          "changed_at": {
+            "format": "date-time",
+            "title": "Changed At",
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "finding_id": {
+            "title": "Finding Id",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "opened_at": {
+            "format": "date-time",
+            "title": "Opened At",
+            "type": "string"
+          },
+          "severity": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Severity",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "source_rows": {
+            "items": {
+              "minimum": 2,
+              "type": "integer"
+            },
+            "title": "Source Rows",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "resolved"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "key",
+          "category",
+          "severity",
+          "description",
+          "source_rows",
+          "finding_id",
+          "status",
+          "source",
+          "opened_at",
+          "changed_at"
+        ],
+        "title": "AnalyticsFinding",
+        "type": "object"
+      },
+      "ArtifactRef": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "byte_count": {
+            "maximum": 16777216,
+            "minimum": 0,
+            "title": "Byte Count",
+            "type": "integer"
+          },
+          "evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Evidence Id"
+          },
+          "logical_revision": {
+            "minimum": 1,
+            "title": "Logical Revision",
+            "type": "integer"
+          },
+          "media_type": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Media Type",
+            "type": "string"
+          },
+          "payload_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Payload Digest"
+          },
+          "resource_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource_id",
+          "artifact_id",
+          "logical_revision",
+          "sha256",
+          "media_type",
+          "byte_count"
+        ],
+        "title": "ArtifactRef",
+        "type": "object"
+      },
+      "JsonValue": {}
+    },
+    "additionalProperties": false,
+    "properties": {
+      "as_of": {
+        "format": "date-time",
+        "title": "As Of",
+        "type": "string"
+      },
+      "data": {
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "title": "Data",
+        "type": "object"
+      },
+      "domain": {
+        "enum": [
+          "procurement",
+          "inventory",
+          "receivables"
+        ],
+        "title": "Domain",
+        "type": "string"
+      },
+      "findings": {
+        "items": {
+          "$ref": "#/$defs/AnalyticsFinding"
+        },
+        "title": "Findings",
+        "type": "array"
+      },
+      "original": {
+        "$ref": "#/$defs/ArtifactRef"
+      },
+      "sheet": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Sheet"
+      },
+      "snapshot": {
+        "$ref": "#/$defs/ArtifactRef"
+      },
+      "source_as_of": {
+        "format": "date-time",
+        "title": "Source As Of",
+        "type": "string"
+      },
+      "stale": {
+        "title": "Stale",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "domain",
+      "snapshot",
+      "original",
+      "sheet",
+      "source_as_of",
+      "as_of",
+      "stale",
+      "data",
+      "findings"
     ]
   },
   "fyralis.app.jagadamba_reconciliation.ReconciliationQuery": {

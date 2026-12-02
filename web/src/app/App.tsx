@@ -5,6 +5,7 @@ import { privateWritingIdentity, sessionIdentity } from "../api/session";
 import { HomeReplyHandoff, HomeWorkAttention } from "./HomeWorkAttention";
 import { WorkHub } from "./WorkHub";
 import { InvoicePilot } from "./InvoicePilot";
+import { AnalyticsWorkspace } from "./AnalyticsWorkspace";
 import { isAssignment } from "./WorkAssignment";
 import { CapabilityRequests, type PreparedRequest } from "./CapabilityRequests";
 import { RuntimeSettingsDialog } from "./RuntimeSettings";
@@ -2056,6 +2057,7 @@ function ProductApp() {
             !session.data?.operations?.invoice_import &&
             !session.data?.operations?.invoice_review &&
             !session.data?.operations?.invoice_reconcile &&
+            !session.data?.operations?.analytics &&
             !session.data?.operations?.work && !session.data?.operations?.feedback && (
               <small className="brief-scope-note">
                 Saved view · changes unavailable
@@ -2124,6 +2126,15 @@ function ProductApp() {
               onClick={() => openMainView("invoices")}
             >
               Invoices
+            </button>
+          )}
+          {session.data?.operations?.analytics && (
+            <button
+              aria-current={ui.section === "analytics" && !ui.utility && !showingAnswer ? "page" : undefined}
+              className={ui.section === "analytics" && !ui.utility && !showingAnswer ? "active" : ""}
+              onClick={() => openMainView("analytics")}
+            >
+              Analytics
             </button>
           )}
           {session.data?.operations?.capability_requests && (
@@ -3130,17 +3141,33 @@ function ProductApp() {
           />
         </div>
       )}
+      {ui.section === "analytics" && session.data?.operations?.analytics && (
+        <div className={`home-surface ${showingAnswer || conversationEntry || openingSavedAnswer || ui.utility ? "workspace-hidden" : ""}`}>
+          <AnalyticsWorkspace
+            identity={sessionIdentity(session.data)}
+            operations={session.data.operations}
+            onAsk={canAsk ? (analytics, question) => openConversation({
+              title: "ERP analytics",
+              returnLabel: "Analytics",
+              context: { label: "Selected ERP analysis", text: "", analytics },
+              question,
+            }) : undefined}
+          />
+        </div>
+      )}
       {!showingAnswer &&
         !ui.inspectorOpen &&
         !ui.utility &&
         ((ui.section === "work" && !canRunWork && !canBrowseWork) ||
           (ui.section === "requests" &&
             !session.data?.operations?.capability_requests) ||
-          (ui.section === "invoices" && !session.data?.operations?.invoices)) && (
+          (ui.section === "invoices" && !session.data?.operations?.invoices) ||
+          (ui.section === "analytics" && !session.data?.operations?.analytics)) && (
           <main className="goal-home" aria-label="Feature unavailable">
             <div className="goal-home-inner">
               <h1>
-                {ui.section === "work" ? "Work" : ui.section === "invoices" ? "Invoices" : "Delivery requests"} isn’t
+                {ui.section === "work" ? "Work" : ui.section === "invoices" ? "Invoices" :
+                  ui.section === "analytics" ? "Analytics" : "Delivery requests"} isn’t
                 available in this workspace
               </h1>
               <p className="brief-scope-note">
@@ -3164,7 +3191,7 @@ function ProductApp() {
         </main>
       )}
       <div
-        className={`home-surface ${ui.section === "requests" || ui.section === "work" || ui.section === "invoices" || ui.inspectorOpen || showingAnswer || openingSavedAnswer || ui.utility === "notifications" ? "workspace-hidden" : ""}`}
+        className={`home-surface ${ui.section === "requests" || ui.section === "work" || ui.section === "invoices" || ui.section === "analytics" || ui.inspectorOpen || showingAnswer || openingSavedAnswer || ui.utility === "notifications" ? "workspace-hidden" : ""}`}
       >
         <div
           className={`home-surface ${ui.section !== "home" ? "workspace-hidden" : ""}`}

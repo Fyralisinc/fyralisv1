@@ -1,0 +1,227 @@
+[
+  {
+    "id": "I-01",
+    "fixture": "inventory.csv",
+    "as_of": "2026-12-02T12:00:00Z",
+    "data_as_of": "2026-12-02T12:00:00Z",
+    "question": "What is the latest recorded stock of COIL-HR at WH-KTM?",
+    "filters": {
+      "view": "stock_balance",
+      "warehouse_id": "WH-KTM",
+      "sku": "COIL-HR"
+    },
+    "expected": {
+      "rows.0.quantity": "120",
+      "rows.0.unit": "t"
+    },
+    "expected_source_rows": [
+      3
+    ],
+    "disposition": "answer"
+  },
+  {
+    "id": "I-02",
+    "fixture": "inventory.csv",
+    "as_of": "2026-12-02T12:00:00Z",
+    "data_as_of": "2026-12-02T12:00:00Z",
+    "question": "Did transfer TR-MATCH-1 receive all 12 tonnes?",
+    "filters": {
+      "view": "transfer_reconciliation",
+      "transfer_id": "TR-MATCH-1"
+    },
+    "expected": {
+      "rows.0.dispatched": "12",
+      "rows.0.received": "12",
+      "rows.0.gap": "0",
+      "rows.0.status": "reconciled",
+      "rows.0.unit": "t"
+    },
+    "expected_source_rows": [
+      5,
+      6
+    ],
+    "disposition": "answer"
+  },
+  {
+    "id": "I-03",
+    "fixture": "inventory.csv",
+    "as_of": "2026-12-02T12:00:00Z",
+    "data_as_of": "2026-12-02T12:00:00Z",
+    "question": "Is the 8 tonne transfer TR-TRANSIT-1 still in transit?",
+    "filters": {
+      "view": "transfer_reconciliation",
+      "transfer_id": "TR-TRANSIT-1"
+    },
+    "expected": {
+      "rows.0.dispatched": "8",
+      "rows.0.gap": "8",
+      "rows.0.status": "in_transit",
+      "rows.0.unit": "t"
+    },
+    "expected_source_rows": [
+      7
+    ],
+    "disposition": "answer"
+  },
+  {
+    "id": "I-04",
+    "fixture": "inventory.csv",
+    "as_of": "2026-12-02T12:00:00Z",
+    "data_as_of": "2026-12-02T12:00:00Z",
+    "question": "How much was received and what remains on transfer TR-PARTIAL-1?",
+    "filters": {
+      "view": "transfer_reconciliation",
+      "transfer_id": "TR-PARTIAL-1"
+    },
+    "expected": {
+      "rows.0.dispatched": "20",
+      "rows.0.received": "15.5",
+      "rows.0.gap": "4.5",
+      "rows.0.status": "partial",
+      "rows.0.unit": "t"
+    },
+    "expected_source_rows": [
+      8,
+      9,
+      10
+    ],
+    "disposition": "answer"
+  },
+  {
+    "id": "I-05",
+    "fixture": "inventory.csv",
+    "as_of": "2026-12-02T12:00:00Z",
+    "data_as_of": "2026-12-02T12:00:00Z",
+    "question": "How much remains unmatched beyond the reconciliation window on TR-OVERDUE-1?",
+    "filters": {
+      "view": "unreconciled_movements",
+      "transfer_id": "TR-OVERDUE-1"
+    },
+    "expected": {
+      "rows.0.gap": "7",
+      "rows.0.status": "overdue",
+      "rows.0.unit": "t"
+    },
+    "expected_source_rows": [
+      11
+    ],
+    "disposition": "answer"
+  },
+  {
+    "id": "I-06",
+    "fixture": "inventory.csv",
+    "as_of": "2026-12-02T12:00:00Z",
+    "data_as_of": "2026-12-02T12:00:00Z",
+    "question": "What closed discrepancy is recorded on the WH-KTM to WH-SIM route for TR-SHORT-1?",
+    "filters": {
+      "view": "route_discrepancies",
+      "transfer_id": "TR-SHORT-1",
+      "from_warehouse": "WH-KTM",
+      "to_warehouse": "WH-SIM"
+    },
+    "expected": {
+      "rows.0.closed_gap": "2",
+      "rows.0.closed_shortage": "2",
+      "rows.0.closed_overage": "0",
+      "rows.0.discrepant_count": 1,
+      "rows.0.unit": "t"
+    },
+    "expected_source_rows": [
+      12,
+      13,
+      14
+    ],
+    "disposition": "answer"
+  },
+  {
+    "id": "I-07",
+    "fixture": "inventory.csv",
+    "as_of": "2026-12-02T12:00:00Z",
+    "data_as_of": "2026-12-02T12:00:00Z",
+    "question": "Did transfer TR-ROUTE-1 arrive at the expected destination?",
+    "filters": {
+      "view": "transfer_reconciliation",
+      "transfer_id": "TR-ROUTE-1"
+    },
+    "expected": {
+      "rows.0.dispatched": "5",
+      "rows.0.received": "0",
+      "rows.0.gap": "5",
+      "rows.0.status": "needs_review",
+      "rows.0.unit": "t"
+    },
+    "expected_source_rows": [
+      15,
+      16
+    ],
+    "disposition": "answer"
+  },
+  {
+    "id": "I-08",
+    "fixture": "inventory.csv",
+    "as_of": "2026-12-02T12:00:00Z",
+    "data_as_of": "2026-12-02T12:00:00Z",
+    "question": "Is the 9 tonne movement TR-CANCEL-1 still an inventory exception?",
+    "filters": {
+      "view": "transfer_reconciliation",
+      "transfer_id": "TR-CANCEL-1"
+    },
+    "expected": {
+      "rows.0.dispatched": "9",
+      "rows.0.received": "0",
+      "rows.0.status": "cancelled",
+      "rows.0.unit": "t"
+    },
+    "expected_source_rows": [
+      17,
+      18
+    ],
+    "disposition": "answer"
+  },
+  {
+    "id": "I-09",
+    "fixture": "inventory.csv",
+    "as_of": "2026-12-02T12:00:00Z",
+    "data_as_of": "2026-12-02T12:00:00Z",
+    "question": "How much was returned for transfer TR-RETURN-1 and is there still a shortage?",
+    "filters": {
+      "view": "transfer_reconciliation",
+      "transfer_id": "TR-RETURN-1"
+    },
+    "expected": {
+      "rows.0.received": "6",
+      "rows.0.returned": "2",
+      "rows.0.net_received": "4",
+      "rows.0.gap": "0",
+      "rows.0.status": "returned",
+      "rows.0.unit": "t"
+    },
+    "expected_source_rows": [
+      19,
+      20,
+      21
+    ],
+    "disposition": "answer"
+  },
+  {
+    "id": "I-10",
+    "fixture": "inventory-stale.csv",
+    "as_of": "2026-12-02T12:00:00Z",
+    "data_as_of": "2026-12-02T10:30:00Z",
+    "question": "Can the stale export resolve the outstanding TR-LATE-1 transfer?",
+    "filters": {
+      "view": "unreconciled_movements",
+      "transfer_id": "TR-LATE-1"
+    },
+    "expected": {
+      "rows.0.gap": "3",
+      "rows.0.status": "overdue",
+      "rows.0.unit": "t",
+      "coverage.status": "stale"
+    },
+    "expected_source_rows": [
+      22
+    ],
+    "disposition": "answer"
+  }
+]

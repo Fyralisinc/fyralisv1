@@ -48,6 +48,16 @@ export type ProductOperation =
   | "invoice_import"
   | "invoice_review"
   | "invoice_reconcile"
+  | "analytics"
+  | "analytics_procurement"
+  | "analytics_inventory"
+  | "analytics_receivables"
+  | "analytics_import_procurement"
+  | "analytics_import_inventory"
+  | "analytics_import_receivables"
+  | "analytics_preferences_procurement"
+  | "analytics_preferences_inventory"
+  | "analytics_preferences_receivables"
   | "decisions_navigation"
   | "capability_requests"
   | "company_write"
@@ -693,7 +703,21 @@ export interface InvoiceAskContext {
   calculation_version?: 1;
 }
 
+export interface AnalyticsAskContext {
+  domain: "procurement" | "inventory" | "receivables";
+  revision?: number;
+  as_of?: string;
+  filters?: Record<string, string>;
+}
+
 export interface AskResponse {
+  analytics_answer?: {
+    context: AnalyticsAskContext;
+    original: import("./api/work").ArtifactRef;
+    sheet: string | null;
+    data: Record<string, unknown>;
+    disposition: string;
+  };
   invoice_answer?: {
     context: InvoiceAskContext;
     source: import("./api/work").ArtifactRef;

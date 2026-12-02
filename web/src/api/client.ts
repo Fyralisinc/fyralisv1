@@ -148,12 +148,12 @@ export class ApiError extends Error {
   }
 }
 
-export async function requestBlob(path: string): Promise<Blob> {
+export async function requestBlob(path: string, signal?: AbortSignal): Promise<Blob> {
   const epoch = sessionEpoch;
   if (sessionSuspended) throw new ApiError(401, "session_changed");
   const headers = new Headers();
   if (sessionContext) headers.set("X-Fyralis-Session-Context", sessionContext);
-  const response = await fetch(`/api${path}`, { credentials: "same-origin", cache: "no-store", headers });
+  const response = await fetch(`/api${path}`, { credentials: "same-origin", cache: "no-store", headers, signal });
   if (epoch !== sessionEpoch || sessionSuspended) throw new ApiError(401, "session_changed");
   if (!response.ok) throw new ApiError(response.status, "original_unavailable");
   if (contextRequired && response.headers.get("X-Fyralis-Session-Context") !== sessionContext) throw new ApiError(401, "session_changed");
@@ -245,7 +245,11 @@ export async function request<T>(
     response.status === 422 &&
     path === "/invoices/import" &&
     body.error === "invoice_needs_correction";
-  const correctionMessage = workflowCorrection || invoiceCorrection
+  const analyticsCorrection =
+    response.status === 422 &&
+    /^\/analytics\/(procurement|inventory|receivables)(\/import)?(?:\?|$)/.test(path) &&
+    body.error === "analytics_needs_correction";
+  const correctionMessage = workflowCorrection || invoiceCorrection || analyticsCorrection
     ? typeof body.detail === "string" &&
       body.detail.trim().length > 0 &&
       body.detail.length <= 2000 &&
@@ -699,6 +703,7 @@ export const api = {
       message_text?: string;
       message_intent?: "start_work" | "add_workflow";
       invoice_context?: import("../model").InvoiceAskContext;
+      analytics_context?: import("../model").AnalyticsAskContext;
       message_context?: string;
       goal_version_id?: string;
       state_entry_version_id?: string;

@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import csv
 import hashlib
-import io
 import json
 from collections import defaultdict
 from datetime import datetime
@@ -13,7 +11,13 @@ from typing import Annotated, Any, Literal, cast
 
 from pydantic import AwareDatetime, Field, field_validator
 
-from fyralis.connectors.operations.local_formats import CSV, JSON, XLSX, _resource, read_table
+from fyralis.connectors.operations.local_formats import (
+    CSV,
+    JSON,
+    XLSX,
+    _resource,
+    read_table_with_rows,
+)
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.tools import (
     ArtifactOutput,
@@ -232,45 +236,16 @@ class InvoiceFinding(Contract):
     as_of: AwareDatetime
 
 
-def _physical_rows(raw: bytes, media_type: str, sheet: str | None) -> tuple[int, ...]:
-    # read_table has already verified dimensions, the archive and workbook contents.
-    if media_type == CSV:
-        reader = csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline=""))
-        next(reader)
-        locations: list[int] = []
-        while True:
-            first_line = reader.line_num + 1
-            row = next(reader, None)
-            if row is None:
-                return tuple(locations)
-            if row:
-                locations.append(first_line)
-    from openpyxl import load_workbook  # type: ignore[import-untyped]
-
-    if sheet is None:
-        raise ValueError("Choose the ERP worksheet")
-    workbook = load_workbook(io.BytesIO(raw), read_only=True, data_only=False, keep_links=False)
-    try:
-        return tuple(
-            number
-            for number, values in enumerate(workbook[sheet].iter_rows(values_only=True), start=1)
-            if number > 1 and any(value is not None for value in values)
-        )
-    finally:
-        workbook.close()
-
-
 def _parse_export(
     raw: bytes, media_type: str, sheet: str | None, expected_total: Decimal | str
 ) -> tuple[InvoiceExportRow, ...]:
     if media_type not in {CSV, XLSX} or (media_type == CSV and sheet is not None):
         raise ValueError("Use a CSV or a values-only XLSX export")
-    records = read_table(raw, media_type, sheet)
+    records = read_table_with_rows(raw, media_type, sheet)
     if not records or len(records) > 5000:
         raise ValueError("Use a nonempty export of one invoice with at most 5000 records")
-    locations = _physical_rows(raw, media_type, sheet)
     rows = []
-    for record, number in zip(records, locations, strict=True):
+    for number, record in records:
         if set(record) != EXPORT_FIELDS:
             raise ValueError("ERP export columns differ from the reviewed invoice mapping")
         optional = {key: record[key] or None for key in ("receipt_id", "grace_deadline")}

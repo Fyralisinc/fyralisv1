@@ -583,7 +583,13 @@ from fyralis.connectors.notion_documents import (
     adapt_notion_page_tombstone_v1,
     normalize_notion_document_v1,
 )
-from fyralis.connectors.operations import jagadamba_invoice, jagadamba_review
+from fyralis.connectors.operations import (
+    jagadamba_inventory,
+    jagadamba_invoice,
+    jagadamba_procurement,
+    jagadamba_receivables,
+    jagadamba_review,
+)
 from fyralis.connectors.operations import (
     McpOperation,
     McpSessionTransport,
@@ -610,6 +616,7 @@ from fyralis.connectors.operations.local_formats import (
     extract_document,
     local_format_bindings,
     read_table,
+    read_table_with_rows,
     render_document,
     write_table,
 )
@@ -1419,10 +1426,14 @@ __all__ += [
     "jira_mutation_bindings",
     "jira_work_bindings",
     "local_format_bindings",
+    "jagadamba_inventory",
     "jagadamba_invoice",
+    "jagadamba_procurement",
+    "jagadamba_receivables",
     "jagadamba_review",
     "mcp_bindings",
     "read_table",
+    "read_table_with_rows",
     "render_document",
     "repository_bindings",
     "retire_repository_checkout",

@@ -6,8 +6,16 @@ from typing import Any, Literal
 
 from pydantic import Field, SecretStr
 
-from fyralis.app import GoalHostPolicy
-from fyralis.foundation import Contract
+from fyralis.app import ANALYTICS_RESOURCES, AnalyticsDomain, AnalyticsService, GoalHostPolicy
+from fyralis.app.work_artifacts import WorkArtifactService
+from fyralis.foundation import AccessLabel, Contract
+
+
+class AnalyticsWorkspace(Contract):
+    domain: AnalyticsDomain
+    root: Path
+    access: Literal["read", "import"]
+    required_compartments: frozenset[str] = frozenset()
 
 
 class CompanyOperator(Contract):
@@ -18,6 +26,35 @@ class CompanyOperator(Contract):
         default=None, exclude_if=lambda value: value is None
     )
     invoice_review: bool = Field(default=False, exclude_if=lambda value: not value)
+    analytics_workspaces: tuple[AnalyticsWorkspace, ...] = Field(
+        default=(), max_length=3, exclude_if=lambda value: not value
+    )
+
+    def analytics_service(self) -> AnalyticsService | None:
+        if not self.analytics_workspaces:
+            return None
+        principal = self.policy.principal
+        inputs = {
+            ANALYTICS_RESOURCES[workspace.domain]: (
+                workspace.root,
+                AccessLabel(
+                    tenant_id=principal.tenant_id,
+                    required_compartments=workspace.required_compartments,
+                ),
+            )
+            for workspace in self.analytics_workspaces
+        }
+        import_domains = frozenset(
+            workspace.domain
+            for workspace in self.analytics_workspaces
+            if workspace.access == "import"
+        )
+        return AnalyticsService(
+            WorkArtifactService(
+                inputs, authorize=lambda p, resource: p == principal and resource in inputs
+            ),
+            can_import=lambda p, domain: p == principal and domain in import_domains,
+        )
 
 
 class CompanyOperators(Contract):

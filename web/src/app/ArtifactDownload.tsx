@@ -4,9 +4,11 @@ import { workApi, type ArtifactRef } from "../api/work";
 export function ArtifactDownload({
   file,
   children,
+  load,
 }: {
   file: ArtifactRef;
   children: ReactNode;
+  load?: (signal: AbortSignal) => Promise<Blob>;
 }) {
   const active = useRef<AbortController | null>(null);
   const [busy, setBusy] = useState(false);
@@ -20,7 +22,9 @@ export function ArtifactDownload({
     setBusy(true);
     setFailed(false);
     try {
-      const blob = await workApi.download(file, controller.signal);
+      const blob = await (load
+        ? load(controller.signal)
+        : workApi.download(file, controller.signal));
       if (controller.signal.aborted) return;
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");

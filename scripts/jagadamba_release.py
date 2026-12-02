@@ -62,7 +62,10 @@ SHARED_CONNECTOR_FILES = {
 SHARED_OPERATION_FILES = {
     "__init__.py",
     "document_handoff.py",
+    "jagadamba_inventory.py",
     "jagadamba_invoice.py",
+    "jagadamba_procurement.py",
+    "jagadamba_receivables.py",
     "jagadamba_review.py",
     "local_formats.py",
     "workbench.py",

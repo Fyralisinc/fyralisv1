@@ -117,18 +117,43 @@ def _rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def read_table(raw: bytes, media_type: str, sheet: str | None = None) -> list[dict[str, Any]]:
+    return _read_table(raw, media_type, sheet, None)
+
+
+def read_table_with_rows(
+    raw: bytes, media_type: str, sheet: str | None = None
+) -> list[tuple[int, dict[str, Any]]]:
+    """Read a tabular original with the starting physical line or worksheet row."""
+    if media_type not in {CSV, XLSX}:
+        raise ValueError("Physical row locators require a CSV or XLSX original")
+    locations: list[int] = []
+    rows = _read_table(raw, media_type, sheet, locations)
+    return list(zip(locations, rows, strict=True))
+
+
+def _read_table(
+    raw: bytes, media_type: str, sheet: str | None, locations: list[int] | None
+) -> list[dict[str, Any]]:
     if len(raw) > MAX_BYTES:
         raise ValueError("Table file exceeds16MiB")
     if media_type == CSV:
-        reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig"), newline=""))
-        names = reader.fieldnames
+        reader = csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline=""))
+        names = next(reader, None)
         if not names or len(names) != len(set(names)) or any(not n for n in names):
             raise ValueError("CSV headers must be nonempty and unique")
         result = []
-        for row in reader:
-            if None in row or any(v is None for v in row.values()):
+        while True:
+            number = reader.line_num + 1
+            values = next(reader, None)
+            if values is None:
+                break
+            if not values:
+                continue
+            if len(values) != len(names):
                 raise ValueError("CSV row width differs from its headers")
-            result.append(dict(row))
+            result.append(dict(zip(names, values, strict=True)))
+            if locations is not None:
+                locations.append(number)
             if len(result) > 100000:
                 raise ValueError("Table exceeds100000 rows")
         return _rows(result)
@@ -174,7 +199,7 @@ def read_table(raw: bytes, media_type: str, sheet: str | None = None) -> list[di
             if not names or any(not n for n in names) or len(names) != len(set(names)):
                 raise ValueError("XLSX headers must be unique and nonempty")
             rows = []
-            for line in values:
+            for number, line in enumerate(values, start=2):
                 if any(c.data_type == "f" for c in line):
                     raise ValueError(
                         "Formula/cached calculated cells are unsupported; provide verified values"
@@ -191,6 +216,8 @@ def read_table(raw: bytes, media_type: str, sheet: str | None = None) -> list[di
                 }
                 if any(v is not None for v in row.values()):
                     rows.append(row)
+                    if locations is not None:
+                        locations.append(number)
             return _rows(rows)
         finally:
             book.close()

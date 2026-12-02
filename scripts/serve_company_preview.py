@@ -658,6 +658,7 @@ def preview_host(
     work_reads: bool = False,
     work_writes: bool = False,
     invoice_writes: bool = False,
+    analytics_writes: bool = False,
     settings_writes: bool = False,
     feedback_writes: bool = False,
     human_report_writes: bool = False,
@@ -762,6 +763,14 @@ def preview_host(
                 not company_writes
                 and not admitted_work_write
                 and not (
+                    analytics_writes
+                    and method == "POST"
+                    and len(route) == 3
+                    and route[0] == "analytics"
+                    and route[1] in {"procurement", "inventory", "receivables"}
+                    and route[2] in {"import", "preferences"}
+                )
+                and not (
                     invoice_writes and method == "POST"
                     and (api_path == "/invoices/import" or re.fullmatch(
                         r"/jagadamba/whatsapp/intake/[^/]+/review", api_path
@@ -823,6 +832,12 @@ def preview_host(
                     permitted = {"ask", "understanding", "human_attention", "invoices"}
                     if invoice_writes:
                         permitted.update(("invoice_import", "invoice_review", "invoice_reconcile"))
+                    permitted.add("analytics")
+                    for domain in ("procurement", "inventory", "receivables"):
+                        permitted.add("analytics_" + domain)
+                        if analytics_writes:
+                            permitted.add("analytics_import_" + domain)
+                            permitted.add("analytics_preferences_" + domain)
                     if settings_writes:
                         permitted.add("runtime_settings")
                     if feedback_writes:

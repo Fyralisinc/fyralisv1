@@ -1,0 +1,226 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiError, request } from "../api/client";
+import type { AnalyticsResult } from "../api/analytics";
+import { AnalyticsWorkspace } from "./AnalyticsWorkspace";
+
+vi.mock("../api/client", async () => ({
+  ...(await vi.importActual("../api/client")),
+  request: vi.fn(),
+}));
+
+const cutoff = "2026-12-02T12:00:00+05:45";
+const source = {
+  resource_id: "erp-procurement",
+  artifact_id: "erp-original-1",
+  logical_revision: 1,
+  sha256: "a".repeat(64),
+  byte_count: 72,
+  media_type: "text/csv",
+};
+
+const procurement: AnalyticsResult = {
+  domain: "procurement",
+  snapshot: {
+    ...source,
+    artifact_id: "analytics-procurement",
+    logical_revision: 4,
+  },
+  original: source,
+  sheet: null,
+  source_as_of: cutoff,
+  as_of: cutoff,
+  stale: false,
+  data: {
+    coverage: { status: "complete" },
+    rows: [
+      {
+        supplier_id: "SUP-A",
+        grade: "Fe 500",
+        quantity_t: "10.000",
+        unit_cost_npr_per_t: "97120.75",
+        source_rows: [2, 8],
+      },
+    ],
+  },
+  findings: [],
+};
+
+function open(
+  operations: React.ComponentProps<typeof AnalyticsWorkspace>["operations"],
+) {
+  const user = userEvent.setup();
+  const ask = vi.fn();
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <AnalyticsWorkspace
+        identity="synthetic-reader"
+        operations={operations}
+        onAsk={ask}
+      />
+    </QueryClientProvider>,
+  );
+  return { user, ask };
+}
+
+describe("signed analytics workspace", () => {
+  beforeEach(() => {
+    vi.mocked(request).mockReset();
+    vi.mocked(request).mockResolvedValue(procurement);
+  });
+
+  it("shows permitted results and sends a pinned Ask context after a filter", async () => {
+    const { user, ask } = open({ analytics_procurement: true });
+    expect(await screen.findByText("97120.75")).toBeVisible();
+    expect(screen.getByText("2, 8")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Receivables" })).toBeNull();
+    expect(screen.queryByLabelText("ERP export")).toBeNull();
+    await user.click(screen.getByText("More filters"));
+    await user.type(screen.getByLabelText("Supplier ID"), "SUP-A");
+    await user.click(screen.getByRole("button", { name: "Apply filters" }));
+    await waitFor(() =>
+      expect(vi.mocked(request).mock.calls.at(-1)?.[0]).toContain(
+        "supplier_id=SUP-A",
+      ),
+    );
+    await user.click(
+      await screen.findByRole("button", { name: "Ask about this view" }),
+    );
+    expect(ask).toHaveBeenCalledWith(
+      expect.objectContaining({
+        domain: "procurement",
+        revision: 4,
+        as_of: cutoff,
+        filters: expect.objectContaining({ supplier_id: "SUP-A" }),
+      }),
+      expect.any(String),
+    );
+  });
+
+  it("withdraws displayed results when a refresh denies access", async () => {
+    const { user } = open({ analytics_procurement: true });
+    expect(await screen.findByText("97120.75")).toBeVisible();
+    vi.mocked(request).mockRejectedValue(new ApiError(403, "analytics_denied"));
+    await user.click(screen.getByRole("button", { name: "Refresh results" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("access");
+    expect(screen.queryByText("97120.75")).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Ask about this view" }),
+    ).toBeNull();
+  });
+
+  it("retains the export after a rejected control count and opens the accepted revision", async () => {
+    const commands: Record<string, unknown>[] = [];
+    let accepted = false;
+    vi.mocked(request).mockImplementation(
+      async <T,>(path: string, init?: RequestInit) => {
+        if (path === "/analytics/procurement/import") {
+          const payload = JSON.parse(String(init?.body));
+          commands.push(payload);
+          if (payload.expected_rows !== 2) {
+            throw new ApiError(
+              422,
+              "analytics_needs_correction",
+              "Expected rows do not match the export.",
+            );
+          }
+          accepted = true;
+          return {
+            snapshot: procurement.snapshot,
+            original: procurement.original,
+          } as T;
+        }
+        if (!accepted) throw new ApiError(404, "analytics_export_unavailable");
+        return procurement as T;
+      },
+    );
+    const { user } = open({
+      analytics_procurement: true,
+      analytics_import_procurement: true,
+    });
+    await user.click(await screen.findByText("Import an ERP export"));
+    await user.upload(
+      screen.getByLabelText("ERP export"),
+      new File(["row\na\nb"], "procurement.csv"),
+    );
+    fireEvent.change(screen.getByLabelText("Export cutoff (Kathmandu)"), {
+      target: { value: "2026-12-02T12:00" },
+    });
+    const count = screen.getByLabelText("Expected rows");
+    await user.type(count, "1");
+    await user.click(screen.getByRole("button", { name: "Import export" }));
+    expect(
+      await screen.findByText("Expected rows do not match the export."),
+    ).toBeVisible();
+    await user.clear(count);
+    await user.type(count, "2");
+    await user.click(screen.getByRole("button", { name: "Import export" }));
+    expect(
+      await screen.findByText("ERP export accepted as revision 4."),
+    ).toBeVisible();
+    expect(await screen.findByText("97120.75")).toBeVisible();
+    expect(commands).toHaveLength(2);
+    expect(commands[0].command_id).not.toBe(commands[1].command_id);
+    expect(commands[0].content_base64).toBe(commands[1].content_base64);
+    expect(commands[1]).toMatchObject({
+      as_of: cutoff,
+      expected_rows: 2,
+      media_type: "text/csv",
+    });
+  });
+
+  it("uses the signed personal preference revision to save a monitoring threshold", async () => {
+    const calls: Record<string, unknown>[] = [];
+    const preferences = {
+      domain: "procurement",
+      revision: 5,
+      presets: [
+        { preset: "price_variance", label: "Price variance", units: ["%"] },
+      ],
+      watchlist: [],
+      findings: [],
+    };
+    vi.mocked(request).mockImplementation(
+      async <T,>(path: string, init?: RequestInit) => {
+        if (!path.endsWith("/preferences")) return procurement as T;
+        if (init?.method !== "POST") return preferences as T;
+        const payload = JSON.parse(String(init.body));
+        calls.push(payload);
+        return {
+          ...preferences,
+          revision: 6,
+          watchlist: [
+            {
+              preset: "price_variance",
+              threshold: "7.5",
+              unit: "%",
+              matching_findings: [],
+            },
+          ],
+        } as T;
+      },
+    );
+    const { user } = open({
+      analytics_procurement: true,
+      analytics_preferences_procurement: true,
+    });
+    await user.selectOptions(
+      await screen.findByLabelText("Monitor preset"),
+      "price_variance",
+    );
+    await user.type(screen.getByLabelText("Optional threshold (%)"), "7.5");
+    await user.click(screen.getByRole("button", { name: "Save watch" }));
+    expect(await screen.findByText("7.5 % · 0 matches")).toBeVisible();
+    expect(calls).toEqual([
+      expect.objectContaining({
+        operation: "watch",
+        preset: "price_variance",
+        threshold: "7.5",
+        unit: "%",
+        expected_revision: 5,
+      }),
+    ]);
+  });
+});

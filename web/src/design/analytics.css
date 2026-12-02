@@ -1,0 +1,179 @@
+.analytics-workspace {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
+.analytics-heading,
+.analytics-domain-nav,
+.analytics-pagination,
+.analytics-form-fields,
+.analytics-totals > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.65rem;
+}
+.analytics-heading {
+  align-items: center;
+  justify-content: space-between;
+}
+.analytics-heading h1,
+.analytics-workspace h2,
+.analytics-workspace section p {
+  margin: 0;
+}
+.analytics-workspace h2 {
+  font-size: var(--type-section-title);
+}
+.analytics-domain-nav {
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--line);
+}
+.analytics-secondary,
+.analytics-workspace .artifact-download {
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--accent);
+  padding: 0.45rem 0.7rem;
+  cursor: pointer;
+}
+.analytics-secondary:hover,
+.analytics-secondary[aria-current="page"],
+.analytics-workspace .artifact-download:hover {
+  background: var(--accent-soft);
+}
+.analytics-secondary:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+.analytics-filters,
+.analytics-sources,
+.analytics-result,
+.analytics-findings,
+.analytics-watchlist {
+  min-width: 0;
+}
+.analytics-filters,
+.analytics-import fieldset,
+.analytics-watchlist fieldset,
+.analytics-finding-actions fieldset {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 0;
+  padding: 0.75rem 1rem 1rem;
+}
+.analytics-workspace legend {
+  padding-inline: 0.3rem;
+  font-weight: 600;
+}
+.analytics-workspace label {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--muted);
+  font-size: var(--type-control);
+}
+.analytics-workspace input,
+.analytics-workspace select,
+.analytics-workspace textarea {
+  min-width: 0;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.analytics-workspace input[type="file"] {
+  max-width: min(100%, 280px);
+}
+.analytics-filters > button {
+  margin: 0.7rem 0.6rem 0 0;
+}
+.analytics-import summary,
+.analytics-filters summary,
+.analytics-finding-actions summary {
+  cursor: pointer;
+  color: var(--accent);
+  min-height: 44px;
+  align-content: center;
+}
+.analytics-import form > fieldset > button,
+.analytics-finding-actions fieldset > button {
+  margin-top: 0.7rem;
+}
+.analytics-totals,
+.analytics-finding-actions[open] {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 0.7rem;
+}
+.analytics-support,
+.analytics-findings small {
+  color: var(--muted);
+  font-size: var(--type-meta);
+}
+.analytics-warning {
+  color: var(--amber);
+}
+.analytics-sources > * + *,
+.analytics-result > * + *,
+.analytics-watchlist > * + * {
+  margin-top: 0.55rem;
+}
+.analytics-table-wrap {
+  width: 100%;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.analytics-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.analytics-table-wrap th,
+.analytics-table-wrap td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+.analytics-table-wrap thead th {
+  background: var(--surface-raised, var(--surface));
+  font-size: var(--type-meta);
+}
+.analytics-table-wrap tr:last-child > * {
+  border-bottom: 0;
+}
+.analytics-findings ul,
+.analytics-watchlist ul {
+  list-style: none;
+  padding: 0;
+}
+.analytics-findings li,
+.analytics-watchlist li {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.analytics-watchlist li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+@media (max-width: 540px) {
+  .analytics-form-fields > label,
+  .analytics-totals label {
+    flex: 1 1 135px;
+  }
+  .analytics-workspace .analytics-heading .home-primary {
+    width: 100%;
+  }
+}

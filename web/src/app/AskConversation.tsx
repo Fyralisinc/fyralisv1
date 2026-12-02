@@ -14,6 +14,8 @@ import {
   type AskThreadView,
 } from "../api/client";
 import type { AskResponse } from "../model";
+import { analyticsApi } from "../api/analytics";
+import { analyticsRowReferences } from "./analyticsViews";
 import { ArtifactDownload } from "./ArtifactDownload";
 import { AnswerSources, CitedAnswer } from "./CitedAnswer";
 import { ConversationReceipt } from "./ConversationReceipt";
@@ -58,6 +60,32 @@ function contextIdentity(context?: ReadingContext | null) {
         ),
       )
     : "null";
+}
+
+function AnalyticsAnswerSource({
+  answer,
+}: {
+  answer: NonNullable<AskResponse["analytics_answer"]>;
+}) {
+  const { context, data, original, sheet } = answer;
+  if (context.revision === undefined) return null;
+  const revision = context.revision;
+  const rows = analyticsRowReferences(data);
+  return (
+    <div className="conversation-note">
+      <ArtifactDownload
+        file={original}
+        load={(signal) => analyticsApi.original(context.domain, revision, signal)}
+      >
+        Download the original ERP export
+      </ArtifactDownload>
+      <p>
+        Revision {revision}
+        {sheet && <> · Sheet {sheet}</>}
+        {rows.length > 0 && <> · ERP rows {rows.join(", ")}</>}
+      </p>
+    </div>
+  );
 }
 
 
@@ -999,6 +1027,9 @@ function ConversationThread({
               message_text: preserveDraft && entry.autoSend ? (entry.displayQuestion ?? text) : text,
               message_context: selectedContext?.text.slice(0, 2200),
               invoice_context: selectedContext?.invoice ?? messages.at(-1)?.invoice_answer?.context,
+              analytics_context: selectedContext?.analytics ?? (
+                !selectedContext && !entry.goalId ? messages.at(-1)?.analytics_answer?.context : undefined
+              ),
               goal_version_id: entry.goalVersionId,
             },
             scope,
@@ -1279,6 +1310,9 @@ function ConversationThread({
                       Rows {Array.from(new Set(message.invoice_answer.rows.map((entry) => entry.row))).join(", ")}
                     </p>
                   </div>
+                )}
+                {message.analytics_answer && (
+                  <AnalyticsAnswerSource answer={message.analytics_answer} />
                 )}
                 <ThreadReceipt
                   onOpenWork={onOpenWork}

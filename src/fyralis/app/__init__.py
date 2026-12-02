@@ -28,6 +28,15 @@ from fyralis.app.capability_requests import (
 )
 from fyralis.app.company_work_installation import CompanyWorkInstallation
 from fyralis.app.invoice_exports import InvoiceExports
+from fyralis.app.jagadamba_analytics import (
+    ANALYTICS_RESOURCES,
+    AnalyticsDomain,
+    AnalyticsFinding,
+    AnalyticsImport,
+    AnalyticsNotFound,
+    AnalyticsResult,
+    AnalyticsService,
+)
 from fyralis.app.invoice_answer import InvoiceAnswerReader, InvoiceAskContext, asks_for_invoice_breakdown
 from fyralis.app.jagadamba_reconciliation import ReconciliationQuery
 from fyralis.app.compose import (
@@ -173,6 +182,13 @@ __all__ = [
     "CapabilityReviewCommand",
     "CompanyWorkInstallation",
     "InvoiceExports",
+    "ANALYTICS_RESOURCES",
+    "AnalyticsDomain",
+    "AnalyticsFinding",
+    "AnalyticsImport",
+    "AnalyticsNotFound",
+    "AnalyticsResult",
+    "AnalyticsService",
     "InvoiceAnswerReader",
     "InvoiceAskContext",
     "asks_for_invoice_breakdown",
@@ -323,3 +339,11 @@ __all__ += ["UnderstandingContext", "WorkUnderstanding", "read_understanding"]
 from .human_contact import ContactPolicy, ContactWindow
 
 __all__ += ["ContactPolicy", "ContactWindow"]
+
+from .analytics_preferences import (
+    AnalyticsPreferenceConflict,
+    AnalyticsPreferences,
+    PreferenceFinding,
+)
+
+__all__ += ["AnalyticsPreferenceConflict", "AnalyticsPreferences", "PreferenceFinding"]

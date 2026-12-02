@@ -80,7 +80,27 @@ def validate_jagadamba_roster(
 
     invoice_tools = {INSPECT_INVOICE, REPORT_INVOICE, VERIFY_INVOICE, REVIEW_INVOICE_MEDIA}
     invoice_resources = {ERP_RESOURCE, REPORTS_RESOURCE}
+    analytics_roots = {}
+    reviewed_invoice_roots = {
+        Path(workspace.root).resolve()
+        for config in configs if config is not None for workspace in config.workspaces
+    }
     for operator, config in zip(roster.operators, configs, strict=True):
+        domains = set()
+        for workspace in operator.analytics_workspaces:
+            root = workspace.root
+            if workspace.domain in domains or not root.is_absolute() or root.is_symlink():
+                raise ValueError("Use one absolute analytics workspace per reviewed domain")
+            domains.add(workspace.domain)
+            root = root.resolve(strict=True)
+            if not root.is_dir() or any(
+                root == other or root in other.parents or other in root.parents
+                for other in reviewed_invoice_roots
+            ):
+                raise ValueError("Analytics workspaces must be separate from Work storage")
+            pin = (root, workspace.required_compartments)
+            if analytics_roots.setdefault(workspace.domain, pin) != pin:
+                raise ValueError("A domain must use the same reviewed storage across operators")
         if operator.invoice_review and operator.invoice_access is None:
             raise ValueError("Media review requires a signed invoice role")
         if operator.invoice_access is not None and config is None:
@@ -110,6 +130,11 @@ def validate_jagadamba_roster(
             VERIFY_INVOICE,
         } <= set(config.tools):
             raise ValueError("Finance reconciliation requires all three reviewed Work tools")
+    roots = [path for path, _ in analytics_roots.values()]
+    if len(set(roots)) != len(roots) or any(
+        path in other.parents for path in roots for other in roots if path != other
+    ):
+        raise ValueError("Analytics domains require separate workspace roots")
 
 
 def main() -> None:
@@ -165,7 +190,7 @@ def main() -> None:
     if jagadamba:
         validate_jagadamba_roster(roster, configurations)
     elif any(
-        operator.invoice_access is not None or operator.invoice_review
+        operator.invoice_access is not None or operator.invoice_review or operator.analytics_workspaces
         for operator in roster.operators
     ):
         parser.error("Invoice roles require an installed Jagadamba profile")
@@ -339,6 +364,11 @@ def main() -> None:
                         if reviewed is not None and operator.invoice_review
                         else None,
                         invoice_reconciliation=reconciliation,
+                        analytics_access={
+                            workspace.domain: workspace.access
+                            for workspace in operator.analytics_workspaces
+                        } if jagadamba else None,
+                        analytics_service=operator.analytics_service() if jagadamba else None,
                     ),
                 )
             )
@@ -365,6 +395,7 @@ def main() -> None:
                 release_manifest=args.release_manifest,
                 work_writes=True,
                 invoice_writes=jagadamba,
+                analytics_writes=jagadamba,
                 on_shutdown=stop,
             ),
             host="127.0.0.1",

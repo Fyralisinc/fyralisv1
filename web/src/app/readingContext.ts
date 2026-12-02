@@ -1,4 +1,4 @@
-import type { InvoiceAskContext } from "../model";
+import type { AnalyticsAskContext, InvoiceAskContext } from "../model";
 
 export interface ReadingContext {
   text: string;
@@ -8,6 +8,7 @@ export interface ReadingContext {
   evidenceId?: string;
   workId?: string;
   invoice?: InvoiceAskContext;
+  analytics?: AnalyticsAskContext;
 }
 
 // A quotation helps interpret the question; native retrieval still supplies factual support.
