@@ -27,7 +27,8 @@ For fresh Slack app creation without touching the connected Slack here, use the 
 Docker container addresses can change after laptop restart. Start the three named fresh containers
 if needed, then run `scripts/recover_local_onboarding_transport.py` with namespace
 `fyralis-fresh-onboarding`, the existing kubectl/kubeconfig and a new protected `--receipt` path,
-plus `--apply`. This updates infrastructure addresses and restarts only affected roles, preserving
+plus `--object-store-identity /absolute/private/trusted-object-store-identity.json` and
+`--apply`. This updates infrastructure addresses and restarts only affected roles, preserving
 provider credentials, principal identities, activation and loopback transport policy. A repeat run
 with current addresses changes nothing. Check readiness before starting the existing8791 forward.
 
@@ -93,3 +94,14 @@ root above. Owner: local qualification maintainer. Keep the lab until human UI t
 cleanup then removes only this namespace, the three explicitly named fresh containers/volumes and
 its forward, after retaining receipts. No existing namespace, provider app or old evidence is part
 of that cleanup.
+
+December 2 recovery safeguard: both dry runs and apply require a prior trusted private JSON
+receipt with `object_container_id` (the full Docker ID) and `mounts` (the original Docker Mounts
+array). Use retained healthy provisioning/recovery evidence; do not bless the current container
+solely to pass the check. Keep secret-bearing historical snapshots private. The reconciler checks
+ID, mounts and running state, authenticates a bounded read-only bucket HEAD using the existing
+storage credentials at the verified destination, and rechecks identity/address before mutation.
+A failed preflight changes no Secret or workload. Run without `--apply` first. An apply replaces
+workloads and may resume existing authorized work; it is not permission to resume paused work.
+It does not clear ACTION_REQUIRED: use native source verification/canary/review/activation after
+transport correction. A successful HEAD does not prove code publication or reboot-safe operation.

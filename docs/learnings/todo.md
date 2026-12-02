@@ -1,5 +1,14 @@
 # Explicitly deferred work
 
+## 2026-12-02 — Recovery preflight implemented; live correction still open
+
+COMPLETED first takeover slice: trusted ID/mount plus credential-bound storage preflight and
+pre-apply identity/address recheck; eleven scoped CLI/helper checks and real read-only dry run.
+No live recovery was applied. Generation2 is ACTION_REQUIRED after the misbound S3 endpoint;
+transport repair alone cannot resume indexing. Preserve native verification/canary/review/activation,
+full default input/vector/current-read and managed restart gates. Existing paused/model-call and
+allowance constraints remain; no new cleanup debt or temporary compatibility path was introduced.
+
 ## 2026-12-02 — Handoff retains post-reboot code recovery as open
 
 Code cache reached40,242 but job35 is stale again after reboot; code pod CrashLoopBackOff at

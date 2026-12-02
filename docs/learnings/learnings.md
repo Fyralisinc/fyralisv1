@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## LRN-20261202-REUSED-IP — Authenticate the retained service before recovery
+
+A stale Docker IP can become another healthy MinIO service and return a real403 for unchanged
+credentials. Verify retained container ID/mounts, then authenticate at its current address before
+patching. Do not send credentials to the obsolete address merely to diagnose it. CLI regressions
+now bind identity rejection, credential rejection and destination movement to zero mutations,
+followed by explicit correction/apply/no-op. This cannot clear source ACTION_REQUIRED or prove
+reboot-safe recovery; native source review and durable publication remain separate gates.
+
 ## LRN-20261202-DEPENDENCY-CONSUMERS — Inventory both Kubernetes secret wiring forms
 
 A dependency endpoint can be projected through envFrom in most roles and explicit secretKeyRef

@@ -1,5 +1,14 @@
 # Decision record
 
+## 2026-12-02 — Require trusted object-store identity for local reconciliation
+
+The existing recovery CLI now requires --object-store-identity in every lab profile, using a
+retained private receipt containing object_container_id and mounts. This deliberately retires
+name/IP-only admission, with no compatibility bypass. Authenticate the proposed original storage
+using explicit existing credentials and a bounded read-only HEAD; reject before any mutation on
+failure and recheck identity/address before apply. No background reconciler, source reactivation,
+credential rotation or schema change is introduced. Updated all three current local runbooks.
+
 ## 2026-12-01 — Single-operator production authentication; preserve local setup explicitly
 
 For the approved one-administrator/CEO pilot, use a managed salted password verifier and bounded

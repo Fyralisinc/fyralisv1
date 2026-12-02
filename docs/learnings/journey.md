@@ -1,5 +1,16 @@
 # Implementation journey
 
+## Current position — 2026-12-02 — Identity-checked transport recovery prepared
+
+Implemented the first takeover slice on fix/ingestion-production-foundation: local recovery now
+requires trusted original object-store ID/mount evidence, authenticates a bounded bucket HEAD at
+the verified destination, and rechecks identity/address before apply. Existing env/envFrom/init
+consumer inventory is retained. Eleven scoped checks pass, including rejected identity/mounts,
+credentials and address movement, explicit correction through CLI apply and second-run no-op.
+A real GitHub dry run passes and identifies five affected deployments plus S3/Kafka address drift;
+no live Secret, workload, source lifecycle or indexing state was changed. Full native source
+correction/publication/restart remains OPEN. See docs/reports/ingestion-recovery-preflight-20261202.md.
+
 ## Current position — 2026-12-02 — Foundation checkpoint for focused readiness handoff
 
 Final operator HTTP rerun passes29 checks; earlier74 native/Helm/lease checks and corrected chart
