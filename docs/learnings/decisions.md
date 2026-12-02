@@ -1,5 +1,15 @@
 # Decision record
 
+## 2026-12-02 — Ground only accepted AWS ARN observations through existing owners
+
+Use intrinsic aws.resource.arn/OTHER registration under aws-resource-v1, source-owned transactional
+authorization projection and the existing managed pre-Think worker. Share exact current grant/
+configuration validation between Evidence and readiness, preserving generation/scope/credential and
+same-generation denial controls. Native database read/outbox guards include AWS and independently
+revalidate account/region/type/role scope with projectors stopped. No omission-based removal, new
+schema subsystem or speculative graph. Preserve historical unconfigured work; new policy applies
+to new work only. Qualification remains provider-free until an authorized live account/deployment.
+
 ## 2026-12-02 — Order AWS metadata by retained acquisition observation time
 
 Human accepted latest-observed tags within approved scope, without claiming provider change time.

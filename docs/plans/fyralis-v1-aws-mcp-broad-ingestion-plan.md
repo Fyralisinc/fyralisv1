@@ -1,5 +1,11 @@
 # Fyralis V1 broad AWS MCP ingestion plan
 
+December 2 readiness continuation: the provider-free native path now proves exact ARN grounding,
+current authorization, managed pre-Think composition, stopped-projector read/claim denial and
+reviewed successor recovery under existing nonowner roles. Migration057/bundle279 and package
+proof pass. Historical unconfigured work and real cross-account/deployment qualification remain
+unpromoted. See [readiness proof](../reports/aws-prethink-readiness-20261202.md).
+
 December 2 native core: latest-observed tagged-resource ordering and actual Evidence composition
 now have positive provider-free native canonical/replay/reversion proof. This supersedes the older
 claim that acquisition/normalization alone established end-to-end composition. Grounding/pre-Think,

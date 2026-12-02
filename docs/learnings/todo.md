@@ -1,5 +1,14 @@
 # Explicitly deferred work
 
+## 2026-12-02 — AWS provider-free grounding/readiness closed
+
+COMPLETED selected-metadata ARN grounding, catalog/current authorization, managed pre-Think wiring,
+current read/outbox fencing, nonowner proof and forward/idempotent057 migration/package checks.
+Historical aws-unconfigured-v1 work stays unqualified; no automatic rewrite/redrive. OPEN authorized
+live AWS cross-account lifecycle/load and exact deployment. No new compatibility cleanup or retained
+proof database. GitHub full publication/input-vector audit/final restart remains OPEN; attempt36
+continues healthy with44,050cached inputs/0publishedvectors at11:19:57UTC.
+
 ## 2026-12-02 — AWS canonical core complete; later layers remain open
 
 COMPLETED provider-free native canonical intake, observation-order v2 writer and prepared-retry

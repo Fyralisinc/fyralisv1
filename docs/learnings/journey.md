@@ -1,5 +1,16 @@
 # Implementation journey
 
+## Current position — 2026-12-02 — AWS native grounding and pre-Think readiness
+
+AWS now reaches exact ARN grounding, durable READY and current reads through existing owners,
+with immediate stopped-projector scope/pause and outbox fences. Shared current-authority helper
+replaces the inline Evidence loader; no second writer. Forward-only057 extends native SQL guards;
+bundle279 preserves all prior SQL.31 focused provider-free checks (including split nonowner roles)
+and7 migration/package checks pass. Current manifest/count witnesses explicitly reviewed; static
+consolidation, Ruff/format/whitespace pass. No live AWS, rollout, model or production claim. Historical
+unconfigured work remains unchanged. GitHub attempt36 healthy, cache44,050/0publishedvectors at
+11:19:57UTC. See aws-prethink-readiness-20261202.md for proof, lifecycle and remaining gates.
+
 ## Current position — 2026-12-02 — AWS observation core and native Evidence registration
 
 Implemented the accepted latest-observed AWS tag semantics and missing native Evidence registration.

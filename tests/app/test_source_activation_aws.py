@@ -87,6 +87,7 @@ def test_cycle_restarts_from_preparse_custody_and_normalizes(
     tmp_path,
     postgres_database_url,
     native_evidence,
+    native_runtime_urls=None,
 ) -> None:
     monkeypatch.setattr(
         activation.AwsReadOnlyClientV1,
@@ -149,7 +150,38 @@ def test_cycle_restarts_from_preparse_custody_and_normalizes(
 
     if not native_evidence:
         return
+    from pathlib import Path
     from types import SimpleNamespace
+
+    migration_path = (
+        Path(__file__).resolve().parents[2]
+        / "migrations/connector_runtime/057_aws_current_authority.sql"
+    )
+    migration_sql = migration_path.read_text()
+    with connection_factory() as c:
+        current_sql = c.execute(
+            "select pg_get_functiondef('evidence.current_native_source_authority_valid(text,text)'::regprocedure)"
+        ).fetchone()[0]
+        guard = migration_sql.split("guard text := $body$", 1)[1].split("$body$;", 1)[0]
+        previous_types = "('github','jira','slack','miro','figma','grafana','discord','telegram','ashby','hibob')"
+        current_types = previous_types[:-1] + ",'aws')"
+        prior = current_sql.replace(
+            guard, "    SELECT * INTO primary_head FROM ingestion.primary_lifecycle_heads"
+        ).replace(current_types, previous_types)
+        assert prior != current_sql and "-- aws-current-resource-scope-v1" not in prior
+        c.execute(prior)
+        c.execute(migration_sql)
+        upgraded = c.execute(
+            "select pg_get_functiondef('evidence.current_native_source_authority_valid(text,text)'::regprocedure)"
+        ).fetchone()[0]
+        assert upgraded == current_sql
+        c.execute(migration_sql)
+        assert (
+            c.execute(
+                "select pg_get_functiondef('evidence.current_native_source_authority_valid(text,text)'::regprocedure)"
+            ).fetchone()[0]
+            == upgraded
+        )
 
     from fyralis.app import source_evidence_runtime_environment as runtime
     from fyralis.app.commands import RuntimeRole
@@ -205,8 +237,10 @@ def test_cycle_restarts_from_preparse_custody_and_normalizes(
     environment = {
         **_environment(),
         "FYRALIS_SOURCE_ONBOARDING_CONFIG": "/unused.json",
-        "FYRALIS_DATABASE_URL": postgres_database_url,
-        "FYRALIS_AUTHORITY_DATABASE_URL": postgres_database_url,
+        "FYRALIS_DATABASE_URL": (native_runtime_urls or {}).get("evidence", postgres_database_url),
+        "FYRALIS_AUTHORITY_DATABASE_URL": (native_runtime_urls or {}).get(
+            "authority", postgres_database_url
+        ),
         "FYRALIS_RAW_KAFKA_BOOTSTRAP_SERVERS": "localhost:9092",
     }
 
@@ -267,6 +301,37 @@ def test_cycle_restarts_from_preparse_custody_and_normalizes(
     lifecycle.resume_to_ready(installation_generation=2)
     lifecycle.activate(installation_generation=2)
     registry = cold_registry()
+    # A source change at the final projection fence must roll back every new head.
+    from fyralis.app.aws_authority import (
+        AwsSourceAuthorizationProjectorV1,
+        current_aws_authority_v1,
+    )
+    from fyralis.ingestion import deserialize_normalized_envelope
+
+    projection_calls = [0]
+
+    def changing_source():
+        projection_calls[0] += 1
+        return value if projection_calls[0] < 3 else None
+
+    witness = next(o for o in outputs if o.kind == NormalizationOutputKindV1.NORMALIZED_ENVELOPE)
+    with pytest.raises(PermissionError, match="during projection"):
+        AwsSourceAuthorizationProjectorV1(connection_factory, changing_source).observe(
+            deserialize_normalized_envelope(witness.payload),
+            current_aws_authority_v1(connection_factory, value),
+        )
+    with connection_factory() as c:
+        for table in (
+            "installation_authorization_heads",
+            "scope_authorization_heads",
+            "primary_lifecycle_heads",
+        ):
+            assert (
+                c.execute(
+                    f"select count(*) from ingestion.{table} where tenant_id=%s", (value.tenant_id,)
+                ).fetchone()[0]
+                == 0
+            )
     for index, output in enumerate(outputs):
         for _ in range(2):
             consumer = _EvidenceConsumer(
@@ -305,6 +370,21 @@ def test_cycle_restarts_from_preparse_custody_and_normalizes(
     # Capture subsequent native cycles, then deliver out of order and restore an old value.
     original_page = page
     pending = []
+
+    def normalize_managed(message, raw_delivery):
+        import psycopg
+
+        from fyralis.app.database_access import bind_tenant_session
+
+        def raw_connect():
+            c = psycopg.connect((native_runtime_urls or {}).get("raw", postgres_database_url))
+            bind_tenant_session(c, value.tenant_id)
+            return c
+
+        return PersistedAwsRawNormalizerV1(
+            state=PostgresAcquisitionState(raw_connect), load_authority=lambda: value
+        )(message, objects.read(message.object_key), raw_delivery)
+
     for step, tag in enumerate(("staging", "third", "production"), start=1):
         observed_now[0] = NOW + timedelta(minutes=16 * step)
         monkeypatch.setattr(
@@ -320,12 +400,7 @@ def test_cycle_restarts_from_preparse_custody_and_normalizes(
             offset=len(broker.messages) - 1,
             message=broker.messages[-1],
         )
-        normalized = (
-            observed["capabilities"]
-            .raw_normalizers()
-            .resolve(raw_delivery)
-            .normalizer(raw_message, objects.read(raw_message.object_key), raw_delivery)
-        )
+        normalized = normalize_managed(raw_message, raw_delivery)
         payload = next(
             o for o in normalized if o.kind == NormalizationOutputKindV1.NORMALIZED_ENVELOPE
         )
@@ -378,7 +453,176 @@ def test_cycle_restarts_from_preparse_custody_and_normalizes(
         assert c.execute(
             "select distinct source_grounding_policy_version,current_state from ingestion.grounding_readiness_work where tenant_id=%s",
             (value.tenant_id,),
-        ).fetchall() == [("aws-unconfigured-v1", "PENDING_GROUNDING")]
+        ).fetchall() == [("aws-resource-v1", "PENDING_GROUNDING")]
+    from fyralis.app.authorization import AuthorizationCoordinator, ScopeAuthorizationV1
+    from fyralis.app.aws_authority import load_current_aws_configuration_v1
+    from fyralis.app.source_prethink import ManagedSourcePreThinkWorker
+    from fyralis.evidence import EvidenceLedger
+    from fyralis.foundation import PrincipalContext, PrincipalId
+
+    def load_current():
+        return load_current_aws_configuration_v1(
+            machine, store=store, tenant_id=str(value.tenant_id)
+        )
+
+    def native_connect(url):
+        import psycopg
+
+        from fyralis.app.database_access import bind_tenant_session
+
+        c = psycopg.connect(url)
+        bind_tenant_session(c, value.tenant_id)
+        return c
+
+    def authority_connect():
+        return native_connect(environment["FYRALIS_AUTHORITY_DATABASE_URL"])
+
+    def prepare():
+        return ManagedSourcePreThinkWorker(
+            authority_connect,
+            tenant_id=value.tenant_id,
+            source_instance_id=value.source_instance_id,
+            connector_installation_id=value.connector_installation_id,
+            source_type="aws",
+            clock=FrozenClock(observed_now[0]),
+            load_aws_authority=load_current,
+        ).process_one()
+
+    from fyralis.app import source_prethink as prethink_runtime
+
+    monkeypatch.setattr(
+        prethink_runtime, "load_source_onboarding_runtime_config_v1", lambda _: configured
+    )
+    composed = prethink_runtime.compose_managed_prethink_role_process(
+        {
+            **environment,
+            "FYRALIS_ROLE": RuntimeRole.IDENTITY_REPAIR_REDRIVE.value,
+            "FYRALIS_DATABASE_URL": environment["FYRALIS_AUTHORITY_DATABASE_URL"],
+        },
+        clock=FrozenClock(observed_now[0]),
+        shutdown_requested=lambda: True,
+        idle_wait=lambda: None,
+        readiness=lambda: True,
+    )
+    assert composed.runtime is not None
+    composed.runtime.process_one()
+    assert prepare()["ready"] == 1
+    assert prepare()["ready"] == 1  # Cold construction and idempotent authority projection.
+    principal = PrincipalContext(
+        tenant_id=value.tenant_id,
+        principal_id=PrincipalId("aws-reader"),
+        compartments=value.required_compartments,
+        policy_version=1,
+    )
+    reader = EvidenceLedger(
+        lambda: native_connect(
+            (native_runtime_urls or {}).get("publication", postgres_database_url)
+        ),
+        clock=FrozenClock(observed_now[0]),
+    )
+    publication = EvidenceLedger(
+        lambda: native_connect(
+            (native_runtime_urls or {}).get("publication", postgres_database_url)
+        ),
+        clock=FrozenClock(observed_now[0]),
+    )
+    with connection_factory() as c:
+        evidence_id = c.execute(
+            "select current_head_evidence_id from evidence.source_items where tenant_id=%s",
+            (value.tenant_id,),
+        ).fetchone()[0]
+        routes = tuple(
+            row[0]
+            for row in c.execute(
+                "select route_event_id from ingestion.grounding_readiness_work where tenant_id=%s",
+                (value.tenant_id,),
+            )
+        )
+    assert reader.get(value.tenant_id, evidence_id, principal) is not None
+    assert reader.get_many(value.tenant_id, (evidence_id,), principal)
+    assert reader.visible_ids(value.tenant_id, (evidence_id,), principal)
+    lifecycle.pause(installation_generation=2)
+    assert reader.get(value.tenant_id, evidence_id, principal) is None
+    assert reader.get_many(value.tenant_id, (evidence_id,), principal) == ()
+    assert not reader.visible_ids(value.tenant_id, (evidence_id,), principal)
+    assert (
+        publication.claim_outbox(
+            value.tenant_id, "denied", 1, observed_now[0] + timedelta(minutes=1)
+        )
+        == ()
+    )
+    assert (
+        publication.claim_outbox_events(
+            value.tenant_id, routes, "denied", observed_now[0] + timedelta(minutes=1)
+        )
+        == ()
+    )
+    lifecycle.resume_to_ready(installation_generation=2)
+    lifecycle.activate(installation_generation=2)
+    assert reader.get(value.tenant_id, evidence_id, principal) is not None
+    # Scope narrowing must fence reads even while every projector is stopped.
+    with connection_factory() as c:
+        snapshot = c.execute(
+            "select snapshot from connector_runtime.source_connection_snapshots where installation_generation=2"
+        ).fetchone()[0]
+    from psycopg.types.json import Jsonb
+
+    changed_scopes = [
+        {
+            **snapshot,
+            "selected_scope_ids": [
+                x for x in snapshot["selected_scope_ids"] if not x.startswith(prefix)
+            ],
+        }
+        for prefix in ("region:", "type:")
+    ]
+    changed_scopes.append(
+        {**snapshot, "authority_reference": snapshot["authority_reference"] + "-different-role"}
+    )
+    for narrowed in changed_scopes:
+        with connection_factory() as c:
+            c.execute(
+                "update connector_runtime.source_connection_snapshots set snapshot=%s where installation_generation=2",
+                (Jsonb(narrowed),),
+            )
+        assert reader.get(value.tenant_id, evidence_id, principal) is None
+        assert (
+            publication.claim_outbox_events(
+                value.tenant_id, routes, "scope-denied", observed_now[0] + timedelta(minutes=1)
+            )
+            == ()
+        )
+    with connection_factory() as c:
+        c.execute(
+            "update connector_runtime.source_connection_snapshots set snapshot=%s where installation_generation=2",
+            (Jsonb(snapshot),),
+        )
+        primary = c.execute(
+            "select reference_value,authority_version from ingestion.scope_authorization_heads where scope_kind='primary' and tenant_id=%s",
+            (value.tenant_id,),
+        ).fetchone()
+    AuthorizationCoordinator(
+        connection_factory, clock=FrozenClock(observed_now[0])
+    ).record_scope_access(
+        ScopeAuthorizationV1(
+            tenant_id=value.tenant_id,
+            source_instance_id=value.source_instance_id,
+            scope_kind="primary",
+            reference_namespace="aws.resource.arn",
+            reference_value=primary[0],
+            authority_version=primary[1] + 1,
+            access_state="revoked",
+            required_compartments=value.required_compartments,
+            installation_generation=2,
+        )
+    )
+    assert reader.get(value.tenant_id, evidence_id, principal) is None
+    assert prepare()["ready"] == 0
+    # Ordinary same-generation redelivery must not undo explicit revocation.
+    deliver(pending[2], 105)
+    assert prepare()["ready"] == 0
+    assert reader.get(value.tenant_id, evidence_id, principal) is None
+
     # Previous normalized writers cannot silently enter the new current consumer.
     from fyralis.ingestion.wire import serialize_normalized_envelope_v1
 
@@ -404,6 +648,53 @@ def test_cycle_restarts_from_preparse_custody_and_normalizes(
     )
     with pytest.raises(PermissionError, match="current source"):
         loader(assertion)
+    value = value.model_copy(update={"installation_generation": 3})
+    lifecycle = _lifecycle(value, store.commit_transition)
+    machine.installation_generation = 3
+    enabled.write_text(value.model_dump_json())
+    observed_now[0] += timedelta(minutes=16)
+    runner = cast(GovernedNativeAcquisitionRunnerV1, provider()[0].runner)
+    monkeypatch.setattr(__import__(__name__, fromlist=["page"]), "page", original_page)
+    runner.process_once(on_initial_backfill_complete=lambda: None)
+    wire = broker.messages[-1]
+    raw_message = deserialize_raw_capture_message_v3(wire)
+    raw_delivery = RawDeliveryV1(
+        stream_name=raw_message.stream_name,
+        partition=0,
+        offset=len(broker.messages) - 1,
+        message=wire,
+    )
+    cold_registry()
+    fresh = normalize_managed(raw_message, raw_delivery)
+    fresh = next(o for o in fresh if o.kind == NormalizationOutputKindV1.NORMALIZED_ENVELOPE)
+    assert deliver(fresh, 106).outcome == "EVIDENCE_STORED_PENDING_GROUNDING"
+    assert prepare()["ready"] == 1
+    with connection_factory() as c:
+        restored = c.execute(
+            "select current_head_evidence_id from evidence.source_items where tenant_id=%s",
+            (value.tenant_id,),
+        ).fetchone()[0]
+    assert restored != evidence_id and reader.get(value.tenant_id, restored, principal) is not None
+    assert reader.get(value.tenant_id, evidence_id, principal) is None
+    with connection_factory() as c:
+        restored_routes = tuple(
+            r[0]
+            for r in c.execute(
+                "select route_event_id from ingestion.grounding_readiness_work where evidence_id=%s",
+                (restored,),
+            )
+        )
+    assert (
+        len(
+            publication.claim_outbox_events(
+                value.tenant_id,
+                restored_routes,
+                "positive-synthetic",
+                observed_now[0] + timedelta(minutes=1),
+            )
+        )
+        == 1
+    )
 
 
 def test_provider_rejects_reviewed_role_drift() -> None:
@@ -427,3 +718,30 @@ def test_provider_rejects_reviewed_role_drift() -> None:
     )
     with pytest.raises(AwsRejected, match="reviewed lifecycle authority"):
         provider()
+
+
+@pytest.mark.postgres
+def test_aws_readiness_uses_nonowner_canonical_and_identity_roles(monkeypatch, tmp_path):
+    import psycopg
+    from psycopg.conninfo import make_conninfo
+
+    from tests.deployment.test_database_access_postgres import _disposable_database
+
+    with _disposable_database() as (dsn, roles, passwords):
+        urls = {
+            key: make_conninfo(dsn, user=roles[role], password=passwords[role])
+            for key, role in (
+                ("evidence", "evidence-coordinator"),
+                ("authority", "identity-repair-redrive"),
+                ("publication", "assimilation"),
+                ("raw", "source-runtime"),
+            )
+        }
+        for url in urls.values():
+            with psycopg.connect(url) as c:
+                assert c.execute(
+                    "select rolsuper,rolbypassrls from pg_roles where rolname=current_user"
+                ).fetchone() == (False, False)
+        test_cycle_restarts_from_preparse_custody_and_normalizes(
+            lambda: psycopg.connect(dsn), monkeypatch, tmp_path, dsn, True, urls
+        )

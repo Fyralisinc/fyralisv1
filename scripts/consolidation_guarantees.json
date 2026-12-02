@@ -39530,8 +39530,8 @@
             },
             {
               "path": "migrations/manifest.json",
-              "sha256": "79574248f07dc56cb323bec1a137df44c5dc4bf8f88018231c20f0ec9b6b1063",
-              "review": "docs/reports/repository-audit-consolidation-20261123.md"
+              "sha256": "451e2132566ff9adf6c574da2296aafbd7996df219dd2d9e56b92685481a484f",
+              "review": "docs/reports/aws-prethink-readiness-20261202.md"
             },
             {
               "path": "migrations/semantic_runs/034_background_learning.sql",
@@ -49899,13 +49899,13 @@
           "target": "tests/deployment/test_migration_bundle.py::test_source_migration_bundle_matches_the_immutable_hash_lock",
           "gate": "test-pilot-source-onboarding",
           "assertions": [
-            "bundle.migration_count == 278",
+            "bundle.migration_count == 279",
             "bundle.origin == 'explicit'",
             "locked == bundle.file_digests",
             "set(locked) == {'manifest.json', *bundle.migration_paths}"
           ],
-          "body_sha256": "fdf19dd8675c12905df1bfc75f7d67b1faa1ca4a0404b05775da069630204c52",
-          "review": "docs/reports/consolidated-ingestion-pr-20261123.md"
+          "body_sha256": "f8ee5ac0fca4ccdc287b547a07bc173aed2f9e00651eccb588a94f2edd698795",
+          "review": "docs/reports/aws-prethink-readiness-20261202.md"
         },
         {
           "target": "tests/deployment/test_migration_bundle.py::test_wheel_build_is_reproducible_and_carries_exact_migration_bytes",
@@ -49929,14 +49929,14 @@
           "gate": "test-pilot-source-onboarding",
           "assertions": [
             "version.stdout.strip() == '0.1.0'",
-            "'\"migration_count\":278' in inspection.stdout",
+            "'\"migration_count\":279' in inspection.stdout",
             "'\"origin\":\"package\"' in inspection.stdout",
             "'\"version\":\"0.1.0\"' in release.stdout",
-            "'\"migration_count\":278' in release.stdout",
+            "'\"migration_count\":279' in release.stdout",
             "imported.stdout.strip() == '0.1.0'"
           ],
-          "body_sha256": "ba3ceac3f5a1d4e57c743114cb04ced940d879ed1ef182a7587ee9786d6d4cd2",
-          "review": "docs/reports/consolidated-ingestion-pr-20261123.md"
+          "body_sha256": "93fd969232c26e490d36c56ba311cd6f5571e4fe57e9bd667a0c620358b14961",
+          "review": "docs/reports/aws-prethink-readiness-20261202.md"
         }
       ]
     },

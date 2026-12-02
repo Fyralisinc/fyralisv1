@@ -524,7 +524,7 @@ class AuthorizationCoordinator:
             """SELECT runtime.installation_generation, runtime.authority_digest,
                       runtime.enabled, runtime.paused,
                       lifecycle.installation_generation AS generation,
-                      lifecycle.snapshot->>'state' AS state
+                      lifecycle.snapshot->>'state' AS state, lifecycle.snapshot AS lifecycle_snapshot
                FROM connector_runtime.ingestion_installations runtime
                JOIN LATERAL (
                    SELECT installation_generation, snapshot
@@ -536,7 +536,7 @@ class AuthorizationCoordinator:
                WHERE runtime.tenant_id=%s AND runtime.source_instance_id=%s
                  AND runtime.connector_installation_id=%s
                  AND runtime.source_type IN ('github','jira','slack','miro','figma','grafana',
-                                             'discord','telegram','ashby','hibob')
+                                             'discord','telegram','ashby','hibob','aws')
                  AND runtime.source_type=%s""",
             (tenant, source, work["connector_installation_id"], work["source_type"]),
         ).fetchone()
@@ -545,6 +545,10 @@ class AuthorizationCoordinator:
                 "generation": native["generation"],
                 "authority_digest": native["authority_digest"],
             }
+            if work["source_type"] == "aws":
+                snapshot["managed_source"]["aws_authority_reference"] = native[
+                    "lifecycle_snapshot"
+                ].get("authority_reference")
             if (
                 not native["enabled"]
                 or native["paused"]

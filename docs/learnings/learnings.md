@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## LRN-20261202-AWS-READY — Prove readiness with its actual database owners
+
+A canonical row is not READY, and a passing owner connection does not qualify process-role wiring.
+The AWS native gate now crosses observer→exact object grounding→authorization→current reads and
+outbox claims using distinct existing source/Evidence/identity/assimilation roles. Raw acquisition
+locks cannot borrow the identity reader, nor do generic citation APIs imply that role has document
+read privileges. Correct the test boundary, not grants. Keep final authority-change rollback and
+stopped-projector scope narrowing as executable gates alongside corrected successor success.
+
 ## LRN-20261202-AWS-CANONICAL-CORE — Prove a head, not only persisted Evidence
 
 A generic capability test and stored row hid a native composition omission and missing revision

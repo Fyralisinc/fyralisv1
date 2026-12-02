@@ -33,7 +33,7 @@ worker. Closed PR snapshots remain retired; finish only the reviewed default-bra
 | Telegram | Real account/channel backfill/edit/new/delete and late-reply fixes | Pre-custody hard-death/overflow loss boundary and revoked-account recovery |
 | Google Gmail/Calendar/Drive | Provider-free native document/current/recovery tests | Real Workspace/DWD unavailable; personal Gmail cannot qualify this profile |
 | Ashby / HiBob | Scoped provider-free pipeline | No authorized tenants; jobs/public API scope does not mean all HR data |
-| AWS | Active bounded acquisition/normalization wiring | Reconcile exact current end-to-end evidence before offering as qualified |
+| AWS | Provider-free native canonical/ARN grounding/current READY and split nonowner read/claim proof (December 2) | Real cross-account lifecycle/load and exact deployment remain unqualified; historical unconfigured work is not promoted |
 | Signal | Explicitly unsupported | No connection/activation offered |
 
 Sources: the design-partner completion plan; dated source reports and learning records through
