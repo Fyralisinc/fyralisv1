@@ -323,7 +323,10 @@ def test_composed_hub_authenticates_and_mounts_only_jira(
         restarted.close()
 
 
-def test_cli_closes_server_on_interrupt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("tls_enabled", [False, True])
+def test_cli_closes_server_on_interrupt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tls_enabled: bool
+) -> None:
     from fyralis.app import source_onboarding_admin_http
 
     events: list[str] = []
@@ -345,13 +348,33 @@ def test_cli_closes_server_on_interrupt(tmp_path: Path, monkeypatch: pytest.Monk
             events.append("runtime-closed")
 
     monkeypatch.setattr(runtime, "compose_source_onboarding_runtime_v1", lambda *a, **k: Runtime())
-    monkeypatch.setattr(
-        source_onboarding_admin_http,
-        "build_source_onboarding_admin_server",
-        lambda *a, **k: Server(),
-    )
+    import ssl
+
+    contexts = []
+
+    class Context:
+        def __init__(self, protocol):
+            assert protocol == ssl.PROTOCOL_TLS_SERVER
+            contexts.append(self)
+
+        def load_cert_chain(self, certificate, private_key):
+            assert (certificate, private_key) == (Path("cert.pem"), Path("key.pem"))
+
+    monkeypatch.setattr(ssl, "SSLContext", Context)
+
+    def build(application, **kwargs):
+        assert kwargs["allow_non_loopback"] == tls_enabled
+        assert kwargs["tls_context"] is (contexts[0] if tls_enabled else None)
+        if tls_enabled:
+            assert contexts[0].minimum_version == ssl.TLSVersion.TLSv1_2
+        return Server()
+
+    monkeypatch.setattr(source_onboarding_admin_http, "build_source_onboarding_admin_server", build)
     output = io.StringIO()
-    assert main(["source-onboarding", "--config", str(config_path)], stdout=output, environ={}) == 0
+    args = ["source-onboarding", "--config", str(config_path)]
+    if tls_enabled:
+        args += ["--tls-certificate", "cert.pem", "--tls-private-key", "key.pem"]
+    assert main(args, stdout=output, environ={}) == 0
     assert events == ["closed", "runtime-closed"]
     assert "bootstrap" not in output.getvalue()
 

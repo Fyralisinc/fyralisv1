@@ -1,5 +1,13 @@
 # Decision record
 
+## 2026-12-02 — Bound native operator admission before controller execution
+
+Use8 fixed active connection slots and a10-second absolute TLS/header/body read deadline.
+Perform TLS negotiation inside the admitted worker, preserving TLS1.2 minimum; require a context
+for non-loopback binding. Cancel the deadline only after complete input, leaving provider/controller
+budgets unchanged and retaining the slot through response. Reject truncated bodies before consuming
+credentials. No new runtime setting, persistence layer or public-edge qualification is implied.
+
 ## 2026-12-02 — Ground only accepted AWS ARN observations through existing owners
 
 Use intrinsic aws.resource.arn/OTHER registration under aws-resource-v1, source-owned transactional

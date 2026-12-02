@@ -1,5 +1,13 @@
 # Engineering learnings
 
+## LRN-20261202-ADMISSION — Exercise sockets before claiming bounded login
+
+A body-size check and failed-login limiter do not bound unauthenticated connection work. Native
+HTTP accepted an early EOF containing valid credentials, while TLS on the listener could block
+accept. Prove complete framing before credential consumption, bounded worker admission and absolute
+read deadlines with trickling clients; also prove corrected login, slot recovery and continued TLS
+service. A socket idle timeout alone does not bound clients that keep supplying bytes.
+
 ## LRN-20261202-AWS-READY — Prove readiness with its actual database owners
 
 A canonical row is not READY, and a passing owner connection does not qualify process-role wiring.

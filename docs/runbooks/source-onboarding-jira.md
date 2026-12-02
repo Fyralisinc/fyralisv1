@@ -152,6 +152,12 @@ example is not an active contract.
 9. Confirm the native ingestion worker separately loaded that enabled artifact and reports healthy
    initial-sync progress.
 
+The native server admits at most8 simultaneous connections and allows10 seconds total for TLS,
+headers and the complete request body. Excess connections close; expired or truncated requests
+must be resent completely. A truncated body receives400 before credentials or actions are consumed.
+The deadline ends after input admission; source operations retain their existing budgets. These
+limits are implemented in the candidate, not a claim that the running deployment has been upgraded.
+
 State-changing requests require both CSRF protection and the exact installation generation.
 Replayed or stale actions fail closed. Provider OAuth state and device codes are one-use; restart
 those provider exchanges after process replacement.

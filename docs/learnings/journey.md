@@ -1,5 +1,15 @@
 # Implementation journey
 
+## Current position — 2026-12-02 — Bounded operator HTTP admission
+
+Native RED accepted a truncated bootstrap login. The server now rejects partial declared bodies,
+bounds8 active handlers and10-second absolute TLS/header/body admission, with corrected native
+login and released-capacity proof. CLI passes TLS into workers instead of wrapping the listener;
+provider operation budgets remain unchanged.33 admin checks and both CLI variants pass; no
+rollout or production claim. GitHub attempt37 progresses at2CPU/2GiB:51,266cached inputs,
+56,735chunks/0published vectors at13:18:35UTC; prior exit137 remains unclassified. Think/route
+release stay disabled. See operator-admission-readiness-20261202.md for lifecycle/proof/open gates.
+
 ## Current position — 2026-12-02 — AWS native grounding and pre-Think readiness
 
 AWS now reaches exact ARN grounding, durable READY and current reads through existing owners,

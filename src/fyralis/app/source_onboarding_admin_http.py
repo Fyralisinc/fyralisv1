@@ -10,10 +10,12 @@ import html
 import ipaddress
 import logging
 import secrets
+import socket
+import ssl
 import threading
 import time
 from collections.abc import Callable, Mapping
-from contextlib import ExitStack
+from contextlib import ExitStack, suppress
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Protocol
@@ -26,6 +28,8 @@ from fyralis.app.source_onboarding_styles import SOURCE_ONBOARDING_CSS
 from fyralis.app.source_sync_progress import SourceSyncProgress
 
 _MAX_BODY_BYTES = 65_536
+_MAX_CONNECTIONS = 8
+_ADMISSION_SECONDS = 10.0
 _COOKIE_NAME = "fyralis_source_admin_session"
 _FORM_CONTENT_TYPE = "application/x-www-form-urlencoded"
 _LOGGER = logging.getLogger(__name__)
@@ -891,12 +895,67 @@ class SourceOnboardingAdminHttpApp:
         return SourceOnboardingAdminHttpResponse(response.status, headers, body)
 
 
+class _BoundedOperatorServer(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def __init__(self, address, handler, tls_context: ssl.SSLContext | None):
+        self._tls_context = tls_context
+        self._slots = threading.BoundedSemaphore(_MAX_CONNECTIONS)
+        self._admission = threading.local()
+        super().__init__(address, handler)
+
+    def process_request(self, request, client_address) -> None:
+        if not self._slots.acquire(blocking=False):
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self._slots.release()
+            raise
+
+    def process_request_thread(self, request, client_address) -> None:
+        timer = None
+        try:
+            if self._tls_context is not None:
+                request = self._tls_context.wrap_socket(
+                    request, server_side=True, do_handshake_on_connect=False
+                )
+
+            def expire() -> None:
+                with suppress(OSError):
+                    request.shutdown(socket.SHUT_RDWR)
+
+            # Absolute deadline also bounds clients that trickle bytes.
+            timer = threading.Timer(_ADMISSION_SECONDS, expire)
+            timer.daemon = True
+            self._admission.timer = timer
+            timer.start()
+            if self._tls_context is not None:
+                request.do_handshake()
+            self.finish_request(request, client_address)
+        except OSError:
+            pass  # Disconnection, admission expiry or failed TLS handshake.
+        except Exception:
+            self.handle_error(request, client_address)
+        finally:
+            if timer is not None:
+                timer.cancel()
+            self.shutdown_request(request)
+            self._slots.release()
+
+    def finish_admission(self) -> None:
+        # Controller/provider operations retain their own budgets after admission.
+        self._admission.timer.cancel()
+
+
 def build_source_onboarding_admin_server(
     application: SourceOnboardingAdminHttpApp,
     *,
     host: str = "127.0.0.1",
     port: int = 0,
     allow_non_loopback: bool = False,
+    tls_context: ssl.SSLContext | None = None,
 ) -> ThreadingHTTPServer:
     """Build the operator server; non-loopback binding requires explicit TLS composition."""
 
@@ -904,7 +963,7 @@ def build_source_onboarding_admin_server(
         address = ipaddress.ip_address(host)
     except ValueError as error:
         raise ValueError("source onboarding admin must bind to a literal loopback IP") from error
-    if not address.is_loopback and not allow_non_loopback:
+    if not address.is_loopback and not (allow_non_loopback and tls_context is not None):
         raise ValueError("source onboarding admin must bind to a literal loopback IP")
     if not 0 <= port <= 65_535:
         raise ValueError("source onboarding admin port is invalid")
@@ -922,7 +981,15 @@ def build_source_onboarding_admin_server(
             if length > _MAX_BODY_BYTES:
                 self._send(application._response(413, b"request exceeded byte bound\n"))
                 return
-            self._respond(self.rfile.read(length))
+            body = self.rfile.read(length)
+            if len(body) != length:
+                self._send(
+                    application._response(
+                        400, b"incomplete request body; resend the full request\n"
+                    )
+                )
+                return
+            self._respond(body)
 
         def do_DELETE(self) -> None:
             self._respond(b"")
@@ -934,6 +1001,7 @@ def build_source_onboarding_admin_server(
             self._respond(b"")
 
         def _respond(self, body: bytes) -> None:
+            server.finish_admission()
             response = application.handle(self.command, self.path, dict(self.headers), body)
             self._send(response)
 
@@ -948,8 +1016,7 @@ def build_source_onboarding_admin_server(
         def log_message(self, format: str, *args: object) -> None:
             del format, args
 
-    server = ThreadingHTTPServer((host, port), Handler)
-    server.daemon_threads = True
+    server = _BoundedOperatorServer((host, port), Handler, tls_context)
     return server
 
 

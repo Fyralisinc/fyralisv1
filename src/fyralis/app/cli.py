@@ -100,19 +100,20 @@ def main(
             validate_source_onboarding_listen_v1(args.host, args.port, tls_enabled=tls_enabled)
             config = load_source_onboarding_runtime_config_v1(args.config)
             runtime = compose_source_onboarding_runtime_v1(config, environment=environment)
-            server = build_source_onboarding_admin_server(
-                runtime.application,
-                host=args.host,
-                port=args.port,
-                allow_non_loopback=tls_enabled,
-            )
+            context = None
             if tls_enabled:
                 context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
                 context.minimum_version = ssl.TLSVersion.TLSv1_2
                 assert args.tls_certificate is not None
                 assert args.tls_private_key is not None
                 context.load_cert_chain(args.tls_certificate, args.tls_private_key)
-                server.socket = context.wrap_socket(server.socket, server_side=True)
+            server = build_source_onboarding_admin_server(
+                runtime.application,
+                host=args.host,
+                port=args.port,
+                allow_non_loopback=tls_enabled,
+                tls_context=context,
+            )
         except Exception:
             if runtime is not None:
                 runtime.close()

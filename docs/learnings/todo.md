@@ -1,5 +1,17 @@
 # Explicitly deferred work
 
+## 2026-12-02 — Native operator admission closed; production gates remain open
+
+COMPLETED bounded connection/TLS/header/body admission and truncated-login correction proof.
+Managed password/server deployment and exact release qualification remain OPEN; existing running
+onboarding image is unchanged. Pilot scale/freshness/retention/RPO/RTO targets remain unagreed.
+GitHub full publication/audit/restart remains OPEN: attempt37 running,51,266cached inputs and
+0publishedvectors at13:18:35UTC. Prior exit137 is unclassified; native progress does not establish
+sustained recovery. No new compatibility path, retained proof database or cleanup debt. Broader listener inventory
+still exposes separate broker/webhook/probe/legacy standalone admission paths; these have no
+qualification from the operator fix. Native correction/custody gates are required before closing
+the corresponding ingestion-wide admission requirement.
+
 ## 2026-12-02 — AWS provider-free grounding/readiness closed
 
 COMPLETED selected-metadata ARN grounding, catalog/current authorization, managed pre-Think wiring,
