@@ -1,5 +1,13 @@
 # Engineering learnings
 
+## LRN-20261202-AWS-CANONICAL-CORE — Prove a head, not only persisted Evidence
+
+A generic capability test and stored row hid a native composition omission and missing revision
+order. The real ledger correctly kept the row as a conflict with no usable head. A native gate now
+proves current-head advancement, older delivery, value reversion, duplicate/lost-ACK recovery and
+fresh grant/lifecycle fences. Advancing the retry clock exposed next-eligibility recomputation;
+prepared captures must retain the full cursor intent, not only bytes and capture timestamp.
+
 ## LRN-20261202-REUSED-IP — Authenticate the retained service before recovery
 
 A stale Docker IP can become another healthy MinIO service and return a real403 for unchanged

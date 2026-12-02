@@ -1,5 +1,15 @@
 # Implementation journey
 
+## Current position — 2026-12-02 — AWS observation core and native Evidence registration
+
+Implemented the accepted latest-observed AWS tag semantics and missing native Evidence registration.
+Native RED exposed both missing composition and unordered total-order snapshots; an advancing-clock
+retry exposed changing prepared eligibility intent. The v2 writer uses retained observation time
+and observation/content revision identity; retries preserve prepared timing. Thirty focused checks
+pass, including actual PostgreSQL canonical correction/replay/reversion and fresh authority denial.
+No AWS/provider activation or deployment. AWS grounding/pre-Think, nonowner/live/release gates remain
+OPEN; all new work stays PENDING_GROUNDING/aws-unconfigured-v1. See aws-observation-core-20261202.md.
+
 ## Current position — 2026-12-02 — Native GitHub recovery activated existing local campaign
 
 Human explicitly approved native source recovery and local indexing at2CPU/2GiB. The expired

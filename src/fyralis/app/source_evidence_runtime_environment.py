@@ -11,6 +11,10 @@ from typing import Any
 import psycopg
 
 from fyralis.app.authorization import AuthorizationCoordinator
+from fyralis.app.bounded_source_ingestion_capability import (
+    bounded_source_ingestion_capability,
+    trusted_aws_authority_v1,
+)
 from fyralis.app.commands import RuntimeRole
 from fyralis.app.database_access import bind_tenant_session
 from fyralis.app.discord_gateway_hydration_runtime import PersistedDiscordHydrationRawNormalizerV1
@@ -65,16 +69,19 @@ from fyralis.app.native_chat_ingestion_capability import native_chat_ingestion_c
 from fyralis.app.settings import load_role_settings
 from fyralis.app.slack_ingestion_capability import slack_v3_ingestion_capability
 from fyralis.app.slack_installation_authority import PostgresSlackInstallationAuthorityStore
+from fyralis.app.source_activation_aws import PersistedAwsRawNormalizerV1
 from fyralis.app.source_activation_discord import (
     DISCORD_MANAGED_PRODUCER_VERSIONS,
     PersistedDiscordRestRawNormalizerV1,
 )
+from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
 from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
 from fyralis.app.source_onboarding_discord_runtime import DiscordSourceOnboardingRuntimeConfigV1
 from fyralis.app.source_onboarding_runtime import load_source_onboarding_runtime_config_v1
 from fyralis.app.source_onboarding_telegram_runtime import TelegramSourceOnboardingRuntimeConfigV1
 from fyralis.app.source_poll_runtime_environment import (
     _kafka_configuration,
+    _load_enabled_aws,
     _object_configuration,
     load_current_miro_configuration_v1,
 )
@@ -131,7 +138,7 @@ def compose_environment_native_evidence_role_process(
     if (
         miro_configurations
         or any(
-            item.source_key in {"figma", "grafana", "ashby", "hibob"}
+            item.source_key in {"aws", "figma", "grafana", "ashby", "hibob"}
             for item in runtime.machine_sources
         )
         or any(
@@ -488,7 +495,99 @@ def compose_environment_native_evidence_role_process(
                 reader=managed_retired_reader,
                 cluster_id=cluster_id,
             )
-        if machine.source_key in {"ashby", "hibob"}:
+        if machine.source_key == "aws":
+
+            def current_aws(configuration: Any = machine) -> Any:
+                _recovery, _disabled, enabled, _canary = configuration.artifact_paths()
+                value = _load_enabled_aws(enabled)
+                if value is None:
+                    raise PermissionError("AWS enabled authority is unavailable")
+                if (
+                    not value.enabled
+                    or value.tenant_id != runtime.tenant_id
+                    or value.source_instance_id != configuration.source_instance_id
+                    or value.connector_installation_id != configuration.connector_installation_id
+                    or value.installation_generation != configuration.installation_generation
+                    or value.credential_reference != configuration.native_credential_reference
+                    or source_lifecycles.latest_generation(
+                        connector_installation_id=value.connector_installation_id,
+                        minimum_generation=value.installation_generation,
+                    )
+                    != value.installation_generation
+                ):
+                    raise PermissionError("AWS enabled authority differs from current source")
+                lifecycle = source_lifecycles.load(
+                    connector_installation_id=value.connector_installation_id,
+                    installation_generation=value.installation_generation,
+                )
+                target = configuration.target()
+                expected_secret = f"secret://kubernetes/{target.namespace}/{target.secret_name}/{target.secret_key}"
+                expected_scope = tuple(
+                    sorted(
+                        [f"region:{region}" for region in value.selected_regions]
+                        + [f"type:{kind}" for kind in value.selected_resource_types]
+                    )
+                )
+                if (
+                    lifecycle is None
+                    or lifecycle.snapshot.state
+                    not in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}
+                    or lifecycle.snapshot.secret_reference is None
+                    or lifecycle.snapshot.secret_reference.secret_id != expected_secret
+                    or lifecycle.snapshot.authority_reference
+                    != f"account:{value.account_id}:role:{value.role_arn}"
+                    or lifecycle.snapshot.selected_scope_ids != expected_scope
+                ):
+                    raise PermissionError("AWS authority differs from reviewed lifecycle")
+                # The protected artifact must also match the acquisition owner's current grant.
+                installed = value.acquisition_installation()
+                with authority_connect() as connection:
+                    row = connection.execute(
+                        "SELECT installation_generation,source_type,authority_digest,credential_reference,enabled,paused "
+                        "FROM connector_runtime.ingestion_installations "
+                        "WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s",
+                        (
+                            installed.tenant_id,
+                            installed.source_instance_id,
+                            installed.connector_installation_id,
+                        ),
+                    ).fetchone()
+                if row != (
+                    installed.installation_generation,
+                    "aws",
+                    installed.authority_digest,
+                    installed.credential_reference,
+                    True,
+                    False,
+                ):
+                    raise PermissionError("AWS authority differs from current acquisition grant")
+                return value
+
+            def aws_authority(assertion: AuthorityAssertionV1, load: Any = current_aws) -> Any:
+                if assertion.tenant_id != runtime.tenant_id:
+                    raise PermissionError("AWS authority belongs to another tenant")
+                return trusted_aws_authority_v1(load())
+
+            capabilities.append(
+                bounded_source_ingestion_capability(
+                    source="aws",
+                    ingress_kinds=frozenset({"native_poll"}),
+                    normalizer=PersistedAwsRawNormalizerV1(
+                        state=PostgresAcquisitionState(authority_connect),
+                        load_authority=current_aws,
+                    ),
+                    authority_loader=aws_authority,
+                    accepted_normalizer_version="aws-evidence-v2",
+                    descriptor_loader=descriptor,
+                    coordinator=IngestionCoordinator(
+                        connect,
+                        ledger,
+                        clock=clock.now,
+                        accepted_normalizer_version="aws-evidence-v2",
+                    ),
+                )
+            )
+        elif machine.source_key in {"ashby", "hibob"}:
 
             def current_hr(configuration: Any = machine) -> Any:
                 return load_current_hr_configuration_v1(

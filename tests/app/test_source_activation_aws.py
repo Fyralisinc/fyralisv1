@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import ClassVar, cast
 
 import pytest
@@ -38,11 +38,12 @@ def _authority() -> AwsInstallationV1:
     return authority(enabled=True, installation_generation=2)
 
 
-def _lifecycle(value: AwsInstallationV1) -> SourceConnectionLifecycleV1:
+def _lifecycle(value: AwsInstallationV1, commit_transition=None) -> SourceConnectionLifecycleV1:
     lifecycle = SourceConnectionLifecycleV1(
         connector_installation_id=value.connector_installation_id,
         installation_generation=value.installation_generation,
         canary_item_limit=1,
+        commit_transition=commit_transition,
     )
     lifecycle.record_authorization_ready(
         installation_generation=value.installation_generation,
@@ -79,9 +80,13 @@ class Client:
 
 
 @pytest.mark.postgres
+@pytest.mark.parametrize("native_evidence", [False, True])
 def test_cycle_restarts_from_preparse_custody_and_normalizes(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     monkeypatch: pytest.MonkeyPatch,
+    tmp_path,
+    postgres_database_url,
+    native_evidence,
 ) -> None:
     monkeypatch.setattr(
         activation.AwsReadOnlyClientV1,
@@ -89,8 +94,12 @@ def test_cycle_restarts_from_preparse_custody_and_normalizes(
         lambda *_args, **_kwargs: Client(),
     )
     Client.calls = 0
+    observed_now = [NOW]
     value = _authority()
-    lifecycle = _lifecycle(value)
+    from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
+
+    store = PostgresSourceConnectionStoreV1(connection_factory, tenant_id=str(value.tenant_id))
+    lifecycle = _lifecycle(value, store.commit_transition if native_evidence else None)
     state = PostgresAcquisitionState(connection_factory)
     objects = InMemoryRawObjectStore()
     broker = InMemoryRawBroker(fail_publishes=True)
@@ -107,7 +116,7 @@ def test_cycle_restarts_from_preparse_custody_and_normalizes(
         reader=objects,
         broker=broker,
         owner_id="aws-worker",
-        now=lambda: NOW,
+        now=lambda: observed_now[0],
     )
     runner = cast(GovernedNativeAcquisitionRunnerV1, provider()[0].runner)
 
@@ -115,12 +124,14 @@ def test_cycle_restarts_from_preparse_custody_and_normalizes(
         runner.process_once(on_initial_backfill_complete=lambda: None)
     assert Client.calls == 1
     broker.fail_publishes = False
+    observed_now[0] = NOW + timedelta(minutes=1)
     completed: list[bool] = []
     runner.process_once(on_initial_backfill_complete=lambda: completed.append(True))
 
     assert Client.calls == 1
     assert completed == [True]
     message = deserialize_raw_capture_message_v3(broker.messages[0])
+    assert message.captured_at == NOW  # The later retry must retain original observation time.
     outputs = PersistedAwsRawNormalizerV1(state=state, load_authority=lambda: value)(
         message,
         objects.read(message.object_key),
@@ -135,6 +146,264 @@ def test_cycle_restarts_from_preparse_custody_and_normalizes(
         NormalizationOutputKindV1.NORMALIZED_ENVELOPE,
         NormalizationOutputKindV1.CONTROL,
     }
+
+    if not native_evidence:
+        return
+    from types import SimpleNamespace
+
+    from fyralis.app import source_evidence_runtime_environment as runtime
+    from fyralis.app.commands import RuntimeRole
+    from fyralis.app.evidence_coordinator import (
+        EvidenceCoordinatorWorker,
+        PostgresPipelineDeliveryStore,
+    )
+    from fyralis.app.settings import load_role_settings
+    from fyralis.app.worker import RoleProcess
+    from fyralis.foundation import FrozenClock
+    from fyralis.ingestion import AuthorityAssertionV1
+    from tests.app.test_jira_v3_ingestion_capability import _EvidenceConsumer
+    from tests.app.test_source_evidence_runtime_environment import _environment
+
+    enabled = tmp_path / "enabled.json"
+    enabled.write_text(value.model_dump_json())
+    enabled.chmod(0o600)
+    machine = SimpleNamespace(
+        source_key="aws",
+        connector_installation_id=value.connector_installation_id,
+        source_instance_id=value.source_instance_id,
+        installation_generation=value.installation_generation,
+        native_credential_reference=value.credential_reference,
+        target=lambda: SimpleNamespace(
+            namespace="fyralis", secret_name="aws-bootstrap", secret_key="credential"
+        ),
+        artifact_paths=lambda: (
+            tmp_path / "recovery.json",
+            tmp_path / "disabled.json",
+            enabled,
+            tmp_path / "canary.json",
+        ),
+    )
+    configured = SimpleNamespace(
+        tenant_id=str(value.tenant_id),
+        machine_sources=(machine,),
+        github=None,
+        jira=None,
+        slack_notion=None,
+        discord=None,
+        telegram=None,
+    )
+    monkeypatch.setattr(runtime, "load_source_onboarding_runtime_config_v1", lambda _: configured)
+    observed = {}
+
+    def compose(environment, **kwargs):
+        observed.update(kwargs)
+        return RoleProcess(
+            settings=load_role_settings(RuntimeRole.EVIDENCE_COORDINATOR, environment)
+        )
+
+    monkeypatch.setattr(runtime, "compose_concrete_evidence_coordinator_role_process", compose)
+    environment = {
+        **_environment(),
+        "FYRALIS_SOURCE_ONBOARDING_CONFIG": "/unused.json",
+        "FYRALIS_DATABASE_URL": postgres_database_url,
+        "FYRALIS_AUTHORITY_DATABASE_URL": postgres_database_url,
+        "FYRALIS_RAW_KAFKA_BOOTSTRAP_SERVERS": "localhost:9092",
+    }
+
+    def cold_registry():
+        runtime.compose_environment_native_evidence_role_process(
+            environment,
+            clock=FrozenClock(NOW),
+            shutdown_requested=lambda: True,
+            idle_wait=lambda: None,
+            readiness=lambda: True,
+        )
+        assert observed["capabilities"].sources == ("aws",)
+        return observed["capabilities"].evidence_capabilities()
+
+    authority_url = environment.pop("FYRALIS_AUTHORITY_DATABASE_URL")
+    with pytest.raises(ValueError, match="AUTHORITY_DATABASE_URL"):
+        cold_registry()
+    environment["FYRALIS_AUTHORITY_DATABASE_URL"] = authority_url
+    registry = cold_registry()
+    assertion = AuthorityAssertionV1(
+        tenant_id=value.tenant_id,
+        source_instance_id=value.source_instance_id,
+        connector_installation_id=value.connector_installation_id,
+        installation_generation=2,
+        source_type="aws",
+    )
+    loader = registry.resolve("aws").authority_loader
+    assert loader(assertion).installation.source_type == "aws"
+    for drift in (
+        {"enabled": False},
+        {"selected_regions": ("us-west-2",)},
+        {"role_arn": "arn:aws:iam::123456789012:role/other"},
+        {"source_instance_id": "aws:foreign"},
+        {"required_compartments": frozenset({"foreign-access"})},
+    ):
+        enabled.write_text(value.model_copy(update=drift).model_dump_json())
+        with pytest.raises(PermissionError):
+            loader(assertion)
+    enabled.write_text(value.model_dump_json())
+    for drift in ({"tenant_id": "foreign"}, {"installation_generation": 1}):
+        with pytest.raises((PermissionError, ValueError)):
+            loader(assertion.model_copy(update=drift))
+    with connection_factory() as c:
+        c.execute(
+            "update connector_runtime.ingestion_installations set paused=true where tenant_id=%s",
+            (value.tenant_id,),
+        )
+    with pytest.raises(PermissionError, match="acquisition grant"):
+        loader(assertion)
+    with connection_factory() as c:
+        c.execute(
+            "update connector_runtime.ingestion_installations set paused=false where tenant_id=%s",
+            (value.tenant_id,),
+        )
+    lifecycle.pause(installation_generation=2)
+    with pytest.raises(PermissionError):
+        loader(assertion)
+    lifecycle.resume_to_ready(installation_generation=2)
+    lifecycle.activate(installation_generation=2)
+    registry = cold_registry()
+    for index, output in enumerate(outputs):
+        for _ in range(2):
+            consumer = _EvidenceConsumer(
+                RawDeliveryV1(
+                    stream_name=output.stream_name,
+                    partition=0,
+                    offset=index,
+                    message=output.payload,
+                )
+            )
+            worker = EvidenceCoordinatorWorker(
+                cluster_id="aws-native-test",
+                consumer=consumer,
+                registry=registry,
+                non_evidence_store=PostgresPipelineDeliveryStore(
+                    connection_factory, clock=lambda: NOW
+                ),
+            )
+            if index == 0 and _ == 0:
+                commit = consumer.commit_durable
+
+                def fail_ack(_receipt):
+                    raise RuntimeError("injected lost ACK after durable outcome")
+
+                consumer.commit_durable = fail_ack
+                with pytest.raises(RuntimeError, match="lost ACK"):
+                    worker.process_one()
+                consumer.commit_durable = commit
+                # Fresh consumer below replays the persisted delivery.
+                continue
+            outcome = worker.process_one()
+            assert outcome.outcome in {"EVIDENCE_STORED_PENDING_GROUNDING", "CONTROL_COMPLETE"}, (
+                repr(outcome)
+            )
+            assert len(consumer.commits) == 1
+    # Capture subsequent native cycles, then deliver out of order and restore an old value.
+    original_page = page
+    pending = []
+    for step, tag in enumerate(("staging", "third", "production"), start=1):
+        observed_now[0] = NOW + timedelta(minutes=16 * step)
+        monkeypatch.setattr(
+            __import__(__name__, fromlist=["page"]),
+            "page",
+            lambda tag=tag: original_page(value=tag),
+        )
+        runner.process_once(on_initial_backfill_complete=lambda: None)
+        raw_message = deserialize_raw_capture_message_v3(broker.messages[-1])
+        raw_delivery = RawDeliveryV1(
+            stream_name=raw_message.stream_name,
+            partition=0,
+            offset=len(broker.messages) - 1,
+            message=broker.messages[-1],
+        )
+        normalized = (
+            observed["capabilities"]
+            .raw_normalizers()
+            .resolve(raw_delivery)
+            .normalizer(raw_message, objects.read(raw_message.object_key), raw_delivery)
+        )
+        payload = next(
+            o for o in normalized if o.kind == NormalizationOutputKindV1.NORMALIZED_ENVELOPE
+        )
+        pending.append(payload)
+
+    def deliver(output, offset):
+        consumer = _EvidenceConsumer(
+            RawDeliveryV1(
+                stream_name=output.stream_name, partition=0, offset=offset, message=output.payload
+            )
+        )
+        outcome = EvidenceCoordinatorWorker(
+            cluster_id="aws-native-test",
+            consumer=consumer,
+            registry=cold_registry(),
+            non_evidence_store=PostgresPipelineDeliveryStore(connection_factory, clock=lambda: NOW),
+        ).process_one()
+        assert len(consumer.commits) == 1
+        return outcome
+
+    assert deliver(pending[1], 100).outcome == "EVIDENCE_STORED_PENDING_GROUNDING"
+    late = deliver(pending[0], 101)
+    assert late.outcome == "NO_ROUTE_COMPLETE" and late.append_disposition == "inserted_historical"
+    assert deliver(pending[2], 102).outcome == "EVIDENCE_STORED_PENDING_GROUNDING"
+    deliver(pending[1], 103)  # Exact replay must not undo the later value reversion.
+    with connection_factory() as c:
+        assert (
+            c.execute(
+                "select count(*) from evidence.items where tenant_id=%s", (value.tenant_id,)
+            ).fetchone()[0]
+            == 4
+        )
+        assert (
+            c.execute(
+                "select count(*) from ingestion.grounding_readiness_work where tenant_id=%s",
+                (value.tenant_id,),
+            ).fetchone()[0]
+            == 3
+        )
+
+        heads = c.execute(
+            "select current_head_revision_key from evidence.source_items where tenant_id=%s",
+            (value.tenant_id,),
+        ).fetchall()
+        from fyralis.ingestion.wire import deserialize_normalized_envelope
+
+        reverted = deserialize_normalized_envelope(pending[2].payload).root.payload
+        assert heads == [(reverted.revision_key,)]
+        assert reverted.source_updated_at is None
+        assert c.execute(
+            "select distinct source_grounding_policy_version,current_state from ingestion.grounding_readiness_work where tenant_id=%s",
+            (value.tenant_id,),
+        ).fetchall() == [("aws-unconfigured-v1", "PENDING_GROUNDING")]
+    # Previous normalized writers cannot silently enter the new current consumer.
+    from fyralis.ingestion.wire import serialize_normalized_envelope_v1
+
+    old = deserialize_normalized_envelope(pending[2].payload)
+    old = old.model_copy(
+        update={
+            "root": old.root.model_copy(
+                update={
+                    "producer_versions": old.root.producer_versions.model_copy(
+                        update={"normalizer_version": "aws-evidence-v1"}
+                    )
+                }
+            )
+        }
+    )
+    rejected = deliver(
+        pending[2].model_copy(update={"payload": serialize_normalized_envelope_v1(old)}), 104
+    )
+    assert rejected.outcome == "QUARANTINED" and rejected.reason == "normalizer_version_mismatch"
+    lifecycle.disconnect(installation_generation=2)
+    store.start_successor(
+        connector_installation_id=value.connector_installation_id, predecessor_generation=2
+    )
+    with pytest.raises(PermissionError, match="current source"):
+        loader(assertion)
 
 
 def test_provider_rejects_reviewed_role_drift() -> None:

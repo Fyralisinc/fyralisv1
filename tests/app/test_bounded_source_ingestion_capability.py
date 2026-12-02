@@ -56,7 +56,7 @@ def test_bounded_capability_registers_one_raw_to_evidence_source_row() -> None:
         ingress_kinds=frozenset({"aws_poll"}),
         normalizer=cast(RawNormalizer, normalize),
         authority_loader=lambda _assertion: trusted,
-        accepted_normalizer_version="aws-evidence-v1",
+        accepted_normalizer_version="aws-evidence-v2",
         descriptor_loader=lambda _authority: _descriptor(),
         coordinator=cast(IngestionCoordinator, SimpleNamespace()),
     )
@@ -82,7 +82,7 @@ def test_bounded_capability_rejects_assertions_outside_current_generation() -> N
         ingress_kinds=frozenset({"aws_poll"}),
         normalizer=cast(RawNormalizer, lambda _message, _raw, _delivery: ()),
         authority_loader=lambda _assertion: trusted,
-        accepted_normalizer_version="aws-evidence-v1",
+        accepted_normalizer_version="aws-evidence-v2",
         descriptor_loader=lambda _authority: _descriptor(),
         coordinator=cast(IngestionCoordinator, SimpleNamespace()),
     )

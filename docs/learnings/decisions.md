@@ -1,5 +1,14 @@
 # Decision record
 
+## 2026-12-02 — Order AWS metadata by retained acquisition observation time
+
+Human accepted latest-observed tags within approved scope, without claiming provider change time.
+Use the immutable raw captured_at in exact UTC microseconds for aws-evidence-v2 ordering, and
+include order plus content digest in revision identity to preserve value reversions. Leave provider
+updated time unknown; ties with different content conflict, clock reversal stays historical and
+absence/access denial cannot establish deletion. Exact replay is duplicate-safe; fresh observations
+are distinct retained revisions. No CloudTrail/event subsystem or deletion inference is added.
+
 ## 2026-12-02 — Require trusted object-store identity for local reconciliation
 
 The existing recovery CLI now requires --object-store-identity in every lab profile, using a

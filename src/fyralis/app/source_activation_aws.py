@@ -195,7 +195,14 @@ class AwsGovernedAcquisitionWorkerV1:
                 page,
                 cursor_after=None if successor.done else successor.model_dump_json(),
                 cycle_complete=successor.done,
-                next_eligible_at=now + self.poll_interval if successor.done else now,
+                # A retry must reproduce the prepared cursor intent even after time advances.
+                next_eligible_at=(
+                    attempt.next_eligible_at
+                    if attempt is not None
+                    else now + self.poll_interval
+                    if successor.done
+                    else now
+                ),
                 objects=self.objects,
                 broker=self.broker,
                 now=now,

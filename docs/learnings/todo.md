@@ -1,5 +1,14 @@
 # Explicitly deferred work
 
+## 2026-12-02 — AWS canonical core complete; later layers remain open
+
+COMPLETED provider-free native canonical intake, observation-order v2 writer and prepared-retry
+intent preservation, with thirty focused checks. No deployment/live AWS qualification. OPEN AWS
+primary grounding, catalog/current authorization and managed pre-Think composition; new work stays
+explicitly aws-unconfigured-v1/PENDING_GROUNDING. Prove semantic value at this core before adding
+later layers. Nonowner release/grant and authorized real-account lifecycle/load proofs remain open.
+No compatibility flag or retained test copy. Historical v1 receipts/conflicts remain evidence.
+
 ## 2026-12-02 — Native source recovery complete; authorized indexing resumed
 
 RESUMED with explicit human approval: existing default-only local embedding campaign. Original
