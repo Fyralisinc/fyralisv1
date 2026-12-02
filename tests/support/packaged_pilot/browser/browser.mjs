@@ -333,6 +333,21 @@ async function execute(session, action, role) {
       }
       throw Error("The current workflow did not reach an employee review");
     }
+    case "workflow-selection": {
+      const card = page.locator(".workflow-review").last();
+      const find = card.getByRole("button", { name: "Find saved method", exact: true });
+      const end = Date.now() + (action.timeout ?? 130000);
+      let clicked = false;
+      while (Date.now() < end) {
+        if (await card.locator(".work-receipt").isVisible()) return;
+        if (!clicked && await find.isVisible() && await find.isEnabled()) {
+          await find.click();
+          clicked = true;
+        }
+        await sleep(200);
+      }
+      throw Error("Saved method selection did not produce a Work receipt");
+    }
     case "home-attention-cleared": {
       const area = page.locator(
         "section[aria-label='Work needing your input']",

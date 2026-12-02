@@ -92,9 +92,14 @@ class InvoiceJourney:
         assert result["session"]["principal"] == self.sessions[role].identity["principal_id"]
         self.open_ask.discard(role)
 
-    def ask(self, name, message, *, role="operator"):
+    def ask(self, name, message, *, role="operator", new_conversation=False):
+        opening = []
+        if new_conversation:
+            opening.extend([click("Conversations"), click("New conversation")])
+        elif role not in self.open_ask:
+            opening.append(click("Ask Fyralis", exact=False))
         steps = [
-            *([] if role in self.open_ask else [click("Ask Fyralis", exact=False)]),
+            *opening,
             _input("Ask Fyralis", message),
             click("Send to Fyralis"),
             {"do": "answer", "message": message, "timeout": 130000},
@@ -300,11 +305,12 @@ class InvoiceJourney:
             f"at {CASE_TIME} with output_id={output}. "
             "Read from ERP invoices and save in Invoice reports.",
             role=role,
+            new_conversation=role == "operator",
         )
         selected = result.get("workflow")
-        if selected and selected.get("phase") == "drafting":
-            projected = self.phase(label + "-find", [click("Find saved method")], role=role)
-            selected = _wire(projected, operation="advance")["receipt"]["workflow"]
+        if selected and not selected.get("trial_work_id"):
+            self.phase(label + "-select", [{"do": "workflow-selection"}], role=role)
+            selected = self.workflow(selected["authoring_id"], role=role)
         work = result.get("work") or (selected or {}).get("trial_work")
         work_id = (work or {}).get("request", {}).get("command_id") or (
             (selected or {}).get("trial_work_id")
@@ -383,7 +389,9 @@ class InvoiceJourney:
             "Use this method next time",
             subsequent=(
                 {
-                    "do": "visible", "role": "region", "name": "Independent case comparison",
+                    "do": "visible",
+                    "role": "region",
+                    "name": "Independent case comparison",
                     "within": ".workflow-review",
                 },
                 contains("B-boundary"),
