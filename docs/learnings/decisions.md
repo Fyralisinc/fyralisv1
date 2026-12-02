@@ -1,5 +1,9 @@
 # Decision record
 
+## 2026-12-02 — Default Jagadamba staging to accelerated simulation
+
+Advance the application clock in six-hour steps while the installed app serves signed traffic, imports ERP revisions and restores checkpoints. Measure requests, refresh and restores with real elapsed time. Simulation and continuous uptime have distinct verdicts. [Staging runbook](../runbooks/jagadamba-synthetic-staging.md)
+
 ## 2026-11-21 — Bind Goal evidence and completion to their owners
 
 Use the typed Goal Next guide for the executing tool offer. The host renders canonical State citations onto the rationale for the selected recommendation. Canonical Goal closure requires the current verdict and independent evidence for the owner’s declared outcome and criteria. Advisory unknowns remain visible in assessments. [Backend proof](../reports/pilot-consolidation-20261120.md#november-21-r13-goal-selection-state-citations)

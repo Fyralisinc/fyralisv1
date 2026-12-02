@@ -38501,3 +38501,7 @@ The signed operator and reviewer completed the corrected Ask, scoped Goal delega
 ## 2026-11-20 — Repair the R2 qualification findings
 
 Restored the reviewed publisher's exact capability reference and added an early native component check. Made the qualification require an unchanged terminal read, fresh inspection after Alpen evidence changes, and the selected Goal verification recovery proof. The Work runner now returns failure to its caller if its receipt fails. [Pilot integration](../reports/pilot-consolidation-20261120.md)
+
+## 2026-12-02 — Exercise Jagadamba staging on an accelerated clock
+
+Stopped the continuous staging run and retired its synthetic database. The first accelerated attempt exposed a duplicate seed and refresh cutoff. After assigning the seed an earlier cutoff, the sealed candidate passed all 13 signed rounds, two intermediate checkpoints and both replacement drills. Measured p95 was 0.053 s for Overview, 1.91 s for queries and 0.383 s for Ask. Verified the journal chain and retirement of all three synthetic databases. [Staging runbook](../runbooks/jagadamba-synthetic-staging.md)

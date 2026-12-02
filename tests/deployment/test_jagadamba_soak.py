@@ -5,10 +5,40 @@ import pytest
 
 from tests.support.jagadamba_soak import (
     FULL_SOAK_SECONDS,
+    SimulatedSoakClock,
     SoakJournal,
     SoakSamples,
     verify_journal,
 )
+
+
+def test_accelerated_soak_covers_72_simulated_hours_without_qualifying_wall_time():
+    start = datetime(2026, 12, 2, tzinfo=UTC)
+    clock = SimulatedSoakClock(start)
+    samples = SoakSamples(start, 0, clock.interval_seconds)
+    for index in range(13):
+        assert clock.elapsed_seconds == index * 6 * 60 * 60
+        samples.round(
+            clock.now(),
+            clock.elapsed_seconds,
+            {"overview": [0.1] * 5, "query": [0.3] * 5, "ask": [0.4] * 5},
+        )
+        samples.observe_refresh(0.2)
+        if index < 12:
+            clock.advance()
+    result = clock.receipt(samples.verdict(clock.now(), clock.elapsed_seconds), 12.5)
+    assert result["elapsed_seconds"] == 12.5
+    assert result["simulated_elapsed_seconds"] == FULL_SOAK_SECONDS
+    assert result["simulation_complete"] is True
+    assert result["complete"] is False
+    assert result["cadence_gaps"] == 0
+    samples.refresh.pop()
+    assert (
+        clock.receipt(samples.verdict(clock.now(), clock.elapsed_seconds), 12.5)[
+            "simulation_complete"
+        ]
+        is False
+    )
 
 
 def test_short_or_interrupted_proof_cannot_pass_the_real_soak(tmp_path):

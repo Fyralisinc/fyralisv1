@@ -19,6 +19,7 @@ from tests.support.jagadamba_soak import (
     FULL_SOAK_SECONDS,
     PROBE_SECONDS,
     REFRESH_SECONDS,
+    SimulatedSoakClock,
     SoakJournal,
     SoakSamples,
     write_status,
@@ -172,11 +173,13 @@ def executive_round(signed, ref, received, source_sha, label, analytics, exports
     return durations
 
 
-def hosted_fixture(connect, directory: Path, *, full: bool, seed: bool):
+def hosted_fixture(
+    connect, directory: Path, *, full: bool, seed: bool, clock: SimulatedSoakClock | None
+):
     if full:
         from tests.support.analytics_host import mount
 
-        return mount(connect, directory, executive_count=len(EXECUTIVES), seed=seed)
+        return mount(connect, directory, executive_count=len(EXECUTIVES), seed=seed, clock=clock)
     return InvoiceFixture(connect, directory, seed=seed)
 
 
@@ -229,6 +232,9 @@ def backup_drill(
     artifacts,
     full,
     imported_at,
+    clock,
+    latest_invoice,
+    replacement_name="replacement",
 ):
     started = time.monotonic()
     denied = access_gate(service, clients, full, original_answers[EXECUTIVES[-1]])
@@ -237,17 +243,20 @@ def backup_drill(
         horizon = time.monotonic() - imported_at
     finally:
         restore_access(service, clients, full, denied)
-    replacement = output / "replacement"
+    replacement = output / replacement_name
     replacement.mkdir()
     restored_artifacts = replacement / "artifacts"
     restore_workspaces(backup_path, restored_artifacts, checkpoint["files"])
     with disposable_database(replacement, backup=backup_path / "postgres.dump") as (_, connect):
-        restored = hosted_fixture(connect, restored_artifacts, full=full, seed=False)
+        restored = hosted_fixture(connect, restored_artifacts, full=full, seed=False, clock=clock)
         with tls_application(release_root, release, restored, replacement / "tls") as signed:
             role = EXECUTIVES[0]
             answer = original_answers[role]
             path = "/api/ask/" + answer["conversation_id"]
             assert signed[role].request("GET", path) == answer
+            ref, received = latest_invoice
+            facts = invoice_query(signed[role], ref)
+            assert facts["revision"] == ref and facts["lines"][0]["net_received"] == received
             signed[EXECUTIVES[-1]].request("GET", denied, status=403)
             restore_access(restored, signed, full, denied)
             assert restored.model_calls == 0
@@ -257,23 +266,26 @@ def backup_drill(
         "replacement_ready_seconds": rto,
         "checkpoint": checkpoint,
         "signed_original_reopened": True,
+        "restored_invoice_revision": ref["logical_revision"],
         "restored_source_denial_then_restore": True,
         "physical_model_calls": 0,
     }
+    if clock:
+        data["simulated_elapsed_seconds"] = clock.elapsed_seconds
     events.write("replacement_drill", data)
     assert horizon <= 15 * 60
     assert rto <= 2 * 60 * 60
     return data
 
 
-def publish_analytics(clients, fixture_exports, revisions, sequence):
+def publish_analytics(clients, fixture_exports, revisions, sequence, *, as_of: datetime):
     if not fixture_exports:
         return {}
     started = time.monotonic()
     committed = {}
     for domain, export in fixture_exports.items():
         fixture_cutoff = datetime.fromisoformat(export.source_as_of) + timedelta(seconds=sequence)
-        refresh_cutoff = max(fixture_cutoff, datetime.now(UTC))
+        refresh_cutoff = max(fixture_cutoff, as_of)
         payload = export.payload(
             f"jagadamba-soak-{domain}-{sequence}",
             expected_revision=revisions.get(domain),
@@ -286,7 +298,8 @@ def publish_analytics(clients, fixture_exports, revisions, sequence):
             status=201,
         )
         committed[domain] = result["snapshot"]["logical_revision"]
-        assert committed[domain] == revisions.get(domain, 0) + 1
+        expected = revisions.get(domain, 0) + 1
+        assert committed[domain] == expected, f"{domain} revision {committed[domain]} != {expected}"
     for domain, revision in committed.items():
         assert (
             clients[EXECUTIVES[0]].request("GET", f"/api/analytics/{domain}")["snapshot"][
@@ -332,7 +345,10 @@ def disk_headroom(directory: Path, previous_checkpoint_size: int = 0) -> int:
     return available
 
 
-def run_soak(release_root: Path, output: Path, *, smoke: bool, preflight: bool) -> dict:
+def run_soak(
+    release_root: Path, output: Path, *, smoke: bool, preflight: bool, simulate: bool
+) -> dict:
+    clock = SimulatedSoakClock(datetime.now(UTC)) if simulate else None
     release_manifest = release_root / "release.json"
     release = verify_release(release_manifest, static_root=release_root / "web/dist")
     if release.profile != "jagadamba":
@@ -348,6 +364,7 @@ def run_soak(release_root: Path, output: Path, *, smoke: bool, preflight: bool) 
     receipt = output / "status.json"
     artifacts = output / "artifacts"
     inputs = workload_inputs(full=not smoke)
+    duration_key = "simulated_duration_seconds" if clock else "qualifying_duration_seconds"
     status = {
         "status": "preflight",
         "scope": "private loopback TLS and synthetic signed product traffic",
@@ -363,18 +380,24 @@ def run_soak(release_root: Path, output: Path, *, smoke: bool, preflight: bool) 
             "release rollback and deployed infrastructure",
         ],
         "mode": (
-            "invoice_bootstrap" if smoke else "analytics_preflight" if preflight else "72_hour_soak"
+            "accelerated_simulation"
+            if clock
+            else "invoice_bootstrap"
+            if smoke
+            else "analytics_preflight"
+            if preflight
+            else "72_hour_soak"
         ),
-        "qualifying_duration_seconds": FULL_SOAK_SECONDS,
+        duration_key: FULL_SOAK_SECONDS,
         "release": release.release_id,
         "revision": release.source_revision,
         "manifest_sha256": hashlib.sha256(release_manifest.read_bytes()).hexdigest(),
         "workload_inputs": {str(path): digest for path, digest in inputs.items()},
         "configuration": {
             "signed_executives": list(EXECUTIVES),
-            "interval_seconds": PROBE_SECONDS,
-            "refresh_interval_seconds": REFRESH_SECONDS,
-            "backup_interval_seconds": BACKUP_SECONDS,
+            "interval_seconds": clock.interval_seconds if clock else PROBE_SECONDS,
+            "refresh_interval_seconds": clock.interval_seconds if clock else REFRESH_SECONDS,
+            "backup_interval_seconds": clock.backup_interval_seconds if clock else BACKUP_SECONDS,
             "providers": "disabled",
         },
         "physical_model_calls": 0,
@@ -385,7 +408,7 @@ def run_soak(release_root: Path, output: Path, *, smoke: bool, preflight: bool) 
         try:
             status["free_bytes_on_preflight"] = disk_headroom(output)
             with disposable_database(output) as (database, connect):
-                service = hosted_fixture(connect, artifacts, full=not smoke, seed=True)
+                service = hosted_fixture(connect, artifacts, full=not smoke, seed=True, clock=clock)
                 with tls_application(release_root, release, service, output / "tls") as clients:
                     five_separate_sessions(clients)
                     status.update(
@@ -403,6 +426,7 @@ def run_soak(release_root: Path, output: Path, *, smoke: bool, preflight: bool) 
                             smoke=smoke,
                             preflight=preflight,
                             inputs=inputs,
+                            clock=clock,
                         )
                     )
         except BaseException as error:
@@ -431,7 +455,9 @@ def _exercise(
     smoke,
     preflight,
     inputs,
+    clock,
 ):
+    last_import = time.monotonic()
     latest, received, source_sha = publish_invoice(clients["importer"], None)
     original_answers = {}
     for role in EXECUTIVES:
@@ -441,11 +467,11 @@ def _exercise(
     other_answer = "/api/ask/" + original_answers[EXECUTIVES[0]]["conversation_id"]
     clients[EXECUTIVES[1]].request("GET", other_answer, status=403)
     assert service.model_calls == 0
-    last_import = time.monotonic()
-    initial = publish_analytics(clients, fixture_exports, {}, 1)
+    seed_as_of = clock.now() - timedelta(seconds=1) if clock else datetime.now(UTC)
+    initial = publish_analytics(clients, fixture_exports, {}, 1, as_of=seed_as_of)
     revisions = initial.get("revisions", {})
     checkpoint = output / "checkpoint-0"
-    recovery = backup_drill(
+    recovery_inputs = dict(
         output=output,
         events=events,
         release_root=release_root,
@@ -453,37 +479,54 @@ def _exercise(
         service=service,
         clients=clients,
         original_answers=original_answers,
-        backup_path=checkpoint,
         database=database,
         artifacts=artifacts,
         full=not smoke,
+        clock=clock,
+    )
+    recovery = backup_drill(
+        **recovery_inputs,
+        backup_path=checkpoint,
         imported_at=last_import,
+        latest_invoice=(latest, received),
     )
     start_wall, start_monotonic = datetime.now(UTC), time.monotonic()
     status.update(status="running", started_at=start_wall.isoformat())
     write_status(output / "status.json", status)
     events.write("begin", status)
-    samples = SoakSamples(start_wall, start_monotonic, PROBE_SECONDS)
-    next_refresh = start_monotonic
-    next_backup = start_monotonic + BACKUP_SECONDS
+    schedule_start = clock.elapsed_seconds if clock else start_monotonic
+    probe_interval = status["configuration"]["interval_seconds"]
+    refresh_interval = status["configuration"]["refresh_interval_seconds"]
+    backup_interval = status["configuration"]["backup_interval_seconds"]
+    samples = SoakSamples(clock.now() if clock else start_wall, schedule_start, probe_interval)
+    next_refresh = schedule_start
+    next_backup = schedule_start + backup_interval
     last_backup = last_import
-    deadline = start_monotonic + FULL_SOAK_SECONDS
+    deadline = schedule_start + FULL_SOAK_SECONDS
     sequence = 1
     with ThreadPoolExecutor(max_workers=len(EXECUTIVES)) as workers:
         while True:
             sequence += 1
             round_start = time.monotonic()
-            if round_start >= next_refresh:
+            scheduled_at = clock.elapsed_seconds if clock else round_start
+            if scheduled_at >= next_refresh:
+                last_import = round_start
                 latest, received, source_sha = publish_invoice(clients["importer"], latest)
                 facts = invoice_query(clients[EXECUTIVES[0]], latest)
                 assert facts["revision"] == latest and facts["lines"][0]["net_received"] == received
                 elapsed = time.monotonic() - round_start
                 if fixture_exports:
-                    refreshed = publish_analytics(clients, fixture_exports, revisions, sequence)
+                    refreshed = publish_analytics(
+                        clients,
+                        fixture_exports,
+                        revisions,
+                        sequence,
+                        as_of=clock.now() if clock else datetime.now(UTC),
+                    )
                     revisions = refreshed["revisions"]
                     elapsed = time.monotonic() - round_start
                 samples.observe_refresh(elapsed)
-                next_refresh = round_start + REFRESH_SECONDS
+                next_refresh = scheduled_at + refresh_interval
                 events.write(
                     "erp_refresh",
                     {
@@ -491,6 +534,7 @@ def _exercise(
                         "analytics_revisions": revisions,
                         "observed_seconds": elapsed,
                         "raw_sha256": source_sha,
+                        **({"simulated_elapsed_seconds": scheduled_at} if clock else {}),
                     },
                 )
             futures = [
@@ -509,13 +553,17 @@ def _exercise(
             durations = [future.result() for future in futures]
             observed = datetime.now(UTC)
             monotonic = time.monotonic()
+            schedule_now = clock.elapsed_seconds if clock else monotonic
+            observed_at = clock.now() if clock else observed
             samples.round(
-                observed,
-                monotonic,
+                observed_at,
+                schedule_now,
                 {operation: [row[operation] for row in durations] for operation in durations[0]},
             )
             assert service.model_calls == 0
-            result = samples.verdict(observed, monotonic)
+            result = samples.verdict(observed_at, schedule_now)
+            if clock:
+                result = clock.receipt(result, monotonic - start_monotonic)
             result.update(
                 {
                     "last_probe_at": observed.isoformat(),
@@ -529,17 +577,18 @@ def _exercise(
                     "invoice_revision": latest["logical_revision"],
                     "requests_seconds": durations,
                     "elapsed_seconds": result["elapsed_seconds"],
+                    **({"simulated_elapsed_seconds": schedule_now} if clock else {}),
                 },
             )
             write_status(
                 output / "status.json",
                 {**status, **result, "replacement_drill": recovery},
             )
-            if smoke or preflight or monotonic >= deadline:
+            if smoke or preflight or schedule_now >= deadline:
                 break
-            if monotonic - last_backup > 15 * 60:
+            if not clock and monotonic - last_backup > 15 * 60:
                 raise AssertionError("The most recent synthetic recovery point is too old")
-            if monotonic >= next_backup:
+            if schedule_now >= next_backup:
                 size = sum(path.stat().st_size for path in checkpoint.rglob("*") if path.is_file())
                 disk_headroom(output, size)
                 if workload_inputs(full=not smoke) != inputs:
@@ -550,27 +599,50 @@ def _exercise(
                 )
                 next_path = output / f"checkpoint-{sequence}"
                 manifest = snapshot_workspaces(artifacts, next_path, database)
-                events.write("backup", manifest)
+                events.write(
+                    "backup",
+                    {**manifest, **({"simulated_elapsed_seconds": schedule_now} if clock else {})},
+                )
                 if checkpoint.name != "checkpoint-0":
                     if checkpoint.parent != output or checkpoint.is_symlink():
                         raise RuntimeError("The owned checkpoint changed before rotation")
                     shutil.rmtree(checkpoint)
                 checkpoint = next_path
                 last_backup = monotonic
-                next_backup = monotonic + BACKUP_SECONDS
-            sleep_seconds = min(round_start + PROBE_SECONDS, deadline) - time.monotonic()
+                next_backup = schedule_now + backup_interval
+            if clock:
+                clock.advance()
+                continue
+            sleep_seconds = min(round_start + probe_interval, deadline) - time.monotonic()
             if sleep_seconds > 0:
                 time.sleep(sleep_seconds)
+    if clock:
+        result["final_replacement_drill"] = backup_drill(
+            **recovery_inputs,
+            backup_path=output / "checkpoint-final",
+            imported_at=last_import,
+            latest_invoice=(latest, received),
+            replacement_name="replacement-final",
+        )
     verify_release(release_root / "release.json", static_root=release_root / "web/dist")
     if workload_inputs(full=not smoke) != inputs:
         raise ValueError("The pinned soak workload changed")
-    if not result["thresholds_passed"] or (not (smoke or preflight) and not result["complete"]):
+    schedule_complete = result["simulation_complete"] if clock else result["complete"]
+    if not result["thresholds_passed"] or (not (smoke or preflight) and not schedule_complete):
         raise AssertionError("The soak exceeded its timing limits or missed scheduled probes")
     result.update(
-        status="smoke_passed" if smoke or preflight else "duration_and_samples_passed",
+        status=(
+            "simulation_passed"
+            if clock
+            else "smoke_passed"
+            if smoke or preflight
+            else "duration_and_samples_passed"
+        ),
         release_id=release.release_id,
         replacement_drill=recovery,
         service_hours=(datetime.now(UTC) - start_wall) / timedelta(hours=1),
         independent_signed_executives=len(EXECUTIVES),
     )
+    if clock:
+        result["elapsed_seconds"] = time.monotonic() - start_monotonic
     return result

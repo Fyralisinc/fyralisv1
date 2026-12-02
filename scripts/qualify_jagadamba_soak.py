@@ -40,7 +40,12 @@ def main() -> int:
     modes.add_argument(
         "--preflight",
         action="store_true",
-        help="Check the full workload once without qualifying the seventy-two-hour soak",
+        help="Check the full workload once without running the simulated schedule",
+    )
+    modes.add_argument(
+        "--real-time",
+        action="store_true",
+        help="Run for 72 actual hours instead of the default accelerated simulation",
     )
     args = parser.parse_args()
     release = args.release.resolve()
@@ -63,6 +68,7 @@ def main() -> int:
         args.output.resolve(),
         smoke=args.smoke,
         preflight=args.preflight,
+        simulate=not (args.smoke or args.preflight or args.real_time),
     )
     print(f"{result['status']} on {socket.gethostname()} ({result['elapsed_seconds']:.1f}s)")
     return 0

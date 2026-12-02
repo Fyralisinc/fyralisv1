@@ -7,7 +7,7 @@ import json
 import math
 import os
 from collections import defaultdict
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 FULL_SOAK_SECONDS = 72 * 60 * 60
@@ -15,6 +15,35 @@ PROBE_SECONDS = 60
 REFRESH_SECONDS = 300
 BACKUP_SECONDS = 600
 LIMITS = {"overview": 2, "query": 3, "ask": 60}
+
+
+class SimulatedSoakClock:
+    interval_seconds = 6 * 60 * 60
+    backup_interval_seconds = 24 * 60 * 60
+
+    def __init__(self, start: datetime):
+        self.start = start
+        self.elapsed_seconds = 0
+
+    def now(self) -> datetime:
+        return self.start + timedelta(seconds=self.elapsed_seconds)
+
+    def advance(self) -> None:
+        self.elapsed_seconds += self.interval_seconds
+
+    def receipt(self, samples: dict, actual_elapsed_seconds: float) -> dict:
+        expected_rounds = 1 + FULL_SOAK_SECONDS // self.interval_seconds
+        return {
+            **samples,
+            "elapsed_seconds": actual_elapsed_seconds,
+            "simulated_elapsed_seconds": samples["elapsed_seconds"],
+            "simulation_complete": (
+                samples["complete"]
+                and samples["rounds"] == expected_rounds
+                and samples["refresh_count"] == expected_rounds
+            ),
+            "complete": False,
+        }
 
 
 class SoakJournal:
