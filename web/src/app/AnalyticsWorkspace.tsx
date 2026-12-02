@@ -229,6 +229,18 @@ function DomainWorkspace({
 
   const result = report.isError ? undefined : report.data;
   const coverage = result?.data.coverage;
+  const revisionState =
+    report.fetchStatus !== "idle" || report.isPending
+      ? "checking"
+      : report.isSuccess ||
+          (report.error instanceof ApiError &&
+            report.error.status === 404 &&
+            report.error.code === "analytics_export_unavailable")
+        ? "known"
+        : "unavailable";
+  const denied =
+    report.error instanceof ApiError &&
+    (report.error.status === 401 || report.error.status === 403);
   return (
     <>
       <header className="analytics-heading">
@@ -324,16 +336,14 @@ function DomainWorkspace({
           {explainQueryError(report.error)}
         </p>
       )}
-      {canImport &&
-        (!report.error ||
-          (report.error instanceof ApiError &&
-            report.error.status === 404)) && (
-          <AnalyticsImport
-            domain={domain}
-            revision={result?.snapshot.logical_revision}
-            onAccepted={importAccepted}
-          />
-        )}
+      {canImport && !denied && (
+        <AnalyticsImport
+          domain={domain}
+          revision={result?.snapshot.logical_revision}
+          revisionState={revisionState}
+          onAccepted={importAccepted}
+        />
+      )}
       {result && (
         <>
           {result.stale && (

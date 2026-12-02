@@ -56,10 +56,12 @@ function importError(error: Error) {
 export function AnalyticsImport({
   domain,
   revision,
+  revisionState,
   onAccepted,
 }: {
   domain: AnalyticsDomain;
   revision?: number;
+  revisionState: "checking" | "known" | "unavailable";
   onAccepted: (revision: number) => void;
 }) {
   const [file, setFile] = useState<File>();
@@ -129,7 +131,7 @@ export function AnalyticsImport({
 
   function importExport(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!file || submit.isPending) return;
+    if (!file || submit.isPending || revisionState !== "known") return;
     submit.mutate({
       data: new FormData(event.currentTarget),
       exportFile: file,
@@ -140,11 +142,15 @@ export function AnalyticsImport({
     <details className="analytics-import">
       <summary>Import an ERP export</summary>
       <form ref={form} onSubmit={importExport} onChange={resetCommand}>
-        <fieldset disabled={submit.isPending}>
+        <fieldset disabled={submit.isPending || revisionState !== "known"}>
           <legend>
-            {revision
-              ? `Replace accepted revision ${revision}`
-              : "Accept the first revision"}
+            {revisionState === "checking"
+              ? "Checking the accepted revision"
+              : revisionState === "unavailable"
+                ? "Accepted revision unavailable"
+                : revision
+                  ? `Replace accepted revision ${revision}`
+                  : "Accept the first revision"}
           </legend>
           <div className="analytics-form-fields">
             <label>

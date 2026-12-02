@@ -141,6 +141,7 @@ describe("signed analytics workspace", () => {
       analytics_import_procurement: true,
     });
     await user.click(await screen.findByText("Import an ERP export"));
+    expect(await screen.findByText("Accept the first revision")).toBeVisible();
     await user.upload(
       screen.getByLabelText("ERP export"),
       new File(["row\na\nb"], "procurement.csv"),
@@ -168,6 +169,61 @@ describe("signed analytics workspace", () => {
       as_of: cutoff,
       expected_rows: 2,
       media_type: "text/csv",
+    });
+  });
+
+  it("waits for the accepted head and preserves the import draft during a refresh", async () => {
+    let settle: (report: AnalyticsResult) => void = () => {};
+    const uploads: Record<string, unknown>[] = [];
+    vi.mocked(request).mockImplementation(
+      <T,>(path: string, init?: RequestInit) => {
+        if (path === "/analytics/procurement/import") {
+          uploads.push(JSON.parse(String(init?.body)));
+          return Promise.resolve({
+            snapshot: procurement.snapshot,
+            original: procurement.original,
+          } as T);
+        }
+        return new Promise<T>((resolve) => {
+          settle = (report) => resolve(report as T);
+        });
+      },
+    );
+    const { user } = open({
+      analytics_procurement: true,
+      analytics_import_procurement: true,
+    });
+    await user.click(await screen.findByText("Import an ERP export"));
+    const fileInput = screen.getByLabelText("ERP export");
+    expect(fileInput).toBeDisabled();
+    expect(screen.queryByText("Accept the first revision")).toBeNull();
+    settle(procurement);
+    expect(
+      await screen.findByText("Replace accepted revision 4"),
+    ).toBeVisible();
+    await user.upload(fileInput, new File(["row\na"], "procurement.csv"));
+    fireEvent.change(screen.getByLabelText("Export cutoff (Kathmandu)"), {
+      target: { value: "2026-12-02T12:00" },
+    });
+    await user.type(screen.getByLabelText("Expected rows"), "1");
+    await user.click(screen.getByRole("button", { name: "Refresh results" }));
+    expect(
+      screen.getByRole("button", { name: "Import export" }),
+    ).toBeDisabled();
+    expect(screen.getByLabelText("Expected rows")).toHaveValue(1);
+    settle({
+      ...procurement,
+      snapshot: { ...procurement.snapshot, logical_revision: 5 },
+    });
+    expect(
+      await screen.findByText("Replace accepted revision 5"),
+    ).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Import export" }));
+    await waitFor(() => expect(uploads).toHaveLength(1));
+    expect(uploads[0]).toMatchObject({
+      expected_revision: 5,
+      expected_rows: 1,
+      as_of: cutoff,
     });
   });
 
