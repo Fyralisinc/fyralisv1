@@ -1,5 +1,18 @@
 # Implementation journey
 
+## Current position — 2026-12-02 — Native GitHub recovery activated existing local campaign
+
+Human explicitly approved native source recovery and local indexing at2CPU/2GiB. The expired
+localhost certificate blocked login before credential delivery; renewed certificate with the same
+key/names, retained the expired certificate and replaced only onboarding. Verified-TLS authenticated
+HTTP recover/canary/review/activate succeeded for original generation2, selected scope, authority
+and secret references. Supervisor now HEALTHY; native attempt35→36 reclamation preserves history.
+Default is the sole running index job; source flags/default commit match the reviewed scope.
+All12 retired PR snapshot views still deny lexical/semantic reads before inference. Cache advanced
+40,242→40,250 at09:22:28UTC with fresh lease and zero published vectors. Full vectors,
+exact publication/current-read and final restart remain OPEN; this is recovery, not production
+qualification. See the dated native recovery section in ingestion-recovery-preflight-20261202.md.
+
 ## Current position — 2026-12-02 — Live GitHub transport repaired; authority fence preserved
 
 Applied identity-checked recovery to original GitHub dependencies. Only the S3 endpoint and Kafka

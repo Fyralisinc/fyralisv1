@@ -1,5 +1,15 @@
 # Explicitly deferred work
 
+## 2026-12-02 — Native source recovery complete; authorized indexing resumed
+
+RESUMED with explicit human approval: existing default-only local embedding campaign. Original
+source generation2 is HEALTHY after verified-TLS native recovery/canary/review/activation; attempts
+and closed-PR retirement preserved. Attempt36 holds a renewed lease; bounded cache progress40,242→40,250 is proved, not completion.
+Expired localhost certificate
+renewed with same key; historical certificate retained. Full default input/vector publication,
+current nonowner reads and final managed restart remain OPEN. No paid calls, new consent, scope,
+allowance, CPU/memory or Think change. No unattended finisher/new database copy installed.
+
 ## 2026-12-02 — Live transport correction complete; native source recovery pending
 
 COMPLETED original GitHub transport correction and five-role replacement; all seven Deployments
