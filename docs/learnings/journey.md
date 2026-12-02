@@ -1,5 +1,43 @@
 # Implementation journey
 
+## 2026-12-02 — Plain WhatsApp text completes intelligent Ask with Codex medium
+
+Current position: restricted bot and authenticated self-chat now submit ordinary text directly to
+existing Ask. No @ask-fyralis prefix is needed; optional exact legacy syntax is still stripped.
+Company mode remains excluded, non-text media keeps its existing flow, and Ask-off text still gets
+metadata acknowledgements. Blank/bare/over-limit requests retain zero-call guidance. No automatic
+classification, ambient chat memory or extra Work authority is added.
+
+Requirement -> affected paths -> proof: existing bridge accepts, inbound durable custody, coordinator,
+frozen retrieval/model worker, authorized release/control outbox and exact replay.31component checks
+and4native PostgreSQL cases passed (prefixed/unprefixed canonical answers, durable submission/outbox,
+duplicate/restart and installation fencing). Existing coordinator assertions were stale at v25/12/8k;
+actual current v37/24/16k source was checked and assertions corrected; runtime budgets stayed fixed.
+Initial PostgreSQL proof found the local service stopped; restarted existing infrastructure, no data
+copy. The durable test's direct legacy-parser replay was changed to the actual bridge consumer after
+plain text began producing a Question rather than a non-command. Preserve those failed check receipts.
+
+Live model proof: new plain-text-medium-v1 ledger caps5calls, model gpt-6.1-sol/medium with signed-in
+Codex ChatGPT auth. Actual synthetic text through native core/store/bridge/worker on the dedicated
+fictional DB completed in1physical call. Answer prioritized F-77 security sign-off/Mira, complete Kai
+rollback and later Juniper polish, citing the mock Evidence. It correctly disclosed no Juniper owner
+but repeated that limitation, and includes honest unfinished semantic-coverage wording. This is a
+bounded intelligent-answer result, not broad conversational/voice quality. Duplicate replay produced
+no additional call/control. Actual WhatsApp ingress/send was not exercised by the synthetic fixture;
+a recording control publisher owns that proof's egress. Exact receipts remain in the protected local
+runtime directory. The old low ledger remains5/5and unchanged (last spoken ID became app77 and searched
+before answer, again exhausting it). No low-budget reset or failure replay occurred.
+
+Lifecycle: modified existing text admission/guidance, affected tests and runbook/env example; added
+this plan/decision. No schema/migration/dependency/config key/UI/alternative model engine. Retired no
+historical contract or receipt. Caption parser remains the deliberate media owner and optional legacy
+text syntax, not an accidental second architecture. The connected core uses the tested medium ledger
+with1/5spent and4remaining; foreground messages only, no background Learning/assimilation worker.
+Current mock DB is retained for the user's paired inspection/runtime; no owned copies were created.
+Decisions updated for intent; todo has no newly agreed deferral; learnings has no new reusable lesson
+beyond the preserved correction/budget lessons. Actual new plain-text WhatsApp send, broader live
+quality and production remain unverified. See docs/plans/whatsapp-plain-text-ask-20261202.md.
+
 ## 2026-12-01 — Intelligent voice failure separates retrieval and answer-wire correction
 
 Current position: the second live self-chat question used three more physical model calls and

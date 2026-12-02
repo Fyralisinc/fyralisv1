@@ -35,10 +35,10 @@ from fyralis.foundation import PrincipalContext
 from fyralis.product.questions import ProductQuestionCoordinator
 
 ConnectionFactory = Callable[[], Connection[tuple[Any, ...]]]
-USAGE_REPLY = "Use @ask-fyralis followed by one self-contained company question."
+USAGE_REPLY = "Send one self-contained company question."
 OVERSIZED_QUESTION_REPLY = (
     "Your question is longer than 4,000 characters. Please send a narrower, "
-    "self-contained company question after @ask-fyralis."
+    "self-contained company question."
 )
 UNAVAILABLE_REPLY = (
     "Fyralis couldn't answer that question safely. Please try a new, self-contained question."
@@ -436,7 +436,15 @@ class WhatsAppQuestionBridgeV1:
         if message.admission_mode not in {"bot", "self-chat"} or message.message_kind != "text":
             return WhatsAppAskCommandV1(disposition="non_command")
         assert message.text is not None
-        return parse_whatsapp_ask_command_v1(message.text)
+        command = parse_whatsapp_ask_command_v1(message.text)
+        if command.disposition != "non_command":
+            return command
+        question = message.text.strip()
+        if not question:
+            return WhatsAppAskCommandV1(disposition="usage")
+        if len(question) > 4_000:
+            return WhatsAppAskCommandV1(disposition="oversized")
+        return WhatsAppAskCommandV1(disposition="question", question=question)
 
     def accept(
         self,

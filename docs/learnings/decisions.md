@@ -1,5 +1,14 @@
 # Decision record
 
+## DEC-20261202-WHATSAPP-TEXT — Plain text is a request in authenticated bot chats
+
+When Ask is enabled, every admitted text in restricted bot or paired self-chat is submitted to
+existing Product Ask without a command prefix. Preserve legacy exact-prefix stripping, blank/length
+guidance, open-company denial, sender authority, budgets, authorized release and duplicate fences.
+No keyword intent router or new chat engine. Media captions keep their explicit Ask parser; uploads
+remain source reading. This supersedes command-only text initiation for those two authenticated
+modes; it does not enable open external Q&A, background Learning or company mutations.
+
 ## DEC-20261201-SELF-ASK — Explicitly enabled paired self-chat can invoke Ask
 
 Permit the authenticated paired self-chat account alongside restricted bot admission for intelligent

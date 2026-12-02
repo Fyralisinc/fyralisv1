@@ -55,7 +55,7 @@ target deployment, WhatsApp support policy, HA operation, retention or backup pr
    ```
 
    This command remains metadata-only unless `FYRALIS_WHATSAPP_ASK_ENABLED=true`. To opt into
-   intelligent text Q&A, first select `FYRALIS_WHATSAPP_MODE=bot`, configure a nonempty
+   intelligent text Q&A, select `FYRALIS_WHATSAPP_MODE=bot` or authenticated `self-chat`, configure a nonempty
    `FYRALIS_WHATSAPP_ALLOWED_USERS`, and fill every `FYRALIS_WHATSAPP_ASK_*` value in the example
    environment. Intelligent Q&A uses the local Codex CLI session: run `codex login status` as the
    same OS user and require it to report `Logged in using ChatGPT` before starting. No
@@ -108,16 +108,17 @@ target deployment, WhatsApp support policy, HA operation, retention or backup pr
 
    In the default `company` mode, message the paired company account from another number. Use `bot`
    for an explicit E.164 sender allowlist or `self-chat` for paired-account diagnostics. Intelligent
-   `@ask-fyralis` text Q&A is intentionally enabled by the core only for the restricted `bot`
-   allowlist pilot; open `company` mode retains metadata-only behavior. Groups,
+   plain-text Q&A is enabled by the core for restricted `bot` and authenticated `self-chat`;
+   open `company` mode retains metadata-only behavior. Groups,
    broadcasts, newsletters, Status and unknown JID families are ignored. Company mode admits direct
    phone and LID chats; bot mode rejects unresolved LIDs rather than guessing their phone identity.
 
-6. From one number in `FYRALIS_WHATSAPP_ALLOWED_USERS`, send a self-contained command such as
-   `@ask-fyralis What is blocking the F-77 release?`. Fyralis removes the prefix, runs one durable
-   Product Ask request and returns the authorized answer, clarification or safe unavailable reply
-   to that same chat. Plain `hello` remains metadata-only, while a bare `@ask-fyralis` returns usage
-   guidance without a model call.
+6. From an allowlisted bot sender or the paired account's self-chat, send ordinary text such as
+   `What is blocking the F-77 release?`. Each admitted text enters the existing durable Product Ask
+   path and returns its authorized answer, clarification or safe unavailable reply to that chat.
+   No prefix is required. Legacy exact `@ask-fyralis` prefixes are still stripped; bare prefixes,
+   blank text and questions over 4,000 characters receive guidance without a model call.
+   Greetings also enter Ask when enabled. With Ask off, ordinary text retains acknowledgements.
 
    In restricted bot mode, a native WhatsApp mic voice note is transcribed and submitted
    directly to Product Ask without a command. The final reply is the authorized Ask answer or
@@ -210,7 +211,7 @@ cannot be read again. This workflow does not rotate or provision an encryption k
 ### Bounded intelligent self-chat
 
 Ask may also be explicitly enabled in paired self-chat mode. Native mic notes then submit their
-transcript as an Ask request; text @ask-fyralis remains an explicit correction path. The edge must
+transcript as an Ask request; plain text is the correction path; @ask-fyralis is optional compatibility syntax. The edge must
 verify the chat against the authenticated paired phone/LID and canonicalize sender identity.
 Open company Q&A stays disabled. With Ask off, self-chat notes retain stored-transcription replies.
 Use the same media/Ask principal and durable call allowance; a restart must resume the exact ledger.

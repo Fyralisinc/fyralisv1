@@ -232,10 +232,10 @@ def test_shared_coordinator_keeps_the_product_ask_question_contract() -> None:
     assert request.question == "What blocks F-77?"
     assert request.config.provider_id == "configured-provider"
     assert request.config.model_version == "configured-model"
-    assert request.config.prompt_version == "product-ask-v25-recent-company-recall"
+    assert request.config.prompt_version == "product-ask-v37-answer-basis"
     assert request.config.bootstrap_max_characters == 36_000
-    assert request.config.search_max_results == 12
-    assert request.config.search_max_characters == 8_000
+    assert request.config.search_max_results == 24
+    assert request.config.search_max_characters == 16_000
     assert request.config.max_search_rounds == 1
     assert request.config.max_questions_per_search == 1
     assert request.config.max_protocol_corrections == 1
@@ -673,3 +673,23 @@ def test_python_final_reply_contract_matches_cross_language_fixture() -> None:
             json.dumps({**payload, "product_ask_request_id": f"whatsapp-ask:{'c' * 64}"}),
             strict=True,
         )
+
+
+@pytest.mark.parametrize("mode", ("bot", "self-chat", "company"))
+@pytest.mark.parametrize(
+    "text, disposition, question",
+    (
+        ("Where should my focus be?", "question", "Where should my focus be?"),
+        ("  hello  ", "question", "hello"),
+        ("x" * 4001, "oversized", None),
+        ("   ", "usage", None),
+    ),
+)
+def test_plain_text_bridge_routes_only_authorized_modes(mode, text, disposition, question):
+    bridge = WhatsAppQuestionBridgeV1(
+        cast(Any, BridgeStore()), cast(Any, Questions()), PRINCIPAL, clock=lambda: NOW
+    )
+    inbound = message(text=text).model_copy(update={"admission_mode": mode})
+    result = bridge.accepts(inbound)
+    assert result.disposition == ("non_command" if mode == "company" else disposition)
+    assert result.question == (None if mode == "company" else question)
