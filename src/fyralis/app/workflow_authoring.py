@@ -406,6 +406,9 @@ class WorkflowAuthoringService:
         old = self.store.command(p, aid, command.command_id, digest)
         if old is not None:
             return self.project(p, self.store.read(p, aid))
+        if saved_method_only:
+            # Use the same recipient-scoped bindings as ordinary Work preparation.
+            self.materialize_shared_methods(p)
         source = self._human(
             p,
             op,
