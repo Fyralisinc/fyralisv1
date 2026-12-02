@@ -11,6 +11,7 @@ import ipaddress
 import logging
 import secrets
 import threading
+import time
 from collections.abc import Callable, Mapping
 from contextlib import ExitStack
 from dataclasses import dataclass, field
@@ -20,6 +21,7 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from pydantic import SecretStr
 
+from fyralis.app.source_admin_password import SourceAdminPasswordVerifier
 from fyralis.app.source_onboarding_styles import SOURCE_ONBOARDING_CSS
 from fyralis.app.source_sync_progress import SourceSyncProgress
 
@@ -27,6 +29,13 @@ _MAX_BODY_BYTES = 65_536
 _COOKIE_NAME = "fyralis_source_admin_session"
 _FORM_CONTENT_TYPE = "application/x-www-form-urlencoded"
 _LOGGER = logging.getLogger(__name__)
+
+
+@dataclass
+class _OperatorSession:
+    csrf_token: str = field(repr=False)
+    created_at: float
+    last_used_at: float
 
 
 @dataclass(frozen=True)
@@ -94,22 +103,36 @@ class SourceOnboardingAdminHttpApp:
         self,
         controller: SourceOnboardingAdminController,
         *,
-        bootstrap_token: SecretStr,
+        bootstrap_token: SecretStr | None = None,
+        password_hash: SecretStr | None = None,
         origin: str | None = None,
         secure_cookie: bool = True,
         token_factory: Callable[[], str] | None = None,
         mounted_apps: Mapping[str, SourceOnboardingMountedApp] | None = None,
+        monotonic: Callable[[], float] = time.monotonic,
     ) -> None:
         self._controller = controller
-        self._bootstrap_token = bootstrap_token
+        if (bootstrap_token is None) == (password_hash is None):
+            raise ValueError("configure exactly one operator authentication method")
+        if password_hash is not None and (
+            origin is None or urlsplit(origin).scheme != "https" or not secure_cookie
+        ):
+            raise ValueError("operator password authentication requires origin and Secure cookies")
+        self._password_verifier = (
+            SourceAdminPasswordVerifier(password_hash) if password_hash is not None else None
+        )
+        self._bootstrap_token = bootstrap_token or SecretStr("")
         self._origin = origin.rstrip("/") if origin is not None else None
         self._secure_cookie = secure_cookie
         self._token_factory = token_factory or (lambda: secrets.token_urlsafe(32))
         self._mounted_apps = dict(mounted_apps or {})
         self._source_locks = {key: threading.Lock() for key in self._mounted_apps}
-        self._sessions: dict[str, str] = {}
+        self._sessions: dict[str, _OperatorSession] = {}
         self._bootstrap_token_available = True
         self._session_lock = threading.Lock()
+        self._monotonic = monotonic
+        self._login_window_started = monotonic()
+        self._login_attempts = 0
 
     def handle(
         self,
@@ -201,10 +224,60 @@ class SourceOnboardingAdminHttpApp:
                         "Sign in to source setup",
                         "<h1>Operator authentication required</h1>"
                         '<p><a href="/">Sign in to Fyralis source setup</a> with the '
-                        "operator bootstrap token supplied by your deployment administrator.</p>",
+                        + (
+                            "operator password."
+                            if self._password_verifier is not None
+                            else "operator bootstrap token supplied by your deployment administrator."
+                        )
+                        + "</p>",
                     ),
                 )
             return self._response(401, b"operator authentication required\n")
+
+        if (
+            self._password_verifier is not None
+            and method not in {"GET", "HEAD"}
+            and request_headers.get("origin") != self._origin
+        ):
+            return self._response(403, b"request origin rejected\n")
+
+        if parsed.path == "/session/logout":
+            if method != "POST":
+                return self._method_not_allowed("POST")
+            if parsed.query or not self._is_form(request_headers) or len(body) > _MAX_BODY_BYTES:
+                return self._response(400, b"invalid logout request\n")
+            if self._origin is not None and request_headers.get("origin") != self._origin:
+                return self._response(403, b"request origin rejected\n")
+            form = self._form(body)
+            supplied = self._one(form, "csrf_token") if form is not None else None
+            if (
+                form is None
+                or set(form) != {"csrf_token"}
+                or supplied is None
+                or not secrets.compare_digest(supplied, session)
+            ):
+                return self._response(403, b"csrf token required\n")
+            with self._session_lock:
+                self._sessions.clear()
+            _LOGGER.info("source operator sessions revoked by logout")
+            response = self._redirect("/")
+            response.headers["Set-Cookie"] = (
+                f"{_COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"
+                + ("; Secure" if self._secure_cookie else "")
+            )
+            return response
+
+        if parsed.path == "/session/settings" and method == "GET":
+            return self._html(
+                200,
+                self._page(
+                    "Operator session",
+                    "<h1>Operator session</h1>"
+                    '<form method="post" action="/session/logout">'
+                    f'<input type="hidden" name="csrf_token" value="{html.escape(session, quote=True)}">'
+                    '<button type="submit">Sign out and revoke operator sessions</button></form>',
+                ),
+            )
 
         if parsed.path == "/sources":
             if method != "GET":
@@ -289,28 +362,56 @@ class SourceOnboardingAdminHttpApp:
             return self._response(415, b"form content type required\n")
         if len(body) > _MAX_BODY_BYTES:
             return self._response(413, b"bootstrap request exceeded byte bound\n")
+        field_name = "password" if self._password_verifier is not None else "token"
+        if self._password_verifier is not None and headers.get("origin") != self._origin:
+            return self._response(403, b"request origin rejected\n")
         form = self._form(body)
-        if form is None or set(form) != {"token"}:
+        if form is None or set(form) != {field_name}:
             return self._response(400, b"invalid bootstrap request\n")
-        supplied = self._one(form, "token")
+        supplied = self._one(form, field_name)
         expected = self._bootstrap_token.get_secret_value()
         with self._session_lock:
-            if (
-                not self._bootstrap_token_available
-                or supplied is None
-                or not secrets.compare_digest(supplied, expected)
-            ):
+            now = self._monotonic()
+            if now - self._login_window_started >= 60:
+                self._login_attempts = 0
+                self._login_window_started = now
+            if self._login_attempts >= 5:
+                response = self._response(429, b"too many login attempts; retry shortly\n")
+                response.headers["Retry-After"] = "60"
+                return response
+            self._login_attempts += 1
+            authenticated = (
+                self._password_verifier.verify(supplied)
+                if self._password_verifier is not None and supplied is not None
+                else self._bootstrap_token_available
+                and supplied is not None
+                and secrets.compare_digest(supplied, expected)
+            )
+            if not authenticated:
+                _LOGGER.info("source operator login rejected")
+                if self._password_verifier is not None:
+                    return self._html(
+                        401,
+                        self._page(
+                            "Sign in failed",
+                            "<h1>Operator sign in failed</h1><p>Check the operator password and "
+                            '<a href="/">try signing in again</a>. Contact your deployment '
+                            "administrator if the credential was rotated.</p>",
+                        ),
+                    )
                 return self._response(401, b"operator authentication required\n")
             session_token, csrf_token = self._token_factory(), self._token_factory()
             if not session_token or not csrf_token:
                 return self._response(500, b"could not create operator session\n")
             self._bootstrap_token_available = False
             self._bootstrap_token = SecretStr("")
-            self._sessions[session_token] = csrf_token
+            self._sessions.clear()
+            self._sessions[session_token] = _OperatorSession(csrf_token, now, now)
+        _LOGGER.info("source operator login accepted; previous sessions revoked")
         response = self._redirect("/sources")
         secure = "; Secure" if self._secure_cookie else ""
         response.headers["Set-Cookie"] = (
-            f"{_COOKIE_NAME}={session_token}; Path=/; HttpOnly; SameSite=Lax{secure}"
+            f"{_COOKIE_NAME}={session_token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=28800{secure}"
         )
         return response
 
@@ -366,7 +467,16 @@ class SourceOnboardingAdminHttpApp:
         if not token:
             return None
         with self._session_lock:
-            return self._sessions.get(token)
+            session = self._sessions.get(token)
+            if session is None:
+                return None
+            now = self._monotonic()
+            if now - session.created_at >= 28_800 or now - session.last_used_at >= 1_800:
+                del self._sessions[token]
+                _LOGGER.info("source operator session expired")
+                return None
+            session.last_used_at = now
+            return session.csrf_token
 
     @staticmethod
     def _detail_key(path: str) -> str | None:
@@ -490,14 +600,21 @@ class SourceOnboardingAdminHttpApp:
             f"{content}",
         )
 
-    @staticmethod
-    def _login_page() -> str:
+    def _login_page(self) -> str:
+        password_login = self._password_verifier is not None
+        field_name = "password" if password_login else "token"
+        label = "Operator password" if password_login else "Bootstrap token"
+        instruction = (
+            "Enter your deployment operator password."
+            if password_login
+            else "Enter the one-time operator bootstrap token."
+        )
         return SourceOnboardingAdminHttpApp._page(
             "Operator sign in",
-            "<h1>Fyralis source setup</h1><p>Enter the one-time operator bootstrap token.</p>"
+            f"<h1>Fyralis source setup</h1><p>{instruction}</p>"
             '<form method="post" action="/session">'
-            '<label>Bootstrap token <input type="password" name="token" '
-            'autocomplete="one-time-code" required></label> '
+            f'<label>{label} <input type="password" name="{field_name}" '
+            f'autocomplete="{"current-password" if password_login else "one-time-code"}" required></label> '
             '<button type="submit">Open Sources</button></form>',
         )
 
@@ -565,7 +682,8 @@ class SourceOnboardingAdminHttpApp:
             f"<style>{SOURCE_ONBOARDING_CSS}</style></head>"
             '<body><header class="app-header"><a class="brand" href="/sources">'
             '<span class="brand-mark" aria-hidden="true">F</span>Fyralis</a>'
-            '<span class="app-label">Source connections</span></header>'
+            '<span class="app-label">Source connections</span>'
+            '<a href="/session/settings">Operator session</a></header>'
             f'<main class="app-main">{content}</main></body></html>'
         )
 
@@ -718,6 +836,7 @@ class SourceOnboardingAdminHttpApp:
             '<a class="brand" href="/sources"><span class="brand-mark" '
             'aria-hidden="true">F</span>Fyralis</a>'
             '<a class="back-link" href="/sources">&#8592; All sources</a>'
+            '<a href="/session/settings">Operator session / sign out</a>'
             '<p class="eyebrow">' + html.escape(source.name) + " connection</p>"
             '<nav aria-label="Setup progress"><ol aria-label="Setup steps">' + steps + "</ol></nav>"
             '<div class="setup-context"><p>Authorization ownership: <b>' + ownership + "</b></p>"

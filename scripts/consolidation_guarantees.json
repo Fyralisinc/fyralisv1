@@ -49873,8 +49873,8 @@
             "response.status == 303",
             "token.encode() not in response.body"
           ],
-          "body_sha256": "f82a1bee8fe2f334571853e37061767712ef3b88752f2fd4f9929c96ee5eff0e",
-          "review": "docs/reports/artifacts/pilot-consolidation-20261120/preservation.json"
+          "body_sha256": "836dc2d55cbc99649f2f847135663fe0e7082aeabb38ff2c8e8737342c40575f",
+          "review": "docs/reports/ingestion-production-foundation-20261201.md"
         }
       ]
     },

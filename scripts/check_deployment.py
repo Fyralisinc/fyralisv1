@@ -1150,9 +1150,10 @@ def _validate_source_onboarding_workload(
     if (
         not isinstance(environment, list)
         or len(environment_by_name) != len(environment)
+        or "FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN" in environment_by_name
         or not {
             "FYRALIS_DATABASE_URL",
-            "FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN",
+            "FYRALIS_SOURCE_ADMIN_PASSWORD_HASH",
             "FYRALIS_SIGNAL_STATE_DIRECTORY",
         }
         <= set(environment_by_name)

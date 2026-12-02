@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## LRN-20261202-DEPENDENCY-CONSUMERS — Inventory both Kubernetes secret wiring forms
+
+A dependency endpoint can be projected through envFrom in most roles and explicit secretKeyRef
+in the code owner. Updating the Secret plus restarting only envFrom consumers leaves a stale
+process. Recovery inventory must cover both forms and verify the original object-store identity,
+native lease renewal and durable progress. A later reboot can invalidate that observation;
+preserve dated success and current failure separately instead of promising reboot persistence.
+RawObjectPermissionDenied after dependency movement is a classification to investigate, not
+permission to clear source authority or rotate provider credentials blindly.
+
 ## LRN-20261123-CI-RATCHETS — A green bootstrap must expose inherited debt
 
 Turning on a previously non-runnable canonical workflow can reveal failures that predate the CI

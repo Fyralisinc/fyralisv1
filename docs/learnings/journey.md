@@ -1,5 +1,37 @@
 # Implementation journey
 
+## Current position — 2026-12-02 — Foundation checkpoint for focused readiness handoff
+
+Final operator HTTP rerun passes29 checks; earlier74 native/Helm/lease checks and corrected chart
+downgrade mutation pass. Preserve original canary/projection/activation/restart assertions in both
+authentication profiles. No cloud control-plane rollout is claimed. After host restart code pod
+again crash-loops, now with RawObjectPermissionDenied during readiness; recheck exact dependency
+identity before treating this as credential revocation. Cache40,242; job35 stale since December1
+15:20:43UTC. Host inotify128. No runtime changes in this handoff turn; Think remains disabled.
+Full embeddings and reboot-safe deployment recovery are open. See the foundation report's dated
+handoff observation; continue on fix/ingestion-production-foundation rather than losing its new
+work by starting again from consolidated.
+
+## Current position — 2026-12-01 — Production baseline, operator sessions and resumed code indexing
+
+Working from merged consolidated3ae54d25 on a short-lived foundation branch. Recorded the
+production profile/evidence inventory and ordered closure plan, preserving external Google/HR/
+cloud gates and Think-off. Implemented single-operator managed password-hash login, bounded
+attempts, idle/absolute session expiry, CSRF-protected logout and restart/rotation recovery.
+Production Helm uses only the password-hash Secret; local bootstrap remains a documented local
+profile. Native Jira correction/activation assertions survive and also execute in password mode.
+The74-check focused gate passes without skips; static consolidation preservation passes. Two
+broader Helm failures reproduce unchanged on the parent and remain separate release debt.
+
+Stale GitHub attempt34 was caused by unreachable old object-store addressing, not missing lease
+reclamation. Original MinIO identity/data verified; only its dependency endpoint changed and all
+envFrom/explicit-secret consumers replaced. Native attempt35 resumes at2CPU/2GiB; cache grows
+40,042→40,130, source flags match reviewed default-only scope, Think/routes remain false. Full
+vector publication is still open (current56,735 chunks/0vectors). Host inotify/proxy/DNS recovery
+needs the human sysctl action; existing local onboarding crash-loop remains unqualified. No source
+grant, provider credentials, migrations or job state were manually changed. See
+docs/reports/ingestion-production-foundation-20261201.md for affected paths, proof and limits.
+
 ## Current position — 2026-12-01 — Reconcile ingestion with the canonical CI baseline
 
 The user authorized resolving the six overlaps with consolidated e668d7cd, preserving both

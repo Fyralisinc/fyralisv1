@@ -1,5 +1,36 @@
 # Explicitly deferred work
 
+## 2026-12-02 — Handoff retains post-reboot code recovery as open
+
+Code cache reached40,242 but job35 is stale again after reboot; code pod CrashLoopBackOff at
+RawObjectPermissionDenied readiness. Re-verify exact original object-store identity/address and
+credential response before any permission change. Host inotify128 remains an independent proxy/
+DNS blocker. Yesterday's native reclamation/progress proof is retained, not sustained/reboot-safe
+closure. No source connection reset or job SQL edits authorized. Final admin29 checks pass;
+production rollout, public-edge/SSO/MFA and full vector publication remain unqualified.
+
+## 2026-12-01 — Production foundation execution and remaining gates
+
+LOCAL CORE CLOSED: managed single-operator password-hash login, bounded attempts, idle/absolute
+expiry, logout and restart/rotation re-login; native source correction/activation tested in both
+local and managed modes. Cloud secret/identity/edge qualification remains deferred; current local
+onboarding deployment is not promoted by component/native proof. Local-bootstrap removal owner:
+ingestion team. Gate: migrate local configurations, fixtures and documented users to managed mode
+and retain successful source correction/restart gates before removing it. Production chart has no
+bootstrap compatibility path.
+
+RECOVERED: original GitHub object-store endpoint and native expired-lease job, with retained cache
+and unchanged source flags/2CPU/Think-off. OPEN full default input/vector publication/current-read
+and final restart proof; no old PR snapshots revived. OPEN reboot-safe host networking (128 inotify
+instances, kube-proxy/CoreDNS degraded; human temporary sysctl requested) and existing local
+onboarding crash-loop investigation. Preserve all old failure receipts.
+
+PHASE 0 baseline recorded in ingestion-production-closure-20261201 plan. Quantitative supported
+workload/freshness/retention/RPO/RTO agreement remains necessary before capacity/restore closure.
+Two broader Helm failures reproduce on unchanged parent (secretKeyRef assumption; malformed env
+mutation validator crash); owner: deployment engineering, close before blanket release validation.
+No cloud/account/employee-ACL/Think/model-search deferral is resumed here.
+
 ## 2026-12-01 — Resume consolidated ingestion publication
 
 LOCAL RECONCILIATION COMPLETE: all six overlaps with consolidated e668d7cd are resolved with

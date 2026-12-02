@@ -55,7 +55,7 @@ sourceOnboarding:
   replicas: 1
   configMapName: fyralis-source-onboarding
   configMapKey: source-onboarding.json
-  bootstrapSecretName: fyralis-source-onboarding-bootstrap
+  passwordHashSecretName: fyralis-source-admin-password
   databaseSecretName: fyralis-database
   credentialSecrets:
     - name: fyralis-jira
@@ -88,7 +88,7 @@ belong in the ConfigMap.
 
 The workload receives:
 
-- `FYRALIS_DATABASE_URL` and `FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN` from Secrets;
+- `FYRALIS_DATABASE_URL` and `FYRALIS_SOURCE_ADMIN_PASSWORD_HASH` from Secrets;
 - OAuth client secrets and provider runtime credentials only through `environmentSecrets`;
 - exact pre-created credential Secrets, mounted read-only and patchable only by exact Secret name;
 - a persistent state volume for installation artifacts, Telegram sessions and Signal state;
@@ -141,7 +141,7 @@ example is not an active contract.
 
 1. Open the configured HTTPS Sources origin. Plain HTTP and wildcard binding are rejected unless
    the process has an explicit TLS certificate and key.
-2. Exchange the bootstrap token through the login POST form. Never place it in a URL or command
+2. Enter the operator password through the login POST form. Never place it in a URL or command
    argument. The browser receives an HttpOnly, Secure, SameSite cookie.
 3. Open a source card. Read its prerequisites before beginning authorization.
 4. Complete the source-owned authorization step and confirm the provider-reported tenant/principal.
@@ -156,9 +156,45 @@ State-changing requests require both CSRF protection and the exact installation 
 Replayed or stale actions fail closed. Provider OAuth state and device codes are one-use; restart
 those provider exchanges after process replacement.
 
-The bootstrap token is a trusted-operator V1 mechanism, not a company user-login system. Restrict
-the HTTPS ingress to the operator network and rotate the bootstrap Secret after initial access and
-after process replacement. Per-user company authorization is outside this onboarding boundary.
+Set `admin_authentication` to `password` in the runtime JSON for the managed chart. The chart
+projects only the salted password hash, never the plaintext password or a bootstrap token.
+Use a unique password of at least 16 characters from a password manager. Generate its verifier
+locally without placing the password in shell history:
+
+```bash
+umask 077
+operator_hash_file=$(mktemp)
+.venv/bin/python - <<'PY' > "$operator_hash_file"
+from getpass import getpass
+from pydantic import SecretStr
+from fyralis.app.source_admin_password import create_source_admin_password_hash
+password = getpass("New operator password: ")
+if password != getpass("Confirm operator password: "):
+    raise SystemExit("Passwords do not match")
+print(create_source_admin_password_hash(SecretStr(password)).get_secret_value())
+PY
+```
+
+Transfer the file named by `$operator_hash_file` to the deployment's secret store as `password-hash`, configure
+`passwordHashSecretName`, then remove the temporary file after successful transfer. Treat the
+verifier as a secret too. No credential is printed to the terminal. The example writes a verifier
+only; it does not create/update a Kubernetes Secret or change a running connection.
+
+Sessions expire after 30 minutes idle or 8 hours absolute. Operator session → Sign out revokes
+all sessions; successful re-login also replaces prior sessions. Process replacement invalidates
+cookies and allows re-login with the same managed password, preserving source state. To revoke
+a stolen password, replace the hash Secret and restart the single onboarding pod; old cookies
+and the old password then fail. Secret env updates require pod replacement to take effect.
+Five login attempts per minute are admitted per process, including successful attempts. A
+throttled operator can retry after the window; an exposed endpoint can still suffer denial of
+service. Restrict production control-plane ingress to the operator network; general public
+exposure requires an independently qualified edge admission policy. This is single-operator
+authentication, not enterprise SSO/MFA or employee identity.
+
+The default `local_bootstrap` runtime profile remains for existing local qualifications only.
+It uses the one-use bootstrap token and now also expires sessions; restart/reissue is required
+after expiry/logout. Do not expose this profile as a production control plane. The production
+chart rejects the old bootstrap Secret configuration rather than silently retaining both paths.
 
 ## Source-specific recovery
 

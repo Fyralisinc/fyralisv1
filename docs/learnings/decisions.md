@@ -1,5 +1,17 @@
 # Decision record
 
+## 2026-12-01 — Single-operator production authentication; preserve local setup explicitly
+
+For the approved one-administrator/CEO pilot, use a managed salted password verifier and bounded
+server sessions rather than adding an external identity provider or treating a one-use bootstrap
+session as production identity. Use standard-library PBKDF2-HMAC-SHA256/600,000 iterations, strict
+hash/input bounds, HTTPS/origin enforcement, process-wide login admission and explicit expiry/
+revocation. Store only the verifier in the deployment Secret. Restart invalidates sessions and
+permits normal re-login; rotating the Secret requires pod replacement. Restrict control-plane
+ingress to the operator network. This does not qualify public-edge admission, enterprise SSO/MFA,
+employee access or multi-replica sessions. Production chart bootstrap fields are retired, while
+existing local bootstrap qualification remains explicit with its own removal gate in TODO.
+
 ## DEC-20261123-CANONICAL-CI-BASELINE — Exact debt ratchets and parallel production gates
 
 Status: accepted for the consolidated-branch bootstrap; GitHub execution and human merge review

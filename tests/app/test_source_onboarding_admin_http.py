@@ -213,6 +213,141 @@ def test_source_action_requires_session_origin_csrf_and_exact_form() -> None:
     assert controller.actions == [("slack", 7, "start canary")]
 
 
+@pytest.fixture(scope="module")
+def operator_hash() -> SecretStr:
+    from fyralis.app.source_admin_password import create_source_admin_password_hash
+
+    return create_source_admin_password_hash(SecretStr("a-long-operator-test-password"))
+
+
+@pytest.mark.parametrize("expiry", ["idle", "absolute", "logout", "replacement", "restart"])
+def test_operator_expiry_revocation_and_corrected_login_complete_action(
+    operator_hash: SecretStr,
+    expiry: str,
+) -> None:
+    controller = FakeController()
+    now = [0.0]
+
+    def fresh() -> SourceOnboardingAdminHttpApp:
+        return SourceOnboardingAdminHttpApp(
+            controller,
+            password_hash=operator_hash,
+            origin="https://setup.example",
+            monotonic=lambda: now[0],
+        )
+
+    app = fresh()
+    headers = {
+        "Origin": "https://setup.example",
+        "Content-Type": "application/x-www-form-urlencoded",
+    }
+
+    def login() -> tuple[str, str]:
+        response = app.handle(
+            "POST", "/session", headers, b"password=a-long-operator-test-password"
+        )
+        assert response.status == 303
+        assert "Secure" in response.headers["Set-Cookie"]
+        cookie = response.headers["Set-Cookie"].split(";", 1)[0]
+        settings = app.handle("GET", "/session/settings", {"Cookie": cookie}, b"")
+        from html.parser import HTMLParser
+
+        class Inputs(HTMLParser):
+            csrf = ""
+
+            def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+                values = dict(attrs)
+                if tag == "input" and values.get("name") == "csrf_token":
+                    self.csrf = values.get("value") or ""
+
+        parser = Inputs()
+        parser.feed(settings.body.decode())
+        assert parser.csrf
+        return cookie, parser.csrf
+
+    assert app.handle("POST", "/session", headers, b"token=bootstrap-secret").status == 400
+    assert app.handle("POST", "/session", headers, b"password=wrong-password-value").status == 401
+    cookie, csrf = login()
+    if expiry == "idle":
+        now[0] = 1800
+    elif expiry == "absolute":
+        for instant in range(1000, 28_001, 1000):
+            now[0] = instant
+            assert app.handle("GET", "/sources", {"Cookie": cookie}, b"").status == 200
+        now[0] = 28_800
+    elif expiry == "logout":
+        body = urlencode({"csrf_token": csrf}).encode()
+        assert app.handle("GET", "/session/logout", {"Cookie": cookie}, b"").status == 405
+        assert (
+            app.handle(
+                "POST", "/session/logout", {**headers, "Cookie": cookie}, b"csrf_token=wrong"
+            ).status
+            == 403
+        )
+        response = app.handle("POST", "/session/logout", {**headers, "Cookie": cookie}, body)
+        assert response.status == 303 and "Max-Age=0" in response.headers["Set-Cookie"]
+    elif expiry == "replacement":
+        login()
+    else:
+        app = fresh()
+    action = urlencode(
+        {"csrf_token": csrf, "source_key": "slack", "generation": "7", "action": "start canary"}
+    ).encode()
+    assert (
+        app.handle("POST", "/sources/action", {**headers, "Cookie": cookie}, action).status == 401
+    )
+    # Correct the original expired/revoked request with a fresh login and CSRF token.
+    now[0] += 60
+    cookie, csrf = login()
+    action = urlencode(
+        {"csrf_token": csrf, "source_key": "slack", "generation": "7", "action": "start canary"}
+    ).encode()
+    assert (
+        app.handle("POST", "/sources/action", {**headers, "Cookie": cookie}, action).status == 303
+    )
+    assert controller.actions == [("slack", 7, "start canary")]
+
+
+def test_operator_login_throttle_origin_and_rotation(operator_hash: SecretStr) -> None:
+    now = [0.0]
+    app = SourceOnboardingAdminHttpApp(
+        FakeController(),
+        password_hash=operator_hash,
+        origin="https://setup.example",
+        monotonic=lambda: now[0],
+    )
+    headers = {
+        "Origin": "https://setup.example",
+        "Content-Type": "application/x-www-form-urlencoded",
+    }
+    body = b"password=a-long-operator-test-password"
+    assert (
+        app.handle("POST", "/session", {**headers, "Origin": "https://evil.invalid"}, body).status
+        == 403
+    )
+    for _ in range(5):
+        assert (
+            app.handle("POST", "/session", headers, b"password=wrong-password-value").status == 401
+        )
+    assert app.handle("POST", "/session", headers, body).status == 429
+    now[0] = 60
+    assert app.handle("POST", "/session", headers, body).status == 303
+    from fyralis.app.source_admin_password import create_source_admin_password_hash
+
+    rotated = SourceOnboardingAdminHttpApp(
+        FakeController(),
+        origin="https://setup.example",
+        password_hash=create_source_admin_password_hash(SecretStr("replacement-operator-password")),
+    )
+    assert rotated.handle("POST", "/session", headers, body).status == 401
+    assert (
+        rotated.handle(
+            "POST", "/session", headers, b"password=replacement-operator-password"
+        ).status
+        == 303
+    )
+
+
 @pytest.mark.parametrize(
     ("status", "action"),
     [
@@ -478,3 +613,80 @@ def test_unauthenticated_get_guides_native_login_without_weakening_mutations(tar
     cookie, _csrf = _login(app)
     corrected = app.handle("GET", "/sources", {"Cookie": cookie}, b"")
     assert corrected.status == 200 and b"Slack" in corrected.body
+
+
+def test_managed_operator_login_over_verified_local_tls(operator_hash: SecretStr, tmp_path) -> None:
+    import ipaddress
+    import ssl
+    from datetime import UTC, datetime, timedelta
+    from http.client import HTTPSConnection
+    from threading import Thread
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from cryptography.x509.oid import NameOID
+
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "127.0.0.1")])
+    now = datetime.now(UTC)
+    cert = (
+        x509.CertificateBuilder()
+        .subject_name(name)
+        .issuer_name(name)
+        .public_key(key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - timedelta(minutes=1))
+        .not_valid_after(now + timedelta(hours=1))
+        .add_extension(
+            x509.SubjectAlternativeName([x509.IPAddress(ipaddress.ip_address("127.0.0.1"))]),
+            critical=False,
+        )
+        .sign(key, hashes.SHA256())
+    )
+    cert_path, key_path = tmp_path / "cert.pem", tmp_path / "key.pem"
+    cert_path.write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+    key_path.write_bytes(
+        key.private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.PKCS8,
+            serialization.NoEncryption(),
+        )
+    )
+    key_path.chmod(0o600)
+    app = SourceOnboardingAdminHttpApp(
+        FakeController(), password_hash=operator_hash, origin="https://127.0.0.1"
+    )
+    server = build_source_onboarding_admin_server(app)
+    # Finalize the ephemeral test origin after bind, before any request is served.
+    app._origin = f"https://127.0.0.1:{server.server_port}"
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(cert_path, key_path)
+    server.socket = context.wrap_socket(server.socket, server_side=True)
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    client = HTTPSConnection(
+        "127.0.0.1",
+        server.server_port,
+        context=ssl.create_default_context(cafile=str(cert_path)),
+        timeout=5,
+    )
+    try:
+        headers = {"Origin": app._origin, "Content-Type": "application/x-www-form-urlencoded"}
+        client.request("POST", "/session", b"password=mistaken-password-value", headers)
+        response = client.getresponse()
+        assert response.status == 401 and b"try signing in again" in response.read()
+        client.request("POST", "/session", b"password=a-long-operator-test-password", headers)
+        response = client.getresponse()
+        assert response.status == 303
+        cookie = response.getheader("Set-Cookie")
+        response.read()
+        assert cookie and "Secure" in cookie and "HttpOnly" in cookie
+        client.request("GET", "/sources", headers={"Cookie": cookie.split(";", 1)[0]})
+        response = client.getresponse()
+        assert response.status == 200 and b"Operator session" in response.read()
+    finally:
+        client.close()
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)

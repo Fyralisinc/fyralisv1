@@ -1,0 +1,95 @@
+# Ingestion production closure
+
+Status: active; base `codex/fyralisv1-consolidated` at `3ae54d25` (PR #25 merged).
+
+## Phase 0 — release contract and evidence baseline
+
+Production ready means an explicitly supported source/authentication/content profile can onboard,
+capture a bounded history and fresh changes, preserve raw custody, normalize and deliver current
+canonical/retrieval-ready data, recover within declared limits, and reject unauthorized operations.
+Coverage, failures, incomplete indexing and external qualifications must remain visible. Internal
+readiness for production qualification is distinct from qualification on a real cloud deployment.
+
+The first pilot audience is one administrator/CEO with all explicitly approved data. Employee
+login/serving ACL is deferred; administrator authentication, tenant/source scope, credentials,
+revocation and stale-generation fences are mandatory. Think and route release remain disabled.
+No cloud/domain setup, Google organization delegation, Ashby/HiBob live qualification or paid
+model calls are authorized by this plan. Preserve existing connections and the 2 CPU/2 GiB code
+worker. Closed PR snapshots remain retired; finish only the reviewed default-branch campaign.
+
+### Evidence inventory
+
+| Profile | Strongest existing evidence | Remaining qualification / decision |
+| --- | --- | --- |
+| GitHub work + code | Live App lifecycle/custody/current delivery; exact code trees and PR retirement | Default full vector publication/restart incomplete; cloud artifact/composition |
+| Jira | Live broker consent, rotating refresh, restart, revoked QA grant and successor | Production broker enrollment/keys/distribution and cloud callback |
+| Slack | Guided automatic app creation and live activation; prior bounded new-message delivery | Public Events edits/deletes and broader scope are separate from polling |
+| Notion | Live page/table/new-row/formula/reconnect and freshness proofs | Natural expiry/revocation and representative load; arbitrary media not promised |
+| Miro | Selected board capture/refresh/restart/successor | Natural expiry/revocation and broader content/load |
+| Grafana | Selected dashboard annotation delivery and restart | Approved self-hosted endpoint policy; production composition/load |
+| Fireflies | Administrator transcript capture and current delivery | Fresh post-activation transcript/event and enterprise visibility |
+| Figma | Selected personal-token file canary | Recheck quota; full current delivery still unproved; plan visibility not implied |
+| Discord | Live backfill/edit/new/delete/restart; later pending-custody retry repair | Broader lifecycle/load; do not resurrect superseded v47 custody blocker |
+| Telegram | Real account/channel backfill/edit/new/delete and late-reply fixes | Pre-custody hard-death/overflow loss boundary and revoked-account recovery |
+| Google Gmail/Calendar/Drive | Provider-free native document/current/recovery tests | Real Workspace/DWD unavailable; personal Gmail cannot qualify this profile |
+| Ashby / HiBob | Scoped provider-free pipeline | No authorized tenants; jobs/public API scope does not mean all HR data |
+| AWS | Active bounded acquisition/normalization wiring | Reconcile exact current end-to-end evidence before offering as qualified |
+| Signal | Explicitly unsupported | No connection/activation offered |
+
+Sources: the design-partner completion plan; dated source reports and learning records through
+November 23; reconciliation report December 1. The v47 matrix is historical and must be read with
+later Discord/Jira/Slack/retrieval corrections, not used alone as current certification.
+
+December 1 read-only observation: default model job RUNNING attempt 34 last updated November 23,
+expired lease; 40,042 cached inputs. Current lexical head has 56,735 chunks and zero published
+vectors. Cache is not publication. Code pod unready; onboarding crash-loops. Establish dependency
+identity/reachability before changing job logic; expired-lease reclamation already exists.
+
+### Steps and exit criteria
+
+1. Bind supported profiles to current producers, consumers and receipts. Necessary to avoid
+   repeating shared proofs or claiming unsupported company-wide access. Outcome: inventory above
+   plus implementation-specific inventories in each change report; external rows remain open.
+2. Separate superseded, executed, missing and externally blocked gates. Necessary because old
+   matrix rows conflict with later fixes. Outcome: dated updates preserve old receipts and do not
+   turn merged code into live qualification.
+3. Before capacity/recovery qualification, agree representative history/resource sizes, freshness,
+   RPO/RTO and retention. Necessary to make completion measurable. These targets are not invented
+   by this baseline and remain required before Phase 4/5 readiness claims.
+
+## Ordered execution
+
+1. **Production operator boundary:** single-operator managed password-hash authentication with
+   bounded failed attempts, expiring sessions, CSRF-protected logout/revocation and restart-safe
+   re-login. Local bootstrap remains explicitly limited. Inventory hub issuance, mounted source
+   routes, callbacks, runtime configuration and Helm credential projection. Prove denied and
+   corrected successful login/action after expiry/logout/restart without resetting source state.
+2. **Stale GitHub indexing:** diagnose exact runtime/dependency failure; recover through native
+   lease/current-authority controls, preserving attempts/caches/captures and retired PR fences.
+   Prove progress, full input/vector publication and managed restart at unchanged limits; report
+   progress separately if full completion is not yet achieved.
+3. **Source deltas:** target only remaining source-specific correction/recovery/coverage gaps;
+   reuse shared custody/current-authority tests. No blanket source rerun.
+4. **Capacity and operations:** agreed budgets/retention/backpressure, honest progress/failure
+   reporting, consistent backup/offset/credential restore and measured RPO/RTO.
+5. **Exact release:** scanned/pinned reproducible artifact, non-owner managed composition and
+   delta acceptance on that build. Signing/publication remains separately authorized.
+6. **External qualification:** real cloud/TLS/IAM/secrets/monitoring and provider/account approvals.
+   These can reveal new internal fixes; Phase 5 means ready for this qualification, not passed.
+
+## Hostile-path gates
+
+Operator session theft/CSRF/brute force; OAuth replay/deployment misbinding/refresh races; forged
+or replayed webhooks and acknowledgement before custody; cross-tenant object/receipt borrowing;
+SSRF and credential forwarding across redirects/DNS (with explicit enrolled private Grafana
+endpoints); hostile HTML/archives/oversized documents and parser exhaustion; content instructions
+remaining untrusted data; queue floods/disk exhaustion; stale backups resurrecting revoked grants.
+Trace existing controls before adding guards. Every intended correction must also complete through
+its real boundary; rejection alone proves containment, not reliable onboarding/recovery.
+
+## Lifecycle for the first execution slice
+
+Add operator credential/session boundary and focused tests/documentation. Modify hub/runtime/Helm
+wiring where required. Supersede unlimited bootstrap sessions for production, preserve explicit
+local bootstrap and historical receipts. No planned schema/migration/provider credential/source
+generation changes. Do not delete jobs or relabel cached vectors as a complete model generation.

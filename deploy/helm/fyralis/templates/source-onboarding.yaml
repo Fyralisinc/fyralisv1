@@ -117,11 +117,11 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.sourceOnboarding.databaseSecretName }}
                   key: {{ .Values.sourceOnboarding.databaseSecretKey }}
-            - name: FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN
+            - name: FYRALIS_SOURCE_ADMIN_PASSWORD_HASH
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.sourceOnboarding.bootstrapSecretName }}
-                  key: {{ .Values.sourceOnboarding.bootstrapSecretKey }}
+                  name: {{ required "production source onboarding requires passwordHashSecretName" .Values.sourceOnboarding.passwordHashSecretName }}
+                  key: {{ .Values.sourceOnboarding.passwordHashSecretKey }}
             - name: FYRALIS_SIGNAL_STATE_DIRECTORY
               value: /var/lib/fyralis/source-onboarding/signal
             {{- range .Values.sourceOnboarding.environmentSecrets }}
