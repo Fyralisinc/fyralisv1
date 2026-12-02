@@ -38509,3 +38509,5 @@ Stopped the continuous staging run and retired its synthetic database. The first
 ## 2026-12-02 — Teach and reuse the invoice method by typing
 
 Reproduced a plain-text request completing without an invoice workflow. Routed explicit text instructions through the native invoice workflow journal and rendered verified rows and validation comparisons in Ask. A failing B save exposed a stale review version in the next turn. The composer now uses the newest received review for the same workflow and the backend continues to require its exact revision and digest. Use-only reuse goes through the existing recipient-scoped binding checks. The installed A/B/C text witness covers both sequences. [Witness](../../tests/support/jagadamba_text_browser.py)
+
+The installed text and review-control journeys passed on `jagadamba-text-7836602`. The text run replayed the same save command and observed one publication. All 66 cases from the 43 shared Ask preservation witnesses passed before refreshing their source fingerprints.
