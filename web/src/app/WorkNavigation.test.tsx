@@ -1,3 +1,4 @@
+import { openRecentConversation } from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
@@ -49,7 +50,7 @@ function setup() {
     return new Response(
       JSON.stringify({
         ...session,
-        operations: { ...session.operations, work: true },
+        operations: { ...session.operations, work: true, understanding: true },
       }),
       {
         status: response.status,
@@ -105,6 +106,12 @@ async function askFromWork(
   return answer;
 }
 
+it("keeps the Work overview focused on assignments", async () => {
+  setup();
+  expect(await screen.findByRole("region", { name: "Installed company work" })).toBeVisible();
+  expect(screen.queryByText("Understand this work")).toBeNull();
+});
+
 it("returns to Work from an answer when Work is already the selected section, preserving the reply", async () => {
   const { fetch, user } = setup();
   const work = await screen.findByRole("region", {
@@ -116,15 +123,14 @@ it("returns to Work from an answer when Work is already the selected section, pr
   await user.click(screen.getByRole("button", { name: "Work" }));
   expect(useUI.getState().section).toBe("work");
   expect(answer).not.toBeVisible();
-  expect(
-    screen.getByRole("button", { name: "Return to conversation" }),
-  ).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Return to conversation" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Continue conversation" })).toBeNull();
   expect(
     screen.getByRole("region", { name: "Installed company work" }),
   ).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Open installed work" }));
   expect(useWork).toHaveBeenCalledTimes(1);
-  await user.click(screen.getByRole("button", { name: "Return to conversation" }));
+  await openRecentConversation(user);
   const returned = await screen.findByRole("main", { name: "Ask Fyralis conversation" });
   expect(await within(returned).findByText("What needs my attention first?")).toBeVisible();
   expect(screen.queryByRole("region", { name: "Installed company work" })).toBeNull();
@@ -160,7 +166,6 @@ it("keeps a late inline reply saved after explicit same-section Work navigation"
   await user.click(screen.getByRole("button", { name: "Work" }));
   expect(answer).not.toBeVisible();
   await act(async () => complete());
-  const returnToConversation = await screen.findByRole("button", { name: "Return to conversation" });
   expect(answer).not.toBeVisible();
   expect(
     screen.getByRole("region", { name: "Installed company work" }),
@@ -170,7 +175,7 @@ it("keeps a late inline reply saved after explicit same-section Work navigation"
   ).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Open installed work" }));
   expect(useWork).toHaveBeenCalledTimes(1);
-  await user.click(returnToConversation);
+  await openRecentConversation(user);
   const returned = await screen.findByRole("main", { name: "Ask Fyralis conversation" });
   expect(await within(returned).findByText("Which work can proceed?")).toBeVisible();
   await waitFor(() => expect(returned.querySelectorAll(".conversation-answer")).toHaveLength(2));
@@ -240,7 +245,7 @@ it("advances a newly submitted teaching intent once and never advances it on nav
   expect(threadId).toBeTruthy();
   await user.click(screen.getByRole("button", { name: "Refresh method" }));
   await user.click(screen.getByRole("button", { name: "Work" }));
-  await user.click(await screen.findByRole("button", { name: "Return to conversation" }));
+  await openRecentConversation(user);
   await screen.findByText("Who should review this packet?");
   expect(new URLSearchParams(window.location.search).get("thread")).toBe(threadId);
   expect(commands()).toHaveLength(1);

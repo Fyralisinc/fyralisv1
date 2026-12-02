@@ -1,5 +1,6 @@
 """Corrected proposal history survives the normal app's independent qualification gate."""
 
+import base64
 import json
 import socket
 from types import SimpleNamespace
@@ -8,8 +9,15 @@ import pytest
 
 from fyralis.app.workflow_authoring import WorkflowCommand
 from fyralis.execution.preparation_contracts import AskPreparationContext, PreparationCommand
-from tests.support.workflow_teaching_browser import NOW, Pilot
-from tests.support.workflow_teaching_scenarios import independent_supplier_review
+from fyralis.execution.workflow_authoring import WorkflowDraft
+from fyralis.product.artifacts import ArtifactUpload
+from tests.support.workflow_teaching_browser import Pilot
+from tests.support.workflow_teaching_scenarios import (
+    REUSE_ORDERS,
+    REUSE_RECEIPTS,
+    independent_supplier_review,
+    supplier_case_values,
+)
 
 
 def test_corrected_app_proposal_qualifies_without_discarding_earlier_custody(
@@ -55,6 +63,18 @@ def test_corrected_app_proposal_qualifies_without_discarding_earlier_custody(
 
     try:
         command("advance")
+        if frame["phase"] == "needs_input":
+            command(
+                "answer",
+                message=(
+                    "This is a reusable supplier reconciliation. The exact managed artifact IDs "
+                    "in Company files are purchase-orders.csv and goods-receipts.csv. Use "
+                    "received_quantity and keep missing due dates visible. Trial the method as of "
+                    "2026-10-29T19:00:00Z and save a local supplier-audit.csv."
+                ),
+            )
+            command("advance")
+        assert frame["phase"] == "review", frame
         initial_digest = frame["draft"]["digest"]
         command(
             "revise_method",
@@ -62,6 +82,7 @@ def test_corrected_app_proposal_qualifies_without_discarding_earlier_custody(
             "outstanding lines; keep missing dates explicit in a full audit table.",
         )
         command("advance")
+        assert frame["phase"] == "review", frame
         corrected_digest = frame["draft"]["digest"]
         assert corrected_digest != initial_digest
         command("approve_trial")
@@ -95,20 +116,36 @@ def test_corrected_app_proposal_qualifies_without_discarding_earlier_custody(
         assert after == work
         assert {item.reference for item in after.inputs} >= set(proposals)
 
-        # The actual preview's second session is use-only. It gets its own native
-        # projection after disclosure and executes new case values without authoring.
+        # Upload a third case after publication. The use-only employee receives
+        # the saved binding, with fresh inputs and the reviewed business rules.
+        for filename, contents in (
+            ("reuse-orders.csv", REUSE_ORDERS),
+            ("reuse-receipts.csv", REUSE_RECEIPTS),
+        ):
+            pilot.host.upload(
+                principal,
+                ArtifactUpload(
+                    command_id="second-employee:" + filename,
+                    resource_id="company-files",
+                    artifact_id=filename,
+                    media_type="text/csv",
+                    data_base64=base64.b64encode(contents).decode(),
+                ),
+                contents,
+            )
         authored_before = len(pilot.proposer.calls)
         fresh = PreparationCommand(
             command_id="preview-second-employee-use",
             instruction="Check the newly accepted purchase lines again.",
             outcome="Reconcile supplier accepted quantities and due-date exceptions.",
             context=AskPreparationContext(question_run_id="preview-second-employee-use"),
-            values={
-                "orders_file": "qualification-orders.csv",
-                "receipts_file": "qualification-receipts.csv",
-                "output": "second-employee-audit.csv",
-                "as_of": NOW.isoformat(),
-            },
+            values=supplier_case_values(
+                WorkflowDraft.model_validate_json(json.dumps(frame["draft"])),
+                frame["values"],
+                orders="reuse-orders.csv",
+                receipts="reuse-receipts.csv",
+                output="second-employee-audit.csv",
+            ),
         )
         feedback = pilot.host.preparation.select_command(pilot.recipient, fresh)
         assert feedback.slot == "method"
@@ -124,12 +161,18 @@ def test_corrected_app_proposal_qualifies_without_discarding_earlier_custody(
             ),
         )
         assert reused["phase"] == "trial" and reused["draft"] is None
+        reuse_work_id = reused["trial_work_id"]
         for _ in range(12):
-            recipient_work = pilot.host.work.tick(pilot.recipient, reused["trial_work_id"])
+            recipient_work = pilot.host.work.tick(pilot.recipient, reuse_work_id)
             if recipient_work.status == "completed":
                 break
         assert recipient_work.status == "completed", recipient_work.model_dump_json()
-        assert independent_supplier_review(pilot.host, pilot.recipient, recipient_work)["passed"]
+        assert recipient_work.request.capability_id == frame["method"]["capability_id"]
+        assert recipient_work.request.capability_version == frame["method"]["capability_version"]
+        report = independent_supplier_review(pilot.host, pilot.recipient, recipient_work)
+        assert report["passed"] and report["source"] == "reuse-orders.csv"
+        assert report["output"]["artifact_id"] == "second-employee-audit.csv"
+        assert pilot.host.work.read_saved(pilot.recipient, reuse_work_id) == recipient_work
         assert len(pilot.proposer.calls) == authored_before
         with pytest.raises(PermissionError):
             service.operator(pilot.recipient, "author")

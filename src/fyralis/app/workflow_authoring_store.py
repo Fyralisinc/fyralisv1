@@ -78,6 +78,10 @@ class AuthoringFrame(Contract):
     trial_work_id: str | None = None
     teaching_evidence_id: str | None = None
     consent_evidence_id: str | None = None
+    qualification_source_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    qualification_trial_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    qualification_issue_error: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    qualification_case: bool = Field(default=False, exclude_if=lambda v: not v)
     qualification_json: str | None = None
     published_capability_id: str | None = None
     published_capability_version: int | None = None

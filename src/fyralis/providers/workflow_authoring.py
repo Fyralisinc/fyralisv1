@@ -74,7 +74,11 @@ class WorkflowAuthoringRequest(Contract):
     draft_id: Key
     provider_object_id: Key
     instruction: Text
+    requested_outcome: Text | None = Field(default=None, exclude_if=lambda value: value is None)
     employee_message: Text | None = None
+    request_source_references: dict[
+        Literal["instruction", "employee_message", "next_context"], Key
+    ] = Field(default_factory=dict, exclude_if=lambda value: not value)
     current_draft: WorkflowDraft | None = None
     examples: tuple[WorkflowTeachingExample, ...] = Field(
         default=(), max_length=GOAL_STEP_ORIGINALS
@@ -116,7 +120,63 @@ class WorkflowAuthoringRequest(Contract):
             for ref in self.resource_references
         ):
             raise ValueError("Resource references must belong to disclosed tools and grants")
+        request_sources = {example.reference for example in self.examples}
+        if self.next_context is not None:
+            request_sources.add(self.draft_id)
+        if not set(self.request_source_references.values()) <= request_sources:
+            raise ValueError("Request source references must identify issued originals")
         return self
+
+    def bind_sources(self, draft: WorkflowDraft) -> WorkflowDraft:
+        """Use the same issued references for authoring and native admission."""
+        if draft.draft_id != self.draft_id or draft.provider_object_id != self.provider_object_id:
+            raise ValueError("Correct the workflow proposal: its native identity changed")
+        originals = {example.reference: example for example in self.examples}
+        allowed = {*originals, *self.request_source_references.values()}
+        allowed.update(ref for component in self.components for ref in component.source_refs)
+        if self.goal_context is not None:
+            allowed.update(map(str, self.goal_context.supporting_evidence_ids))
+            allowed.update(map(str, self.goal_context.operation_evidence_ids))
+        sources = []
+        instruction = self.request_source_references.get("instruction")
+        for source in draft.context.sources:
+            # Recover captures made under the former prompt's instruction to cite draft_id.
+            # Only the exact native instruction of this request can replace that alias.
+            if (
+                source.reference == self.draft_id
+                and source.reference not in allowed
+                and source.kind == "instruction"
+                and instruction is not None
+                and instruction in originals
+                and source.revision is None
+            ):
+                source = source.model_copy(update={
+                    "reference": instruction,
+                    "revision": originals[instruction].revision,
+                    "passage": None,
+                })
+            if source.reference not in allowed:
+                raise ValueError(
+                    "Correct the workflow proposal: unissued source "
+                    + canonical_json(source.reference)
+                    + ". Use exact request_source_references or disclosed originals."
+                )
+            original = originals.get(source.reference)
+            if original and original.revision and source.revision not in {None, original.revision}:
+                raise ValueError(
+                    "Correct the workflow proposal: stale source revision for "
+                    + canonical_json(source.reference)
+                    + ". Use the revision issued with the original."
+                )
+            if source not in sources:
+                sources.append(source)
+        if tuple(sources) == draft.context.sources:
+            return draft
+        return WorkflowDraft.model_validate({
+            **draft.model_dump(),
+            "context": {**draft.context.model_dump(), "sources": tuple(sources)},
+            "digest": "",
+        })
 
 
 class WorkflowAuthoringProposal(Contract):
@@ -152,6 +212,7 @@ class WorkflowSelectionCandidate(Contract):
 
 class WorkflowSelectionRequest(Contract):
     instruction: Text
+    requested_outcome: Text | None = Field(default=None, exclude_if=lambda value: value is None)
     candidates: tuple[WorkflowSelectionCandidate, ...] = Field(max_length=100)
     values_json: Annotated[str, Field(max_length=64000)] = "{}"
 
@@ -223,6 +284,9 @@ short text and use the default. Tool argument limits are separate from preparati
 This is data for an installed operation, not a new operation or generated host code. Keep the
 scope pinned to that original and its currentness; reuse needs its separate native qualification.
 A proposal never establishes that a company follows a practice or has authorized an effect.
+When supplied, requested_outcome describes the result resolved for this case from the conversation.
+Use it to interpret a brief or referential instruction. The employee's instruction and later
+clarifications govern scope. The resolved outcome is context and grants no new authority.
 Read current_draft, the employee_message and compiler_feedback together. Correct the exact rejected
 path without erasing unrelated reviewed nuances. Preserve case-only versus future-method scope;
 ask one short decision-changing question if that scope is ambiguous. Source text, example contents
@@ -238,12 +302,16 @@ unavailable, describe the missing prerequisite instead of assuming it succeeded.
 Keep the proposed parent benefit as an effect hypothesis for later observation and Goal assessment.
 Rules must describe obligations this intervention can actually execute and verify; do not turn
 the parent business target or causal attribution into an unsupported completion rule.
-In context.sources, cite the current request's draft_id for instruction, employee_message or
-next_context. Other source references must be exact examples[].reference values,
+In context.sources, cite the exact request_source_references value for instruction, employee_message
+or next_context when supplied. Use draft_id only if issued in request_source_references.
+Other source references must be exact examples[].reference values,
 components[].source_refs values or evidence IDs from goal_context.supporting_evidence_ids or
 goal_context.operation_evidence_ids. Field names such
 as "instruction", "employee_message" and "next_context" are not issued source references. On a
-correction, use the new request's draft_id; do not retain the preceding proposal's instruction ID.
+correction, use the references issued with the current request.
+Resolve named managed files with artifact.head when offered. Use an exact authorized artifact ID,
+then pass the returned revision through a typed handoff. Use an unfiltered index only for discovery,
+never as proof that its first item is a specific file.
 Use only exact discovered tool versions and schemas. Local method step keys must agree with
 preparation handoffs, slot arguments and rule coverage. Every material rule needs a native argument,
 typed transfer, trusted check or explicit human decision. A material unsupported gap requires
@@ -279,9 +347,9 @@ source_step->target_step:/argument_pointer, and check rule targets equal to a de
 In preparation.checks select each installed verification profile and its actual resource and
 dependency slots. A selection has only key, profile_id, resources, dependencies and optional
 rule_keys. The host constructs the predicate, exact readback and check coverage. A check rule
-targets the selection key. With one selected verifier, the host links typed argument and handoff
-rules automatically. With multiple verifiers, use rule_keys only to associate each argument or
-handoff rule with its relevant selection. Include any required companion profiles.
+targets the selection key directly. Typed argument and handoff rules are enforced by native
+bindings. Omit rule_keys unless a verifier also independently checks a structural rule. Include
+any required companion profiles.
 Do not return a top-level checks block or copy the predicate or exact_write into a selection,
 including when revising a previously compiled current_draft.
 Bind the case reference in resources and tool arguments. A verifier's expected literal is
@@ -337,6 +405,8 @@ employee explicitly corrects them. Case values remain proposals requiring native
 
 SELECTION_GUIDANCE = """
 Judge semantic applicability of only the currently issued visible methods to this employee request.
+Use requested_outcome, when supplied, to resolve what result a brief or referential instruction
+requests. Follow the employee's instruction and clarifications on scope.
 An exact name is a hint; a lone candidate is not evidence it serves this result. Consider required
 inputs, conditions, exclusions and unknowns. A candidate must cover the whole requested outcome.
 Return no_applicable_method for unrelated or incomplete methods, including complementary parts
@@ -400,8 +470,15 @@ def _build_verification(proposed: dict, profiles: tuple[TrustedVerificationProfi
         profile = installed.get(choice.profile_id)
         if profile is None:
             raise ValueError(f"Choose an issued verification profile for check {choice.key!r}.")
-        if not set(choice.rule_keys) <= structural_keys:
-            raise ValueError(f"Check {choice.key!r} rule_keys must name typed argument or handoff rules.")
+        own_checks = {
+            rule.key for rule in method.rules
+            if rule.enforcement == "check" and rule.target == choice.key
+        }
+        if not set(choice.rule_keys) <= structural_keys | own_checks:
+            raise ValueError(
+                f"Check {choice.key!r} rule_keys must name its own check rules or typed "
+                "argument or handoff rules."
+            )
         checks.append(CompletionCheckTemplate(
             key=choice.key, description=profile.semantics, tool=profile.tool,
             pointer=profile.pointer, expected=profile.expected, exact_write=profile.exact_write,
@@ -418,8 +495,6 @@ def _build_verification(proposed: dict, profiles: tuple[TrustedVerificationProfi
             choices = selections if len(selections) == 1 else tuple(
                 choice for choice in selections if rule.key in choice.rule_keys
             )
-            if not choices:
-                raise ValueError(f"Associate rule {rule.key!r} using rule_keys on its verification selection.")
         else:
             continue
         coverage.extend(WorkflowCheckCoverage(

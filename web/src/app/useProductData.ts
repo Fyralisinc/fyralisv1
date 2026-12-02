@@ -303,7 +303,7 @@ export function useAsk(pendingScope?: string) {
       goalVersionId?: string;
       mode?: "auto" | "quick_answer" | "visual_query" | "navigate" | "action";
       options?: {
-        message_intent?: "start_work";
+        message_intent?: "start_work" | "add_workflow";
         visual_type?: "model_diff" | "goal_attention";
         action?:
           | { type: "set_goal_pin"; pinned: boolean }

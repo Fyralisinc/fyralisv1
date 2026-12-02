@@ -21,7 +21,11 @@ def assignment_acknowledgement(
     """The operation receipt, rather than generated prose, will report admission."""
     if request.message_assignment is None:
         return None
-    text = "Your assignment request is below."
+    text = (
+        "Your workflow request is below."
+        if request.message_assignment == "add_workflow"
+        else "Your assignment request is below."
+    )
     return GroundedAnswer(
         tenant_id=request.tenant_id, question_run_id=request.question_run_id,
         question=request.question, snapshot=service.freeze_product_request(request),

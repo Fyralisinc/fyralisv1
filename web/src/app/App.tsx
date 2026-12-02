@@ -1,5 +1,4 @@
 import { MediaOriginal } from "./MediaOriginal";
-import { WorkUnderstanding } from "./WorkUnderstanding";
 import { HumanQuestions } from "./HumanQuestions";
 import { AskConversation, type ConversationEntry } from "./AskConversation";
 import { privateWritingIdentity, sessionIdentity } from "../api/session";
@@ -320,13 +319,14 @@ function ProductApp() {
   const adoptedAnswers=useRef(new Set<string>());
   const [conversationReturn,setConversationReturn] = useState<ConversationEntry>();
   const [conversationEntry, setConversationEntry] = useState<ConversationEntry | undefined>(() => {
-    const id = new URLSearchParams(window.location.search).get('thread');
-    return id ? {key:id, threadId:id, title:'Back to your work'} : undefined;
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('thread');
+    return id ? {key:id, threadId:id, focusRequestId:params.get('reply') ?? undefined, title:'Back to your work'} : undefined;
   });
   const activeEntryKey=useRef(conversationEntry?.key);activeEntryKey.current=conversationEntry?.key;
   const conversationOpener = useRef<HTMLElement | null>(null);
   const removeThreadBookmark = () => {
-    const url=new URL(window.location.href);url.searchParams.delete('thread');
+    const url=new URL(window.location.href);url.searchParams.delete('thread');url.searchParams.delete('reply');
     window.history.replaceState({},'',url.pathname+url.search+url.hash);
   };
   const openConversation = (entry: Omit<ConversationEntry,'key'>, opener?: HTMLElement) => {
@@ -340,10 +340,11 @@ function ProductApp() {
     const context=localThread ? privateWriting.entries.find(([key,draft])=>key.endsWith(':context') && draft.recovery?.threadId===id) : undefined;
     setConversationEntry({...entry,threadId:id,localThread,recoveredDraft:entry.recoveredDraft ?? (localThread ? {text:writing ? String(writing[1].value) : '',context:context?.[1].value as ReadingContext | undefined} : undefined),key:crypto.randomUUID()});
   };
-  const rememberConversation = () => {
+  const rememberConversation = (threadId?: string) => {
     if(!conversationEntry || conversationEntry.composeOnly) return;
     const active=visibleThread.current?.entryKey===conversationEntry.key ? visibleThread.current : undefined;
-    const id=active?.id ?? conversationEntry.threadId;
+    const id=threadId ?? active?.id ?? conversationEntry.threadId;
+    if (conversationEntry.history && !id) return;
     const writing=privateWriting.entries.find(([key,entry])=>key.endsWith(':draft') && entry.recovery?.threadId===id);
     const context=privateWriting.entries.find(([key,entry])=>key.endsWith(':context') && entry.recovery?.threadId===id);
     setConversationReturn({...conversationEntry,threadId:id,goalId:active?.goalId ?? conversationEntry.goalId,autoSend:false,question:undefined,history:false,
@@ -653,7 +654,7 @@ function ProductApp() {
           }
           deferReply.current = !openSaved;
           if(openSaved && !fixture()) {
-            openConversation({threadId:answer.thread_id,savedAnswer:answer.thread_id ? undefined : answer,goalId:answer.goal_id ?? undefined,title:answer.goal_id ? titleForGoal(answer.goal_id) : 'Your company'});
+            openConversation({threadId:answer.thread_id,focusRequestId:answer.thread_id ? answer.conversation_id : undefined,savedAnswer:answer.thread_id ? undefined : answer,goalId:answer.goal_id ?? undefined,title:answer.goal_id ? titleForGoal(answer.goal_id) : 'Your company'});
             setExploringAnswer(true);
           } else setExploringAnswer(!openSaved);
         },
@@ -788,7 +789,7 @@ function ProductApp() {
     version: string;
     available: boolean;
   }>();
-  const [askEntryMode, setAskEntryMode] = useState<"global" | "goal" | "assignment">("global");
+  const [askEntryMode, setAskEntryMode] = useState<"global" | "goal" | "assignment" | "workflow">("global");
   const [goalAskHost, setGoalAskHost] = useState<HTMLDivElement | null>(null);
   const [goalAskSelection, setGoalAskSelection] = useState<{
     id: string;
@@ -823,19 +824,23 @@ function ProductApp() {
         ?.focus({ preventScroll: true });
       return;
     }
+    if (ui.section === "work" && ui.selectedWorkId && !ui.utility) {
+      if (isAssignment(ui.selectedWorkId)) {
+        openAssignmentAsk(ui.selectedWorkId);
+      } else {
+        openReadingAsk({
+          workId: ui.selectedWorkId,
+          label: "Selected work",
+          text: "Use the selected work’s current saved context.",
+        });
+      }
+      return;
+    }
     if (displayedAnswer && !exploringAnswer && !ui.utility) {
       const input = answerRef.current?.querySelector<HTMLTextAreaElement>(
         ".ask-inline textarea",
       );
       input?.focus({ preventScroll: true });
-      return;
-    }
-    if (ui.section === "work" && ui.selectedWorkId && !ui.utility) {
-      openReadingAsk({
-        workId: ui.selectedWorkId,
-        label: isAssignment(ui.selectedWorkId) ? "Selected assignment" : "Selected work",
-        text: `Selected work reference: ${ui.selectedWorkId}. Resolve its current native record before answering.`,
-      });
       return;
     }
     const continuingGoal = Boolean(
@@ -959,6 +964,17 @@ function ProductApp() {
     setIncomingReading({ scope, context, initialQuestion });
     setAskScopeOverride(context.goalId ?? null);
     ui.setAskOpen(true);
+  };
+  const openAssignmentAsk = (id: string, title?: string) => {
+    const saved = queryClient.getQueryData<{ assignment: { title: string } }>([
+      "assignment", session.data?.actor_object_id, id,
+    ]);
+    setExploringAnswer(true);
+    openReadingAsk({
+      workId: id,
+      label: title ?? saved?.assignment.title ?? "This assignment",
+      text: "Use the selected assignment’s current saved context.",
+    });
   };
   const [decisionReceipt, setDecisionReceipt] = useState<{
     decisionId: string;
@@ -1692,6 +1708,7 @@ function ProductApp() {
   ];
   const renderAskComposer = (inline = false) => {
     const assigning = !inline && askEntryMode === "assignment" && !readingContext;
+    const teaching = !inline && askEntryMode === "workflow" && !readingContext;
     const continuesConversation = Boolean(
       displayedAnswer && (inline || (!exploringAnswer && readingContext)),
     );
@@ -1701,7 +1718,8 @@ function ProductApp() {
           (answer) => answer.conversation_id === answerScope.firstTurnId,
         )
       : -1;
-    const composedContext: ReadingContext | undefined = continuesConversation
+    const assignmentScope = askWorkId && isAssignment(askWorkId) ? askWorkId : undefined;
+    const readContext: ReadingContext | undefined = continuesConversation
       ? {
           text: conversationContext(
             turns
@@ -1719,6 +1737,9 @@ function ProductApp() {
           workId: readingContext?.workId,
         }
       : readingContext;
+    const composedContext = assignmentScope
+      ? { ...(readContext ?? { text: "", label: "This assignment" }), workId: assignmentScope }
+      : readContext;
     const questionLimit = Math.max(
       1,
       4000 - questionWithContext("", composedContext).length,
@@ -1766,7 +1787,8 @@ function ProductApp() {
                 goalId: askGoalId,
                 goalVersionId: composerGoal?.version_id,
                 context: composedContext,
-                options: assigning ? { message_intent: "start_work" } : undefined,
+                options: teaching ? { message_intent: "add_workflow" } :
+                  assigning ? { message_intent: "start_work" } : undefined,
               },
               {
                 onSuccess: (answer) => {
@@ -1845,12 +1867,12 @@ function ProductApp() {
         )}
         <div className="ask-composer-heading">
           <strong>
-            {inline ? "Continue this conversation" : assigning ? "Assign work to Fyralis" : "Ask Fyralis"}
+            {inline ? "Continue this conversation" : teaching ? "Add workflow" : assigning ? "Assign work to Fyralis" : "Ask Fyralis"}
           </strong>
           <p className="ask-scope">
-            {inline ? "Follow-up · " : assigning ? "Workspace · " : "Asking about: "}
+            {inline ? "Follow-up · " : assigning || teaching ? "Workspace · " : "Asking about: "}
             {askWorkId
-              ? "this work"
+              ? isAssignment(askWorkId) ? readingContext?.label ?? "this assignment" : "this work"
               : askGoalId
                 ? composerGoal
                   ? composerGoal.goal_id === selected?.goal_id
@@ -1882,7 +1904,9 @@ function ProductApp() {
               </button>
             </div>
           )}
-        {readingContext && !(inline && answerScope?.explanationContext) && (
+        {readingContext &&
+          !(assignmentScope && readingContext.workId === assignmentScope && !readingContext.evidenceId) &&
+          !(inline && answerScope?.explanationContext) && (
           <div
             className={`ask-reading-context${inline ? " ask-inline-context" : ""}`}
           >
@@ -1918,6 +1942,8 @@ function ProductApp() {
             placeholder={
               inline
                 ? "Ask a follow-up…"
+                : teaching
+                  ? "Describe how your team does the work, including what to check…"
                 : assigning
                   ? "Prepare a review brief for the next release…"
                   : "Ask a question, share an update, or assign work…"
@@ -1960,7 +1986,7 @@ function ProductApp() {
             </p>
             <button
               type="submit"
-              aria-label={assigning ? "Start work" : "Send to Fyralis"}
+              aria-label={teaching ? "Draft workflow" : assigning ? "Start work" : "Send to Fyralis"}
               className="primary"
               disabled={
                 !canAsk ||
@@ -1969,7 +1995,7 @@ function ProductApp() {
                 ask.isPending
               }
             >
-              <span>{assigning ? "Start work" : "Send"}</span>
+              <span>{teaching ? "Draft workflow" : assigning ? "Start work" : "Send"}</span>
               <svg
                 width="16"
                 height="16"
@@ -2200,16 +2226,6 @@ function ProductApp() {
           <HumanQuestions
             key={sessionIdentity(session.data)}
             showAttention={session.data.operations.human_attention === true}
-          />
-        </div>
-      )}
-      {session.data?.operations?.understanding && (
-        <div className="human-questions-slot">
-          <WorkUnderstanding
-            key={sessionIdentity(session.data)}
-            onOpenEvidence={openSource}
-            canAsk={session.data.operations.ask === true}
-            canReport={session.data.operations.human_reports === true}
           />
         </div>
       )}
@@ -2876,7 +2892,6 @@ function ProductApp() {
         </div>
       )}
       <div className="legacy-workspace" hidden={Boolean(conversationEntry && !conversationEntry.composeOnly)}>
-      {!conversationEntry?.composeOnly && conversationReturn && <button className="conversation-return" onClick={()=>{ui.setUtility(undefined);openConversation(conversationReturn);}}>Return to conversation</button>}
       {failedSavedAskId && (
         <aside
           className="answer-return"
@@ -2909,7 +2924,7 @@ function ProductApp() {
           <button
             onClick={() => {
               if(!fixture() && !displayedAnswer.message_work_id && !displayedAnswer.message_receipt?.work && !displayedAnswer.message_receipt?.workflow) {
-                openConversation({threadId:displayedAnswer.thread_id,savedAnswer:displayedAnswer.thread_id ? undefined : displayedAnswer,goalId:displayedAnswer.goal_id ?? undefined,title:displayedAnswer.goal_id ? titleForGoal(displayedAnswer.goal_id) : 'Your company'});
+                openConversation({threadId:displayedAnswer.thread_id,focusRequestId:displayedAnswer.thread_id ? displayedAnswer.conversation_id : undefined,savedAnswer:displayedAnswer.thread_id ? undefined : displayedAnswer,goalId:displayedAnswer.goal_id ?? undefined,title:displayedAnswer.goal_id ? titleForGoal(displayedAnswer.goal_id) : 'Your company'});
                 return;
               }
               deferReply.current = false;
@@ -3019,6 +3034,7 @@ function ProductApp() {
               }
               selectedWorkId={ui.selectedWorkId}
               resumeWritingRequest={privateWorkResume}
+              onAskAssignment={canAsk ? openAssignmentAsk : undefined}
               onSelectWork={(id) => {
                 deferReply.current = true;
                 setExploringAnswer(true);
@@ -3029,14 +3045,13 @@ function ProductApp() {
                 useUI.getState().selectGoal(id);
               }}
               onOpenEvidence={openSource}
-              onAsk={(work, intent) => {
+              onAsk={canAsk ? (work, intent) => {
                 if (intent === "teaching") {
-                  openReadingAsk({
-                    workId: work?.request.command_id,
-                    goalId: work?.request.goal_id ?? undefined,
-                    label: "Teach a method",
-                    text: "The user selected Teach a method in Work to describe how their team carries out a task.",
-                  });
+                  setAskWorkId(undefined);
+                  setAskScopeOverride(null);
+                  setReadingContext(undefined);
+                  setAskEntryMode("workflow");
+                  ui.setAskOpen(true);
                 } else if (work)
                   openReadingAsk({
                     workId: work.request.command_id,
@@ -3051,7 +3066,7 @@ function ProductApp() {
                   setAskEntryMode("assignment");
                   ui.setAskOpen(true);
                 }
-              }}
+              } : undefined}
             />
           </div>
         )}
@@ -3293,12 +3308,18 @@ function ProductApp() {
                 ><ProductIcon name="history" size={18} /></button>
                 <details
                   className="goal-tools"
+                  onKeyDown={(event) => {
+                    if (event.key !== "Escape" || !event.currentTarget.open) return;
+                    event.preventDefault();
+                    event.currentTarget.open = false;
+                    event.currentTarget.querySelector("summary")?.focus();
+                  }}
                   onToggle={(event) => {
                     if (event.currentTarget.open)
                       setCompanyContextRequested(true);
                   }}
                 >
-                  <summary>Goal options</summary>
+                  <summary>Goal options <ProductIcon name="chevron" size={16} /></summary>
                   <div>
                     <button onClick={() => ui.setUtility("delegations")}>
                       Review delegated permissions
@@ -4169,7 +4190,22 @@ function ProductApp() {
                 Draft
               </span>
             )}
-            <kbd aria-hidden="true">⌘ K</kbd>
+            {!ui.askOpen && (!ui.inspectorOpen || !selected || ui.utility) && (canAsk || conversationReturn) ? (
+              <button
+                type="button"
+                className="ask-history-entry"
+                aria-label="Conversations"
+                title="Conversations"
+                onClick={(event) => openConversation(
+                  { title: "Your company", history: true },
+                  event.currentTarget,
+                )}
+              >
+                <ProductIcon name="history" size={18} />
+              </button>
+            ) : (
+              <kbd aria-hidden="true">⌘ K</kbd>
+            )}
           </div>
           <div
             id="ask-entry"
@@ -4193,13 +4229,21 @@ function ProductApp() {
       {conversationEntry && <AskConversation key={conversationEntry.key} entry={conversationEntry}
         onConversationStarted={()=>setConversationEntry(current=>current?.key===conversationEntry.key ? {...current,composeOnly:false} : current)}
         canAsk={canAsk}
+        recentConversation={conversationEntry.history && conversationReturn ? {
+          threadId: conversationReturn.threadId,
+          title: conversationReturn.title,
+          open: () => {
+            ui.setUtility(undefined);
+            openConversation(conversationReturn, conversationOpener.current ?? undefined);
+          },
+        } : undefined}
         onOpenWork={openWork}
         onClose={closeConversation} onOpenEvidence={(id,context?:SourceContext)=>{openSource(id,context);const active=visibleThread.current;sourceConversation.current={sourceId:id,threadId:active?.entryKey===conversationEntry.key ? active.id : undefined,goalId:active?.entryKey===conversationEntry.key ? active.goalId : conversationEntry.goalId};}} onRefresh={()=>{ if (ui.selectedGoalId) void focus.refetch(); }} goalTitle={titleForGoal}
         onSelectThread={(id,goal,persisted)=>{if(persisted)localThreads.current.delete(id);else localThreads.current.add(id);if(activeEntryKey.current!==conversationEntry.key)return;activeThreads.current.set(goal ?? 'company',id);visibleThread.current={entryKey:conversationEntry.key,id,goalId:goal};}}
         onReply={(answer,threadId)=>{replyThreads.current.set(answer.conversation_id,{threadId,goalId:conversationEntry.goalId,title:conversationEntry.title});if(answer.message_receipt?.report?.status==='saved_for_processing') for(const key of ['focus','state-context','evidence']) void queryClient.invalidateQueries({queryKey:[key]});}}
         resumeWorkflow={resumeWorkflow} onWorkflowResumeHandled={workflowResumeHandled}
-        relatedGoals={(ids,threadId)=><AnswerGoalLinks records={goalsUsingEvidence(ids,answerRecords).filter(({goal})=>goal.goal_id!==conversationEntry.goalId)} onOpen={(id)=>{removeThreadBookmark();setConversationReturn({...conversationEntry,threadId});setConversationEntry(undefined);ui.selectGoal(id);}}/>}
-        onOpenGoal={(id,threadId)=>{removeThreadBookmark();setConversationReturn({...conversationEntry,threadId});setConversationEntry(undefined);ui.selectGoal(id);}}/>}
+        relatedGoals={(ids,threadId)=><AnswerGoalLinks records={goalsUsingEvidence(ids,answerRecords).filter(({goal})=>goal.goal_id!==conversationEntry.goalId)} onOpen={(id)=>{removeThreadBookmark();rememberConversation(threadId);setConversationEntry(undefined);ui.selectGoal(id);}}/>}
+        onOpenGoal={(id,threadId)=>{removeThreadBookmark();rememberConversation(threadId);setConversationEntry(undefined);ui.selectGoal(id);}}/>}
       {decisionVisible && (
         <div
           className="ask-overlay decision-overlay"

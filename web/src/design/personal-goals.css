@@ -207,6 +207,56 @@
   font-size: var(--type-meta);
   line-height: 1.6;
 }
+/* These interruptions are recorded Work state, outside the user's input queue. */
+.home-stopped-work {
+  max-width: 50rem;
+  margin-block: 24px;
+}
+.home-stopped-work h2 {
+  margin: 0 0 8px;
+  text-wrap: balance;
+}
+.home-stopped-work ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-stopped-work li {
+  border-block-end: 1px solid var(--line);
+}
+.home-stopped-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 12px 4px;
+  border: 0;
+  color: var(--accent);
+  background: transparent;
+  text-align: start;
+}
+.home-stopped-link:hover {
+  background: var(--surface-soft);
+}
+.home-stopped-link > span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.home-stopped-link strong {
+  color: var(--ink);
+  font-size: var(--type-reading);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.home-stopped-link span span {
+  color: var(--muted);
+}
+.home-stopped-link svg {
+  flex: none;
+}
+
 .home-other-goals {
   margin-top: 28px;
 }

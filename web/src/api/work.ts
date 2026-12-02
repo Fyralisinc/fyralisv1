@@ -36,6 +36,7 @@ export type AssignmentObservation = {
 
 export type AssignmentDetail = {
   can_resume_verification?: boolean;
+  can_resume?: boolean;
   correction_question?: string;
   saved_change_awaiting_check?: boolean;
   assignment: Assignment;
@@ -80,6 +81,8 @@ export type SavedWorkContext = {
   actor_object_id: string;
   provider_object_id: string | null;
   workspace_ids: string[];
+  artifact_index_workspace_ids?: string[];
+  workflow_authoring_available?: boolean;
   improvement_available?: boolean;
 };
 export type WorkContext = SavedWorkContext & { provider_object_id: string };
@@ -97,6 +100,13 @@ function isSavedWorkContext(value: unknown): value is SavedWorkContext {
     context.workspace_ids.every(
       (id: unknown) => typeof id === "string" && id.length > 0,
     ) &&
+    (context.artifact_index_workspace_ids === undefined ||
+      (Array.isArray(context.artifact_index_workspace_ids) &&
+        context.artifact_index_workspace_ids.every(
+          (id: unknown) => typeof id === "string" && id.length > 0,
+        ))) &&
+    (context.workflow_authoring_available === undefined ||
+      typeof context.workflow_authoring_available === "boolean") &&
     (context.improvement_available === undefined ||
       typeof context.improvement_available === "boolean")
   );

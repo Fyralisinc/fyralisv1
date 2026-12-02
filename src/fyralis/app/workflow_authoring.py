@@ -29,6 +29,14 @@ from fyralis.app.workflow_authoring_store import (
     PostgresWorkflowAuthoringStore,
     intent_digest,
 )
+from fyralis.app.workflow_qualification import (
+    WorkflowQualificationCase,
+    WorkflowQualificationLabels,
+    WorkflowQualificationReader,
+    WorkflowQualificationSource,
+    workflow_method_digest,
+)
+from fyralis.connectors import CSV, read_table
 from fyralis.evidence import (
     Evidence,
     EvidenceCandidate,
@@ -38,36 +46,37 @@ from fyralis.evidence import (
     stable_payload_digest,
 )
 from fyralis.execution import (
+    AskPreparationContext,
+    BindingProposal,
+    BindingRequest,
     CapabilityBindingRef,
+    GoalPreparationContext,
     ParameterizedWorkPreparer,
     PreparationAuthority,
     PreparationCommand,
     PreparationFeedback,
+    PreparationInputs,
     PreparationRecipe,
     QualifiedStep,
+    RequestPreparationContext,
     TrustedVerificationProfile,
     WorkflowCompilerFeedback,
+    WorkflowComponent,
     WorkflowDraft,
     WorkflowTrialPreparationContext,
     WorkFrame,
     WorkInput,
     WorkNotFound,
-    AskPreparationContext,
-    GoalPreparationContext,
-    RequestPreparationContext,
-    BindingProposal,
-    BindingRequest,
-    PreparationInputs,
     bind_values,
     bound_step_key,
-    WorkflowComponent,
     compile_workflow,
     expand_workflow_steps,
-    workflow_step_requirements,
     project_workflow_review,
     validate_workflow_reuse,
     validate_workflow_selection,
+    workflow_step_requirements,
 )
+from fyralis.execution.preparation_contracts import SlotValue
 from fyralis.foundation import (
     Contract,
     EvidenceId,
@@ -87,6 +96,10 @@ from fyralis.semantic_loop import CapabilityReference, WorkflowControlBinding
 from fyralis.tools import ArtifactRef, ToolDescription, ToolRef, canonical_json
 
 Key = str
+
+
+class TrialNeedsInput(ValueError):
+    """The preparer returned input feedback before creating Work."""
 
 
 class WorkflowOperator(Contract):
@@ -132,6 +145,7 @@ class WorkflowCommand(Contract):
         "revise_case",
         "revise_method",
         "approve_trial",
+        "qualify_case",
         "save_method",
         "cancel",
     ]
@@ -147,6 +161,7 @@ class WorkflowCommand(Contract):
             "revise_case": {"message", "artifacts", "values"},
             "revise_method": {"message", "artifacts"},
             "approve_trial": {"values"},
+            "qualify_case": {"values", "expected_artifacts"},
             "save_method": {"scope", "trial_work_id"},
         }
         if (
@@ -323,11 +338,29 @@ class WorkflowAuthoringService:
             )
         return str(result.evidence.evidence_id)
 
-    def begin(self, p: PrincipalContext, command: PreparationCommand) -> dict[str, Any]:
+    def can_author(self, p: PrincipalContext) -> bool:
+        if self.host.saved_reads_only:
+            return False
+        try:
+            self.operator(p, "author")
+        except PermissionError:
+            return False
+        return True
+
+    def begin_draft(self, p: PrincipalContext, command: PreparationCommand) -> dict[str, Any]:
+        return self.begin(p, command, draft_only=True)
+
+    def begin(
+        self, p: PrincipalContext, command: PreparationCommand, *, draft_only: bool = False
+    ) -> dict[str, Any]:
+        if self.host.saved_reads_only:
+            raise PermissionError("This workspace has saved reads only")
         selection_only = False
         try:
             op = self.operator(p, "author")
         except PermissionError:
+            if draft_only:
+                raise
             op = self.operator(p, "use")
             selection_only = True
         if command.context.kind == "workflow_trial":
@@ -342,7 +375,8 @@ class WorkflowAuthoringService:
             "workflow:"
             + intent_digest([str(p.tenant_id), str(p.principal_id), command.command_id])[:32]
         )
-        digest = intent_digest(command.model_dump(mode="json"))
+        payload = command.model_dump(mode="json")
+        digest = intent_digest({"draft_only": True, "command": payload} if draft_only else payload)
         old = self.store.command(p, aid, command.command_id, digest)
         if old is not None:
             return self.project(p, self.store.read(p, aid))
@@ -360,7 +394,7 @@ class WorkflowAuthoringService:
         artifacts = []
         source_ids = [source]
         for resource in sorted(self.policy.resource_ids):
-            if resource not in self.host.artifacts.workspaces:
+            if resource not in self.host.artifacts.workspaces or not self.host._can_read_workspace(p, resource):
                 continue
             index = self.host.artifacts.index(p, resource, 0, 100)
             for ref in index.artifacts:
@@ -380,6 +414,7 @@ class WorkflowAuthoringService:
             actor_object_id=op.actor_object_id,
             provider_object_id=self.policy.provider_object_id,
             selection_only=selection_only,
+            applicability_checked=draft_only,
             instruction_evidence_id=source,
             source_ids=tuple(source_ids),
             artifacts=tuple(artifacts),
@@ -416,6 +451,14 @@ class WorkflowAuthoringService:
             else frame.phase
         )
         op = self.operator(p, "use" if frame.selection_only else "author", expired=True)
+        qualification_work = None
+        qualification_status = None
+        if frame.qualification_trial_id is not None:
+            try:
+                qualification_work = self.host.work.read_saved(p, frame.qualification_trial_id)
+                qualification_status = qualification_work.status
+            except WorkNotFound:
+                qualification_status = "failed" if frame.qualification_issue_error else "starting"
         return {
             "format_version": 1,
             "authoring_id": frame.authoring_id,
@@ -436,6 +479,14 @@ class WorkflowAuthoringService:
             "can_continue": self.clock.now() < self.policy.expires_at,
             "selection_only": frame.selection_only,
             "can_promote": "promote" in op.rights and self.clock.now() < self.policy.expires_at,
+            "qualification_trial_id": frame.qualification_trial_id,
+            "qualification_status": qualification_status,
+            "qualification_issue_error": frame.qualification_issue_error,
+            "qualification_work": qualification_work.model_dump(mode="json")
+            if qualification_work else None,
+            "requires_qualification_case": self.qualify is None or (
+                isinstance(self.qualify, WorkflowQualificationReader) and not self.qualify.sources
+            ),
             "sources": [s.model_dump(mode="json") for s in frame.draft.context.sources]
             if frame.draft
             else [],
@@ -456,6 +507,12 @@ class WorkflowAuthoringService:
         if old is not None:
             frame = self.store.read(p, aid)
             self._authorize(p, frame)
+            if (
+                command.operation == "qualify_case"
+                and frame.qualification_source_id == old.qualification_source_id
+                and frame.qualification_source_id is not None
+            ):
+                return self.project(p, self._issue_qualification(p, frame))
             if frame.binding_pending:
                 raise AuthoringConflict("The binding contact is unsettled; preserve its receipt.")
             if frame.pending_control_json is not None:
@@ -469,6 +526,13 @@ class WorkflowAuthoringService:
                 and frame.applicability_checked
             ):
                 return self.project(p, self._prepare_selected(p, frame, command.command_id, digest))
+            if (
+                frame.stage_command_id is not None
+                and frame.phase == "drafting"
+                and frame.stage_result_json is not None
+                and command.operation == "advance"
+            ):
+                return self.project(p, self._resume_proposal(p, frame))
             # Publication and Work issuance are native idempotent effects and can recover.
             if frame.stage_command_id == command.command_id and frame.phase in {
                 "promotion",
@@ -487,9 +551,11 @@ class WorkflowAuthoringService:
         self._authorize(
             p,
             frame,
-            right="promote" if command.operation == "save_method" else "author",
+            right="promote" if command.operation in {"save_method", "qualify_case"} else "author",
             current=True,
         )
+        if frame.qualification_case:
+            raise AuthoringConflict("Manage this independent case from the original workflow")
         if frame.revision != command.expected_revision:
             raise AuthoringConflict(
                 "This plan changed. Review the latest version before approving it."
@@ -624,7 +690,7 @@ class WorkflowAuthoringService:
                     frame,
                     command.command_id,
                     digest,
-                    phase="drafting",
+                    phase="blocked" if frame.stage_command_id else "drafting",
                     command=frame.command.model_copy(update={"values": corrected_values}),
                     employee_message=text,
                     source_ids=tuple(dict.fromkeys((*frame.source_ids, source))),
@@ -632,7 +698,7 @@ class WorkflowAuthoringService:
                     question=None,
                     preparation_feedback=None,
                     binding_attempted=False,
-                    stage_command_id=None,
+                    stage_command_id=frame.stage_command_id if frame.phase == "blocked" else None,
                     message="Your case input is saved. Continue with the same selected method.",
                 )
                 return self.project(p, frame)
@@ -656,7 +722,9 @@ class WorkflowAuthoringService:
                 frame,
                 command.command_id,
                 digest,
-                phase="drafting",
+                phase=(
+                    "blocked" if frame.phase == "blocked" and frame.stage_command_id else "drafting"
+                ),
                 command=frame.command.model_copy(update={"values": corrected_values})
                 if corrected_values is not None
                 else frame.command,
@@ -679,21 +747,33 @@ class WorkflowAuthoringService:
                 approval_revision=None,
                 trial_work_id=None,
                 review_digest=None,
-                stage_command_id=None,
+                stage_command_id=frame.stage_command_id if frame.phase == "blocked" else None,
                 method=None,
                 teaching_evidence_id=None,
                 consent_evidence_id=None,
                 qualification_json=None,
+                qualification_source_id=None,
+                qualification_trial_id=None,
+                qualification_issue_error=None,
                 published_capability_id=None,
                 published_capability_version=None,
                 reuse_scope=None,
                 preparation_feedback=None,
                 applicability_checked=frame.draft is not None,
-                message="Your correction is saved. Create the revised plan for review.",
+                message=(
+                    "Your correction is saved. The original model request is still unsettled."
+                    if frame.phase == "blocked" and frame.stage_command_id
+                    else "Your correction is saved. Create the revised plan for review."
+                ),
             )
         elif command.operation == "advance":
             if frame.pending_control_json is not None:
                 return self._advance_control(p, frame, command, digest)
+            if (
+                frame.qualification_trial_id and frame.phase in {"trial", "save_review"}
+                and frame.stage_command_id is None
+            ):
+                return self.project(p, self._issue_qualification(p, frame))
             if (
                 frame.method is not None
                 and frame.draft is None
@@ -722,6 +802,9 @@ class WorkflowAuthoringService:
             if frame.phase not in {"drafting", "needs_input", "blocked"}:
                 raise AuthoringConflict("This stage does not need another proposal")
             if frame.stage_command_id is not None:
+                if frame.phase == "drafting" and frame.stage_result_json is not None:
+                    frame = self._save(p, frame, command.command_id, digest)
+                    return self.project(p, self._resume_proposal(p, frame))
                 raise AuthoringConflict(
                     "The previous model contact is unsettled. Recover its saved "
                     "receipt before another contact."
@@ -763,6 +846,8 @@ class WorkflowAuthoringService:
                 message="The exact reviewed trial is admitted; its saved work shows progress.",
             )
             frame = self._trial(p, frame, command.command_id, digest)
+        elif command.operation == "qualify_case":
+            frame = self._start_qualification(p, frame, command, digest)
         elif command.operation == "save_method":
             if (
                 frame.draft is None
@@ -783,6 +868,8 @@ class WorkflowAuthoringService:
             self._verified(p, frame)
             if scope != frame.draft.limits.scope:
                 raise AuthoringConflict("A changed future-use scope needs a new method review")
+            if frame.qualification_source_id:
+                self._qualification(p, frame)
             frame = self._save(
                 p,
                 frame,
@@ -796,6 +883,163 @@ class WorkflowAuthoringService:
             frame = self._finish_save(p, frame, command.command_id, digest)
 
         return self.project(p, frame)
+
+    def _start_qualification(
+        self, p: PrincipalContext, frame: AuthoringFrame, command: WorkflowCommand, digest: str
+    ) -> AuthoringFrame:
+        if (
+            frame.draft is None
+            or frame.phase not in {"trial", "save_review"}
+            or frame.stage_command_id is not None
+            or frame.qualification_json is not None
+        ):
+            raise AuthoringConflict(
+                "Complete the reviewed trial before starting an independent case"
+            )
+        self._authorize(p, frame, current=True)
+        self._verified(p, frame)
+        if frame.qualification_trial_id and frame.qualification_issue_error is None:
+            prior = self.host.work.read_saved(p, frame.qualification_trial_id)
+            if prior.status not in {"completed", "cancelled", "failed"}:
+                raise AuthoringConflict("Finish or stop the current independent case first")
+        values = command.payload.get("values")
+        declared = {slot.key for slot in frame.draft.preparation.slots}
+        locked = self.host.preparation._origin(p, frame.command).locked_values
+        if not isinstance(values, dict) or not values.keys() <= declared - locked.keys():
+            raise ValueError("Enter alternate values for the reviewed case inputs")
+        read_tools = {tool.tool for tool in self._tools(p) if tool.effect == "read"}
+        read_slots = {
+            argument.source.slot
+            for argument in frame.draft.preparation.slot_arguments
+            if argument.target_tool in read_tools and isinstance(argument.source, SlotValue)
+        }
+        if not any(
+            key in read_slots
+            and canonical_json(value) != canonical_json(frame.command.values.get(key))
+            for key, value in values.items()
+        ):
+            raise ValueError("Use at least one fresh input read by this method")
+        case_command = PreparationCommand.model_validate({
+            **frame.command.model_dump(),
+            "values": {**frame.command.values, **values},
+        })
+        child_id = "workflow:" + intent_digest([frame.authoring_id, command.command_id])[:32]
+        trial_id = child_id + ":trial:1"
+        case = WorkflowQualificationCase.model_validate_json(canonical_json({
+            "work_id": trial_id,
+            "expected_artifacts": command.payload.get("expected_artifacts", []),
+        }))
+        normalized = []
+        for expectation in case.expected_artifacts:
+            if expectation.resource_id not in self.policy.resource_ids:
+                raise PermissionError("The expected result is outside the reviewed workflow scope")
+            expected = json.loads(expectation.expected_json)
+            if expectation.format == "csv" and isinstance(expected, str):
+                expected = read_table(expected.encode(), CSV)
+            normalized.append(
+                expectation.model_copy(update={"expected_json": canonical_json(expected)})
+            )
+        case = case.model_copy(update={"expected_artifacts": tuple(normalized)})
+        labels = WorkflowQualificationLabels(
+            kind="workflow_qualification",
+            method_digest=workflow_method_digest(frame.draft),
+            cases=(case,),
+        )
+        source = self._human(
+            p,
+            self.operator(p, "promote"),
+            command=frame.authoring_id + ":qualification:" + command.command_id,
+            content={
+                "kind": "workflow_qualification_case",
+                "authoring_id": frame.authoring_id,
+                "approved_values": case_command.values,
+                "qualification_labels": labels.model_dump(mode="json"),
+            },
+            sources=frame.source_ids,
+        )
+        frame = self._save(
+            p, frame, command.command_id, digest,
+            qualification_source_id=source,
+            qualification_trial_id=trial_id,
+            qualification_issue_error=None,
+            message="Independent expectations saved. The second case is tracked in Work.",
+        )
+        return self._issue_qualification(p, frame)
+
+    def _issue_qualification(self, p: PrincipalContext, frame: AuthoringFrame) -> AuthoringFrame:
+        assert frame.qualification_source_id and frame.qualification_trial_id and frame.draft
+        self._authorize(p, frame, right="promote", current=True)
+        if frame.qualification_issue_error is not None or frame.phase not in {"trial", "save_review"}:
+            return frame
+        try:
+            self.host.work.read_saved(p, frame.qualification_trial_id)
+            return frame
+        except WorkNotFound:
+            pass
+        child_id = frame.qualification_trial_id.removesuffix(":trial:1")
+        source = self._source(p, frame.qualification_source_id)
+        approved = json.loads(source.candidate.content)
+        intent = intent_digest([frame.qualification_source_id, frame.qualification_trial_id])
+        case_approval = self._human(
+            p,
+            self.operator(p, "promote"),
+            command=child_id + ":case-approval",
+            content={
+                "kind": "workflow_independent_trial_approval",
+                "authoring_id": child_id,
+                "draft_digest": frame.draft.digest,
+                "approved_values": approved["approved_values"],
+                "message": (
+                    "Run the reviewed workflow with this independent case's approved values. "
+                    "Use the issued case inputs and bound arguments for reads and writes."
+                ),
+            },
+            sources=(frame.qualification_source_id,),
+        )
+        child = AuthoringFrame(
+            authoring_id=child_id,
+            revision=1,
+            phase="trial",
+            command=PreparationCommand.model_validate({
+                **frame.command.model_dump(), "values": approved["approved_values"],
+            }),
+            policy_digest=frame.policy_digest,
+            actor_object_id=frame.actor_object_id,
+            provider_object_id=frame.provider_object_id,
+            instruction_evidence_id=case_approval,
+            source_ids=tuple(dict.fromkeys((*frame.source_ids, case_approval))),
+            artifacts=frame.artifacts,
+            draft=frame.draft,
+            draft_evidence_id=frame.draft_evidence_id,
+            review_digest=frame.review_digest,
+            approval_reference=frame.qualification_source_id,
+            approval_revision=1,
+            trial_work_id=frame.qualification_trial_id,
+            qualification_case=True,
+            updated_at=self.clock.now(),
+        )
+        initial = "qualification-approved"
+        child = self.store.append(p, child, expected_revision=0, command_id=initial, digest=intent)
+        try:
+            self._trial(p, child, initial, intent)
+        except TrialNeedsInput as error:
+            return self._save(
+                p, frame, "qualification-needs-input:" + frame.qualification_source_id, intent,
+                qualification_issue_error=str(error),
+            )
+        return frame
+
+    def _qualification(self, p: PrincipalContext, frame: AuthoringFrame) -> dict[str, Any]:
+        if frame.qualification_source_id:
+            source = self._source(p, frame.qualification_source_id)
+            return WorkflowQualificationReader(self.host, (
+                WorkflowQualificationSource(
+                    evidence_id=source.evidence_id, payload_digest=source.stable_payload_digest,
+                ),
+            ))(p, frame)
+        if self.qualify is None:
+            raise ValueError("Run an independent labelled case before saving this method")
+        return self.qualify(p, frame)
 
     def conversation_references(self, p: PrincipalContext, request: Any) -> frozenset[str]:
         # Client text is only a lookup hint. Verify the authoring reference was actually
@@ -1022,11 +1266,13 @@ class WorkflowAuthoringService:
         )
 
     def _request(self, p: PrincipalContext, frame: AuthoringFrame) -> WorkflowAuthoringRequest:
+        instruction = self._source(p, frame.instruction_evidence_id)
+        employee_message_reference = None
         examples = [
             WorkflowTeachingExample(
                 reference=frame.instruction_evidence_id,
                 description="Authenticated employee instruction, not reported practice",
-                content=self._source(p, frame.instruction_evidence_id).candidate.content,
+                content=instruction.candidate.content,
             )
         ]
         for source in frame.source_ids:
@@ -1036,7 +1282,9 @@ class WorkflowAuthoringService:
                     body = json.loads(item.candidate.content)
                 except ValueError:
                     body = {}
-                if body.get("kind") == "workflow_instruction":
+                if isinstance(body, dict) and body.get("kind") == "workflow_instruction":
+                    if frame.employee_message and body.get("message") == frame.employee_message:
+                        employee_message_reference = source
                     examples.append(
                         WorkflowTeachingExample(
                             reference=source,
@@ -1081,7 +1329,13 @@ class WorkflowAuthoringService:
             draft_id=frame.authoring_id,
             provider_object_id=frame.provider_object_id,
             instruction=frame.command.instruction,
+            requested_outcome=frame.command.outcome,
             employee_message=frame.employee_message,
+            request_source_references={
+                "instruction": frame.instruction_evidence_id,
+                **({"employee_message": employee_message_reference}
+                   if employee_message_reference else {}),
+            },
             current_draft=frame.draft,
             examples=tuple(examples),
             tools=tools,
@@ -1332,6 +1586,7 @@ class WorkflowAuthoringService:
                         if frame.employee_message
                         else ""
                     ),
+                    requested_outcome=frame.command.outcome,
                     candidates=tuple(candidates),
                     values_json=canonical_json(frame.command.values),
                 )
@@ -1342,6 +1597,7 @@ class WorkflowAuthoringService:
                     digest,
                     stage_command_id=command,
                     stage_request_json=selection_request.model_dump_json(),
+                    stage_result_json=None,
                     calls_reserved=frame.calls_reserved + 1,
                     message="Checking whether a current saved method fits this request.",
                 )
@@ -1450,6 +1706,20 @@ class WorkflowAuthoringService:
         )
         try:
             proposal = self.model.propose(request)
+        except Exception as error:
+            return self._proposal_failure(p, frame, command, digest, error)
+        frame = self._save(
+            p, frame, command + ":received", digest, stage_result_json=proposal.model_dump_json()
+        )
+        return self._resume_proposal(p, frame)
+
+    def _resume_proposal(self, p: PrincipalContext, frame: AuthoringFrame) -> AuthoringFrame:
+        command = frame.stage_command_id
+        assert command is not None and frame.stage_result_json is not None
+        digest = self.store.command_digest(p, frame.authoring_id, command)
+        request = WorkflowAuthoringRequest.model_validate_json(frame.stage_request_json or "")
+        proposal = WorkflowAuthoringProposal.model_validate_json(frame.stage_result_json)
+        try:
             self._authorize(p, frame, current=True)
             if proposal.draft is None:
                 return self._save(
@@ -1464,14 +1734,8 @@ class WorkflowAuthoringService:
                     stage_command_id=None,
                     stage_result_json=proposal.model_dump_json(),
                 )
-            draft = proposal.draft
-            allowed_sources = set(frame.source_ids) | {r.artifact_id for r in frame.artifacts}
-            allowed_sources.update(r for c in request.components for r in c.source_refs)
-            if any(source.reference not in allowed_sources for source in draft.context.sources):
-                raise ValueError(
-                    "The proposal cited an unissued source; use the exact disclosed "
-                    "source references"
-                )
+            draft = request.bind_sources(proposal.draft)
+            proposal = proposal.model_copy(update={"draft": draft})
             if not set(draft.limits.effects) <= self.policy.effects:
                 raise PermissionError("The proposed effects exceed the installed authoring policy")
             if frame.draft and frame.draft.base_method != draft.base_method:
@@ -1540,36 +1804,44 @@ class WorkflowAuthoringService:
             )
         except AuthoringConflict:
             raise
-        except Exception as exc:
-            # Output/failed contact remains in native transport receipts; do not silently try again.
-            return self._save(
-                p,
-                frame,
-                command + ":failure",
-                digest,
-                phase="blocked",
-                stage_command_id=(
-                    command
-                    if not isinstance(exc, (ValueError, PermissionError))
-                    and getattr(exc, "diagnostic_response_bytes", None) is None
-                    else None
-                ),
-                message=f"The proposal needs correction: {str(exc)[:1000]}",
-                feedback=(
-                    WorkflowCompilerFeedback(
-                        path="provider.proposal",
-                        code="proposal_failed",
-                        message=str(exc)[:1000] or type(exc).__name__,
-                        correction=(
-                            "Review the exact saved contact and correct the proposal "
-                            "within its original allowance."
-                        ),
+        except (ValueError, PermissionError) as error:
+            return self._proposal_failure(p, frame, command, digest, error)
+
+    def _proposal_failure(
+        self, p: PrincipalContext, frame: AuthoringFrame, command: str, digest: str, exc: Exception
+    ) -> AuthoringFrame:
+        if isinstance(exc, AuthoringConflict):
+            raise exc
+        unsettled = not isinstance(exc, (ValueError, PermissionError)) and getattr(
+            exc, "diagnostic_response_bytes", None
+        ) is None
+        return self._save(
+            p,
+            frame,
+            command + ":failure",
+            digest,
+            phase="blocked",
+            stage_command_id=command if unsettled else None,
+            message=(
+                "The previous model request has an unsettled outcome. Recover its receipt "
+                "before creating another plan."
+                if unsettled else f"The proposal needs correction: {str(exc)[:1000]}"
+            ),
+            feedback=(
+                WorkflowCompilerFeedback(
+                    path="provider.proposal",
+                    code="proposal_failed",
+                    message=str(exc)[:1000] or type(exc).__name__,
+                    correction=(
+                        "Recover the original model receipt before continuing."
+                        if unsettled else "Correct the proposal within its original allowance."
                     ),
                 ),
-                stage_result_json=canonical_json(
-                    {"error": type(exc).__name__, "message": str(exc)[:1000]}
+            ),
+            stage_result_json=frame.stage_result_json or canonical_json(
+                {"error": type(exc).__name__, "message": str(exc)[:1000]}
                 ),
-            )
+        )
 
     def _proposal_evidence(
         self, p: PrincipalContext, frame: AuthoringFrame, draft: WorkflowDraft
@@ -1624,6 +1896,8 @@ class WorkflowAuthoringService:
             or context.origin != frame.command.context
         ):
             raise PermissionError("The trial differs from its exact native review and approval")
+        if frame.qualification_case:
+            self._source(p, frame.approval_reference)
         return frame
 
     @staticmethod
@@ -1746,9 +2020,19 @@ class WorkflowAuthoringService:
             raise PermissionError(
                 "The exact reviewed draft no longer compiles with installed tools"
             )
-        inputs = tuple(
-            self._input(p, source, intent_digest(source)[:24]) for source in frame.source_ids
-        )
+        sources = frame.source_ids
+        if frame.qualification_case:
+            approval = self._source(p, frame.instruction_evidence_id)
+            body = json.loads(approval.candidate.content)
+            if isinstance(body, dict) and body.get("kind") == "workflow_independent_trial_approval":
+                # The lineage remains authorized in _approved. Work sees the reviewed
+                # method, example files and this case's approval without the expected output.
+                sources = tuple(dict.fromkeys((
+                    frame.instruction_evidence_id,
+                    frame.draft_evidence_id,
+                    *(ref.evidence_id for ref in frame.artifacts if ref.evidence_id),
+                )))
+        inputs = tuple(self._input(p, source, intent_digest(source)[:24]) for source in sources)
         inputs += self.host.execution.component_inputs(p, components, current=current)
         return PreparationRecipe(
             result.compiled.recipe.template,
@@ -1809,7 +2093,7 @@ class WorkflowAuthoringService:
         )
         work = self.host.work.prepare_command(p, trial)
         if isinstance(work, PreparationFeedback):
-            raise ValueError(work.message)
+            raise TrialNeedsInput(work.message)
         return self._save(
             p,
             frame,
@@ -1894,12 +2178,7 @@ class WorkflowAuthoringService:
                 ),
             )
         if frame.qualification_json is None:
-            if self.qualify is None:
-                raise ValueError(
-                    "Install independent labelled qualification cases before enabling "
-                    "reuse; the completed trial remains saved"
-                )
-            qualification = self.qualify(p, frame)
+            qualification = self._qualification(p, frame)
             if (
                 qualification.get("valid") is not True
                 or not qualification.get("case_ids")
@@ -2094,15 +2373,13 @@ class WorkflowAuthoringService:
     def materialize_shared_methods(self, p: PrincipalContext) -> None:
         self.operator(p, "use")
         origin = self.host.execution.capability_reader(p)
-        views = self.host.execution.capabilities.catalog(
-            origin, (ObjectId(self.policy.provider_object_id),), limit=8
-        )
-        if len(views) == 8 and self.host.execution.capabilities.catalog(
-            origin, (ObjectId(self.policy.provider_object_id),), limit=1, offset=8
-        ):
-            raise ValueError(
-                "Narrow the shared company method scope before projecting more than eight methods"
+        views = []
+        offset: int | None = 0
+        while offset is not None and offset <= 1024:
+            page, offset = self.host.execution.capabilities.catalog_page(
+                origin, (ObjectId(self.policy.provider_object_id),), offset=offset
             )
+            views.extend(page)
         for view in views:
             if view.needs_review or view.record.status != "active":
                 continue

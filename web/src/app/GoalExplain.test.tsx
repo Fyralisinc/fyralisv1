@@ -1,4 +1,4 @@
-import { getAskReturn } from '../test/askSurface';
+import { openRecentConversation, getAskReturn } from '../test/askSurface';
 import { findAskSurface, getAskSurface } from '../test/askSurface';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -300,7 +300,7 @@ it("recovers a lost accepted explanation through its native receipt without resu
   // The accepted turn is in the native journal even when its response was lost.
   await waitFor(()=>expect(answer.querySelector('.conversation-answer')).not.toBeNull());
   await user.click(within(answer).getByRole('button',{name:/^← /}));
-  await user.click(screen.getByRole('button',{name:/Return to conversation/}));
+  await openRecentConversation(user);
   const restored=await findAskSurface();
   expect(await within(restored).findByRole('textbox')).toBeVisible();
   await waitFor(()=>expect(restored.querySelector('.conversation-answer')).not.toBeNull());

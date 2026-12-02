@@ -1,4 +1,4 @@
-import { findAskSurface } from '../test/askSurface';
+import { openRecentConversation, findAskSurface } from '../test/askSurface';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   fireEvent,
@@ -153,19 +153,19 @@ it("UX22 returns visibly to the same answer after a Home and Updates detour", as
   await user.click(
     screen.getByRole("button", { name: "Close notifications workspace" }),
   );
-  await user.click(screen.getByRole('button',{name:/Return to conversation/}));
+  await openRecentConversation(user);
   expect(await findAskSurface()).toBeVisible();
   // A real Home navigation establishes the saved-answer exploration state.
   await user.click(screen.getByRole("button", { name: "Home" }));
   expect(
-    await screen.findByRole("button", { name: /Return to conversation/ }),
+    await screen.findByRole("button", { name: "Conversations" }),
   ).toBeVisible();
   await user.click(
     screen.getAllByRole("button", { name: "Company updates" })[0],
   );
   const updates = await screen.findByRole("main", { name: "Company updates" });
   expect(updates).toBeVisible();
-  await user.click(screen.getByRole("button", { name: /Return to conversation/ }));
+  await openRecentConversation(user);
   expect(screen.queryByRole("button", { name: /Return to conversation/ })).toBeNull();
   expect(updates).not.toBeVisible();
   expect(new URLSearchParams(window.location.search).get("panel")).toBeNull();

@@ -254,12 +254,18 @@ class CompanyWorkInstallation:
     def authorize_artifact_read(
         self, p: PrincipalContext, resource: str, operation: Literal["index", "preview"]
     ) -> bool:
+        return resource in self.artifact_read_resources(p, operation)
+
+    def artifact_read_resources(
+        self, p: PrincipalContext, operation: Literal["index", "preview"]
+    ) -> frozenset[str]:
         if p.tenant_id != self.tenant_id:
-            return False
+            return frozenset()
         ref = ToolRef(tool_id="artifact." + operation, version=1)
-        return any(
-            resource in item.resource_ids
+        return frozenset(
+            resource
             for item in self.dispatcher.discover(p, refs=frozenset({ref}))
+            for resource in item.resource_ids
         )
 
     @staticmethod
@@ -648,6 +654,7 @@ class CompanyWorkInstallation:
         )
         if self.deferred_intake is not None:
             self.work.runner.is_deferred_wait = self.deferred_intake.is_deferred_wait
+            self.work.runner.settle_deferred_status = self.deferred_intake.settle_direct_status
         self.reply_intake = None
         if self.reply_poll_seconds is not None:
 
@@ -941,12 +948,11 @@ class CompanyWorkInstallation:
         approval = "frame_json::jsonb#>>'{wait,native_decision_id}' IS NOT NULL"
         reply = "frame_json::jsonb#>>'{wait,reason}'='external_event'"
         deferred = "frame_json::jsonb ? 'deferred_waits'"
-        candidates = f"({maintained} OR {approval} OR {reply} OR {deferred})"
         terms = [maintained]
         if self.goal_completion is not None:
             terms.append(approval)
         if self.deferred_intake is not None:
-            terms.extend((reply, deferred))
+            terms.extend((reply, deferred, self.deferred_intake.saved_pending_predicate()))
         elif self.reply_intake is not None:
             terms.append(reply)
         predicate = "(" + " OR ".join(terms) + ")"
@@ -982,8 +988,7 @@ class CompanyWorkInstallation:
         def poll_conditions(limit: int) -> None:
             checked.clear()
             rows = poll.page(
-                candidates + " AND " + predicate
-                + " AND frame_json::jsonb->>'status' IN ('queued','running','waiting')",
+                "frame_json::jsonb->>'status' IN ('queued','running','waiting') AND " + predicate,
                 (), limit,
             )
             for updated, tenant, actor, work_id in rows:

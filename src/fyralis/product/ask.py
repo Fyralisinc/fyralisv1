@@ -30,6 +30,7 @@ from fyralis.objects import ObjectReader
 from fyralis.product.private_writing import PrivateGoalWriting, PrivateWritingList, PrivateWritingReceipt
 from fyralis.product.questions import ProductQuestionCoordinator
 from fyralis.product.work_assignments import AssignmentDetail, read_assignment
+from fyralis.product.work_intent import assessment_only
 from fyralis.semantic_loop import (
     AssignmentQuestionContext,
     SemanticExecutionConfig,
@@ -48,26 +49,40 @@ def _is_assignment_id(work_id: str | None) -> bool:
     return work_id is not None and work_id.startswith("goal-pursuit:")
 
 
-def _goal_request_display(
+def _work_receipt_display(
     answer: GroundedAnswer | None, effects: Mapping[str, Any] | None,
 ) -> dict[str, Any]:
-    # Reopen the original signed answer first. Only the action-only presentation
-    # comes from the native receipt, without replacing any cited answer.
-    if (
-        not effects or answer is None or answer.message_interpretation is None
-        or not answer.message_interpretation.complete_goal
-        or any(segment.factual for segment in answer.segments)
-    ):
+    # The signed answer supplies evidence. The native receipt supplies action status.
+    if not effects or answer is None:
         return {}
-    text = (
-        "Your Goal assignment is saved."
-        if effects.get("goal_pursuit") or effects.get("work")
-        else "Your Goal request status is below."
-    )
+    intent = answer.message_interpretation
+    if effects.get("goal_pursuit") or (
+        intent and intent.complete_goal and answer.goal_id is not None
+    ):
+        text = (
+            "Your Goal assignment is saved."
+            if effects.get("goal_pursuit") or effects.get("work")
+            else "Your Goal request status is below."
+        )
+    elif effects.get("work"):
+        text = "Your Work assignment is saved."
+    elif effects.get("workflow"):
+        text = "Your workflow request is saved."
+    elif effects.get("work_proposal") or (intent and intent.work_outcome):
+        text = "Work could not start."
+    elif intent and (intent.work_control or intent.workflow_control or intent.goal_reply):
+        text = "Your Work request status is below."
+    else:
+        return {}
+    facts = tuple(segment for segment in answer.segments if segment.factual and segment.citations)
+    segments = (*facts, ReleasedAnswerSegment(text=text, factual=False))
     return {
-        "answer": text,
-        "segments": [ReleasedAnswerSegment(text=text, factual=False).model_dump(mode="json")],
-        "coverage_statement": "Current status comes from the native Goal request.",
+        "answer": "\n".join(
+            segment.text + "".join(render_citation(c) for c in segment.citations)
+            for segment in segments
+        ),
+        "segments": [segment.model_dump(mode="json") for segment in segments],
+        "coverage_statement": answer.coverage_statement if facts else "Status comes from the saved Work request.",
     }
 
 
@@ -162,7 +177,7 @@ class ProductAskRequest(Contract):
     message_text: str | None = Field(
         default=None, min_length=1, max_length=4000, exclude_if=lambda v: v is None
     )
-    message_intent: Literal["start_work"] | None = Field(
+    message_intent: Literal["start_work", "add_workflow"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
     message_context: str | None = Field(
@@ -192,7 +207,9 @@ class ProductAskRequest(Contract):
             self.mode != "auto" or not self.message_text or self.work_id or self.work
             or self.understanding_context or self.saved_record or self.state_entry_version_id
         ):
-            raise ValueError("Start Work requires a current instruction without a selected job")
+            raise ValueError("Work and workflow creation require a current instruction without a selected job")
+        if self.message_intent == "add_workflow" and self.goal_id is not None:
+            raise ValueError("Create a workflow from the Work workspace")
         if self.parent_request_id is not None and self.thread_id is None:
             raise ValueError('A parent request requires its conversation')
         if self.thread_id is not None and self.message_text is None:
@@ -224,11 +241,13 @@ class ProductAskRequest(Contract):
             raise ValueError("Navigation and action modes require a Goal")
         return self
 
-    def assignment(self) -> Literal["work", "pursue_goal", "assess_goal"] | None:
+    def assignment(self) -> Literal["work", "pursue_goal", "assess_goal", "add_workflow"] | None:
         if self.mode != "auto" or self.work_id is not None or not self.message_text:
             return None
         if self.message_intent == "start_work":
             return "work"
+        if self.message_intent == "add_workflow":
+            return "add_workflow"
         if self.goal_id is None:
             return None
         instruction = self.message_text.strip()
@@ -240,10 +259,7 @@ class ProductAskRequest(Contract):
         )
         if directive is None or "?" in re.split(r"[.!\n]", instruction, maxsplit=1)[0]:
             return None
-        if directive[1].lower() in {"assess", "verify", "watch"} or re.search(
-            r"\b(?:assessment[ -]only|do not create (?:any )?work|without creating work)\b",
-            instruction, re.I,
-        ):
+        if directive[1].lower() in {"assess", "verify", "watch"} or assessment_only(instruction):
             return "assess_goal"
         return "pursue_goal"
 
@@ -1017,7 +1033,7 @@ class ProductAskHttpApp:
                     "semantic_calls": answer.semantic_calls,
                     "searches": answer.searches,
                     "elapsed_ms": round((time.perf_counter() - started) * 1000, 1),
-                    **_goal_request_display(answer, effects),
+                    **_work_receipt_display(answer, effects),
                 },
             )
         except ProductRequestConflict as error:
@@ -1278,7 +1294,16 @@ class ProductAskHttpApp:
             # Historical reply signatures remain strict. Independently reauthorize only
             # the current operational receipt, never the unavailable prose or its sources.
             saved = row.get("message_receipt") or {}
-            work_refs = {key: saved[key] for key in ("workflow", "work") if saved.get(key)}
+            work_refs = {
+                key: saved[key] for key in ("workflow", "work", "goal_pursuit", "work_proposal")
+                if saved.get(key)
+            }
+            if saved.get("created_goal_id"):
+                work_refs.update({
+                    key: saved[key]
+                    for key in ("created_goal_id", "visual_result", "goal_pursuit", "action_message")
+                    if key in saved
+                })
             if isinstance(selected_work, WorkFrame):
                 # The server-issued selected identity is also an operational receipt.
                 # It remains readable when the earlier answer's coverage has changed.
@@ -1286,7 +1311,9 @@ class ProductAskHttpApp:
             if row["status"] != "completed" or not work_refs or self._conversation is None:
                 raise
             effects = await asyncio.to_thread(self._conversation.read, principal, work_refs)
-            if not effects.get("workflow") and not effects.get("work"):
+            if not any(
+                effects.get(key) for key in ("workflow", "work", "goal_pursuit", "created_goal_id", "work_proposal")
+            ):
                 raise
             request = QuestionRequest.model_validate_json(json.dumps(row["question_request"]))
             await self._send(
@@ -1300,14 +1327,17 @@ class ProductAskHttpApp:
                     "goal_id": request.goal_id,
                     "answer": "",
                     "segments": [],
+                    **({"thread_id": request.thread_id} if request.thread_id else {}),
                     "saved_reply_unavailable": True,
+                    **({"visual_result": effects["visual_result"]}
+                       if effects.get("created_goal_id") else {}),
                     **({"message_work_id": selected_work_id} if selected_work is not None else {}),
                     "coverage_statement": (
-                        "The saved reply is unavailable. Current work is shown below."
+                        "The saved reply is unavailable. The current result is shown below."
                     ),
                     "message_receipt": {
                         **effects,
-                        "action_message": (
+                        "action_message": effects.get("action_message") or (
                             "The saved reply is unavailable. This work was read from its "
                             "current native receipt."
                         ),
@@ -1375,7 +1405,7 @@ class ProductAskHttpApp:
                 self._conversation.read, principal, row["message_receipt"]
             )
             payload["message_receipt"] = effects
-            payload.update(_goal_request_display(answer, effects))
+            payload.update(_work_receipt_display(answer, effects))
             payload.update(
                 {k: effects[k] for k in ("proposed_action", "visual_result") if k in effects}
             )

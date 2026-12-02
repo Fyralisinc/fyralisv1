@@ -10,6 +10,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { HomeReplyHandoff, HomeWorkAttention } from "./HomeWorkAttention";
 import { createPreviewApi } from "../preview/api";
 import { api } from "../api/client";
+import type { Assignment } from "../api/work";
 import type { WorkFrame } from "../model";
 import type { OperationRequest } from "../api/capabilityRequests";
 const json = (body: unknown, status = 200) =>
@@ -103,13 +104,18 @@ it("opens the owning assignment from the committed reply shown on Home", async (
   expect(open).toHaveBeenCalledWith("goal-pursuit:renewal");
 });
 
-async function setup(items = [delivery("mine"), delivery("someone-else", "other")]) {
-  const preview = createPreviewApi();
+async function setup(
+  items = [delivery("mine"), delivery("someone-else", "other")],
+  assignments: Assignment[] = [],
+) {
+  const preview = createPreviewApi(true);
   preview.delay(0);
   let fail = false;
   let replied = false;
   const fetch = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
     const path = String(url);
+    if (path.startsWith("/api/work/assignments"))
+      return fail ? json({ error: "denied" }, 403) : json({ items: assignments, next_cursor: null });
     if (path.startsWith("/api/work?"))
       return fail
         ? json({ error: "offline" }, 503)
@@ -186,6 +192,30 @@ async function setup(items = [delivery("mine"), delivery("someone-else", "other"
     },
   };
 }
+it("shows a stopped assessment separately from requests for input and opens the same assignment", async () => {
+  const assignment: Assignment = {
+    assignment_id: "goal-pursuit:blocked", pursuit_id: "goal-pursuit:blocked",
+    goal_id: "goal", goal_version: "v1", title: "Review the renewal brief",
+    instruction: "Complete this goal.", phase: "assess", status: "needs_attention",
+    version: 3, wait_reason: "CodexCliProtocolError", current_goal: true,
+  };
+  const s = await setup([], [
+    assignment,
+    { ...assignment, assignment_id: "goal-pursuit:historical", title: "Earlier assignment", current_goal: false },
+    { ...assignment, assignment_id: "goal-pursuit:approval", title: "Pending review", next_action: "approval" },
+  ]);
+  const stopped = within(await screen.findByRole("region", { name: "Work that stopped" }));
+  const open = stopped.getByRole("button", { name: /Review the renewal brief.*Assessment stopped before approval/ });
+  expect(stopped.queryByText("Earlier assignment")).toBeNull();
+  expect(stopped.queryByText("Pending review")).toBeNull();
+  expect(within(screen.getByRole("region", { name: "Work needing your input" })).queryByText(assignment.title)).toBeNull();
+  fireEvent.click(open);
+  expect(s.onOpenWork).toHaveBeenCalledWith(assignment.assignment_id);
+
+  s.deny();
+  await s.client.invalidateQueries({ queryKey: ["assignments"] });
+  await waitFor(() => expect(screen.queryByRole("region", { name: "Work that stopped" })).toBeNull());
+});
 it("UX01 shows only owned human Work and explicitly routed delivery input, opens exact targets and reconciles after reply", async () => {
   const s = await setup();
   const work = await screen.findByRole("button", {

@@ -40,6 +40,12 @@ export function GoalPursuitReceipt({
       ) : (
         <>
           <p role="status">{current ? assignmentStatus(current) : "Checking assignment progress…"}</p>
+          {current && detail?.blocker && (
+            <>
+              <p>{detail.blocker.reason}</p>
+              <p>{detail.blocker.resolution}</p>
+            </>
+          )}
           {achieved && detail?.observation && <p>{detail.observation.finding}</p>}
         </>
       )}

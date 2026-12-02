@@ -1,4 +1,4 @@
-import { findAskSurface } from '../test/askSurface';
+import { openRecentConversation, findAskSurface } from '../test/askSurface';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
@@ -74,7 +74,7 @@ it("Back keeps the conversation and unsent follow-up; returning does not regener
   let result=await firstAnswer(user);
   fireEvent.change(within(result).getByRole('textbox'),{target:{value:'Keep my next question — 東京 / مرحبا'}});
   await user.click(within(result).getByRole('button',{name:/^← /}));
-  await user.click(screen.getByRole('button',{name:/Return to conversation/}));
+  await openRecentConversation(user);
   result=await findAskSurface();
   expect(await within(result).findByRole('textbox')).toHaveValue('Keep my next question — 東京 / مرحبا');
   expect(await within(result).findByText('What prevents Atlas launch?',{selector:'.conversation-question'})).toBeVisible();
@@ -119,7 +119,7 @@ it("keeps answer context when asking about an original source", async () => {
   await user.click(await within(source).findByRole('button',{name:'Ask about this source'}));
   const chat=await findAskSurface();
   const input=await within(chat).findByRole('textbox');
-  expect(within(chat).getByText('Original source excerpt')).toBeVisible();
+  expect(await within(chat).findByText('Original source excerpt')).toBeVisible();
   fireEvent.change(input,{target:{value:'Does this change your answer?'}});
   await user.click(within(chat).getByRole('button',{name:'Send to Fyralis'}));
   await waitFor(()=>expect(chat.querySelectorAll('.conversation-answer')).toHaveLength(2));
@@ -160,7 +160,7 @@ it("returns to the same conversation after a failed follow-up and completes an e
   fetch.mockImplementation(async(path,init)=>{if(String(path)==='/api/ask'&&init?.method==='POST'&&fail){fail=false;return new Response(JSON.stringify({error:'unavailable'}),{status:503});}return base(path,init);});
   fireEvent.change(within(result).getByRole('textbox'),{target:{value:'Can this go live?'}});
   await user.click(within(result).getByRole('button',{name:'Send to Fyralis'}));await within(result).findByRole('alert');
-  await user.click(within(result).getByRole('button',{name:/^← /}));await user.click(screen.getByRole('button',{name:/Return to conversation/}));
+  await user.click(within(result).getByRole('button',{name:/^← /}));await openRecentConversation(user);
   result=await findAskSurface();const input=await within(result).findByRole('textbox');expect(input).toHaveValue('Can this go live?');
   fireEvent.change(input,{target:{value:'What remains unapproved before launch?'}});await user.click(within(result).getByRole('button',{name:'Send to Fyralis'}));
   await waitFor(()=>expect(result.querySelectorAll('.conversation-answer')).toHaveLength(2));
@@ -172,7 +172,7 @@ it("keeps a returned pending conversation open when its reply arrives, without r
   fetch.mockImplementation(async(path,init)=>{const response=await base(path,init);if(String(path)==='/api/ask'&&init?.method==='POST')return new Promise<Response>(resolve=>{deliver=()=>resolve(response);});return response;});
   fireEvent.change(within(result).getByRole('textbox'),{target:{value:'What should I check next?'}});await user.click(within(result).getByRole('button',{name:'Send to Fyralis'}));
   await waitFor(()=>expect(deliver).toBeDefined());await user.click(within(result).getByRole('button',{name:/^← /}));
-  expect(screen.queryByRole('button',{name:'Dismiss saved answer'})).toBeNull();await user.click(screen.getByRole('button',{name:/Return to conversation/}));
+  expect(screen.queryByRole('button',{name:'Dismiss saved answer'})).toBeNull();await openRecentConversation(user);
   result=await findAskSurface();const input=await within(result).findByRole('textbox');await user.click(input);fireEvent.change(input,{target:{value:'Keep this next thought while I wait.'}});
   await act(async()=>deliver!());await waitFor(()=>expect(result.querySelectorAll('.conversation-answer')).toHaveLength(2));
   expect(input).toHaveFocus();expect(input).toHaveValue('Keep this next thought while I wait.');expect(askPosts(fetch)).toHaveLength(2);

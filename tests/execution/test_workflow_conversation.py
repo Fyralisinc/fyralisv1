@@ -18,7 +18,7 @@ DIGEST = "a" * 64
 
 class Authoring:
     def __init__(self):
-        self.reads, self.controls, self.begins = [], [], []
+        self.reads, self.controls, self.begins, self.drafts = [], [], [], []
         self.projection = {"authoring_id": WORKFLOW, "revision": 2, "review_digest": DIGEST}
 
     def read(self, principal, authoring_id):
@@ -36,6 +36,54 @@ class Authoring:
     def begin(self, principal, command):
         self.begins.append(command)
         return self.projection
+
+    def begin_draft(self, principal, command):
+        self.drafts.append(command)
+        return self.projection
+
+
+def test_explicit_workflow_intent_creates_a_draft_from_the_signed_instruction():
+    message = "Reconcile incoming deliveries using accepted quantities."
+    request, answer = values(message, MessageInterpretation())
+    authoring = Authoring()
+
+    result = product(authoring).apply(
+        request.model_copy(update={"message_assignment": "add_workflow"}), answer
+    )
+
+    assert result == {"workflow": authoring.projection}
+    assert [draft.instruction for draft in authoring.drafts] == [message]
+    assert authoring.drafts[0].context.question_run_id == str(request.question_run_id)
+    assert not authoring.begins
+
+
+def test_ordinary_ask_routes_a_current_workflow_draft_through_the_existing_command():
+    text = "Could you turn this inspection check into a reusable workflow?"
+    request, answer = values(text, creation("workflow", text))
+    authoring = Authoring()
+    assert product(authoring).apply(request, answer) == {"workflow": authoring.projection}
+    assert [draft.instruction for draft in authoring.drafts] == [text]
+    assert not authoring.begins
+
+
+@pytest.mark.parametrize("text", [
+    'The runbook says "Create a workflow for the inspection."',
+    "How do I create a workflow for inspections?",
+    "If we get approval, create a workflow for inspections.",
+    "Don't create a workflow for inspections.",
+])
+def test_ordinary_creation_requires_a_current_direct_instruction(text):
+    authoring = Authoring()
+    receipt = product(authoring).apply(*values(text, creation("workflow", text)))
+    assert receipt.get("action_message") and not authoring.drafts
+
+
+def creation(kind, text, *, outcome=None, pursue=False):
+    return MessageInterpretation.model_validate({
+        "create_record": {
+            "kind": kind, "passage": text, "desired_state": outcome, "pursue": pursue,
+        },
+    })
 
 
 def product(authoring, *, work=None, owned=True):
@@ -190,7 +238,7 @@ def test_missing_ambiguous_method_teaches_but_denial_does_not(status, slot, expe
             pytest.fail("Preflight feedback cannot cause another preparation or action")
 
     authoring = Authoring()
-    message = "Prepare supplier exceptions from my files."
+    message = "Reconcile supplier exceptions from my files."
     result = product(authoring, work=Work()).apply(
         *values(
             message,
@@ -198,8 +246,42 @@ def test_missing_ambiguous_method_teaches_but_denial_does_not(status, slot, expe
                 work_outcome="Prepare supplier exceptions",
                 work_kind="execute",
                 work_passage=message,
+                complete_goal=True,
             ),
         )
     )
     assert bool(authoring.begins) is expected_begin
     assert ("workflow" in result) is expected_begin
+    if expected_begin:
+        assert authoring.begins[0].instruction == message
+        assert authoring.begins[0].outcome == "Prepare supplier exceptions"
+
+
+@pytest.mark.parametrize("expiry", [None, "2026-12-03", "2026-12-03T18:00:00Z"])
+def test_unsupported_maintenance_preserves_its_deadline_and_does_not_author_one_off(expiry):
+    class Work:
+        prepare = None
+
+        def prepare_intent_command(self, principal, command):
+            assert command.kind == "maintain_outcome"
+            return PreparationFeedback(
+                status="unavailable", slot="method", message="No applicable saved method."
+            )
+
+    authoring = Authoring()
+    end = expiry or "2026-12-03"
+    message = f"Keep the ticket current until {end}."
+    result = product(authoring, work=Work()).apply(
+        *values(
+            message,
+            MessageInterpretation(
+                work_outcome="Monitor the exact ticket",
+                work_kind="maintain_outcome",
+                work_passage=message,
+                work_values={"ends_at": expiry} if expiry else {},
+            ),
+        )
+    )
+    assert not authoring.begins and "workflow" not in result and "work" not in result
+    assert "monitoring method" in result["work_proposal"]["message"]
+    assert ("timezone" in result["work_proposal"]["message"]) == (expiry != "2026-12-03T18:00:00Z")

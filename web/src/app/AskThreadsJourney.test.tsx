@@ -27,6 +27,37 @@ beforeEach(() => {
   });
 });
 afterEach(() => vi.unstubAllGlobals());
+it("opens a linked older reply in its own place without resubmitting the thread", async () => {
+  const preview = createPreviewApi();
+  const thread = "linked-thread";
+  const target = "product-ask:linked-older";
+  const latest = "product-ask:linked-newer";
+  window.history.replaceState({}, "", `/?thread=${thread}&reply=${encodeURIComponent(target)}`);
+  const base = `/api/ask/threads/${thread}`;
+  const row = (id: string, text: string) => ({
+    conversation_id: id, status: "completed", mode: "quick_answer", query: text, answer: text,
+  });
+  const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const path = String(input);
+    if (path === base || path === `${base}?before=${encodeURIComponent(latest)}`) {
+      return Response.json({
+        thread_id: thread, goal_id: null, title: "Saved discussion", updated_at: "",
+        draft: "", draft_revision: 0,
+        messages: path === base ? [row(latest, "Current reply")] : [row(target, "Requested older reply")],
+        earlier_cursor: path === base ? latest : null,
+      });
+    }
+    return preview.fetch(input, init);
+  });
+  vi.stubGlobal("fetch", fetch);
+  render(<QueryClientProvider client={new QueryClient()}><App /></QueryClientProvider>);
+  const chat = await findAskSurface();
+  const linked = await within(chat).findByText("Requested older reply", {selector: ".conversation-question"});
+  expect(linked.closest("article")).toHaveFocus();
+  expect(new URLSearchParams(location.search).get("reply")).toBe(target);
+  expect(fetch.mock.calls.some(([path, init]) => String(path) === "/api/ask" && init?.method === "POST")).toBe(false);
+});
+
 it("lets a reopened failed question return to the composer without resending it", async () => {
   const preview = createPreviewApi();
   preview.delay(0);

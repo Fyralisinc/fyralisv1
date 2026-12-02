@@ -111,6 +111,11 @@ export type WorkflowProjection = {
   can_continue?: boolean;
   selection_only?: boolean;
   can_promote: boolean;
+  qualification_status?: WorkFrame["status"] | "starting" | null;
+  qualification_issue_error?: string | null;
+  qualification_work?: WorkFrame | null;
+  requires_qualification_case?: boolean;
+  policy?: { scope: string[]; expires_at: string };
   pending_control?: boolean;
   preparation_feedback?: PreparationFeedback | null;
   sources: WorkflowSource[];
@@ -121,6 +126,7 @@ export type WorkflowOperation =
   | "revise_case"
   | "revise_method"
   | "approve_trial"
+  | "qualify_case"
   | "save_method"
   | "cancel";
 export type WorkflowCommand = {
@@ -134,6 +140,12 @@ export type WorkflowCommand = {
     values?: Record<string, unknown>;
     scope?: string;
     trial_work_id?: string;
+    expected_artifacts?: {
+      resource_id: string;
+      artifact_id: string;
+      format: "csv" | "json" | "text" | "document";
+      expected_json: string;
+    }[];
   };
 };
 

@@ -136,6 +136,25 @@ it("keeps resources out of the Work queue until the viewer opens them", async ()
   expect(workApi.tools).not.toHaveBeenCalled();
 });
 
+it("offers direct workflow creation when workspace files cannot be listed", async () => {
+  vi.mocked(workApi.context).mockResolvedValue({
+    actor_object_id: "preparer",
+    provider_object_id: "alpen",
+    workspace_ids: ["company-files"],
+    artifact_index_workspace_ids: [],
+    workflow_authoring_available: true,
+  });
+  const onAsk = vi.fn();
+  render(<WorkHub onAsk={onAsk} />);
+
+  fireEvent.click(await screen.findByRole("button", { name: "Add workflow" }));
+  expect(onAsk).toHaveBeenCalledWith(undefined, "teaching");
+  expect(workApi.index).not.toHaveBeenCalled();
+  await openResource("Teach a method");
+  expect(screen.queryByRole("link", { name: "Files" })).toBeNull();
+  expect(workApi.index).not.toHaveBeenCalled();
+});
+
 it("keeps indexed sources unselected and captures an explicit upload with its exact retry", async () => {
   vi.mocked(workApi.upload).mockRejectedValueOnce(
     new TypeError("Transport interrupted"),

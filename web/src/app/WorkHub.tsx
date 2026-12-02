@@ -232,6 +232,7 @@ export function WorkHub({
   onOpenGoal,
   onOpenEvidence,
   resumeWritingRequest,
+  onAskAssignment,
   readOnly = false,
   active = true,
 }: {
@@ -242,6 +243,7 @@ export function WorkHub({
   onOpenGoal?: (id: string) => void;
   onOpenEvidence?: (id: string) => void;
   resumeWritingRequest?: number;
+  onAskAssignment?: (id: string, title: string) => void;
   readOnly?: boolean;
   active?: boolean;
 }) {
@@ -648,11 +650,11 @@ export function WorkHub({
       }
       contextActor.current = current.actor_object_id;
       setContext(current);
-      setWorkspace((value) =>
-        current.workspace_ids.includes(value)
-          ? value
-          : (current.workspace_ids[0] ?? ""),
-      );
+      setWorkspace((value) => {
+        const fileWorkspaces = current.artifact_index_workspace_ids;
+        const available = fileWorkspaces?.length ? fileWorkspaces : current.workspace_ids;
+        return available.includes(value) ? value : (available[0] ?? "");
+      });
       setItems((old) => {
         const rows = more ? [...old, ...latest] : latest;
         return [...new Map(rows.map((item) => [item.request.command_id, item])).values()];
@@ -725,7 +727,10 @@ export function WorkHub({
       active = false;
     };
   }, [selected, Boolean(context)]);
-  const needsCatalog = resource === "files" || resource === "teaching";
+  const canListFiles = Boolean(
+    workspace && (context?.artifact_index_workspace_ids?.includes(workspace) ?? true),
+  );
+  const needsCatalog = canListFiles && (resource === "files" || resource === "teaching");
   useEffect(() => {
     setIndexed([]);
     setFileCursor(null);
@@ -1036,6 +1041,7 @@ export function WorkHub({
               active={active}
               onOpenGoal={onOpenGoal}
               onOpenEvidence={onOpenEvidence}
+              onAskAssignment={onAskAssignment}
             />
           </div>
         </div>
@@ -1045,7 +1051,7 @@ export function WorkHub({
 
   const openingWork = Boolean(selected && !selectedWork && !assignmentSelected);
   const availableResources = (Object.keys(workResources) as WorkResource[]).filter(key =>
-    (key !== "files" || Boolean(workspace)) &&
+    (key !== "files" || canListFiles) &&
     (key !== "teaching" || Boolean(context?.provider_object_id)) &&
     (key !== "comparison" || context?.improvement_available !== false));
   const resourceLink = (target: WorkResource | undefined, label: string) => (
@@ -1067,9 +1073,14 @@ export function WorkHub({
           <h1 ref={listHeadingRef} tabIndex={-1}>{resource ? workResources[resource] : selectedWork ? workTitle(selectedWork) : "Work"}</h1>
         </div>
         {!resource && onAsk && (!readOnly || selectedWork) && !openingWork && (!selectedWork || !onReadingWork) && (
-          <button className="work-primary" onClick={() => onAsk(selectedWork)}>
-            {selectedWork ? "Ask about this work" : "Start an assignment"}
-          </button>
+          <div className="work-heading-actions">
+            {!selected && context?.workflow_authoring_available && (
+              <button className="work-quiet" onClick={() => onAsk(undefined, "teaching")}>Add workflow</button>
+            )}
+            <button className="work-primary" onClick={() => onAsk(selectedWork)}>
+              {selectedWork ? "Ask about this work" : "Start an assignment"}
+            </button>
+          </div>
         )}
       </header>
       {resource && context && <nav className="work-resource-nav" aria-label="Work resources">
@@ -1258,7 +1269,7 @@ export function WorkHub({
         </p>}
         {context && resource && !availableResources.includes(resource) &&
           <p role="status">This resource is unavailable in this workspace.</p>}
-        {resource === "files" && context && workspace && (
+        {resource === "files" && context && canListFiles && (
           <section className="work-files" aria-label="Work files">
             {selectedWork && <p className="work-description">{workTitle(selectedWork)}</p>}
             {selectedWork && (
@@ -1350,7 +1361,7 @@ export function WorkHub({
         )}
         {resource === "teaching" && context?.provider_object_id && (
           <section className="work-teaching" aria-label="Teach Fyralis">
-            {onAsk && <>
+            {onAsk && context.workflow_authoring_available !== false && <>
               <button className="work-primary" onClick={() => onAsk(selectedWork, "teaching")}>Describe the method</button>
             </>}
             {errors.teaching && <p role="alert">{errors.teaching}</p>}

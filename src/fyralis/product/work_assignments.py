@@ -8,7 +8,8 @@ from pydantic import Field
 from fyralis.answering.errors import QuestionAnsweringError
 from fyralis.answering.goal_gap_types import GapAssessment
 from fyralis.execution import WorkConflict, WorkFrame, WorkNotFound
-from fyralis.execution.goal_pursuit import GoalPursuit
+from fyralis.execution.goal_pursuit import GoalPursuit, GoalPursuitAuthorityError
+from fyralis.execution.goal_pursuit_store import PursuitStopped
 from fyralis.foundation import Contract, EvidenceId, PrincipalContext
 from fyralis.semantic_loop import GoalVersion
 from fyralis.tools import ToolRejected
@@ -85,6 +86,7 @@ class AssignmentDetail(Contract):
     completion_approval: AssignmentCompletionApproval | None = None
     blocker: AssignmentBlocker | None = Field(default=None, exclude_if=lambda value: value is None)
     criteria: tuple[AssignmentCriterion, ...] = Field(default=(), exclude_if=lambda items: not items)
+    can_resume: bool = Field(default=False, exclude_if=lambda value: not value)
     can_resume_verification: bool = Field(default=False, exclude_if=lambda value: not value)
     correction_question: str | None = Field(default=None, exclude_if=lambda value: value is None)
     saved_change_awaiting_check: bool = Field(default=False, exclude_if=lambda value: not value)
@@ -426,6 +428,7 @@ def _read_assignment(
             if proposal.proposal_digest == state.step.proposal_digest and service._executable_next(action):
                 handoff_step = service._step_statement(action)
     blocker = None
+    can_resume = False
     if state.blocked_on_next:
         blocker = AssignmentBlocker(
             reason=observation.finding if observation is not None else (
@@ -441,6 +444,43 @@ def _read_assignment(
             reason="The remaining Goal condition needs independent evidence.",
             resolution=state.message or "Provide a verified result for the remaining condition.",
         )
+    elif state.phase == "close" and state.wait_reason == "GoalDeclarationDenied":
+        blocker = AssignmentBlocker(
+            reason="Closing this goal requires authorization from its owner.",
+            resolution="Someone authorized to confirm outcomes for the goal’s owner needs to close it.",
+        )
+    elif (
+        state.status == "needs_attention" and state.failure and state.failure.kind == "authority"
+        and state.failure.recovery is None
+    ):
+        try:
+            service.authorize_pursuit(p, state)
+            service.pursuits.require_resume_capacity(state)
+        except GoalPursuitAuthorityError as error:
+            blocker = AssignmentBlocker(
+                reason=str(error),
+                resolution=(
+                    "Open the current goal to review the next step."
+                    if error.error_code == "pursuit_authority_goal"
+                    else "Ask your workspace administrator to review the assignment’s Work access."
+                ),
+            )
+        except PermissionError:
+            blocker = AssignmentBlocker(
+                reason="Fyralis could not verify access required for the current step.",
+                resolution="Ask your workspace administrator to review the assignment’s Work access.",
+            )
+        except PursuitStopped as error:
+            blocker = AssignmentBlocker(
+                reason="Work access is available, and this assignment still needs attention.",
+                resolution=str(error),
+            )
+        else:
+            can_resume = assignment.current_goal
+            blocker = AssignmentBlocker(
+                reason="This assignment stopped because its Work access changed.",
+                resolution="Current access checks pass. You can resume this assignment.",
+            )
     elif (
         state.status == "needs_attention"
         and state.phase == "handoff"
@@ -486,6 +526,7 @@ def _read_assignment(
         completion_approval=completion_approval,
         criteria=criteria,
         blocker=blocker,
+        can_resume=can_resume,
         can_resume_verification=assignment.next_action == "resume_verification",
         correction_question=question,
         saved_change_awaiting_check=saved_change_awaiting_check,

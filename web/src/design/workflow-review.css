@@ -27,7 +27,7 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
-.workflow-review h3 {
+.workflow-review h2 {
   margin: 0;
   font-size: var(--type-section-title);
   font-weight: 600;

@@ -36,6 +36,12 @@ def test_ordinary_ask_values_correct_into_bounded_native_maintenance_and_replay(
         work_kind="maintain_outcome",
         work_values={"case": "F-1", "count": 2, "ends_at": end},
     )
+    deferred = "Can you keep F-1 current when the reviewer approves, until " + end + "."
+    blocked = product.apply(*values(
+        deferred, corrected.model_copy(update={"work_passage": deferred}), command="ask-deferred-end",
+    ))
+    assert "work" not in blocked
+    assert "start condition" in blocked["work_proposal"]["message"]
     args = values(message, corrected, command="ask-bounded-end")
     accepted = product.apply(*args)
     saved = work.read(P, "ask-bounded-end")

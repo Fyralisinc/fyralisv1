@@ -29,6 +29,44 @@ afterEach(() => {
   sessionStorage.clear();
 });
 
+it("resumes the original assessment when its Work access is restored", async () => {
+  const id = "goal-pursuit:restored-access";
+  const assignment: AssignmentDetail["assignment"] = {
+    assignment_id: id, pursuit_id: id, goal_id: "goal", goal_version: "v1",
+    title: "Verify routing behavior", instruction: "Complete this goal.",
+    version: 2, status: "needs_attention", phase: "assess",
+    wait_reason: "pursuit_authority_tools", current_goal: true,
+  };
+  const detail: AssignmentDetail = {
+    assignment, can_resume: true,
+    blocker: {
+      reason: "This assignment stopped because its Work access changed.",
+      resolution: "Current access checks pass. You can resume this assignment.",
+    },
+    earlier_runs: [], jobs: [], active_work_id: null, decision_id: null,
+    baseline: null, observation: null, history_limited: false,
+  };
+  const read = vi.spyOn(workApi, "assignment").mockResolvedValue(detail);
+  const resume = vi.spyOn(workApi, "controlAssignment").mockImplementation(async () => {
+    const active = { ...assignment, status: "active" as const, version: 3, wait_reason: null };
+    read.mockResolvedValue({ ...detail, assignment: active, can_resume: false, blocker: undefined });
+    return { goal_pursuit: { ...active, work_id: null, message: null } };
+  });
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <GoalDraftProvider>
+        <WorkAssignment id={id} onOpenGoal={vi.fn()} onOpenEvidence={vi.fn()} />
+      </GoalDraftProvider>
+    </QueryClientProvider>,
+  );
+  fireEvent.click(await screen.findByRole("button", { name: "Resume assignment" }));
+  await waitFor(() => expect(resume).toHaveBeenCalledWith(assignment, {
+    command_id: expect.any(String), expected_version: 2, kind: "resume",
+  }));
+  await waitFor(() => expect(screen.queryByRole("button", { name: "Resume assignment" }))
+    .not.toBeInTheDocument());
+});
+
 it("answers the saved clarification on the current assignment", async () => {
   const id = "goal-pursuit:slack";
   const assignment: AssignmentDetail["assignment"] = {
@@ -932,16 +970,20 @@ it("separates a saved change from its pending independent check when tool detail
   };
   vi.mocked(useDecision).mockReturnValue({} as ReturnType<typeof useDecision>);
   vi.spyOn(workApi, "assignment").mockResolvedValue(detail);
+  const onAskAssignment = vi.fn();
   render(
     <QueryClientProvider client={new QueryClient()}>
       <GoalDraftProvider>
-        <WorkAssignment id={id} onOpenGoal={vi.fn()} onOpenEvidence={vi.fn()} />
+        <WorkAssignment id={id} onOpenGoal={vi.fn()} onOpenEvidence={vi.fn()} onAskAssignment={onAskAssignment} />
       </GoalDraftProvider>
     </QueryClientProvider>,
   );
   const current = within(await screen.findByRole("region", { name: "Current step" }));
-  expect(current.getByText(detail.blocker!.reason)).toBeVisible();
-  expect(current.getByText(detail.blocker!.resolution)).toBeVisible();
+  const blocker = within(current.getByRole("region", { name: "Blocker" }));
+  expect(blocker.getByText(detail.blocker!.reason)).toBeVisible();
+  expect(blocker.getByText(detail.blocker!.resolution)).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Ask Fyralis about this assignment" }));
+  expect(onAskAssignment).toHaveBeenCalledWith(id, detail.assignment.title);
   expect(current.queryByRole("button", { name: "Resume verification" })).toBeNull();
   const completed = within(screen.getByRole("region", { name: "Completed" }));
   expect(completed.getByText("The approved change was saved.")).toBeVisible();

@@ -708,7 +708,6 @@ def compile_workflow(
                 )
     checks = {check.key: check for check in draft.preparation.checks}
     rules = {rule.key: rule for rule in draft.method.rules}
-    covered: set[str] = set()
     covered_checks: dict[str, set[str]] = {}
     check_profiles: dict[str, str] = {}
     verified_writes = set()
@@ -778,7 +777,6 @@ def compile_workflow(
                 "Declare reference-slot resource selectors for this independent check.",
             )
         else:
-            covered.add(coverage.rule_key)
             covered_checks.setdefault(coverage.rule_key, set()).add(coverage.check_key)
             if scoped_identity:
                 fixed_expectations[check.key] = profile.expected
@@ -849,8 +847,6 @@ def compile_workflow(
                     rule.description,
                     "Declare a requester decision with earlier result-basis steps and exact guarded steps.",
                 )
-            else:
-                covered.add(rule.key)
         elif rule.enforcement == "argument" and rule.target not in argument_targets:
             reject(
                 path,
@@ -879,13 +875,6 @@ def compile_workflow(
                 "unexpected_decision",
                 rule.description,
                 "Only a human_decision rule carries a decision requirement.",
-            )
-        if rule.key not in covered:
-            reject(
-                path,
-                "unchecked_rule",
-                "A material rule lacks independent verification coverage.",
-                "Map the rule to a completion check with an installed trusted profile.",
             )
 
     def rewrite(key: str, path: str) -> str:

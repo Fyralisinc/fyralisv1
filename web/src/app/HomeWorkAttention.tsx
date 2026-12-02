@@ -3,7 +3,7 @@ import { useInfiniteQuery, useQueries, useQuery } from "@tanstack/react-query";
 import { workApi } from "../api/work";
 import { operationApi } from "../api/capabilityRequests";
 import { ForwardIcon } from "./GoalVisuals";
-import { useAssignments } from "./WorkAssignment";
+import { assessmentStopped, useAssignments } from "./WorkAssignment";
 import { replyOwner, shortWorkTitle } from "./workPresentation";
 import { workResourceHref } from "../state/ui";
 import { SavedReplyLabel } from "./WorkReplyLabel";
@@ -28,11 +28,11 @@ export function HomeWorkAttention({
 }) {
   const [visible, setVisible] = useState(3);
   const assignments = useAssignments(active && workAvailable && !!actor);
-  const interrupted = assignments.isError || !workAvailable || !actor
+  const currentAssignments = assignments.isError || !workAvailable || !actor
     ? []
-    : assignments.data?.pages.flatMap((page) => page.items).filter(
-        (item) => item.next_action === "resume_verification",
-      ) ?? [];
+    : assignments.data?.pages.flatMap((page) => page.items) ?? [];
+  const interrupted = currentAssignments.filter((item) => item.next_action === "resume_verification");
+  const stopped = currentAssignments.filter((item) => item.current_goal && assessmentStopped(item));
   // Native Work.list is tenant AND principal scoped, not the set of all readable shared jobs.
   const waiting = useInfiniteQuery({
     queryKey: ["work-attention", actor, "waiting"],
@@ -114,7 +114,7 @@ export function HomeWorkAttention({
     onCountChange?.(count);
   }, [count, onCountChange]);
   if (!workAvailable && !providers.length) return null;
-  return (
+  const inputQueue = (
     <section
       className="home-operational-attention"
       aria-label="Work needing your input"
@@ -239,6 +239,29 @@ export function HomeWorkAttention({
         </button>
       )}
     </section>
+  );
+  return (
+    <>
+      {inputQueue}
+      {stopped.length > 0 && (
+        <section className="home-stopped-work" aria-label="Work that stopped">
+          <h2>Work that stopped</h2>
+          <ul>
+            {stopped.slice(0, 3).map((assignment) => (
+              <li key={assignment.assignment_id}>
+                <button className="home-stopped-link" onClick={() => onOpenWork(assignment.assignment_id)}>
+                  <span>
+                    <strong>{shortWorkTitle(assignment.title)}</strong>
+                    <span>Assessment stopped before approval.</span>
+                  </span>
+                  <ForwardIcon />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
   );
 }
 

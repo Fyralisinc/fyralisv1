@@ -1,4 +1,4 @@
-import { findAskSurface, getAskReturn, getAskSurface, queryAskSurface } from '../test/askSurface';
+import { openRecentConversation, findAskSurface, getAskReturn, getAskSurface, queryAskSurface } from '../test/askSurface';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
@@ -271,14 +271,14 @@ describe("respect the founder's writing and attention", () => {
       name: "Turn enterprise trials into customers",
     });
     await act(async () => complete());
-    await screen.findByRole("button", {name:/Return to conversation/});
+    await screen.findByRole("button", { name: "Conversations" });
     expect(queryAskSurface()).toBeNull();
     expect(
       screen.getByRole("heading", {
         name: "Turn enterprise trials into customers",
       }),
     ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: /Return to conversation/ }));
+    await openRecentConversation(user);
     expect(
       await findAskSurface(),
     ).toBeVisible();

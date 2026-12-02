@@ -190,36 +190,75 @@
   box-shadow: none;
 }
 
+.app-shell .workspace.home-goal-focus.has-inspector {
+  background: var(--surface);
+}
+
 .app-shell .workspace.home-goal-focus .inspector.goal-overview-workspace {
   max-width: var(--priority-width);
+  background: transparent;
+}
+
+.app-shell .home-goal-focus .goal-detail-toolbar {
+  min-height: 52px;
+  padding-block-end: 8px;
+  border-block-end: 1px solid var(--line);
+}
+
+.app-shell .inspector .goal-cohesion .goal-overview {
+  display: grid;
+  align-items: start;
+  gap: 24px;
+  padding-block: 32px;
+}
+
+.app-shell .inspector .goal-cohesion .goal-overview-content,
+.app-shell .inspector .goal-cohesion .goal-overview-work {
+  min-width: 0;
+}
+
+.app-shell .inspector .goal-cohesion .goal-overview-work:empty {
+  display: none;
+}
+
+.app-shell .inspector .goal-cohesion .goal-overview-work .goal-work-overview {
+  margin: 0;
 }
 
 .app-shell .inspector .founder-brief.goal-cohesion .brief-header {
-  margin-block: 15px 0;
+  margin: 0;
   padding: 0;
   border: 0;
   background: transparent;
 }
 
 .app-shell .inspector .goal-cohesion .goal-title-line h1 {
-  max-width: 28ch;
-  font-size: 2.875rem;
+  max-width: 29ch;
+  font-size: 2.625rem;
+  line-height: 1.1;
   text-wrap: balance;
 }
 
-.app-shell .inspector .goal-cohesion > .goal-purpose {
-  margin-block: 10px 0;
+.app-shell .inspector .goal-cohesion .goal-description {
+  margin-block: 20px 0;
+}
+
+.app-shell .inspector .goal-cohesion .goal-overview-content > .goal-purpose {
+  margin: 8px 0 0;
 }
 
 .app-shell .inspector .goal-cohesion .goal-working-view {
-  margin-block-start: 20px;
+  margin: 0;
   border-block-start: 1px solid var(--line);
-  padding-block-start: 22px;
+  padding-block-start: 24px;
 }
 
 .app-shell .inspector .goal-cohesion .goal-working-view > .brief-position {
   padding: 0;
-  border-block-start: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .app-shell .inspector .goal-cohesion .goal-check-icon[data-status="satisfied"] {
@@ -439,23 +478,9 @@
     }
   }
 
-  .app-shell .inspector .founder-brief.goal-cohesion:has(> .goal-purpose) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(12rem, 0.33fr);
-    column-gap: 28px;
-  }
-
-  .app-shell
-    .inspector
-    .founder-brief.goal-cohesion
-    > :not(.goal-purpose, .brief-header) {
-    grid-column: 1 / -1;
-  }
-
-  .app-shell .inspector .goal-cohesion > .goal-purpose {
-    grid-column: 2;
-    align-self: center;
-    margin: 12px 0 0;
+  .app-shell .inspector .goal-cohesion .goal-overview:has(.goal-overview-work .goal-work-overview) {
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
+    gap: 40px;
   }
 
   .app-shell .inspector .goal-purpose .goal-connection {
@@ -626,18 +651,22 @@
     padding-inline: 20px;
   }
 
-  .app-shell .inspector .founder-brief.goal-cohesion .brief-header {
-    margin-block: 7px 0;
+  .app-shell .inspector .goal-cohesion .goal-overview {
+    padding-block: 20px 24px;
+    gap: 16px;
   }
 
   .app-shell .inspector .goal-cohesion .goal-title-line h1 {
-    font-size: 2rem;
-    line-height: 1.1;
+    font-size: 1.75rem;
+    line-height: 1.13;
+  }
+
+  .app-shell .inspector .goal-cohesion .goal-description {
+    margin-block-start: 14px;
   }
 
   .app-shell .inspector .goal-cohesion .goal-working-view {
-    margin-block-start: 13px;
-    padding-block-start: 13px;
+    padding-block-start: 20px;
   }
 
   .app-shell .inspector .goal-cohesion .brief-goal-map {
@@ -990,7 +1019,7 @@
 }
 
 .app-shell .founder-home .home-focus-heading h1 {
-  font: 550 1.125rem/1.3 var(--font-body);
+  font: 600 var(--type-page-title)/1.25 var(--font-body);
   letter-spacing: -.02em;
 }
 

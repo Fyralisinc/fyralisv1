@@ -46,7 +46,7 @@ class ProductQuestionCoordinator:
         parent_request_id: str | None = None,
         message_reply_target: HumanReplyTarget | None = None,
         message_work_available: bool = False,
-        message_assignment: Literal["work", "pursue_goal", "assess_goal"] | None = None,
+        message_assignment: Literal["work", "pursue_goal", "assess_goal", "add_workflow"] | None = None,
         message_workflow_controls: tuple[WorkflowControlBinding, ...] = (),
         message_context: str | None = None,
         message_work_id: str | None = None,

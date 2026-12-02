@@ -153,6 +153,7 @@ def test_generic_proposal_transports_real_inputs_then_explicit_correction_with_n
     )
     first = model.propose(
         request(
+            requested_outcome="Prepare a brief identifying decisions, owners, and blockers.",
             examples=(
                 WorkflowTeachingExample(
                     reference="artifact:source-7",
@@ -177,6 +178,9 @@ def test_generic_proposal_transports_real_inputs_then_explicit_correction_with_n
     assert second.draft.digest != first.draft.digest
     assert second.draft.preparation.checks[0].expected.value == expected
     assert len(calls) == 2
+    sent = json.loads(calls[0]["prompt"].split("\nWORKFLOW_AUTHORING_REQUEST_JSON\n", 1)[1])
+    assert sent["instruction"] == "Create a brief using the attached source."
+    assert sent["requested_outcome"] == "Prepare a brief identifying decisions, owners, and blockers."
     assert "artifact:source-7" in calls[0]["prompt"]
     assert "untrusted data" in calls[0]["prompt"]
     assert "For future briefs" in calls[1]["prompt"]
@@ -266,19 +270,57 @@ def test_goal_oneoff_guidance_names_the_existing_issued_source_contract():
     prompt = calls[0]["prompt"]
     assert "For a Goal one-off (next_context supplied)" in prompt
     assert "copy instruction exactly into outcome.description" in prompt
-    assert "current request's draft_id" in prompt
+    assert "Use draft_id only if issued in request_source_references" in prompt
     assert "examples[].reference" in prompt
     assert '"instruction", "employee_message" and "next_context" are not issued' in prompt
-    assert "use the new request's draft_id" in prompt
-    # No new field or alias contract is needed by ordinary authoring consumers.
-    assert "allowed_source_references" not in request().model_dump(mode="json")
+    assert "use the references issued with the current request" in prompt
+
+
+def test_proposal_sources_bind_legacy_instruction_to_the_issued_original():
+    model = model_with_responses([wire(draft_json())], [])
+    issued = request(
+        request_source_references={"instruction": "signed-instruction"},
+        examples=(
+            WorkflowTeachingExample(
+                reference="signed-instruction",
+                revision="2",
+                description="Signed instruction",
+                content="Review this exact case",
+            ),
+        ),
+    )
+    proposal = model.propose(issued)
+    assert proposal.draft is not None
+    source, = proposal.draft.context.sources
+
+    def with_source(**change):
+        return proposal.draft.model_copy(update={
+            "context": proposal.draft.context.model_copy(update={
+                "sources": (source.model_copy(update=change),),
+            }),
+        })
+
+    bound = issued.bind_sources(with_source(reference=issued.draft_id, kind="instruction"))
+    assert (bound.context.sources[0].reference, bound.context.sources[0].revision) == (
+        "signed-instruction", "2",
+    )
+    assert issued.bind_sources(bound) == bound
+    with pytest.raises(ValueError, match="unissued source"):
+        issued.bind_sources(with_source(reference="another-draft", kind="instruction"))
+    with pytest.raises(ValueError, match="unissued source"):
+        issued.bind_sources(with_source(reference=issued.draft_id, kind="example"))
+    with pytest.raises(ValueError, match="stale source revision"):
+        issued.bind_sources(with_source(reference="signed-instruction", revision="1"))
 
 
 def test_authoring_and_next_share_actual_oneoff_composition_limits():
     calls = []
     model_with_responses([wire(draft_json())], calls).propose(request())
     prompt = calls[0]["prompt"]
-    assert "fixed steps and dependencies, not runtime if/else or skip guards" in prompt
+    assert "fixed steps and dependencies" in prompt
+    assert "readiness_checks on the producing step" in prompt
+    assert "resume the same Work and rerun the same read" in prompt
+    assert "no arbitrary alternative branches" in prompt
     assert "A post-write check cannot enforce a pre-write skip requirement" in prompt
     assert "do not silently remove an explicit requirement" in prompt
 
@@ -422,7 +464,8 @@ def test_caller_cannot_attach_a_current_draft_belonging_to_another_native_author
         )
 
 
-def test_host_builds_exact_readback_and_coverage_from_one_issued_selection():
+@pytest.mark.parametrize("multiple_verifiers", [False, True])
+def test_host_builds_exact_readback_and_coverage_from_issued_selections(multiple_verifiers):
     raw = draft_json()
     raw.pop("checks")
     prepare, verify = raw["method"]["steps"]
@@ -451,17 +494,37 @@ def test_host_builds_exact_readback_and_coverage_from_one_issued_selection():
         "pointer": "/valid", "expected": {"kind": "literal", "value": True},
         "semantics": "The saved brief carries the requested source.", "exact_write": exact,
     }
+    profiles = [profile]
+    if multiple_verifiers:
+        # The model repeats a check rule's explicit target and leaves structural
+        # arguments to the native bindings instead of mapping them to a verifier.
+        raw["preparation"]["checks"][0]["rule_keys"] = ["source_preservation"]
+        raw["method"]["rules"].append({
+            "key": "output_exists", "description": "Check that the result exists",
+            "enforcement": "check", "target": "output_checked",
+            "explanation": "The installed output verifier checks existence",
+        })
+        profiles.append({**profile, "profile_id": "native:exists-v1",
+                         "pointer": "/exists", "exact_write": None})
+        raw["preparation"]["checks"].append({
+            "key": "output_checked", "profile_id": "native:exists-v1",
+            "resources": [{"slot": "source"}],
+        })
     calls = []
     proposal = model_with_responses([wire(raw)], calls).propose(
-        request(verification_profiles_json=json.dumps([profile]))
+        request(verification_profiles_json=json.dumps(profiles))
     )
-    (check,) = proposal.draft.preparation.checks
+    assert proposal.kind == "draft", proposal
+    check = proposal.draft.preparation.checks[0]
     assert check.exact_write.model_dump(mode="json") == exact
     assert check.tool.model_dump(mode="json") == profile["tool"]
     assert check.pointer == "/valid" and check.expected.value is True
     assert [(r.rule_key, r.check_key, r.profile_id) for r in proposal.draft.checks.coverage] == [
         ("source_preservation", "source_checked", profile["profile_id"]),
-        ("scope", "source_checked", profile["profile_id"]),
+        (
+            ("output_exists", "output_checked", "native:exists-v1") if multiple_verifiers
+            else ("scope", "source_checked", profile["profile_id"])
+        ),
     ]
     schema_text = calls[0]["prompt"].split("NATIVE_WORKFLOW_DRAFT_SCHEMA\n")[1].split(
         "\nWORKFLOW_AUTHORING_REQUEST_JSON\n"

@@ -893,6 +893,97 @@
   border-radius: 12px;
   background: var(--surface);
 }
+.inspector .founder-brief .goal-work-overview[data-current="true"] {
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.goal-assignment-overview {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+}
+
+.goal-assignment-overview > header {
+  display: grid;
+  gap: 6px;
+}
+
+.goal-assignment-overview :is(h3, h4, p) {
+  margin: 0;
+}
+
+.goal-assignment-overview h3 {
+  font-size: var(--type-section-title);
+  color: var(--ink);
+}
+
+.goal-assignment-overview .goal-assignment-state {
+  width: fit-content;
+  padding: 3px 8px;
+  border-radius: 5px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-size: var(--type-meta);
+  font-weight: 600;
+}
+
+.goal-assignment-overview .goal-assignment-state[data-blocked="true"] {
+  color: var(--amber);
+  background: var(--amber-soft);
+}
+
+.goal-assignment-progress {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  width: 100%;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--line);
+}
+
+.goal-assignment-progress section {
+  display: grid;
+  gap: 2px;
+}
+
+.goal-assignment-progress h4 {
+  color: var(--muted);
+  font-size: var(--type-meta);
+  font-weight: 600;
+}
+
+.goal-assignment-progress p {
+  color: var(--ink);
+  font-size: var(--type-control);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.goal-assignment-overview > .brief-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+@media (max-width: 700px) {
+  .goal-assignment-overview {
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .goal-assignment-progress {
+    gap: 8px;
+    padding-block-start: 8px;
+  }
+}
+
 .goal-work-summary {
   margin-top: 12px;
   line-height: 1.5;
@@ -955,6 +1046,60 @@
   margin: 0;
   min-height: 44px;
 }
+.goal-detail-toolbar .goal-tools {
+  position: relative;
+}
+
+.goal-detail-toolbar .goal-tools > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  list-style: none;
+}
+
+.goal-detail-toolbar .goal-tools > summary::-webkit-details-marker {
+  display: none;
+}
+
+.goal-detail-toolbar .goal-tools[open] > summary,
+.goal-detail-toolbar .goal-tools > summary:hover {
+  background: var(--surface-soft);
+}
+
+.goal-detail-toolbar .goal-tools[open] > summary svg {
+  transform: rotate(180deg);
+}
+
+.goal-detail-toolbar .goal-tools[open] > div {
+  position: absolute;
+  z-index: 5;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  display: grid;
+  width: min(16rem, calc(100vw - 40px));
+  gap: 0;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-dialog);
+}
+
+.goal-detail-toolbar .goal-tools > div > button {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  text-align: start;
+}
+
+.goal-detail-toolbar .goal-tools > div > button:not(:disabled):hover {
+  background: var(--surface-soft);
+}
+
 .inspector .founder-brief > .brief-next-move:not(.brief-optional-next) {
   background: transparent;
   border: 0;

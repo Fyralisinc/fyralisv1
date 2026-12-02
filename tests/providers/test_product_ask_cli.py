@@ -46,6 +46,17 @@ def test_current_cli_product_producer_is_classified_with_its_executable_proof():
     assert "tests/providers/test_product_ask_cli.py" in FAMILIES["product_ask_cli"]["proof"]
 
 
+@pytest.mark.parametrize("state_composition", [False, True])
+def test_work_capable_ask_explains_the_work_handoff(state_composition):
+    request = turn("Can you complete a task I give you?").model_copy(update={
+        "question_work_available": True,
+        "question_state_composition": state_composition,
+    })
+    prompt = ProductAskCliProvider(CodexCliConfig()).render_prompt(request)
+    assert "Ask can start Work in this conversation" in prompt
+    assert "records, read-only." not in prompt and "You operate read-only." not in prompt
+
+
 def output(command, wire, callbacks):
     Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(wire))
     callbacks["diagnostic_sink"](

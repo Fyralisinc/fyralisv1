@@ -135,6 +135,9 @@ def test_cancel_guard_reaches_dispatch_boundary():
 
 
 def test_exact_readback_rejects_wrong_identity_account_and_superseded_attempt():
+    from datetime import timedelta
+
+    from fyralis.execution.decisions import DecisionPrompt, DecisionReceipt
     from fyralis.execution.preparation_contracts import ExactWriteReadback, ReadbackField
     from fyralis.execution.runner import completion_satisfied
     from fyralis.foundation import AccessLabel
@@ -166,6 +169,24 @@ def test_exact_readback_rejects_wrong_identity_account_and_superseded_attempt():
     )
     verified = basis.model_copy(update={"invocations": (original, verify), "results": (saved, seen)})
     assert completion_satisfied(verified, (verify.command_id,))
+    discarded = original.model_copy(update={"command_id": "discarded-before-approval"})
+    revision = DecisionReceipt(
+        prompt=DecisionPrompt(
+            requirement_id="approval", basis_digest="a"*64, result_commands=("evidence",),
+            step_key="deliver", action=discarded, expires_at=NOW + timedelta(minutes=1),
+        ),
+        choice="revise", actor_id=P.principal_id, command_id="revise", decided_at=NOW,
+    )
+    resumed = verified.model_copy(update={
+        "invocations": (original, discarded, verify), "decision_receipts": (revision,),
+    })
+    assert completion_satisfied(resumed, (verify.command_id,))
+    assert not completion_satisfied(resumed.model_copy(update={
+        "decision_receipts": (revision, revision.model_copy(update={"choice": "approve"})),
+    }), (verify.command_id,))
+    assert not completion_satisfied(resumed.model_copy(update={
+        "pending": discarded,
+    }), (verify.command_id,))
     latest = verify.model_copy(update={"command_id": "verify-again"})
     different = seen.model_copy(update={
         "command_id": latest.command_id,

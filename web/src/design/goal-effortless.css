@@ -41,6 +41,24 @@
   margin-block: 4px 0;
 }
 
+.app-shell .inspector .goal-cohesion .goal-description-details {
+  margin-block-start: 4px;
+}
+
+.app-shell .inspector .goal-cohesion .goal-description-details summary {
+  display: list-item;
+  min-height: 44px;
+  align-content: center;
+  width: fit-content;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: var(--type-control);
+}
+
+.app-shell .inspector .goal-cohesion .goal-description-details[open] .goal-reading-points {
+  margin-block: 0 8px;
+}
+
 .app-shell .workspace.home-goal-focus .inspector.goal-overview-workspace {
   max-width: 1072px;
   padding-top: 12px;
@@ -78,7 +96,6 @@
   padding: 12px 0 16px;
   margin: 0;
   border: 0;
-  border-top: 1px solid var(--line);
   border-radius: 0;
   background: transparent;
 }

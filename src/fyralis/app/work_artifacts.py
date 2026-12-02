@@ -100,6 +100,7 @@ class WorkArtifactService:
         offset: int = 0,
         limit: int = 100,
         *,
+        query: str = "",
         later_created_artifacts: tuple[ArtifactRef, ...] = (),
     ) -> ArtifactIndex:
         if offset < 0 or not 1 <= limit <= 100:
@@ -113,14 +114,18 @@ class WorkArtifactService:
                 head = self._head(root, ref.artifact_id)
                 if head is not None and self._base(head) == self._base(ref):
                     omitted.add(_key(ref.artifact_id) + ".json")
-        paths = sorted(path for path in folder.glob("*.json") if path.name not in omitted)
+        if query:
+            target = folder / (_key(query) + ".json")
+            paths = [target] if target.exists() and target.name not in omitted else []
+        else:
+            paths = sorted(path for path in folder.glob("*.json") if path.name not in omitted)
         selected = paths[offset : offset + limit]
         refs = []
         for path in selected:
             self._safe_managed(path)
             ref = ArtifactRef.model_validate_json(path.read_bytes())
-            if ref.resource_id != resource_id:
-                raise PermissionError("Artifact head resource changed")
+            if ref.resource_id != resource_id or (query and ref.artifact_id != query):
+                raise PermissionError("Artifact head identity changed")
             self.manifest(principal, ref)
             refs.append(ref)
         end = offset + len(selected)

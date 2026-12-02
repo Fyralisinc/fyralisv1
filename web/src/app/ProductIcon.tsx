@@ -8,6 +8,7 @@ const paths = {
   close: "m6 6 12 12M18 6 6 18",
   back: "M19 12H5m6-6-6 6 6 6",
   forward: "M5 12h14m-6-6 6 6-6 6",
+  chevron: "m6 9 6 6 6-6",
   external: "m6 18 12-12M7 6h11v11",
   history: "M4 6v5h5M4 11a8 8 0 1 1 2 7M12 7v5l3 2",
   document: "M14 3H6v18h12V7l-4-4v5h4M9 12h6M9 16h6",

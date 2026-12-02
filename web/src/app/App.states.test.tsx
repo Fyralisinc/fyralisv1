@@ -1,4 +1,4 @@
-import { getAskReturn } from '../test/askSurface';
+import { openRecentConversation, getAskReturn } from '../test/askSurface';
 import { findAskSurface, getAskSurface, queryAskSurface } from '../test/askSurface';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -338,9 +338,9 @@ describe("Fyralis product state handling", () => {
       });
       await screen.findByText(new RegExp(message));
       expect(
-        screen.getByRole("button", { name: /Return to conversation/ }),
+        await screen.findByRole("button", { name: "Conversations" }),
       ).toBeVisible();
-      await user.click(screen.getByRole("button",{name:/Return to conversation/}));
+      await openRecentConversation(user);
       expect(await screen.findByRole("button",{name:"Read your saved report"})).toBeVisible();
       await user.click(getAskReturn(/^← /));
     }
@@ -356,7 +356,7 @@ describe("Fyralis product state handling", () => {
     expect(
       screen.getByRole("region", { name: "Where things stand" }),
     ).toHaveTextContent(focus.gap.brief?.position ?? focus.gap.text ?? "");
-    fireEvent.click(screen.getByRole("button", { name: /Return to conversation/ }));
+    await openRecentConversation(user);
     expect(
       await within(await findAskSurface()).findByText("The earlier interpretation must be checked."),
     ).toBeVisible();

@@ -124,11 +124,26 @@ def _check_witness(
                 }
             ):
                 return False  # A newer observation of this exact lookup owns verification.
+        revised = {
+            receipt.prompt.action.command_id for receipt in frame.decision_receipts
+            if receipt.choice == "revise"
+        }
+        approved = {
+            receipt.prompt.action.command_id for receipt in frame.decision_receipts
+            if receipt.choice == "approve"
+        }
+        discarded = revised - approved
         for order in range(len(frame.invocations) - 1, -1, -1):
             writer = frame.invocations[order]
             if writer.tool != check.exact_write.write_tool:
                 continue
             saved = receipts.get(writer.command_id)
+            if (
+                saved is None and writer.command_id in discarded
+                and (frame.pending is None or frame.pending.command_id != writer.command_id)
+            ):
+                # A proposal sent back for revision never superseded the confirmed effect.
+                continue
             if (
                 saved is None or saved.tool != writer.tool
                 or saved.status != "completed" or saved.data_json is None
@@ -400,6 +415,9 @@ class WorkRunner:
         self.dispatcher, self.model, self.clock = dispatcher, model, clock or SystemClock()
         self.action_decision: Callable[[PrincipalContext, WorkFrame], WorkWait | None] | None = None
         self.is_deferred_wait: Callable[[WorkFrame, WorkWait, str], bool] = lambda *_: False
+        self.settle_deferred_status: Callable[[WorkFrame, ToolResult], WorkFrame] = (
+            lambda frame, _: frame
+        )
         self.resolve_external_wait: Callable[
             [PrincipalContext, WorkFrame, WorkWait], WorkWait | None
         ] = lambda *_: None
@@ -671,6 +689,7 @@ class WorkRunner:
             invocation, references = self._prepare_invocation(
                 principal, frame, read.step_key, read.invocation, read.input_references
             )
+            self._reject_repeated_read(frame, read.step_key, invocation)
             if invocation.command_id in used:
                 raise ToolRejected("parallel_identity", "Use separate command identities for new reads.")
             used.add(invocation.command_id)
@@ -687,6 +706,30 @@ class WorkRunner:
             "invocation_steps": steps,
             "invocation_sources": sources,
         }
+
+    @staticmethod
+    def _reject_repeated_read(
+        frame: WorkFrame, step: str | None, invocation: ToolInvocation
+    ) -> None:
+        prior = next(
+            (
+                item for item in reversed(frame.invocations)
+                if item.tool == invocation.tool
+                and frame.invocation_steps.get(item.command_id) == step
+            ),
+            None,
+        )
+        if prior is None or prior.arguments_json != invocation.arguments_json:
+            return
+        result = next((item for item in frame.results if item.command_id == prior.command_id), None)
+        if (
+            result is not None and result.status == "rejected" and result.feedback is not None
+            and result.feedback.code in {"invalid_arguments", "invalid_payload"}
+        ):
+            raise ToolRejected(
+                "repeated_invalid_input",
+                f"{invocation.tool.tool_id} repeated an invalid input. {result.feedback.message}",
+            )
 
     def context(self, principal: PrincipalContext, frame: WorkFrame) -> WorkContext:
         from fyralis.providers.pursuit_dispatch import allowance_view
@@ -930,6 +973,10 @@ class WorkRunner:
                 changes["inspection_reads"] = ()
             except (ToolRejected, PermissionError, ValueError) as error:
                 changes["messages"] = (*frame.messages, "Correct the parallel reads: " + str(error))
+                if isinstance(error, ToolRejected) and error.feedback.code in {
+                    "repeated_invalid_input", "named_artifact_missing",
+                }:
+                    changes["status"] = "needs_attention"
         elif decision.kind == "invoke":
             assert decision.invocation is not None
             try:
@@ -938,6 +985,8 @@ class WorkRunner:
                     principal, frame, decision.step_key, decision.invocation, decision.input_references
                 )
                 write_connection = self.dispatcher.write_connection(principal, invocation.tool)
+                if write_connection is None:
+                    self._reject_repeated_read(frame, decision.step_key, invocation)
             except (ToolRejected, PermissionError, ValueError) as error:
                 feedback = "Correct the typed step input: " + str(error)
                 if isinstance(error, ToolRejected) and error.feedback.code in {
@@ -957,6 +1006,13 @@ class WorkRunner:
                         })
                 return frame.model_copy(update={
                     "phase": "idle",
+                    "status": (
+                        "needs_attention"
+                        if isinstance(error, ToolRejected) and error.feedback.code in {
+                            "repeated_invalid_input", "named_artifact_missing",
+                        }
+                        else frame.status
+                    ),
                     "messages": (*frame.messages, feedback),
                 })
             if invocation.tool not in {t.tool for t in self._catalog(principal, frame)}:
@@ -1086,6 +1142,21 @@ class WorkRunner:
                         **frame.deferred_waits,
                         decision.step_key: decision.wait,
                     }
+            elif (
+                decision.wait.reason == "human_decision"
+                and decision.wait.native_decision_id is None
+                and any(
+                    decision.step_key in rule.guarded_steps
+                    for rule in frame.request.decision_requirements
+                )
+            ):
+                feedback = (
+                    "Propose the exact admitted action with kind=invoke for this guarded step. "
+                    "Work will ask the requester to approve the action before dispatch."
+                )
+                changes["messages"] = (*frame.messages, feedback)
+                if frame.messages and frame.messages[-1] == feedback:
+                    changes["status"] = "needs_attention"
             elif frame.request.goal_step is not None and decision.wait.reason == "external_event":
                 wait = self.resolve_external_wait(principal, frame, decision.wait)
                 if wait is None:
@@ -1365,7 +1436,10 @@ class WorkRunner:
             return connection_hold(result.feedback.message)
         if uncertain:
             result = preserve_unresolved_readback(result)
-        settled = self.settle_tool_result(frame, result)
+        # Parallel reads are settled once on the leased frame in WorkService.
+        settled = (
+            settle_result(frame, result) if parallel_read else self.settle_tool_result(frame, result)
+        )
         if result.status == "uncertain":
             return settled.model_copy(update={"status": "needs_attention"})
         if result.feedback is not None and result.feedback.code == "write_disconnected_before_send":
@@ -1398,7 +1472,7 @@ class WorkRunner:
         invocation = next((i for i in frame.invocations if i.command_id == result.command_id), None)
         key = self.dispatcher.live_observation_key(invocation) if invocation is not None else None
         if key is None:
-            return settled
+            return self.settle_deferred_status(settled, result)
         # A new snapshot replaces an earlier snapshot in the same step. A separate
         # before/after step can still cite its own observation as historical evidence.
         step = frame.invocation_steps.get(result.command_id)
@@ -1412,7 +1486,9 @@ class WorkRunner:
             and frame.invocation_steps.get(item.command_id) == step
             and self.dispatcher.live_observation_key(item) == key
         }
-        return self.invalidate_observations(settled, previous) if previous else settled
+        if previous:
+            settled = self.invalidate_observations(settled, previous)
+        return self.settle_deferred_status(settled, result)
 
     @staticmethod
     def invalidate_observations(frame: WorkFrame, stale_commands: set[str]) -> WorkFrame:

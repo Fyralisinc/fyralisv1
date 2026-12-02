@@ -801,6 +801,7 @@ export interface WorkFrame {
   request: {
     command_id: string;
     outcome: string;
+    resource_ids?: string[];
     planning_required?: boolean;
     goal_id?: string | null;
     goal_version?: string | null;

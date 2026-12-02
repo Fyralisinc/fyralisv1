@@ -181,7 +181,8 @@ def test_goal_conversation_directive_reaches_native_work_admission(goal_company,
             replay = client.submit(directive)
             assert replay["message_receipt"]["goal_pursuit"]["pursuit_id"] == assignment_id
         else:
-            assert receipt["work_proposal"]["status"] == "not_authorized"
+            assert receipt["work_proposal"]["status"] == "denied"
+            assert "workspace administrator" in receipt["work_proposal"]["message"]
             assert "goal_pursuit" not in receipt
             assert not rows
             assert service.pursuits.find(principal, goal.goal_id, goal.version_id) is None
@@ -197,6 +198,65 @@ def test_goal_conversation_directive_reaches_native_work_admission(goal_company,
 def test_goal_conversation_command_requires_a_direct_selected_goal_instruction(text):
     request = ProductAskRequest(question=text, message_text=text, goal_id="goal:current")
     assert request.assignment() is None
+
+
+@pytest.mark.parametrize(("suffix", "start"), [
+    (".", False),
+    (" and get to work on it.", True),
+    (" but do not start working on it.", False),
+    (" and start working on it tomorrow.", False),
+])
+def test_ordinary_ask_declares_and_optionally_pursues_one_goal(
+    goal_company, monkeypatch, suffix, start,
+):
+    runtime, host, principal, original, service, seed, _ = goal_company
+    owner = original.owner_object_id
+    policy = GoalHostPolicy(
+        principal=principal, actor_object_id=seed.actor.object_id,
+        product_goal_owner_object_ids=frozenset({owner}),
+        declaration_owner_object_ids=frozenset({owner}),
+    )
+    runtime.goal_graphs._reader_authorizer = policy.product_goal_authorizer
+    host.source_guard = lambda: None
+    outcome = "bring Line 2's bearing shortage down to zero"
+    text = "Could you add a goal to " + outcome + suffix
+    turns = []
+
+    def interpret(turn):
+        assert turn.question_user_message == text
+        turns.append(text)
+        return SemanticTurnResponse(calls=(AnswerCall(
+            segments=(AnswerSegment(text="I understand the request.", factual=False),),
+            coverage_statement="Controlled Goal declaration.",
+            message_interpretation=MessageInterpretation.model_validate({
+                "create_record": {
+                    "kind": "goal", "passage": text, "desired_state": outcome, "pursue": True,
+                },
+            }),
+        ),))
+
+    monkeypatch.setattr(runtime.semantic_loop, "_model", SimpleNamespace(deliberate=interpret))
+    client = ExplicitClient(SimpleNamespace(runtime=runtime, host=host), policy)
+    try:
+        request = {"request_id": "create-from-ordinary-ask", "thread_id": "plain-ask",
+                   "question": text, "message_text": text}
+        first = client.submit(request)
+        receipt = first["message_receipt"]
+        goal_id = receipt["created_goal_id"]
+        assert receipt["visual_result"] == {"type": "goal_focus", "goal_id": goal_id}
+        assert runtime.goal_gaps.read_goal(principal, goal_id).desired_state == outcome
+        rows = client.call("GET", "/work/assignments")["items"]
+        if start:
+            saved = service.read_pursuit(principal, receipt["goal_pursuit"]["pursuit_id"])
+            assert saved.goal_id == goal_id and saved.instruction == text
+            assert [row["assignment_id"] for row in rows] == [saved.pursuit_id]
+        else:
+            assert not rows and "goal_pursuit" not in receipt
+        assert client.submit(request)["message_receipt"] == receipt
+        assert client.call("GET", "/ask/" + first["conversation_id"])["message_receipt"] == receipt
+        assert turns == [text]
+    finally:
+        client.close()
 
 
 @pytest.mark.parametrize(("message", "passage", "outcome"), [
@@ -273,7 +333,7 @@ def test_goal_conversation_interprets_delegation_before_native_admission(
         else:
             assert result["answer"] == "Your Goal request status is below."
             if outcome == "unauthorized":
-                assert receipt["work_proposal"]["status"] == "not_authorized"
+                assert receipt["work_proposal"]["status"] == "denied"
             else:
                 assert "direct instruction" in receipt["action_message"]
             assert "goal_pursuit" not in receipt
@@ -283,6 +343,115 @@ def test_goal_conversation_interprets_delegation_before_native_admission(
         assert replay["message_receipt"] == reopened["message_receipt"] == receipt
         assert replay["answer"] == reopened["answer"] == result["answer"]
         assert turns == [message]
+    finally:
+        client.close()
+
+
+def test_goal_start_condition_and_correction_use_one_signed_thread(goal_company):
+    runtime, host, principal, goal, _, seed, _ = goal_company
+    policy = GoalHostPolicy(principal=principal, actor_object_id=seed.actor.object_id,
+                            product_goal_owner_object_ids=frozenset({goal.owner_object_id}))
+    runtime.goal_graphs._reader_authorizer = policy.product_goal_authorizer
+    host.source_guard = lambda: None
+    client = ExplicitClient(SimpleNamespace(runtime=runtime, host=host), policy)
+    try:
+        message = "Complete this goal tomorrow. Do not start today."
+        scope = {"goal_id": goal.goal_id, "thread_id": "deferred-goal"}
+        reply = client.submit({
+            **scope, "request_id": "wait-to-start", "question": message, "message_text": message,
+        })
+        assert reply["semantic_calls"] == 0
+        assert reply["message_receipt"]["work_proposal"]["status"] == "needs_clarification"
+        assert "start condition" in reply["message_receipt"]["work_proposal"]["message"]
+        assert client.call("GET", "/work/assignments")["items"] == []
+
+        message = "Complete this goal."
+        request = {
+            **scope, "request_id": "start-now", "parent_request_id": reply["conversation_id"],
+            "question": message, "message_text": message,
+        }
+        started = client.submit(request)
+        pursuit_id = started["message_receipt"]["goal_pursuit"]["pursuit_id"]
+        assert client.submit(request)["message_receipt"]["goal_pursuit"]["pursuit_id"] == pursuit_id
+        assert [item["assignment_id"] for item in client.call("GET", "/work/assignments")["items"]] == [pursuit_id]
+    finally:
+        client.close()
+
+
+def test_saved_goal_link_survives_reauthorization_of_old_prose(goal_company, monkeypatch):
+    from fyralis.answering import QuestionNotAnswered
+
+    runtime, host, principal, goal, _, seed, _ = goal_company
+    policy = GoalHostPolicy(principal=principal, actor_object_id=seed.actor.object_id,
+                            product_goal_owner_object_ids=frozenset({goal.owner_object_id}))
+    runtime.goal_graphs._reader_authorizer = policy.product_goal_authorizer
+    host.source_guard = lambda: None
+    message = "Please see this through and get it across the finish line."
+    monkeypatch.setattr(runtime.semantic_loop, "_model", SimpleNamespace(
+        deliberate=lambda *_: SemanticTurnResponse(calls=(AnswerCall(
+            segments=(AnswerSegment(text="I will pursue this.", factual=False),),
+            coverage_statement="Controlled response.",
+            message_interpretation=MessageInterpretation(work_outcome=message, work_passage=message,
+                                                         work_kind="execute", complete_goal=True),
+        ),)),
+    ))
+    client = ExplicitClient(SimpleNamespace(runtime=runtime, host=host), policy)
+    try:
+        reply = client.submit({
+            "request_id": "pursue-goal-for-reopen", "thread_id": "older-prose",
+            "goal_id": goal.goal_id, "question": message, "message_text": message,
+        })
+        pursuit = reply["message_receipt"]["goal_pursuit"]
+        read_answer = runtime.answering.product_requests.answer
+
+        def inaccessible_answer(service, who, row):
+            if row["request_id"] == reply["conversation_id"]:
+                raise QuestionNotAnswered("Controlled inability to reauthorize saved prose")
+            return read_answer(service, who, row)
+
+        monkeypatch.setattr(runtime.answering.product_requests, "answer", inaccessible_answer)
+    finally:
+        client.close()
+    fresh = ExplicitClient(SimpleNamespace(runtime=runtime, host=host), policy)
+    try:
+        saved = fresh.call("GET", "/ask/threads/older-prose")["messages"][-1]
+        assert saved["saved_reply_unavailable"] is True and not saved["segments"]
+        assert saved["message_receipt"]["goal_pursuit"]["pursuit_id"] == pursuit["pursuit_id"]
+        detail = fresh.call("GET", "/work/assignments/" + pursuit["pursuit_id"])
+        assert detail["assignment"]["pursuit_id"] == pursuit["pursuit_id"]
+    finally:
+        fresh.close()
+
+
+@pytest.mark.parametrize("message", ['text Simanta on Slack saying "test"',
+                                     'Ping Simanta on Slack with "test"',
+                                     'DM Simanta "test" on Slack'])
+def test_slack_status_comes_from_native_receipt(goal_company, monkeypatch, message):
+    runtime, host, principal, goal, _, seed, _ = goal_company
+    policy = GoalHostPolicy(principal=principal, actor_object_id=seed.actor.object_id,
+                            product_goal_owner_object_ids=frozenset({goal.owner_object_id}))
+    host.source_guard = lambda: None
+    monkeypatch.setattr(runtime.semantic_loop, "_model", SimpleNamespace(
+        deliberate=lambda *_: SemanticTurnResponse(calls=(AnswerCall(
+            segments=(AnswerSegment(text="I sent the Slack message.", factual=False),),
+            coverage_statement="Controlled response.",
+            message_interpretation=MessageInterpretation(work_outcome=message,
+                                                         work_passage=message, work_kind="execute"),
+        ),)),
+    ))
+    client = ExplicitClient(SimpleNamespace(runtime=runtime, host=host), policy)
+    try:
+        reply = client.submit({
+            "request_id": "blocked-slack", "thread_id": "slack-thread",
+            "question": message, "message_text": message,
+        })
+        reopened = client.call("GET", "/ask/threads/slack-thread")["messages"][-1]
+        for result in (reply, reopened):
+            assert result["answer"] == "Work could not start."
+            proposal = result["message_receipt"]["work_proposal"]
+            assert proposal["status"] == "unavailable"
+            assert proposal["message"] == "Slack sending is unavailable in this workspace for your account."
+        assert client.call("GET", "/work/assignments")["items"] == []
     finally:
         client.close()
 

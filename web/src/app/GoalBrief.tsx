@@ -1476,6 +1476,7 @@ export function GoalBrief({
 
   const outcomeSentences = recordSentences(goal.desired_state);
   const outcome = outcomeSentences[0] ?? goal.desired_state;
+  const successDetails = outcomeSentences.slice(1).join(" ");
   const sameOutcome =
     title
       .trim()
@@ -1502,9 +1503,12 @@ export function GoalBrief({
         >
           <h2 id={`${positionId}-success`}>What success looks like</h2>
           {!sameOutcome && <p data-ask-passage>{outcome}</p>}
-          {outcomeSentences.length > 1 && (
-            <GoalReadingPoints text={outcomeSentences.slice(1).join(" ")} />
-          )}
+          {successDetails.length > 180 ? (
+            <details className="goal-description-details">
+              <summary>Full success criteria</summary>
+              <GoalReadingPoints text={successDetails} />
+            </details>
+          ) : successDetails && <GoalReadingPoints text={successDetails} />}
         </section>
       )}
       {focus && !loading && !failed && <RequirementRecovery goal={goal} conditions={conditions}
@@ -1587,8 +1591,15 @@ export function GoalBrief({
       data-goal-reading-id={goal.goal_id}
       ref={briefRef}
     >
-      {header}
-      {purpose}
+      <div className="goal-overview">
+        <div className="goal-overview-content">
+          {header}
+          {purpose}
+        </div>
+        {!personalRequest && (!nextMove || stale) && assignment && (
+          <div className="goal-overview-work">{assignment}</div>
+        )}
+      </div>
       {resumeNotice && (
         <p role="status" className="goal-attention-changed">
           {resumeNotice}
@@ -1824,7 +1835,7 @@ export function GoalBrief({
           </section>
         )}
 
-        {(!nextMove || personalRequest || stale) && assignment}
+        {personalRequest && assignment}
 
         <div className="brief-goal-map brief-cohesive-progress">
           {(hasAssessment ||

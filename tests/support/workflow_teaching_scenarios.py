@@ -14,6 +14,8 @@ import json
 import re
 from pathlib import Path
 
+from pydantic import JsonValue
+
 from fyralis.app.workflow_authoring import WorkflowCommand
 from fyralis.app.workflow_qualification import (
     WorkflowQualificationReader,
@@ -22,7 +24,11 @@ from fyralis.app.workflow_qualification import (
 )
 from fyralis.execution import WorkDecision, WorkPlan, WorkPlanStep
 from fyralis.execution.contracts import InvocationInputReference
-from fyralis.execution.preparation_contracts import AskPreparationContext, PreparationCommand
+from fyralis.execution.preparation_contracts import (
+    AskPreparationContext,
+    PreparationCommand,
+    SlotValue,
+)
 from fyralis.execution.workflow_authoring import (
     WorkflowApplicabilityReason,
     WorkflowDraft,
@@ -30,7 +36,7 @@ from fyralis.execution.workflow_authoring import (
 )
 from fyralis.product.artifacts import ArtifactUpload
 from fyralis.providers.workflow_authoring import WorkflowAuthoringProposal
-from fyralis.tools import ArtifactRef, ToolInvocation, canonical_json
+from fyralis.tools import ArtifactRef, ToolInvocation, ToolRef, canonical_json
 
 FIXTURES = Path(__file__).parents[1] / "fixtures/workflow_teaching"
 
@@ -67,6 +73,17 @@ SE,QE,1,8,3,kg
 SF,QF,1,7,3,kg
 SG,QG,1,4,0,kg
 """
+REUSE_ORDERS = b"""order_id,line_id,ordered_quantity,unit,due_at
+UA,1,11,kg,2026-10-28T12:00:00+00:00
+UB,1,6,kg,
+UC,1,9,kg,2026-10-29T19:00:00+00:00
+"""
+REUSE_RECEIPTS = b"""receipt_id,order_id,line_id,received_quantity,accepted_quantity,unit
+TA1,UA,1,6,2,kg
+TA2,UA,1,5,3,kg
+TB,UB,1,6,1,kg
+TC,UC,1,9,4,kg
+"""
 LABELS = {
     "purchase-orders.csv": {
         "PA": ("4", "6", "overdue", "true"),
@@ -83,6 +100,11 @@ LABELS = {
         "QE": ("3", "5", "pending", "false"),
         "QF": ("3", "4", "pending", "false"),
         "QG": ("0", "4", "overdue", "true"),
+    },
+    "reuse-orders.csv": {
+        "UA": ("5", "6", "overdue", "true"),
+        "UB": ("1", "5", "unknown", "false"),
+        "UC": ("4", "5", "pending", "false"),
     },
 }
 
@@ -550,6 +572,48 @@ class GenericWorkModel:
         )
 
 
+def supplier_case_values(
+    draft: WorkflowDraft,
+    reviewed: dict[str, JsonValue],
+    *,
+    orders: str,
+    receipts: str,
+    output: str,
+) -> dict[str, JsonValue]:
+    """Replace the three case files through the reviewed reconciliation bindings."""
+    reconcile = ToolRef(tool_id="table.reconcile", version=1)
+    (step,) = (step.key for step in draft.method.steps if reconcile in step.tools)
+
+    def slot(step_key: str, tool: ToolRef, pointer: str) -> str:
+        (argument,) = (
+            argument
+            for argument in draft.preparation.slot_arguments
+            if (argument.target_step, argument.target_tool, argument.argument_pointer)
+            == (step_key, tool, pointer)
+        )
+        assert isinstance(argument.source, SlotValue), f"{pointer} must be a reviewed input"
+        return argument.source.slot
+
+    def source_slot(pointer: str) -> str:
+        (handoff,) = (
+            handoff
+            for handoff in draft.preparation.handoffs
+            if (handoff.target_step, handoff.target_tool, handoff.argument_pointer)
+            == (step, reconcile, pointer)
+        )
+        return slot(handoff.source_step, handoff.source_tool, "/artifact_id")
+
+    values = {
+        slot.key: reviewed[slot.key] for slot in draft.preparation.slots if slot.key in reviewed
+    }
+    return {
+        **values,
+        source_slot("/orders"): orders,
+        source_slot("/receipts"): receipts,
+        slot(step, reconcile, "/output_id"): output,
+    }
+
+
 def independent_supplier_review(host, principal, frame):
     invocation = next(item for item in frame.invocations if item.tool.tool_id == "table.reconcile")
     args = json.loads(invocation.arguments_json)
@@ -614,12 +678,13 @@ class FixtureQualifier:
             ),
             outcome=frame.draft.outcome.description,
             context=AskPreparationContext(question_run_id=key),
-            values={
-                **frame.command.values,
-                "orders_file": "qualification-orders.csv",
-                "receipts_file": "qualification-receipts.csv",
-                "output": key + ":audit.csv",
-            },
+            values=supplier_case_values(
+                frame.draft,
+                frame.command.values,
+                orders="qualification-orders.csv",
+                receipts="qualification-receipts.csv",
+                output=key + ":audit.csv",
+            ),
         )
         case = self.service.begin(principal, command)
         self.proposer.qualification_drafts[case["authoring_id"]] = frame.draft

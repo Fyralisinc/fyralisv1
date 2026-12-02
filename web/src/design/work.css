@@ -19,6 +19,12 @@
   gap: 24px;
   margin-bottom: 12px;
 }
+.work-heading-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .work-heading .eyebrow {
   margin: 0 0 8px;
 }
@@ -212,6 +218,35 @@
   color: var(--muted);
   font-size: var(--type-reading);
   line-height: 1.55;
+}
+
+.assignment-blocker {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 68ch;
+  padding-block-start: 0.625rem;
+  border-block-start: 1px solid var(--line);
+  line-height: 1.55;
+}
+
+.assignment-blocker h3,
+.assignment-blocker p {
+  margin: 0;
+}
+
+.assignment-blocker h3 {
+  font-size: var(--type-control);
+  font-weight: 600;
+}
+
+.assignment-blocker p {
+  font-size: var(--type-reading);
+}
+
+.assignment-ask {
+  justify-self: start;
+  min-height: 44px;
+  margin-block-start: 0.5rem;
 }
 
 .assignment-proposal {

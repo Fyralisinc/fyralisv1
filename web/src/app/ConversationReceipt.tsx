@@ -54,6 +54,7 @@ export function ConversationReceipt({
   const current = recovered ?? answer;
   const pursuit = current.goal_pursuit ?? current.message_receipt?.goal_pursuit;
   const report = current.message_receipt?.report;
+  const workProposal = current.message_receipt?.work_proposal;
   const action = showActions ? current.proposed_action : undefined;
   const actionMessage = showActions
     ? current.message_receipt?.action_message
@@ -83,7 +84,7 @@ export function ConversationReceipt({
     !current.message_receipt?.workflow &&
     !current.work &&
     !current.message_receipt?.work &&
-    !current.message_receipt?.work_proposal &&
+    !workProposal &&
     !report &&
     !action &&
     !actionMessage &&
@@ -115,10 +116,10 @@ export function ConversationReceipt({
           <WorkReceipt initial={(current.work ?? current.message_receipt?.work)!} />
         </>
       )}
-      {current.message_receipt?.work_proposal && (
-        <section aria-label="Prepared work">
-          <p>{current.message_receipt.work_proposal.outcome}</p>
-          <p>{current.message_receipt.work_proposal.message}</p>
+      {workProposal && (
+        <section aria-label="Work could not start">
+          <p><strong>Work could not start</strong></p>
+          <p role="status">{workProposal.message}</p>
         </section>
       )}
       {report && (

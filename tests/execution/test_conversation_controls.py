@@ -277,8 +277,9 @@ def test_steer_replans_and_never_changes_original_request(work_database):
 
 def test_wire_verbatim_and_mutually_exclusive_controls():
     message = "Cancel work W-1."
+    work_turn = turn(message).model_copy(update={"question_work_available": True})
     result = parse(
-        turn(message),
+        work_turn,
         {
             "work_control": "cancel",
             "work_id": "W-1",
@@ -286,10 +287,10 @@ def test_wire_verbatim_and_mutually_exclusive_controls():
         },
     )
     assert result.work_control == "cancel" and result.work_outcome is None
-    assert {"work_control", "work_id"} <= set(schema()["required"])
+    assert {"work_control", "work_id"} <= set(schema(work_turn)["required"])
     # Preserve the typed Answer for bounded native correction; parsing alone does not issue it.
     proposed = parse(
-        turn("Explain W-1."),
+        work_turn.model_copy(update={"question_user_message": "Explain W-1."}),
         {
             "work_control": "cancel",
             "work_id": "W-1",
@@ -358,3 +359,18 @@ def test_existing_company_report_and_plain_answer_behavior_is_preserved():
     assert product.apply(*args)["report"]["status"] == "saved"
     assert product.feedback.commands[0].text == message
     assert product.apply(*values("Explain simply.", MessageInterpretation())) == {}
+
+
+def test_slack_request_explains_missing_sending_tool(work_database):
+    work, _, _ = service(work_database, [])
+    message = 'text Simanta on Slack saying "test"'
+    interpretation = MessageInterpretation(
+        work_outcome='Send Simanta a Slack message saying "test".',
+        work_passage=message,
+        work_kind="execute",
+    )
+    receipt = conversation(work).apply(*values(message, interpretation))
+    assert receipt["work_proposal"]["status"] == "unavailable"
+    assert receipt["work_proposal"]["message"] == (
+        "Slack sending is unavailable in this workspace for your account."
+    )

@@ -32,6 +32,7 @@ export type ConversationEntry = {
   question?: string;
   displayQuestion?: string;
   threadId?: string;
+  focusRequestId?: string;
   history?: boolean;
   autoSend?: boolean;
   savedAnswer?: AskResponse;
@@ -87,11 +88,13 @@ function ThreadReceipt({
   );
 }
 
-function bookmark(id?: string) {
+function bookmark(id?: string, reply?: string) {
   const url = new URL(window.location.href);
   url.searchParams.delete("ask");
   if (id) url.searchParams.set("thread", id);
   else url.searchParams.delete("thread");
+  if (id && reply) url.searchParams.set("reply", reply);
+  else url.searchParams.delete("reply");
   window.history.replaceState({}, "", url.pathname + url.search + url.hash);
 }
 
@@ -110,6 +113,7 @@ export function AskConversation({
   onReply,
   relatedGoals,
   onConversationStarted,
+  recentConversation,
 }: {
   entry: ConversationEntry;
   onClose: () => void;
@@ -129,6 +133,7 @@ export function AskConversation({
   onReply?: (answer: AskResponse, threadId: string) => void;
   relatedGoals?: (ids: string[], threadId: string) => ReactNode;
   onConversationStarted?: () => void;
+  recentConversation?: { threadId?: string; title: string; open: () => void };
 }) {
   const [threads, setThreads] = useState<AskThreadSummary[]>([]);
   const [listLoading, setListLoading] = useState(false);
@@ -143,6 +148,7 @@ export function AskConversation({
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
   const [view, setView] = useState<AskThreadView>();
+  const [focusedReply, setFocusedReply] = useState<string>();
   const contextTitle =
     entry.title === "Back to your work"
       ? loaded
@@ -151,29 +157,46 @@ export function AskConversation({
           : "Your company"
         : "Back to your work"
       : entry.title;
+  const recentThread = recentConversation?.threadId
+    ? threads.find((thread) => thread.thread_id === recentConversation.threadId)
+    : undefined;
+  const recentTitle = recentThread?.title ||
+    (recentConversation?.title !== contextTitle ? recentConversation?.title : undefined);
   const [fresh, setFresh] = useState(false);
   const epoch = useRef(0);
   const mounted = useRef(true);
   const selectedThread = useRef(threadId);
   selectedThread.current = threadId;
   const historyHeading = useRef<HTMLHeadingElement>(null);
-  const loadThread = async (id: string) => {
+  const loadThread = async (id: string, focusRequestId?: string) => {
     const generation = ++epoch.current;
+    const sessionVersion = currentSessionVersion();
+    const current = () =>
+      generation === epoch.current && sessionVersion === currentSessionVersion();
     setError("");
     setLoaded(false);
     setThreadId(id);
     setHistory(false);
     try {
-      const next = await (entry.composeOnly ? api.askDraft(id) : api.askThread(id));
+      let next = await (entry.composeOnly ? api.askDraft(id) : api.askThread(id));
       if(!next.messages.length && entry.savedAnswer) next.messages=[await api.readAskReply(entry.savedAnswer.conversation_id)];
-      if (generation !== epoch.current) return;
+      while (current() && focusRequestId && next.earlier_cursor &&
+        !next.messages.some((message) => message.conversation_id === focusRequestId)) {
+        const earlier = await api.askThread(id, next.earlier_cursor);
+        next = { ...next, messages: [...earlier.messages, ...next.messages], earlier_cursor: earlier.earlier_cursor };
+      }
+      if (!current()) return;
+      const focus = next.messages.some((message) => message.conversation_id === focusRequestId)
+        ? focusRequestId : undefined;
+      if (focusRequestId && !focus) setError("The linked reply is no longer available in this conversation.");
+      setFocusedReply(focus);
       setGoalId(next.goal_id ?? undefined);
       setView(next);
       setLoaded(true);
-      if (!entry.composeOnly) bookmark(id);
+      if (!entry.composeOnly) bookmark(id, focus);
       onSelectThread?.(id, next.goal_id ?? undefined, true);
     } catch {
-      if (generation === epoch.current) {
+      if (current()) {
         if(entry.localThread && entry.savedAnswer) {
           try {
             const original=await api.readAskReply(entry.savedAnswer.conversation_id);
@@ -235,6 +258,7 @@ export function AskConversation({
     setHistory(false);
     setLoaded(true);
     setError("");
+    setFocusedReply(undefined);
     setView({
       thread_id: id,
       goal_id: goalId ?? null,
@@ -251,8 +275,12 @@ export function AskConversation({
     mounted.current = true;
     let active = true;
     if(entry.savedRequestId) {
-      void api.readAskReply(entry.savedRequestId).then(answer=>{
+      void api.readAskReply(entry.savedRequestId).then(async answer=>{
         if(!active) return;
+        if (answer.thread_id) {
+          await loadThread(answer.thread_id, answer.conversation_id);
+          return;
+        }
         const id=crypto.randomUUID();setThreadId(id);
         setView({thread_id:id,goal_id:answer.goal_id,title:answer.query,origin_request_id:answer.conversation_id,updated_at:"",draft:"",draft_revision:0,messages:[answer]});
         setGoalId(answer.goal_id ?? undefined);setLoaded(true);
@@ -298,7 +326,7 @@ export function AskConversation({
           });
           setLoaded(true);
         } else {
-          await loadThread(id);
+          await loadThread(id, entry.focusRequestId);
         }
       };
       void open();
@@ -366,7 +394,7 @@ export function AskConversation({
           {error}{" "}
           <button
             onClick={() =>
-              threadId && !history ? void loadThread(threadId) : void list()
+              threadId && !history ? void loadThread(threadId, entry.focusRequestId) : void list()
             }
           >
             Try again
@@ -381,13 +409,26 @@ export function AskConversation({
           <p className="conversation-note">
             {goalId ? `About ${contextTitle}` : "About your company"}
           </p>
+          {recentConversation && (
+            <button
+              type="button"
+              className="conversation-history-row"
+              onClick={recentConversation.open}
+              aria-label="Continue conversation"
+              aria-describedby={recentTitle ? "recent-conversation-title" : undefined}
+            >
+              <strong>Continue conversation</strong>
+              {recentTitle && <span id="recent-conversation-title">{recentTitle}</span>}
+            </button>
+          )}
           {listLoading && <p role="status">Loading conversations…</p>}
-          {!threads.length &&
+          {!recentConversation &&
+            !threads.length &&
             !olderAnswers.length &&
             loaded &&
             !listLoading &&
             !error && <p>Your conversations will be saved here.</p>}
-          {threads.map((thread) => (
+          {threads.filter((thread) => thread.thread_id !== recentConversation?.threadId).map((thread) => (
             <button
               key={thread.thread_id}
               className="conversation-history-row"
@@ -466,6 +507,7 @@ export function AskConversation({
             view={view}
             entry={{
               ...entry,
+              focusRequestId: focusedReply,
               title: contextTitle,
               goalId,
               ...(fresh
@@ -637,13 +679,18 @@ function ConversationThread({
     end: boolean;
     anchor?: string;
     offset?: number;
-  }>(`${scope}:reading`, { top: 0, end: view.messages.length === 0 });
-  const readingPlace = useRef(reading);
-  const followEnd = useRef(reading.end);
+  }>(`${scope}:reading`, {
+    top: 0,
+    end: view.messages.length === 0 ||
+      view.messages.at(-1)?.message_receipt?.workflow?.phase === "needs_input",
+  });
+  const requestedPlace = entry.focusRequestId ? { top: 0, end: false, anchor: entry.focusRequestId } : reading;
+  const readingPlace = useRef(requestedPlace);
+  const followEnd = useRef(requestedPlace.end);
   const [readingReady, setReadingReady] = useState(
-    Boolean(entry.composeOnly) || !reading.anchor ||
+    Boolean(entry.composeOnly) || !requestedPlace.anchor ||
       view.messages.some(
-        (message) => message.conversation_id === reading.anchor,
+        (message) => message.conversation_id === requestedPlace.anchor,
       ),
   );
   useEffect(() => () => setReading(readingPlace.current), []);
@@ -691,6 +738,7 @@ function ConversationThread({
           node.getBoundingClientRect().top -
           (place.offset ?? 0)
         : place.top;
+    if (anchor && entry.focusRequestId === place.anchor) anchor.focus({ preventScroll: true });
   }, [readingReady]);
   const revision = useRef(view.draft_revision);
   const latest = useRef(draft);
@@ -707,7 +755,7 @@ function ConversationThread({
     alive.current = true;
     if (entry.composeOnly || !view.messages.length)
       input.current?.focus({ preventScroll: true });
-    else transcript.current?.focus({ preventScroll: true });
+    else if (!entry.focusRequestId) transcript.current?.focus({ preventScroll: true });
     return () => {
       alive.current = false;
     };
@@ -821,6 +869,16 @@ function ConversationThread({
   };
   const lastReply = messages.at(-1);
   const replyRevision = `${lastReply?.conversation_id}:${lastReply?.status}:${lastReply?.saved_reply_unavailable}`;
+  useLayoutEffect(() => {
+    const node = transcript.current;
+    const last = node?.lastElementChild;
+    if (!node || !last || entry.composeOnly || !window.ResizeObserver) return;
+    const observer = new ResizeObserver(() => {
+      if (followEnd.current) node.scrollTop = node.scrollHeight;
+    });
+    observer.observe(last);
+    return () => observer.disconnect();
+  }, [replyRevision, pending, entry.composeOnly]);
   const seenReply = useRef(replyRevision);
   useEffect(() => {
     if (!readingReady) {
@@ -1135,6 +1193,7 @@ function ConversationThread({
             className="conversation-turn"
             key={message.conversation_id}
             data-message-id={message.conversation_id}
+            tabIndex={-1}
           >
             <p className="conversation-question">{message.query}</p>
             {(message.answer_as_of || message.requested_at) && (

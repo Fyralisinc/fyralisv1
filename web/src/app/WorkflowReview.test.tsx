@@ -382,6 +382,45 @@ it("answers the current decision without inventing future scope", async () => {
   expect(screen.queryByRole("radio")).not.toBeInTheDocument();
 });
 
+it("reopens a clarification without presenting an empty proposed method", async () => {
+  const saved: WorkflowProjection = {
+    ...ready,
+    phase: "drafting",
+    revision: 1,
+    draft: null,
+    review: null,
+    review_digest: null,
+  };
+  vi.mocked(workflowsApi.read).mockResolvedValue({
+    workflow: {
+      ...saved,
+      phase: "needs_input",
+      revision: 4,
+      question: "Which launch-readiness document is current?",
+      message: "A current source is needed before work can start.",
+    },
+  });
+  render(<WorkflowReview initial={saved} />);
+
+  expect(
+    await screen.findByRole("heading", {
+      name: "Which launch-readiness document is current?",
+    }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText("A current source is needed before work can start."),
+  ).toBeInTheDocument();
+  expect(screen.getByRole("textbox", { name: "Your answer" })).toBeEnabled();
+  const response = screen.getByRole("button", { name: "Answer question" });
+  const optional = screen.getByRole("button", { name: "Refresh method" });
+  expect(response.compareDocumentPosition(optional) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.queryByText("Proposed method")).not.toBeInTheDocument();
+  expect(
+    screen.queryByText("Update the approach shown above."),
+  ).not.toBeInTheDocument();
+  expect(workflowsApi.command).not.toHaveBeenCalled();
+});
+
 it("preserves unsent correction on stale review, then completes an explicitly reviewed current correction", async () => {
   const newer = { ...ready, revision: 4, review_digest: "n".repeat(64) };
   vi.mocked(workflowsApi.read)
@@ -554,6 +593,60 @@ it("separates a verified case from explicit future-use scope and consent", async
       },
     }),
   );
+});
+
+it("records a fresh input and independent output before enabling publication", async () => {
+  const completed: WorkflowProjection = {
+    ...ready,
+    revision: 7,
+    phase: "save_review",
+    requires_qualification_case: true,
+    policy: { scope: ["old-workspace", "shared"], expires_at: "2026-12-31T00:00:00Z" },
+    trial_work_id: "trial-1",
+    trial_work: {
+      request: {
+        command_id: "trial-1",
+        outcome: "Prepare the report",
+        resource_ids: ["shared"],
+      },
+      status: "completed",
+      version: 9,
+      wait: null,
+      pending: null,
+      messages: [],
+      results: [],
+    },
+  };
+  vi.mocked(workflowsApi.read).mockResolvedValue({ workflow: completed });
+  vi.mocked(workflowsApi.command).mockResolvedValue({
+    workflow: { ...completed, revision: 8, qualification_status: "queued" },
+  });
+  await mount(completed);
+  expect(screen.getByRole("button", { name: "Use this method next time" })).toBeDisabled();
+  fireEvent.click(screen.getByText("Set up an independent case"));
+  expect(screen.getByLabelText("Output workspace")).toHaveValue("shared");
+  fireEvent.change(screen.getByLabelText("Expected output filename"), { target: { value: "case-2.csv" } });
+  fireEvent.change(screen.getByLabelText("Expected output", { exact: true }), { target: { value: "order,quantity\no4,5" } });
+  fireEvent.change(screen.getByLabelText("orders"), { target: { value: "orders-R4" } });
+  fireEvent.click(screen.getByRole("button", { name: "Run independent case" }));
+  await waitFor(() => expect(workflowsApi.command).toHaveBeenCalledWith(
+    "workflow/1",
+    expect.objectContaining({
+      operation: "qualify_case",
+      expected_revision: 7,
+      target_digest: completed.review_digest,
+      payload: {
+        values: { orders: "orders-R4" },
+        expected_artifacts: [{
+          resource_id: "shared",
+          artifact_id: "case-2.csv",
+          format: "csv",
+          expected_json: JSON.stringify("order,quantity\no4,5"),
+        }],
+      },
+    }),
+  ));
+  expect(screen.getByRole("button", { name: "Use this method next time" })).toBeDisabled();
 });
 
 it("requires a new review for changed future scope instead of saving beyond the trial", async () => {

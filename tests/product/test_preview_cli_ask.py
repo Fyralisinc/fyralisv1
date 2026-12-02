@@ -1,6 +1,7 @@
 import asyncio
 import json
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -9,6 +10,7 @@ from tests.goals.test_goal_next_maintenance import maintained as maintained
 from tests.product.test_browser_product_e2e import invoke
 from tests.product.test_unified_ask import request
 from tests.providers.test_product_ask_cli import output
+from tests.support.answer_basis import authored_answer
 
 
 def test_actual_entrypoint_cli_ask_saved_source_withdrawal_and_restoration(
@@ -31,9 +33,10 @@ def test_actual_entrypoint_cli_ask_saved_source_withdrawal_and_restoration(
         assert all("question" not in lead and "excerpt" not in lead
                    for lead in packet["source_leads"])
         original = packet["record_catalog"]["evidence"][0]
+        schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
         return output(
             command,
-            {
+            authored_answer({
                 "calls": [
                     {
                         "tool": "answer",
@@ -55,7 +58,7 @@ def test_actual_entrypoint_cli_ask_saved_source_withdrawal_and_restoration(
                         ),
                     }
                 ]
-            },
+            }, schema),
             kwargs,
         )
 

@@ -12,6 +12,7 @@ from typing import Annotated, cast
 
 from pydantic import Field
 
+from fyralis.connectors.operations.workbench import FILE_REVISION_SCHEMA
 from fyralis.foundation import AccessLabel, Contract
 from fyralis.tools import (
     ToolBinding,
@@ -31,13 +32,17 @@ class FileInput(Contract):
 
 class FileWrite(FileInput):
     text: Annotated[str, Field(max_length=400_000)]
-    expected_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")] | None = None
+    expected_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")] | None = Field(
+        default=None,
+        description="Current digest of this exact destination file, or null if it is absent.",
+        json_schema_extra=FILE_REVISION_SCHEMA,
+    )
 
 
 class FileRecord(Contract):
     resource_id: str
     path: str
-    sha256: str
+    sha256: str = Field(json_schema_extra=FILE_REVISION_SCHEMA)
     text: str
 
 

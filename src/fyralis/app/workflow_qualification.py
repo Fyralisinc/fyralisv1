@@ -106,6 +106,8 @@ class WorkflowQualificationReader:
                 "Configured qualification labels were superseded; review their replacement"
             )
         value = self._json_source(principal, item, current=True)
+        if isinstance(value, dict) and value.get("kind") == "workflow_qualification_case":
+            value = value.get("qualification_labels")
         return WorkflowQualificationLabels.model_validate_json(canonical_json(value))
 
     def _case(

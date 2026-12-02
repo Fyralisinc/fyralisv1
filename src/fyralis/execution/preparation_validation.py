@@ -10,7 +10,7 @@ from fyralis.execution.preparation_contracts import (
     WorkStepBinding,
     validate_step_requirements,
 )
-from fyralis.foundation import declared_schema_at
+from fyralis.foundation import HANDOFF_ROLE, declared_schema_at
 from fyralis.tools import ToolDescription, ToolRef
 
 
@@ -189,6 +189,13 @@ def validate_preparation(
             target_root,
             handoff.argument_pointer,
         )
+        role = target.get(HANDOFF_ROLE)
+        if role is not None and source.get(HANDOFF_ROLE) != role:
+            expected = target.get("description", role)
+            raise ValueError(
+                f"{handoff.target_tool.tool_id}{handoff.argument_pointer} requires "
+                f"matching native handoff evidence. {expected}"
+            )
         if not PreparationSchemaValidation.schema_compatible(
             source, target, source_root, target_root
         ):

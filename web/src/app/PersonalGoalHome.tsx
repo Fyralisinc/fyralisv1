@@ -463,9 +463,8 @@ export function PersonalGoalHome({
                 gap.freshness !== "current",
             ) && (
               <p className="home-coverage" role="status">
-                Some goals need an updated assessment. Your attention list may
-                be incomplete.{" "}
-                <button onClick={onBrowseCompany}>Review company goals</button>
+                Some goals need a fresh assessment.{" "}
+                <button onClick={onBrowseCompany}>Browse company goals</button>
               </p>
             )}
           {personalMode &&

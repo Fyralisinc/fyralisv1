@@ -144,8 +144,13 @@ def test_private_catalog_entry_does_not_block_an_authorized_method_or_hide_inter
             needs_review=False,
             record=SimpleNamespace(status="active", capability_id=identity, version=1),
         )
-        for identity in ("private-method", "public-method")
+        for identity in (*("private-method" for _ in range(8)), "public-method")
     )
+    pages = []
+
+    def catalog_page(*args, offset):
+        pages.append(offset)
+        return views[offset : offset + 8], (8 if offset == 0 else None)
     activations = tuple(
         (
             "another-employee",
@@ -161,7 +166,7 @@ def test_private_catalog_entry_does_not_block_an_authorized_method_or_hide_inter
     )
     execution = SimpleNamespace(
         capability_reader=lambda principal: principal,
-        capabilities=SimpleNamespace(catalog=lambda *args, **kwargs: views),
+        capabilities=SimpleNamespace(catalog_page=catalog_page),
         _current=current,
         read=read,
     )
@@ -177,6 +182,7 @@ def test_private_catalog_entry_does_not_block_an_authorized_method_or_hide_inter
     service._source = source
     service._binding = lambda *args: binding
     service.materialize_shared_methods(p)
+    assert pages == [0, 8]
     assert selected == [("public-method", 7)]
     assert sources == ["private-example", "public-example"]
     with pytest.raises(PermissionError, match="Private company source"):
