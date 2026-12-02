@@ -685,7 +685,21 @@ export interface GoalPursuitProjection {
   message: string | null;
 }
 
+export interface InvoiceAskContext {
+  invoice: string;
+  as_of: string;
+  revision?: number | null;
+  line_id?: string | null;
+  calculation_version?: 1;
+}
+
 export interface AskResponse {
+  invoice_answer?: {
+    context: InvoiceAskContext;
+    source: import("./api/work").ArtifactRef;
+    sheet: string | null;
+    rows: { line_id: string; row: number; receipt_id: string | null }[];
+  };
   requested_at?: string;
   current_view?: boolean;
   thread_id?: string;

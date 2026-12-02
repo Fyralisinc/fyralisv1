@@ -698,6 +698,7 @@ export const api = {
       parent_request_id?: string;
       message_text?: string;
       message_intent?: "start_work" | "add_workflow";
+      invoice_context?: import("../model").InvoiceAskContext;
       message_context?: string;
       goal_version_id?: string;
       state_entry_version_id?: string;

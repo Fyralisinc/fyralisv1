@@ -35,6 +35,7 @@ from fyralis.app import (
     GoalGraphService,
     GoalHostPolicy,
     GoalWithGap,
+    InvoiceAnswerReader,
     PersonGoalHttpApp,
     RuntimeApplication,
     ScenarioHttpApp,
@@ -3036,6 +3037,8 @@ class ProductGoalApiHttpApp:
 
         self._ask = ProductAskHttpApp(
             runtime.answering,
+            invoice_reader=InvoiceAnswerReader(installation.artifacts)
+            if self._invoices is not None and installation is not None else None,
             understanding_reader=lambda p, context: read_understanding(
                 runtime, p, context, read_owners
             ),

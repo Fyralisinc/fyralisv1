@@ -84357,6 +84357,58 @@
       "binding_version"
     ]
   },
+  "fyralis.app.invoice_answer.InvoiceAskContext": {
+    "additionalProperties": false,
+    "properties": {
+      "as_of": {
+        "format": "date-time",
+        "title": "As Of",
+        "type": "string"
+      },
+      "calculation_version": {
+        "const": 1,
+        "default": 1,
+        "title": "Calculation Version",
+        "type": "integer"
+      },
+      "invoice": {
+        "pattern": "^invoice-[0-9a-f]{64}$",
+        "title": "Invoice",
+        "type": "string"
+      },
+      "line_id": {
+        "anyOf": [
+          {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Line Id"
+      },
+      "revision": {
+        "anyOf": [
+          {
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Revision"
+      }
+    },
+    "required": [
+      "invoice",
+      "as_of"
+    ]
+  },
   "fyralis.app.jagadamba_reconciliation.ReconciliationQuery": {
     "additionalProperties": false,
     "properties": {

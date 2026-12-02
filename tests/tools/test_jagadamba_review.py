@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from pydantic import SecretStr
 
+from fyralis.app import InvoiceAnswerReader
 from fyralis.app.jagadamba_reconciliation import InvoiceReconciliation, ReconciliationQuery
 from fyralis.app.work_artifacts import WorkArtifactService
 from fyralis.connectors.operations.jagadamba_invoice import (
@@ -21,6 +22,7 @@ from fyralis.connectors.operations.jagadamba_review import reviewed_media_bindin
 from fyralis.execution import PostgresWorkStore, WorkRunner, WorkService
 from fyralis.foundation import AccessLabel, FrozenClock
 from fyralis.product.artifacts import ProductArtifactHttpApp
+from fyralis.product.ask import ProductAskHttpApp
 from fyralis.product.invoices import ProductInvoiceHttpApp
 from fyralis.product.session import ProductBrowserSessionApp
 from fyralis.product.work import ProductWorkHttpApp
@@ -108,7 +110,7 @@ def test_reconciliation_read_waits_for_correction_and_checks_exact_originals(tmp
         tool.invoke(context, query)
 
 
-def make_reconciliation_fixture(tmp_path, principal, *, signed_import=False):
+def make_reconciliation_fixture(tmp_path, principal, *, signed_import=False, readers=()):
     label = AccessLabel(tenant_id=principal.tenant_id)
     scope = frozenset({ERP_RESOURCE, REPORTS_RESOURCE})
     workspaces = {resource: tmp_path / resource for resource in scope}
@@ -116,7 +118,7 @@ def make_reconciliation_fixture(tmp_path, principal, *, signed_import=False):
         path.mkdir()
     store = WorkArtifactService(
         {resource: (path, label) for resource, path in workspaces.items()},
-        authorize=lambda p, resource: p == principal and resource in scope,
+        authorize=lambda p, resource: p in (principal, *readers) and resource in scope,
     )
     raw = export(
         "G1-A",
@@ -225,7 +227,15 @@ def drive_reconciliation(work, principal, work_id, status):
 
 
 def signed_reconciliation_requests(
-    store, principal, work, controller, review, static_path, *, importer=False
+    store,
+    principal,
+    work,
+    controller,
+    review,
+    static_path,
+    *,
+    importer=False,
+    answering=None,
 ):
     origin = "http://127.0.0.1:5219"
     bearer = "synthetic-jagadamba-invoice-fixture-session"
@@ -238,6 +248,13 @@ def signed_reconciliation_requests(
     )
     assignments = ProductWorkHttpApp(work, authenticate=authenticate)
     artifacts = ProductArtifactHttpApp(store, authenticate=authenticate)
+    ask = (
+        ProductAskHttpApp(
+            answering, authenticate=authenticate, invoice_reader=InvoiceAnswerReader(store)
+        )
+        if answering is not None
+        else None
+    )
 
     async def route(scope, receive, send):
         if review is not None and scope["path"].startswith("/jagadamba/whatsapp/intake"):
@@ -249,6 +266,8 @@ def signed_reconciliation_requests(
             await invoices(scope, receive, send)
         elif scope["path"].startswith("/artifacts/"):
             await artifacts(scope, receive, send)
+        elif ask is not None and scope["path"].startswith("/ask"):
+            await ask(scope, receive, send)
         else:
             await assignments(scope, receive, send)
 

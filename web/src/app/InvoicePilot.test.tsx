@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError, request } from "../api/client";
+import type { InvoiceAskContext } from "../model";
 import { InvoicePilot } from "./InvoicePilot";
 
 vi.mock("../api/client", async () => ({
@@ -23,6 +24,7 @@ function show(
   canImport: boolean,
   canReview = false,
   onOpenWork?: (workId: string) => void,
+  onAskReceipts?: (context: InvoiceAskContext) => void,
 ) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -34,6 +36,7 @@ function show(
         canImport={canImport}
         canReview={canReview}
         onOpenWork={onOpenWork}
+        onAskReceipts={onAskReceipts}
       />
     </QueryClientProvider>,
   );
@@ -190,7 +193,8 @@ describe("signed invoice workspace", () => {
       } as T;
     });
     const opened = vi.fn();
-    const user = show(false, false, opened);
+    const askReceipts = vi.fn();
+    const user = show(false, false, opened, askReceipts);
     await user.click(await screen.findByRole("button", { name: "INV-A" }));
     const prepare = await screen.findByRole("button", {
       name: "Prepare invoice reconciliation",
@@ -198,6 +202,12 @@ describe("signed invoice workspace", () => {
     expect(
       vi.mocked(request).mock.calls.some(([url]) => url.endsWith("/reconcile")),
     ).toBe(false);
+    await user.click(screen.getByRole("button", { name: "Ask about receipt totals" }));
+    expect(askReceipts).toHaveBeenCalledWith({
+      invoice: "invoice-a",
+      as_of: expect.stringMatching(/\+05:45$/),
+    });
+    expect(opened).not.toHaveBeenCalled();
     await user.click(prepare);
     await waitFor(() =>
       expect(opened).toHaveBeenCalledWith("work:reconcile-fixture"),

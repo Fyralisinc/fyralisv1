@@ -335,7 +335,8 @@ function ProductApp() {
     if(conversationEntry?.autoSend && entry.autoSend && conversationEntry.goalId===entry.goalId && conversationEntry.question===entry.question) return;
     deferReply.current=true;
     conversationOpener.current = opener ?? document.activeElement as HTMLElement;
-    const id=entry.threadId ?? (entry.history || entry.savedAnswer ? undefined : activeThreads.current.get(entry.goalId ?? 'company'));
+    const id=entry.threadId ?? (entry.history || entry.savedAnswer || entry.context?.invoice
+      ? undefined : activeThreads.current.get(entry.goalId ?? 'company'));
     const localThread=Boolean(id && localThreads.current.has(id));
     const writing=localThread ? privateWriting.entries.find(([key,draft])=>key.endsWith(':draft') && draft.recovery?.threadId===id) : undefined;
     const context=localThread ? privateWriting.entries.find(([key,draft])=>key.endsWith(':context') && draft.recovery?.threadId===id) : undefined;
@@ -3113,6 +3114,10 @@ function ProductApp() {
             canImport={Boolean(session.data.operations.invoice_import)}
             canReview={Boolean(session.data.operations.invoice_review)}
             onOpenWork={session.data.operations.invoice_reconcile ? openWork : undefined}
+            onAskReceipts={canAsk ? (invoice) => openReadingAsk(
+              { label: "Selected ERP invoice", text: "", invoice },
+              "Which receipts make up the posted quantity?",
+            ) : undefined}
             onAsk={
               canAsk && canRunWork
                 ? (instruction) => openConversation({

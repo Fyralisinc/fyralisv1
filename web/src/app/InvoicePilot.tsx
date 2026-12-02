@@ -4,6 +4,7 @@ import { ApiError } from "../api/client";
 import { invoiceIntake } from "../api/invoiceIntake";
 import { invoicesApi, type InvoiceChoice } from "../api/invoices";
 import type { ArtifactRef } from "../api/work";
+import type { InvoiceAskContext } from "../model";
 import { ArtifactDownload } from "./ArtifactDownload";
 import { InvoiceMediaReview } from "./InvoiceMediaReview";
 import "../design/invoice-pilot.css";
@@ -176,11 +177,13 @@ function InvoiceDetail({
   invoice,
   identity,
   onAsk,
+  onAskReceipts,
   onOpenWork,
 }: {
   invoice: InvoiceChoice;
   identity: string;
   onAsk?: (question: string) => void;
+  onAskReceipts?: (context: InvoiceAskContext) => void;
   onOpenWork?: (workId: string) => void;
 }) {
   const [cutoff, setCutoff] = useState(currentPostingCutoff);
@@ -237,6 +240,14 @@ function InvoiceDetail({
           </button>
         )}
       </header>
+      {onAskReceipts && invoiceFacts && (
+        <button type="button" onClick={() => onAskReceipts({
+          invoice: invoice.revision.artifact_id,
+          as_of: asOf,
+        })}>
+          Ask about receipt totals
+        </button>
+      )}
       {reconciliation.isError && (
         <p role="alert" className="local-error">
           {reconciliation.error instanceof ApiError &&
@@ -355,12 +366,14 @@ export function InvoicePilot({
   canImport,
   canReview = false,
   onAsk,
+  onAskReceipts,
   onOpenWork,
 }: {
   identity: string;
   canImport: boolean;
   canReview?: boolean;
   onAsk?: (question: string) => void;
+  onAskReceipts?: (context: InvoiceAskContext) => void;
   onOpenWork?: (workId: string) => void;
 }) {
   const queryClient = useQueryClient();
@@ -462,6 +475,7 @@ export function InvoicePilot({
               invoice={selected}
               identity={identity}
               onAsk={onAsk}
+              onAskReceipts={onAskReceipts}
               onOpenWork={onOpenWork}
             />
             {canImport && (

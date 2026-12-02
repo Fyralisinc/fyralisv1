@@ -14,6 +14,7 @@ import {
   type AskThreadView,
 } from "../api/client";
 import type { AskResponse } from "../model";
+import { ArtifactDownload } from "./ArtifactDownload";
 import { AnswerSources, CitedAnswer } from "./CitedAnswer";
 import { ConversationReceipt } from "./ConversationReceipt";
 import { useGoalDraft } from "./GoalDrafts";
@@ -997,6 +998,7 @@ function ConversationThread({
               parent_request_id: messages.at(-1)?.conversation_id ?? view.latest_request_id,
               message_text: preserveDraft && entry.autoSend ? (entry.displayQuestion ?? text) : text,
               message_context: selectedContext?.text.slice(0, 2200),
+              invoice_context: selectedContext?.invoice ?? messages.at(-1)?.invoice_answer?.context,
               goal_version_id: entry.goalVersionId,
             },
             scope,
@@ -1051,7 +1053,7 @@ function ConversationThread({
             : pendingId
             ? "The connection was interrupted. We couldn’t confirm your question was received. Your writing is preserved; check before sending again."
             : error instanceof ApiError &&
-                ["conversation_changed", "conversation_context_limit"].includes(
+                ["conversation_changed", "conversation_context_limit", "invoice_question_not_supported"].includes(
                   error.code,
                 )
               ? error.message
@@ -1267,6 +1269,17 @@ function ConversationThread({
                   />
                 </div>
                 <AnswerSources answer={message} onOpenEvidence={onOpenEvidence} />
+                {message.invoice_answer && (
+                  <div className="conversation-note">
+                    <ArtifactDownload file={message.invoice_answer.source}>
+                      Download the original ERP export
+                    </ArtifactDownload>
+                    <p>
+                      {message.invoice_answer.sheet && <>Sheet {message.invoice_answer.sheet} · </>}
+                      Rows {Array.from(new Set(message.invoice_answer.rows.map((entry) => entry.row))).join(", ")}
+                    </p>
+                  </div>
+                )}
                 <ThreadReceipt
                   onOpenWork={onOpenWork}
                   answer={message}

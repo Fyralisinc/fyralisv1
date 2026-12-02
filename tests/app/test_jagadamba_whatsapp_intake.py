@@ -1,16 +1,18 @@
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import json
 import os
 import subprocess
+from base64 import b64encode
 from datetime import UTC, datetime
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import quote, urlparse
 
 import pytest
 
+from fyralis.answering.product_requests import PostgresProductRequests
 from fyralis.app.whatsapp_gateway import (
     WHATSAPP_ACK_TOPIC_V1,
     WHATSAPP_DLQ_TOPIC_V1,
@@ -27,6 +29,7 @@ from fyralis.app.whatsapp_media_runtime import (
     WhatsAppMediaJobStoreV1,
     WhatsAppMediaWorkerV1,
 )
+from fyralis.connectors.operations.jagadamba_invoice import REPORT_INVOICE
 from fyralis.connectors.runtime import (
     KafkaConfirmedPublisher,
     KafkaManualConsumer,
@@ -44,6 +47,15 @@ from fyralis.ingestion import (
     MediaPosition,
     MediaUnitReading,
     MediaUsage,
+)
+from fyralis.semantic_loop import SemanticExecutionConfig
+from fyralis.tools import ArtifactRef
+from tests.tools.test_jagadamba_invoice import export
+from tests.tools.test_jagadamba_review import (
+    drive_reconciliation,
+    install_reconciliation_fixture,
+    make_reconciliation_fixture,
+    signed_reconciliation_requests,
 )
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "whatsapp_media_ask"
@@ -173,6 +185,7 @@ def test_intake_custody_evidence_denial_and_replay_without_whatsapp_sends(
     )
     reviewer = reader.model_copy(update={"principal_id": PrincipalId("finance-reviewer")})
     work_reader = reader.model_copy(update={"principal_id": PrincipalId("invoice-work-reader")})
+    executive = reader.model_copy(update={"principal_id": PrincipalId("invoice-executive")})
     denied = reader.model_copy(update={"principal_id": PrincipalId("unrelated")})
     audience = frozenset({"finance-reviewer", "invoice-work-reader"})
     jobs = WhatsAppMediaJobStoreV1(
@@ -377,20 +390,10 @@ def test_intake_custody_evidence_denial_and_replay_without_whatsapp_sends(
             assert "17.8 t" in record.candidate.content
             assert ledger.get(TenantId(TENANT), EvidenceId(item), denied) is None
 
-    if edge:
-        from fyralis.connectors.operations.jagadamba_invoice import REPORT_INVOICE
-        from fyralis.tools import ArtifactRef
-        from tests.tools.test_jagadamba_review import (
-            drive_reconciliation,
-            install_reconciliation_fixture,
-            make_reconciliation_fixture,
-            signed_reconciliation_requests,
-        )
-
-        invoice_store, query = make_reconciliation_fixture(tmp_path, reviewer, signed_import=True)
-        invoice_key = query.invoice.removeprefix("invoice-")
-    else:
-        invoice_key = "c" * 64
+    invoice_store, query = make_reconciliation_fixture(
+        tmp_path, reviewer, signed_import=True, readers=(executive,)
+    )
+    invoice_key = query.invoice.removeprefix("invoice-")
     current_grants = {invoice_key}
     reviewer_api = WhatsAppIntakeReviewApi(
         jobs,
@@ -400,51 +403,32 @@ def test_intake_custody_evidence_denial_and_replay_without_whatsapp_sends(
         lambda _principal, invoice: invoice in current_grants,
         clock=lambda: NOW,
     )
-    if edge:
-        work, controller = install_reconciliation_fixture(
-            connection_factory, invoice_store, reviewer, reviewer_api
+    work, controller = install_reconciliation_fixture(
+        connection_factory, invoice_store, reviewer, reviewer_api
+    )
+    signed_finance = signed_reconciliation_requests(
+        invoice_store, reviewer, work, controller, reviewer_api, tmp_path
+    )
+    other_actors = {
+        actor.principal_id: signed_reconciliation_requests(
+            invoice_store, actor, work, None, reviewer_api, tmp_path
         )
-        signed_finance = signed_reconciliation_requests(
-            invoice_store, reviewer, work, controller, reviewer_api, tmp_path
-        )
-        other_actors = {
-            actor.principal_id: signed_reconciliation_requests(
-                invoice_store, actor, work, None, reviewer_api, tmp_path
-            )
-            for actor in (work_reader, denied)
-        }
-        start = f"/api/invoices/{query.invoice}/reconcile"
-        admission = query.model_dump(mode="json")
-        assert other_actors[work_reader.principal_id]("POST", start, admission)[0] == 403
-        status, _, body = signed_finance("POST", start, admission)
-        assert status == 202, body
-        work_id = json.loads(body)["work"]["request"]["command_id"]
-        waiting = drive_reconciliation(work, reviewer, work_id, "waiting")
-        status, _, body = signed_finance("GET", f"/api/work/{work_id}")
-        assert status == 200 and json.loads(body)["work"]["status"] == "waiting"
+        for actor in (work_reader, denied)
+    }
+    start = f"/api/invoices/{query.invoice}/reconcile"
+    admission = query.model_dump(mode="json")
+    assert other_actors[work_reader.principal_id]("POST", start, admission)[0] == 403
+    status, _, body = signed_finance("POST", start, admission)
+    assert status == 202, body
+    work_id = json.loads(body)["work"]["request"]["command_id"]
+    waiting = drive_reconciliation(work, reviewer, work_id, "waiting")
+    status, _, body = signed_finance("GET", f"/api/work/{work_id}")
+    assert status == 200 and json.loads(body)["work"]["status"] == "waiting"
 
     def request(method, path, actor, body=None):
-        if edge:
-            signed = signed_finance if actor == reviewer else other_actors[actor.principal_id]
-            status, _, result = signed(method, f"/api/jagadamba/whatsapp/intake{path}", body)
-            return status, result
-        sent = []
-
-        async def receive():
-            return {"type": "http.request", "body": json.dumps(body).encode()}
-
-        async def send(frame):
-            sent.append(frame)
-
-        assert asyncio.run(
-            reviewer_api.handle(
-                {"method": method, "path": f"/jagadamba/whatsapp/intake{path}"},
-                receive,
-                send,
-                actor,
-            )
-        )
-        return sent[0]["status"], sent[1]["body"]
+        signed = signed_finance if actor == reviewer else other_actors[actor.principal_id]
+        status, _, result = signed(method, f"/api/jagadamba/whatsapp/intake{path}", body)
+        return status, result
 
     status, response = request("GET", "", reviewer)
     assert status == 200
@@ -488,71 +472,153 @@ def test_intake_custody_evidence_denial_and_replay_without_whatsapp_sends(
     assert event_id not in request("GET", "", reviewer)[1].decode()
     current_grants.add(invoice_key)
     assert request("GET", f"/{event_id}/original", reviewer) == (200, captured[event_id])
-    if edge:
-        voice = next(item for item in result if item["media_kind"] == "audio")
-        status, _ = request(
-            "POST",
-            f"/{voice['event_id']}/review",
-            reviewer,
-            {
-                **review_command,
-                "value": "Partial delivery confirmed",
-                "evidence_id": voice["readings"][0]["evidence_id"],
-            },
-        )
-        assert status == 200
-        assert waiting.wait is not None
-        status, _, body = signed_finance(
-            "POST",
-            f"/api/work/{work_id}/control",
-            {
-                "command_id": "reviewed-real-custody",
-                "expected_version": waiting.version,
-                "kind": "reply",
-                "message": "Both originals reviewed",
-                "wait_key": waiting.wait.key,
-            },
-        )
-        assert status == 200, body
-        for _ in range(20):
-            written = work.tick(reviewer, work_id)
-            if any(entry.tool == REPORT_INVOICE for entry in written.results):
-                break
-        else:
-            pytest.fail("Work never wrote the reviewed reconciliation")
-        assert written.status == "running" and not written.completion_commands
-        work, controller = install_reconciliation_fixture(
-            connection_factory, invoice_store, reviewer, reviewer_api
-        )
-        signed_finance = signed_reconciliation_requests(
-            invoice_store, reviewer, work, controller, reviewer_api, tmp_path
-        )
-        completed = drive_reconciliation(work, reviewer, work_id, "completed")
-        assert len(completed.completion_commands) == 2
-        (report,) = [entry for entry in completed.results if entry.tool == REPORT_INVOICE]
-        ref = ArtifactRef.model_validate(json.loads(report.data_json)["artifacts"][0])
-        status, _, body = signed_finance(
-            "GET",
-            f"/api/artifacts/{ref.resource_id}/{ref.artifact_id}"
-            f"?revision={ref.logical_revision}&download=1",
-        )
-        assert status == 200
-        assert json.loads(body) == [
-            {
-                "gap": "1.5",
-                "line_id": "line-1",
-                "receipt_ids": ["shipment-1"],
-                "unit": "t",
-            }
-        ]
+    voice = next(item for item in result if item["media_kind"] == "audio")
+    status, _ = request(
+        "POST",
+        f"/{voice['event_id']}/review",
+        reviewer,
+        {
+            **review_command,
+            "value": "Partial delivery confirmed",
+            "evidence_id": voice["readings"][0]["evidence_id"],
+        },
+    )
+    assert status == 200
+    assert waiting.wait is not None
+    status, _, body = signed_finance(
+        "POST",
+        f"/api/work/{work_id}/control",
+        {
+            "command_id": "reviewed-real-custody",
+            "expected_version": waiting.version,
+            "kind": "reply",
+            "message": "Both originals reviewed",
+            "wait_key": waiting.wait.key,
+        },
+    )
+    assert status == 200, body
+    for _ in range(20):
+        written = work.tick(reviewer, work_id)
+        if any(entry.tool == REPORT_INVOICE for entry in written.results):
+            break
+    else:
+        pytest.fail("Work never wrote the reviewed reconciliation")
+    assert written.status == "running" and not written.completion_commands
+    work, controller = install_reconciliation_fixture(
+        connection_factory, invoice_store, reviewer, reviewer_api
+    )
+    signed_finance = signed_reconciliation_requests(
+        invoice_store, reviewer, work, controller, reviewer_api, tmp_path
+    )
+    completed = drive_reconciliation(work, reviewer, work_id, "completed")
+    assert len(completed.completion_commands) == 2
+    (report,) = [entry for entry in completed.results if entry.tool == REPORT_INVOICE]
+    ref = ArtifactRef.model_validate(json.loads(report.data_json)["artifacts"][0])
+    status, _, body = signed_finance(
+        "GET",
+        f"/api/artifacts/{ref.resource_id}/{ref.artifact_id}"
+        f"?revision={ref.logical_revision}&download=1",
+    )
+    assert status == 200
+    assert json.loads(body) == [
+        {
+            "gap": "1.5",
+            "line_id": "line-1",
+            "receipt_ids": ["shipment-1"],
+            "unit": "t",
+        }
+    ]
 
-        def reopen():
-            return signed_finance("GET", f"/api/work/{work_id}")
+    def reopen():
+        return signed_finance("GET", f"/api/work/{work_id}")
 
-        status, _, body = reopen()
-        assert status == 200 and json.loads(body)["work"]["status"] == "completed"
-        current_grants.clear()
-        assert reopen()[0] == 403
-        current_grants.add(invoice_key)
-        status, _, body = reopen()
-        assert status == 200 and json.loads(body)["work"]["status"] == "completed"
+    status, _, body = reopen()
+    assert status == 200 and json.loads(body)["work"]["status"] == "completed"
+    current_grants.clear()
+    assert reopen()[0] == 403
+    current_grants.add(invoice_key)
+    status, _, body = reopen()
+    assert status == 200 and json.loads(body)["work"]["status"] == "completed"
+
+    answering = SimpleNamespace(
+        product_requests=PostgresProductRequests(connection_factory),
+        product_config=SemanticExecutionConfig(provider_id="none", model_version="none"),
+    )
+    signed_executive = signed_reconciliation_requests(
+        invoice_store, executive, work, None, None, tmp_path, answering=answering
+    )
+    question = "Which receipts make up the posted quantity?"
+    invoice_question = {
+        "thread_id": "executive-invoice-original",
+        "request_id": "executive-invoice-original",
+        "question": question,
+        "message_text": question,
+        "invoice_context": {
+            "invoice": query.invoice,
+            "as_of": query.as_of.isoformat(),
+        },
+    }
+    status, _, body = signed_executive("POST", "/api/ask", invoice_question)
+    assert status == 200, body
+    answer = json.loads(body)
+    assert "15.5 t net received, 1.5 t billed above receipts" in answer["answer"]
+    assert answer["invoice_answer"]["rows"][-1] == {
+        "line_id": "line-1",
+        "row": 3,
+        "receipt_id": "shipment-1",
+    }
+    assert answer["semantic_calls"] == 0
+    exact_source = ArtifactRef.model_validate(answer["invoice_answer"]["source"])
+    status, _, original_bytes = signed_executive(
+        "GET",
+        f"/api/artifacts/{exact_source.resource_id}/{exact_source.artifact_id}"
+        f"?revision={exact_source.logical_revision}&download=1",
+    )
+    assert status == 200 and b"shipment-1" in original_bytes
+    assert hashlib.sha256(original_bytes).hexdigest() == exact_source.sha256
+    late_revision = export(
+        "G1-A",
+        "2",
+        [
+            ("invoice", "line-1", "", "17", "t", "2026-12-02T14:00:00+05:45"),
+            ("receipt", "line-1", "shipment-1", "15.5", "t", ""),
+            ("receipt", "line-1", "shipment-late", "1.5", "t", ""),
+        ],
+    )
+    signed_importer = signed_reconciliation_requests(
+        invoice_store, reviewer, work, None, None, tmp_path, importer=True
+    )
+    status, _, body = signed_importer(
+        "POST",
+        "/api/invoices/import",
+        {
+            "command_id": "import-g1-late-receipt",
+            "content_base64": b64encode(late_revision).decode(),
+            "media_type": "text/csv",
+            "expected_total": "17",
+            "expected_invoice": query.invoice,
+            "expected_revision": query.invoice_revision,
+        },
+    )
+    assert status == 201, body
+    old_status, _, old_body = signed_executive("GET", f"/api/ask/{answer['conversation_id']}")
+    assert old_status == 200 and json.loads(old_body) == answer
+    status, _, body = signed_executive(
+        "POST",
+        "/api/ask",
+        {
+            **invoice_question,
+            "request_id": "executive-invoice-fresh",
+            "thread_id": "executive-invoice-fresh",
+        },
+    )
+    assert status == 200
+    fresh = json.loads(body)
+    assert "17 t net received, no difference" in fresh["answer"]
+    assert fresh["invoice_answer"]["rows"][-1] == {
+        "line_id": "line-1",
+        "row": 4,
+        "receipt_id": "shipment-late",
+    }
+    assert fresh["invoice_answer"]["context"]["revision"] == 2
+    assert reopen()[0] == 200
