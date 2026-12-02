@@ -186,9 +186,16 @@ class AnalyticsJourney:
         source = self.directory / export.name
         source.write_bytes(export.content)
         steps = self.domain_steps(export.domain)
+        prior = self.latest.get(export.domain)
+        revision_label = (
+            f"Replace accepted revision {prior['snapshot']['logical_revision']}"
+            if prior is not None
+            else "Accept the first revision"
+        )
         steps.extend(
             [
                 {"do": "click", "text": "Import an ERP export"},
+                _contains(revision_label),
                 {"do": "file", "name": "ERP export", "path": str(source)},
                 _field(
                     ".analytics-import input[type=datetime-local]", _cutoff(export.source_as_of)
@@ -222,6 +229,7 @@ class AnalyticsJourney:
         ), observed["network"]
         result = self.query(export.domain, as_of=export.source_as_of)
         revision = result["snapshot"]["logical_revision"]
+        assert revision == (prior["snapshot"]["logical_revision"] + 1 if prior else 1)
         raw = self.sessions[self.executive].request(
             "GET",
             self.endpoint(export.domain, "/original", revision=revision),
@@ -510,9 +518,13 @@ def run(release_root: Path, directory: Path) -> None:
         Path(__file__),
         Path(__file__).with_name("analytics_host.py"),
         Path(__file__).with_name("analytics_fixtures.py"),
+        Path(__file__).with_name("jagadamba_rehearsal.py"),
         Path(__file__).with_name("jagadamba_procurement_fixtures.py"),
         Path(__file__).with_name("jagadamba_receivables_fixtures.py"),
+        Path(__file__).parent / "packaged_pilot/database.py",
+        Path(__file__).parent / "packaged_pilot/pilot_host.py",
         Path(__file__).parent / "packaged_pilot/browser/browser.mjs",
+        Path(__file__).parent / "packaged_pilot/browser/browser_probe.py",
         FIXTURES / "inventory-benchmark.json",
     )
     receipt = {
