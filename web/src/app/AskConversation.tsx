@@ -370,7 +370,7 @@ export function AskConversation({
       if (entry.history) {
         setHistory(true);
         setLoaded(true);
-      } else if (rows[0]) void loadThread(rows[0].thread_id);
+      } else if (!entry.context?.analytics && rows[0]) void loadThread(rows[0].thread_id);
       else newThread();
     });
     return () => {

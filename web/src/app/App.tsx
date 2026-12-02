@@ -336,7 +336,7 @@ function ProductApp() {
     if(conversationEntry?.autoSend && entry.autoSend && conversationEntry.goalId===entry.goalId && conversationEntry.question===entry.question) return;
     deferReply.current=true;
     conversationOpener.current = opener ?? document.activeElement as HTMLElement;
-    const id=entry.threadId ?? (entry.history || entry.savedAnswer || entry.context?.invoice
+    const id=entry.threadId ?? (entry.history || entry.savedAnswer || entry.context?.invoice || entry.context?.analytics
       ? undefined : activeThreads.current.get(entry.goalId ?? 'company'));
     const localThread=Boolean(id && localThreads.current.has(id));
     const writing=localThread ? privateWriting.entries.find(([key,draft])=>key.endsWith(':draft') && draft.recovery?.threadId===id) : undefined;

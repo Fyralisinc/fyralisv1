@@ -1186,8 +1186,16 @@ class ProductAskHttpApp:
             previous = (parent.get("control_request") or {}).get("analytics_context")
             if previous:
                 pinned = AnalyticsAskContext.model_validate_json(json.dumps(previous))
-                if context.domain != pinned.domain:
-                    raise ValueError("Open a fresh Ask conversation for a different analytics domain")
+                if (
+                    context.domain != pinned.domain
+                    or (context.revision is not None and context.revision != pinned.revision)
+                    or (context.as_of is not None and context.as_of != pinned.as_of)
+                    or (context.filters and context.filters != pinned.filters)
+                ):
+                    raise ProductRequestConflict(
+                        "Open a new conversation to change the selected analytics view or cutoff.",
+                        error_code="analytics_scope_changed",
+                    )
                 context = pinned
         result = await asyncio.to_thread(self._analytics_reader, principal, context)
         context = context.model_copy(update={
