@@ -26,10 +26,11 @@ from fyralis.foundation.ids import (
     TenantId,
 )
 from fyralis.foundation.pursuit_allowance import PursuitDispatchDenied
-from fyralis.foundation.schema_fields import declared_schema_at
+from fyralis.foundation.schema_fields import HANDOFF_ROLE, declared_schema_at
 from fyralis.foundation.session_locks import PostgresSessionLocks
 
 __all__ = [
+    "HANDOFF_ROLE",
     "AccessLabel",
     "AccessPolicyVersion",
     "AdmissionAccess",

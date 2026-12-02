@@ -3,6 +3,7 @@
 from typing import Any
 
 NULL_IS_VALUE = "x-fyralis-null-is-value"
+HANDOFF_ROLE = "x-fyralis-handoff-role"
 
 
 def declared_null_is_value(schema: dict[str, Any], pointer: str) -> bool:
