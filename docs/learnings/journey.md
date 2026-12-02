@@ -1,5 +1,16 @@
 # Implementation journey
 
+## Current position — 2026-12-02 — Provisional pilot targets accepted; partial inventory measured
+
+Human accepted 15-minute freshness, zero loss after durable acknowledgement and one-hour recovery
+as provisional qualification targets. Backfill time/retention remain open. Read-only exact counts
+measure retained Slack/Jira/GitHub qualification data; small fixtures are not company-scale proof.
+Several collaboration deployments/endpoints are unavailable; no restart or source mutation. One
+same-name local database mapping lacks ingestion schema and is excluded, not treated as empty.
+GitHub attempt 37 continues at 2 CPU/2 GiB with 51,866 cached inputs,56,735 chunks/0 publishedvectors at
+13:26:50 UTC. All 56 explicit Think/release flags remain false. No runtime change or application test;
+see pilot-workload-targets-20261202.md for custody/freshness/recovery definitions and remaining gaps.
+
 ## Current position — 2026-12-02 — Bounded operator HTTP admission
 
 Native RED accepted a truncated bootstrap login. The server now rejects partial declared bodies,

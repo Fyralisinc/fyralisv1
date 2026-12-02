@@ -1,5 +1,15 @@
 # Explicitly deferred work
 
+## 2026-12-02 — Provisional target agreement completed; qualification remains open
+
+COMPLETED human agreement to 15-minute freshness, zero durably acknowledged event loss and one-hour
+recovery as provisional test targets. This supersedes earlier unagreed freshness/RPO/RTO notes.
+Partial retained-workload inventory measured; backfill time/retention remain OPEN. Resolve physical
+owner/current scope for local-qualification/Notion/transcripts; verify raw-store size/growth and
+representative history before proposing these remaining targets. Existing collaboration endpoints
+and several desired deployments are unavailable; no paused source was resumed. No claim of
+capacity/restore compliance, deletion authorization, runtime change or new owned proof database.
+
 ## 2026-12-02 — Native operator admission closed; production gates remain open
 
 COMPLETED bounded connection/TLS/header/body admission and truncated-login correction proof.

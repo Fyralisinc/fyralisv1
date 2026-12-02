@@ -54,3 +54,13 @@ No push/PR/merge is authorized by the handoff. Commit current work locally as re
 repository's short-lived branch workflow. Keep component/native/live-provider/production claims
 distinct and record violated requirement, affected producers/consumers, executed corrected success,
 cleanup lifecycle and remaining gates for each change.
+
+## December2 target agreement supersedes the unagreed-target note
+
+Human accepted provisional15-minute ongoing freshness, zero loss of durably acknowledged events
+and one-hour recovery. Measure existing approved workload; backfill completion time and retention
+remain open. Read ../reports/pilot-workload-targets-20261202.md before further qualification; it
+records partial exact counts, unavailable collaboration endpoints and the excluded same-name
+local database mapping. No resource increase, deletion, source resume or runtime policy change
+is authorized. Think/release remain disabled. GitHub attempt37/51,866cached inputs still has
+0publishedvectors at13:26:50UTC; cache is not completion. Historical notes above remain dated.

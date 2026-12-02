@@ -1,5 +1,14 @@
 # Decision record
 
+## 2026-12-02 — Accept provisional pilot freshness and recovery thresholds
+
+Human explicitly accepted measuring existing approved work with 15-minute freshness, zero loss of
+already durably acknowledged events and one-hour recovery as provisional test targets. Backfill
+completion and retention will be proposed after inventory; no deletion or resource increase is
+authorized. Measure full native boundaries and pin failure domains, custody receipts and fresh
+authority. These are not achieved guarantees or permission to resume paused/provider/model work.
+See pilot-workload-targets-20261202.md for definitions, measured counts and missing coverage.
+
 ## 2026-12-02 — Bound native operator admission before controller execution
 
 Use8 fixed active connection slots and a10-second absolute TLS/header/body read deadline.

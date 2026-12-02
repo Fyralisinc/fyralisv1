@@ -17,6 +17,14 @@ No cloud/domain setup, Google organization delegation, Ashby/HiBob live qualific
 model calls are authorized by this plan. Preserve existing connections and the 2 CPU/2 GiB code
 worker. Closed PR snapshots remain retired; finish only the reviewed default-branch campaign.
 
+### Provisional targets accepted December 2
+
+The human accepted measuring the existing approved workload against15-minute ongoing freshness,
+zero loss of durably acknowledged events and one-hour recovery. These are provisional test targets,
+not passed gates. Backfill time and retention remain open pending inventory. No deletion, resource
+increase, provider/model call or runtime policy change follows from acceptance. See
+[measurement contract and partial inventory](../reports/pilot-workload-targets-20261202.md).
+
 ### Evidence inventory
 
 | Profile | Strongest existing evidence | Remaining qualification / decision |
@@ -55,7 +63,8 @@ identity/reachability before changing job logic; expired-lease reclamation alrea
    turn merged code into live qualification.
 3. Before capacity/recovery qualification, agree representative history/resource sizes, freshness,
    RPO/RTO and retention. Necessary to make completion measurable. These targets are not invented
-   by this baseline and remain required before Phase 4/5 readiness claims.
+   by this baseline. December2 accepts the three provisional thresholds above; history/retention
+   and executed qualification remain required before Phase4/5 readiness claims.
 
 ## Ordered execution
 
