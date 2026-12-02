@@ -13,8 +13,12 @@ def main():
         "output", type=Path, help="New directory for receipts and browser screenshots"
     )
     parser.add_argument("--native-only", action="store_true", help="Exercise HTTP without Chrome")
+    parser.add_argument("--journey", choices=("standard", "jagadamba-abc"), default="standard")
+    parser.add_argument("--model-mode", choices=("deterministic", "real"), default="deterministic")
+    parser.add_argument("--proof", type=Path, help="Passing deterministic Jagadamba receipt")
     parser.add_argument(
-        "--skip-permission-tests", action="store_true",
+        "--skip-permission-tests",
+        action="store_true",
         help="Run the positive journeys without the explicit permission scenarios",
     )
     args = parser.parse_args()
@@ -29,10 +33,29 @@ def main():
         )
     sys.path.insert(0, str(release))
     sys.path.insert(1, str(source))
+    if args.journey == "jagadamba-abc":
+        if args.native_only or args.skip_permission_tests:
+            parser.error("Jagadamba A/B/C requires the signed browser and permission assertions")
+        if (args.model_mode == "real") != (args.proof is not None):
+            parser.error("Only real-model Jagadamba requires a deterministic --proof")
+        from tests.support.jagadamba_rehearsal import rehearse_jagadamba
+
+        rehearse_jagadamba(
+            release,
+            args.output.resolve(),
+            source=source,
+            mode=args.model_mode,
+            proof=args.proof,
+        )
+        return
+    if args.model_mode != "deterministic" or args.proof:
+        parser.error("Real-model qualification is available for the Jagadamba journey")
     from tests.support.packaged_pilot.rehearsal import rehearse
 
     rehearse(
-        release, args.output.resolve(), native_only=args.native_only,
+        release,
+        args.output.resolve(),
+        native_only=args.native_only,
         exercise_permissions=not args.skip_permission_tests,
     )
 

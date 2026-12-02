@@ -1,5 +1,26 @@
 # Fyralis WhatsApp gateway durable local qualification
 
+The Jagadamba deployment uses intake-only WhatsApp. Set these values for the
+gateway and Python core before starting a new installation generation.
+
+```dotenv
+FYRALIS_WHATSAPP_MODE=bot
+FYRALIS_WHATSAPP_INTAKE_ONLY=true
+FYRALIS_WHATSAPP_MEDIA_ENABLED=true
+FYRALIS_WHATSAPP_ASK_ENABLED=false
+FYRALIS_WHATSAPP_ALLOWED_USERS=15550000000
+FYRALIS_WHATSAPP_REVIEWERS=finance-reviewer
+```
+
+Replace the example roster with provisioned sender phone numbers and signed
+reviewer principal IDs. The core binds the native review audience to each
+media job. It stores and processes admitted attachments without preparing
+WhatsApp acknowledgements or replies. The gateway skips control delivery in
+this installation profile. Finance looks up the machine reading and original
+inside the app and signs any correction against a visible ERP invoice.
+Use `FYRALIS_WHATSAPP_READERS` for additional principal IDs allowed to read
+reviewed attachments through their own current invoice grants.
+
 This service links one tenant-owned WhatsApp account through Baileys. It accepts direct text,
 audio, video, image and document messages. Media bytes are streamed through a bounded local spool
 into private S3-compatible object storage; Kafka and PostgreSQL contain metadata and object

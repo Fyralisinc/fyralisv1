@@ -4889,6 +4889,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -5414,7 +5425,8 @@
                 "enum": [
                   "work",
                   "pursue_goal",
-                  "assess_goal"
+                  "assess_goal",
+                  "add_workflow"
                 ],
                 "type": "string"
               },
@@ -5671,6 +5683,64 @@
           "note"
         ],
         "title": "ReconciliationCoverageInput",
+        "type": "object"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
         "type": "object"
       },
       "ReleasedAnswerSegment": {
@@ -10035,7 +10105,8 @@
                 "enum": [
                   "work",
                   "pursue_goal",
-                  "assess_goal"
+                  "assess_goal",
+                  "add_workflow"
                 ],
                 "type": "string"
               },
@@ -15957,6 +16028,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -16482,7 +16564,8 @@
                 "enum": [
                   "work",
                   "pursue_goal",
-                  "assess_goal"
+                  "assess_goal",
+                  "add_workflow"
                 ],
                 "type": "string"
               },
@@ -16739,6 +16822,64 @@
           "note"
         ],
         "title": "ReconciliationCoverageInput",
+        "type": "object"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
         "type": "object"
       },
       "ReleasedAnswerSegment": {
@@ -21127,7 +21268,8 @@
                 "enum": [
                   "work",
                   "pursue_goal",
-                  "assess_goal"
+                  "assess_goal",
+                  "add_workflow"
                 ],
                 "type": "string"
               },
@@ -27261,6 +27403,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -27786,7 +27939,8 @@
                 "enum": [
                   "work",
                   "pursue_goal",
-                  "assess_goal"
+                  "assess_goal",
+                  "add_workflow"
                 ],
                 "type": "string"
               },
@@ -28043,6 +28197,64 @@
           "note"
         ],
         "title": "ReconciliationCoverageInput",
+        "type": "object"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
         "type": "object"
       },
       "ReleasedAnswerSegment": {
@@ -30986,6 +31198,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -31138,6 +31361,64 @@
           }
         },
         "title": "MessageInterpretation",
+        "type": "object"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
         "type": "object"
       },
       "ReleasedAnswerSegment": {
@@ -36675,6 +36956,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -37200,7 +37492,8 @@
                 "enum": [
                   "work",
                   "pursue_goal",
-                  "assess_goal"
+                  "assess_goal",
+                  "add_workflow"
                 ],
                 "type": "string"
               },
@@ -37457,6 +37750,64 @@
           "note"
         ],
         "title": "ReconciliationCoverageInput",
+        "type": "object"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
         "type": "object"
       },
       "ReleasedAnswerSegment": {
@@ -41767,7 +42118,8 @@
                 "enum": [
                   "work",
                   "pursue_goal",
-                  "assess_goal"
+                  "assess_goal",
+                  "add_workflow"
                 ],
                 "type": "string"
               },
@@ -44645,6 +44997,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -44797,6 +45160,64 @@
           }
         },
         "title": "MessageInterpretation",
+        "type": "object"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
         "type": "object"
       },
       "ReleasedAnswerSegment": {
@@ -46883,6 +47304,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -47035,6 +47467,64 @@
           }
         },
         "title": "MessageInterpretation",
+        "type": "object"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
         "type": "object"
       },
       "ReleasedAnswerSegment": {
@@ -51092,6 +51582,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -51244,6 +51745,64 @@
           }
         },
         "title": "MessageInterpretation",
+        "type": "object"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
         "type": "object"
       },
       "ReleasedAnswerSegment": {
@@ -55527,7 +56086,8 @@
                 "enum": [
                   "work",
                   "pursue_goal",
-                  "assess_goal"
+                  "assess_goal",
+                  "add_workflow"
                 ],
                 "type": "string"
               },
@@ -60563,7 +61123,8 @@
             "enum": [
               "work",
               "pursue_goal",
-              "assess_goal"
+              "assess_goal",
+              "add_workflow"
             ],
             "type": "string"
           },
@@ -65962,6 +66523,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -66487,7 +67059,8 @@
                 "enum": [
                   "work",
                   "pursue_goal",
-                  "assess_goal"
+                  "assess_goal",
+                  "add_workflow"
                 ],
                 "type": "string"
               },
@@ -66744,6 +67317,64 @@
           "note"
         ],
         "title": "ReconciliationCoverageInput",
+        "type": "object"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
         "type": "object"
       },
       "ReleasedAnswerSegment": {
@@ -76037,6 +76668,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -76189,6 +76831,64 @@
           }
         },
         "title": "MessageInterpretation",
+        "type": "object"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
         "type": "object"
       },
       "ReleasedAnswerSegment": {
@@ -78548,6 +79248,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -78700,6 +79411,64 @@
           }
         },
         "title": "MessageInterpretation",
+        "type": "object"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
         "type": "object"
       },
       "ReleasedAnswerSegment": {
@@ -81926,6 +82695,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -82078,6 +82858,64 @@
           }
         },
         "title": "MessageInterpretation",
+        "type": "object"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
         "type": "object"
       },
       "ReleasedAnswerSegment": {
@@ -83517,6 +84355,32 @@
       "capability_id",
       "capability_version",
       "binding_version"
+    ]
+  },
+  "fyralis.app.jagadamba_reconciliation.ReconciliationQuery": {
+    "additionalProperties": false,
+    "properties": {
+      "as_of": {
+        "format": "date-time",
+        "title": "As Of",
+        "type": "string"
+      },
+      "invoice": {
+        "description": "ERP invoice artifact ID",
+        "pattern": "^invoice-[0-9a-f]{64}$",
+        "title": "Invoice",
+        "type": "string"
+      },
+      "invoice_revision": {
+        "minimum": 1,
+        "title": "Invoice Revision",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "invoice",
+      "invoice_revision",
+      "as_of"
     ]
   },
   "fyralis.app.media_contributions.MediaContributionStatus": {
@@ -86377,6 +87241,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -86529,6 +87404,64 @@
           }
         },
         "title": "MessageInterpretation",
+        "type": "object"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
         "type": "object"
       },
       "ReleasedAnswerSegment": {
@@ -89248,6 +90181,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -89400,6 +90344,64 @@
           }
         },
         "title": "MessageInterpretation",
+        "type": "object"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
         "type": "object"
       },
       "ReleasedAnswerSegment": {
@@ -90604,6 +91606,7 @@
           "revise_case",
           "revise_method",
           "approve_trial",
+          "qualify_case",
           "save_method",
           "cancel"
         ],
@@ -128135,7 +129138,9 @@
           }
         ],
         "default": null,
-        "title": "Expected Sha256"
+        "description": "Use the current destination digest from artifact.destination for this exact workspace and path. Use null to create a missing destination.",
+        "title": "Expected Sha256",
+        "x-fyralis-handoff-role": "workspace-file-revision"
       },
       "path": {
         "maxLength": 500,
@@ -128152,9 +129157,9 @@
       }
     },
     "required": [
-      "source",
       "resource_id",
-      "path"
+      "path",
+      "source"
     ]
   },
   "fyralis.connectors.operations.workbench.ArtifactHead": {
@@ -128578,6 +129583,8 @@
     "additionalProperties": false,
     "properties": {
       "path": {
+        "maxLength": 500,
+        "minLength": 1,
         "title": "Path",
         "type": "string"
       },
@@ -128587,16 +129594,17 @@
       },
       "sha256": {
         "title": "Sha256",
-        "type": "string"
+        "type": "string",
+        "x-fyralis-handoff-role": "workspace-file-revision"
       },
       "source": {
         "$ref": "#/$defs/ArtifactRef"
       }
     },
     "required": [
-      "source",
       "resource_id",
       "path",
+      "source",
       "sha256"
     ]
   },
@@ -163032,6 +164040,42 @@
     },
     "required": [
       "slot"
+    ]
+  },
+  "fyralis.execution.preparation_contracts.StepRequirement": {
+    "additionalProperties": false,
+    "properties": {
+      "depends_on": {
+        "default": [],
+        "items": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 12,
+        "title": "Depends On",
+        "type": "array"
+      },
+      "readiness_checks": {
+        "default": [],
+        "items": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 24,
+        "title": "Readiness Checks",
+        "type": "array"
+      },
+      "step_key": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Step Key",
+        "type": "string"
+      }
+    },
+    "required": [
+      "step_key"
     ]
   },
   "fyralis.execution.preparation_contracts.WorkflowTrialPreparationContext": {
@@ -230128,6 +231172,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -230280,6 +231335,64 @@
           }
         },
         "title": "MessageInterpretation",
+        "type": "object"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
         "type": "object"
       },
       "RunHandle": {
@@ -231823,6 +232936,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -231975,6 +233099,64 @@
           }
         },
         "title": "MessageInterpretation",
+        "type": "object"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
         "type": "object"
       },
       "RunHandle": {
@@ -232771,6 +233953,64 @@
         "type": "object"
       },
       "JsonValue": {},
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
+        "type": "object"
+      },
       "WorkflowControlProposal": {
         "additionalProperties": false,
         "description": "Current-message proposal; native receipt custody and review checks remain authoritative.",
@@ -232852,6 +234092,17 @@
         "default": false,
         "title": "Complete Goal",
         "type": "boolean"
+      },
+      "create_record": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/RecordCreationProposal"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "goal_reply": {
         "anyOf": [
@@ -238493,6 +239744,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -238710,6 +239972,64 @@
         ],
         "title": "ObjectLocalStateRevisionSupportMode",
         "type": "string"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
+        "type": "object"
       },
       "RejectInvestigationCall": {
         "additionalProperties": false,
@@ -242870,6 +244190,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -243217,6 +244548,64 @@
           "note"
         ],
         "title": "ReconciliationCoverage",
+        "type": "object"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
         "type": "object"
       },
       "RejectedNoncanonicalCall": {
@@ -254219,6 +255608,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -254927,6 +256327,64 @@
           "note"
         ],
         "title": "ReconciliationCoverage",
+        "type": "object"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
         "type": "object"
       },
       "RejectInvestigationCall": {
@@ -259022,6 +260480,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -259239,6 +260708,64 @@
         ],
         "title": "ObjectLocalStateRevisionSupportMode",
         "type": "string"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
+        "type": "object"
       },
       "RejectInvestigationCall": {
         "additionalProperties": false,
@@ -266002,6 +267529,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -266349,6 +267887,64 @@
           "note"
         ],
         "title": "ReconciliationCoverage",
+        "type": "object"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
         "type": "object"
       },
       "RejectedNoncanonicalCall": {
@@ -270440,6 +272036,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -270787,6 +272394,64 @@
           "note"
         ],
         "title": "ReconciliationCoverage",
+        "type": "object"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
         "type": "object"
       },
       "RejectedNoncanonicalCall": {
@@ -275095,6 +276760,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -275442,6 +277118,64 @@
           "note"
         ],
         "title": "ReconciliationCoverage",
+        "type": "object"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
         "type": "object"
       },
       "RejectedNoncanonicalCall": {
@@ -279447,6 +281181,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -279794,6 +281539,64 @@
           "note"
         ],
         "title": "ReconciliationCoverage",
+        "type": "object"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
         "type": "object"
       },
       "RejectedNoncanonicalCall": {
@@ -283998,6 +285801,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -284345,6 +286159,64 @@
           "note"
         ],
         "title": "ReconciliationCoverage",
+        "type": "object"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
         "type": "object"
       },
       "RejectedNoncanonicalCall": {
@@ -288263,6 +290135,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -288620,6 +290503,64 @@
           "note"
         ],
         "title": "ReconciliationCoverage",
+        "type": "object"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
         "type": "object"
       },
       "RejectedNoncanonicalCall": {
@@ -292598,6 +294539,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -293071,6 +295023,64 @@
         ],
         "title": "ReconciliationTriggerKind",
         "type": "string"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
+        "type": "object"
       },
       "RejectedNoncanonicalCall": {
         "additionalProperties": false,
@@ -297104,6 +299114,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -297462,6 +299483,64 @@
         ],
         "title": "ReconciliationTargetStatus",
         "type": "string"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
+        "type": "object"
       },
       "RejectedNoncanonicalCall": {
         "additionalProperties": false,
@@ -301500,6 +303579,17 @@
             "title": "Complete Goal",
             "type": "boolean"
           },
+          "create_record": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordCreationProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "goal_reply": {
             "anyOf": [
               {
@@ -302112,6 +304202,64 @@
         ],
         "title": "ReconciliationTriggerKind",
         "type": "string"
+      },
+      "RecordCreationProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "desired_state": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Desired State"
+          },
+          "kind": {
+            "enum": [
+              "goal",
+              "workflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner"
+          },
+          "passage": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "pursue": {
+            "default": false,
+            "title": "Pursue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passage"
+        ],
+        "title": "RecordCreationProposal",
+        "type": "object"
       },
       "RejectedNoncanonicalCall": {
         "additionalProperties": false,

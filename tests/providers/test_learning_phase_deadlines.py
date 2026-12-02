@@ -155,13 +155,13 @@ def test_native_phase_accounts_host_work_and_finishes_correction_publication_han
         assert selected["session_time_budget"]["elapsed_seconds"] == 10
         clock[0] = 295  # 195s elapsed; this necessary read crosses research cutoff safely.
         read = (await sdk.call_tool("read_learning_source", {
-            "seed_id": "seed", "source_locator": "selected-source",
+            "seed_id": "seed", "source_locator": "jira://offline/STR-1",
         })).structured_content
         assert read.get("next_offset") == 1, read
         assert read["continuation"]
         assert read["session_time_budget"]["remaining_seconds"] == 795
         continuation = (await sdk.call_tool("read_learning_source", {
-            "seed_id": "seed", "source_locator": "selected-source",
+            "seed_id": "seed", "source_locator": "jira://offline/STR-1",
             "continuation": read["continuation"],
         })).structured_content
         assert continuation["next_offset"] is None
@@ -235,7 +235,7 @@ def test_native_phase_checkpoints_unfinished_work_once_and_defers_goal(crossing)
         await sdk.call_tool("select_learning_questions", {"result": {"seeds": []}})
         clock[0] = 395 if crossing else 401
         reply = (await sdk.call_tool("read_learning_source", {
-            "seed_id": "seed", "source_locator": "selected-source",
+            "seed_id": "seed", "source_locator": "jira://offline/STR-1",
         })).structured_content
         receipt = reply["learning_checkpoint"] if crossing else reply
         assert receipt["status"] == "budget_paused"
@@ -413,8 +413,18 @@ def test_combined_bound_metadata_and_shutdown_joins_leave_base_calls_unchanged()
     assert provider.learning_goal_timeout_seconds == 1000
     source = Path(__file__).parents[2] / "scripts/serve_company_preview.py"
     tree = ast.parse(source.read_text())
+    main = next(
+        node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "main"
+    )
+    team_host = next(
+        node for node in main.body
+        if isinstance(node, ast.If) and isinstance(node.test, ast.Name)
+        and node.test.id == "operators"
+    )
+    # The team route runs human reports. The shared Learning session uses the single-operator route.
+    team_nodes = set(ast.walk(team_host))
     joins = [
-        node for node in ast.walk(tree) if isinstance(node, ast.Call)
+        node for node in ast.walk(main) if node not in team_nodes and isinstance(node, ast.Call)
         and isinstance(node.func, ast.Attribute) and node.func.attr == "close"
         and isinstance(node.func.value, ast.Name) and node.func.value.id == "automatic"
     ]

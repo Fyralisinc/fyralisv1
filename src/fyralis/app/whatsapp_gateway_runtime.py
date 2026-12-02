@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import os
+import re
 import signal
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from threading import Event
-from typing import Any
+from typing import Any, Literal
 
 import psycopg
 
@@ -22,6 +23,7 @@ from fyralis.app.whatsapp_gateway import (
     WhatsAppGatewayCoreV1,
     WhatsAppGatewayStoreV1,
 )
+from fyralis.app.whatsapp_intake_review import WhatsAppIntakeReviewApi
 from fyralis.app.whatsapp_media_runtime import (
     S3WhatsAppObjectReaderV1,
     WhatsAppMediaBridgeV1,
@@ -44,6 +46,7 @@ from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import PrincipalContext, PrincipalId, TenantId
 from fyralis.product import ProductQuestionCoordinator
 from fyralis.providers import CodexCliConfig, CodexMediaTransport, LocalSpeechTransport
+from fyralis.release_profile import WHATSAPP_INTAKE_ONLY
 
 
 def _required(name: str) -> str:
@@ -62,6 +65,50 @@ def _positive(name: str, default: int) -> int:
     if value < 1:
         raise ValueError(f"{name} must be a positive integer")
     return value
+
+
+def _intake_senders() -> frozenset[str] | None:
+    default = "true" if WHATSAPP_INTAKE_ONLY else "false"
+    intake_only = os.environ.get("FYRALIS_WHATSAPP_INTAKE_ONLY", default).strip().lower()
+    if intake_only == "false":
+        if WHATSAPP_INTAKE_ONLY:
+            raise ValueError("This release requires intake-only WhatsApp")
+        return None
+    if (
+        intake_only != "true"
+        or os.environ.get("FYRALIS_WHATSAPP_MODE", "").strip() != "bot"
+        or os.environ.get("FYRALIS_WHATSAPP_ASK_ENABLED", "false").strip().lower() != "false"
+        or os.environ.get("FYRALIS_WHATSAPP_MEDIA_ENABLED") != "true"
+    ):
+        raise ValueError("Intake-only WhatsApp requires bot admission, media, and Ask disabled")
+    allowed = frozenset(
+        filter(
+            None,
+            (
+                re.sub(r"[^0-9]", "", item)
+                for item in _required("FYRALIS_WHATSAPP_ALLOWED_USERS").split(",")
+            ),
+        )
+    )
+    if not allowed:
+        raise ValueError("Intake-only WhatsApp requires at least one allowed sender")
+    return allowed
+
+
+def _intake_reviewers() -> frozenset[str]:
+    audience = frozenset(
+        filter(
+            None, (value.strip() for value in _required("FYRALIS_WHATSAPP_REVIEWERS").split(","))
+        )
+    )
+    if not audience:
+        raise ValueError("Intake-only WhatsApp requires a reviewer roster")
+    return audience
+
+
+def _intake_audience(reviewers: frozenset[str]) -> frozenset[str]:
+    readers = os.environ.get("FYRALIS_WHATSAPP_READERS", "").split(",")
+    return reviewers | frozenset(filter(None, (value.strip() for value in readers)))
 
 
 def whatsapp_tenant_connection_factory(url: str, tenant_id: str) -> Callable[[], Any]:
@@ -83,6 +130,7 @@ def compose_environment_whatsapp_gateway_core_v1() -> tuple[
     tenant_id = _required("FYRALIS_TENANT_ID")
     installation_id = _required("FYRALIS_WHATSAPP_INSTALLATION_ID")
     generation = _positive("FYRALIS_WHATSAPP_INSTALLATION_GENERATION", 1)
+    intake_senders = _intake_senders()
     protocol = os.environ.get("FYRALIS_KAFKA_SECURITY_PROTOCOL", "SSL")
     allow_plaintext = os.environ.get("FYRALIS_KAFKA_ALLOW_INSECURE_PLAINTEXT", "false") == "true"
     config = KafkaRuntimeConfig(
@@ -118,6 +166,7 @@ def compose_environment_whatsapp_gateway_core_v1() -> tuple[
             installation_id=installation_id,
             installation_generation=generation,
             clock=lambda: datetime.now(UTC),
+            intake_allowed_senders=intake_senders,
         ),
         consumer,
         publisher,
@@ -135,6 +184,8 @@ def compose_environment_whatsapp_question_gateway_v1(
     """Attach WhatsApp to one existing, fully configured Product Ask runtime."""
 
     core, consumer, publisher = compose_environment_whatsapp_gateway_core_v1()
+    if core.intake_allowed_senders is not None:
+        raise ValueError("Intake-only WhatsApp cannot attach Product Ask")
     tenant_id = _required("FYRALIS_TENANT_ID")
     principal = PrincipalContext(
         tenant_id=TenantId(tenant_id),
@@ -180,13 +231,13 @@ def attach_environment_whatsapp_media_v1(
 
     if os.environ.get("FYRALIS_WHATSAPP_MEDIA_ENABLED", "false") != "true":
         return None
-    import boto3  # type: ignore[import-untyped]
-    from botocore.config import Config  # type: ignore[import-untyped]
-
     tenant_id = _required("FYRALIS_TENANT_ID")
     installation_id = _required("FYRALIS_WHATSAPP_INSTALLATION_ID")
     generation = _positive("FYRALIS_WHATSAPP_INSTALLATION_GENERATION", 1)
     database_url = _required("FYRALIS_DATABASE_URL")
+    intake_audience = (
+        _intake_audience(_intake_reviewers()) if core.intake_allowed_senders is not None else None
+    )
     principal = PrincipalContext(
         tenant_id=TenantId(tenant_id),
         principal_id=PrincipalId(_required("FYRALIS_WHATSAPP_MEDIA_PRINCIPAL_ID")),
@@ -210,39 +261,19 @@ def attach_environment_whatsapp_media_v1(
         )
         if ask_principal != principal:
             raise ValueError("WhatsApp media-backed Ask requires one exact shared principal")
-    bucket = _required("FYRALIS_WHATSAPP_S3_BUCKET")
-    endpoint = os.environ.get("FYRALIS_WHATSAPP_S3_ENDPOINT") or None
-    region = os.environ.get("FYRALIS_WHATSAPP_S3_REGION", "us-east-1")
-    force_path = os.environ.get("FYRALIS_WHATSAPP_S3_FORCE_PATH_STYLE", "true") == "true"
-    client = boto3.client(
-        "s3",
-        endpoint_url=endpoint,
-        region_name=region,
-        config=Config(s3={"addressing_style": "path" if force_path else "auto"}),
-    )
-    raw_objects = S3RawObjectStore(
-        S3RawObjectStoreConfig(
-            bucket=bucket,
-            endpoint_url=endpoint,
-            allow_insecure_http=(
-                os.environ.get("FYRALIS_WHATSAPP_S3_ALLOW_INSECURE_HTTP", "false") == "true"
-            ),
-            region=region,
-            addressing_style="path" if force_path else "auto",
-            retention_class="whatsapp-media",
-        ),
-        client=client,
-    )
+    objects, raw_config = _whatsapp_s3_objects()
+    raw_objects = S3RawObjectStore(raw_config, client=objects.client)
     store = WhatsAppMediaJobStoreV1(
         whatsapp_tenant_connection_factory(database_url, tenant_id),
         tenant_id=tenant_id,
         installation_id=installation_id,
         generation=generation,
+        intake_audience=intake_audience,
     )
     core.media_bridge = WhatsAppMediaBridgeV1(store, principal)
     return WhatsAppMediaWorkerV1(
         store,
-        S3WhatsAppObjectReaderV1(client, bucket=bucket),
+        objects,
         raw_objects,
         CliMediaReader(
             transport=CodexMediaTransport(
@@ -262,8 +293,58 @@ def attach_environment_whatsapp_media_v1(
         principal,
         lambda: datetime.now(UTC),
         questions=questions,
+        intake_audience=intake_audience,
         owner=os.environ.get("FYRALIS_WHATSAPP_MEDIA_WORKER_ID", "whatsapp-media-worker"),
         max_visual_calls=_positive("FYRALIS_WHATSAPP_MEDIA_MAX_VISUAL_CALLS", 0),
+    )
+
+
+def _whatsapp_s3_objects() -> tuple[S3WhatsAppObjectReaderV1, S3RawObjectStoreConfig]:
+    import boto3  # type: ignore[import-untyped]
+    from botocore.config import Config  # type: ignore[import-untyped]
+
+    bucket = _required("FYRALIS_WHATSAPP_S3_BUCKET")
+    endpoint = os.environ.get("FYRALIS_WHATSAPP_S3_ENDPOINT") or None
+    region = os.environ.get("FYRALIS_WHATSAPP_S3_REGION", "us-east-1")
+    style: Literal["path", "auto"] = (
+        "path"
+        if os.environ.get("FYRALIS_WHATSAPP_S3_FORCE_PATH_STYLE", "true") == "true"
+        else "auto"
+    )
+    raw_config = S3RawObjectStoreConfig(
+        bucket=bucket,
+        endpoint_url=endpoint,
+        allow_insecure_http=os.environ.get("FYRALIS_WHATSAPP_S3_ALLOW_INSECURE_HTTP") == "true",
+        region=region,
+        addressing_style=style,
+        retention_class="whatsapp-media",
+    )
+    client = boto3.client(
+        "s3",
+        endpoint_url=endpoint,
+        region_name=region,
+        config=Config(s3={"addressing_style": style}),
+    )
+    return S3WhatsAppObjectReaderV1(client, bucket=bucket), raw_config
+
+
+def compose_environment_whatsapp_intake_review_v1(
+    tenant_id: str, resolve_invoice: Callable[[PrincipalContext, str], bool]
+) -> WhatsAppIntakeReviewApi:
+    if tenant_id != _required("FYRALIS_TENANT_ID") or _intake_senders() is None:
+        raise ValueError("The review API requires an intake-only installation in the same tenant")
+    reviewers = _intake_reviewers()
+    connect = whatsapp_tenant_connection_factory(_required("FYRALIS_DATABASE_URL"), tenant_id)
+    store = WhatsAppMediaJobStoreV1(
+        connect,
+        tenant_id=tenant_id,
+        installation_id=_required("FYRALIS_WHATSAPP_INSTALLATION_ID"),
+        generation=_positive("FYRALIS_WHATSAPP_INSTALLATION_GENERATION", 1),
+        intake_audience=_intake_audience(reviewers),
+    )
+    objects, _ = _whatsapp_s3_objects()
+    return WhatsAppIntakeReviewApi(
+        store, EvidenceLedger(connect), objects, reviewers, resolve_invoice
     )
 
 
@@ -277,7 +358,10 @@ def run_whatsapp_gateway_core_v1(
 ) -> None:
     """Run raw intake and bounded background Ask work in separate loop iterations."""
 
-    publisher.check_ready(topics=(WHATSAPP_ACK_TOPIC_V1, WHATSAPP_DLQ_TOPIC_V1))
+    topics: tuple[str, ...] = (WHATSAPP_DLQ_TOPIC_V1,)
+    if core.intake_allowed_senders is None:
+        topics += (WHATSAPP_ACK_TOPIC_V1,)
+    publisher.check_ready(topics=topics)
     consumer.check_ready()
     stop = Event()
 
@@ -310,6 +394,7 @@ def main() -> None:
 __all__ = [
     "attach_environment_whatsapp_media_v1",
     "compose_environment_whatsapp_gateway_core_v1",
+    "compose_environment_whatsapp_intake_review_v1",
     "compose_environment_whatsapp_question_gateway_v1",
     "main",
     "run_whatsapp_gateway_core_v1",

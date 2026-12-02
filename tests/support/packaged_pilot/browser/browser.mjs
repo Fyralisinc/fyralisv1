@@ -125,8 +125,11 @@ async function setup(role) {
       const command =
         req.method() === "POST" &&
         /\/(?:commands|control|commit)$/.test(url.pathname);
+      const jagadambaRead =
+        config.jagadamba === true &&
+        /^\/api\/(?:invoices|workflows\/authoring|work)(?:\/|$)/.test(url.pathname);
       if (
-        (ask || draft || command) &&
+        (ask || draft || command || jagadambaRead) &&
         response.headers()["content-type"]?.includes("json")
       ) {
         session.wires.push({
@@ -181,13 +184,15 @@ async function setup(role) {
   });
   return session;
 }
-for (const role of ["operator", "reviewer"]) sessions[role] = await setup(role);
+for (const role of config.roles ?? ["operator", "reviewer"])
+  sessions[role] = await setup(role);
 
 function element(page, action) {
-  if (action.css) return page.locator(action.css);
+  const area = action.within ? page.locator(action.within).last() : page;
+  if (action.css) return area.locator(action.css);
   if (action.text !== undefined)
-    return page.getByText(action.text, { exact: action.exact ?? true });
-  return page.getByRole(action.role ?? "button", {
+    return area.getByText(action.text, { exact: action.exact ?? true });
+  return area.getByRole(action.role ?? "button", {
     name: action.name,
     exact: action.exact ?? true,
   });
@@ -244,6 +249,10 @@ async function execute(session, action, role) {
       return;
     case "type":
       return element(page, action).fill(action.value);
+    case "file":
+      return page.getByLabel(action.name, { exact: true }).setInputFiles(action.path);
+    case "select":
+      return element(page, action).selectOption(action.value);
     case "press":
       return element(page, action).press(action.key);
     case "visible":
@@ -293,6 +302,37 @@ async function execute(session, action, role) {
       );
       return;
     }
+    case "workflow-command": {
+      const attempts = Math.ceil((action.timeout ?? 30000) / 100);
+      for (let index = 0; index < attempts; ++index) {
+        if (session.wires.some((row) => row.method === "POST" &&
+            row.path.endsWith("/commands") && row.input?.operation === action.operation))
+          return;
+        await sleep(100);
+      }
+      throw Error("Signed workflow command did not settle: " + action.operation);
+    }
+    case "workflow-review": {
+      const buttons = [
+        ["Run this plan", false],
+        ["Continue recorded instruction", true],
+        ["Create plan", true],
+      ];
+      const end = Date.now() + (action.timeout ?? 130000);
+      while (Date.now() < end) {
+        for (const [name, click] of buttons) {
+          const control = page.locator(".workflow-review").last()
+            .getByRole("button", { name, exact: true });
+          if (!(await control.isVisible()) || !(await control.isEnabled())) continue;
+          if (!click) return;
+          await control.click();
+          await sleep(500);
+          break;
+        }
+        await sleep(200);
+      }
+      throw Error("The current workflow did not reach an employee review");
+    }
     case "home-attention-cleared": {
       const area = page.locator(
         "section[aria-label='Work needing your input']",
@@ -329,7 +369,8 @@ async function execute(session, action, role) {
         row.path === "/api/ask" &&
         row.input?.message_text === action.message &&
         row.receipt?.conversation_id;
-      for (let i = 0; i < 450; ++i) {
+      const attempts = Math.ceil((action.timeout ?? 45000) / 100);
+      for (let i = 0; i < attempts; ++i) {
         const admission = session.wires.find(submitted);
         const answer =
           admission &&
@@ -489,6 +530,10 @@ try {
         await readFile(path.join(requests, name), "utf8"),
       );
       const role = command.role ?? "operator";
+      if (command.fresh_session) {
+        await sessions[role].context.close();
+        sessions[role] = await setup(role);
+      }
       const session = sessions[role];
       assert(session);
       let completed = 0;

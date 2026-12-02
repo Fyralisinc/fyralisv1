@@ -108,12 +108,28 @@ class MediaReader(Protocol):
     def read(self, occurrence: MediaOccurrence, content: bytes) -> MediaInterpretation: ...
 
 
+def _media_authority_digest(
+    principal: PrincipalContext, intake_audience: frozenset[str] | None
+) -> str:
+    identity = principal.model_dump_json().encode()
+    if intake_audience is not None:
+        identity += b"\0" + json.dumps(sorted(intake_audience)).encode()
+    return hashlib.sha256(identity).hexdigest()
+
+
 class WhatsAppMediaJobStoreV1:
     def __init__(
-        self, connect: ConnectionFactory, *, tenant_id: str, installation_id: str, generation: int
+        self,
+        connect: ConnectionFactory,
+        *,
+        tenant_id: str,
+        installation_id: str,
+        generation: int,
+        intake_audience: frozenset[str] | None = None,
     ) -> None:
         self.connect, self.tenant_id = connect, tenant_id
         self.installation_id, self.generation = installation_id, generation
+        self.intake_audience = intake_audience
 
     def receive(
         self,
@@ -133,10 +149,11 @@ class WhatsAppMediaJobStoreV1:
         ):
             raise PermissionError("WhatsApp media authority differs")
         digest = hashlib.sha256(delivery.message).hexdigest()
-        principal_digest = hashlib.sha256(principal.model_dump_json().encode()).hexdigest()
+        principal_digest = _media_authority_digest(principal, self.intake_audience)
+        intake_only = self.intake_audience is not None
         command = (
             parse_whatsapp_ask_command_v1(message.caption)
-            if message.admission_mode == "bot" and message.caption is not None
+            if not intake_only and message.admission_mode == "bot" and message.caption is not None
             else None
         )
         command_disposition = command.disposition if command is not None else "non_command"
@@ -149,8 +166,8 @@ class WhatsAppMediaJobStoreV1:
                 """INSERT INTO connector_runtime.whatsapp_media_jobs
                 (tenant_id,installation_id,installation_generation,event_id,media_job_id,
                  principal_digest,inbound_digest,object_key,object_digest,byte_count,declared_mime,
-                 command_disposition,question,state)
-                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'received')
+                 command_disposition,question,intake_only,state)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'received')
                 ON CONFLICT (tenant_id,installation_id,installation_generation,event_id)
                 DO NOTHING""",
                 (
@@ -167,11 +184,12 @@ class WhatsAppMediaJobStoreV1:
                     message.media.mime_type,
                     command_disposition,
                     question,
+                    intake_only,
                 ),
             )
             row = connection.execute(
                 """SELECT principal_digest,inbound_digest,object_key,object_digest,byte_count,
-                  declared_mime,command_disposition,question
+                  declared_mime,command_disposition,question,intake_only
                 FROM connector_runtime.whatsapp_media_jobs WHERE tenant_id=%s AND installation_id=%s
                 AND installation_generation=%s AND event_id=%s""",
                 (
@@ -190,6 +208,7 @@ class WhatsAppMediaJobStoreV1:
                 message.media.mime_type,
                 command_disposition,
                 question,
+                intake_only,
             )
             if row != expected:
                 raise ValueError("WhatsApp media duplicate differs from durable job")
@@ -208,10 +227,16 @@ class WhatsAppMediaJobStoreV1:
               JOIN connector_runtime.whatsapp_gateway_messages msg USING
                 (tenant_id,installation_id,installation_generation,event_id)
               WHERE job.tenant_id=%s AND job.installation_id=%s AND job.installation_generation=%s
-                AND job.state NOT IN ('reply_published')
+                AND job.intake_only=%s
+                AND job.state NOT IN ('reply_published','intake_complete','intake_failed')
                 AND (job.lease_expires_at IS NULL OR job.lease_expires_at < clock_timestamp())
               ORDER BY job.created_at FOR UPDATE OF job SKIP LOCKED LIMIT 1""",
-                (self.tenant_id, self.installation_id, self.generation),
+                (
+                    self.tenant_id,
+                    self.installation_id,
+                    self.generation,
+                    self.intake_audience is not None,
+                ),
             )
             row = cursor.fetchone()
             if row is None:
@@ -433,11 +458,17 @@ class WhatsAppMediaWorkerV1:
         questions: ProductQuestionCoordinator | None = None,
         owner: str = "whatsapp-media-worker",
         max_visual_calls: int = 1,
+        intake_audience: frozenset[str] | None = None,
     ) -> None:
         self.store, self.object_reader, self.raw_objects = store, object_reader, raw_objects
         self.reader, self.evidence, self.publisher = reader, evidence, publisher
         self.principal, self.clock, self.owner = principal, clock, owner
         self.questions = questions
+        self.intake_audience = intake_audience
+        if intake_audience is not None and (not intake_audience or questions is not None):
+            raise ValueError(
+                "Intake-only WhatsApp requires a review audience and no question worker"
+            )
         if max_visual_calls < 1:
             raise ValueError("WhatsApp media visual allowance must be finite and positive")
         self.max_visual_calls = max_visual_calls
@@ -449,43 +480,29 @@ class WhatsAppMediaWorkerV1:
         message = WhatsAppGatewayInboundV1.model_validate_json(
             json.dumps(row["inbound_payload"]), strict=True
         )
-        expected_principal = hashlib.sha256(self.principal.model_dump_json().encode()).hexdigest()
+        expected_principal = _media_authority_digest(self.principal, self.intake_audience)
         if (
             row["state"] not in {"reply_prepared", "terminal_failed"}
             and row["principal_digest"] != expected_principal
         ):
-            reply = self._reply(
+            self._terminal_failure(
                 message,
                 "unavailable",
                 "unknown",
-                (),
                 "Fyralis cannot release this stored media reading because its configured "
                 "access authority changed.",
-            )
-            self.store.advance(
-                message.event_id,
-                self.owner,
-                "terminal_failed",
-                reply_payload=reply.model_dump(mode="json"),
                 failure_category="media_authority_changed",
             )
             return True
         try:
             self._process(row, message)
         except MediaReadError as error:
-            reply = self._reply(
+            self._terminal_failure(
                 message,
                 "unavailable",
                 "unknown",
-                (),
                 "Fyralis couldn't read this attachment safely. "
                 "Please resend a clearer supported original.",
-            )
-            self.store.advance(
-                message.event_id,
-                self.owner,
-                "terminal_failed",
-                reply_payload=reply.model_dump(mode="json"),
                 failure_category="invalid_processor_output",
                 provider_usage_may_have_occurred=error.usage is not None,
             )
@@ -493,19 +510,12 @@ class WhatsAppMediaWorkerV1:
             if row["state"] in {"reply_prepared", "terminal_failed"}:
                 self.store.release(message.event_id, self.owner)
                 raise
-            reply = self._reply(
+            self._terminal_failure(
                 message,
                 "unavailable",
                 "unknown",
-                (),
                 "Fyralis couldn't safely process this attachment. Please resend a PNG, JPEG, "
                 "WebP, PDF (up to 8 pages), or audio file under 12 MB.",
-            )
-            self.store.advance(
-                message.event_id,
-                self.owner,
-                "terminal_failed",
-                reply_payload=reply.model_dump(mode="json"),
                 failure_category="media_unavailable",
             )
         except Exception:
@@ -519,9 +529,7 @@ class WhatsAppMediaWorkerV1:
             payload = row["reply_payload"]
             reply: WhatsAppMediaControlReplyV1
             if payload["schema_version"] == "whatsapp-gateway-reply-v1":
-                reply = WhatsAppGatewayReplyV1.model_validate_json(
-                    json.dumps(payload), strict=True
-                )
+                reply = WhatsAppGatewayReplyV1.model_validate_json(json.dumps(payload), strict=True)
             else:
                 reply = WhatsAppGatewayMediaReplyV1.model_validate_json(
                     json.dumps(payload), strict=True
@@ -538,55 +546,34 @@ class WhatsAppMediaWorkerV1:
             self.store.published(reply, publish_receipt)
             return
         if state == "interpreting":
-            reply = self._reply(
+            self._terminal_failure(
                 message,
                 "unavailable",
                 "unknown",
-                (),
                 "Fyralis could not confirm the result of an interrupted media reading. "
                 "Please resend the attachment; it was not automatically reprocessed.",
-            )
-            self.store.advance(
-                message.event_id,
-                self.owner,
-                "terminal_failed",
-                reply_payload=reply.model_dump(mode="json"),
                 failure_category="visual_outcome_unknown",
                 provider_usage_may_have_occurred=True,
             )
             return
         if state == "received":
             if message.message_kind == "video":
-                reply = self._reply(
+                self._terminal_failure(
                     message,
                     "unsupported",
                     "video",
-                    (),
                     "Video is not supported yet. Please send audio, a PNG/JPEG/WebP image, "
                     "or a PDF up to 8 pages.",
-                )
-                self.store.advance(
-                    message.event_id,
-                    self.owner,
-                    "terminal_failed",
-                    reply_payload=reply.model_dump(mode="json"),
                     failure_category="unsupported_video",
                 )
                 return
             if message.media is not None and message.media.byte_count > 12_000_000:
-                reply = self._reply(
+                self._terminal_failure(
                     message,
                     "unsupported",
                     "unknown",
-                    (),
                     "This attachment is over the 12 MB processing limit. "
                     "Please resend a smaller audio, image, or PDF file.",
-                )
-                self.store.advance(
-                    message.event_id,
-                    self.owner,
-                    "terminal_failed",
-                    reply_payload=reply.model_dump(mode="json"),
                     failure_category="media_over_limit",
                 )
                 return
@@ -603,13 +590,19 @@ class WhatsAppMediaWorkerV1:
                 else f"WhatsApp {message.message_kind}",
                 source_locator=f"fyralis://whatsapp/{message.installation_id}/{message.event_id}",
                 captured_at=message.received_at,
+                uploader_locator=message.sender_jid if self.intake_audience is not None else None,
                 access=AccessLabel(
                     tenant_id=TenantId(message.tenant_id),
                     required_compartments=self.principal.compartments,
                 ),
                 entitlement=DocumentEntitlement(
                     capability=EntitlementCapability.FINE_GRAINED,
-                    allowed_principal_ids=(str(self.principal.principal_id),),
+                    allowed_principal_ids=tuple(
+                        sorted(
+                            (self.intake_audience or frozenset())
+                            | {str(self.principal.principal_id)}
+                        )
+                    ),
                     observed_at=self.clock(),
                 ),
             )
@@ -627,19 +620,12 @@ class WhatsAppMediaWorkerV1:
             if occurrence.inspection.kind != "audio" and not self.store.reserve_visual_call(
                 message.event_id, self.owner, self.max_visual_calls
             ):
-                reply = self._reply(
+                self._terminal_failure(
                     message,
                     "unavailable",
                     occurrence.inspection.kind,
-                    (),
                     "Fyralis media reading is temporarily unavailable because its configured "
                     "visual allowance is exhausted.",
-                )
-                self.store.advance(
-                    message.event_id,
-                    self.owner,
-                    "terminal_failed",
-                    reply_payload=reply.model_dump(mode="json"),
                     failure_category="visual_allowance_exhausted",
                 )
                 return
@@ -659,19 +645,12 @@ class WhatsAppMediaWorkerV1:
         )
         if state == "interpreted":
             if not any(unit.fragments for unit in interpretation.units):
-                reply = self._reply(
+                self._terminal_failure(
                     message,
                     "unavailable",
                     occurrence.inspection.kind,
-                    (),
                     "Fyralis stored the original, but could not read usable content. "
                     "Please resend a clearer supported original.",
-                )
-                self.store.advance(
-                    message.event_id,
-                    self.owner,
-                    "terminal_failed",
-                    reply_payload=reply.model_dump(mode="json"),
                     failure_category="media_unreadable",
                 )
                 return
@@ -712,6 +691,14 @@ class WhatsAppMediaWorkerV1:
                 )
             )
             if len(stored) != len(ids):
+                if self.intake_audience is not None:
+                    self.store.advance(
+                        message.event_id,
+                        self.owner,
+                        "intake_failed",
+                        failure_category="stored_evidence_unavailable",
+                    )
+                    return
                 reply = self._reply(
                     message,
                     "unavailable",
@@ -721,6 +708,9 @@ class WhatsAppMediaWorkerV1:
                     "available to this account.",
                 )
             else:
+                if self.intake_audience is not None:
+                    self.store.advance(message.event_id, self.owner, "intake_complete")
+                    return
                 preview = render_stored_media_evidence_v1(
                     media_kind=occurrence.inspection.kind,
                     expected_evidence_ids=ids,
@@ -828,6 +818,27 @@ class WhatsAppMediaWorkerV1:
             )
             return
         raise RuntimeError("unsupported WhatsApp media job state")
+
+    def _terminal_failure(
+        self,
+        message: WhatsAppGatewayInboundV1,
+        kind: Literal["unsupported", "unavailable"],
+        media_kind: Literal["audio", "image", "pdf", "video", "unknown"],
+        text: str,
+        *,
+        failure_category: str,
+        **values: Any,
+    ) -> None:
+        if self.intake_audience is not None:
+            state = "intake_failed"
+        else:
+            state = "terminal_failed"
+            values["reply_payload"] = self._reply(message, kind, media_kind, (), text).model_dump(
+                mode="json"
+            )
+        self.store.advance(
+            message.event_id, self.owner, state, failure_category=failure_category, **values
+        )
 
     def _reply(
         self,

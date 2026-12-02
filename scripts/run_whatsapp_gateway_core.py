@@ -17,6 +17,7 @@ from fyralis.app.whatsapp_gateway_runtime import (
 from fyralis.evidence import signal_type_catalog
 from fyralis.providers.codex_cli import CodexCliProvider
 from fyralis.providers.codex_transport import CodexCliConfig
+from fyralis.release_profile import WHATSAPP_INTAKE_ONLY
 from fyralis.semantic_loop import SemanticExecutionConfig
 from scripts.serve_company_preview import AskCalls
 
@@ -47,6 +48,8 @@ def _boolean(name: str) -> bool:
 
 
 def run_questions() -> NoReturn:
+    if WHATSAPP_INTAKE_ONLY:
+        raise PermissionError("The Jagadamba gateway accepts inbound media only")
     if _required("FYRALIS_WHATSAPP_MODE") != "bot":
         raise ValueError("WhatsApp Ask requires restricted bot admission mode")
     _required("FYRALIS_WHATSAPP_ALLOWED_USERS")

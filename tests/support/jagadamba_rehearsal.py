@@ -1,0 +1,201 @@
+"""Fresh installed Jagadamba browser runs backed by production stores and tools."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import sys
+import threading
+from contextlib import nullcontext
+from pathlib import Path
+
+from scripts.company_release import verify_release
+from tests.support.jagadamba_browser import InvoiceJourney
+from tests.support.jagadamba_fixture_models import DeterministicModels
+from tests.support.jagadamba_fixtures import CASE_TIME, fixture_sha256
+from tests.support.jagadamba_host import mount
+from tests.support.jagadamba_model import open_real_models, write_deterministic_proof
+from tests.support.packaged_pilot.browser.browser_probe import PilotBrowser
+from tests.support.packaged_pilot.database import owned
+from tests.support.packaged_pilot.pilot_host import Host
+
+ROLES = ("operator", "reviewer", "importer", "use-only")
+ASK_ROLES = ("operator", "use-only")
+ACCESS = {"operator": "read", "reviewer": "read", "importer": "import", "use-only": "read"}
+
+
+def _configuration_sha256():
+    return hashlib.sha256(
+        json.dumps(
+            {
+                "clock": CASE_TIME,
+                "signed_roles": ROLES,
+                "ask": ASK_ROLES,
+                "invoice_access": ACCESS,
+                "workspace": ["erp-invoices", "invoice-reports"],
+                "senders": [],
+                "tool_profile": "jagadamba-invoice-report-v1",
+                "qualification_override": None,
+            },
+            sort_keys=True,
+        ).encode()
+    ).hexdigest()
+
+
+def _guard_deterministic():
+    def check(event, payload):
+        if event == "socket.connect":
+            endpoint = payload[1]
+            if isinstance(endpoint, tuple) and endpoint[0] not in ("127.0.0.1", "::1"):
+                raise PermissionError("Deterministic Jagadamba permits loopback services only")
+        if event == "subprocess.Popen" and Path(payload[0]).name != "node":
+            raise PermissionError("Deterministic Jagadamba permits the headless browser only")
+
+    sys.addaudithook(check)
+
+
+def rehearse_jagadamba(root, directory, *, source, mode, proof):
+    release = verify_release(root / "release.json", static_root=root / "web/dist")
+    if release.profile != "jagadamba":
+        raise ValueError("Use a release built with --profile jagadamba")
+    runner_sources = (
+        source / "scripts/qualify_packaged_pilot.py",
+        *(
+            Path(__file__).with_name("jagadamba_" + name + ".py")
+            for name in (
+                "browser",
+                "fixture_models",
+                "fixtures",
+                "host",
+                "rehearsal",
+            )
+        ),
+        *(
+            Path(__file__).with_name("packaged_pilot") / name
+            for name in (
+                "database.py",
+                "pilot_host.py",
+                "browser/browser.mjs",
+                "browser/browser_probe.py",
+                "browser/pilot_journey.py",
+            )
+        ),
+    )
+    runner_start = {path: hashlib.sha256(path.read_bytes()).digest() for path in runner_sources}
+    scope = dict(
+        release_root=root,
+        fixture_sha256=fixture_sha256(),
+        configuration_sha256=_configuration_sha256(),
+        runner_sources=runner_sources,
+    )
+    directory.mkdir(mode=0o700, parents=True, exist_ok=False)
+    os.umask(0o077)
+    result = {
+        "release": release.release_id,
+        "source_inventory": release.source_inventory_digest,
+        "configuration_sha256": scope["configuration_sha256"],
+        "fixture_sha256": scope["fixture_sha256"],
+        "mode": mode,
+        "status": "running",
+        "last_step": "preflight",
+    }
+
+    def checkpoint(step):
+        result["last_step"] = step
+        part = directory / "result.part"
+        part.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
+        part.replace(directory / "result.json")
+
+    checkpoint("preflight")
+    if mode == "deterministic":
+        _guard_deterministic()
+        provider_context = nullcontext(DeterministicModels())
+    else:
+        provider_context = open_real_models(
+            proof_path=proof, receipt_dir=directory / "contacts", **scope
+        )
+
+    try:
+        with provider_context as models:
+            try:
+                result["evidence"] = _execute(root, directory, mode, models, release, checkpoint)
+                if any(
+                    hashlib.sha256(path.read_bytes()).digest() != digest
+                    for path, digest in runner_start.items()
+                ):
+                    raise ValueError("The Jagadamba runner inputs changed during qualification")
+                usage = models.usage() if mode == "deterministic" else models.verified_usage()
+                result["usage"] = usage
+                usage_key = "physical_model_calls" if mode == "deterministic" else "physical_calls"
+                result["evidence"]["physical_model_calls"] = usage[usage_key]
+                if mode == "deterministic":
+                    write_deterministic_proof(
+                        directory / "g2.json", evidence=result["evidence"], **scope
+                    )
+            except BaseException:
+                result["usage"] = models.usage()
+                raise
+    except BaseException as error:
+        result.update(status="failed", error=type(error).__name__, detail=str(error))
+        checkpoint(result["last_step"])
+        raise
+    result["status"] = "passed"
+    checkpoint("complete")
+
+
+def _execute(root, directory, mode, models, release, checkpoint):
+    app = Host(directory, release, root, roles=ROLES)
+    browser = None
+    stop = threading.Event()
+    worker_errors = []
+
+    with owned(directory) as connect:
+        runtime, work, roles, provider = mount(connect, directory, models, mode)
+        principals = {
+            (policy.principal.tenant_id, policy.principal.principal_id): policy.principal
+            for _, policy, _ in roles
+        }
+        worker = work.worker(principal=lambda tenant, actor: principals.get((tenant, actor)))
+
+        def tick():
+            while not stop.is_set():
+                try:
+                    worker.run_once(limit=4)
+                except BaseException as error:
+                    worker_errors.append(error)
+                    return
+                stop.wait(0.1)
+
+        thread = threading.Thread(target=tick, name="jagadamba-work-runner", daemon=True)
+        try:
+            assert runtime.work_installation is work and work.workflow_qualify is None
+            app.start(roles, ask_roles=ASK_ROLES, invoice_access=ACCESS)
+            thread.start()
+            browser = PilotBrowser(
+                directory / "browser",
+                {
+                    "origin": app.origin,
+                    "roles": ROLES,
+                    "jagadamba": True,
+                    **{
+                        role: {"credential_file": str(path)}
+                        for role, path in app.credentials.items()
+                    },
+                },
+            )
+            evidence = InvoiceJourney(browser, app, str(provider), checkpoint).execute()
+            if worker_errors:
+                raise worker_errors[0]
+            return evidence
+        finally:
+            stop.set()
+            try:
+                if browser is not None:
+                    browser.close()
+            finally:
+                app.stop()
+                if thread.is_alive():
+                    thread.join(130)
+                if thread.is_alive():
+                    raise RuntimeError("Jagadamba worker did not stop within its contact deadline")

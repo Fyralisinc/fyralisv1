@@ -711,7 +711,13 @@ it("submits independent invoice rows, shows a blocked save, and retries the save
     review_digest: "corrected-digest",
     qualification_expectation: reviewed.qualification_expectation,
   };
-  vi.mocked(invoicesApi.list).mockResolvedValue({ invoices: [invoice], next_offset: null });
+  const teachingInvoice = {
+    ...invoice,
+    key: "synthetic/supplier/A",
+    invoice_id: "INV-A",
+    revision: { ...invoice.revision, artifact_id: "accepted-A" },
+  };
+  vi.mocked(invoicesApi.list).mockResolvedValue({ invoices: [teachingInvoice], next_offset: null });
   vi.mocked(workflowsApi.read).mockResolvedValue({ workflow: completed });
   vi.mocked(workflowsApi.command)
     .mockResolvedValueOnce({ workflow: reviewed })
@@ -727,7 +733,15 @@ it("submits independent invoice rows, shows a blocked save, and retries the save
     });
   const view = await mount(completed);
   expect(screen.getByRole("button", { name: "Use this method next time" })).toBeDisabled();
-  fireEvent.click(screen.getByText("Set up an independent case"));
+  const setup = screen.getByText("Set up an independent case");
+  fireEvent.click(setup);
+  await screen.findByRole("option", { name: "INV-A · Supplier · Plant" });
+  fireEvent.click(setup);
+  vi.mocked(invoicesApi.list).mockResolvedValue({
+    invoices: [teachingInvoice, invoice],
+    next_offset: null,
+  });
+  fireEvent.click(setup);
   await screen.findByRole("option", { name: "INV-B · Supplier · Plant" });
   fireEvent.change(screen.getByLabelText("Independent invoice"), { target: { value: invoice.key } });
   fireEvent.change(screen.getByLabelText("Expected invoice line"), { target: { value: "B-1" } });

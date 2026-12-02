@@ -18686,7 +18686,7 @@
         {
           "target": "tests/providers/test_learning_phase_deadlines.py::test_native_phase_accounts_host_work_and_finishes_correction_publication_handoff",
           "gate": "test-learning-provider-callback-phases",
-          "body_sha256": "f9c976da0373bcb546defab30b12737a4b75e4b1bcbe294b2750facd85ad1c7e",
+          "body_sha256": "c6c757caaea481e505b549d9f4d0d2807b6643dba6c71f828ee7c44ba2f4e47e",
           "assertions": [
             "outcome[0] is not None and goal.completed",
             "[name for name, *_ in calls] == ['source', 'source', 'capability']",
@@ -18753,7 +18753,7 @@
             },
             {
               "path": "scripts/serve_company_preview.py",
-              "sha256": "408c3fef02c44548cd23735d3a071a5c68664b980a955d880c0ba3623e1b5439",
+              "sha256": "ed18f725d75a868435b53f848ed36a22e0296cf51065ca2947446a3dd1ee1a73",
               "review": "artifacts/pilot-company-feedback-wiring-20261101/preservation-review.json",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -18772,7 +18772,7 @@
             },
             {
               "path": "tests/providers/test_learning_phase_deadlines.py",
-              "sha256": "cfb9fe78539015d506d9585704e25babef7b02139a028e48fa61cf4147e9acd6"
+              "sha256": "c55425802a6e87e991906218f1f7b207ef5f5b7ae3ff23dd1a9af895c5b78379"
             },
             {
               "path": "tests/providers/test_shared_learning_native_hardening.py",
@@ -18810,7 +18810,7 @@
         {
           "target": "tests/providers/test_learning_phase_deadlines.py::test_native_phase_checkpoints_unfinished_work_once_and_defers_goal",
           "gate": "test-learning-provider-callback-phases",
-          "body_sha256": "68baa604b6acadf82b9fea332702a471c41e145c5bee275884dd2d73eb3a931e",
+          "body_sha256": "603e40995c9cffe44803c7dd5e169c5e6806f500de48fc03e6beb5deeb539892",
           "assertions": [
             "len(checkpoints) == 1 and goal.deferred and (not goal.completed)",
             "checkpoints[0]['tool'] == 'provider_deadline'",
@@ -18868,7 +18868,7 @@
             },
             {
               "path": "scripts/serve_company_preview.py",
-              "sha256": "408c3fef02c44548cd23735d3a071a5c68664b980a955d880c0ba3623e1b5439",
+              "sha256": "ed18f725d75a868435b53f848ed36a22e0296cf51065ca2947446a3dd1ee1a73",
               "review": "artifacts/pilot-company-feedback-wiring-20261101/preservation-review.json",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -18887,7 +18887,7 @@
             },
             {
               "path": "tests/providers/test_learning_phase_deadlines.py",
-              "sha256": "cfb9fe78539015d506d9585704e25babef7b02139a028e48fa61cf4147e9acd6"
+              "sha256": "c55425802a6e87e991906218f1f7b207ef5f5b7ae3ff23dd1a9af895c5b78379"
             },
             {
               "path": "tests/providers/test_shared_learning_native_hardening.py",
@@ -18977,7 +18977,7 @@
             },
             {
               "path": "scripts/serve_company_preview.py",
-              "sha256": "408c3fef02c44548cd23735d3a071a5c68664b980a955d880c0ba3623e1b5439",
+              "sha256": "ed18f725d75a868435b53f848ed36a22e0296cf51065ca2947446a3dd1ee1a73",
               "review": "artifacts/pilot-company-feedback-wiring-20261101/preservation-review.json",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -18996,7 +18996,7 @@
             },
             {
               "path": "tests/providers/test_learning_phase_deadlines.py",
-              "sha256": "cfb9fe78539015d506d9585704e25babef7b02139a028e48fa61cf4147e9acd6"
+              "sha256": "c55425802a6e87e991906218f1f7b207ef5f5b7ae3ff23dd1a9af895c5b78379"
             },
             {
               "path": "tests/providers/test_shared_learning_native_hardening.py",
@@ -19083,7 +19083,7 @@
             },
             {
               "path": "scripts/serve_company_preview.py",
-              "sha256": "408c3fef02c44548cd23735d3a071a5c68664b980a955d880c0ba3623e1b5439",
+              "sha256": "ed18f725d75a868435b53f848ed36a22e0296cf51065ca2947446a3dd1ee1a73",
               "review": "artifacts/pilot-company-feedback-wiring-20261101/preservation-review.json",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -19102,7 +19102,7 @@
             },
             {
               "path": "tests/providers/test_learning_phase_deadlines.py",
-              "sha256": "cfb9fe78539015d506d9585704e25babef7b02139a028e48fa61cf4147e9acd6"
+              "sha256": "c55425802a6e87e991906218f1f7b207ef5f5b7ae3ff23dd1a9af895c5b78379"
             },
             {
               "path": "tests/providers/test_shared_learning_native_hardening.py",
@@ -19193,7 +19193,7 @@
             },
             {
               "path": "scripts/serve_company_preview.py",
-              "sha256": "408c3fef02c44548cd23735d3a071a5c68664b980a955d880c0ba3623e1b5439",
+              "sha256": "ed18f725d75a868435b53f848ed36a22e0296cf51065ca2947446a3dd1ee1a73",
               "review": "artifacts/pilot-company-feedback-wiring-20261101/preservation-review.json",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -19212,7 +19212,7 @@
             },
             {
               "path": "tests/providers/test_learning_phase_deadlines.py",
-              "sha256": "cfb9fe78539015d506d9585704e25babef7b02139a028e48fa61cf4147e9acd6"
+              "sha256": "c55425802a6e87e991906218f1f7b207ef5f5b7ae3ff23dd1a9af895c5b78379"
             },
             {
               "path": "tests/providers/test_shared_learning_native_hardening.py",
@@ -19301,7 +19301,7 @@
             },
             {
               "path": "scripts/serve_company_preview.py",
-              "sha256": "408c3fef02c44548cd23735d3a071a5c68664b980a955d880c0ba3623e1b5439",
+              "sha256": "ed18f725d75a868435b53f848ed36a22e0296cf51065ca2947446a3dd1ee1a73",
               "review": "artifacts/pilot-company-feedback-wiring-20261101/preservation-review.json",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -19320,7 +19320,7 @@
             },
             {
               "path": "tests/providers/test_learning_phase_deadlines.py",
-              "sha256": "cfb9fe78539015d506d9585704e25babef7b02139a028e48fa61cf4147e9acd6"
+              "sha256": "c55425802a6e87e991906218f1f7b207ef5f5b7ae3ff23dd1a9af895c5b78379"
             },
             {
               "path": "tests/providers/test_shared_learning_native_hardening.py",
@@ -19412,7 +19412,7 @@
             },
             {
               "path": "scripts/serve_company_preview.py",
-              "sha256": "408c3fef02c44548cd23735d3a071a5c68664b980a955d880c0ba3623e1b5439",
+              "sha256": "ed18f725d75a868435b53f848ed36a22e0296cf51065ca2947446a3dd1ee1a73",
               "review": "artifacts/pilot-company-feedback-wiring-20261101/preservation-review.json",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -19431,7 +19431,7 @@
             },
             {
               "path": "tests/providers/test_learning_phase_deadlines.py",
-              "sha256": "cfb9fe78539015d506d9585704e25babef7b02139a028e48fa61cf4147e9acd6"
+              "sha256": "c55425802a6e87e991906218f1f7b207ef5f5b7ae3ff23dd1a9af895c5b78379"
             },
             {
               "path": "tests/providers/test_shared_learning_native_hardening.py",
@@ -19521,7 +19521,7 @@
             },
             {
               "path": "scripts/serve_company_preview.py",
-              "sha256": "408c3fef02c44548cd23735d3a071a5c68664b980a955d880c0ba3623e1b5439",
+              "sha256": "ed18f725d75a868435b53f848ed36a22e0296cf51065ca2947446a3dd1ee1a73",
               "review": "artifacts/pilot-company-feedback-wiring-20261101/preservation-review.json",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -19540,7 +19540,7 @@
             },
             {
               "path": "tests/providers/test_learning_phase_deadlines.py",
-              "sha256": "cfb9fe78539015d506d9585704e25babef7b02139a028e48fa61cf4147e9acd6"
+              "sha256": "c55425802a6e87e991906218f1f7b207ef5f5b7ae3ff23dd1a9af895c5b78379"
             },
             {
               "path": "tests/providers/test_shared_learning_native_hardening.py",
@@ -19578,7 +19578,7 @@
         {
           "target": "tests/providers/test_learning_phase_deadlines.py::test_combined_bound_metadata_and_shutdown_joins_leave_base_calls_unchanged",
           "gate": "test-learning-provider-callback-phases",
-          "body_sha256": "78a3d759b5bfa7afbf314f529a26a44b619ffce550182b80eb545f5adb4e7cef",
+          "body_sha256": "5f8592ec6990dd6f12b015dd2a1f16a22f1ec9d5241c85d25a315f4e300b14a2",
           "assertions": [
             "provider.call_timeout_seconds == 240",
             "provider.learning_goal_timeout_seconds == 1000",
@@ -19630,7 +19630,7 @@
             },
             {
               "path": "scripts/serve_company_preview.py",
-              "sha256": "408c3fef02c44548cd23735d3a071a5c68664b980a955d880c0ba3623e1b5439",
+              "sha256": "ed18f725d75a868435b53f848ed36a22e0296cf51065ca2947446a3dd1ee1a73",
               "review": "artifacts/pilot-company-feedback-wiring-20261101/preservation-review.json",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -19649,7 +19649,7 @@
             },
             {
               "path": "tests/providers/test_learning_phase_deadlines.py",
-              "sha256": "cfb9fe78539015d506d9585704e25babef7b02139a028e48fa61cf4147e9acd6"
+              "sha256": "c55425802a6e87e991906218f1f7b207ef5f5b7ae3ff23dd1a9af895c5b78379"
             },
             {
               "path": "tests/providers/test_shared_learning_native_hardening.py",
@@ -19750,7 +19750,7 @@
             },
             {
               "path": "scripts/serve_company_preview.py",
-              "sha256": "408c3fef02c44548cd23735d3a071a5c68664b980a955d880c0ba3623e1b5439",
+              "sha256": "ed18f725d75a868435b53f848ed36a22e0296cf51065ca2947446a3dd1ee1a73",
               "review": "artifacts/pilot-company-feedback-wiring-20261101/preservation-review.json",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -19769,7 +19769,7 @@
             },
             {
               "path": "tests/providers/test_learning_phase_deadlines.py",
-              "sha256": "cfb9fe78539015d506d9585704e25babef7b02139a028e48fa61cf4147e9acd6"
+              "sha256": "c55425802a6e87e991906218f1f7b207ef5f5b7ae3ff23dd1a9af895c5b78379"
             },
             {
               "path": "tests/providers/test_shared_learning_native_hardening.py",
@@ -19859,7 +19859,7 @@
             },
             {
               "path": "scripts/serve_company_preview.py",
-              "sha256": "408c3fef02c44548cd23735d3a071a5c68664b980a955d880c0ba3623e1b5439",
+              "sha256": "ed18f725d75a868435b53f848ed36a22e0296cf51065ca2947446a3dd1ee1a73",
               "review": "artifacts/pilot-company-feedback-wiring-20261101/preservation-review.json",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -19878,7 +19878,7 @@
             },
             {
               "path": "tests/providers/test_learning_phase_deadlines.py",
-              "sha256": "cfb9fe78539015d506d9585704e25babef7b02139a028e48fa61cf4147e9acd6"
+              "sha256": "c55425802a6e87e991906218f1f7b207ef5f5b7ae3ff23dd1a9af895c5b78379"
             },
             {
               "path": "tests/providers/test_shared_learning_native_hardening.py",
@@ -35762,7 +35762,7 @@
         {
           "target": "tests/product/test_preview_cli_ask.py::test_actual_entrypoint_cli_ask_saved_source_withdrawal_and_restoration",
           "gate": "test-source-verification",
-          "body_sha256": "aa30cfefe1790eb1270461b85c2c23ef55df7111d390738565d84706c6819f2d",
+          "body_sha256": "4fc37fa5e7b75598b8b96ab54b7e5099182c1b5069c38d65e3bf8d181a6454d8",
           "assertions": [
             "host['transport'].startswith('codex-cli:')",
             "json.loads((tmp_path / 'calls/usage.json').read_text())['physical_calls'] == 1",
@@ -35783,12 +35783,12 @@
           "fixture_files": [
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "4815572e83e72c40d6ecd360b544089dca9bd9d25c94902994c57b788ff8ab5d",
+              "sha256": "900c1abcf403c3b89e013be7a9734b3516324a79dce665189b232b32f15eb0dd",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "scripts/serve_company_preview.py",
-              "sha256": "408c3fef02c44548cd23735d3a071a5c68664b980a955d880c0ba3623e1b5439",
+              "sha256": "d8c89429ae7530b1e02d6ec029d7e29e28738f6d5b597e80136e1ccb1f18e4ac",
               "review": "artifacts/pilot-company-feedback-wiring-20261101/preservation-review.json",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             }
@@ -39442,12 +39442,12 @@
         {
           "target": "tests/app/test_pilot_cadence_migration.py::test_cadence_upgrade_preserves_old_jobs_checksums_and_other_constraints",
           "gate": "test-pilot-native-qualification",
-          "body_sha256": "413f24b79bae37cc51b4da86b499d07522a428b1a20fddafbd0346f6c6392581",
+          "body_sha256": "84824ab8c8640034bf665c65cfc895a611d5580ed157fb5195872f31f2d09897",
           "assertions": [
             "semantic['migrations'][-1] == 'semantic_runs/104_learning_execution_profile.sql'",
             "current_bundle.file_digests.keys() - old_bundle.file_digests.keys() == upgrade_paths",
             "historical['status'] == 'completed' and historical['through_batch_count'] == 5",
-            "len(model.discovery_requests) == 1",
+            "worker.run_once(principal) == {'status': 'not_due'}",
             "old_bundle.file_digests[relative] == current_bundle.file_digests[relative] == checksum",
             "len(before_jobs) == 1",
             "'through_batch_count >= 5' in before_constraints[PREFIX_CHECK][0]",
@@ -39460,7 +39460,7 @@
             "receipts(connection) == after_receipts",
             "jobs(connection) == before_jobs",
             "constraints(connection) == after_constraints",
-            "(len(model.discovery_requests), len(model.hypothesis_requests)) == calls",
+            "not loop.mock_calls",
             "hashlib.sha256((current_root / relative).read_bytes()).hexdigest() == checksum",
             "rejected.value.diag.constraint_name == PREFIX_CHECK",
             "jobs(connection) == before_jobs"
@@ -39473,7 +39473,7 @@
             },
             {
               "path": "migrations/manifest.json",
-              "sha256": "5d6c36ba663787059442a79df9fc821915bfef9ebc0252cce9d6a1300f3ecd59",
+              "sha256": "87ccc3b0647828d355c9afcbbe6043b94511155f4a1ff000907526e0cad713d4",
               "review": "artifacts/pilot-parallel-qualification-20261101/preservation-review.json"
             },
             {

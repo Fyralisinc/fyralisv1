@@ -1,0 +1,514 @@
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import os
+import subprocess
+from datetime import UTC, datetime
+from pathlib import Path
+from urllib.parse import quote, urlparse
+
+import pytest
+
+from fyralis.app.whatsapp_gateway import (
+    WHATSAPP_ACK_TOPIC_V1,
+    WHATSAPP_DLQ_TOPIC_V1,
+    WHATSAPP_INBOUND_TOPIC_V1,
+    WhatsAppGatewayCoreV1,
+    WhatsAppGatewayInboundV1,
+    WhatsAppGatewayMediaV1,
+    WhatsAppGatewayStoreV1,
+)
+from fyralis.app.whatsapp_intake_review import WhatsAppIntakeReviewApi
+from fyralis.app.whatsapp_media_runtime import (
+    S3WhatsAppObjectReaderV1,
+    WhatsAppMediaBridgeV1,
+    WhatsAppMediaJobStoreV1,
+    WhatsAppMediaWorkerV1,
+)
+from fyralis.connectors.runtime import (
+    KafkaConfirmedPublisher,
+    KafkaManualConsumer,
+    KafkaRuntimeConfig,
+    RawDeliveryV1,
+    S3RawObjectStore,
+    S3RawObjectStoreConfig,
+)
+from fyralis.connectors.runtime.fakes import InMemoryRawObjectStore
+from fyralis.evidence import EvidenceLedger
+from fyralis.foundation import EvidenceId, PrincipalContext, PrincipalId, TenantId
+from fyralis.ingestion import (
+    MediaFragment,
+    MediaInterpretation,
+    MediaPosition,
+    MediaUnitReading,
+    MediaUsage,
+)
+
+FIXTURES = Path(__file__).parents[1] / "fixtures" / "whatsapp_media_ask"
+TENANT = "jagadamba-whatsapp"
+INSTALLATION = "jagadamba-intake"
+NOW = datetime(2026, 12, 2, tzinfo=UTC)
+
+
+def _edge_deliveries(connection_factory, request, tmp_path):
+    import boto3
+    from botocore.config import Config
+
+    endpoint = os.environ["FYRALIS_WHATSAPP_SIMULATED_S3"]
+    addresses = os.environ["FYRALIS_WHATSAPP_SIMULATED_KAFKA"]
+    if (
+        urlparse(endpoint).hostname != "127.0.0.1"
+        or urlparse(f"kafka://{addresses}").hostname != "127.0.0.1"
+    ):
+        pytest.fail("The simulated gateway infrastructure must bind to loopback")
+    bucket = "jagadamba-whatsapp-rehearsal"
+    client = boto3.client(
+        "s3",
+        aws_access_key_id="simulated-jagadamba",
+        aws_secret_access_key="simulated-jagadamba",
+        endpoint_url=endpoint,
+        region_name="us-east-1",
+        config=Config(s3={"addressing_style": "path"}),
+    )
+    client.create_bucket(Bucket=bucket)
+    request.addfinalizer(client.close)
+    originals = S3RawObjectStore(
+        S3RawObjectStoreConfig(
+            endpoint_url=endpoint,
+            bucket=bucket,
+            region="us-east-1",
+            allow_insecure_http=True,
+            addressing_style="path",
+            retention_class="whatsapp-media",
+        ),
+        client=client,
+    )
+    originals.check_ready()
+    objects = S3WhatsAppObjectReaderV1(client, bucket=bucket)
+    kafka_config = KafkaRuntimeConfig(
+        bootstrap_servers=addresses,
+        client_id="jagadamba-test",
+        security_protocol="PLAINTEXT",
+        allow_insecure_plaintext=True,
+        poll_timeout_seconds=1,
+    )
+    publisher = KafkaConfirmedPublisher(kafka_config)
+    request.addfinalizer(publisher.close)
+    publisher.check_ready(
+        topics=(
+            WHATSAPP_INBOUND_TOPIC_V1,
+            WHATSAPP_ACK_TOPIC_V1,
+            WHATSAPP_DLQ_TOPIC_V1,
+        )
+    )
+    with connection_factory() as conn:
+        user = quote(conn.info.user, safe="")
+        db = quote(conn.info.dbname, safe="")
+        database = f"postgresql://{user}@127.0.0.1:{conn.info.port}/{db}"
+    gateway = Path(__file__).resolve().parents[2] / "services" / "whatsapp-gateway"
+    environment = {
+        **os.environ,
+        "FYRALIS_WHATSAPP_SIMULATED_FIXTURES": str(FIXTURES.resolve()),
+        "FYRALIS_TENANT_ID": TENANT,
+        "FYRALIS_WHATSAPP_INSTALLATION_ID": INSTALLATION,
+        "FYRALIS_WHATSAPP_INSTALLATION_GENERATION": "1",
+        "FYRALIS_WHATSAPP_MODE": "bot",
+        "FYRALIS_WHATSAPP_INTAKE_ONLY": "true",
+        "FYRALIS_WHATSAPP_ALLOWED_USERS": "15550000000",
+        "FYRALIS_WHATSAPP_CUSTODY_KEY": "Zml4dHVyZS1jdXN0b2R5LWtleS0xMjM0NTY3ODkwMTI=",
+        "FYRALIS_WHATSAPP_CUSTODY_KEY_ID": "fixture",
+        "FYRALIS_WHATSAPP_STATE_ROOT": str(tmp_path / "edge"),
+        "FYRALIS_DATABASE_URL": database,
+        "FYRALIS_KAFKA_BOOTSTRAP_SERVERS": addresses,
+        "FYRALIS_WHATSAPP_S3_BUCKET": bucket,
+        "FYRALIS_WHATSAPP_S3_ENDPOINT": endpoint,
+        "FYRALIS_WHATSAPP_S3_ALLOW_INSECURE_HTTP": "true",
+        "AWS_ACCESS_KEY_ID": "simulated-jagadamba",
+        "AWS_SECRET_ACCESS_KEY": "simulated-jagadamba",
+        "AWS_SESSION_TOKEN": "",
+        "AWS_EC2_METADATA_DISABLED": "true",
+    }
+    node = subprocess.run(
+        ["node", "--test", "dist/intake-simulation.test.js"],
+        cwd=gateway,
+        env=environment,
+        capture_output=True,
+        text=True,
+        timeout=50,
+    )
+    assert node.returncode == 0, node.stdout + node.stderr
+    consumer = KafkaManualConsumer(
+        kafka_config,
+        topics=(WHATSAPP_INBOUND_TOPIC_V1,),
+        group_id="jagadamba-intake-test",
+    )
+    request.addfinalizer(consumer.close)
+    consumer.check_ready()
+    return originals, objects, consumer
+
+
+@pytest.mark.postgres
+@pytest.mark.parametrize(
+    "edge",
+    [
+        False,
+        pytest.param(
+            True,
+            marks=pytest.mark.skipif(
+                not {"FYRALIS_WHATSAPP_SIMULATED_S3", "FYRALIS_WHATSAPP_SIMULATED_KAFKA"}
+                <= os.environ.keys(),
+                reason="Requires isolated loopback Kafka, S3 and a compiled gateway",
+            ),
+        ),
+    ],
+    ids=["native-core", "simulated-handset-through-gateway"],
+)
+def test_intake_custody_evidence_denial_and_replay_without_whatsapp_sends(
+    connection_factory, request, tmp_path, edge
+):
+    reader = PrincipalContext(
+        tenant_id=TenantId(TENANT), principal_id=PrincipalId("media-reader"), policy_version=1
+    )
+    reviewer = reader.model_copy(update={"principal_id": PrincipalId("finance-reviewer")})
+    work_reader = reader.model_copy(update={"principal_id": PrincipalId("invoice-work-reader")})
+    denied = reader.model_copy(update={"principal_id": PrincipalId("unrelated")})
+    audience = frozenset({"finance-reviewer", "invoice-work-reader"})
+    jobs = WhatsAppMediaJobStoreV1(
+        connection_factory,
+        tenant_id=TENANT,
+        installation_id=INSTALLATION,
+        generation=1,
+        intake_audience=audience,
+    )
+    captured = {}
+    adapter_reads = []
+
+    class Objects:
+        def read_verified(self, message):
+            return captured[message.event_id]
+
+    class ScriptedReader:
+        def read(self, occurrence, content):
+            assert hashlib.sha256(content).hexdigest() == occurrence.inspection.content_digest
+            adapter_reads.append(occurrence.media_key)
+            kind = occurrence.inspection.kind
+            positions = (
+                tuple(
+                    MediaPosition(kind="page", page=number)
+                    for number in range(1, occurrence.inspection.unit_count + 1)
+                )
+                if kind == "pdf"
+                else (MediaPosition(kind="whole"),)
+            )
+            return MediaInterpretation(
+                occurrence_digest=occurrence.digest,
+                processor="scripted-jagadamba-intake",
+                profile_digest="1" * 64,
+                units=tuple(
+                    MediaUnitReading(
+                        position=position,
+                        coverage="complete",
+                        limitations=(),
+                        fragments=(MediaFragment(kind="text", text="Invoice reading 17.8 t"),),
+                    )
+                    for position in positions
+                ),
+                usage=MediaUsage(
+                    request_id=None,
+                    model="fixture",
+                    reported_model=None,
+                    input_tokens=None,
+                    output_tokens=None,
+                    audio_seconds=occurrence.inspection.audio_seconds or 0,
+                    image_count=int(kind == "image"),
+                    pdf_pages=occurrence.inspection.unit_count if kind == "pdf" else 0,
+                ),
+            )
+
+    class NoOutbound:
+        def publish_output_confirmed(self, *_args, **_kwargs):
+            pytest.fail("internal WhatsApp intake must never publish a control send")
+
+    ledger = EvidenceLedger(connection_factory)
+    originals = InMemoryRawObjectStore()
+    objects = Objects()
+    if edge:
+        originals, objects, consumer = _edge_deliveries(connection_factory, request, tmp_path)
+    publisher = NoOutbound()
+
+    def make_core():
+        return WhatsAppGatewayCoreV1(
+            WhatsAppGatewayStoreV1(connection_factory, tenant_id=TENANT),
+            publisher,
+            tenant_id=TENANT,
+            installation_id=INSTALLATION,
+            installation_generation=1,
+            clock=lambda: NOW,
+            intake_allowed_senders=frozenset({"15550000000"}),
+            media_bridge=WhatsAppMediaBridgeV1(jobs, reader),
+        )
+
+    def make_worker():
+        return WhatsAppMediaWorkerV1(
+            jobs,
+            objects,
+            originals,
+            ScriptedReader(),
+            ledger,
+            publisher,
+            reader,
+            lambda: NOW,
+            max_visual_calls=2,
+            intake_audience=audience,
+        )
+
+    def envelope(offset, message_kind, mime, filename, content, number="15550000000"):
+        digest = hashlib.sha256(content).hexdigest()
+        event = f"{offset:064x}"
+        envelope = WhatsAppGatewayInboundV1(
+            event_id=event,
+            tenant_id=TENANT,
+            installation_id=INSTALLATION,
+            installation_generation=1,
+            provider_message_id=f"simulated-{offset}",
+            chat_jid=f"{number}@s.whatsapp.net",
+            sender_jid=f"{number}@s.whatsapp.net",
+            admission_mode="bot",
+            from_me=False,
+            paired_account_digest="a" * 64,
+            sender_identity_digest="b" * 64,
+            received_at=NOW,
+            message_kind=message_kind,
+            caption="@ask-fyralis do not run a question from this caption",
+            media=WhatsAppGatewayMediaV1(
+                sha256=digest,
+                byte_count=len(content),
+                mime_type=mime,
+                file_name=filename,
+                object_key=f"whatsapp/v1/{TENANT}/{INSTALLATION}/generation-1/{event}/{digest}",
+            ),
+        )
+        captured[event] = content
+        return RawDeliveryV1(
+            stream_name=WHATSAPP_INBOUND_TOPIC_V1,
+            partition=0,
+            offset=offset,
+            message=envelope.model_dump_json().encode(),
+        )
+
+    deliveries = (
+        []
+        if edge
+        else [
+            envelope(
+                1, "audio", "audio/wav", "voice.wav", (FIXTURES / "audio_document.wav").read_bytes()
+            ),
+            envelope(
+                2, "file", "application/pdf", "invoice.pdf", (FIXTURES / "bounded.pdf").read_bytes()
+            ),
+            envelope(3, "file", "image/png", "invoice.png", (FIXTURES / "image.png").read_bytes()),
+            envelope(4, "video", "video/mp4", "unsupported.mp4", b"unsupported original"),
+        ]
+    )
+    if edge:
+        for _ in range(20):
+            delivery = consumer.poll()
+            if delivery is not None:
+                deliveries.append(delivery)
+                message = WhatsAppGatewayInboundV1.model_validate_json(delivery.message)
+                captured[message.event_id] = objects.read_verified(message)
+                receipt = make_core().process(delivery)
+                assert receipt.outcome == "WORK_STORED_PENDING_EXECUTION"
+                consumer.commit_durable(receipt)
+            if len(deliveries) == 4:
+                break
+        assert len(deliveries) == 4
+    for delivery in deliveries:
+        assert make_core().process(delivery).outcome == "WORK_STORED_PENDING_EXECUTION"
+    assert (
+        make_core()
+        .process(
+            envelope(
+                5,
+                "file",
+                "image/png",
+                "invoice.png",
+                b"denied original",
+                "15550000001",
+            )
+        )
+        .outcome
+        == "NO_ROUTE_COMPLETE"
+    )
+    # Restart the worker at each checkpoint to test durable recovery rather than in-process state.
+    for _ in range(20):
+        if not make_worker().run_once():
+            break
+    else:
+        pytest.fail("intake jobs never reached terminal states")
+    for delivery in deliveries:
+        make_core().process(delivery)
+    assert not make_worker().run_once()
+    assert len(adapter_reads) == 3
+
+    with connection_factory() as conn:
+        conn.execute("SELECT set_config('fyralis.tenant_id', %s, true)", (TENANT,))
+        rows = conn.execute(
+            """SELECT state, evidence_ids, reply_payload, command_disposition, failure_category
+            FROM connector_runtime.whatsapp_media_jobs WHERE tenant_id=%s ORDER BY event_id""",
+            (TENANT,),
+        ).fetchall()
+    assert sorted(row[0] for row in rows) == ["intake_complete"] * 3 + ["intake_failed"]
+    assert all(row[2:4] == (None, "non_command") for row in rows)
+    assert [row[-1] for row in rows if row[0] == "intake_failed"] == ["unsupported_video"]
+    for _, evidence_ids, *_ in (row for row in rows if row[0] == "intake_complete"):
+        assert evidence_ids
+        for item in evidence_ids:
+            record = ledger.get(TenantId(TENANT), EvidenceId(item), reviewer)
+            assert record is not None
+            assert "17.8 t" in record.candidate.content
+            assert ledger.get(TenantId(TENANT), EvidenceId(item), denied) is None
+
+    if edge:
+        from fyralis.connectors.operations.jagadamba_invoice import REPORT_INVOICE
+        from fyralis.tools import ArtifactRef
+        from tests.tools.test_jagadamba_review import (
+            drive_reconciliation,
+            install_reconciliation_fixture,
+            make_reconciliation_fixture,
+        )
+
+        invoice_store, query = make_reconciliation_fixture(tmp_path, reviewer)
+        invoice_key = query.invoice.removeprefix("invoice-")
+    else:
+        invoice_key = "c" * 64
+    current_grants = {invoice_key}
+    reviewer_api = WhatsAppIntakeReviewApi(
+        jobs,
+        ledger,
+        objects,
+        frozenset({"finance-reviewer"}),
+        lambda _principal, invoice: invoice in current_grants,
+        clock=lambda: NOW,
+    )
+    if edge:
+        work, controller = install_reconciliation_fixture(
+            connection_factory, invoice_store, reviewer, reviewer_api
+        )
+        work_id = controller.start(reviewer, query).request.command_id
+        waiting = drive_reconciliation(work, reviewer, work_id, "waiting")
+
+    def request(method, path, actor, body=None):
+        sent = []
+
+        async def receive():
+            return {"type": "http.request", "body": json.dumps(body).encode()}
+
+        async def send(frame):
+            sent.append(frame)
+
+        assert asyncio.run(
+            reviewer_api.handle(
+                {"method": method, "path": f"/jagadamba/whatsapp/intake{path}"},
+                receive,
+                send,
+                actor,
+            )
+        )
+        return sent[0]["status"], sent[1]["body"]
+
+    status, response = request("GET", "", reviewer)
+    assert status == 200
+    result = json.loads(response)["items"]
+    assert len(result) == 4
+    assert request("GET", "", denied)[0] == 403
+    invoice = next(item for item in result if item["media_kind"] == "pdf")
+    event_id = invoice["event_id"]
+    assert request("GET", f"/{event_id}/original", reviewer) == (200, captured[event_id])
+    assert request("GET", f"/{event_id}/original", work_reader)[0] == 403
+    chosen = invoice["readings"][0]
+    assert "#page=1" in chosen["source_locator"]
+    review_command = {
+        "expected_revision": 0,
+        "invoice_key": invoice_key,
+        "evidence_id": chosen["evidence_id"],
+        "value": "Invoice reading 17.0 t",
+    }
+    status, response = request("POST", f"/{event_id}/review", reviewer, review_command)
+    assert status == 200
+    corrected = json.loads(response)
+    assert corrected["revision"] == 1
+    assert corrected["source_locator"] == chosen["source_locator"]
+    assert corrected["observed_value"] == chosen["text"]
+    assert "Invoice reading 17.8 t" in corrected["observed_value"]
+    assert corrected["value"] == "Invoice reading 17.0 t"
+    assert corrected["reviewer_id"] == reviewer.principal_id
+    assert request("POST", f"/{event_id}/review", reviewer, review_command)[0] == 409
+    assert request("POST", f"/{event_id}/review", work_reader, review_command)[0] == 403
+    assert request("GET", f"/{event_id}/original", work_reader) == (200, captured[event_id])
+    (linked,) = reviewer_api.reviewed_for_invoice(work_reader, invoice_key)
+    assert (linked["event_id"], linked["media_kind"], linked["sender_jid"], linked["value"]) == (
+        event_id,
+        "pdf",
+        "15550000000@s.whatsapp.net",
+        "Invoice reading 17.0 t",
+    )
+    current_grants.remove(invoice_key)
+    assert request("GET", f"/{event_id}/original", reviewer)[0] == 403
+    assert request("GET", f"/{event_id}/original", work_reader)[0] == 403
+    assert event_id not in request("GET", "", reviewer)[1].decode()
+    current_grants.add(invoice_key)
+    assert request("GET", f"/{event_id}/original", reviewer) == (200, captured[event_id])
+    if edge:
+        voice = next(item for item in result if item["media_kind"] == "audio")
+        status, _ = request(
+            "POST",
+            f"/{voice['event_id']}/review",
+            reviewer,
+            {
+                **review_command,
+                "value": "Partial delivery confirmed",
+                "evidence_id": voice["readings"][0]["evidence_id"],
+            },
+        )
+        assert status == 200
+        assert waiting.wait is not None
+        work.control(
+            reviewer,
+            work_id,
+            command_id="reviewed-real-custody",
+            expected_version=waiting.version,
+            kind="reply",
+            message="Both originals reviewed",
+            wait_key=waiting.wait.key,
+        )
+        for _ in range(20):
+            written = work.tick(reviewer, work_id)
+            if any(entry.tool == REPORT_INVOICE for entry in written.results):
+                break
+        else:
+            pytest.fail("Work never wrote the reviewed reconciliation")
+        assert written.status == "running" and not written.completion_commands
+        work, _ = install_reconciliation_fixture(
+            connection_factory, invoice_store, reviewer, reviewer_api
+        )
+        completed = drive_reconciliation(work, reviewer, work_id, "completed")
+        assert len(completed.completion_commands) == 2
+        (report,) = [entry for entry in completed.results if entry.tool == REPORT_INVOICE]
+        ref = ArtifactRef.model_validate(json.loads(report.data_json)["artifacts"][0])
+        assert json.loads(invoice_store.read(reviewer, ref)) == [
+            {
+                "gap": "1.5",
+                "line_id": "line-1",
+                "receipt_ids": ["shipment-1"],
+                "unit": "t",
+            }
+        ]
+        assert work.read(reviewer, work_id).status == "completed"
+        current_grants.clear()
+        with pytest.raises(PermissionError):
+            work.read(reviewer, work_id)
+        current_grants.add(invoice_key)
+        assert work.read(reviewer, work_id).status == "completed"

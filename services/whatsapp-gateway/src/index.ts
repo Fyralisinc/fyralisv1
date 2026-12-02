@@ -1,4 +1,5 @@
 import type { Readable } from "node:stream";
+import { pathToFileURL } from "node:url";
 
 import makeWASocket, {
   Browsers,
@@ -45,17 +46,6 @@ const logger = pino({
   ],
 });
 const providerLogger = pino({ level: "silent" });
-
-// Baileys and its libsignal dependency can write arbitrary provider payloads and
-// identifiers through both their logger and the global console. Keep those
-// diagnostics out of operator logs; this gateway emits only its own bounded,
-// redacted lifecycle events.
-const suppressProviderConsole = (..._values: unknown[]): void => {};
-console.debug = suppressProviderConsole;
-console.info = suppressProviderConsole;
-console.log = suppressProviderConsole;
-console.warn = suppressProviderConsole;
-console.error = suppressProviderConsole;
 
 function safeErrorName(error: unknown): string {
   return error instanceof Error ? error.name : "NonErrorFailure";
@@ -110,14 +100,31 @@ function errorCode(stage: "capture" | "publish", error: unknown): string {
   return "media_or_object_unavailable";
 }
 
-class WhatsAppGateway {
+type GatewaySocket = Pick<WASocket, "ev" | "end" | "sendMessage" | "updateMediaMessage" | "user">;
+
+export interface WhatsAppTransport {
+  connect(options: Parameters<typeof makeWASocket>[0]): GatewaySocket;
+  download(message: WAMessage, socket: GatewaySocket): Promise<Readable>;
+}
+
+const baileysTransport: WhatsAppTransport = {
+  connect: makeWASocket,
+  async download(message, socket) {
+    const stream = await downloadMediaMessage(message, "stream", {},
+      { logger: providerLogger, reuploadRequest: socket.updateMediaMessage });
+    if (Buffer.isBuffer(stream)) throw new Error("Baileys returned buffered media");
+    return stream as Readable;
+  },
+};
+
+export class WhatsAppGateway {
   readonly #objects: WhatsAppObjectStore;
   readonly #custody: PostgresCustody;
   readonly #kafka: Kafka;
   readonly #producer: Producer;
   readonly #consumer: Consumer;
   #auth: DurableAuthState | null = null;
-  #socket: WASocket | null = null;
+  #socket: GatewaySocket | null = null;
   #stopping = false;
   #revoked = false;
   #sentProviderIds = new Set<string>();
@@ -129,7 +136,7 @@ class WhatsAppGateway {
   readonly #firstConnection: Promise<void>;
   #resolveFirstConnection: (() => void) | undefined;
 
-  constructor(readonly config: GatewayConfig) {
+  constructor(readonly config: GatewayConfig, readonly transport = baileysTransport) {
     this.#objects = new WhatsAppObjectStore(config);
     this.#custody = new PostgresCustody(config);
     this.#kafka = new Kafka({ clientId: config.kafkaClientId, brokers: config.kafkaBrokers,
@@ -143,11 +150,31 @@ class WhatsAppGateway {
   async start(): Promise<void> {
     this.#auth = await DurableAuthState.open(this.config, this.#custody);
     this.#sentProviderIds = await this.#custody.sentProviderIds();
-    const ambiguous = await this.#custody.recoverAmbiguousAcknowledgements();
-    if (ambiguous) logger.error({ ambiguous_count: ambiguous }, "outbound sends require reconciliation");
-    await Promise.all([this.#producer.connect(), this.#consumer.connect()]);
+    if (this.config.intakeOnly) {
+      await this.#producer.connect();
+    } else {
+      const ambiguous = await this.#custody.recoverAmbiguousAcknowledgements();
+      if (ambiguous) logger.error({ ambiguous_count: ambiguous }, "outbound sends require reconciliation");
+      await Promise.all([this.#producer.connect(), this.#consumer.connect()]);
+    }
     await this.#connectWhatsApp();
     await this.#firstConnection;
+    if (!this.config.intakeOnly) await this.#startControlConsumer();
+    this.#workTimer = setInterval(() => {
+      void this.#drainInbound();
+      void this.#drainAcknowledgements();
+    }, 1_000);
+    this.#workTimer.unref();
+    this.#leaseTimer = setInterval(() => void this.#renewLease(),
+      Math.max(1_000, Math.floor(this.config.leaseSeconds * 1_000 / 3)));
+    this.#leaseTimer.unref();
+    await this.#drainInbound();
+    await this.#drainAcknowledgements();
+    logger.info({ inbound_topic: INBOUND_TOPIC, intake_only: this.config.intakeOnly },
+      "WhatsApp durable workers running");
+  }
+
+  async #startControlConsumer(): Promise<void> {
     await this.#consumer.subscribe({ topic: ACK_TOPIC, fromBeginning: true });
     await this.#consumer.run({
       autoCommit: false,
@@ -174,18 +201,6 @@ class WhatsAppGateway {
         void this.#drainAcknowledgements();
       },
     });
-    this.#workTimer = setInterval(() => {
-      void this.#drainInbound();
-      void this.#drainAcknowledgements();
-    }, 1_000);
-    this.#workTimer.unref();
-    this.#leaseTimer = setInterval(() => void this.#renewLease(),
-      Math.max(1_000, Math.floor(this.config.leaseSeconds * 1_000 / 3)));
-    this.#leaseTimer.unref();
-    await this.#drainInbound();
-    await this.#drainAcknowledgements();
-    logger.info({ inbound_topic: INBOUND_TOPIC, control_topic: ACK_TOPIC },
-      "WhatsApp durable workers running");
   }
 
   async #renewLease(): Promise<void> {
@@ -209,7 +224,7 @@ class WhatsAppGateway {
   async #connectWhatsApp(): Promise<void> {
     const auth = this.#auth;
     if (!auth) throw new Error("durable WhatsApp auth is unavailable");
-    const socket = makeWASocket({
+    const socket = this.transport.connect({
       auth: auth.state,
       browser: Browsers.ubuntu("Fyralis WhatsApp Gateway"),
       logger: providerLogger,
@@ -281,7 +296,7 @@ class WhatsAppGateway {
       this.#sentProviderIds);
   }
 
-  #baseInbound(message: WAMessage, socket: WASocket): WhatsAppInboundMessageV1 | null {
+  #baseInbound(message: WAMessage, socket: GatewaySocket): WhatsAppInboundMessageV1 | null {
     if (!this.#admitted(message) || !message.message || !message.key.id || !message.key.remoteJid) return null;
     const content = normalizeMessageContent(message.message);
     if (!content || !classify(content as unknown as Record<string, unknown>)) return null;
@@ -311,7 +326,7 @@ class WhatsAppGateway {
     };
   }
 
-  async #accept(message: WAMessage, socket: WASocket): Promise<void> {
+  async #accept(message: WAMessage, socket: GatewaySocket): Promise<void> {
     const inbound = this.#baseInbound(message, socket);
     if (!inbound) return;
     await this.#custody.acceptInbound(Buffer.from(JSON.stringify(message, BufferJSON.replacer), "utf8"), inbound);
@@ -319,7 +334,7 @@ class WhatsAppGateway {
     void this.#drainInbound();
   }
 
-  async #captureWork(work: InboundWork, socket: WASocket): Promise<WhatsAppInboundMessageV1> {
+  async #captureWork(work: InboundWork, socket: GatewaySocket): Promise<WhatsAppInboundMessageV1> {
     if (work.payload) return work.payload;
     const message = JSON.parse(work.encryptedMessage.toString("utf8"), BufferJSON.reviver) as WAMessage;
     const inbound = this.#baseInbound(message, socket);
@@ -335,9 +350,7 @@ class WhatsAppGateway {
     const caption = textValue(classified.node?.caption);
     if (caption) inbound.caption = caption;
     if (classified.kind !== "text") {
-      const downloaded = await downloadMediaMessage(message, "stream", {},
-        { logger: providerLogger, reuploadRequest: socket.updateMediaMessage });
-      if (Buffer.isBuffer(downloaded)) throw new Error("Baileys returned buffered media");
+      const downloaded = await this.transport.download(message, socket);
       const node = classified.node ?? {};
       const description: Parameters<WhatsAppObjectStore["put"]>[1] = {
         eventId: inbound.event_id,
@@ -351,7 +364,7 @@ class WhatsAppGateway {
       if (duration !== undefined) description.durationSeconds = duration;
       if (width !== undefined) description.width = width;
       if (height !== undefined) description.height = height;
-      inbound.media = await this.#objects.put(downloaded as Readable, description);
+      inbound.media = await this.#objects.put(downloaded, description);
     }
     await this.#custody.markPublishPending(work.eventId, inbound);
     return inbound;
@@ -409,7 +422,7 @@ class WhatsAppGateway {
   }
 
   async #drainAcknowledgements(): Promise<void> {
-    if (this.#ackDraining || this.#stopping) return;
+    if (this.config.intakeOnly || this.#ackDraining || this.#stopping) return;
     this.#ackDraining = true;
     try {
       for (;;) {
@@ -482,17 +495,25 @@ class WhatsAppGateway {
   }
 }
 
-const gateway = new WhatsAppGateway(loadConfig());
-for (const signal of ["SIGINT", "SIGTERM"] as const) {
-  process.once(signal, () => {
-    gateway.stop().then(() => process.exit(0), (error: unknown) => {
-      logger.error({ error_name: safeErrorName(error) }, "gateway shutdown failed");
-      process.exit(1);
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  // Baileys can write credential or message diagnostics through the global console.
+  const suppressProviderConsole = (..._values: unknown[]): void => {};
+  console.debug = suppressProviderConsole;
+  console.info = suppressProviderConsole;
+  console.log = suppressProviderConsole;
+  console.warn = suppressProviderConsole;
+  console.error = suppressProviderConsole;
+  const gateway = new WhatsAppGateway(loadConfig());
+  for (const signal of ["SIGINT", "SIGTERM"] as const) {
+    process.once(signal, () => {
+      gateway.stop().then(() => process.exit(0), (error: unknown) => {
+        logger.error({ error_name: safeErrorName(error) }, "gateway shutdown failed");
+        process.exit(1);
+      });
     });
+  }
+  gateway.start().catch((error: unknown) => {
+    logger.error({ error_name: safeErrorName(error) }, "gateway startup failed");
+    process.exitCode = 1;
   });
 }
-
-gateway.start().catch((error: unknown) => {
-  logger.error({ error_name: safeErrorName(error) }, "gateway startup failed");
-  process.exitCode = 1;
-});

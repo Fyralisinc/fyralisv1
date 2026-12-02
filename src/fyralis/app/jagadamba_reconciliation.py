@@ -8,40 +8,39 @@ from typing import Annotated
 
 from pydantic import Field
 
-from fyralis.connectors.operations.jagadamba_invoice import (
-    ERP_RESOURCE,
-    REPORT_INVOICE,
-    REPORTS_RESOURCE,
-    VERIFY_INVOICE,
-    InvoiceQuery,
-    resolve_invoice,
-)
-from fyralis.connectors.operations.jagadamba_review import REVIEW_INVOICE_MEDIA
-from fyralis.execution.contracts import (
+from fyralis.connectors import jagadamba_invoice, jagadamba_review
+from fyralis.execution import (
     ArgumentConstraint,
+    ArgumentHandoff,
+    BoundStep,
     CompletionCheck,
     InvocationInputReference,
+    StepRequirement,
     WorkContext,
     WorkDecision,
     WorkFrame,
     WorkPlan,
     WorkPlanStep,
     WorkRequest,
+    WorkService,
     WorkWait,
 )
-from fyralis.execution.preparation_contracts import ArgumentHandoff, BoundStep, StepRequirement
-from fyralis.execution.service import WorkService
 from fyralis.foundation import PrincipalContext
 from fyralis.tools import ArtifactStore, ToolInvocation, ToolRef, canonical_json
 
 _PREFIX = "invoice-reconciliation:"
 _METHOD = "jagadamba-invoice-reconciliation"
+ERP_RESOURCE = jagadamba_invoice.ERP_RESOURCE
+REPORTS_RESOURCE = jagadamba_invoice.REPORTS_RESOURCE
+REPORT_INVOICE = jagadamba_invoice.REPORT_INVOICE
+VERIFY_INVOICE = jagadamba_invoice.VERIFY_INVOICE
+REVIEW_INVOICE_MEDIA = jagadamba_review.REVIEW_INVOICE_MEDIA
 _SCOPE = frozenset({ERP_RESOURCE, REPORTS_RESOURCE})
 _TOOLS = (REVIEW_INVOICE_MEDIA, REPORT_INVOICE, VERIFY_INVOICE)
 _STEPS = ("review-media", "save-report", "verify-report")
 
 
-class ReconciliationQuery(InvoiceQuery):
+class ReconciliationQuery(jagadamba_invoice.InvoiceQuery):
     invoice_revision: Annotated[int, Field(ge=1)]
 
 
@@ -99,7 +98,9 @@ class InvoiceReconciliation:
         for tool, scope in zip(_TOOLS, ({ERP_RESOURCE}, _SCOPE, _SCOPE), strict=True):
             if not scope <= tools.get(tool, set()):
                 raise PermissionError("Current tool grants do not cover this reconciliation")
-        resolve_invoice(self.artifacts, principal, query.invoice, query.invoice_revision)
+        jagadamba_invoice.resolve_invoice(
+            self.artifacts, principal, query.invoice, query.invoice_revision
+        )
         values = query.model_dump(mode="json")
         identity = hashlib.sha256(
             canonical_json([str(principal.tenant_id), str(principal.principal_id), values]).encode()

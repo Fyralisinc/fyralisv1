@@ -24,6 +24,7 @@ function config(installationId: string): GatewayConfig {
     installationId,
     installationGeneration: 1,
     mode: "company",
+    intakeOnly: false,
     allowedUsers: new Set(),
     databaseUrl: process.env.FYRALIS_DATABASE_URL ?? "",
     custodyKey: Buffer.alloc(32, 11),

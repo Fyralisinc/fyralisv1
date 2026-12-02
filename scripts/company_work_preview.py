@@ -9,7 +9,7 @@ import time
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
-from typing import Annotated, Any, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal
 
 from pydantic import Field, model_validator
 
@@ -28,7 +28,6 @@ from fyralis.app.workflow_qualification import (
     WorkflowQualificationSource,
     workflow_qualification_reader,
 )
-from fyralis.connectors import repository_bindings
 from fyralis.execution import (
     CapabilityBindingRef,
     CompanyReferenceCandidate,
@@ -50,6 +49,9 @@ from fyralis.foundation import (
 from fyralis.objects import BindEvidenceRequest, Mention, ObjectKind
 from fyralis.semantic_loop import CapabilityReference
 from fyralis.tools import ToolBinding, ToolContext, ToolRef
+
+if TYPE_CHECKING:
+    from fyralis.app.whatsapp_intake_review import WhatsAppIntakeReviewApi
 
 Key = Annotated[str, Field(min_length=1, max_length=200)]
 
@@ -237,6 +239,8 @@ class ReviewedCompanyWork:
         pursuit_provider_free: bool = False,
         pursuit_restart_authorizer: Callable[..., Any] | None = None,
         saved_reads_only: bool = False,
+        invoice_tools: bool = False,
+        invoice_review: bool = False,
     ) -> None:
         if policy.actor_object_id is None:
             raise ValueError("Company work requires an attributed existing operator")
@@ -260,6 +264,8 @@ class ReviewedCompanyWork:
                 repositories[workspace.resource_id] = self._root(workspace.repository_root)
         modules: tuple[Callable[[str, Any], tuple[ToolBinding, ...]], ...] = ()
         if repositories:
+            from fyralis.connectors.operations.repository import repository_bindings
+
             assert config.checkout_root is not None
             checkout = Path(config.checkout_root)
             if not checkout.is_absolute() or checkout.is_symlink():
@@ -267,6 +273,10 @@ class ReviewedCompanyWork:
             if not checkout.parent.is_dir():
                 raise ValueError("The owned checkout parent must already exist")
             modules = (lambda cid, store: repository_bindings(cid, store, repositories, checkout),)
+        if invoice_tools:
+            from fyralis.connectors.operations.jagadamba_invoice import invoice_bindings
+
+            modules += (invoice_bindings,)
         allowed_bindings = frozenset(
             (b.capability_id, b.capability_version, b.binding_version) for b in config.bindings
         )
@@ -333,9 +343,13 @@ class ReviewedCompanyWork:
             clock=self.clock,
             workflow_authoring_policy=config.workflow_authoring,
             workflow_authoring_model=workflow_authoring_model,
-            workflow_qualify=lambda p, frame: workflow_qualification_reader(
-                self.installation, config.workflow_qualifications
-            )(p, frame),
+            workflow_qualify=(
+                lambda p, frame: workflow_qualification_reader(
+                    self.installation, config.workflow_qualifications
+                )(p, frame)
+            )
+            if not invoice_tools or config.workflow_qualifications
+            else None,
             context=lambda p: {
                 "actor_object_id": str(policy.actor_object_id),
                 "provider_object_id": str(policy.capability_provider_object_id)
@@ -351,6 +365,27 @@ class ReviewedCompanyWork:
             reconciliation_probe(self.installation, policy.principal, spec)
             for spec in config.maintained_reconciliations
         )
+        self.invoice_review: WhatsAppIntakeReviewApi | None = None
+        if invoice_review:
+            from fyralis.app.whatsapp_gateway_runtime import (
+                compose_environment_whatsapp_intake_review_v1,
+            )
+            from fyralis.connectors.operations.jagadamba_invoice import resolve_invoice
+            from fyralis.connectors.operations.jagadamba_review import reviewed_media_bindings
+
+            def can_read_invoice(p: PrincipalContext, key: str) -> bool:
+                try:
+                    return bool(resolve_invoice(self.installation.artifacts, p, f"invoice-{key}"))
+                except (PermissionError, ValueError):
+                    return False
+
+            review = compose_environment_whatsapp_intake_review_v1(
+                str(policy.principal.tenant_id), can_read_invoice
+            )
+            self.invoice_review = review
+            self.installation.modules += (
+                lambda connection_id, store: reviewed_media_bindings(connection_id, store, review),
+            )
 
     def _integer_module(self, connection_id: str, store: Any) -> tuple[ToolBinding, ...]:
         profiles = {p.profile_id: p for p in self.config.integer_profiles}

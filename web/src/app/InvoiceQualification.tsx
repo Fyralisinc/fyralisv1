@@ -103,6 +103,7 @@ export function InvoiceQualificationForm({
   disabled: boolean;
   submit: (payload: WorkflowCommand["payload"]) => void;
 }) {
+  const [open, setOpen] = useState(false);
   const [invoices, setInvoices] = useState<InvoiceChoice[]>([]);
   const [offset, setOffset] = useState(0);
   const [nextOffset, setNextOffset] = useState<number | null>(null);
@@ -116,6 +117,7 @@ export function InvoiceQualificationForm({
   const receiptInstructions = useId();
 
   useEffect(() => {
+    if (!open) return;
     const controller = new AbortController();
     void invoicesApi.list(offset, controller.signal).then(
       (page) => {
@@ -132,6 +134,11 @@ export function InvoiceQualificationForm({
                 ).values(),
               ],
         );
+        if (offset === 0) {
+          setInvoiceKey((selected) =>
+            page.invoices.some((invoice) => invoice.key === selected) ? selected : "",
+          );
+        }
         setNextOffset(page.next_offset);
         setListRequest("ready");
       },
@@ -140,7 +147,13 @@ export function InvoiceQualificationForm({
       },
     );
     return () => controller.abort();
-  }, [offset, loadAttempt]);
+  }, [open, offset, loadAttempt]);
+
+  function refreshInvoices() {
+    setOffset(0);
+    setListRequest("loading");
+    setLoadAttempt((count) => count + 1);
+  }
 
   function updateRow(index: number, field: keyof FormRow, value: string) {
     setRows((current) =>
@@ -202,7 +215,14 @@ export function InvoiceQualificationForm({
   }
 
   return (
-    <details className="workflow-reviewed-approach invoice-qualification-form">
+    <details
+      className="workflow-reviewed-approach invoice-qualification-form"
+      onToggle={(event) => {
+        const opening = event.currentTarget.open;
+        setOpen(opening);
+        if (opening) refreshInvoices();
+      }}
+    >
       <summary>Set up an independent case</summary>
       <form
         onSubmit={(event) => {
@@ -213,7 +233,7 @@ export function InvoiceQualificationForm({
         <label>
           Independent invoice
           <select
-            disabled={disabled}
+            disabled={disabled || listRequest !== "ready"}
             value={invoiceKey}
             onChange={(event) => setInvoiceKey(event.target.value)}
           >
@@ -227,8 +247,13 @@ export function InvoiceQualificationForm({
           </select>
         </label>
         {listRequest === "loading" && <p role="status">Loading invoices…</p>}
-        {listRequest === "ready" && !invoices.length && (
+        {listRequest === "ready" && !invoices.length && nextOffset === null && (
           <p>No invoices available to validate.</p>
+        )}
+        {listRequest === "ready" && (
+          <button type="button" disabled={disabled} onClick={refreshInvoices}>
+            Refresh invoice list
+          </button>
         )}
         {listRequest === "failed" && (
           <div>
@@ -335,7 +360,10 @@ export function InvoiceQualificationForm({
           </button>
         </fieldset>
         {error && <p role="alert">{error}</p>}
-        <button type="submit" disabled={disabled || !invoiceKey}>
+        <button
+          type="submit"
+          disabled={disabled || listRequest !== "ready" || !invoiceKey}
+        >
           Run independent case
         </button>
       </form>

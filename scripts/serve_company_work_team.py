@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 
 import uvicorn
-from fyralis.foundation import PostgresSessionLocks
 
+from fyralis.foundation import PostgresSessionLocks, PrincipalContext, PrincipalId
 from fyralis.product import ProductGoalBrowserHttpApp
 from fyralis.product.session import ProductOperatorRouter
 from fyralis.providers import CodexWorkModel
@@ -18,7 +18,12 @@ from fyralis.semantic_loop import SemanticExecutionConfig
 from scripts.browser_origin import https_origin
 from scripts.company_host_config import CompanyOperators, read_operators, validate_operator_records
 from scripts.company_release import verify_release
-from scripts.company_work_preview import FiniteWorkLoop, ReviewedCompanyWork, read_work_config
+from scripts.company_work_preview import (
+    FiniteWorkLoop,
+    LocalWorkConfig,
+    ReviewedCompanyWork,
+    read_work_config,
+)
 from scripts.serve_company_preview import (
     AskCalls,
     NoModel,
@@ -28,6 +33,83 @@ from scripts.serve_company_preview import (
     preview_host,
 )
 from scripts.work_system_gate import ROOT, config_digest, require_work_proof
+
+
+def workflow_knowledge_principals(
+    roster: CompanyOperators, configs: list[LocalWorkConfig | None]
+) -> dict[PrincipalId, PrincipalContext]:
+    """Resolve a reviewed team's catalog scope from its pinned roster."""
+    requested = roster.workflow_knowledge_principal
+    if requested is None:
+        return {}
+    for operator, config in zip(roster.operators, configs, strict=True):
+        principal = operator.policy.principal
+        if str(principal.principal_id) != requested:
+            continue
+        authoring = config.workflow_authoring if config else None
+        if authoring and any(
+            scoped.principal_id == requested
+            and "promote" in scoped.rights
+            and scoped.actor_object_id == str(operator.policy.actor_object_id)
+            for scoped in authoring.operators
+        ):
+            return {
+                member.policy.principal.principal_id: principal
+                for member, reviewed in zip(roster.operators, configs, strict=True)
+                if reviewed is not None
+                and reviewed.workflow_authoring is not None
+                and reviewed.workflow_authoring.provider_object_id == authoring.provider_object_id
+                and member.policy.principal.tenant_id == principal.tenant_id
+                and member.policy.principal.compartments == principal.compartments
+            }
+        break
+    raise ValueError("The team workflow catalog needs an exact reviewed publishing operator")
+
+
+def validate_jagadamba_roster(
+    roster: CompanyOperators, configs: list[LocalWorkConfig | None]
+) -> None:
+    from fyralis.connectors.operations.jagadamba_invoice import (
+        ERP_RESOURCE,
+        INSPECT_INVOICE,
+        REPORT_INVOICE,
+        REPORTS_RESOURCE,
+        VERIFY_INVOICE,
+    )
+    from fyralis.connectors.operations.jagadamba_review import REVIEW_INVOICE_MEDIA
+
+    invoice_tools = {INSPECT_INVOICE, REPORT_INVOICE, VERIFY_INVOICE, REVIEW_INVOICE_MEDIA}
+    invoice_resources = {ERP_RESOURCE, REPORTS_RESOURCE}
+    for operator, config in zip(roster.operators, configs, strict=True):
+        if operator.invoice_review and operator.invoice_access is None:
+            raise ValueError("Media review requires a signed invoice role")
+        if operator.invoice_access is not None and config is None:
+            raise ValueError("The invoice role requires a reviewed native workspace configuration")
+        if operator.policy.declaration_owner_object_ids:
+            raise ValueError("Jagadamba does not authorize Goal declarations")
+        if config is None:
+            continue
+        if (
+            config.goal_completion_scope
+            or config.gap_binding
+            or config.operational_accounts
+            or config.reply_poll_seconds
+            or config.checkout_root
+            or config.workflow_qualifications
+            or config.maintained_reconciliations
+            or not set(config.tools) <= invoice_tools
+            or any(
+                workspace.resource_id not in invoice_resources or workspace.repository_root
+                for workspace in config.workspaces
+            )
+        ):
+            raise ValueError("Jagadamba Work is limited to the reviewed ERP and report tools")
+        if operator.invoice_review and not {
+            REVIEW_INVOICE_MEDIA,
+            REPORT_INVOICE,
+            VERIFY_INVOICE,
+        } <= set(config.tools):
+            raise ValueError("Finance reconciliation requires all three reviewed Work tools")
 
 
 def main() -> None:
@@ -60,6 +142,7 @@ def main() -> None:
             parser.error("Enabled Work requires a release prepared with --work")
     elif (ROOT / "release.json").exists():
         parser.error("Installed Work requires its --release-manifest")
+    jagadamba = release is not None and release.profile == "jagadamba"
     roster_bytes = args.operators_config.read_bytes()
     roster = CompanyOperators.model_validate_json(roster_bytes)
     configurations = []
@@ -79,6 +162,14 @@ def main() -> None:
         configurations.append(config)
     if not any(configurations):
         parser.error("At least one Work operator needs an exact reviewed work_config")
+    if jagadamba:
+        validate_jagadamba_roster(roster, configurations)
+    elif any(
+        operator.invoice_access is not None or operator.invoice_review
+        for operator in roster.operators
+    ):
+        parser.error("Invoice roles require an installed Jagadamba profile")
+    knowledge_principals = workflow_knowledge_principals(roster, configurations)
 
     def guard() -> None:
         if any(config_digest(path) != digest for path, digest in pinned.items()):
@@ -170,6 +261,13 @@ def main() -> None:
         profiles = []
         for (operator, secret), reviewed_config in zip(operators, configurations, strict=True):
             policy = operator.policy
+            review_requested = False
+            if jagadamba and reviewed_config is not None:
+                from fyralis.connectors.operations.jagadamba_review import REVIEW_INVOICE_MEDIA
+
+                review_requested = (
+                    operator.invoice_review or REVIEW_INVOICE_MEDIA in reviewed_config.tools
+                )
             reviewed = (
                 ReviewedCompanyWork(
                     pool.connection,
@@ -182,6 +280,8 @@ def main() -> None:
                     )
                     if reviewed_config.workflow_authoring
                     else None,
+                    invoice_tools=jagadamba,
+                    invoice_review=review_requested,
                 )
                 if reviewed_config is not None
                 else None
@@ -200,7 +300,25 @@ def main() -> None:
                 ),
                 reviewed_work=reviewed,
                 session_locks=session_locks,
+                learning_principal=knowledge_principals.get(policy.principal.principal_id),
             )
+            reconciliation = None
+            if operator.invoice_review:
+                from fyralis.app.jagadamba_reconciliation import InvoiceReconciliation
+
+                assert reviewed is not None and reviewed.invoice_review is not None
+                assert reviewed_config is not None and runtime.work is not None
+                review = reviewed.invoice_review
+                if str(policy.principal.principal_id) not in review.reviewers:
+                    raise PermissionError("The Finance operator is absent from the reviewer roster")
+                reconciliation = InvoiceReconciliation(
+                    runtime.work,
+                    reviewed.installation.artifacts,
+                    can_request=lambda p, assigned=policy.principal: p == assigned,
+                    deadline=reviewed_config.deadline,
+                    max_decisions=reviewed_config.max_model_calls,
+                    max_tool_calls=reviewed_config.max_tool_calls,
+                )
             profiles.append(
                 (
                     secret,
@@ -210,9 +328,17 @@ def main() -> None:
                         policy=policy,
                         origin=origin,
                         secure_cookie=args.origin is not None,
-                        operation_availability={"ask": reviewed is not None},
+                        operation_availability={
+                            "ask": reviewed is not None,
+                            **({"goal_create": False, "goal_revise": False} if jagadamba else {}),
+                        },
                         require_session_context=True,
                         release_id=release.release_id if release else None,
+                        invoice_access=operator.invoice_access if jagadamba else None,
+                        invoice_review=reviewed.invoice_review
+                        if reviewed is not None and operator.invoice_review
+                        else None,
+                        invoice_reconciliation=reconciliation,
                     ),
                 )
             )
@@ -236,7 +362,9 @@ def main() -> None:
             preview_host(
                 ProductOperatorRouter(tuple(profiles)),
                 args.static_root,
+                release_manifest=args.release_manifest,
                 work_writes=True,
+                invoice_writes=jagadamba,
                 on_shutdown=stop,
             ),
             host="127.0.0.1",

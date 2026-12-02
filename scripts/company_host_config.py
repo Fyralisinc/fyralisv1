@@ -2,7 +2,7 @@
 
 import re
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import Field, SecretStr
 
@@ -14,10 +14,17 @@ class CompanyOperator(Contract):
     policy: GoalHostPolicy
     secret_file: Path
     work_config: Path | None = Field(default=None, exclude_if=lambda value: value is None)
+    invoice_access: Literal["read", "import"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    invoice_review: bool = Field(default=False, exclude_if=lambda value: not value)
 
 
 class CompanyOperators(Contract):
     operators: tuple[CompanyOperator, ...] = Field(min_length=1, max_length=20)
+    workflow_knowledge_principal: str | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 def read_operators(
@@ -57,7 +64,7 @@ def read_operators(
             if allow_human_reports:
                 allowed_owners.add("human_report_owner_object_ids")
             if work_enabled:
-                # A reviewer can inspect and commit their assigned Decisions without Work or inference.
+                # Reviewers can inspect and commit their assigned Decisions without inference.
                 allowed_owners.add("decision_owner_object_ids")
             if (
                 any(

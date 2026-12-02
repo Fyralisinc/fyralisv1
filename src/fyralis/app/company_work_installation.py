@@ -63,7 +63,6 @@ from fyralis.foundation import (
     can_read,
 )
 from fyralis.app.work_deferred import DeferredJobIntake
-from fyralis.app.work_replies import WorkReplyIntake
 from fyralis.objects import ObjectPublicationFence
 from fyralis.semantic_loop import PostgresCapabilityStore
 from fyralis.tools import (
@@ -98,6 +97,7 @@ if TYPE_CHECKING:
     from fyralis.app.compose import RuntimeApplication
     from fyralis.app.goal_work import GoalWorkService
     from fyralis.app.work_deferred import DeferredJobRoute
+    from fyralis.app.work_replies import WorkReplyIntake
     from fyralis.providers.workflow_authoring import WorkflowResourceReference
 
 
@@ -657,6 +657,7 @@ class CompanyWorkInstallation:
             self.work.runner.settle_deferred_status = self.deferred_intake.settle_direct_status
         self.reply_intake = None
         if self.reply_poll_seconds is not None:
+            from fyralis.app.work_replies import WorkReplyIntake
 
             self.reply_intake = WorkReplyIntake(self, interval_seconds=self.reply_poll_seconds)
             intake = self.reply_intake
