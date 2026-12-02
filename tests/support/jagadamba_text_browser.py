@@ -26,6 +26,11 @@ class InvoiceTextJourney(InvoiceJourney):
         self.report("a-initial", self.completed(primary))
         self.phase("inline-a", [contains("A-overdue · 1.5 t")])
 
+        missing = self.ask("text-ask-for-invoice-id", "Validate on invoice")
+        assert "Which invoice should I validate?" in (missing.get("answer") or ""), missing
+        assert missing["workflow"]["trial_work_id"] == primary
+        assert not missing["workflow"]["qualification_trial_id"]
+
         self.ask("text-refine-a", "Include positive-gap lines at or after the grace deadline.")
         primary = self.ask("text-rerun-a", "Run this plan.")["workflow"]["trial_work_id"]
         self.report("a-reviewed", self.completed(primary))

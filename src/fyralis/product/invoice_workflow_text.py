@@ -31,7 +31,8 @@ _REUSE = re.compile(
 )
 _VALIDATE = re.compile(
     r"(?:validate|test)(?: this(?: workflow| method)?| the (?:workflow|method))?"
-    r" on invoice (?P<invoice>" + _INVOICE + r")(?:[. ]+expect (?P<rows>.+))?",
+    r"(?: on invoice(?: (?P<invoice>" + _INVOICE + r"))?)?"
+    r"(?:[. ]+expect (?P<rows>.+))?",
     re.I | re.S,
 )
 _ROW = re.compile(
@@ -84,16 +85,18 @@ def plan_invoice_workflow(
     basis: InvoiceWorkflowBasis | None,
 ) -> InvoiceWorkflowTurn | None:
     text = re.sub(r"^please\s+", "", text.strip(), flags=re.I)
+    question = text.endswith("?")
+    text = text.rstrip(".!?").rstrip()
+    validation = _VALIDATE.fullmatch(text)
     has_expected_labels = bool(
         re.match(r"(?:validate|test)\b", text, re.I) and re.search(r"\bexpect", text, re.I)
     )
-    if has_expected_labels and (basis is None or text.endswith("?")):
+    if has_expected_labels and (basis is None or question):
         raise ValueError(
             "Open the reviewed workflow and state the invoice and expected rows to test."
         )
-    if text.endswith("?") and not _SHOW.fullmatch(text.rstrip("?")):
+    if question and not (validation or _SHOW.fullmatch(text)):
         return None
-    text = text.rstrip(".!?")
     start = _TEACH.fullmatch(text) or _REUSE.fullmatch(text)
     if start:
         invoice = _invoice(service, principal, start["invoice"])
@@ -118,7 +121,7 @@ def plan_invoice_workflow(
         )
     if basis is None:
         return None
-    validation, run = _VALIDATE.fullmatch(text), _RUN.fullmatch(text)
+    run = _RUN.fullmatch(text)
     revising = _REVISE.match(text) or _RULE.match(text)
     saving, rerunning = _SAVE.fullmatch(text), _RERUN.fullmatch(text)
     showing, continuing = _SHOW.fullmatch(text), _CONTINUE.fullmatch(text)
@@ -138,6 +141,14 @@ def plan_invoice_workflow(
         raise ValueError("Your current role cannot validate or publish invoice workflows.")
     payload: dict[str, JsonValue] = {}
     if validation:
+        if validation["invoice"] is None:
+            return InvoiceWorkflowTurn(
+                workflow_id=basis.authoring_id,
+                message=(
+                    "Which invoice should I validate? Include its ID in your next message, "
+                    "for example “Validate on invoice 1042.”"
+                ),
+            )
         if validation["rows"] is None:
             return InvoiceWorkflowTurn(
                 workflow_id=basis.authoring_id,

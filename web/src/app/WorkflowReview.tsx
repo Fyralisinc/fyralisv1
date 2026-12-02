@@ -1655,7 +1655,7 @@ function InvoiceWorkflowText({ workflow }: { workflow: WorkflowProjection }) {
     !workflow.qualification_status)
     next = "Type “Rerun validation” to use your original expectation.";
   else if (workflow.phase === "save_review" && !workflow.qualification_status)
-    next = "Type “Validate on invoice” followed by its invoice ID, or tell Ask what to change.";
+    next = "Name a different invoice to validate. For example, type “Validate on invoice 1042.”";
   else if (workflow.phase === "drafting") next = "Type “Continue” to prepare the plan.";
 
   return (
