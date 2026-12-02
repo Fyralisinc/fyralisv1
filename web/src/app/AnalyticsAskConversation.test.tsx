@@ -127,7 +127,7 @@ it("starts a new Ask conversation when opening a different analytics selection",
 
   await ask("Alpha");
   await user.click(
-    screen.getByRole("button", { name: "Analytics", exact: true }),
+    screen.getByRole("button", { name: "Analytics" }),
   );
   await ask("Beta");
 
