@@ -1,5 +1,19 @@
 # Explicitly deferred work
 
+## 2026-12-03 — Local RLS backup boundary completed; production recovery remains open
+
+COMPLETED the prior native RLS blocker through explicit backup-role SELECT policies, shared
+inspection/admission, complete twelve-schema dump/restore and two-tenant canonical/cold-receipt
+proof. Ordinary-role and all historical receipt/denial controls remain. Full TOC inventory gates
+cover all observed descriptors. All owned synthetic DBs/roles retired, including safely retained
+closing-client failures; archives/logs/receipts preserved. No live permission/deployment change.
+Historical ten-schema tuple stays for receipt reading only, owned by recovery tooling; removal
+requires an explicit historical-retention decision and proof no retained reader needs it.
+OPEN coordinated Kafka/object/key/credential recovery, stale restored authority, representative
+history/retention and measured RPO/RTO, exact rollout and full GitHub publication/read/restart.
+This closes only the evidenced PostgreSQL core, not the wider Phase4 gates.
+[Executed proof and lifecycle](../reports/rls-backup-boundary-20261203.md).
+
 ## 2026-12-03 — Recovery pin component completed; native RLS backup remains open
 
 COMPLETED exact current 0.8.7 image/version admission with historical 0.8.6 support and scoped

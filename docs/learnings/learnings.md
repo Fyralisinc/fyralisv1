@@ -1,5 +1,16 @@
 # Engineering learnings
 
+## LRN-20261203-COMPLETE-BACKUP — Inspect the complete native archive and restored inventory
+
+Fixing RLS admission exposed a stale dump scope and then multiple missing native TOC descriptors.
+Do not repair one descriptor and assume the rest: scan the complete retained archive before
+another restore run. One verified inventory must own grants, dump, admission, schema hash and
+restore validation. Keep the full native two-tenant correction/restore gate, not just ACL/component
+checks. Bind policy bodies/roles into the receipt; guard RLS-enabled dumps against silent filtering.
+An exact-OID cleanup refusal is safety evidence: wait boundedly for closing clients, then recheck;
+never force them off. Preserve compact failures and retire unused owned fixtures after custody.
+
+
 ## LRN-20261203-BACKUP-RLS — SELECT grants do not prove a complete native backup
 
 An ACL inventory can pass while pg_dump rejects COPY under RLS, including an empty table.

@@ -175,3 +175,15 @@ proof; partial dump remains evidence. No live grants/RLS/runtime/source changes.
 explicit correction and consistent full recovery remain OPEN. Next inventory must cover all RLS
 producers and backup principal bindings, not just the first failing table.
 [Requirement, changed paths and preserved failure](../reports/recovery-runtime-pin-and-native-blocker-20261203.md).
+
+## December 3 — RLS backup correction and complete native restore
+
+The PostgreSQL core now passes actual two-tenant backup/correction/restore and canonical/cold
+receipt proof with a non-owner, NOBYPASSRLS, SELECT-only backup role. All RLS bindings and complete
+current schemas share access-inventory admission; full native TOC and expanded schema hash gates
+cover the observed scope drift. Four matching scoped native cases, 17 recovery/eight access
+component cases pass; earlier failures and all archives/receipts remain. All synthetic DBs/roles
+retired, no live permissions/migration/deployment or source changes. GitHub is 46,406/85,181 target
+inputs cached, zero vectors at14:36:44, unchanged limits/disabled Think/release. Full indexing and
+coordinated production recovery/stale authority/history/retention/RPO/RTO remain OPEN.
+[Requirement, paths and exact proof](../reports/rls-backup-boundary-20261203.md).

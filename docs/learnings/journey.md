@@ -1,5 +1,19 @@
 # Implementation journey
 
+## Current position — 2026-12-03 — RLS backup correction and complete native restore pass
+
+The non-owner backup principal now has administrator-bound SELECT-only RLS policies, exact
+inspection and pre-archive full-visibility admission. Ordinary tenant/write/role fences remain.
+Current dump/hash/TOC share the twelve-schema access inventory; old receipts remain readable.
+Seventeen recovery/eight access component cases and four matching native cases pass across the
+scoped serial runs. Full native two-tenant correction/dump/restore/canonical receipt and independent
+cold receipt read pass; all synthetic DBs/roles retire. Preserve earlier missing-schema/TOC and
+closing-client failures. No live permissions, migration/image/source or worker change. GitHub at
+14:36:44 has 46,406/85,181 target inputs cached, zero vectors; zero OOM/restarts observed at
+14:36:34, unchanged 2 CPU/2 GiB and all 56 Think/release flags false. Full indexing and coordinated
+production recovery/RPO/RTO remain open.
+[Requirement, all affected paths, native proof and limits](../reports/rls-backup-boundary-20261203.md).
+
 ## Current position — 2026-12-03 — Recovery pin repaired; native backup blocked by RLS
 
 Recovery tooling now admits the exact observed 0.8.7 image while preserving 0.8.6 receipts and
@@ -39781,3 +39795,12 @@ migration inventory assertions and safe synthetic cleanup. Component gate passes
 reveals RLS denial despite SELECT grants. No bypass or source/runtime change. Preserve the native
 partial archive and exact cleanup receipt; full backup/restore remains open. See the
 [requirement and proof report](../reports/recovery-runtime-pin-and-native-blocker-20261203.md).
+
+## 2026-12-03 — Close the local RLS backup boundary through actual restore
+
+Added narrowly scoped backup RLS bindings and shared inspection/admission; retained ordinary
+fences. Complete native proof exposed omitted schemas and archive descriptors, now gated through
+the single current access inventory and full retained TOC. Correction, two-tenant restore and
+fresh-process receipt decoding pass; all synthetic DBs/roles retired without force. Failed dumps,
+logs and cleanup receipts remain evidence. No production permission/image/schema rollout or
+RPO/RTO claim. [Proof and remaining work](../reports/rls-backup-boundary-20261203.md).

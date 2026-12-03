@@ -1103,6 +1103,48 @@ def _unapproved_schema_violations(
     return [] if not names else [f"database contains an unapproved application schema: {names}"]
 
 
+def backup_row_security_violations(
+    connection: Connection[tuple[object, ...]],
+    backup_role: str,
+    *,
+    schemas: tuple[str, ...],
+) -> tuple[str, ...]:
+    """Require complete SELECT visibility without a global RLS bypass."""
+    violations = _role_safety_violations(connection, {"backup": backup_role})
+    rows = connection.execute(
+        """
+        SELECT namespace.nspname, relation.relname, relation.relrowsecurity,
+               policy.polcmd, policy.polpermissive,
+               policy.polroles = ARRAY[selected.oid],
+               pg_get_expr(policy.polqual, policy.polrelid),
+               pg_get_expr(policy.polwithcheck, policy.polrelid),
+               EXISTS (
+                   SELECT 1 FROM pg_policy restrictive
+                   WHERE restrictive.polrelid = relation.oid
+                     AND NOT restrictive.polpermissive
+                     AND restrictive.polcmd IN ('r', '*')
+                     AND (0 = ANY(restrictive.polroles)
+                          OR selected.oid = ANY(restrictive.polroles))
+               )
+        FROM pg_class relation
+        JOIN pg_namespace namespace ON namespace.oid = relation.relnamespace
+        JOIN pg_roles selected ON selected.rolname = %s
+        LEFT JOIN pg_policy policy ON policy.polrelid = relation.oid
+             AND policy.polname = 'fyralis_backup_read_all'
+        WHERE namespace.nspname = ANY(%s) AND relation.relkind IN ('r', 'p')
+        ORDER BY namespace.nspname, relation.relname
+        """,
+        (backup_role, list(schemas)),
+    ).fetchall()
+    for schema, table, enabled, *policy in rows:
+        if enabled:
+            if policy != ["r", True, True, "true", None, False]:
+                violations.append(f"backup row-security policy mismatch: {schema}.{table}")
+        elif policy[0] is not None:
+            violations.append(f"backup row-security policy on non-RLS table: {schema}.{table}")
+    return tuple(violations)
+
+
 def _inspect_database_access_policy(
     connection: Connection[tuple[object, ...]],
     role_names: dict[str, str],
@@ -1115,6 +1157,9 @@ def _inspect_database_access_policy(
     violations.extend(validate_database_function_inventory(policy, functions))
     violations.extend(_unapproved_schema_violations(connection, schemas))
     violations.extend(_role_safety_violations(connection, role_names))
+    violations.extend(
+        backup_row_security_violations(connection, role_names["backup"], schemas=schemas)
+    )
     violations.extend(_default_acl_violations(connection, schemas=schemas, role_names=role_names))
     violations.extend(
         _ownership_violations(
@@ -1300,7 +1345,8 @@ def apply_database_access_policy(
 ) -> None:
     """Apply exact grants to pre-created, secret-managed login roles.
 
-    This function never creates roles or credentials and never changes application schema objects.
+    This function never creates roles or credentials. It binds backup SELECT policies on existing
+    RLS tables; application tables and their tenant policies remain unchanged.
     """
 
     from psycopg import sql
@@ -1540,6 +1586,26 @@ def apply_database_access_policy(
                     sql.Identifier(database_name),
                     sql.SQL(", ").join(sql.Identifier(item) for item in search_path),
                 )
+            )
+
+        rls_tables = connection.execute(
+            """
+            SELECT namespace.nspname, relation.relname FROM pg_class relation
+            JOIN pg_namespace namespace ON namespace.oid = relation.relnamespace
+            WHERE namespace.nspname = ANY(%s) AND relation.relkind IN ('r', 'p')
+              AND relation.relrowsecurity ORDER BY namespace.nspname, relation.relname
+            """,
+            (list(schemas),),
+        ).fetchall()
+        for schema_name, table_name in rls_tables:
+            table = sql.Identifier(str(schema_name), str(table_name))
+            connection.execute(
+                sql.SQL("DROP POLICY IF EXISTS fyralis_backup_read_all ON {}").format(table)
+            )
+            connection.execute(
+                sql.SQL(
+                    "CREATE POLICY fyralis_backup_read_all ON {} FOR SELECT TO {} USING (true)"
+                ).format(table, sql.Identifier(role_names["backup"]))
             )
 
         post_violations = _inspect_database_access_policy(connection, role_names, policy)

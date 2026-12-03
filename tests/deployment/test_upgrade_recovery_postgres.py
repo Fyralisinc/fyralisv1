@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import os
 import shutil
+import time
 import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -13,6 +14,7 @@ import psycopg
 import pytest
 from psycopg import sql
 
+import scripts.rehearse_deployment_recovery as recovery
 from fyralis.app.database_access import (
     DATABASE_ROLE_NAMES,
     apply_database_access_policy,
@@ -100,11 +102,18 @@ def _recovery_databases() -> Iterator[
                 ).fetchone()
                 if current != (owned_oids[database],):
                     raise RuntimeError("Recovery database identity changed; preserve it")
-                clients = admin.execute(
-                    "SELECT count(*) FROM pg_stat_activity WHERE datid=%s", (current[0],)
-                ).fetchone()[0]
+                for _ in range(40):
+                    clients = admin.execute(
+                        "SELECT count(*) FROM pg_stat_activity WHERE datid=%s", (current[0],)
+                    ).fetchone()[0]
+                    if not clients:
+                        break
+                    time.sleep(0.05)
                 if clients:
                     raise RuntimeError("Recovery database has active clients; preserve it")
+                assert admin.execute(
+                    "SELECT oid FROM pg_database WHERE datname=%s", (database,)
+                ).fetchone() == (owned_oids[database],)
                 admin.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(database)))
                 assert (
                     admin.execute(
@@ -141,7 +150,9 @@ def _artifact(
 
 
 @pytest.mark.postgres
-def test_snapshot_backup_fresh_restore_and_exact_state_receipt(tmp_path: Path) -> None:
+def test_snapshot_backup_fresh_restore_and_exact_state_receipt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     pg_dump_path = shutil.which("pg_dump")
     pg_restore_path = shutil.which("pg_restore")
     if pg_dump_path is None or pg_restore_path is None:
@@ -204,12 +215,101 @@ def test_snapshot_backup_fresh_restore_and_exact_state_receipt(tmp_path: Path) -
             ),
             "recovery-command-1",
         )
+        other_tenant = TenantId("tenant-recovery-other")
+        ledger.register_source(source_descriptor(other_tenant, "recovery-other"))
+        other_append = ledger.append(
+            candidate(
+                other_tenant,
+                "recovery-other",
+                "issue-2",
+                "revision-2",
+                order=1,
+                content="Other tenant must also survive backup",
+            ),
+            "recovery-command-2",
+        )
 
         with psycopg.connect(source_url, autocommit=True) as admin:
             apply_database_access_policy(admin, roles)
+            apply_database_access_policy(admin, roles)
             assert inspect_database_access_policy(admin, roles) == ()
-            assert admin.execute("SELECT count(*) FROM evidence.items").fetchone()[0] == 1
-            assert admin.execute("SELECT count(*) FROM evidence.route_outbox").fetchone()[0] == 1
+            assert admin.execute("SELECT count(*) FROM evidence.items").fetchone()[0] == 2
+            assert admin.execute("SELECT count(*) FROM evidence.route_outbox").fetchone()[0] == 2
+
+        # Ordinary sessions retain tenant isolation; the backup binding is never PUBLIC.
+        with psycopg.connect(
+            host=host,
+            port=port,
+            dbname=source_database,
+            user=roles["evidence-coordinator"],
+            password=passwords["evidence-coordinator"],
+        ) as runtime:
+            assert runtime.execute("SELECT count(*) FROM evidence.items").fetchone()[0] == 0
+            runtime.execute("SELECT set_config('fyralis.tenant_id', %s, true)", (str(tenant),))
+            assert runtime.execute("SELECT tenant_id FROM evidence.items").fetchall() == [
+                (str(tenant),)
+            ]
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                runtime.execute(sql.SQL("SET ROLE {}").format(sql.Identifier(roles["backup"])))
+
+        with psycopg.connect(**backup_source.connect_keywords(), autocommit=True) as backup:
+            assert backup.execute("SELECT count(*) FROM evidence.items").fetchone()[0] == 2
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                backup.execute("DELETE FROM evidence.items")
+
+        mutations = (
+            ("missing", "DROP POLICY fyralis_backup_read_all ON evidence.items"),
+            ("filtered", "ALTER POLICY fyralis_backup_read_all ON evidence.items USING (false)"),
+            ("public", "ALTER POLICY fyralis_backup_read_all ON evidence.items TO PUBLIC"),
+            (
+                "other-table",
+                "DROP POLICY fyralis_backup_read_all ON connector_runtime.current_gmail_mailbox_state",
+            ),
+            (
+                "restrictive",
+                sql.SQL(
+                    "CREATE POLICY backup_restrictive ON evidence.items AS RESTRICTIVE "
+                    "FOR SELECT TO {} USING (false)"
+                ).format(sql.Identifier(roles["backup"])),
+            ),
+        )
+        for name, mutation in mutations:
+            with psycopg.connect(source_url, autocommit=True) as admin:
+                baseline_schema = recovery.database_schema_digest(admin)
+                admin.execute(mutation)
+                assert recovery.database_schema_digest(admin) != baseline_schema
+                assert any(
+                    "row-security" in v for v in inspect_database_access_policy(admin, roles)
+                )
+            rejected = tmp_path / f"rejected-{name}.dump"
+            with pytest.raises(
+                RuntimeError, match="complete row-security visibility"
+            ) as rejected_request:
+                run_snapshot_backup(pg_dump=pg_dump, dump=rejected, source=backup_source)
+            assert "administrator" in str(rejected_request.value)
+            assert "inspect/reapply" in str(rejected_request.value)
+            assert not rejected.exists()
+            with psycopg.connect(source_url, autocommit=True) as admin:
+                if name == "restrictive":
+                    with pytest.raises(RuntimeError, match="row-security"):
+                        apply_database_access_policy(admin, roles)
+                    admin.execute("DROP POLICY backup_restrictive ON evidence.items")
+                apply_database_access_policy(admin, roles)
+                assert inspect_database_access_policy(admin, roles) == ()
+                assert recovery.database_schema_digest(admin) == baseline_schema
+
+        original_command = recovery.backup_command
+
+        def locked_command(*args, **kwargs):
+            with psycopg.connect(source_url, autocommit=True) as admin:
+                admin.execute("SET lock_timeout = '100ms'")
+                with pytest.raises(psycopg.errors.LockNotAvailable):
+                    admin.execute(
+                        "ALTER POLICY fyralis_backup_read_all ON evidence.items USING (false)"
+                    )
+            return original_command(*args, **kwargs)
+
+        monkeypatch.setattr(recovery, "backup_command", locked_command)
 
         dump = tmp_path / "backup.dump"
         source_snapshot, source_inventory, dump_digest = run_snapshot_backup(
@@ -254,13 +354,16 @@ def test_snapshot_backup_fresh_restore_and_exact_state_receipt(tmp_path: Path) -
             password=passwords["backup"],
         ) as restored_backup:
             restored_snapshot, restored_inventory = capture_database_snapshot(restored_backup)
-            row = restored_backup.execute(
+            rows = restored_backup.execute(
                 "SELECT evidence_id, content FROM evidence.items"
-            ).fetchone()
-            assert row == (str(append.evidence.evidence_id), "Sanitized recovery proof — café 東京")
+            ).fetchall()
+            assert set(rows) == {
+                (str(append.evidence.evidence_id), "Sanitized recovery proof — café 東京"),
+                (str(other_append.evidence.evidence_id), "Other tenant must also survive backup"),
+            }
             assert (
                 restored_backup.execute("SELECT count(*) FROM evidence.route_outbox").fetchone()[0]
-                == 1
+                == 2
             )
 
         assert (

@@ -1,5 +1,16 @@
 # Decision record
 
+## 2026-12-03 — Bind backup visibility explicitly and give schema inventory one owner
+
+Implement the declared backup SELECT-all intent through administrator-bound, backup-only RLS
+SELECT policies, preserving tenant policies and NOBYPASSRLS/no-membership/non-owner attributes.
+Enable RLS in pg_dump only after exact complete-visibility admission, held table locks and unsafe
+policy rejection. Never silently remove restrictive policies. Current backup schemas come from
+the verified access-policy inventory; keep the old ten-schema tuple for historical receipt reading
+only. Schema hash v2 binds policy bodies/roles; old recorded hashes/wires remain evidence.
+This is disposable tooling qualification, not approval to alter live grants or resume restored
+source authority. [Native success and boundaries](../reports/rls-backup-boundary-20261203.md).
+
 ## 2026-12-03 — Explicit current database pin without retiring historical recovery receipts
 
 Disposable recovery tooling accepts only the original 0.8.6 image and the exact observed current

@@ -155,6 +155,7 @@ def test_connection_settings_hide_credentials_and_reject_conninfo_injection() ->
 
 
 def test_backup_and_restore_commands_use_environment_and_standard_streams() -> None:
+    assert tuple(recovery.load_database_access_policy()["schemas"]) == APPLICATION_SCHEMAS
     backup = backup_command(
         Path("/usr/lib/postgresql/16/bin/pg_dump"),
         snapshot_id="00000003-0000001B-1",
@@ -165,6 +166,7 @@ def test_backup_and_restore_commands_use_environment_and_standard_streams() -> N
         "/usr/lib/postgresql/16/bin/pg_dump",
         "--no-password",
         "--format=custom",
+        "--enable-row-security",
         "--no-owner",
         "--no-privileges",
         "--strict-names",
@@ -212,6 +214,10 @@ def test_archive_toc_allows_only_the_exact_application_schemas() -> None:
 3; 0 2 TABLE DATA evidence items owner
 4; 2606 2 CONSTRAINT evidence items items_pkey owner
 5; 2620 2 TRIGGER evidence items append_only owner
+6; 3256 3 POLICY evidence items fyralis_backup_read_all owner
+7; 0 2 ROW SECURITY evidence items owner
+8; 0 5 SEQUENCE OWNED BY evidence item_sequence owner
+9; 2604 6 DEFAULT evidence items sequence owner
 """
     assert validate_archive_toc(valid, require_all_schemas=False) == ("evidence",)
 
@@ -225,6 +231,14 @@ def test_archive_toc_allows_only_the_exact_application_schemas() -> None:
             valid + b"6; 0 0 ACL evidence TABLE items owner\n",
             require_all_schemas=False,
         )
+    for entry in (
+        b"8; 3256 4 POLICY attacker items fyralis_backup_read_all owner\n",
+        b"8; 0 4 ROW SECURITY attacker items owner\n",
+        b"9; 0 5 SEQUENCE OWNED BY attacker item_sequence owner\n",
+        b"10; 2604 6 DEFAULT attacker items sequence owner\n",
+    ):
+        with pytest.raises(RuntimeError, match="unapproved schema"):
+            validate_archive_toc(valid + entry, require_all_schemas=False)
 
 
 def test_mixed_release_compatibility_is_exact_and_fails_closed_on_any_delta() -> None:
@@ -432,6 +446,28 @@ def test_backup_evidence_rejects_boolean_or_untyped_archive_size(tmp_path: Path)
         raw["archive_size_bytes"] = invalid
         with pytest.raises(ValueError, match="archive size"):
             BackupEvidence.from_dict(raw)
+
+
+def test_historical_schema_receipt_remains_readable_but_cannot_issue_current_backup(
+    tmp_path: Path,
+) -> None:
+    receipt, _dump = _receipt(tmp_path)
+    historical = replace(
+        receipt, backup=replace(receipt.backup, schemas=recovery.LEGACY_APPLICATION_SCHEMAS)
+    )
+    assert RecoveryReceipt.from_bytes(historical.canonical_bytes()) == historical
+    with pytest.raises(ValueError, match="exact application schema"):
+        backup_command(
+            Path("/usr/lib/postgresql/16/bin/pg_dump"),
+            snapshot_id="00000003-0000001B-1",
+            schemas=recovery.LEGACY_APPLICATION_SCHEMAS,
+        )
+    historical_toc = b"".join(
+        f"{i}; 2615 {i} SCHEMA - {schema} owner\n".encode()
+        for i, schema in enumerate(recovery.LEGACY_APPLICATION_SCHEMAS, 1)
+    )
+    with pytest.raises(RuntimeError, match="exact application schemas"):
+        validate_archive_toc(historical_toc)
 
 
 @pytest.mark.parametrize("version", ["0.8.6", "0.8.7"])
