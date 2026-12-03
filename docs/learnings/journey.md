@@ -38539,3 +38539,5 @@ The signed browser reproduced a next-step question repeating the invoice report.
 ## 2026-12-02 — Reproduce and repair shared Ask routing
 
 A signed inventory chat returned identical text for “which” and “why” and rejected a request for advice before reaching a model. The shared entry point journals the latest text and lets the configured model select an authorized reading or operation. The signed browser regression also found that an older reply with changed source coverage blocked a new turn and that original download labels showed balance rows for a transfer explanation. The corrected path withholds the unavailable earlier reply and checks referenced ERP rows against the authorized snapshot. [Signed browser procedures](../../tests/support/jagadamba_shared_ask_browser.py)
+
+The first live shared run returned an extra sentence beside an otherwise valid typed workflow approval. The host now ignores unused response fields and still requires the fields owned by the selected operation. The approval continues through the original native revision and command checks. [Captured response contract](../../tests/providers/test_ask_turn_intent.py)

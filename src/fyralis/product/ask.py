@@ -849,7 +849,7 @@ class ProductAskHttpApp:
                 decision = self._interpret_turn(
                     message=model_invoice_message(message) if invoice_available else message, context=context,
                 )
-            except CodexCliProviderError:
+            except (CodexCliProviderError, ValidationError):
                 if current is None:
                     raise
                 turn = InvoiceWorkflowTurn(

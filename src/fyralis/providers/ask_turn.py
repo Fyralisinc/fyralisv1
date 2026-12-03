@@ -18,14 +18,14 @@ class AskTurnIntent(Contract):
 
     @model_validator(mode="after")
     def coherent(self) -> "AskTurnIntent":
-        if (self.route == "invoice_workflow") != (self.invoice_workflow is not None):
-            raise ValueError("Only invoice workflow turns carry an invoice operation")
-        if (self.route == "saved_view") != (self.saved_view is not None):
-            raise ValueError("Only saved-view turns name a saved record")
-        if (self.route in {"data", "clarify"}) != (self.reply is not None):
+        # Interpret only the selected route. Providers sometimes repeat explanatory
+        # text in the outer envelope alongside a valid typed workflow operation.
+        if self.route == "invoice_workflow" and self.invoice_workflow is None:
+            raise ValueError("Invoice workflow turns require an invoice operation")
+        if self.route == "saved_view" and self.saved_view is None:
+            raise ValueError("Saved-view turns must name the saved record")
+        if self.route in {"data", "clarify"} and self.reply is None:
             raise ValueError("Data and clarification turns require a reply")
-        if self.route != "data" and self.evidence_rows:
-            raise ValueError("Only a data answer can select source rows")
         return self
 
 
