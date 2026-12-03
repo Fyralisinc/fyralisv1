@@ -745,7 +745,7 @@ def test_native_truncated_login_does_not_consume_bootstrap_and_corrects():
         thread.join(timeout=2)
 
 
-@pytest.mark.parametrize("listener", ["operator", "jira-broker"])
+@pytest.mark.parametrize("listener", ["operator", "jira-broker", "webhook"])
 @pytest.mark.parametrize(
     "prefix",
     [
@@ -766,6 +766,16 @@ def test_native_admission_bounds_connections_and_absolute_reads(monkeypatch, pre
     app = _app(FakeController())
     if listener == "operator":
         server = build_source_onboarding_admin_server(app)
+    elif listener == "webhook":
+        from fyralis.app.webhook_ingress import (
+            WebhookIngressV1,
+            WebhookRouteBindingV1,
+            build_webhook_ingress_server_v1,
+        )
+
+        server = build_webhook_ingress_server_v1(
+            WebhookIngressV1((WebhookRouteBindingV1("/session", lambda request: None),))
+        )
     else:
         from fyralis.app.jira_byoc_http import jira_broker_http_server
 
@@ -814,7 +824,7 @@ def test_native_admission_bounds_connections_and_absolute_reads(monkeypatch, pre
                 {"Content-Type": "application/x-www-form-urlencoded"},
             )
             response = corrected.getresponse()
-            assert response.status == 303
+            assert response.status == (204 if listener == "webhook" else 303)
             response.read()
         finally:
             corrected.close()

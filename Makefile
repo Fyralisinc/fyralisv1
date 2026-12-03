@@ -430,6 +430,10 @@ test-ingestion-http-admission: consolidation-check
 	  tests/app/test_source_onboarding_runtime.py::test_cli_closes_server_on_interrupt \
 	  tests/app/test_jira_byoc_http.py \
 	  tests/app/test_jira_byoc_service.py \
+	  tests/app/test_webhook_ingress.py \
+	  tests/app/test_source_webhook_runtime_environment.py \
+	  tests/app/test_source_notion_webhook_postgres.py \
+	  tests/app/test_notion_webhook_runtime_postgres.py \
 	  tests/app/test_jira_byoc_native.py::test_broker_native_onboarding_refresh_cold_recompose_and_explicit_successor
 
 # Real composition, boundary values, local repair and recovery. The autouse

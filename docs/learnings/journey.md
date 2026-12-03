@@ -1,5 +1,18 @@
 # Implementation journey
 
+## Current position — 2026-12-03 — Webhook admission proved; current-default OOM confirmed
+
+Shared webhook HTTP now rejects incomplete declared bodies before all eight provider route shapes
+and uses the unchanged bounded admission owner. 36 focused component/composition checks and 3 native
+nonowner Notion cases pass; exact-body correction, custody/wake, replay and denial controls remain.
+Gate selectors and full-Makefile witness inputs were reviewed additively; no candidate deployment.
+The current-default qualification refused a worker restart. Kernel/container-ID evidence confirms
+parent-pod cgroup OOM at 2 GiB; reset child counters had hidden it. At 04:51:14 UTC: 2 restarts,
+85,181 current chunks/0 vectors, cache 58,130; attempt 2 still recorded RUNNING after its physical
+termination. Active service/embedder bytes match checkout. Complete same-workload memory repair
+and vector/native-read/restart qualification remain open. All 56 Think/release flags false and
+2 CPU/2 GiB unchanged. See webhook-admission-current-default-20261203.md for proof and ownership.
+
 ## Current position — 2026-12-03 — Current default target accepted and native preflight passed
 
 Human selected current default branch for final GitHub qualification. A new versioned private

@@ -72,3 +72,12 @@ qualification remains OPEN until the current target's complete durable result is
 backfill time, sustained operation, public/cloud release and provisional pilot freshness/RPO/RTO
 qualification are separate open gates. The current branch preference is accepted; no further
 snapshot choice is pending for this recorded target.
+
+## Later December 3 check: current-default memory gate fails
+
+The same strict checker later refused a container restart. Matching kernel/container-ID evidence
+confirms a parent-pod cgroup OOM at 2 GiB; restarted child counters reset and cannot dismiss that
+history. At 04:51:14 UTC the worker has 2 restarts, 85,181 chunks/0 vectors and 58,130 cached inputs.
+The initial preflight above remains historical proof, not sustained indexing qualification. Read
+[the current failure evidence and remaining gate](webhook-admission-current-default-20261203.md).
+No target, model length/coverage, runtime resource or Think/release setting was changed.

@@ -1,5 +1,13 @@
 # Engineering learnings
 
+## LRN-20261203-PARENT-OOM — Correlate the killed container with persistent memory evidence
+
+Kubernetes Error/137 is insufficient to identify OOM, and a new container's zero OOM counters cannot
+exonerate the killed one. The parent pod cgroup persists across child restarts; kernel events naming
+the exact terminated container prove the current-default worker hit its 2 GiB limit. Preserve both
+counter scopes, kernel timestamps and runtime module hashes. Do not infer the allocating stage,
+healthy recovery or complete indexing from reset counters, a fresh lease or unchanged cache size.
+
 ## LRN-20261203-HTTP-OWNERS — Reuse the admission law across actual listeners
 
 An operator-only repair did not cover the separate credential broker: a truncated begin still

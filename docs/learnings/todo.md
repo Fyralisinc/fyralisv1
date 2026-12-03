@@ -1,5 +1,17 @@
 # Explicitly deferred work
 
+## 2026-12-03 — Webhook admission closed provider-free; current-default memory gate failing
+
+COMPLETED bounded shared webhook admission and full-body correction through all 8 route shapes and
+native configured/nonce Notion custody/wake/replay. Candidate not deployed; other standalone/probe
+listeners remain OPEN. Current-default qualification now has confirmed parent-cgroup OOM at 2 GiB,
+with 2 restarts, 85,181 chunks/0 published vectors and 58,130 cached inputs at 04:51:14 UTC. Supersedes
+unclassified-current-restart/healthy-preflight assumptions, not historical receipts. OPEN precise
+allocation-stage attribution, minimal memory repair and the same complete native workload under
+unchanged 2 CPU/2 GiB with full publication/input/vector/read/restart proof. No lowered coverage,
+model-length change, identity change, allowance increase or source pause is authorized by this
+finding. No retained owned test database or new compatibility cleanup remains from webhook proof.
+
 ## 2026-12-03 — Current-default qualification choice completed; publication pending
 
 COMPLETED human target choice and versioned current-default native preflight, superseding prior

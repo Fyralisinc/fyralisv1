@@ -37,7 +37,7 @@ No scope, resource, source generation, credential or Think/release setting chang
 
 | Profile | Strongest existing evidence | Remaining qualification / decision |
 | --- | --- | --- |
-| GitHub work + code | Live App lifecycle/custody/current delivery; exact code trees and PR retirement | Default full vector publication/restart incomplete; cloud artifact/composition |
+| GitHub work + code | Live App lifecycle/custody/current delivery; exact code trees and PR retirement | Current-default vector build has confirmed 2 GiB parent-cgroup OOM; full publication/restart and cloud artifact/composition remain open |
 | Jira | Live broker consent, rotating refresh, restart, revoked QA grant and successor | Production broker enrollment/keys/distribution and cloud callback |
 | Slack | Guided automatic app creation and live activation; prior bounded new-message delivery | Public Events edits/deletes and broader scope are separate from polling |
 | Notion | Live page/table/new-row/formula/reconnect and freshness proofs | Natural expiry/revocation and representative load; arbitrary media not promised |

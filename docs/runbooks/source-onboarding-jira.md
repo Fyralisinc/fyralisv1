@@ -247,3 +247,12 @@ a flow or grant. The standalone service constructs TLS before binding, negotiate
 and requires TLS for wildcard listeners. Run make test-ingestion-http-admission with an available
 FYRALIS_TEST_ADMIN_DSN for its isolated native proof. This code is not yet promoted to the running
 broker/operator images; public-edge and other listener qualification remain separate.
+
+## Shared webhook input admission (candidate)
+
+Managed webhooks use the same 8-connection/10-second absolute input admission as operator/broker.
+An incomplete declared body returns 400 with resend instructions before signature/custody/wake
+handling. Providers must resend the complete request; successful acknowledgement still follows
+source-owned verified custody. Handler budgets, exact/nonce routes and the external TLS boundary
+are unchanged. make test-ingestion-http-admission includes native signed correction/replay proof.
+This candidate is not deployed or qualified for public-edge load.

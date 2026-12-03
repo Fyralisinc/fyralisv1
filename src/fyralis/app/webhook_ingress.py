@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from types import MappingProxyType
 
+from fyralis.app.bounded_ingestion_http import BoundedIngestionHttpServer
+
 
 @dataclass(frozen=True)
 class WebhookIngressRequestV1:
@@ -206,7 +208,22 @@ def build_webhook_ingress_server_v1(
             if length > application._limits.max_body_bytes:
                 self._send(application._response(413))
                 return
-            self._dispatch(self.rfile.read(length), headers)
+            body = self.rfile.read(length)
+            if len(body) != length:
+                feedback = b"incomplete request body; resend the complete request\n"
+                self._send(
+                    WebhookIngressResponseV1(
+                        status=400,
+                        headers={
+                            "Cache-Control": "no-store",
+                            "Content-Type": "text/plain; charset=utf-8",
+                            "Content-Length": str(len(feedback)),
+                        },
+                        body=feedback,
+                    )
+                )
+                return
+            self._dispatch(body, headers)
 
         def do_GET(self) -> None:
             self._dispatch(b"", self._headers())
@@ -235,6 +252,7 @@ def build_webhook_ingress_server_v1(
             if headers is None:
                 self._send(application._response(431))
                 return
+            server.finish_admission()
             self._send(application.handle(self.command, self.path, headers, body))
 
         def _send(self, response: WebhookIngressResponseV1) -> None:
@@ -248,8 +266,7 @@ def build_webhook_ingress_server_v1(
         def log_message(self, format: str, *args: object) -> None:
             del format, args
 
-    server = ThreadingHTTPServer((host, port), Handler)
-    server.daemon_threads = True
+    server = BoundedIngestionHttpServer((host, port), Handler, None)
     return server
 
 

@@ -1,5 +1,14 @@
 # Decision record
 
+## 2026-12-03 — Admit complete webhook framing before provider custody
+
+Use the existing 8-connection/10-second absolute admission owner for the managed webhook builder.
+Require the full declared body before routing to any provider handler; return 400 with bounded
+content-free resend instructions on early EOF. Cancel only the input deadline before handler work,
+leaving signature/current-authority/custody/wake budgets and ACK-after-custody semantics unchanged.
+Preserve exact/nonce routes and internal wildcard/external TLS ownership. No new runtime policy,
+source scope, compatibility path or provider-specific protocol is introduced.
+
 ## 2026-12-03 — Qualify the current default branch with a new versioned pin
 
 Human selected current default branch after the approved repository advanced. Seal the exact
