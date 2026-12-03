@@ -1,5 +1,17 @@
 # Explicitly deferred work
 
+## 2026-12-03 — Original storage inventory completed; policy and recovery gates remain open
+
+COMPLETED physical owner mapping for local-qualification and original-ID/mount-bound metadata
+inventory for raw/code objects, versions, physical storage and effective deployment consumers.
+Supersedes the unresolved-owner/raw-size portion of December 2; stopped owner's current catalog/
+authority remains unavailable. No start/recovery/reconnection or retention policy applied. OPEN
+representative history/backfill duration/retention agreement, scoped policy evidence, authorized
+endpoint recovery, freshness/load/restore proof and complete GitHub publication/read/restart.
+At 07:38:47 target cache 17,862/85,181, zero vectors; unchanged 2 CPU/2 GiB, Think/release disabled,
+zero OOM/restarts at 07:38:29. No copies, resources or temporary compatibility path added/removed.
+[Inventory and precise remaining gaps](../reports/ingestion-storage-inventory-20261203.md).
+
 ## 2026-12-03 — Malformed environment deployment debt closed; full release still open
 
 RESUMED and COMPLETED the recorded malformed-env validator crash: pre-normalization structural

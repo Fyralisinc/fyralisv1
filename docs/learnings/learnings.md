@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## LRN-20261203-STORAGE-IDENTITY — Separate configured markers from enforced storage policy
+
+Bind storage reads to retained physical IDs/mounts and resolve actual envFrom/explicit consumers;
+service names, same-named databases and Ready status can hide stale addresses. Count current objects,
+versions and shared physical mounts separately, with listing times while ingestion continues.
+A raw-30d metadata marker does not establish an S3 lifecycle rule, and scoped policy 403 means
+unknown, not absent. Preserve the stopped original owner and its historical identity without
+inferring restart or deletion authority from successful metadata reads elsewhere.
+
 ## LRN-20261203-ENV-ORDER — A later shape check cannot protect an earlier normalizer
 
 Common deployment validation already rejected scalar env entries, but GitHub normalization read

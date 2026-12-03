@@ -118,3 +118,11 @@ proof across current container producers. Existing semantic and signed-release c
 chart or runtime deployment follows. [Proof and remaining release gates](../reports/deployment-environment-admission-20261203.md).
 The long-name inspection helper/historical suite targets and complete current-default vector/
 read/restart qualification remain open. Passing this preflight slice is not full release readiness.
+
+## December 3 — Original storage inventory slice
+
+Original-ID/mount-bound read-only inventory resolves the stopped local database owner and measures
+raw/code current objects, versions and physical bytes. Effective consumers confirm stale Slack/
+Fresh endpoints; no recovery/start is performed. Retention markers are not lifecycle enforcement;
+scoped denied policy reads remain unknown. [Proof and phase 4 gaps](../reports/ingestion-storage-inventory-20261203.md).
+Representative history/retention and executed freshness/load/restore qualification remain open.

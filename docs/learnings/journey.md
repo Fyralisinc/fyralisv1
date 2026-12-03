@@ -1,5 +1,17 @@
 # Implementation journey
 
+## Current position — 2026-12-03 — Original storage mapped; capacity remains unqualified
+
+Read-only original-ID/mount-bound inventory identifies the stopped local-qualification PostgreSQL
+owner and measures current raw/code bytes, versions, policies and effective deployment consumers.
+Slack/Fresh endpoints are stale; no recovery/start/reconnection is performed. GitHub raw has no
+lifecycle rule despite its raw-30d marker; scoped Slack/Fresh policy reads deny and remain unknown.
+At 07:38:47 UTC current target cache is 17,862/85,181, zero vectors; unchanged managed v3 worker
+has zero OOM/restarts at 07:38:29, 2 CPU/2 GiB and all 56 Think/release flags false. Full publication/
+read/restart, sustained memory, representative history/retention and capacity/restore gates remain
+OPEN. No runtime/schema/migration/test/resource changes or deletion. See
+[identity, sizes, proof and gaps](../reports/ingestion-storage-inventory-20261203.md).
+
 ## Current position — 2026-12-03 — Rendered env correction proved; indexing remains active
 
 Deployment validation now checks environment structure before cross-workload bundle normalization,
@@ -39608,3 +39620,11 @@ writer; exact identity, credential and no-overwrite denials remain. Preserve ori
 immutable fixture mismatch and stopped redundant matrix receipt. The current default campaign
 continues on the unchanged managed image; full release and indexing qualification stay open.
 [Requirement, lifecycle, proof and limits](../reports/deployment-environment-admission-20261203.md)
+
+## 2026-12-03 — Resolve original storage identity without resuming unavailable sources
+
+Bound metadata/SQL reads to historical container IDs and mounts, resolved every effective database
+consumer, measured object versions separately from current objects/physical bytes and retained
+policy-denied results as unknown. Stopped local owner remains stopped; stale collaboration endpoints
+are documented without reconnection. Indexing advances without publication; no capacity or recovery
+claim. [Executed proof and remaining gates](../reports/ingestion-storage-inventory-20261203.md)
