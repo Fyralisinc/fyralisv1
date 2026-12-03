@@ -716,13 +716,20 @@ def rebind_structural_analysis_v1(
             symbol_item.model_copy(update={"generation_id": generation_id, "symbol_id": symbol_id})
         )
 
+    references: dict[tuple[CodeNodeKindV1, str], CodeNodeReferenceV1] = {}
+
     def reference(value: CodeNodeReferenceV1) -> CodeNodeReferenceV1:
         key = value.node_key
         if value.node_kind is CodeNodeKindV1.CHUNK:
             key = chunk_ids[key]
         elif value.node_kind is CodeNodeKindV1.SYMBOL:
             key = symbol_ids[key]
-        return CodeNodeReferenceV1(node_kind=value.node_kind, node_key=key)
+        identity = (value.node_kind, key)
+        result = references.get(identity)
+        if result is None:
+            result = CodeNodeReferenceV1(node_kind=value.node_kind, node_key=key)
+            references[identity] = result
+        return result
 
     edges: list[CodeEdgeV1] = []
     for edge_item in analysis.edges:

@@ -1,5 +1,18 @@
 # Decision record
 
+## 2026-12-03 — Bound graph reference and canonical-input retention at their owners
+
+The current-default memory trace identifies repeated frozen nested node references in cached decode
+and generation rebind, plus a whole-target canonical-text copy. Share exact kind/key references
+within each analysis at both reconstruction owners; keep full strict validation and fresh generation
+IDs. Retain existing chunks by input digest and render canonical text only for the unchanged
+eight-item model batch. Preserve bytes/digests/model/coverage, checkpoint and publication contracts.
+Drop raw inventory content and its temporary list/loop owners after analysis; retain exact file
+metadata for hashing/staging. No stored source is removed. No global cache, schema, compatibility
+path or model/input/resource-policy change is introduced.
+Promote only the two measured module changes to the existing local managed worker after serial
+native shape checks. Full publication/current-read/restart proof remains the completion gate.
+
 ## 2026-12-03 — Admit complete webhook framing before provider custody
 
 Use the existing 8-connection/10-second absolute admission owner for the managed webhook builder.

@@ -1,5 +1,18 @@
 # Explicitly deferred work
 
+## 2026-12-03 — Memory ownership repair implemented; complete native qualification open
+
+COMPLETED allocation attribution, RED/positive reference/text/source lifetime gates, scoped native
+correction/recovery/authority checks and bounded actual-model largest-input proof. The v2/v3 max-
+pressure results remain visible; neither a pressure-free nor sustained-operation claim is closed.
+One managed v3 candidate is restored at 2 CPU/2 GiB, with original source/Think/release controls.
+At 06:15:50 UTC 12,302/85,181 current inputs are cached, 72,879 missing and zero vectors published;
+managed model attempt 11 is saving checkpoints without OOM/restart, with reclaim pressure visible. OPEN unchanged complete publication/exact input-vector/native-current-
+read/final-restart gate and sustained memory/capacity proof. This supersedes the pending-minimal-
+repair status below, preserving its baseline failure. Six owned diagnostic Jobs/ConfigMaps are
+retired with compact failure/live/correction/private-input receipts retained; no owned fixture DB
+or temporary compatibility path remains. No new provider/model/allowance/resource authorization.
+
 ## 2026-12-03 — Webhook admission closed provider-free; current-default memory gate failing
 
 COMPLETED bounded shared webhook admission and full-body correction through all 8 route shapes and

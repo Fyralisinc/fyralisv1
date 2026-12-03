@@ -1481,3 +1481,96 @@ def test_manifest_mapping_policy_mismatch_fails_before_persistence(
             authority=_authority(repositories=(501, 502)),
             repository_mappings=(substituted,),
         )
+
+
+def test_embedding_retains_canonical_text_only_for_the_current_batch(
+    connection_factory, instant, tmp_path, monkeypatch
+):
+    import weakref
+
+    from fyralis.code_index import service as implementation
+
+    live = weakref.WeakSet()
+    delivered = []
+    original = implementation.canonical_code_embedding_input_bytes_v1
+
+    class Text(str):
+        def __new__(cls, value):
+            instance = super().__new__(cls, value)
+            live.add(instance)
+            return instance
+
+    class Encoded(bytes):
+        def decode(self, encoding="utf-8", errors="strict"):
+            return Text(super().decode(encoding, errors))
+
+    monkeypatch.setattr(
+        implementation,
+        "canonical_code_embedding_input_bytes_v1",
+        lambda chunk: Encoded(original(chunk)),
+    )
+
+    class Model:
+        model_digest = JINA_CODE_MODEL_DIGEST_V1
+        dimensions = JINA_CODE_MODEL_DIMENSIONS_V1
+
+        def embed(self, texts):
+            assert 0 < len(live) <= 8
+            delivered.extend(hashlib.sha256(text.encode()).hexdigest() for text in texts)
+            return tuple((1.0,) + (0.0,) * (self.dimensions - 1) for _ in texts)
+
+    root = tmp_path / "repository"
+    root.mkdir()
+    for number in range(12):
+        (root / f"worker_{number}.py").write_text(f"def worker_{number}():\n    return {number}\n")
+    receipt = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant)).build(
+        root, identity=_identity(embedding=True), authority=_authority(), embedding_model=Model()
+    )
+    assert receipt.embedding_complete and receipt.chunk_count > 8
+    assert len(delivered) == len(set(delivered)) == receipt.chunk_count
+    assert not live
+
+
+@pytest.mark.parametrize("cached", [False, True])
+def test_build_releases_inventory_content_before_graph_hash_and_embedding(
+    connection_factory, instant, tmp_path, monkeypatch, cached
+):
+    import weakref
+
+    from fyralis.code_index import service as implementation
+
+    root = tmp_path / "repository"
+    root.mkdir()
+    (root / "worker.py").write_text("def worker(value):\n    return value + 1\n")
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+    if cached:
+        service.build(root, identity=_identity(), authority=_authority())
+    original_inventory = implementation.inventory_repository_v1
+    original_digest = implementation._canonical_graph_digest
+    retained = []
+    files = []
+    checked = []
+
+    def inventory(*args, **kwargs):
+        entries = original_inventory(*args, **kwargs)
+        retained.extend(weakref.ref(entry) for entry in entries if entry.content is not None)
+        files.extend(entry.file.model_dump(mode="json") for entry in entries)
+        return entries
+
+    def digest(**kwargs):
+        assert retained and all(ref() is None for ref in retained)
+        assert all(entry.content is None for entry in kwargs["inventory"])
+        assert [entry.file.model_dump(mode="json") for entry in kwargs["inventory"]] == files
+        checked.append(True)
+        return original_digest(**kwargs)
+
+    monkeypatch.setattr(implementation, "inventory_repository_v1", inventory)
+    monkeypatch.setattr(implementation, "_canonical_graph_digest", digest)
+    receipt = service.build(
+        root,
+        identity=_identity(embedding=True),
+        authority=_authority(),
+        embedding_model=_EmbeddingModel(),
+    )
+    assert checked == [True] and receipt.embedding_complete
+    assert receipt.reused_blob_analyses == int(cached)

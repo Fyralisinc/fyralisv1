@@ -436,6 +436,26 @@ test-ingestion-http-admission: consolidation-check
 	  tests/app/test_notion_webhook_runtime_postgres.py \
 	  tests/app/test_jira_byoc_native.py::test_broker_native_onboarding_refresh_cold_recompose_and_explicit_successor
 
+.PHONY: test-code-index-build-memory
+test-code-index-build-memory: consolidation-check
+	PYTHONPATH=src:. uv run pytest -q \
+	  tests/code_index/test_build_memory.py \
+	  tests/code_index/test_postgres_runtime.py::test_multi_language_profile_builds_and_searches_rust_go_and_python \
+	  tests/code_index/test_postgres_runtime.py::test_cocoindex_profile_builds_broad_chunks_and_preserves_python_symbols \
+	  tests/code_index/test_postgres_runtime.py::test_build_promote_search_rebuild_and_incremental_blob_reuse \
+	  tests/code_index/test_postgres_runtime.py::test_failed_build_is_not_queryable_and_retry_promotes_atomically \
+	  tests/code_index/test_postgres_runtime.py::test_same_generation_with_different_content_is_an_integrity_conflict \
+	  tests/code_index/test_postgres_runtime.py::test_embedding_checkpoint_survives_interrupted_generation_and_is_reused \
+	  tests/code_index/test_postgres_runtime.py::test_embedding_batches_checkpoint_before_model_failure_and_resume_only_missing_work \
+	  tests/code_index/test_postgres_runtime.py::test_lexical_generation_remains_current_until_hybrid_upgrade_is_complete \
+	  tests/code_index/test_postgres_runtime.py::test_staged_hybrid_generation_cannot_promote_after_access_revocation \
+	  tests/code_index/test_postgres_runtime.py::test_scip_import_enriches_the_selected_cocoindex_generation \
+	  tests/code_index/test_postgres_runtime.py::test_embedding_retains_canonical_text_only_for_the_current_batch \
+	  tests/code_index/test_postgres_runtime.py::test_build_releases_inventory_content_before_graph_hash_and_embedding \
+	  tests/code_index/test_postgres_runtime.py::test_embedding_build_search_and_incremental_reuse_are_generation_bound \
+	  tests/code_index/test_postgres_runtime.py::test_embedding_build_bounds_model_batch_size \
+	  tests/code_index/test_postgres_runtime.py::test_manifest_dependencies_require_approved_mapping_and_both_repository_access
+
 # Real composition, boundary values, local repair and recovery. The autouse
 # test fixture blocks accidental Codex subprocess launches; this is not a network sandbox.
 # Current replacements/lifecycle: scripts/consolidation_guarantees.json.

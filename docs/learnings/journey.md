@@ -1,5 +1,23 @@
 # Implementation journey
 
+## Current position — 2026-12-03 — Indexing allocations bounded; managed candidate restored
+
+Native baseline fails before its first model checkpoint. Cache decode/rebind now share exact frozen
+node references, canonical text lives only for the eight-item model batch, and completed analysis
+releases raw inventory ownership. RED/positive component and native cold/cache/recovery/authority
+checks pass; 9 component and 15 affected native cases pass after the final change. Actual v3 model
+executes all eight largest inputs (max 925 tokens) and seven ordinary batches without OOM/restart.
+Cgroup max-pressure events persist; object release is not claimed as an immediate RSS reduction.
+One managed candidate is Ready at 2 CPU/2 GiB with exact source hashes and zero restarts/parent OOM
+counters at 06:11:46 UTC; scheduler model attempt 11 RUNNING. At 06:15:50 UTC exact target coverage
+is 12,302/85,181 cached inputs (72,879 missing), global cache 59,066, zero published vectors.
+Managed attempt 11 has saved new checkpoints; at 06:15:57 it remains Ready with zero OOM/restarts,
+global cache 59,082 and reclaim pressure visible. Fresh
+authority/all 12 retired-view denials pass; all 56 Think/release flags false. Six diagnostic Jobs/
+ConfigMaps retired, all evidence/private inputs preserved, no retained fixture database. Full
+publication/input-vector/current-read/restart and sustained qualification remain OPEN. See
+[the memory repair report](../reports/github-current-default-memory-20261203.md).
+
 ## Current position — 2026-12-03 — Webhook admission proved; current-default OOM confirmed
 
 Shared webhook HTTP now rejects incomplete declared bodies before all eight provider route shapes
@@ -39531,3 +39549,12 @@ Immutable source inputs and the five dated project records are captured on the n
 ## 2026-11-20 — Verify the packaged manufacturing handover
 
 The signed operator and reviewer completed the corrected Ask, scoped Goal delegation, exact approval, independent readback and cold reopen on the R2 artifact. The simulated Jira account recorded one write. The synthetic database was retired. Real-account activation stays on hold. [Packaged proof](../reports/pilot-consolidation-20261120.md)
+
+## 2026-12-03 — Profile native OOM and restore the bounded allocation candidate
+
+Preserved the failed complete operation, fixed measured graph-reference and canonical-text
+retention, then added raw-source lifetime gates after pressured largest-input proof. Native local
+model calls cross the original failure and all observed input maxima; full qualification remains
+open. Restored the managed owner with exact two-module image/source pins and preserved 936 new
+cached vectors at the exact-target progress snapshot. Retired only owned diagnostic runtime objects; source data and all failure/
+correction receipts stay. [Requirement, paths, proof and gaps](../reports/github-current-default-memory-20261203.md)

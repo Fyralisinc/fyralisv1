@@ -1,5 +1,18 @@
 # Engineering learnings
 
+## LRN-20261203-RETAINED-OBJECTS — Measure allocation multiplicity and batch lifetimes
+
+Streaming cached JSON and graph hashes did not bound the reconstructed graph: each repeated edge
+reference remained a separate frozen model, while canonical model text was retained for every
+input. Raw inventory bytes also remain reachable through temporary list/loop owners after analysis.
+Reproduce distinct-value/object multiplicity and text lifetime before changing those owners;
+prove identical canonical digests, strict validation, immutability and native checkpoint correction.
+A prefix that crosses the original failure still does not qualify a variable-shape model workload.
+Scan exact retained inputs without retaining the corpus, then exercise observed maxima with the
+resident graph, recording parent and child cgroups. Keep complete publication/restart and sustained
+operation separate from these bounded checks; preserve productive checkpoints rather than reset data
+for another matched benchmark.
+
 ## LRN-20261203-PARENT-OOM — Correlate the killed container with persistent memory evidence
 
 Kubernetes Error/137 is insufficient to identify OOM, and a new container's zero OOM counters cannot

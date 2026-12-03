@@ -2,7 +2,7 @@ import hashlib
 import json
 import math
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any, Literal, Protocol, cast
 
@@ -175,6 +175,21 @@ def _analysis_json(value: StructuralAnalysisV1) -> dict[str, object]:
 def _analysis_from_json(value: object) -> StructuralAnalysisV1:
     if not isinstance(value, dict):
         raise CodeIndexIntegrityError("cached code analysis is not an object")
+
+    def decoded_edges() -> Iterator[CodeEdgeV1]:
+        # References are frozen values. Preserve one object per node within this
+        # analysis instead of a fresh nested Pydantic model for every edge use.
+        references: dict[tuple[CodeNodeKindV1, str], CodeNodeReferenceV1] = {}
+        for item in value["edges"]:
+            edge = CodeEdgeV1.model_validate_json(json.dumps(item), strict=True)
+            source = references.setdefault(
+                (edge.source.node_kind, edge.source.node_key), edge.source
+            )
+            target = edge.target
+            if target is not None:
+                target = references.setdefault((target.node_kind, target.node_key), target)
+            yield edge.model_copy(update={"source": source, "target": target})
+
     try:
         return StructuralAnalysisV1(
             chunks=tuple(
@@ -185,10 +200,7 @@ def _analysis_from_json(value: object) -> StructuralAnalysisV1:
                 CodeSymbolV1.model_validate_json(json.dumps(item), strict=True)
                 for item in value["symbols"]
             ),
-            edges=tuple(
-                CodeEdgeV1.model_validate_json(json.dumps(item), strict=True)
-                for item in value["edges"]
-            ),
+            edges=tuple(decoded_edges()),
             parse_error_digests=tuple(str(item) for item in value["parse_error_digests"]),
             enrichment_error_digests=tuple(
                 str(item) for item in value.get("enrichment_error_digests", ())
@@ -523,6 +535,7 @@ class CodeIndexServiceV1:
         with self._connect() as connection:
             selected = [item for item in inventory if not item.file.excluded]
             digests = [item.file.blob_digest for item in selected]
+            del selected
             # Decode incrementally: retaining the complete JSON result alongside its
             # typed graph and the local embedding model exceeds the worker budget.
             with connection.cursor(name="code_blob_analysis_cache") as cursor:
@@ -564,6 +577,11 @@ class CodeIndexServiceV1:
                 reused += 1
             analyses[entry.file.path] = analysis
         del cached
+        # Analysis is complete; hashing and publication only consume file metadata.
+        # Drop both the inventory's raw bytes and the loop's last content owner.
+        if inventory:
+            del entry
+        inventory = tuple(CodeInventoryEntryV1(file=item.file, content=None) for item in inventory)
         errors = tuple(
             sorted(
                 {
@@ -645,13 +663,10 @@ class CodeIndexServiceV1:
             scip=scip_value,
             dependencies=dependency_value,
         )
+        # Retain existing frozen chunks, not a second whole-repository text copy.
+        # Materialize the exact canonical input only for the bounded model batch.
         embedding_inputs = (
-            {
-                derive_code_embedding_input_digest_v1(
-                    chunk
-                ): canonical_code_embedding_input_bytes_v1(chunk).decode("utf-8")
-                for chunk in chunks
-            }
+            {derive_code_embedding_input_digest_v1(chunk): chunk for chunk in chunks}
             if embedding_enabled
             else {}
         )
@@ -690,7 +705,13 @@ class CodeIndexServiceV1:
                 check_continue()
                 batch_digests = missing_digests[offset : offset + _EMBEDDING_BATCH_SIZE_V1]
                 vectors = _validated_embedding_vectors(
-                    embedding_model, tuple(embedding_inputs[digest] for digest in batch_digests)
+                    embedding_model,
+                    tuple(
+                        canonical_code_embedding_input_bytes_v1(embedding_inputs[digest]).decode(
+                            "utf-8"
+                        )
+                        for digest in batch_digests
+                    ),
                 )
                 batch_embeddings = dict(zip(batch_digests, vectors, strict=True))
                 self._checkpoint_embedding_cache(
