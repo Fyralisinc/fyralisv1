@@ -366,11 +366,13 @@ class S3RawObjectStore:
             response = self._client.get_object(Bucket=self._configuration.bucket, Key=key)
             if not isinstance(response, dict):
                 raise RawObjectIntegrityError("raw object response is invalid")
-            declared_length = int(response.get("ContentLength", -1))
-            if declared_length != expected_length:
-                raise RawObjectIntegrityError("raw object response length does not match metadata")
             stream = response["Body"]
             try:
+                declared_length = int(response.get("ContentLength", -1))
+                if declared_length != expected_length:
+                    raise RawObjectIntegrityError(
+                        "raw object response length does not match metadata"
+                    )
                 content = stream.read(self._configuration.max_object_bytes + 1)
             finally:
                 close = getattr(stream, "close", None)

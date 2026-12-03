@@ -1,5 +1,17 @@
 # Implementation journey
 
+## Current position — 2026-12-03 — Object reader lifetime fixed; native raw/code restore passes
+
+Code S3 responses now close explicitly and raw GET header rejection stays inside the close scope.
+Six original regression failures become21 scoped passes; native original RustFS proof closes all
+8 real streams and preserves corrected raw/code copy, duplicates/conflicts and cold private code
+materialization. All native owned buckets/versions/workspaces retired; failed fixture guard receipt
+preserved. No source credentials/data/limits change or worker promotion: this is source/local
+qualification only. At15:31:38 GitHub cache49,318/85,181, zero vectors; zero OOM/restarts observed
+at15:31:29, unchanged2CPU/2GiB and all56 Think/release flags false. Exact promotion/full indexing,
+coordinated production recovery and RPO/RTO remain open.
+[Requirement, inventory, proof and lifecycle](../reports/object-stream-and-restore-20261203.md).
+
 ## Current position — 2026-12-03 — Jira restored-grant successor and cold recovery qualified
 
 Existing broker recovery now has positive provider-free native proof: fresh-process offline CLI
@@ -39844,3 +39856,10 @@ Strengthened the existing restored-enrollment test through real CLI maintenance 
 HTTP successor/restart, using a fake provider. No runtime repair or new contract was needed.
 Compact receipt custody and owned synthetic-store/key retirement pass. No real reconnection or
 provider call. [Exact proof and remaining scope](../reports/jira-restored-successor-20261203.md).
+
+## 2026-12-03 — Close acquired S3 streams on all observed return/rejection paths
+
+Applied the existing raw-reader ownership pattern to code reads and widened raw finally to cover
+response-length validation. Shared API regression and real native stream/custody/materialization
+proof pass, with fault and authority controls retained. No new runtime architecture or deployment.
+Owned native buckets/workspaces retired after compact receipts. [Exact proof](../reports/object-stream-and-restore-20261203.md).

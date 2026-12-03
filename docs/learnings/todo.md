@@ -1,5 +1,16 @@
 # Explicitly deferred work
 
+## 2026-12-03 — Object response lifetime source fix and native restore completed
+
+COMPLETED both observed SDK response cleanup gaps: code reads and raw header-rejection path.
+Twenty-one scoped checks and actual local raw/code correction/cold-materialization proof pass;
+all8 native response streams close. Other direct S3 media reader is already correct. Owned native
+buckets/versions/repositories/cache retire; failure and compact receipts preserved. No existing
+object/credential/policy or worker change. OPEN exact artifact promotion/readback (current worker
+remains pinned), full indexing and coordinated PostgreSQL/S3/Kafka/key/credential recovery,
+representative workload/history/retention/RPO/RTO and cloud IAM/KMS/restart qualification.
+[Source/runtime distinction and lifecycle](../reports/object-stream-and-restore-20261203.md).
+
 ## 2026-12-03 — Jira broker restore correction qualified; coordinated source restore still open
 
 COMPLETED the denial-only proof gap for the existing Jira broker maintenance path: actual offline

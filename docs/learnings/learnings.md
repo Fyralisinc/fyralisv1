@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## LRN-20261203-RESPONSE-OWNER — Begin cleanup scope before validating received headers
+
+A bounded read/late finally is insufficient if an acquired response is rejected before that block.
+Close every received S3 body on header/read/size/digest failure and success, independently of SDK
+client ownership. Inventory sibling readers: raw and code shared the family, WhatsApp media already
+had the complete scope. Keep exact-close/corrected-read gates and native real-stream proof; do not
+infer live connection-pressure/OOM improvement from a source-only repair or tiny payload.
+
+
 ## LRN-20261203-RESTORE-ADMISSION — Validate the complete batch before the first write
 
 A late group or SDK-field check can contain the final offset update while topics/earlier records

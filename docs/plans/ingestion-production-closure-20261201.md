@@ -210,3 +210,12 @@ fixtures retired. This does not qualify real consent/revocation or coordinated s
 At15:15:42 GitHub target cache48,590/85,181, zero vectors, unchanged limits/disabled Think/release;
 full indexing and production recovery/RPO/RTO remain OPEN.
 [Executed proof and limits](../reports/jira-restored-successor-20261203.md).
+
+## December3 — Object response ownership and native content restore
+
+Both observed S3 response lifetime gaps are fixed in source;21 scoped checks and real local
+raw/code correction, duplicate/conflict and cold materialization pass with8 explicit closes.
+All owned native bucket versions/buckets/workspaces retire, original data untouched. Source fix
+is not promoted to the pinned active worker. Full indexing/exact promotion/coordinated recovery/
+RPO/RTO remain OPEN. At15:31:38 cache49,318/85,181, zero vectors; fixed2CPU/2GiB and Think/release
+remain disabled. [Requirement, global readers and proof](../reports/object-stream-and-restore-20261203.md).

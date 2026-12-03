@@ -20,6 +20,8 @@ from fyralis.connectors.runtime import (
     RawObjectPermissionDenied,
     RawObjectReceiptV3,
     RawObjectStoreUnavailable,
+    S3CodeObjectStore,
+    S3CodeObjectStoreConfig,
     S3RawObjectStore,
     S3RawObjectStoreConfig,
     capture_raw_page_v1,
@@ -259,6 +261,88 @@ def test_closed_connection_is_transient_without_widening_unknown_errors() -> Non
     with pytest.raises(RawCustodyError) as failure:
         store.read(KEY)
     assert not isinstance(failure.value, RawObjectStoreUnavailable)
+
+
+@pytest.mark.parametrize(
+    "kind,fault",
+    [
+        (kind, fault)
+        for kind in ("raw", "code")
+        for fault in ("success", "read", "oversize", "digest")
+    ]
+    + [("raw", "length"), ("raw", "invalid_length")],
+)
+def test_response_stream_closes_before_correction_or_return(kind, fault):
+    client = FakeS3Client()
+    if kind == "raw":
+        store = S3RawObjectStore(_configuration(), client=client)
+        key = KEY_V3
+    else:
+        store = S3CodeObjectStore(
+            S3CodeObjectStoreConfig(
+                bucket="synthetic-code",
+                endpoint_url="http://127.0.0.1:9000",
+                allow_insecure_http=True,
+                region="us-east-1",
+                retention_class="code-rebuildable",
+                max_object_bytes=1024,
+            ),
+            client=client,
+        )
+        key = "code/v1/gix_v1_" + "a" * 64 + "/" + DIGEST + ".tar"
+    store.put_if_absent(key, BODY, DIGEST)
+    original = client.get_object
+    active_fault = [fault]
+    streams = []
+
+    class Body(io.BytesIO):
+        def __init__(self, content):
+            super().__init__(content)
+            self.closes = 0
+
+        def read(self, size=-1):
+            if active_fault[0] == "read":
+                raise OSError("synthetic interrupted stream")
+            return super().read(size)
+
+        def close(self):
+            self.closes += 1
+            super().close()
+
+    def get(**values):
+        response = original(**values)
+        response["Body"].close()
+        content = (
+            b"x" * 1025
+            if active_fault[0] == "oversize"
+            else b"x" * len(BODY)
+            if active_fault[0] == "digest"
+            else BODY
+        )
+        stream = Body(content)
+        streams.append(stream)
+        response["Body"] = stream
+        if active_fault[0] == "length":
+            response["ContentLength"] = len(BODY) + 1
+        if active_fault[0] == "invalid_length":
+            response["ContentLength"] = "invalid"
+        return response
+
+    client.get_object = get
+    if fault == "success":
+        assert store.read_verified(key, expected_digest=DIGEST) == BODY
+    else:
+        with pytest.raises(RawCustodyError):
+            store.read_verified(key, expected_digest=DIGEST)
+    assert streams[-1].closed and streams[-1].closes == 1
+    active_fault[0] = "success"
+    assert store.read_verified(key, expected_digest=DIGEST) == BODY
+    assert streams[-1].closed and streams[-1].closes == 1
+    # The store owns the response, not a supplied SDK client.
+    borrowed_closed = []
+    client.close = lambda: borrowed_closed.append(True)
+    store.close()
+    assert borrowed_closed == []
 
 
 @pytest.mark.skipif(
