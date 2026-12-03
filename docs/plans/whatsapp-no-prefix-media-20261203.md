@@ -32,3 +32,12 @@ one stored request and final outbox. Preserve video/corrupt/limits and no-Ask fa
 existing synthetic-data test DB fixtures and their OID/client/catalog teardown; no company copies.
 No paid media/Ask calls or allowance grants are authorized by verification. Runtime may resume only
 its existing bounded medium ledger; report real reader/model/delivery as separate unverified gates.
+
+## Separately authorized live matrix
+
+The owner subsequently authorized the full live matrix and approved25aggregate Ask calls (1already
+spent) and8visual reads. Preserve old ledgers, allocate24capacity for the controlled generation2
+successor and use only as needed. Twelve prepared cases and expected facts remain in the protected
+all-media-live-20261203 manifest. Re-pairing needs a user scan; real sends and canonical delivery
+chains remain pending until observed. Native terminal predecessor repair must allocate a successor
+without unrevoking/reusing old credentials, preserve revoked_at and reject duplicate successors.

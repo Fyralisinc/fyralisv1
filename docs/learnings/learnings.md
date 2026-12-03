@@ -1,5 +1,13 @@
 # Engineering learnings
 
+## LRN-20261203-TERMINAL-REPAIR — Revocation must permit an authorized successor
+
+Terminal credential fencing must prohibit reactivating that generation without stranding native
+operator re-pairing. Permit the latest stopped revoked predecessor to allocate a fresh generation
+through existing key/owner/latest fences; retain its original revoked_at and erased credentials.
+Cover stopped-active and terminal-revoked repair, duplicate-successor denial, successor pairing and
+identity-preserving restart. A terminal disconnect policy plus active-only repair is incomplete.
+
 ## LRN-20261201-ANSWER-BASIS — Surface the invariant the model can correct
 
 A valid JSON Answer can still contradict its semantic fields: factual=false cannot carry cited

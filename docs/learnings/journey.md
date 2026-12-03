@@ -1,5 +1,41 @@
 # Implementation journey
 
+## 2026-12-03 — Full media live matrix prepared; re-pairing of terminal sessions repaired
+
+Current position: user requested testing all supported flows and explicitly approved25total Ask
+calls including1already spent, plus8visual reads, used only as needed. Prepared12sequential cases:
+plain text, native voice, uploaded audio plain/no caption, PNG plain/no caption, JPEG/WebP without
+caption, PDF plain/no caption, unsupported video and unsupported text file. Expected hidden facts
+and exact fixture hashes are in protected all-media-live-20261203/manifest.json; test-files.zip is
+ready for the human's real WhatsApp sends. No model call was spent in preparation. Full matrix is
+not complete: generation2 QR is delivered inline; actual pairing/sends/answers/delivery are pending.
+
+Requirement -> paths -> proof: terminal revocation had fenced credentials, but native operator begin
+also rejected the latest revoked predecessor, stranding intended re-pairing. It now permits that
+predecessor only through existing key-ID, live-owner and latest-generation checks, allocating a new
+successor; revoked acquire remains forbidden. Preserve prior revoked_at via COALESCE, old auth stays
+null, prior receipts/sessions remain. Build and2native PostgreSQL operator cases pass for active-stop
+and terminal-revoked predecessors, including duplicate-successor denial, wrong/one-time grant tokens,
+expiration/reissue, successor identity continuity and restart. No schema/migration, dependency,
+config key, budget bypass, old-generation activation or generic retry policy change.
+
+The existing database remains the current user's inspection consumer; no copy/new DB. Native test
+rows use the existing test cleanup. Protected operator grant atomically allocated successor2and its
+launcher started with the preserved custody key. New ledger capacity24plus preserved old1spent
+holds the approved aggregate25ceiling; no old ledger reset or model/effort mismatch restart. Eight
+visual reads belong to the new generation. Old low5/5and medium1/5receipts remain unchanged. No
+background Learning/assimilation worker started. The medium core awaits foreground user messages.
+Exact runtime, authorization, grant and pending-case receipts live under the dedicated private
+runtime's all-media-live-20261203 directory. Never claim preparation or the prior91provider-free
+cases prove this full live matrix. Record each real event's exact evidence/request/reply/provider
+custody and call usage after it arrives; do not blindly retry ambiguous sends or increase limits.
+
+Lifecycle: modified only native operator's stopped-latest predecessor admission and original
+revocation timestamp preservation; expanded its existing regression into two cases. Added private
+fixtures/matrix/budget receipts, no new runtime subsystem. Removed no historical evidence. Learnings
+records terminal-successor recovery; decisions needs no new architecture and todo has no agreed
+deferral. Full live qualification, media/model fidelity and production remain unverified.
+
 ## 2026-12-03 — Supported attachments invoke intelligent Ask without a prefix
 
 Current position: with Ask enabled, admitted bot/paired-self-chat audio uploads, PNG/JPEG/WebP and
