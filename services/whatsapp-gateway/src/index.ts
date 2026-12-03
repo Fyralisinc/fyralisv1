@@ -18,7 +18,7 @@ import { isAdmittedDirectMessage, resolvedPhoneSender, selfChatSender } from "./
 import { bindDurableCredentialUpdates, DurableAuthState } from "./auth-state.js";
 import { loadConfig, type GatewayConfig } from "./config.js";
 import { deliverControl } from "./control-delivery.js";
-import { classifyDisconnect, reconnectDelayMs, type DisconnectDecision } from "./disconnect-policy.js";
+import { classifyDisconnect, disconnectDetail, reconnectDelayMs, type DisconnectDecision } from "./disconnect-policy.js";
 import "./kafka-codecs.js";
 import {
   ACK_TOPIC,
@@ -248,6 +248,8 @@ class WhatsAppGateway {
         if (this.#socket === socket) this.#socket = null;
         const status = (update.lastDisconnect?.error as { output?: { statusCode?: number } })
           ?.output?.statusCode;
+        logger.warn({ status, detail: disconnectDetail(update.lastDisconnect?.error) },
+          "WhatsApp disconnect observed");
         const decision = classifyDisconnect(status);
         if (decision.kind === "terminal") {
           void this.#handleTerminalDisconnect(decision, status);

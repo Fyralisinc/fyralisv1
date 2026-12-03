@@ -1,5 +1,15 @@
 # Decision record
 
+## DEC-20261203-RECEIVE-ACK — Repair the pinned native receive owner
+
+Restore successful-decryption transport ACK in reviewed6.7.24messages-recv, before native upsert.
+Use exact-version/full-source-digest deterministic install/build patch and executable installed-
+handler/mutation proof. Avoid a second app-layer ack sender, dependency upgrade or broad500retry
+reclassification without evidence. Native ciphertext NACKs/early ACKs and credential fences stay.
+Maintain safe stream-reason discriminants and separate transport ACK from durable app custody.
+Owner/removal gate: WhatsApp maintainer; upstream replacement must pass native positive/mutation/
+control and real receive/restart/stability beyond the failure window before removing patch/hooks.
+
 ## DEC-20261203-MEDIA-ASK — Supported uploads use plain captions or default summaries
 
 Extend no-prefix Ask to supported audio/image/PDF uploads in restricted bot and paired self-chat.

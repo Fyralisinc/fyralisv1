@@ -1,5 +1,48 @@
 # Implementation journey
 
+## 2026-12-03 — Native clean-decrypt transport ACK restored; live stability pending
+
+Current position: user requested resolving repeated status500disconnections that blocked a new
+caption-free image. Installed Baileys6.7.24successfully decrypts/upserts messages without sending a
+class=message transport ACK. Native source confirms the omission; upstream issue1910reports its
+~50minute stream-ack timeout. Historical local logs record only500, not the stream child reason,
+so do not claim the exact older failures proven to be ACK errors. Added safe reason diagnostics
+for future errors; terminal revocation remains unchanged and generation2stays revoked.
+
+Requirement -> paths -> proof: native registered CB:message/decrypt/mutex/sendMessageAck/sendNode/
+upsert (live/offline), decryption error NACKs and app admission/custody/replies. Exact package version
+and full original source hash bind an idempotent postinstall/build native-owner patch. It restores
+clean-decrypt ACK before upsert; does not add a second application ACK engine or modify decryption,
+admission or provider-send policy. Success-message ACKs are transport receipts, not proof of stored
+Evidence, model answer or application delivery. Source/version mismatch fails installation/build.
+
+Build,10native positive/control/mutation checks and4disconnect-policy checks passed;5existing
+admission and2outbound ambiguity/exact-delivery checks passed. Native probe executes the installed
+registered socket handler with only transport/decryption/parent-socket boundaries mocked: text,
+audio/image/PDF shapes, offline append, local-storage failure ACK ordering, ACK failure, ciphertext
+NACK and ignored-msmsg paths. Removing the clean ACK causes the gate to fail. Two idempotent patch
+invocations pass. The initial standalone Utils import exposed upstream cyclic initialization;
+probe now initializes through package index before mocking. An initial child cwd mistake was fixed,
+not counted as a pass. No broader unrelated tests or model calls. Production dependency audit
+completed with0vulnerabilities; package versions remain unchanged. Package lock adds install hook
+metadata only. Current npm test wiring retains the native proof; no opt-in-only qualification.
+
+Lifecycle: add source-checked repair installer and native probe/test, modify package build/install
+hooks plus bounded disconnect diagnostics and operator docs. No schema/migration/config key/new
+dependency/version/queue/UI/provider/model policy. Preserve all original failure logs, revoked
+sessions, custody keys, receipts and budgets. Patch owner is WhatsApp maintainer; exact removal gate
+is reviewed upstream replacement plus native positive/mutation/control and actual receive/restart/
+stability beyond prior timeout. No user agreement to postpone cleanup is invented in todo.
+
+Native operator repair allocated generation3without unrevoking predecessor; started metadata-only
+(no Ask/media) diagnostic core/edge and delivered QR image to human. No new model calls; original
+medium1plus successor7=8of25approved used, and3of8visual slots reserved. Remaining17Ask/5visual are
+preserved, not reset. Private connection-ack-repair receipts retain aggregate custody. Human scan,
+new text, provider reply and beyond-prior-window sustained check remain pending; QR/these component
+proofs are not a completed live reliability claim. Existing DB remains current user's inspection;
+no copy/proof database created. Decisions records native-owner patch choice; learnings records
+transport/application boundary distinction. See docs/plans/whatsapp-connection-ack-repair-20261203.md.
+
 ## 2026-12-03 — Failed media delivery receipt no longer requires successful Evidence
 
 Current position: resent image reached durable received custody but core stopped on its predecessor's

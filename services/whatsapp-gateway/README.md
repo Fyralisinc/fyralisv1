@@ -219,3 +219,25 @@ transcript as an Ask request; plain text is the correction path; @ask-fyralis is
 verify the chat against the authenticated paired phone/LID and canonicalize sender identity.
 Open company Q&A stays disabled. With Ask off, self-chat notes retain stored-transcription replies.
 Use the same media/Ask principal and durable call allowance; a restart must resume the exact ledger.
+
+### Native transport acknowledgement repair (Baileys 6.7.24)
+
+The pinned package omits a clean-decrypt `class=message` ACK before its native upsert. This matches
+[Baileys#1910](https://github.com/WhiskeySockets/Baileys/issues/1910); older local logs lack the
+stream reason, so their status500 alone does not prove that exact error. Install/build applies a
+source-hash-checked repair at that native owner; it is idempotent and refuses unreviewed versions
+or changed vendor source. No new package/version is introduced. Do not hand-edit node_modules.
+The patch acknowledges cleanly decrypted live/offline messages before upsert, retaining native
+NACK/ignored-message paths. This transport ACK is separate from application custody, authorized
+Ask processing and a WhatsApp reply. It does not admit otherwise rejected messages.
+
+`npm test` includes the installed native receive handler through its registered `CB:message` path,
+with mocked decryption/transport, covering media, offline, local-write failure, ACK failure, NACKs
+and an executable mutation removing the repair. New disconnect logs emit only a bounded detail
+category, never raw provider error payloads/IDs. Terminal credentials remain fenced; no500reason
+is reclassified into automatic reconnect by this change.
+
+Owner: WhatsApp gateway maintainer. Remove scripts/apply-baileys-receive-ack.mjs and its install/build
+hooks only when a reviewed replacement package passes native positive/mutation/control gates and
+real receive/restart/stability checks beyond the prior ~50-minute failure window. Keep historical
+failure/proof receipts. A successful QR or single reply is not sustained reliability proof.

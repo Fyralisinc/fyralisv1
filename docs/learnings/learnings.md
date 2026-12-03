@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## LRN-20261203-TRANSPORT-ACK — Trace acknowledgements at their native owner
+
+A completed app reply and read/delivery receipt do not satisfy the transport stanza ACK. Inspect
+the exact pinned receive/decrypt/sendNode owner; preserve NACK/early-return handling and prove clean
+ACK ordering with native registered-handler tests, including failed local storage. A mutation that
+removes the repair must fail. Source-hash-bound install/build repair prevents silent vendor drift.
+Status500alone can hide a stream reason; capture safe discriminants instead of logging private raw
+frames or relaxing every authentication fence. One paired exchange is not sustained reliability.
+
 ## LRN-20261203-FAILURE-OUTBOX — Durable failure acknowledgement is part of recovery
 
 A mock publisher accepting an error reply does not prove that native job receipt constraints allow

@@ -46,3 +46,13 @@ test("reconnect delay is capped exponential backoff with bounded jitter", () => 
   assert.equal(reconnectDelayMs(DISCONNECT_RETRY_LIMIT + 1), null);
   assert.throws(() => reconnectDelayMs(0), /positive integer/);
 });
+
+
+test("disconnect diagnostics distinguish missing ACK without exposing provider data", async () => {
+  const { disconnectDetail } = await import("./disconnect-policy.js");
+  assert.equal(disconnectDetail(new Error("Stream Errored (ack)")), "stream_ack");
+  assert.equal(disconnectDetail(new Error("Stream Errored (private-data)")), "stream_other");
+  assert.equal(disconnectDetail(new Error("Connection Failure")), "connection_failure");
+  assert.equal(disconnectDetail(new Error("private token or number")), "unknown");
+  assert.equal(disconnectDetail({message: "Stream Errored (ack)"}), "unknown");
+});
