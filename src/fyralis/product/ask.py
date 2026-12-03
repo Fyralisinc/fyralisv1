@@ -387,6 +387,13 @@ class _RoutedDataReply(Contract):
     evidence_rows: tuple[int, ...] = ()
 
 
+class _RoutedWorkReply(Contract):
+    work_id: str
+    version: int
+    status: str
+    reply: str = Field(min_length=1, max_length=2000)
+
+
 def _data_source_rows(value: Any) -> set[int]:
     if isinstance(value, list):
         return {row for item in value for row in _data_source_rows(item)}
@@ -818,16 +825,23 @@ class ProductAskHttpApp:
                     "version": goal.version_id, "desired_state": goal.desired_state,
                     "standing": goal.standing, "status": goal.status,
                 }
-            if ask.work_id is not None:
-                selected = self._read_selected_work(principal, ask.work_id)
-                context["work"] = (
-                    {
-                        "outcome": selected.request.outcome, "status": selected.status,
-                        "waiting_for": selected.wait.question if selected.wait else None,
-                    }
-                    if isinstance(selected, WorkFrame)
-                    else selected.assignment.model_dump(mode="json")
-                )
+            work = self._read_selected_work(principal, ask.work_id) if ask.work_id else None
+            if isinstance(work, WorkFrame):
+                if ask.goal_id and work.request.goal_id != ask.goal_id:
+                    raise PermissionError("The selected work belongs to a different Goal")
+                context["work"] = {
+                    "outcome": work.request.outcome[:700], "status": work.status, "version": work.version,
+                    "waiting_for": work.wait.question[:700] if work.wait else None,
+                    "completed_operations": [
+                        item.tool.tool_id for item in work.results
+                        if item.status == "completed" and item.command_id not in work.invalidated_commands
+                    ],
+                    "verified_checks": list(work.verified_checks),
+                }
+            elif work is not None:
+                if ask.goal_id and work.assignment.goal_id != ask.goal_id:
+                    raise PermissionError("The selected assignment belongs to a different Goal")
+                context["work"] = work.assignment.model_dump(mode="json")
             if data is not None:
                 context["selected_data"] = data[1]
             invoice_available = (
@@ -872,6 +886,15 @@ class ProductAskHttpApp:
                 result = {
                     "ask_data_reply": _RoutedDataReply(
                         request=data[0], reply=decision.reply, evidence_rows=decision.evidence_rows,
+                    ).model_dump(mode="json"),
+                }
+            elif decision.route == "data" and work is not None:
+                assert ask.work_id is not None and decision.reply is not None
+                native = work if isinstance(work, WorkFrame) else work.assignment
+                result = {
+                    "ask_work_reply": _RoutedWorkReply(
+                        work_id=ask.work_id, version=native.version, status=native.status,
+                        reply=decision.reply,
                     ).model_dump(mode="json"),
                 }
             elif decision.route == "clarify":
@@ -1769,6 +1792,17 @@ class ProductAskHttpApp:
             if "analytics_answer" in result:
                 result["analytics_answer"]["referenced_rows"] = list(data.evidence_rows)
             return {**result, "answer": data.reply, "semantic_calls": 1, "current_view": False}
+        if "ask_work_reply" in control:
+            reply = _RoutedWorkReply.model_validate(control["ask_work_reply"])
+            work = self._read_selected_work(principal, reply.work_id)
+            native = work if isinstance(work, WorkFrame) else work.assignment
+            if native.version != reply.version or native.status != reply.status:
+                raise QuestionNotAnswered("This Work changed. Ask for its current status.")
+            return {
+                "conversation_id": request_id, "mode": "quick_answer", "answer": reply.reply,
+                "message_work_id": reply.work_id, "work_status": reply.status,
+                "semantic_calls": 1, "current_view": False,
+            }
         if "ask_clarification" in control:
             return {"answer": control["ask_clarification"]}
         if "ask_route" in control:
@@ -2118,9 +2152,14 @@ class ProductAskHttpApp:
                 "semantic_calls": 1,
             })
             return
-        if "ask_data_reply" in control or "ask_view" in control:
+        if any(key in control for key in ("ask_data_reply", "ask_view", "ask_work_reply")):
             result = await asyncio.to_thread(self._saved_control_result, principal, control, row["request_id"])
-            result.update(thread_id=row["question_request"].get("thread_id"), status="completed")
+            request = row["question_request"]
+            result.update(
+                thread_id=request.get("thread_id"), status="completed",
+                query=request.get("display_message") or request["question"],
+                goal_id=request.get("goal_id"),
+            )
             await self._send(send, 200, result)
             return
         if row.get('control_request'):

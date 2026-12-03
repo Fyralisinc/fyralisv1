@@ -2715,11 +2715,11 @@ treat an existing Object as new.
         return value
 
     def interpret_ask_turn(self, *, message: str, context: dict):
-        from fyralis.providers.ask_turn import ASK_TURN_GUIDANCE, AskTurnIntent
+        from fyralis.providers.ask_turn import ASK_TURN_GUIDANCE, ASK_WORK_GUIDANCE, AskTurnIntent
         from fyralis.providers.workflow_authoring import _strict_schema
 
         raw = self._run_structured_stage(
-            prompt=ASK_TURN_GUIDANCE + "\n" + json.dumps(
+            prompt=ASK_TURN_GUIDANCE + (ASK_WORK_GUIDANCE if "work" in context else "") + "\n" + json.dumps(
                 {"message": message, "context": context}, ensure_ascii=False
             ),
             schema=_strict_schema(AskTurnIntent),

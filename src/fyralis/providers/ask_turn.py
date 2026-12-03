@@ -70,3 +70,13 @@ for future invoices with revise. Use reuse for applying a saved workflow, even s
 invoice label expressly named, such as C from 'invoice C'. Use null for invoice on read,
 advice or clarify. Never invent approvals, sources, facts, permission, or completed work.
 For unrelated questions use answer rather than an invoice workflow operation."""
+
+
+ASK_WORK_GUIDANCE = """
+
+If the employee asks about the selected Work's status, current result, checks, or what it is
+waiting for, use data and answer directly from the supplied native Work fields. A completed
+operation and a verified check are recorded facts. Do not substitute an earlier plan or
+speculate about whether the Work was assigned to the employee. Name what shows the result
+when the employee asks how to tell. Use an empty evidence_rows list for Work. For a direct
+instruction to change, stop, or continue Work, use action."""

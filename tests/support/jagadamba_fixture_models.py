@@ -55,7 +55,11 @@ class Ask:
             )
             return AskTurnIntent(route="data", reply=aliases[message], evidence_rows=(11,))
         if "work" in context:
-            return AskTurnIntent(route="answer", search_question="Status of the selected invoice Work")
+            assert context["work"]["status"] == "completed"
+            assert "invoice.verify" in context["work"]["completed_operations"]
+            return AskTurnIntent(
+                route="data", reply="This work is complete. The saved report passed verification.",
+            )
         if "goal" in context:
             return AskTurnIntent(route="saved_view", saved_view="goal")
         if message in {"What does ERP stand for?", "What are the approved invoice workspaces?"}:

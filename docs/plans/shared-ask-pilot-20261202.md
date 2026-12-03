@@ -8,7 +8,7 @@ The signed Analytics baseline gave identical replies to “Which inventory trans
 
 - Authenticate and admit the original message and parent using the existing Ask request journal. Claim interpretation once under the request lock. Preserve the decision before dispatch. A lost model contact never causes the same message to spend again.
 - Base routing on the new message, authorized conversation, current Work or Goal, and the selected native report when applicable. The model can offer retrieval wording for a reference such as “this.” The submitted text remains the user's question.
-- For company, Work, and Goal questions, use existing grounded synthesis or the selected saved record. A model interpretation of an instruction still passes through the existing native operation, current revision, and approval checks.
+- For company and Goal questions, use existing grounded synthesis or the selected saved record. For a selected Work item's status or result, answer from its current version, completed operations, and verification record. A model interpretation of an instruction still passes through the existing native operation, current revision, and approval checks.
 - For Analytics and invoice records, read and pin the native snapshot before presenting facts to the model. Recheck access to the exact source on saved reads. The native calculation and its original download remain available with the explanation.
 - Use the same model stage for the invoice workflow. Preserve the current workflow revision, independent expectation, eligibility to save, and exact saved-version proof. Historical reads and explicitly issued native controls keep their receipts. Provider-disabled fixtures keep their explicit native-read behavior.
 

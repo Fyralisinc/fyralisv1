@@ -77,7 +77,10 @@ class SharedAskJourney(InvoiceTextJourney):
         )
         assert work["work_id"] == trial
         assert answer["message_work_id"] == trial
-        assert re.search(r"complet|finish|verif", answer["answer"], re.I), answer
+        assert answer["work_status"] == "completed"
+        assert re.search(r"\b(?:complete|completed|finished)\b", answer["answer"], re.I), answer
+        assert re.search(r"\b(?:verified|verification|verifier)\b", answer["answer"], re.I), answer
+        assert not re.search(r"\b(?:not complete|not completed|status unknown)\b", answer["answer"], re.I)
         self.checks["work"] = True
 
         goals = self.sessions["operator"].request("GET", "/api/goals")["goals"]
@@ -156,7 +159,8 @@ class SharedAskJourney(InvoiceTextJourney):
             "shared-reopen",
             [
                 open_url(route(thread=first["thread_id"])),
-                contains("enterprise resource planning"),
+                contains(COMPANY_ASK),
+                contains(ANALYTICS_ASKS[2]),
             ],
         )
         self.checks["reopen"] = True
