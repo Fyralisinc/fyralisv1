@@ -1,5 +1,18 @@
 # Explicitly deferred work
 
+## 2026-12-03 — Approved collaboration endpoint application completed; recovery not closed
+
+COMPLETED approved endpoint application and repeat no-op for both namespaces, superseding pending
+approval below. Slack 8/8 and Fresh 8/9 Ready at 09:39:23; Fresh Evidence restarts on a confirmed
+same-position/different-bytes control receipt conflict. OPEN consistent broker/receipt/raw-custody
+reconciliation and successful canonical/pre-Think/current-read recovery; no skipping/resetting/
+relabeling receipts or source activation is authorized by endpoint approval. Fresh field/spec
+preservation passes; Slack changed-Secret field-level before witness remains incomplete after
+verifier failure, with exact changed-Secret set and all owned old spec hashes verified. Stopped
+local DB remains excluded. GitHub 27,854/85,181 cached/zero published at 09:40:06; complete indexing,
+sustained memory, representative retention/history and capacity/restore qualification stay open.
+[Failure custody, precise proof and gaps](../reports/collaboration-transport-recovery-20261203.md).
+
 ## 2026-12-03 — Collaboration endpoint correction prepared; application awaits scoped approval
 
 COMPLETED native dry-run and unchanged-state proof for original Slack/Fresh transport correction.

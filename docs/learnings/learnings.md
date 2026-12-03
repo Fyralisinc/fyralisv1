@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## LRN-20261203-TRANSPORT-CONTINUITY — Original physical identity is not delivery continuity
+
+Original Kafka container/mount/cluster IDs and a Ready snapshot can coexist with different bytes
+at a retained receipt position. Keep the native payload/outcome conflict gate; compare actual
+broker bytes/positions read-only before proposing any recovery. Never turn an endpoint repair
+into receipt deletion, offset skipping or a new logical namespace. New raw captures do not prove
+canonical/pre-Think recovery. Retain per-field Secret pins before mutation, including empty Secrets;
+whole-Secret hashes cannot recover unchanged-field proof after a verifier loses its before data.
+[Executed failure and proof limits](../reports/collaboration-transport-recovery-20261203.md).
+
 ## LRN-20261203-STORAGE-IDENTITY — Separate configured markers from enforced storage policy
 
 Bind storage reads to retained physical IDs/mounts and resolve actual envFrom/explicit consumers;

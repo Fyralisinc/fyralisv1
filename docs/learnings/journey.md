@@ -1,5 +1,19 @@
 # Implementation journey
 
+## Current position — 2026-12-03 — Approved endpoints recovered; Fresh receipt conflict blocks closure
+
+Applied the human-approved nine Slack/Fresh endpoint fields per namespace and replaced eight/nine
+consumers. Both repeat dry-runs are no-op; original identities, source states and ConfigMaps remain.
+Fresh has exact field/spec preservation; Slack's empty-Secret verifier failure leaves a changed-
+Secret field-level proof gap, while retained ReplicaSets prove all eight specs changed only by the
+restart marker. At 09:39:23 Slack is 8/8 Ready, Fresh 8/9: Evidence restarts on retained receipt
+conflict. Read-only probe confirms different bytes at the same Jira control position on the original
+physical broker; no receipt/offset/fence is reset. Fresh raw captures rise 381→385, not full delivery.
+At 09:40:06 GitHub target cache is 27,854/85,181, zero vectors; zero OOM/restarts at 09:39:30, unchanged
+2 CPU/2 GiB and all 56 Think/release flags false. Full canonical/pre-Think/reconciliation, indexing
+and capacity/restore gates remain OPEN. Stopped local DB stays stopped. See
+[requirement, paths, executed proof and limitations](../reports/collaboration-transport-recovery-20261203.md).
+
 ## Current position — 2026-12-03 — Collaboration recovery dry-run ready; approval pending
 
 The existing native CLI dry-runs original Slack/Fresh endpoint correction: nine fields per
@@ -39646,3 +39660,11 @@ Existing native dry-run resolves all original dependencies and changed endpoint 
 before/after hashes prove no configuration mutation. Source-provider access, lifecycle correction
 and restart remain unapplied pending scoped approval. No runtime or compatibility path is added.
 [Requirement, proposed lifecycle and executed proof](../reports/collaboration-transport-preflight-20261203.md)
+
+## 2026-12-03 — Apply approved collaboration endpoints and preserve the Fresh conflict fence
+
+Native application/no-op and retained identity/state/spec checks restore original endpoints.
+Fresh captures resume, but a live durable-position mismatch prevents full Evidence recovery;
+metadata audit confirms different bytes rather than treating the fence as a false positive.
+Preserve all receipts/offsets/source states and the wrapper failures/proof gap. No broker reset or
+logical identity change. [Proof and unresolved reconciliation](../reports/collaboration-transport-recovery-20261203.md)

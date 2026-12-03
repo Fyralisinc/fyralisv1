@@ -126,3 +126,11 @@ raw/code current objects, versions and physical bytes. Effective consumers confi
 Fresh endpoints; no recovery/start is performed. Retention markers are not lifecycle enforcement;
 scoped denied policy reads remain unknown. [Proof and phase 4 gaps](../reports/ingestion-storage-inventory-20261203.md).
 Representative history/retention and executed freshness/load/restore qualification remain open.
+
+## December 3 — Approved collaboration endpoint recovery slice
+
+Nine endpoint fields per namespace corrected with original identity/preflight/no-op checks; source
+states stay intact. Fresh acquisition resumes but native Evidence rejects different bytes at a
+retained control position. Physical broker identity matches; history reconciliation remains open.
+No receipt/offset reset or broker namespace change. [Operational proof and unresolved recovery](../reports/collaboration-transport-recovery-20261203.md).
+This does not close freshness, loss, complete recovery or production qualification.
