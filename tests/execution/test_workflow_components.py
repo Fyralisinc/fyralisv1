@@ -76,6 +76,9 @@ def test_native_component_reference_corrects_compiles_and_preserves_publication(
     assert corrected["phase"] == "review", corrected
     request = model.requests[-1]
     assert {c.method for c in request.components} == {c.method for c in model.selection.candidates}
+    for candidate in model.selection.candidates:
+        component = next(c for c in request.components if c.method == candidate.method)
+        assert candidate.outputs and candidate.outputs == component.outputs
     draft = WorkflowDraft.model_validate_json(canonical_json(corrected["draft"]))
     compiled = compile_workflow(
         draft,

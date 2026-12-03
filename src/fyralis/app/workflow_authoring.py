@@ -41,6 +41,7 @@ from fyralis.app.workflow_qualification import (
 )
 from fyralis.connectors import CSV, read_table
 from fyralis.connectors.operations.jagadamba_invoice import (
+    INSPECT_INVOICE,
     REPORT_INVOICE,
     REPORTS_RESOURCE,
     InvoiceReport,
@@ -1000,15 +1001,40 @@ class WorkflowAuthoringService:
         if frame.draft is None:
             return None
         # Only the native invoice report requires a distinct canonical ERP invoice.
-        if REPORT_INVOICE not in {tool for step in frame.draft.method.steps for tool in step.tools}:
+        report_steps = {
+            step.key for step in frame.draft.method.steps if REPORT_INVOICE in step.tools
+        }
+        if not report_steps:
             return None
         pointers = {"/invoice": "invoice_slot", "/output_id": "output_slot"}
+        preparation = frame.draft.preparation
         slots = {
             pointers[arg.argument_pointer]: arg.source.slot
-            for arg in frame.draft.preparation.slot_arguments
+            for arg in preparation.slot_arguments
             if arg.target_tool == REPORT_INVOICE and arg.argument_pointer in pointers
             and isinstance(arg.source, SlotValue) and arg.source.field == "value"
         }
+        if "invoice_slot" not in slots and len(report_steps) == 1:
+            inspection_steps = {
+                item.source_step
+                for item in preparation.handoffs
+                if item.source_tool == INSPECT_INVOICE
+                and item.target_tool == REPORT_INVOICE
+                and item.target_step in report_steps
+                and item.output_pointer == "/revision/artifact_id"
+                and item.argument_pointer == "/invoice"
+            }
+            inputs = {
+                arg.source.slot
+                for arg in preparation.slot_arguments
+                if arg.target_step in inspection_steps
+                and arg.target_tool == INSPECT_INVOICE
+                and arg.argument_pointer == "/invoice"
+                and isinstance(arg.source, SlotValue)
+                and arg.source.field == "value"
+            }
+            if len(inspection_steps) == len(inputs) == 1:
+                slots["invoice_slot"] = inputs.pop()
         # Project an incomplete binding during proposal review; admission gives the correction.
         return {**slots, "resource_id": REPORTS_RESOURCE}
 
@@ -1906,6 +1932,7 @@ class WorkflowAuthoringService:
                             method=ref,
                             name=definition.name,
                             outcome=definition.outcome,
+                            outputs=definition.outputs,
                             inputs=definition.inputs,
                             conditions=definition.conditions,
                             exclusions=definition.exclusions,

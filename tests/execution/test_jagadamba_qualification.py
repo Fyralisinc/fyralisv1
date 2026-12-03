@@ -2,6 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from fyralis.app.workflow_authoring import WorkflowAuthoringService
 from fyralis.app.workflow_authoring_store import intent_digest
 from fyralis.app.workflow_qualification import (
     WorkflowQualificationLabels,
@@ -9,8 +10,35 @@ from fyralis.app.workflow_qualification import (
     WorkflowQualificationSource,
     invoice_row_differences,
 )
+from fyralis.connectors.operations.jagadamba_invoice import INSPECT_INVOICE, REPORT_INVOICE
+from fyralis.execution.preparation_contracts import ArgumentHandoff, SlotArgument, SlotValue
 from fyralis.foundation import EvidenceId, PrincipalContext, PrincipalId, TenantId
 from fyralis.tools import canonical_json
+
+
+def test_invoice_qualification_binds_the_inspected_invoice_used_by_the_report():
+    inspection = SlotArgument(
+        target_step="inspect", target_tool=INSPECT_INVOICE, argument_pointer="/invoice",
+        source=SlotValue(slot="invoice", field="value"),
+    )
+    output = SlotArgument(
+        target_step="report", target_tool=REPORT_INVOICE, argument_pointer="/output_id",
+        source=SlotValue(slot="output_id", field="value"),
+    )
+    handoff = ArgumentHandoff(
+        source_step="inspect", target_step="report", source_tool=INSPECT_INVOICE,
+        target_tool=REPORT_INVOICE, output_pointer="/revision/artifact_id",
+        argument_pointer="/invoice",
+    )
+    preparation = SimpleNamespace(slot_arguments=(inspection, output), handoffs=(handoff,))
+    step = SimpleNamespace(key="report", tools=(REPORT_INVOICE,))
+    draft = SimpleNamespace(method=SimpleNamespace(steps=(step,)), preparation=preparation)
+    frame = SimpleNamespace(draft=draft)
+    assert WorkflowAuthoringService._invoice_qualification_binding(frame) == {
+        "invoice_slot": "invoice", "output_slot": "output_id", "resource_id": "invoice-reports",
+    }
+    preparation.handoffs = (handoff.model_copy(update={"output_pointer": "/invoice_id"}),)
+    assert "invoice_slot" not in WorkflowAuthoringService._invoice_qualification_binding(frame)
 
 
 def test_invoice_comparison_identifies_the_boundary_line_then_accepts_the_corrected_report():

@@ -96,6 +96,7 @@ class WorkflowComponent(Contract):
     method: CapabilityBindingRef
     name: Text
     outcome: Text
+    outputs: tuple[Text, ...] = Field(default=(), exclude_if=lambda values: not values)
     inputs: tuple[Text, ...] = ()
     conditions: tuple[Text, ...] = ()
     exclusions: tuple[Text, ...] = ()

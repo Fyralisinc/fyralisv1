@@ -203,6 +203,7 @@ class WorkflowSelectionCandidate(Contract):
     method: CapabilityBindingRef
     name: Text
     outcome: Text
+    outputs: tuple[Text, ...] = Field(default=(), exclude_if=lambda values: not values)
     inputs: tuple[Text, ...] = ()
     conditions: tuple[Text, ...] = ()
     exclusions: tuple[Text, ...] = ()
@@ -407,6 +408,9 @@ SELECTION_GUIDANCE = """
 Judge semantic applicability of only the currently issued visible methods to this employee request.
 Use requested_outcome, when supplied, to resolve what result a brief or referential instruction
 requests. Follow the employee's instruction and clarifications on scope.
+Each candidate is an installed saved method. Its outcome wording may describe the original teaching
+request. Use its declared outputs to identify what running it delivers. An original trial's case
+does not limit reuse when the method declares reusable case inputs and admits the new case.
 An exact name is a hint; a lone candidate is not evidence it serves this result. Consider required
 inputs, conditions, exclusions and unknowns. A candidate must cover the whole requested outcome.
 Return no_applicable_method for unrelated or incomplete methods, including complementary parts

@@ -166,7 +166,11 @@ def _method(rule):
     return {
         "name": METHOD_NAME,
         "outcome": {
-            "description": METHOD_OUTCOME,
+            "description": (
+                "Create a reusable receiving exception workflow that shows only positive gaps "
+                "whose grace deadlines have already passed."
+                if rule == "after" else METHOD_OUTCOME
+            ),
             "outputs": ["A verified local exception report with exact source receipt references."],
         },
         "context": {
@@ -243,10 +247,10 @@ def _method(rule):
                 {"slot": "report_workspace", "role": "destination"},
             ],
             "slot_arguments": [
+                _argument("inspect", "/invoice", _slot(INVOICE_SLOT)),
                 *[
-                    _argument(step, "/" + key, _slot(key))
+                    _argument(step, "/" + CUTOFF_SLOT, _slot(CUTOFF_SLOT))
                     for step in ("inspect", "report")
-                    for key in (INVOICE_SLOT, CUTOFF_SLOT)
                 ],
                 _argument("report", "/output_id", _slot(OUTPUT_SLOT)),
                 _argument("report", "/grace_rule", _literal(rule)),
@@ -268,6 +272,14 @@ def _method(rule):
                 },
             ],
             "handoffs": [
+                {
+                    "source_step": "inspect",
+                    "source_tool": _tool("inspect"),
+                    "output_pointer": "/revision/artifact_id",
+                    "target_step": "report",
+                    "target_tool": _tool("report"),
+                    "argument_pointer": "/invoice",
+                },
                 {
                     "source_step": "report",
                     "source_tool": _tool("report"),
@@ -399,6 +411,9 @@ class Author:
         if len(matches) != 1:
             return WorkflowSelection(status="no_applicable_method")
         candidate = matches[0]
+        assert candidate.outputs == (
+            "A verified local exception report with exact source receipt references.",
+        )
         return WorkflowSelection(
             status="applicable",
             selection=candidate.method,
