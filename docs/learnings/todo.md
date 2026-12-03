@@ -1,5 +1,17 @@
 # Explicitly deferred work
 
+## 2026-12-03 — Fresh historical disposition audit completed; restoration remains separate
+
+COMPLETED the fixed pre-December-3 Fresh capture disposition audit: all 381 captures and 383
+outputs have exact retained terminal witnesses, with full raw-byte checks and active producer
+pins. No unknown output/receipt remains in that set; 263 quarantines are preserved, not corrected.
+Supersedes the unresolved audit portion of earlier notes, not the open historical Kafka restore/
+redrive, other-store coverage or nonempty/current-serving qualification. Native Jira version 12
+matches both mounts and a post-refresh raw/control/ack chain without manual change/restart;
+only that attributed credential field changes. OPEN representative backfill/history/retention,
+load/restore and external/exact release gates; full GitHub publication/read/restart remains open.
+No owned database/copy/observer or new compatibility path. [Proof and limits](../reports/fresh-historical-disposition-and-refresh-20261203.md).
+
 ## 2026-12-03 — Approved Slack image promotion and live/cold correction completed
 
 COMPLETED the previously pending single-Evidence promotion, next actual Slack control completion

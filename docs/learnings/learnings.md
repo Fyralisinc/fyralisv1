@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## LRN-20261203-DISPOSITION-SETS — Raw existence and terminal success are separate questions
+
+Start with one frozen-producer reconstruction, then require complete input/output and terminal
+receipt digest-set coverage. Native raw bytes plus hash-verified historical typed metadata can
+account for outputs without a surviving broker log; bind actual producer modules and preserve
+quarantines explicitly. Historical reconstruction is not current authority or replay permission.
+Likewise a later rotating Secret must match a durable active version, mounted digest and continued
+native delivery before treating drift as expected. Keep the original controlled-operation pins;
+do not silently refresh them or require normal OAuth bytes to stay frozen indefinitely.
+
 ## LRN-20261203-DECODER-ARTIFACT — Ready plus durable quarantine is not protocol success
 
 The November 6/19 Slack control failure recurred in a deployed image despite the current checkout's

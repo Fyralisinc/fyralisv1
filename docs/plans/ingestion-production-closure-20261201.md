@@ -156,3 +156,12 @@ The exact-base decoder candidate is active only in Fresh Evidence. New scheduled
 pass full raw/control custody, broker/native acknowledgment and cold successor proof;
 original quarantines, source states and limits remain. [Executed proof and remaining scope](../reports/fresh-slack-decoder-promotion-20261203.md).
 No historical restoration, nonempty whole-source, performance or production readiness claim follows.
+
+## December 3 — Retained Fresh disposition and native refresh audit
+
+All 381 historical Fresh captures / 383 outputs have exact terminal digest witnesses and verified
+raw bytes, bound to the deployed producer. This closes the fixed-set disposition audit while
+preserving 263 quarantines and leaving physical historical restoration separate. Native Jira
+rotation is attributed to durable/mounted version 12 and a post-refresh custody/ack chain.
+[Executed proof and remaining production gates](../reports/fresh-historical-disposition-and-refresh-20261203.md).
+No runtime/policy/source changes; backfill/retention and recovery qualification remain open.

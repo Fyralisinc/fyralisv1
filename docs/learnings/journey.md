@@ -1,5 +1,20 @@
 # Implementation journey
 
+## Current position — 2026-12-03 — Fresh historical dispositions accounted; native Jira refresh observed
+
+Read-only native reconstruction accounts for all 381 pre-December-3 captures / 383 outputs with
+zero unmatched terminal digests: 116 complete controls, 261 invalid-control quarantines, two
+source-authority quarantines and four canonical handoffs with existing READY_FOR_THINK work.
+All 49,049 raw bytes verify; actual raw producer rootfs/module hashes match the frozen audit.
+No publication, grant admission or broker restoration occurs. Native Jira version 12 matches
+both running mounts without restart; only its credential field rotates, all other Secret data,
+ConfigMaps/source states and pinned rows stay exact. Post-refresh Jira raw/control/native-ack
+chain passes; Fresh 9/9 Ready and pinned Evidence has zero restarts. No runtime change, copy,
+observer or deletion. At 11:21:08 GitHub target cache is 33,462/85,181, zero published vectors;
+zero OOM/restarts at 11:20:56, unchanged 2 CPU/2 GiB and all 56 Think/release flags false.
+Full historical restoration/source/capacity/release gates remain open.
+[Full-set proof, refresh attribution and limits](../reports/fresh-historical-disposition-and-refresh-20261203.md).
+
 ## Current position — 2026-12-03 — Fresh Slack decoder promoted; live correction and cold chain pass
 
 Approved image-only Evidence promotion is active with exact native image/module pins. All nine
@@ -39738,3 +39753,11 @@ Actual next scheduled capture completes the formerly rejected protocol; full cus
 chain repeats after a cold successor. Preserve original quarantines and all failed/pending proof.
 Unchanged component/artifact gates reused; no source writes or paused-run resumption.
 [Executed operation and remaining production gates](../reports/fresh-slack-decoder-promotion-20261203.md)
+
+## 2026-12-03 — Complete retained Fresh disposition audit and attribute expected OAuth drift
+
+Proved one native historical reconstruction before the full 381-capture/383-output audit; preserve
+all quarantines and current-authority fences. Verify actual producer pins, not just checkout code.
+An old frozen-Secret check catches the automatic Jira successor; durable version/mounted digest
+and post-refresh delivery attribute it without changing credentials or old proof. No runtime fix
+or historical redrive is made. [Executed checks and remaining scope](../reports/fresh-historical-disposition-and-refresh-20261203.md)
