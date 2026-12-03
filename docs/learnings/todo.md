@@ -1,5 +1,18 @@
 # Explicitly deferred work
 
+## 2026-12-03 — Malformed environment deployment debt closed; full release still open
+
+RESUMED and COMPLETED the recorded malformed-env validator crash: pre-normalization structural
+admission and corrected private publication pass 35 focused provider-free checks, zero skips.
+The unchanged original identity/selector test now completes. The separately recorded long-name
+inspection helper and historical full-suite migration-target expectation remain unqualified; no
+blanket release result or signing/rollout is claimed. Existing fixtures and semantic guards remain.
+No Makefile/fingerprint/schema/migration/runtime/resource or source-state change. Current model
+attempt 11 remains active at 2 CPU/2 GiB, Think/release disabled, zero OOM/restart at 07:18:40 with
+reclaim pressure; 16,382/85,181 current inputs cached at 07:18:49, zero vectors published. OPEN
+full current publication/input-vector/native-read/final-restart and sustained qualification.
+No owned database, company copy or temporary compatibility path remains from this proof.
+
 ## 2026-12-03 — Native listener admission closed provider-free; rollout and full indexing open
 
 COMPLETED remaining native health/trial/Telegram connection/body admission and shared complete-

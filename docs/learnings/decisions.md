@@ -1,5 +1,15 @@
 # Decision record
 
+## 2026-12-03 — Admit rendered env structure before bundle normalization
+
+Validate current Deployment/Job environment list/object/name/value/reference shapes once at the
+rendered-document entry before normalizers read cross-workload settings. Return location-based
+content-free correction/rerun feedback without mutating or discarding caller input. Keep exact
+role/credential/image/security/migration semantics with their existing validators, including checks
+of normalized envelopes. No generic recursive manifest schema, alternate publisher, configuration
+flag or compatibility path is added. Current proof uses a separate installed-bundle-pinned migration
+render; historical fixtures/identities are preserved, not silently updated to make them current.
+
 ## 2026-12-03 — Require actual header termination before native ingestion dispatch
 
 Socket expiry alone cannot establish complete input: the standard HTTP parser accepts header EOF

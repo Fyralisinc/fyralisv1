@@ -2347,11 +2347,59 @@ def _github_code_bundle(
     return documents, errors
 
 
+def _environment_shape_violations(documents: list[dict[str, Any]]) -> list[str]:
+    violations = []
+    for document_index, document in enumerate(documents):
+        pod = _pod_spec(document)
+        if not isinstance(pod, dict) or not isinstance(pod.get("containers"), list):
+            continue  # Other structural checks retain ownership of the Pod envelope.
+        for container_index, container in enumerate(pod["containers"]):
+            if not isinstance(container, dict):
+                continue
+            location = f"environment at document {document_index}, container {container_index}"
+            environment = container.get("env")
+            if not isinstance(environment, list):
+                violations.append(
+                    f"{location} must be an explicit list; correct it and rerun validation"
+                )
+                continue
+            for index, item in enumerate(environment):
+                problem = None
+                if (
+                    not isinstance(item, dict)
+                    or not isinstance(item.get("name"), str)
+                    or not item["name"]
+                ):
+                    problem = "must be an object with a nonempty string name"
+                elif "value" in item and not isinstance(item["value"], str):
+                    problem = "value must be a string"
+                elif "valueFrom" in item:
+                    references = item["valueFrom"]
+                    if not isinstance(references, dict) or any(
+                        not isinstance(reference, dict)
+                        or any(not isinstance(value, (str, bool)) for value in reference.values())
+                        for reference in references.values()
+                    ):
+                        problem = (
+                            "valueFrom must contain reference objects with string or boolean fields"
+                        )
+                if problem is not None:
+                    violations.append(
+                        f"{location}, entry {index} {problem}; correct it and rerun validation"
+                    )
+    return violations
+
+
 def validate_rendered_documents(
     documents: list[dict[str, Any]],
     *,
     expected_image: str | None = None,
 ) -> list[str]:
+    # Bundle normalizers read cross-workload env before the common role checks.
+    # Reject malformed structures first; never discard or repair caller entries.
+    environment_violations = _environment_shape_violations(documents)
+    if environment_violations:
+        return environment_violations
     documents, code_violations = _github_code_bundle(documents)
     documents, api_network_violations = _source_onboarding_api_network_bundle(documents)
     documents, evidence_state_violations = _evidence_approved_state_bundle(documents)

@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## LRN-20261203-ENV-ORDER — A later shape check cannot protect an earlier normalizer
+
+Common deployment validation already rejected scalar env entries, but GitHub normalization read
+webhook env first and crashed; name/value/reference assumptions recur in other existing consumers.
+Gate structural input before cross-workload normalization, then retain exact semantic controls.
+Exercise every current container producer and the real correction/publication helper, including
+no mutation/no value leakage and wrong-identity/no-overwrite denial. Use a separate explicit current
+bundle target for new proof, preserving historical fixture rejection. Keep broad decoder repetition
+out of the type matrix while retaining actual serialized native publication correction.
+
 ## LRN-20261203-HEADER-EOF — Socket closure does not prove header rejection
 
 The shared deadline/cap bounded resources but did not prevent incomplete-header dispatch: Python's

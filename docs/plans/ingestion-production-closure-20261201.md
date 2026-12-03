@@ -110,3 +110,11 @@ Add operator credential/session boundary and focused tests/documentation. Modify
 wiring where required. Supersede unlimited bootstrap sessions for production, preserve explicit
 local bootstrap and historical receipts. No planned schema/migration/provider credential/source
 generation changes. Do not delete jobs or relabel cached vectors as a complete model generation.
+
+## December 3 — Rendered environment admission slice
+
+The recorded malformed-env normalization crash is repaired with scoped correction/publication
+proof across current container producers. Existing semantic and signed-release checks remain; no
+chart or runtime deployment follows. [Proof and remaining release gates](../reports/deployment-environment-admission-20261203.md).
+The long-name inspection helper/historical suite targets and complete current-default vector/
+read/restart qualification remain open. Passing this preflight slice is not full release readiness.

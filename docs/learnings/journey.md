@@ -1,5 +1,21 @@
 # Implementation journey
 
+## Current position — 2026-12-03 — Rendered env correction proved; indexing remains active
+
+Deployment validation now checks environment structure before cross-workload bundle normalization,
+returning content-free location/correction feedback instead of AttributeError/TypeError. The current
+Helm roles, optional onboarding/app profiles and migration Job are covered. 35 scoped checks pass
+with zero skips, including unchanged identity/selector guards, exact credential correction and real
+private-file publication/reuse/migration-digest rejection. Historical migration fixture remains
+untouched; the new current proof pins the installed bundle separately. Ruff/format/mypy/static
+preservation pass. Makefile/manifest, charts, schemas, runtime images and migrations are unchanged.
+At 07:18:49 UTC exact target cache is 16,382/85,181, 68,799 missing and zero vectors published.
+Same managed Pod/attempt 11 is Ready at 07:18:40, zero OOM/restarts with reclaim pressure; all 56
+Think/release flags false, 2 CPU/2 GiB unchanged, fresh authority/all 12 retired-view denials pass.
+Full indexing/publication/read/restart, signed release and external/load/restore gates remain OPEN.
+No owned DB/copy/observer remains. See
+[deployment admission proof](../reports/deployment-environment-admission-20261203.md).
+
 ## Current position — 2026-12-03 — Complete native HTTP admission; indexing continues
 
 All six native ingestion builders now reject missing header termination through one shared handler.
@@ -39583,3 +39599,12 @@ Original failed approaches, unrelated test failures and skipped-then-corrected n
 visible. The live v3 model owner is unchanged and continues attempt 11 without OOM/restart in the
 observed interval; full publication/restart and production claims stay open.
 [Lifecycle, exact proof and remaining gaps](../reports/ingestion-listener-admission-20261203.md)
+
+## 2026-12-03 — Reject malformed env before normalization and prove corrected publication
+
+Closed the recorded deployment preflight crash with an early structural boundary shared by all
+current rendered environments. Corrected YAML reaches the existing private migration-document
+writer; exact identity, credential and no-overwrite denials remain. Preserve original failures,
+immutable fixture mismatch and stopped redundant matrix receipt. The current default campaign
+continues on the unchanged managed image; full release and indexing qualification stay open.
+[Requirement, lifecycle, proof and limits](../reports/deployment-environment-admission-20261203.md)
