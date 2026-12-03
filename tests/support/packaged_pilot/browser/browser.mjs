@@ -120,16 +120,17 @@ async function setup(role) {
     }
     const read = (async () => {
       const ask = /^\/api\/ask(?:\/[^/]+)?$/.test(url.pathname);
-      const draft =
-        req.method() === "POST" && url.pathname === "/api/ask/threads/draft";
       const command =
         req.method() === "POST" &&
         /\/(?:commands|control|commit)$/.test(url.pathname);
-      const jagadambaRead =
+      // The tests read draft state from the restored UI and native records
+      // through signed requests. A navigation can discard these unused bodies.
+      const invoiceImport =
         config.jagadamba === true &&
-        /^\/api\/(?:invoices|workflows\/authoring|work)(?:\/|$)/.test(url.pathname);
+        req.method() === "POST" &&
+        url.pathname === "/api/invoices/import";
       if (
-        (ask || draft || command || jagadambaRead) &&
+        (ask || command || invoiceImport) &&
         response.headers()["content-type"]?.includes("json")
       ) {
         session.wires.push({
