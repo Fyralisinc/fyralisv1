@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## LRN-20261203-HTTP-OWNERS — Reuse the admission law across actual listeners
+
+An operator-only repair did not cover the separate credential broker: a truncated begin still
+issued encrypted durable flow state, and TLS could stall accept. One shared owner plus native
+per-builder admission checks prevents two implementations drifting; actual broker correction must
+also finish callback/redemption and cold recovery. Preserve authorization/ambiguous-refresh controls.
+An endpoint recovery or newest-updated job is not proof of embedding progress: distinguish lexical
+and model jobs, exact commits, cached inputs and published vectors before reporting progress.
+
 ## LRN-20261202-ADMISSION — Exercise sockets before claiming bounded login
 
 A body-size check and failed-login limiter do not bound unauthenticated connection work. Native

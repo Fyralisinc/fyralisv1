@@ -237,3 +237,13 @@ reported separately.
 
 `/healthz` reports only HTTP-process liveness. It is not provider readiness, ingestion health or a
 production-qualification claim.
+
+## Native authorization broker admission (candidate)
+
+The broker now shares the operator's 8-connection/10-second absolute TLS/header/body admission
+owner. Its existing 16384-byte body ceiling and post-admission/provider budgets remain unchanged.
+A partial declared body receives 400/incomplete_body and must be resent completely; it cannot issue
+a flow or grant. The standalone service constructs TLS before binding, negotiates inside workers
+and requires TLS for wildcard listeners. Run make test-ingestion-http-admission with an available
+FYRALIS_TEST_ADMIN_DSN for its isolated native proof. This code is not yet promoted to the running
+broker/operator images; public-edge and other listener qualification remain separate.

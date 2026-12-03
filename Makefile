@@ -423,6 +423,15 @@ test-learning-minimal-contract: consolidation-check
 test-unit:
 	PYTHONPATH=src:. uv run pytest tests -m "not postgres"
 
+.PHONY: test-ingestion-http-admission
+test-ingestion-http-admission: consolidation-check
+	PYTHONPATH=src:. uv run pytest -q \
+	  tests/app/test_source_onboarding_admin_http.py \
+	  tests/app/test_source_onboarding_runtime.py::test_cli_closes_server_on_interrupt \
+	  tests/app/test_jira_byoc_http.py \
+	  tests/app/test_jira_byoc_service.py \
+	  tests/app/test_jira_byoc_native.py::test_broker_native_onboarding_refresh_cold_recompose_and_explicit_successor
+
 # Real composition, boundary values, local repair and recovery. The autouse
 # test fixture blocks accidental Codex subprocess launches; this is not a network sandbox.
 # Current replacements/lifecycle: scripts/consolidation_guarantees.json.

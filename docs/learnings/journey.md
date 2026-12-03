@@ -1,5 +1,18 @@
 # Implementation journey
 
+## Current position — 2026-12-03 — Broker admission and identified transport recovery
+
+Native RED reproduced truncated Jira begin issuing durable state. Broker and operator now share
+one unchanged bounded admission owner; broker TLS runs inside workers and partial bodies return
+actionable 400 before issuance.50 focused checks,2 strengthened TLS cases and 1 native onboarding/
+refresh/cold-successor proof pass with zero skips. Named gate, static consolidation and scoped
+lint/format/whitespace pass; no candidate deployment. Original container endpoints moved after
+restart; reviewed tool restored only 4 endpoint fields, preserved all other Secret values and
+ConfigMaps, and a repeat dry run is no-op.7 replacement GitHub pods ready; cache 58,130/head 0 vectors.
+New default lexical attempt 2 is a different commit from the old pinned model attempt 37, whose
+lease is expired. Human qualification-target choice is pending; no silent repin. All 56 explicit
+Think/release flags remain false and 2 CPU/2 GiB unchanged. See jira-broker-admission-20261203.md.
+
 ## Current position — 2026-12-02 — Provisional pilot targets accepted; partial inventory measured
 
 Human accepted 15-minute freshness, zero loss after durable acknowledgement and one-hour recovery

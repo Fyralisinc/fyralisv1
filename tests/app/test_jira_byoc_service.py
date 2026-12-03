@@ -28,7 +28,8 @@ def test_private_configuration_rejects_readable_or_linked_secret(tmp_path):
         private_file(link)
 
 
-def test_actual_service_process_cold_restart_and_loopback_only_plaintext(tmp_path):
+@pytest.mark.parametrize("tls", [False, True])
+def test_actual_service_process_cold_restart_and_loopback_only_plaintext(tmp_path, tls):
     private = tmp_path / "service"
     private.mkdir(mode=0o700)
     for name, value in [
@@ -87,6 +88,48 @@ def test_actual_service_process_cold_restart_and_loopback_only_plaintext(tmp_pat
         timeout=20,
     )
     assert fence.returncode == 0 and b"grants fenced" in fence.stdout
+    import ssl
+
+    tls_args = []
+    context = None
+    if tls:
+        import ipaddress
+        from datetime import UTC, datetime, timedelta
+
+        from cryptography import x509
+        from cryptography.hazmat.primitives import hashes, serialization
+        from cryptography.hazmat.primitives.asymmetric import rsa
+        from cryptography.x509.oid import NameOID
+
+        key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "127.0.0.1")])
+        now = datetime.now(UTC)
+        cert = (
+            x509.CertificateBuilder()
+            .subject_name(name)
+            .issuer_name(name)
+            .public_key(key.public_key())
+            .serial_number(x509.random_serial_number())
+            .not_valid_before(now - timedelta(minutes=1))
+            .not_valid_after(now + timedelta(hours=1))
+            .add_extension(
+                x509.SubjectAlternativeName([x509.IPAddress(ipaddress.ip_address("127.0.0.1"))]),
+                critical=False,
+            )
+            .sign(key, hashes.SHA256())
+        )
+        ca, key_path = private / "cert.pem", private / "tls-key.pem"
+        ca.write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+        key_path.write_bytes(
+            key.private_bytes(
+                serialization.Encoding.PEM,
+                serialization.PrivateFormat.PKCS8,
+                serialization.NoEncryption(),
+            )
+        )
+        key_path.chmod(0o600)
+        tls_args = ["--listen", "0.0.0.0", "--tls-certificate", str(ca), "--tls-key", str(key_path)]
+        context = ssl.create_default_context(cafile=str(ca))
     for _ in range(2):
         process = subprocess.Popen(
             [
@@ -97,6 +140,7 @@ def test_actual_service_process_cold_restart_and_loopback_only_plaintext(tmp_pat
                 str(path),
                 "--port",
                 str(port),
+                *tls_args,
             ],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -105,13 +149,26 @@ def test_actual_service_process_cold_restart_and_loopback_only_plaintext(tmp_pat
             deadline = time.monotonic() + 20
             while True:
                 try:
-                    with urlopen(f"http://127.0.0.1:{port}/readyz", timeout=1) as response:
+                    with urlopen(
+                        f"{'https' if tls else 'http'}://127.0.0.1:{port}/readyz",
+                        timeout=1,
+                        context=context,
+                    ) as response:
                         assert response.status == 200
                         break
                 except OSError:
                     if process.poll() is not None or time.monotonic() > deadline:
                         pytest.fail("service did not become ready")
                     time.sleep(0.05)
+            if tls:
+                # The actual service must accept healthy TLS clients while another never
+                # starts its handshake, then release that connection at the fixed deadline.
+                with socket.create_connection(("127.0.0.1", port), timeout=12) as stalled:
+                    with urlopen(
+                        f"https://127.0.0.1:{port}/readyz", timeout=2, context=context
+                    ) as response:
+                        assert response.status == 200
+                    assert stalled.recv(1) == b""
         finally:
             process.terminate()
             out, err = process.communicate(timeout=10)

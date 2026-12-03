@@ -1,5 +1,16 @@
 # Explicitly deferred work
 
+## 2026-12-03 — Broker admission closed provider-free; snapshot and release gates open
+
+COMPLETED shared bounded operator/broker admission, truncated-begin feedback/correction/cold-grant
+proof, actual wildcard-TLS service restart and native onboarding/refresh/successor checks. Candidate
+not deployed. Other webhook/probe/standalone listeners remain OPEN. Existing GitHub transport
+recovered through reviewed identity/credential checks with endpoint-only edits; no automatic reboot
+recovery claim. New default lexical job attempt 2 differs from original model pin/attempt 37; target
+choice pending, publication remains 0 vectors with 58,130 cached inputs. Full audit/restart, exact
+release, load/restore and retention/backfill targets remain open. No retained owned proof database
+or compatibility alias remains; historical failures/receipts are preserved.
+
 ## 2026-12-02 — Provisional target agreement completed; qualification remains open
 
 COMPLETED human agreement to 15-minute freshness, zero durably acknowledged event loss and one-hour

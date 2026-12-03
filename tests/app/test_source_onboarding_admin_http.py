@@ -639,7 +639,7 @@ def test_managed_operator_login_over_verified_local_tls(
     from cryptography.hazmat.primitives.asymmetric import rsa
     from cryptography.x509.oid import NameOID
 
-    from fyralis.app import source_onboarding_admin_http as module
+    from fyralis.app import bounded_ingestion_http as module
 
     monkeypatch.setattr(module, "_ADMISSION_SECONDS", 0.5)
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
@@ -745,6 +745,7 @@ def test_native_truncated_login_does_not_consume_bootstrap_and_corrects():
         thread.join(timeout=2)
 
 
+@pytest.mark.parametrize("listener", ["operator", "jira-broker"])
 @pytest.mark.parametrize(
     "prefix",
     [
@@ -752,18 +753,31 @@ def test_native_truncated_login_does_not_consume_bootstrap_and_corrects():
         b"POST /session HTTP/1.0\r\nContent-Length: 1000\r\n\r\ntoken=",
     ],
 )
-def test_native_admission_bounds_connections_and_absolute_reads(monkeypatch, prefix):
+def test_native_admission_bounds_connections_and_absolute_reads(monkeypatch, prefix, listener):
     import socket
     import time
     from http.client import HTTPConnection
     from threading import Thread
 
-    from fyralis.app import source_onboarding_admin_http as module
+    from fyralis.app import bounded_ingestion_http as module
 
     monkeypatch.setattr(module, "_MAX_CONNECTIONS", 1)
     monkeypatch.setattr(module, "_ADMISSION_SECONDS", 0.4)
     app = _app(FakeController())
-    server = build_source_onboarding_admin_server(app)
+    if listener == "operator":
+        server = build_source_onboarding_admin_server(app)
+    else:
+        from fyralis.app.jira_byoc_http import jira_broker_http_server
+
+        class BrokerAdapter:
+            def handle(self, *args):
+                method, path, headers, body = args
+                response = app.handle(
+                    method, path, {k.title(): v for k, v in headers.items()}, body
+                )
+                return response.status, dict(response.headers), response.body
+
+        server = jira_broker_http_server(BrokerAdapter(), ("127.0.0.1", 0))
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
@@ -815,7 +829,7 @@ def test_native_complete_request_keeps_controller_budget(monkeypatch):
     from http.client import HTTPConnection
     from threading import Thread
 
-    from fyralis.app import source_onboarding_admin_http as module
+    from fyralis.app import bounded_ingestion_http as module
 
     monkeypatch.setattr(module, "_ADMISSION_SECONDS", 0.05)
     app = _app(FakeController())

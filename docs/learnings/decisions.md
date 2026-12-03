@@ -1,5 +1,14 @@
 # Decision record
 
+## 2026-12-03 — Share admitted TLS ownership across operator and Jira broker
+
+Extract the proved operator server unchanged for the second evidenced consumer. Both use fixed
+8-connection/10-second absolute input admission; controllers retain their existing budgets after
+complete framing. Broker service supplies the TLS context before bind and never wraps the listener.
+Partial declared bodies cannot reach durable issuance. Keep source grants/state formats unchanged;
+other listeners receive no implied qualification. Current default-branch advancement is distinct
+from the historical pinned model qualification; retain that pin until the target choice is resolved.
+
 ## 2026-12-02 — Accept provisional pilot freshness and recovery thresholds
 
 Human explicitly accepted measuring existing approved work with 15-minute freshness, zero loss of
