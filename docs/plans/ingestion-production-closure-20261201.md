@@ -25,6 +25,14 @@ not passed gates. Backfill time and retention remain open pending inventory. No 
 increase, provider/model call or runtime policy change follows from acceptance. See
 [measurement contract and partial inventory](../reports/pilot-workload-targets-20261202.md).
 
+### Current GitHub target accepted December 3
+
+Human selected the approved repository's current default branch for final qualification. Use the
+new exact versioned pin and preserve the old pin/evidence. Current native preflight/retirement
+checks pass; vector publication and full before/after restart audit remain open. See
+[current-target custody and gates](../reports/github-current-default-target-20261203.md).
+No scope, resource, source generation, credential or Think/release setting changes are authorized.
+
 ### Evidence inventory
 
 | Profile | Strongest existing evidence | Remaining qualification / decision |

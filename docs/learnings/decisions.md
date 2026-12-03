@@ -1,5 +1,14 @@
 # Decision record
 
+## 2026-12-03 — Qualify the current default branch with a new versioned pin
+
+Human selected current default branch after the approved repository advanced. Seal the exact
+observed commit against current native capture/head in a new private target bundle; preserve the
+old decision hash/path and all failed/unfinished evidence. Keep current authority, exact input/
+vector/native reads, closed-PR retirement and before/after restart gates unchanged. A later head
+change needs a new versioned target, never a silent passing-pin rewrite. No repository, generation,
+resource, credential, Think/release or allowance change follows from this target decision.
+
 ## 2026-12-03 — Share admitted TLS ownership across operator and Jira broker
 
 Extract the proved operator server unchanged for the second evidenced consumer. Both use fixed

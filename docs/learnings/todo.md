@@ -1,5 +1,14 @@
 # Explicitly deferred work
 
+## 2026-12-03 — Current-default qualification choice completed; publication pending
+
+COMPLETED human target choice and versioned current-default native preflight, superseding prior
+pending-choice notes. Same source/generation/resources/flags and all 12 retired-view denials proved.
+New lexical head has 85,181 chunks; new model attempt 1 RUNNING. Original model attempt 38 is
+SUPERSEDED, not completed; cache 58,130 and zero published vectors at 04:37:12 UTC. OPEN full current
+publication/input-vector/current-read audit and final managed restart. No source/worker mutation,
+copy or background observer introduced by this decision; historical bundles remain preserved.
+
 ## 2026-12-03 — Broker admission closed provider-free; snapshot and release gates open
 
 COMPLETED shared bounded operator/broker admission, truncated-begin feedback/correction/cold-grant

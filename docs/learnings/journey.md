@@ -1,5 +1,16 @@
 # Implementation journey
 
+## Current position — 2026-12-03 — Current default target accepted and native preflight passed
+
+Human selected current default branch for final GitHub qualification. A new versioned private
+pin matches retained native capture and visible head; historical decision/evidence remain intact.
+Lexical attempt 2 completed, older model attempt 38 was natively superseded, and the new model
+attempt 1 is running. Head 85,181 chunks/0 published vectors, cache 58,130 at 04:37:12 UTC. Existing
+nonowner authority/strict resource/memory and all 12 retired-view denial checks pass. Full current
+input/vector/native-read audit and managed restart remain pending publication; no completion claim
+or restart. Same generation, 2 CPU/2 GiB, Think/release disabled. Documentation-only repository
+change; see github-current-default-target-20261203.md for exact custody and reused finalizer gates.
+
 ## Current position — 2026-12-03 — Broker admission and identified transport recovery
 
 Native RED reproduced truncated Jira begin issuing durable state. Broker and operator now share

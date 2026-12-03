@@ -5,7 +5,7 @@ receive actionable feedback, correct the request and complete native authorizati
 Unauthenticated connections must not allocate unbounded handlers or hold TLS/header/body reads
 indefinitely. The earlier operator repair exposed this same failure family in the separate broker.
 
-Before implementation a native truncated /v 1/jira/begin POST returned 200 and issued a flow despite
+Before implementation a native truncated /v1/jira/begin POST returned 200 and issued a flow despite
 declaring Content-Length:1000. The retained RED receipt is broker-admission-red-20261202.xml.
 The corrected boundary returns 400/incomplete_body with instructions to resend the complete request,
 before calling the application or mutating encrypted state. Native correction completes the actual
@@ -15,7 +15,7 @@ return state/verifier reaches redemption; that focused final case passes separat
 
 ## Producers, consumers, active wiring and recovery
 
-- JiraBrokerOAuthCoordinatorV 1 produces JSON begin/redeem/token/retire requests; browser callbacks
+- JiraBrokerOAuthCoordinatorV1 produces JSON begin/redeem/token/retire requests; browser callbacks
   use the existing GET route. JiraBrokerHttpApp authenticates enrollment and dispatches to the
   existing JiraByocBroker/EncryptedJiraBrokerStore. All broker routes cross one server handler.
   Native refresh, ambiguous-result containment, cold replay, retirement, stale generation and
@@ -108,7 +108,7 @@ kind-network addresses moved. The configured PostgreSQL address refused connecti
 GitHub deployments were unready. Source generation 2 remained healthy, enabled and unpaused; no
 human-paused run was resumed. The existing reviewed recovery CLI first ran dry with the retained
 trusted object-store ID/mount receipt and credential-bound HEAD preflight at the current original
-store. It then applied only PostgreSQL hosts in local-runtime/local-code-runtime, and S 3/Kafka
+store. It then applied only PostgreSQL hosts in local-runtime/local-code-runtime, and S3/Kafka
 endpoints in transport-runtime, replacing all 7 consuming deployments. No SQL job edits, provider
 credential rotation, activation change, allowance or resource increase occurred.
 
