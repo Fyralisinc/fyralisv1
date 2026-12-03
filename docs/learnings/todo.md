@@ -1,5 +1,18 @@
 # Explicitly deferred work
 
+## 2026-12-03 — Kafka restore admission core completed; coordinated recovery still open
+
+COMPLETED known pre-mutation archive/topology/group admission, positive native correction and
+original-offset/binary-field/unset-commit preservation. Twenty-seven scoped component cases pass;
+native local broker proof and fresh-process fixture absence pass. All nonce-owned topics/groups
+retired; Kafka internal metadata remains under normal broker ownership. No original data, source,
+worker or configuration changes. Preserve first failed policy fixture and all receipts.
+OPEN coordinated PostgreSQL/S3/Kafka/key/credential restore, stale restored authority, actual
+historical broker restoration, broker restart/concurrent-consumer/representative-load qualification,
+agreed history/retention and measured RPO/RTO. Full record restore is still fresh-target only;
+offset-only identical resume remains supported. Full GitHub publication/read/restart remains open.
+[Proof and lifecycle](../reports/kafka-restore-admission-20261203.md).
+
 ## 2026-12-03 — Local RLS backup boundary completed; production recovery remains open
 
 COMPLETED the prior native RLS blocker through explicit backup-role SELECT policies, shared

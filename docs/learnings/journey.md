@@ -1,5 +1,18 @@
 # Implementation journey
 
+## Current position — 2026-12-03 — Kafka restore admission and native correction pass
+
+Known archive/topology/group failures now reject before fresh-topic creation or publication.
+Twenty-seven scoped helper checks and the native synthetic SDK correction pass: real active-group/
+commit/encoding/order/identity denials, corrected three-record/two-partition replay, exact bytes/
+keys/headers/timestamps and unset-offset preservation with independent client readback. All owned
+synthetic topics/groups retire; fresh-process absence and original identities pass. Preserve the
+first incomplete-policy fixture failure and exact guard. No existing application topic/group,
+source state, runtime configuration or worker change. At 15:06:19 GitHub cache is 48,118/85,181
+with zero vectors; zero OOM/restarts observed at 15:06:08, unchanged 2 CPU/2 GiB and all 56 Think/
+release flags false. Coordinated production recovery/RPO/RTO and full indexing remain open.
+[Requirement, paths, proof and limits](../reports/kafka-restore-admission-20261203.md).
+
 ## Current position — 2026-12-03 — RLS backup correction and complete native restore pass
 
 The non-owner backup principal now has administrator-bound SELECT-only RLS policies, exact
@@ -39804,3 +39817,11 @@ the single current access inventory and full retained TOC. Correction, two-tenan
 fresh-process receipt decoding pass; all synthetic DBs/roles retired without force. Failed dumps,
 logs and cleanup receipts remain evidence. No production permission/image/schema rollout or
 RPO/RTO claim. [Proof and remaining work](../reports/rls-backup-boundary-20261203.md).
+
+## 2026-12-03 — Move full Kafka archive admission before the first target mutation
+
+Native recovery helper now rejects known unsafe groups, archive fields and fresh-log topology
+before creation/publication. Original regression fails, corrected native request completes with
+all record and offset semantics preserved. Complete native policy capture corrects the initial
+fixture; exact guards stay intact. All owned topics/groups absent, failed evidence retained. No
+source/runtime/resource change. [Executed scope and remaining recovery](../reports/kafka-restore-admission-20261203.md).

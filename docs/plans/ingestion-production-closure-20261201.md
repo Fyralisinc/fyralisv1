@@ -187,3 +187,15 @@ retired, no live permissions/migration/deployment or source changes. GitHub is 4
 inputs cached, zero vectors at14:36:44, unchanged limits/disabled Think/release. Full indexing and
 coordinated production recovery/stale authority/history/retention/RPO/RTO remain OPEN.
 [Requirement, paths and exact proof](../reports/rls-backup-boundary-20261203.md).
+
+## December 3 — Bounded Kafka recovery admission and native replay
+
+Known archive/topology/group errors now reject before topic creation/publication. Twenty-seven
+scoped helper checks and actual local SDK correction/three-record/two-partition replay preserve
+all binary fields, timestamps, offsets and unset positions. Exact policy guard remains after the
+initial incomplete fixture is corrected to native full policy. All owned topics/groups retire;
+original source broker is read only for metadata, no existing application topic/group mutation.
+No runtime/resource/source change. Full coordinated recovery/stale authority/history/retention/
+RPO/RTO and GitHub publication/read/restart stay OPEN. At15:06:19 target cache is48,118/85,181,
+zero vectors, fixed2CPU/2GiB and Think/release disabled.
+[Requirement, native proof and narrow limits](../reports/kafka-restore-admission-20261203.md).

@@ -1,5 +1,14 @@
 # Decision record
 
+## 2026-12-03 — Admit the complete reviewed Kafka batch before target mutation
+
+Keep the existing bounded archive contract and fresh-topic restore. Validate its topology, ordered
+positions and all SDK-bound binary/timestamp fields, and require inactive groups without existing
+commits before creation/publication. Reuse the decoded bytes. Preserve all post-publication exact
+policy/record/offset checks; do not weaken equality for writable broker defaults. Identical partial
+offset-only recovery remains distinct from full archive replay. No automatic deletion, full-record
+resume, global lock or production promotion is added. [Native correction and limits](../reports/kafka-restore-admission-20261203.md).
+
 ## 2026-12-03 — Bind backup visibility explicitly and give schema inventory one owner
 
 Implement the declared backup SELECT-all intent through administrator-bound, backup-only RLS

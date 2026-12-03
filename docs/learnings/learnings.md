@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## LRN-20261203-RESTORE-ADMISSION — Validate the complete batch before the first write
+
+A late group or SDK-field check can contain the final offset update while topics/earlier records
+have already changed. Admit all known fields and groups before creation, then retain native
+post-write readback. Exact record coverage is not publication order. Derive complete broker policy
+from the native owner: minimal synthetic settings omit writable defaults and cannot prove exact
+restoration. Prove original rejection, explicit correction and full native replay; retire only
+nonce-owned fixtures after custody, leaving existing application data and broker internals intact.
+
+
 ## LRN-20261203-COMPLETE-BACKUP — Inspect the complete native archive and restored inventory
 
 Fixing RLS admission exposed a stale dump scope and then multiple missing native TOC descriptors.
