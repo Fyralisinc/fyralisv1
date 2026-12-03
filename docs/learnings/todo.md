@@ -1,5 +1,15 @@
 # Explicitly deferred work
 
+## 2026-12-03 — Fresh custody and recovery-scope core checked; live reconciliation pending
+
+COMPLETED native byte/receipt audit for all 389 complete pinned captures and provider-free
+control/normalized scope-isolation correction/replay proof. No live receipt namespace/offset
+change. OPEN explicit choice on the prepared one-field/six-consumer current-log namespace, live
+native correction/current authority/restart, full historical capture dispositions/canonical
+completeness and consistent recovery qualification. Missing old broker history is not silently
+closed by scoped future processing. Stopped local DB, Think/release and 2 CPU/2 GiB are preserved.
+[Proof and exact proposal](../reports/fresh-broker-reconciliation-20261203.md).
+
 ## 2026-12-03 — Approved collaboration endpoint application completed; recovery not closed
 
 COMPLETED approved endpoint application and repeat no-op for both namespaces, superseding pending

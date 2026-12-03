@@ -1,5 +1,19 @@
 # Implementation journey
 
+## Current position — 2026-12-03 — Fresh raw custody verified; recovery-namespace core proved
+
+All 389 complete Fresh captures in the 09:50 snapshot pass native receipt/wire reconstruction and
+scoped S3 full-byte verification (49,821 bytes, zero failures). Eight raw positions hold distinct
+historical/current payloads; original broker startup already loaded offset 0 before endpoint repair.
+Cause/complete old log recovery remain unresolved. Two new native regressions plus the existing
+conflict case pass (3 distinct cases): scoped control correction/authority/acknowledgment and
+normalized canonical/handoff preservation across new coordinator instances. No live receipt scope,
+source state or offset changes. Exact one-field/six-consumer current-log recovery proposal awaits
+human choice; historical completeness is not implied. At 09:58:05 GitHub target cache is
+28,742/85,181, zero vectors; zero OOM/restarts at 09:57:52, 2 CPU/2 GiB, all 56 Think/release
+flags false. No retained test DB/copy/observer. See
+[requirement, proof, lifecycle and proposal](../reports/fresh-broker-reconciliation-20261203.md).
+
 ## Current position — 2026-12-03 — Approved endpoints recovered; Fresh receipt conflict blocks closure
 
 Applied the human-approved nine Slack/Fresh endpoint fields per namespace and replaced eight/nine
@@ -39668,3 +39682,11 @@ Fresh captures resume, but a live durable-position mismatch prevents full Eviden
 metadata audit confirms different bytes rather than treating the fence as a false positive.
 Preserve all receipts/offsets/source states and the wrapper failures/proof gap. No broker reset or
 logical identity change. [Proof and unresolved reconciliation](../reports/collaboration-transport-recovery-20261203.md)
+
+## 2026-12-03 — Verify retained Fresh custody and qualify the existing recovery-scope contract
+
+Read-only owner/config/broker metadata and all-object native checks confirm raw custody while
+retaining incompatible position history. Added control and normalized native correction/replay
+regressions; preserve original denial, canonical handoff and raw recovery pointer. No live scope
+or durable state is changed; failed diagnostic/test setup and final proof remain separate.
+[Executed proof and unapplied recovery proposal](../reports/fresh-broker-reconciliation-20261203.md)

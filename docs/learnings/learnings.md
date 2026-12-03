@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## LRN-20261203-RECOVERY-SCOPE — Verify raw custody and preserve both delivery histories
+
+A reconstructed raw message plus read_verified object bytes can establish retained custody even
+when the broker reuses positions. It cannot merge two payloads into one old offset identity.
+Qualify any explicit new receipt scope at both control and normalized owners: current authority
+and changed-byte denials remain; corrected acknowledgment, one canonical/handoff result, both
+immutable receipt histories and the first raw recovery pointer survive cold instance replay.
+The new native tests encode this core. Live use still needs an explicit recovery decision and
+actual current-broker proof; it is separate from complete historical restoration.
+
 ## LRN-20261203-TRANSPORT-CONTINUITY — Original physical identity is not delivery continuity
 
 Original Kafka container/mount/cluster IDs and a Ready snapshot can coexist with different bytes

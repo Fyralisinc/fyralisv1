@@ -573,6 +573,121 @@ def test_non_evidence_delivery_position_conflict_fails_closed(connection_factory
         )
 
 
+def test_explicit_recovery_namespace_preserves_history_and_current_authority(
+    postgres_database_url: str, connection_factory
+) -> None:
+    """An operator-selected namespace is isolation, never an authority override."""
+    historical = (
+        b'{"capture_id":"old","reason":"no_change","resource_id":"installation/a",'
+        b'"revision_key":"r0","schema_version":"jira-resource-normalization-control-v1",'
+        b'"source_item_key":"installation/a"}'
+    )
+    current = historical.replace(b'"old"', b'"new"').replace(b'"r0"', b'"r1"')
+    corrected = current.replace(b'"new"', b'"corrected"').replace(b'"r1"', b'"r2"')
+    store = PostgresPipelineDeliveryStore(connection_factory, clock=lambda: NOW)
+    store.complete_control(
+        _delivery(historical, stage="control", offset=0),
+        cluster_id="retained-history",
+        schema_version="jira-resource-normalization-control-v1",
+    )
+    registry = StaticEvidenceCapabilityRegistry(
+        (
+            EvidenceCapabilityRegistrationV1(
+                source="jira",
+                accepted_normalizer_version="jira-normalizer-v1",
+                authority_loader=lambda _assertion: pytest.fail("control is not Evidence"),
+                descriptor_loader=lambda _authority_value: pytest.fail("no descriptor write"),
+                coordinator=lambda *_args: pytest.fail("no canonical publication"),
+            ),
+        )
+    )
+    authorized = False
+    checked: list[bytes] = []
+
+    def authorize(payload: bytes) -> None:
+        checked.append(payload)
+        if not authorized:
+            raise PermissionError("current source authority denied")
+
+    def process(payload: bytes, offset: int, namespace: str):
+        consumer = FakeConsumer([_delivery(payload, stage="control", offset=offset)])
+        worker = EvidenceCoordinatorWorker(
+            consumer=consumer,
+            registry=registry,
+            non_evidence_store=PostgresPipelineDeliveryStore(connection_factory, clock=lambda: NOW),
+            cluster_id=namespace,
+            control_handlers={"jira": authorize},
+        )
+        return worker, consumer
+
+    # The original mistaken scope fails closed without acknowledging the changed bytes.
+    worker, consumer = process(current, 0, "retained-history")
+    with pytest.raises(ValueError, match="different payload or outcome"):
+        worker.process_one()
+    assert consumer.commits == []
+
+    # A new namespace still checks current authority and durably quarantines denial.
+    worker, consumer = process(current, 0, "reviewed-recovery")
+    denied = worker.process_one()
+    assert denied is not None and denied.outcome == "QUARANTINED"
+    assert denied.reason == "source_control_authority_denied"
+    assert [r.outcome for r in consumer.commits] == ["QUARANTINED"]
+
+    # Explicit correction arrives as a new record; the denied receipt is never rewritten.
+    authorized = True
+    for _ in range(2):
+        worker, consumer = process(corrected, 1, "reviewed-recovery")
+        accepted = worker.process_one()
+        assert accepted is not None and accepted.outcome == "CONTROL_COMPLETE"
+        assert accepted.committed_at == NOW
+        assert consumer.commits == [
+            DurableDeliveryReceiptV1(
+                stream_name=ingestion_topic_v1("control", "jira"),
+                partition=1,
+                offset=1,
+                message_digest=hashlib.sha256(corrected).hexdigest(),
+                outcome="CONTROL_COMPLETE",
+            )
+        ]
+    assert checked == [current, current, corrected, corrected]
+
+    worker, consumer = process(current, 1, "reviewed-recovery")
+    with pytest.raises(ValueError, match="different payload or outcome"):
+        worker.process_one()
+    assert consumer.commits == []
+    with psycopg.connect(postgres_database_url) as connection:
+        rows = connection.execute(
+            "SELECT cluster_id, offset_id, payload_digest, outcome, reason, committed_at "
+            "FROM ingestion.pipeline_delivery_receipts ORDER BY cluster_id, offset_id"
+        ).fetchall()
+    assert rows == [
+        (
+            "retained-history",
+            0,
+            hashlib.sha256(historical).hexdigest(),
+            "CONTROL_COMPLETE",
+            None,
+            NOW,
+        ),
+        (
+            "reviewed-recovery",
+            0,
+            hashlib.sha256(current).hexdigest(),
+            "QUARANTINED",
+            "source_control_authority_denied",
+            NOW,
+        ),
+        (
+            "reviewed-recovery",
+            1,
+            hashlib.sha256(corrected).hexdigest(),
+            "CONTROL_COMPLETE",
+            None,
+            NOW,
+        ),
+    ]
+
+
 @pytest.mark.skipif(
     os.environ.get("FYRALIS_KAFKA_INTEGRATION") != "1",
     reason="set FYRALIS_KAFKA_INTEGRATION=1 with the disposable local broker",

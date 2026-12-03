@@ -134,3 +134,11 @@ states stay intact. Fresh acquisition resumes but native Evidence rejects differ
 retained control position. Physical broker identity matches; history reconciliation remains open.
 No receipt/offset reset or broker namespace change. [Operational proof and unresolved recovery](../reports/collaboration-transport-recovery-20261203.md).
 This does not close freshness, loss, complete recovery or production qualification.
+
+## December 3 — Fresh custody/recovery contract slice
+
+All 389 pinned complete raw captures pass full native object/receipt verification. Existing delivery
+scope isolation has control and normalized canonical/handoff correction/replay proof; original
+position fences remain. No live namespace is changed. [Exact one-field proposal and open historical recovery](../reports/fresh-broker-reconciliation-20261203.md).
+A current-log boundary, if approved, must not be described as restored historical Kafka or passed
+freshness/RPO/RTO. Full indexing and sustained memory remain separate gates.
