@@ -1642,21 +1642,21 @@ function InvoiceWorkflowText({ workflow }: { workflow: WorkflowProjection }) {
   const trialStatus = workflow.trial_work?.status;
   const stopped = trialStatus && ["failed", "cancelled", "needs_attention", "waiting"].includes(trialStatus);
   let next: string | undefined;
-  if (workflow.phase === "review") next = "Type “Run this plan” when you’re ready.";
-  else if (workflow.phase === "needs_input") next = "Reply with “Answer:” followed by the missing information.";
+  if (workflow.phase === "review") next = "Tell me to run the plan when you’re ready, or describe what you’d like to change.";
+  else if (workflow.phase === "needs_input") next = "You can answer here in Ask.";
   else if (workflow.phase === "blocked") next = workflow.message ?? "Open the workflow details to see what needs attention.";
   else if (workflow.phase === "save_review" && workflow.qualification_issue_error)
     next = workflow.qualification_issue_error;
   else if (workflow.phase === "save_review" && failed)
-    next = "Tell Ask how to correct the method for future invoices.";
+    next = "Which of these lines should the workflow leave out or include next time?";
   else if (workflow.phase === "save_review" && comparison)
-    next = "Type “Save this method for future invoices” to publish the reviewed version.";
+    next = "If this looks right, tell me to save it for next time.";
   else if (workflow.phase === "save_review" && workflow.qualification_expectation &&
     !workflow.qualification_status)
-    next = "Type “Rerun validation” to use your original expectation.";
+    next = "Ask me to try the second invoice again. I’ll keep the result you confirmed.";
   else if (workflow.phase === "save_review" && !workflow.qualification_status)
-    next = "Name a different invoice to validate. For example, type “Validate on invoice 1042.”";
-  else if (workflow.phase === "drafting") next = "Type “Continue” to prepare the plan.";
+    next = "What other invoice should we try this on?";
+  else if (workflow.phase === "drafting") next = "You can ask me to continue preparing the plan.";
 
   return (
     <div aria-live="polite">
@@ -1687,7 +1687,7 @@ function InvoiceWorkflowText({ workflow }: { workflow: WorkflowProjection }) {
         </div>
       )}
       {workflow.qualification_status && ["queued", "running", "starting"].includes(workflow.qualification_status) && (
-        <p>Independent validation is running.</p>
+        <p>I’m testing the draft on the second invoice. I’ll compare the report with the result you confirmed.</p>
       )}
       {failed && comparison && (
         <div>

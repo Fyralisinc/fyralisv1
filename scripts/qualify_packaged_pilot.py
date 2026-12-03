@@ -40,8 +40,6 @@ def main():
             parser.error("Jagadamba A/B/C requires the signed browser and permission assertions")
         if (args.model_mode == "real") != (args.proof is not None):
             parser.error("Only real-model Jagadamba requires a deterministic --proof")
-        if args.journey == "jagadamba-text" and args.model_mode != "deterministic":
-            parser.error("The text-first witness uses controlled model responses")
         from tests.support.jagadamba_rehearsal import rehearse_jagadamba
 
         rehearse_jagadamba(

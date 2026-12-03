@@ -9,7 +9,10 @@ from fyralis.execution.workflow_authoring import (
     WorkflowApplicabilityReason,
     WorkflowSelection,
 )
-from fyralis.providers.workflow_authoring import WorkflowAuthoringProposal
+from fyralis.providers.workflow_authoring import (
+    InvoiceConversationIntent,
+    WorkflowAuthoringProposal,
+)
 from fyralis.semantic_loop import AnswerCall, AnswerSegment, SearchCall, SemanticTurnResponse
 from fyralis.semantic_loop.types import (
     MessageInterpretation,
@@ -226,10 +229,23 @@ def _method(rule):
 
 
 class Author:
+    def interpret_invoice_conversation(self, *, message, phase, awaiting, has_expectation):
+        scripted = {
+            "Can we try it on B?": ("validate", "B"),
+            "Next time, leave out lines that are still at the deadline. Show only lines already overdue.": (
+                "revise",
+                None,
+            ),
+            "Can we check that against the same invoice again?": ("rerun", None),
+            "Use what we saved on invoice C.": ("reuse", "C"),
+        }
+        action, invoice = scripted.get(message, ("read", None))
+        return InvoiceConversationIntent(action=action, invoice=invoice)
+
     def propose(self, request):
         message = request.employee_message or ""
         rule = "all_positive"
-        if "strictly after" in message:
+        if "strictly after" in message or "already overdue" in message:
             rule = "after"
         elif "at or after" in message:
             rule = "at_or_after"
@@ -251,6 +267,10 @@ class Author:
         )
 
     def select(self, request):
+        if request.instruction.startswith(("Use what we saved", "Run the saved method on invoice")):
+            assert (
+                request.requested_outcome and "verified invoice report" in request.requested_outcome
+            )
         matches = [candidate for candidate in request.candidates if candidate.name == METHOD_NAME]
         if len(matches) != 1:
             return WorkflowSelection(status="no_applicable_method")

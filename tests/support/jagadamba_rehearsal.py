@@ -137,7 +137,7 @@ def rehearse_jagadamba(root, directory, *, source, mode, proof, text_first=False
                 result["usage"] = usage
                 usage_key = "physical_model_calls" if mode == "deterministic" else "physical_calls"
                 result["evidence"]["physical_model_calls"] = usage[usage_key]
-                if mode == "deterministic" and not text_first:
+                if mode == "deterministic":
                     write_deterministic_proof(
                         directory / "g2.json", evidence=result["evidence"], **scope
                     )

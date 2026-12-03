@@ -329,12 +329,22 @@ def open_real_models(
             return invoke
 
         ask = runner("ask")
+        authoring = runner("authoring_selection")
+
+        def workflow_runner(command, prompt, workspace, timeout, environment=None, abort=None):
+            # Conversation interpretation is a real Ask contact, even though it uses
+            # the same structured adapter as workflow drafting and saved-method selection.
+            route = (workspace / "invoice-conversation-response.schema.json").is_file()
+            return (ask if route else authoring)(
+                command, prompt, workspace, timeout, environment, abort,
+            )
+
         yield RealModels(
             ask=ProductAskCliProvider(
                 config, runner=ask, tool_runner=ask, stage_preflight=calls.stage_preflight
             ),
             work=CodexWorkModel(config, runner=runner("work_A")),
-            author=CodexWorkflowAuthoringModel(config, runner=runner("authoring_selection")),
+            author=CodexWorkflowAuthoringModel(config, runner=workflow_runner),
             usage=calls.budget.snapshot,
             verified_usage=lambda: _verified_usage(receipt_dir, calls.budget.snapshot()),
         )

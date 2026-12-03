@@ -38515,3 +38515,11 @@ The installed text and review-control journeys passed on `jagadamba-text-7836602
 ## 2026-12-02 — Keep incomplete invoice validation in Ask
 
 Reproduced the local browser failure with “Validate on invoice”. That instruction now asks for the missing invoice ID and preserves the finished A trial. The witness continues from the clarification through B’s comparison and correction, publication and exact-version reuse on C. [Witness](../../tests/support/jagadamba_text_browser.py)
+
+## 2026-12-02 — Guide the second-invoice test and carry the saved result into Ask
+
+Reproduced the signed-browser failure where a question about trying B went to ordinary Q&A. Ask now interprets the request against the active workflow, reads the ERP revision at the verified cutoff, and asks for confirmation before issuing the separate Work trial. The exact expectation survives reload and is reused after the owner corrects the method. The verification test protects the published ID and version independently of its generated title. A real rehearsal through publication exposed a referential request that the selector could not resolve on C. Ask now supplies the invoice report outcome when the employee requests reuse. [Installed browser witness](../../tests/support/jagadamba_text_browser.py)
+
+The static consolidation gate passed. All 66 cases for the affected Ask witnesses passed. Provider classification passed. Two associated Learning input-limit cases also failed on the unchanged base.
+
+The sealed local build `jagadamba-guided-local-r5` passed both guided A/B/C browser journeys and the existing review-control journey. The real run used 44 settled model calls and selected the published version on C from “Use what we saved on invoice C.” The verified report contained C’s 0.25 t overdue line and its original receipt. All three runs used simulated data. Customer testing and rollout remain on hold.

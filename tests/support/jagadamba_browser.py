@@ -407,6 +407,7 @@ class InvoiceJourney:
         assert reviewed_a["draft"]["digest"] != corrected_a["draft"]["digest"]
         assert next(item for item in self.list_invoices() if item["key"] == a["key"]) == a
         self.approve("rerun-a-corrected", "a-reviewed")
+        self.phase("read-corrected-a", [{**click("Refresh method"), "within": ".workflow-review"}])
         corrected_b = self.command(
             "rerun-b-preserved-expectation", "qualify_case", "Rerun independent case"
         )

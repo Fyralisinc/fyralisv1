@@ -4,6 +4,10 @@
 
 Type the instruction and show the verified outcome in the same conversation. Bind changes to the reviewed workflow and current signed role, and reserve the independent expectation for the verifier. Keep native workflow details available alongside the text path. [Pilot acceptance](../plans/jagadamba-steel-pilot-20261202.md#required-before-onboarding--create-and-reuse-a-workflow-through-ask)
 
+## 2026-12-02 — Confirm a suggested invoice result in Ask
+
+Ask interprets conversational follow-ups against the active invoice workflow. For a second invoice, it reads the authorized ERP revision at the first report’s cutoff and shows overdue lines and lines at the deadline. The owner confirms the proposed result in a reply tied to that invoice and review. Work sees its case inputs and executes the reviewed method. The independent verifier holds the expectation and retains it through correction and retry. Publication still requires an explicit owner instruction and a passing comparison. For reuse, Ask supplies the verified invoice report as the requested outcome. The existing selector evaluates only authorized method versions. [Pilot acceptance](../plans/jagadamba-steel-pilot-20261202.md#required-before-onboarding--create-and-reuse-a-workflow-through-ask)
+
 ## 2026-12-02 — Default Jagadamba staging to accelerated simulation
 
 Advance the application clock in six-hour steps while the installed app serves signed traffic, imports ERP revisions and restores checkpoints. Measure requests, refresh and restores with real elapsed time. Simulation and continuous uptime have distinct verdicts. [Staging runbook](../runbooks/jagadamba-synthetic-staging.md)

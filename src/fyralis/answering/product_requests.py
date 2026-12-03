@@ -236,6 +236,27 @@ class PostgresProductRequests:
         # One transaction: a host loss can never turn a native view into a model request.
         return self.submit(request,digest,None,control=control)
 
+    def replace_invoice_workflow_turn(
+        self, principal: PrincipalContext, row: dict[str, Any], turn: dict[str, Any]
+    ) -> bool:
+        """Claim an admitted interpretation or seal its single typed result."""
+        with self._connect() as c:
+            updated = c.execute(
+                """
+                UPDATE semantic_runs.product_ask_requests
+                SET control_request=%s::jsonb,updated_at=clock_timestamp()
+                WHERE tenant_id=%s AND request_id=%s AND principal_digest=%s
+                  AND body_digest=%s AND control_request=%s::jsonb
+                """,
+                (
+                    json.dumps({"invoice_workflow_turn": turn}),
+                    str(principal.tenant_id), row["request_id"],
+                    gap_principal_digest(principal), row["body_digest"],
+                    json.dumps(row["control_request"]),
+                ),
+            )
+            return updated.rowcount == 1
+
     def cancelled(self, principal: PrincipalContext, request_id: str) -> bool:
         with self._connect() as c:
             return bool(

@@ -37233,7 +37233,7 @@
             },
             {
               "path": "src/fyralis/answering/product_requests.py",
-              "sha256": "4cb2c54198f5031a471d4ca418995f6bb4237061b1aff68ea7fc325d924b6129",
+              "sha256": "00cfef894d197e69bf4f636e535332b7733d38df45efcedd10409bb9329a8358",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -37244,7 +37244,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -37327,7 +37327,7 @@
             },
             {
               "path": "src/fyralis/answering/product_requests.py",
-              "sha256": "4cb2c54198f5031a471d4ca418995f6bb4237061b1aff68ea7fc325d924b6129",
+              "sha256": "00cfef894d197e69bf4f636e535332b7733d38df45efcedd10409bb9329a8358",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -37338,7 +37338,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -37458,7 +37458,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -37523,7 +37523,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -37589,7 +37589,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -37651,7 +37651,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -37817,7 +37817,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -37955,7 +37955,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -38088,7 +38088,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -38249,7 +38249,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -38389,7 +38389,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -38548,7 +38548,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -38701,7 +38701,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -38841,7 +38841,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -38966,7 +38966,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -39103,7 +39103,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -39245,7 +39245,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -39370,7 +39370,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -40156,7 +40156,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -40250,7 +40250,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -40343,7 +40343,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -40437,7 +40437,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -40527,7 +40527,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -40618,7 +40618,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -40709,7 +40709,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -40798,7 +40798,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -40889,7 +40889,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -40981,7 +40981,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -41074,7 +41074,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -41172,7 +41172,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -41261,7 +41261,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -41351,7 +41351,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -41440,7 +41440,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -41532,7 +41532,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -41627,7 +41627,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -41720,7 +41720,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -41822,7 +41822,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -41922,7 +41922,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -42034,7 +42034,7 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -43610,13 +43610,13 @@
             },
             {
               "path": "src/fyralis/answering/product_requests.py",
-              "sha256": "4cb2c54198f5031a471d4ca418995f6bb4237061b1aff68ea7fc325d924b6129",
+              "sha256": "00cfef894d197e69bf4f636e535332b7733d38df45efcedd10409bb9329a8358",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
@@ -43661,13 +43661,13 @@
             },
             {
               "path": "src/fyralis/answering/product_requests.py",
-              "sha256": "4cb2c54198f5031a471d4ca418995f6bb4237061b1aff68ea7fc325d924b6129",
+              "sha256": "00cfef894d197e69bf4f636e535332b7733d38df45efcedd10409bb9329a8358",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             }
@@ -43698,13 +43698,13 @@
             },
             {
               "path": "src/fyralis/answering/product_requests.py",
-              "sha256": "4cb2c54198f5031a471d4ca418995f6bb4237061b1aff68ea7fc325d924b6129",
+              "sha256": "00cfef894d197e69bf4f636e535332b7733d38df45efcedd10409bb9329a8358",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             }
@@ -43734,13 +43734,13 @@
             },
             {
               "path": "src/fyralis/answering/product_requests.py",
-              "sha256": "4cb2c54198f5031a471d4ca418995f6bb4237061b1aff68ea7fc325d924b6129",
+              "sha256": "00cfef894d197e69bf4f636e535332b7733d38df45efcedd10409bb9329a8358",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "f9fe420a3beae70d7ff89a2d39fab877b264fef05f83878efbf26ee48fc54ff9",
+              "sha256": "c075d6c6cf6d858c97875e8887ada942d7e62263d5e845dae2dadde3ca4cb684",
               "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             }
@@ -44697,7 +44697,7 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "07c593d92b99da4e253784f8c9ba4c6739629c8e9303651c5c49034fecfbd85c",
+              "sha256": "cc870944f89a957539dfae01ac7bead28bc4d10978773385e58ceded61de0f95",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
               "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
             },
@@ -44787,7 +44787,7 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "07c593d92b99da4e253784f8c9ba4c6739629c8e9303651c5c49034fecfbd85c",
+              "sha256": "cc870944f89a957539dfae01ac7bead28bc4d10978773385e58ceded61de0f95",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
               "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
             },
@@ -44874,7 +44874,7 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "07c593d92b99da4e253784f8c9ba4c6739629c8e9303651c5c49034fecfbd85c",
+              "sha256": "cc870944f89a957539dfae01ac7bead28bc4d10978773385e58ceded61de0f95",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
               "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
             },
@@ -44958,7 +44958,7 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "07c593d92b99da4e253784f8c9ba4c6739629c8e9303651c5c49034fecfbd85c",
+              "sha256": "cc870944f89a957539dfae01ac7bead28bc4d10978773385e58ceded61de0f95",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
               "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
             },
@@ -45043,7 +45043,7 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "07c593d92b99da4e253784f8c9ba4c6739629c8e9303651c5c49034fecfbd85c",
+              "sha256": "cc870944f89a957539dfae01ac7bead28bc4d10978773385e58ceded61de0f95",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
               "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
             },
@@ -45126,7 +45126,7 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "07c593d92b99da4e253784f8c9ba4c6739629c8e9303651c5c49034fecfbd85c",
+              "sha256": "cc870944f89a957539dfae01ac7bead28bc4d10978773385e58ceded61de0f95",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
               "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
             },
@@ -45210,7 +45210,7 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "07c593d92b99da4e253784f8c9ba4c6739629c8e9303651c5c49034fecfbd85c",
+              "sha256": "cc870944f89a957539dfae01ac7bead28bc4d10978773385e58ceded61de0f95",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
               "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
             },
@@ -45293,7 +45293,7 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "07c593d92b99da4e253784f8c9ba4c6739629c8e9303651c5c49034fecfbd85c",
+              "sha256": "cc870944f89a957539dfae01ac7bead28bc4d10978773385e58ceded61de0f95",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
               "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
             },
@@ -45383,7 +45383,7 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "07c593d92b99da4e253784f8c9ba4c6739629c8e9303651c5c49034fecfbd85c",
+              "sha256": "cc870944f89a957539dfae01ac7bead28bc4d10978773385e58ceded61de0f95",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
               "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
             },
@@ -45420,7 +45420,7 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "07c593d92b99da4e253784f8c9ba4c6739629c8e9303651c5c49034fecfbd85c",
+              "sha256": "cc870944f89a957539dfae01ac7bead28bc4d10978773385e58ceded61de0f95",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
               "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
             },
@@ -45451,7 +45451,7 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "07c593d92b99da4e253784f8c9ba4c6739629c8e9303651c5c49034fecfbd85c",
+              "sha256": "cc870944f89a957539dfae01ac7bead28bc4d10978773385e58ceded61de0f95",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
               "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
             },
@@ -45486,7 +45486,7 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "07c593d92b99da4e253784f8c9ba4c6739629c8e9303651c5c49034fecfbd85c",
+              "sha256": "cc870944f89a957539dfae01ac7bead28bc4d10978773385e58ceded61de0f95",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
               "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
             },
@@ -46440,7 +46440,7 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "07c593d92b99da4e253784f8c9ba4c6739629c8e9303651c5c49034fecfbd85c",
+              "sha256": "cc870944f89a957539dfae01ac7bead28bc4d10978773385e58ceded61de0f95",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
               "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
             },
@@ -46488,7 +46488,7 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "07c593d92b99da4e253784f8c9ba4c6739629c8e9303651c5c49034fecfbd85c",
+              "sha256": "cc870944f89a957539dfae01ac7bead28bc4d10978773385e58ceded61de0f95",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
               "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
             },
@@ -46537,7 +46537,7 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "07c593d92b99da4e253784f8c9ba4c6739629c8e9303651c5c49034fecfbd85c",
+              "sha256": "cc870944f89a957539dfae01ac7bead28bc4d10978773385e58ceded61de0f95",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
               "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
             },
@@ -46585,7 +46585,7 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "07c593d92b99da4e253784f8c9ba4c6739629c8e9303651c5c49034fecfbd85c",
+              "sha256": "cc870944f89a957539dfae01ac7bead28bc4d10978773385e58ceded61de0f95",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
               "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
             },
@@ -46632,7 +46632,7 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "07c593d92b99da4e253784f8c9ba4c6739629c8e9303651c5c49034fecfbd85c",
+              "sha256": "cc870944f89a957539dfae01ac7bead28bc4d10978773385e58ceded61de0f95",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
               "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
             },
@@ -46683,7 +46683,7 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "07c593d92b99da4e253784f8c9ba4c6739629c8e9303651c5c49034fecfbd85c",
+              "sha256": "cc870944f89a957539dfae01ac7bead28bc4d10978773385e58ceded61de0f95",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
               "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
             },
@@ -46732,7 +46732,7 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "07c593d92b99da4e253784f8c9ba4c6739629c8e9303651c5c49034fecfbd85c",
+              "sha256": "cc870944f89a957539dfae01ac7bead28bc4d10978773385e58ceded61de0f95",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
               "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
             },

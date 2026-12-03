@@ -1,8 +1,8 @@
 # Current implementation context
 
-## 2026-12-02 — Text-first Jagadamba invoice workflows
+## 2026-12-02 — Guided Jagadamba invoice workflows
 
-The pilot owner can draft, run, correct, independently validate, publish and reuse an invoice workflow from the Ask composer. The conversation shows verified rows and the original ERP export. An incomplete validation request asks for the invoice ID before starting another case. The text interaction uses the same workflow authority, review digest and private expectation as the detailed controls. The installed browser witness uses controlled model responses. [Pilot acceptance](../plans/jagadamba-steel-pilot-20261202.md#required-before-onboarding--create-and-reuse-a-workflow-through-ask)
+The pilot owner can draft, run, correct, validate, save and reuse an invoice workflow from Ask. A request such as “Can we try it on B?” resolves the active workflow and reads the authorized ERP export. Ask explains what is overdue and what is at the deadline, then waits for confirmation. Confirmation survives a browser reload and stays tied to the exact invoice revision, cutoff and review. Work tests the draft. The independent verifier compares it with the confirmed result and retains that expectation through correction. Ask shows the comparison and requires an explicit instruction to save a passing method. [Pilot acceptance](../plans/jagadamba-steel-pilot-20261202.md#required-before-onboarding--create-and-reuse-a-workflow-through-ask)
 
 ## 2026-12-02 — Jagadamba accelerated staging passed
 

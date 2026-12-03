@@ -49,6 +49,7 @@ from fyralis.product.private_writing import (
 from fyralis.product.questions import ProductQuestionCoordinator
 from fyralis.product.work_assignments import AssignmentDetail, read_assignment
 from fyralis.product.work_intent import assessment_only
+from fyralis.providers.codex_transport import CodexCliProviderError
 from fyralis.semantic_loop import (
     AssignmentQuestionContext,
     SemanticExecutionConfig,
@@ -1165,8 +1166,10 @@ class ProductAskHttpApp:
                 return None
             if existing["body_digest"] != digest:
                 raise ProductRequestConflict("Request ID already belongs to a different question")
-            return self._invoice_workflow_reply(principal, existing, execute=True)
+            if raw_turn["kind"] != "route":
+                return self._invoice_workflow_reply(principal, existing, execute=True)
         basis = ask.invoice_workflow_basis
+        previous = None
         if basis is not None:
             thread = store.thread(principal, ask.thread_id)
             for item in reversed(thread["request_ids"]):
@@ -1177,8 +1180,15 @@ class ProductAskHttpApp:
                     break
             else:
                 raise PermissionError("The reviewed invoice workflow is outside this conversation")
+            if ask.parent_request_id and ask.parent_request_id in thread["request_ids"]:
+                parent = store.read(principal, ask.parent_request_id)
+                raw_parent = (parent.get("control_request") or {}).get("invoice_workflow_turn")
+                if raw_parent and raw_parent.get("workflow_id") == basis.authoring_id:
+                    previous = InvoiceWorkflowTurn.model_validate_json(json.dumps(raw_parent))
         try:
-            turn = plan_invoice_workflow(service, principal, ask.message_text, request_id, basis)
+            turn = plan_invoice_workflow(
+                service, principal, ask.message_text, request_id, basis, previous,
+            )
         except ValueError as error:
             turn = InvoiceWorkflowTurn(
                 workflow_id=basis.authoring_id if basis else None, message=str(error),
@@ -1194,6 +1204,38 @@ class ProductAskHttpApp:
             parent_request_id=ask.parent_request_id,
         )
         row = store.record_control(request, digest, {"invoice_workflow_turn": turn.model_dump(mode="json")})
+        admitted = InvoiceWorkflowTurn.model_validate_json(
+            json.dumps(row["control_request"]["invoice_workflow_turn"])
+        )
+        if admitted.kind == "route":
+            routing = admitted.model_copy(update={"kind": "routing"})
+            if store.replace_invoice_workflow_turn(principal, row, routing.model_dump(mode="json")):
+                claimed = store.read(principal, request_id)
+                try:
+                    current = service.read(principal, basis.authoring_id) if basis else None
+                    awaiting = None
+                    if previous and previous.preview:
+                        awaiting = "expectation"
+                    elif previous and previous.awaiting_invoice:
+                        awaiting = "invoice"
+                    intent = service.model.interpret_invoice_conversation(
+                        message=ask.message_text, phase=current["phase"] if current else None,
+                        awaiting=awaiting,
+                        has_expectation=bool(current and current["qualification_expectation"]),
+                    )
+                    result = plan_invoice_workflow(
+                        service, principal, ask.message_text, request_id, basis, previous, intent,
+                    )
+                    assert result is not None and result.kind not in {"route", "routing"}
+                except (AuthoringConflict, ValueError) as error:
+                    result = InvoiceWorkflowTurn(workflow_id=admitted.workflow_id, message=str(error))
+                except (CodexCliProviderError, PermissionError):
+                    result = InvoiceWorkflowTurn(
+                        workflow_id=admitted.workflow_id,
+                        message="I couldn't finish interpreting that workflow request. Send it again to retry.",
+                    )
+                store.replace_invoice_workflow_turn(principal, claimed, result.model_dump(mode="json"))
+            row = store.read(principal, request_id)
         return self._invoice_workflow_reply(principal, row, execute=True)
 
     def _invoice_workflow_reply(
@@ -1202,9 +1244,13 @@ class ProductAskHttpApp:
         service = self._invoice_workflows
         if service is None:
             raise PermissionError("The saved invoice workflow is unavailable")
-        turn = InvoiceWorkflowTurn.model_validate(row["control_request"]["invoice_workflow_turn"])
+        turn = InvoiceWorkflowTurn.model_validate_json(
+            json.dumps(row["control_request"]["invoice_workflow_turn"])
+        )
         request = row["question_request"]
         message = turn.message
+        if turn.kind in {"route", "routing"}:
+            message = "This workflow request has no completed reply yet. If it stopped, send it again."
         workflow = None
         if turn.workflow_id:
             if execute:
@@ -1233,6 +1279,10 @@ class ProductAskHttpApp:
                     message = "Your current role cannot perform that invoice workflow action."
             try:
                 workflow = service.read(principal, turn.workflow_id)
+                if turn.preview is not None:
+                    if not workflow["can_promote"]:
+                        raise PermissionError("The independent expectation is unavailable")
+                    service.host.artifacts.manifest(principal, turn.preview.invoice)
             except AuthoringNotFound:
                 message = message or "The workflow instruction has no completed receipt. Reopen or submit it again."
             except PermissionError:

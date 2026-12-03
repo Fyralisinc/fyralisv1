@@ -215,7 +215,7 @@
     "workflow_authoring": {
       "status": "supported_optional",
       "owner": "company Work installation maintainers",
-      "description": "Explicit workflow draft proposal/selection when a reviewed Work installation supplies the authoring model; no execution or trial approval. Disabled in the retained Learning pilot.",
+      "description": "Workflow proposal, saved-method selection and Jagadamba Ask intent interpretation when a reviewed Work installation supplies the authoring model. The host owns approval and execution. Disabled in the retained Learning pilot.",
       "methods": [],
       "proof": [
         "tests/providers/test_workflow_authoring.py",
@@ -271,6 +271,7 @@
     "CompanyTrialProvider.reconcile_identity_batch": "embeddings_and_wrappers",
     "CompanyTrialProvider.rebased_identity_turn": "embeddings_and_wrappers",
     "CodexWorkflowAuthoringModel.select": "workflow_authoring",
+    "CodexWorkflowAuthoringModel.interpret_invoice_conversation": "workflow_authoring",
     "CodexWorkflowAuthoringModel.propose": "workflow_authoring",
     "CodexWorkflowAuthoringModel.bind": "workflow_authoring",
     "QualifiedPursuitTransport.models": "qualified_pursuit_transport"
