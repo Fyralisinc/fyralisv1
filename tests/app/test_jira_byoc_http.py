@@ -1,6 +1,10 @@
 import hashlib
 import json
+import subprocess
+import sys
 import threading
+from contextlib import contextmanager
+from dataclasses import asdict
 from datetime import UTC, datetime
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
@@ -235,6 +239,52 @@ def test_cold_enrollment_reassignment_and_backup_restore_are_fenced(live, tmp_pa
     copy = backup / "state.db"
     copy.write_bytes(path.read_bytes())
     copy.chmod(0o600)
+    # Run the real offline maintenance entrypoint in fresh processes. It must not contact a
+    # provider or start a listener; this operates only on the synthetic encrypted copy.
+    for name, content in (("key", key), ("client-secret", b"synthetic-client-secret")):
+        target = backup / name
+        target.write_bytes(content)
+        target.chmod(0o600)
+    configuration = backup / "config.json"
+    configuration.write_text(
+        json.dumps(
+            {
+                "origin": "https://broker.example",
+                "client_id": "synthetic-client",
+                "client_secret_file": str(backup / "client-secret"),
+                "encryption_key_file": str(backup / "key"),
+                "state_path": str(copy),
+                "enrollments": [asdict(enroll())],
+            }
+        )
+    )
+    configuration.chmod(0o600)
+    offline = """
+import socket
+def forbidden(*args, **kwargs):
+    raise AssertionError('offline restore fencing must neither connect nor listen')
+socket.socket.connect = forbidden
+socket.socket.connect_ex = forbidden
+socket.socket.bind = forbidden
+from fyralis.app.jira_byoc_service import main
+main()
+"""
+    for _ in range(2):
+        maintenance = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                offline,
+                "--config",
+                str(configuration),
+                "--fence-restored-state",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        assert maintenance.returncode == 0, maintenance.stderr
+        assert "Restored Jira grants fenced" in maintenance.stdout
     restored = JiraByocBroker(
         store=EncryptedJiraBrokerStore(copy, encryption_key=key),
         provider=provider,
@@ -247,6 +297,70 @@ def test_cold_enrollment_reassignment_and_backup_restore_are_fenced(live, tmp_pa
     with pytest.raises(JiraBrokerError, match="stale_generation"):
         restored.token(enroll(), generation=1, grant_id=payload["grant_id"], known_revision=1)
     assert provider.rotations == 0
+
+    @contextmanager
+    def serving(broker):
+        server = jira_broker_http_server(JiraBrokerHttpApp(broker), ("127.0.0.1", 0))
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            yield f"http://127.0.0.1:{server.server_port}"
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join()
+
+    def successor_client(base, generation):
+        return JiraBrokerOAuthCoordinatorV1(
+            configuration=JiraByocBrokerConfigV1.model_validate_json(
+                json.dumps(
+                    {
+                        "base_url": base,
+                        "deployment_id": "qa",
+                        "credential_reference": {"variable_name": "TEST_BROKER_CREDENTIAL"},
+                    }
+                )
+            ),
+            credential=lambda: CREDENTIAL,
+            tenant_id="tenant-qa",
+            connector_id="jira-qa",
+            generation=generation,
+            origin="https://byoc.example",
+            states=MemorySourceOAuthStateStoreV1(),
+            clock=FrozenClock(datetime.fromtimestamp(1000, UTC)),
+        )
+
+    with serving(restored) as recovered_base:
+        old = successor_client(recovered_base, 1)
+        with pytest.raises(JiraOAuthError, match="fresh authorization"):
+            old.refresh(grant.token_bundle)
+        with pytest.raises(JiraOAuthError, match="fresh authorization"):
+            old.begin()
+        assert provider.exchanges == 1 and provider.rotations == 0
+        successor = successor_client(recovered_base, 2)
+        corrected = authorize(successor, recovered_base)
+        corrected_payload = json.loads(corrected.token_bundle.get_secret_value())
+        assert corrected_payload["installation_generation"] == 2
+        assert corrected_payload["grant_id"] != payload["grant_id"]
+        assert "refresh_token" not in corrected_payload
+        assert successor.discover_sites(corrected.token_bundle)[0].cloud_id == "site-a"
+        refreshed = successor.refresh(corrected.token_bundle)
+        assert json.loads(refreshed.get_secret_value())["revision"] == 2
+        assert provider.exchanges == 2 and provider.rotations == 1
+    cold = JiraByocBroker(
+        store=EncryptedJiraBrokerStore(copy, encryption_key=key),
+        provider=provider,
+        enrollments=(enroll(),),
+        now=lambda: 1000.0,
+    )
+    with serving(cold) as cold_base:
+        successor = successor_client(cold_base, 2)
+        assert successor.refresh(corrected.token_bundle) == refreshed
+        assert successor.discover_sites(refreshed)[0].cloud_id == "site-a"
+        with pytest.raises(JiraOAuthError, match="fresh authorization"):
+            successor_client(cold_base, 1).refresh(grant.token_bundle)
+        assert provider.exchanges == 2 and provider.rotations == 1
+    assert b"PRIVATE-REFRESH" not in copy.read_bytes() and b"access-" not in copy.read_bytes()
 
 
 def test_successful_provider_rotation_with_failed_store_commit_requires_reauthorization(live):

@@ -1,5 +1,17 @@
 # Implementation journey
 
+## Current position — 2026-12-03 — Jira restored-grant successor and cold recovery qualified
+
+Existing broker recovery now has positive provider-free native proof: fresh-process offline CLI
+fencing with networking/listeners blocked, actionable old-generation denial, explicit generation-2
+HTTP authorization/refresh and reopened-store/server retry without another rotation. One scoped
+case passes; original enrollment/stale/refresh guards remain. No runtime code, source/grant or
+deployment changes; fake provider only. Compact proof retained and both owned SQLite/key/config
+fixtures retired. At15:15:42 GitHub cache is48,590/85,181, zero vectors; zero OOM/restarts observed
+at15:15:31, unchanged2CPU/2GiB and all56 Think/release flags false. Coordinated source/credential
+recovery, real provider lifecycle, full indexing and production/RPO/RTO gates remain open.
+[Requirement, actual native proof and limits](../reports/jira-restored-successor-20261203.md).
+
 ## Current position — 2026-12-03 — Kafka restore admission and native correction pass
 
 Known archive/topology/group failures now reject before fresh-topic creation or publication.
@@ -39825,3 +39837,10 @@ before creation/publication. Original regression fails, corrected native request
 all record and offset semantics preserved. Complete native policy capture corrects the initial
 fixture; exact guards stay intact. All owned topics/groups absent, failed evidence retained. No
 source/runtime/resource change. [Executed scope and remaining recovery](../reports/kafka-restore-admission-20261203.md).
+
+## 2026-12-03 — Prove corrected Jira authorization after offline restore fencing
+
+Strengthened the existing restored-enrollment test through real CLI maintenance and full native
+HTTP successor/restart, using a fake provider. No runtime repair or new contract was needed.
+Compact receipt custody and owned synthetic-store/key retirement pass. No real reconnection or
+provider call. [Exact proof and remaining scope](../reports/jira-restored-successor-20261203.md).

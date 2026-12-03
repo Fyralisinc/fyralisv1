@@ -199,3 +199,14 @@ No runtime/resource/source change. Full coordinated recovery/stale authority/his
 RPO/RTO and GitHub publication/read/restart stay OPEN. At15:06:19 target cache is48,118/85,181,
 zero vectors, fixed2CPU/2GiB and Think/release disabled.
 [Requirement, native proof and narrow limits](../reports/kafka-restore-admission-20261203.md).
+
+## December 3 — Jira restored-grant corrected successor proof
+
+The existing broker fence now has provider-free native success proof beyond rejection: fresh-
+process offline CLI with connect/bind blocked, explicit generation-2 HTTP authorization/refresh,
+reopened encrypted store/server, cached retry and old-generation denial. One scoped case passes;
+no application/runtime/grant/source change. Compact receipts retained, all owned SQLite/key/config
+fixtures retired. This does not qualify real consent/revocation or coordinated source restoration.
+At15:15:42 GitHub target cache48,590/85,181, zero vectors, unchanged limits/disabled Think/release;
+full indexing and production recovery/RPO/RTO remain OPEN.
+[Executed proof and limits](../reports/jira-restored-successor-20261203.md).

@@ -1,5 +1,16 @@
 # Explicitly deferred work
 
+## 2026-12-03 — Jira broker restore correction qualified; coordinated source restore still open
+
+COMPLETED the denial-only proof gap for the existing Jira broker maintenance path: actual offline
+CLI, native corrected successor consent/lease/refresh and reopened-store HTTP replay pass with
+fake provider and zero real provider calls. All original guards retained; no runtime behavior or
+live grant/source/deployment change. Both owned synthetic SQLite stores/key/config fixtures retire
+after compact custody; no owned copy remains. OPEN real provider/revoked bearer behavior,
+coordinated PostgreSQL/S3/Kafka/key/credential/source projection restore and other connectors,
+representative history/retention/RPO/RTO, exact rollout and full GitHub publication/read/restart.
+[Scope and evidence](../reports/jira-restored-successor-20261203.md).
+
 ## 2026-12-03 — Kafka restore admission core completed; coordinated recovery still open
 
 COMPLETED known pre-mutation archive/topology/group admission, positive native correction and
