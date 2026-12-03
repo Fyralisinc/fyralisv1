@@ -446,6 +446,110 @@ def test_deployment_database_roles_are_non_owner_and_fail_closed() -> None:
 
             with psycopg.connect(
                 database_url,
+                user=roles["code-index"],
+                password=passwords["code-index"],
+                autocommit=True,
+            ) as code:
+                assert code.execute("SHOW search_path").fetchone()[0] == "pg_catalog, public"
+                assert code.execute(
+                    "SELECT has_schema_privilege(current_user, 'public', 'CREATE')"
+                ).fetchone() == (False,)
+                code.execute("SELECT set_config('fyralis.tenant_id', 'tenant-policy', false)")
+                vector = "[" + ",".join(["1"] * 768) + "]"
+                code.execute(
+                    """INSERT INTO retrieval.code_embedding_cache
+                       (tenant_id, embedding_model_digest, input_digest, dimensions,
+                        embedding, created_at)
+                       VALUES ('tenant-policy', %s, %s, 768, %s::public.vector, now())""",
+                    ("a" * 64, "b" * 64, vector),
+                )
+                assert code.execute(
+                    """SELECT embedding OPERATOR(public.<=>) %s::public.vector
+                       FROM retrieval.code_embedding_cache WHERE tenant_id='tenant-policy'""",
+                    (vector,),
+                ).fetchone()[0] == pytest.approx(0.0)
+                _fails(code, "CREATE TABLE public.unapproved_code_table (value integer)")
+                assert code.execute(
+                    "SELECT has_function_privilege(current_user, "
+                    "'evidence.current_native_source_authority_valid(text,text)', 'EXECUTE')"
+                ).fetchone() == (True,)
+                assert code.execute(
+                    "SELECT has_function_privilege(current_user, "
+                    "'evidence.current_grounding_evidence_visible(text,text,text,text[])', "
+                    "'EXECUTE')"
+                ).fetchone() == (False,)
+
+            # Inspect must detect exact-function drift, and applying the same approved
+            # policy must correct it without granting every function in the schema.
+            admin.execute(
+                sql.SQL(
+                    "REVOKE EXECUTE ON FUNCTION "
+                    "evidence.current_native_source_authority_valid(text,text) FROM {}"
+                ).format(sql.Identifier(roles["code-index"]))
+            )
+            assert any(
+                "code-index function privilege mismatch: "
+                "evidence.current_native_source_authority_valid EXECUTE" in violation
+                for violation in inspect_database_access_policy(admin, roles)
+            )
+            apply_database_access_policy(admin, roles)
+            assert inspect_database_access_policy(admin, roles) == ()
+
+            with psycopg.connect(
+                database_url,
+                user=roles["source-runtime"],
+                password=passwords["source-runtime"],
+                autocommit=True,
+            ) as status_reader:
+                for table in (
+                    "code_index_jobs",
+                    "code_index_generations",
+                    "code_repository_heads",
+                    "github_code_acquisitions",
+                    "github_code_requests",
+                ):
+                    status_reader.execute(f"SELECT count(*) FROM retrieval.{table}").fetchone()
+                _fails(status_reader, "SELECT * FROM retrieval.code_chunks")
+                _fails(status_reader, "DELETE FROM retrieval.code_index_jobs")
+
+                from fyralis.app.database_access import bind_tenant_session
+                from fyralis.app.github_installation_authority import (
+                    PostgresGitHubInstallationAuthorityStore,
+                )
+                from fyralis.connectors.runtime import PostgresAcquisitionState
+                from tests.app.test_github_installation_authority_store import (
+                    NOW,
+                    _assertion,
+                    _installation,
+                )
+                from tests.connectors.test_github_acquisition_runtime import authority
+
+                def github_connect():
+                    c = psycopg.connect(
+                        database_url,
+                        user=roles["source-runtime"],
+                        password=passwords["source-runtime"],
+                    )
+                    bind_tenant_session(c, "tenant-policy")
+                    return c
+
+                value = authority().model_copy(update={"tenant_id": "tenant-policy"})
+                PostgresAcquisitionState(github_connect).register_installation(
+                    _installation(value), now=NOW
+                )
+                PostgresGitHubInstallationAuthorityStore(github_connect).record(
+                    value, recorded_at=NOW
+                )
+                restarted = PostgresGitHubInstallationAuthorityStore(github_connect)
+                assert restarted.load(_assertion(value)) == value
+                _fails(
+                    status_reader,
+                    "UPDATE connector_runtime.github_installation_authorities "
+                    "SET authority_digest=authority_digest",
+                )
+
+            with psycopg.connect(
+                database_url,
                 user=roles["backup"],
                 password=passwords["backup"],
                 autocommit=True,

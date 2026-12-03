@@ -1,0 +1,16 @@
+{
+  "origin": "https://authorization.example.com",
+  "client_id": "REPLACE_WITH_FYRALIS_PUBLISHER_CLIENT_ID",
+  "client_secret_file": "/run/secrets/fyralis-jira/publisher-secret",
+  "encryption_key_file": "/run/secrets/fyralis-jira/encryption-key",
+  "state_path": "/var/lib/fyralis-jira-authorization/state.db",
+  "enrollments": [
+    {
+      "deployment_id": "partner-qa",
+      "tenant_id": "tenant-partner-qa",
+      "connector_id": "jira-partner-qa",
+      "callback": "https://partner-byoc.example.com/oauth/jira/callback",
+      "credential_digest": "REPLACE_WITH_SHA256_OF_GENERATED_DEPLOYMENT_CREDENTIAL"
+    }
+  ]
+}

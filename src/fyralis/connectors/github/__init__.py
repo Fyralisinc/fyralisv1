@@ -36,6 +36,7 @@ from fyralis.connectors.github.errors import (
     GitHubAccessOrExistenceUnknown,
     GitHubAcquisitionConflict,
     GitHubAcquisitionError,
+    GitHubAcquisitionUnavailable,
 )
 from fyralis.connectors.github.governed import (
     GitHubGovernedAcquisitionWorker,
@@ -99,6 +100,7 @@ __all__ = [
     "GitHubAcquisitionCheckpointV1",
     "GitHubAcquisitionConflict",
     "GitHubAcquisitionError",
+    "GitHubAcquisitionUnavailable",
     "GitHubActorKindV1",
     "GitHubActorReferenceV1",
     "GitHubAppInstallationDiscoveryConfigV1",

@@ -1,0 +1,389 @@
+{
+  "schema_version": "github-code-local-qualification-v1",
+  "recorded_at": "2026-11-20T09:24:12.192238+00:00",
+  "overall_design_partner_complete": false,
+  "onboarding_and_collaboration": "historically live-qualified; current generation2 healthy, seven deployments ready",
+  "lexical": {
+    "code_job_state": "COMPLETE",
+    "attempt_number": 4,
+    "code_counts": {
+      "code_generation_files": 4776,
+      "code_chunks": 56735,
+      "code_symbols": 15347,
+      "code_edges": 213015
+    },
+    "lexical_hits": 3,
+    "lifecycle": [
+      [
+        1,
+        "disconnected"
+      ],
+      [
+        2,
+        "healthy"
+      ]
+    ],
+    "canonical_evidence": 47,
+    "grounding_states": [
+      [
+        "READY_FOR_THINK",
+        43
+      ],
+      [
+        "ACCESS_PARKED",
+        4
+      ]
+    ],
+    "eligibility_tables": [],
+    "think_enabled": false
+  },
+  "embedding_checkpoint_recovery": {
+    "controlled_shutdown": true,
+    "progress": [
+      56735,
+      32,
+      288
+    ],
+    "peak_rss_kib": 1694620,
+    "cached_vectors": 288,
+    "native_job_state": "QUEUED",
+    "native_attempt": 3,
+    "prior_crash_reused": 32,
+    "resource_limit_bytes": 2147483648,
+    "code_role_public_usage": true,
+    "code_role_public_create": false,
+    "think_enabled": false
+  },
+  "real_model_component": {
+    "actual_model": true,
+    "provider_calls": 0,
+    "synthetic_fixture": true,
+    "production_proof": false,
+    "complete_vectors": 1,
+    "semantic_hits": 1,
+    "counts_after_replay": {
+      "code_index_generations": 1,
+      "code_chunk_embeddings": 1,
+      "code_embedding_cache": 1,
+      "code_repository_heads": 1
+    },
+    "peak_rss_kib": 402076,
+    "think_enabled": false
+  },
+  "model_grouping": {
+    "grouping_independent": true,
+    "vectors": 2,
+    "network": "disabled"
+  },
+  "code_backup": {
+    "dump_bytes": 86628556,
+    "code_objects": 3,
+    "code_bytes": 180705280,
+    "all_backup_and_restored_object_digests_match": true,
+    "isolated_database": "fyralis_github_code_restore_20261120",
+    "isolated_bucket": "fyralis-github-code-restore-20261120",
+    "source_bucket_unchanged": true,
+    "provider_calls": 0,
+    "think_enabled": false
+  },
+  "code_restored_read": {
+    "code_counts": {
+      "code_generation_files": 4776,
+      "code_chunks": 56735,
+      "code_symbols": 15347,
+      "code_edges": 213015
+    },
+    "restored_snapshot_files": 4776,
+    "lexical_hits": 3,
+    "graph_digest": "5491eb1063578b167ddf706c6c889a8c636ced73e6f9d1007308b548298c4bfe",
+    "restored_cached_vectors": 328,
+    "nonowner_managed_secret_projection": true,
+    "canonical_insert_denied": true,
+    "provider_calls": 0,
+    "model_calls": 0,
+    "think_enabled": false,
+    "peak_rss_kib": 458404
+  },
+  "managed_code": {
+    "image": "fyralis-github-qualification:managed-code-v22",
+    "digest": "sha256:e6cafcd714bfd757dcf3cd00419f549994395dcb3055105f7f8dc83a1a750a29",
+    "replicas": 1,
+    "ready": true,
+    "jobs": [
+      [
+        "default",
+        "RUNNING",
+        8,
+        null
+      ],
+      [
+        "pull_request_head_overlay",
+        "COMPLETE",
+        1,
+        null
+      ],
+      [
+        "pull_request_head_overlay",
+        "COMPLETE",
+        1,
+        null
+      ],
+      [
+        "pull_request_head_overlay",
+        "QUEUED",
+        0,
+        null
+      ],
+      [
+        "default",
+        "COMPLETE",
+        4,
+        null
+      ]
+    ],
+    "cached_vectors": 7928,
+    "full_vector_backfill_complete": false,
+    "full_live_pr_overlay_qualified": false,
+    "visible_heads": 1,
+    "memory_observation_after_rollout_not_full_corpus_gate": {
+      "memory.current": "1801560064",
+      "memory.peak": "1802158080",
+      "memory.max": "2147483648"
+    },
+    "pod_restarts": 0
+  },
+  "other_deployment_specs_unchanged": {
+    "fyralis-fresh-onboarding": true,
+    "fyralis-slack-onboarding": true,
+    "fyralis-jira-authorization": true,
+    "local-qualification": true
+  },
+  "current_canonical_evidence": 47,
+  "grounding_states": {
+    "ACCESS_PARKED": 4,
+    "READY_FOR_THINK": 43
+  },
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "deferred": [
+    "employee access",
+    "domain/Cloudflare"
+  ],
+  "remaining": [
+    "full repository vector completion and post-fix representative handoff resource observation",
+    "exact real PR base snapshot acquisition/indexing/registration/read composition and live overlay qualification",
+    "signed target-cloud native code configuration/image/optional dependencies/pinned model packaging",
+    "production source UI least privilege and fresh human UI acceptance",
+    "target-cloud IAM/KMS/resource/monitoring/load and stale-backup revoked-authority recovery qualification"
+  ],
+  "removed_now": [
+    "isolated restore Job and projected database Secret",
+    "isolated restore database",
+    "earlier disposable memory/model component database",
+    "isolated restore bucket and its three objects",
+    "inactive one-off qualification Jobs after protected archive; failed durable attempts retained"
+  ],
+  "proof_limits": [
+    "real model component uses a synthetic fixture in disposable PostgreSQL; not real provider proof",
+    "representative real provider code corpus has completed lexical graph and partially checkpointed real vectors",
+    "current-state restore is not stale-backup revocation recovery",
+    "development kind images are not signed target-cloud artifacts",
+    "native UI fixture authentication/rendering is not a human deployed browser onboarding run",
+    "local deployed UI retains legacy administrative DB credential; metadata-only role is a separate applied-policy proof",
+    "two complete real PR lexical heads are not active overlays; all five exact bases mismatch current indexed default",
+    "post-v22 memory sample is during rebuild, not a full vector corpus/handoff capacity gate"
+  ],
+  "prior_managed_v15_receipt": {
+    "image": "fyralis-github-qualification:managed-code-v15",
+    "digest": "sha256:2834ab2b55565a02854442b8613acb04b2e8d7d672260338b6f2a1fed3de2e67",
+    "replicas": 1,
+    "ready": true,
+    "jobs": [
+      [
+        "default",
+        "COMPLETE",
+        4,
+        null
+      ],
+      [
+        "default",
+        "RUNNING",
+        4,
+        null
+      ],
+      [
+        "pull_request_head_overlay",
+        "QUEUED",
+        0,
+        null
+      ]
+    ],
+    "cached_vectors": 760,
+    "full_vector_backfill_complete": false,
+    "full_live_pr_overlay_qualified": false,
+    "memory_current_bytes": 1833951232,
+    "memory_peak_bytes": 1834668032,
+    "memory_limit_bytes": 2147483648
+  },
+  "native_cooperative_proof": {
+    "before_v21": {
+      "vectors": 7472,
+      "requests": 4875,
+      "jobs": [
+        [
+          "default",
+          "COMPLETE",
+          4
+        ],
+        [
+          "default",
+          "RUNNING",
+          5
+        ],
+        [
+          "pull_request_head_overlay",
+          "QUEUED",
+          0
+        ]
+      ]
+    },
+    "after_v21": {
+      "cached_vectors": 7872,
+      "completed_requests": 4943,
+      "default_state": "QUEUED",
+      "last_failure_code": "lexical_priority",
+      "completed_pr_lexical_jobs": 2,
+      "memory_peak_bytes": 2144808960,
+      "memory_limit_bytes": 2147483648,
+      "pod_restarts": 0
+    },
+    "after_v22": {
+      "attempt": 8,
+      "state": "RUNNING",
+      "cached_vectors_at_rebuild": 7912,
+      "requests_completed": 4961,
+      "cached_vectors_after_rebuild": 7928,
+      "prior_saved_vectors": 7912,
+      "new_checkpoint_after_restart": true
+    },
+    "v22_sealing_deferred_until_graph_release": true,
+    "new_memory_path_qualified_by_scoped_native_fixture": true,
+    "representative_post_fix_handoff_resource_gate_complete": false
+  },
+  "pr_coverage": {
+    "base_gate_columns": [
+      "pull_number",
+      "acquisition_state",
+      "base_matches_current_index",
+      "observed_default_matches_current_index"
+    ],
+    "base_gates": [
+      [
+        1,
+        "enqueued",
+        false,
+        true
+      ],
+      [
+        2,
+        "acquiring",
+        false,
+        true
+      ],
+      [
+        3,
+        "enqueued",
+        false,
+        true
+      ],
+      [
+        12,
+        "acquiring",
+        false,
+        true
+      ],
+      [
+        19,
+        "acquiring",
+        false,
+        true
+      ]
+    ],
+    "sealed_response_base_branch_checks": {
+      "total": 5,
+      "default_branch": 2,
+      "nondefault_branch": 3,
+      "provider_responses_digest_verified": true,
+      "new_provider_calls_for_diagnosis": 0
+    },
+    "active_overlays": 0,
+    "internal_remaining": "exact approved PR base snapshots and managed index/registration/read composition; do not relax commit equality"
+  },
+  "ui_qualification": {
+    "actual_database_summary": true,
+    "native_auth_and_render_handler": true,
+    "fixture_controller": true,
+    "human_bootstrap_read": false,
+    "provider_calls": 0,
+    "render_status": 200,
+    "code_summary_present": true,
+    "completion_percentage_invented": false,
+    "local_deployed_ui_uses_legacy_admin_db": true,
+    "metadata_only_nonowner_policy_proof": "current-code-role-ui-policy.xml",
+    "deployed_authenticated_browser_qualification": false,
+    "deployed_boundary": {
+      "origin": "https://localhost:8794",
+      "health_status": 200,
+      "unauthenticated_source_status": 401,
+      "configured_leaf_certificate_sha256_matches": true,
+      "human_bootstrap_read": false,
+      "provider_settings_changed": false
+    },
+    "onboarding_image": "fyralis-github-qualification:onboarding-code-progress-v18",
+    "metadata_only_source_role_separately_qualified": true
+  },
+  "scoped_checks_overlap_do_not_sum": {
+    "native-code-scheduler-final": {
+      "cases": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "lexical-priority-cooperative-scheduling-final": {
+      "cases": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "cooperative-heartbeat-final": {
+      "cases": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "pr-lexical-vector-lifecycle": {
+      "cases": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "active-model-metadata-refresh": {
+      "cases": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "current-code-role-ui-policy": {
+      "cases": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "capture-handoff-memory-gate-corrected": {
+      "cases": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  }
+}

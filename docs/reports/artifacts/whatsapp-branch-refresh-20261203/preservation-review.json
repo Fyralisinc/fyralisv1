@@ -1,0 +1,245 @@
+{
+  "donors": [
+    {
+      "revision": "bb326925",
+      "guarantees": 109,
+      "full_witness_bodies_reviewed": 965,
+      "named_setup_bodies_unchanged": 205,
+      "explicit_body_mappings": [
+        {
+          "target": "tests/deployment/test_migration_bundle.py::test_source_migration_bundle_matches_the_immutable_hash_lock",
+          "mapping": "Only combined migration count 284 or retained answer-basis prompt pin changes; every other AST node/assertion unchanged."
+        },
+        {
+          "target": "tests/deployment/test_migration_bundle.py::test_fresh_wheel_runs_outside_the_checkout",
+          "mapping": "Only combined migration count 284 or retained answer-basis prompt pin changes; every other AST node/assertion unchanged."
+        }
+      ],
+      "original_make_pytest_targets_preserved": 80,
+      "historical_migration_bytes_preserved": 283
+    },
+    {
+      "revision": "3ae54d25",
+      "guarantees": 109,
+      "full_witness_bodies_reviewed": 965,
+      "named_setup_bodies_unchanged": 205,
+      "explicit_body_mappings": [
+        {
+          "target": "tests/product/test_ask_http.py::test_ask_requires_authentication_and_projects_only_released_answer",
+          "mapping": "Only combined migration count 284 or retained answer-basis prompt pin changes; every other AST node/assertion unchanged."
+        },
+        {
+          "target": "tests/deployment/test_migration_bundle.py::test_source_migration_bundle_matches_the_immutable_hash_lock",
+          "mapping": "Only combined migration count 284 or retained answer-basis prompt pin changes; every other AST node/assertion unchanged."
+        },
+        {
+          "target": "tests/deployment/test_migration_bundle.py::test_fresh_wheel_runs_outside_the_checkout",
+          "mapping": "Only combined migration count 284 or retained answer-basis prompt pin changes; every other AST node/assertion unchanged."
+        },
+        {
+          "target": "tests/product/test_qualified_findings_loop.py::test_current_product_corrects_an_old_answer_shape_and_cold_reads_complete_findings",
+          "mapping": "Only combined migration count 284 or retained answer-basis prompt pin changes; every other AST node/assertion unchanged."
+        }
+      ],
+      "original_make_pytest_targets_preserved": 78,
+      "historical_migration_bytes_preserved": 278
+    }
+  ],
+  "branch_inventory": [
+    {
+      "ref": "codex/design-partner-ingestion-v1",
+      "revision": "53897a1bf013c3ada0979610e945914207d013ba",
+      "whatsapp_commits_not_in_target": []
+    },
+    {
+      "ref": "codex/fyralisv1-consolidated",
+      "revision": "e668d7cd5e4fd67dd7f3f260e3f0be0e2af0fe31",
+      "whatsapp_commits_not_in_target": []
+    },
+    {
+      "ref": "codex/pilot-consolidation-20261120",
+      "revision": "464ca446ab8d86f88a247702694b11889b3b1681",
+      "whatsapp_commits_not_in_target": []
+    },
+    {
+      "ref": "codex/whatsapp-gateway-integration",
+      "revision": "bb3269257bc6a5b8a3a54729ed4da4f320f1c5b8",
+      "whatsapp_commits_not_in_target": []
+    },
+    {
+      "ref": "docs/erp-ingestion-core-architecture",
+      "revision": "0966cd799ae01b23d0125987ad1ae9dc6ea9993c",
+      "whatsapp_commits_not_in_target": []
+    },
+    {
+      "ref": "docs/repository-governance",
+      "revision": "6f0c51c7fe042c64cf33fd875b8ee414aa3aab1a",
+      "whatsapp_commits_not_in_target": []
+    },
+    {
+      "ref": "feat/erp-ingestion-core",
+      "revision": "dc4ef60b8e32acf24cc885440ae0d86d28cd9d78",
+      "whatsapp_commits_not_in_target": []
+    },
+    {
+      "ref": "feat/sap-b1-erp-plugin",
+      "revision": "54b849e7d4e96bbae57e0350d41fa6196e4316d6",
+      "whatsapp_commits_not_in_target": []
+    },
+    {
+      "ref": "feat/whatsapp-voice-questions",
+      "revision": "4b1855e9265a23ad9218e68f46ac51ea8acfc944",
+      "whatsapp_commits_not_in_target": []
+    },
+    {
+      "ref": "fix/canonical-ci-baseline",
+      "revision": "54340503a8ea9b40a302cb6ebca70a592cd75178",
+      "whatsapp_commits_not_in_target": []
+    },
+    {
+      "ref": "main",
+      "revision": "e376cb59abce8a81739a0f30899e61be0169cc9b",
+      "whatsapp_commits_not_in_target": []
+    },
+    {
+      "ref": "origin/codex/design-partner-ingestion-v1",
+      "revision": "81f0797404d5ddecd5e3357117b52a208e61cbff",
+      "whatsapp_commits_not_in_target": []
+    },
+    {
+      "ref": "origin/codex/fyralisv1-consolidated",
+      "revision": "3ae54d25cbb33ca7efc1f010d65f2a6cf459e1ef",
+      "whatsapp_commits_not_in_target": []
+    },
+    {
+      "ref": "origin/codex/pilot-consolidation-20261120",
+      "revision": "c4c1d118a3ac5a4aec868d5c309e0203264e1532",
+      "whatsapp_commits_not_in_target": []
+    },
+    {
+      "ref": "origin/codex/whatsapp-gateway-integration",
+      "revision": "bb3269257bc6a5b8a3a54729ed4da4f320f1c5b8",
+      "whatsapp_commits_not_in_target": []
+    },
+    {
+      "ref": "origin/feat/whatsapp-voice-questions",
+      "revision": "4b1855e9265a23ad9218e68f46ac51ea8acfc944",
+      "whatsapp_commits_not_in_target": []
+    },
+    {
+      "ref": "origin/fix/canonical-ci-baseline",
+      "revision": "54340503a8ea9b40a302cb6ebca70a592cd75178",
+      "whatsapp_commits_not_in_target": []
+    },
+    {
+      "ref": "origin/main",
+      "revision": "bf56e806814b49310a1dad0f80a8b99b549cfc1f",
+      "whatsapp_commits_not_in_target": []
+    }
+  ],
+  "fixture_input_review": {
+    "Makefile": {
+      "sha256": "dd325c40345286184f8c2c8a498e580b76d26f8886a65b1888860f3d4b2bc7d5",
+      "exact_donor_matches": [],
+      "review": "Additive union of original recipes or migration paths; original paths/targets and historical SQL bytes proven above."
+    },
+    "migrations/manifest.json": {
+      "sha256": "6dfcc47110b4a328a904cd4cdcb934d1c332d9f5b307158fba5597ad6e334b25",
+      "exact_donor_matches": [],
+      "review": "Additive union of original recipes or migration paths; original paths/targets and historical SQL bytes proven above."
+    },
+    "src/fyralis/evidence/postgres.py": {
+      "sha256": "9bf30c0a12f1587b26252190bb23082cd01bd5da2e79dfd723b3181dd5576cc6",
+      "exact_donor_matches": [
+        "bb326925"
+      ],
+      "review": "Exact donor file retained; independently changed runtime inputs remain active."
+    },
+    "src/fyralis/providers/answer_wire.py": {
+      "sha256": "3a8985756e4f8aa432b59376bdae54e5448508c75b9554cc735c6ee75eaa83ad",
+      "exact_donor_matches": [
+        "bb326925"
+      ],
+      "review": "Exact donor file retained; independently changed runtime inputs remain active."
+    },
+    "src/fyralis/providers/product_ask_cli.py": {
+      "sha256": "2119183780b99b2233c1734b186e177c4b5be01f01edce77f80d08f1a807180b",
+      "exact_donor_matches": [
+        "bb326925"
+      ],
+      "review": "Exact donor file retained; independently changed runtime inputs remain active."
+    },
+    "src/fyralis/retrieval/postgres.py": {
+      "sha256": "3ff79d26f8e2aea49f3e097f5b840d6aa4ba987f38edd8416a211239eaaeff03",
+      "exact_donor_matches": [
+        "3ae54d25"
+      ],
+      "review": "Exact donor file retained; independently changed runtime inputs remain active."
+    },
+    "src/fyralis/retrieval/types.py": {
+      "sha256": "12c7b0fa7d75ec94bbf2f004355d5d5009c982d7828a09c76c21c402ed6371b6",
+      "exact_donor_matches": [
+        "3ae54d25"
+      ],
+      "review": "Exact donor file retained; independently changed runtime inputs remain active."
+    },
+    "src/fyralis/semantic_loop/prompts.py": {
+      "sha256": "01c0ab75386b2e1e2005a2dd86f996dc24ca496c13b96011d4f12997c15a9adc",
+      "exact_donor_matches": [
+        "bb326925"
+      ],
+      "review": "Exact donor file retained; independently changed runtime inputs remain active."
+    },
+    "tests/product/test_ask_http.py": {
+      "sha256": "1c9d677d33aa9c6c3961fcbab493cbc86511db7afb831a4d8e27148b73e10dfa",
+      "exact_donor_matches": [
+        "bb326925"
+      ],
+      "review": "Exact donor file retained; independently changed runtime inputs remain active."
+    }
+  },
+  "repins": {
+    "witness_bodies": 4,
+    "tests/product/test_ask_http.py": 1,
+    "src/fyralis/semantic_loop/prompts.py": 10,
+    "Makefile": 168,
+    "src/fyralis/providers/product_ask_cli.py": 61,
+    "migrations/manifest.json": 1,
+    "src/fyralis/providers/answer_wire.py": 10
+  },
+  "whatsapp_files_exact_integration_donor": 54,
+  "incoming_python_paths_reviewed": 88,
+  "no_scale_or_live_qualification_claim": true,
+  "additional_release_count_consumers_reviewed": [
+    {
+      "target": "tests/deployment/test_release_contract.py::test_cli_exposes_the_exact_pr_1b_command_surface",
+      "retained_donor": "3ae54d25",
+      "mapping": "Only migration_count 278 to actual combined 284; complete remaining module AST unchanged."
+    },
+    {
+      "target": "tests/deployment/test_release_build.py::test_built_runtime_inspection_must_match_the_release_policy",
+      "retained_donor": "3ae54d25",
+      "mapping": "Only migration_count 278 to actual combined 284; complete remaining module AST unchanged."
+    }
+  ],
+  "effective_database_permissions_preserved_from_both_donors": true,
+  "gate_prompt_assertion_mapping": "product-ask-v37-source-wording -> retained product-ask-v37-answer-basis; all other assertion semantics retained",
+  "other_worktree_clean": true,
+  "stashes_present": false,
+  "all_unique_fixture_inputs_reviewed": 402,
+  "fixture_inputs_identical_to_both_donors": 393,
+  "unchanged_fixture_custody": "All other input hashes and full witness memberships remain in both donor manifests and current manifest; repeat hashes omitted from this compact receipt.",
+  "effective_database_permissions_are_exact_union_of_donors": true,
+  "separate_pilot_release_scope": {
+    "ref": "origin/codex/pilot-consolidation-20261120",
+    "revision": "c4c1d118",
+    "unique_history_commits": 21,
+    "direct_gateway_commits_missing_from_target": 0,
+    "known_independent_shared_behaviors": [
+      "ranked Ask context ahead of optional discovery hints (446aa4c5)",
+      "linked-Work exact-source retrieval (93d78460)",
+      "Goal/Work assignment/selection/release contracts"
+    ],
+    "disposition": "Preserved on its own branch; user-selected canonical baseline is consolidated 3ae54d25. No implementation replacement or shared-Ask parity claim."
+  }
+}

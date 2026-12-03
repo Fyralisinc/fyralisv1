@@ -14,6 +14,18 @@ TENANT = "tenant-fresh-onboarding-20261118"
 ORIGIN = "https://127.0.0.1:8791"
 
 
+# Secret provisioning must use the runtime owner, not merely a credential that passes SELECT 1.
+DATABASE_PRINCIPALS = {
+    "onboarding-runtime": "source-runtime",
+    "poll-runtime": "source-runtime",
+    "raw-runtime": "source-runtime",
+    "evidence-runtime": "evidence-coordinator",
+    "prethink-runtime": "identity-repair-redrive",
+    "notion-aggregate-runtime": "notion-aggregate",
+    "document-routes-runtime": "document-projection",
+}
+
+
 def fresh_profiles(baseline: dict[str, Any], github: dict[str, Any]) -> dict[str, Any]:
     """Copy policy/budgets only; no saved files, provider credentials or grants are inputs."""
 
@@ -115,6 +127,8 @@ def fresh_workloads(documents: list[dict[str, Any]]) -> list[dict[str, Any]]:
             container["image"] = (
                 "fyralis-collaboration-qualification:v51"
                 if role == "onboarding" and container["name"] == "role"
+                else "fyralis-collaboration-qualification:v52"
+                if role == "evidence" and container["name"] == "role"
                 else "fyralis-collaboration-qualification:v49"
             )
             # Legacy publisher credentials must never enter a fresh setup through envFrom.
@@ -213,6 +227,7 @@ def main() -> None:
     for name, content in {
         "onboarding.json": json.dumps(profiles, indent=2) + "\n",
         "workloads.yaml": yaml.safe_dump_all(fresh_workloads(documents), sort_keys=False),
+        "database-principals.json": json.dumps(DATABASE_PRINCIPALS, indent=2) + "\n",
     }.items():
         path = args.output_directory / name
         path.write_text(content)

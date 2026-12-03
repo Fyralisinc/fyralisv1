@@ -76,3 +76,24 @@ def test_source_feedback_does_not_downgrade_other_retrieval_faults(standalone, f
     assert str(fault) not in feedback
     assert "source_unavailable_in_snapshot" not in feedback
     assert "ambiguous_source_reference" not in feedback
+
+
+@pytest.mark.parametrize(
+    "value,valid",
+    [
+        ("jira:issue:20001", True),
+        ("jira:issue:20001:comment:30001", True),
+        ("jira:issue:20001\n", False),
+        ("jira:issue:20001:comment:", False),
+        ("jira:issue:20001:other:30001", False),
+    ],
+)
+def test_native_jira_reference_grammar_preserves_exact_typed_and_json_bounds(value, valid):
+    adapter = TypeAdapter(SourceReference)
+    assert Draft202012Validator(adapter.json_schema()).is_valid(value) is valid
+    if valid:
+        assert adapter.validate_python(value) == value
+    else:
+        with pytest.raises(ValidationError):
+            adapter.validate_python(value)
+    assert (re.fullmatch(SOURCE_REFERENCE_PATTERN, value) is not None) is valid

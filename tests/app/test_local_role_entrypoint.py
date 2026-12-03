@@ -285,9 +285,9 @@ def test_cli_uses_local_entrypoint_for_run_and_restores_shutdown_handlers(
             close=lambda: events.append("close"),
         ),
     )
-    monkeypatch.setattr("fyralis.app.cli.LocalRoleLifecycle", Lifecycle)
+    monkeypatch.setattr("fyralis.app.local_role_entrypoint.LocalRoleLifecycle", Lifecycle)
     monkeypatch.setattr(
-        "fyralis.app.cli.compose_local_role_process",
+        "fyralis.app.local_role_entrypoint.compose_local_role_process",
         lambda _role, _environment, *, lifecycle: events.append("compose") or process,
     )
 
@@ -309,7 +309,7 @@ def test_cli_ready_probe_closes_constructed_runtime(monkeypatch: pytest.MonkeyPa
         ),
     )
     monkeypatch.setattr(
-        "fyralis.app.cli.compose_local_role_process",
+        "fyralis.app.local_role_entrypoint.compose_local_role_process",
         lambda _role, _environment, *, lifecycle, readiness_probe=False: process,
     )
     output = StringIO()
@@ -352,3 +352,59 @@ def test_document_routes_binds_its_current_process_and_lifecycle(monkeypatch):
     assert seen["shutdown_requested"] == lifecycle.shutdown_requested
     assert seen["idle_wait"] == lifecycle.idle_wait
     assert seen["readiness"]()
+
+
+@pytest.mark.parametrize("probe", [False, True])
+def test_native_code_entrypoint_forwards_probe_without_reloading_running_model(monkeypatch, probe):
+    environment = _environment(RuntimeRole.CODE_INDEX)
+    lifecycle = LocalRoleLifecycle()
+    observed = {}
+    selected = object()
+
+    def compose(received, **kwargs):
+        observed.update(kwargs)
+        assert received is environment
+        return selected
+
+    monkeypatch.setattr(
+        "fyralis.app.local_role_entrypoint.compose_github_code_role_process", compose
+    )
+    assert (
+        compose_local_role_process(
+            RuntimeRole.CODE_INDEX,
+            environment,
+            lifecycle=lifecycle,
+            readiness_probe=probe,
+        )
+        is selected
+    )
+    assert observed["readiness_probe"] is probe
+
+
+def test_native_code_cli_preserves_five_second_cadence(monkeypatch):
+    from fyralis.app.local_role_entrypoint import LocalRoleLifecycle as ActualLifecycle
+
+    environment = _environment(RuntimeRole.CODE_INDEX)
+    environment["FYRALIS_DATABASE_CONNECTIONS_PER_POD"] = "4"
+    environment["FYRALIS_SOURCE_INTAKE_ENABLED"] = "true"
+    observed = []
+
+    def lifecycle(**kwargs):
+        observed.append(kwargs["idle_wait_seconds"])
+        return ActualLifecycle(**kwargs)
+
+    process = RoleProcess(
+        settings=load_role_settings(RuntimeRole.CODE_INDEX, environment),
+        runtime=PollingRoleRuntime(
+            process_one=lambda: None,
+            shutdown_requested=lambda: True,
+            idle_wait=lambda: None,
+            readiness=lambda: True,
+        ),
+    )
+    monkeypatch.setattr("fyralis.app.local_role_entrypoint.LocalRoleLifecycle", lifecycle)
+    monkeypatch.setattr(
+        "fyralis.app.local_role_entrypoint.compose_local_role_process", lambda *a, **k: process
+    )
+    assert main(["role", "run", "code-index"], environ=environment) == 0
+    assert observed == [5.0]

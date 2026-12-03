@@ -30,7 +30,7 @@ from fyralis.app.source_onboarding_credential_custody import (
 )
 from fyralis.app.source_onboarding_jira_canary import capture_jira_onboarding_canary_v1
 from fyralis.app.source_onboarding_jira_oauth import (
-    JiraOAuthCoordinatorV1,
+    JiraOAuthFlowV1,
     JiraOAuthSiteV1,
     jira_access_token_from_bundle,
 )
@@ -78,7 +78,7 @@ class JiraSourceOnboardingBridgeV1:
         credential_variable_name: str,
         disabled_configuration_path: Path,
         activation_directory: Path,
-        oauth: JiraOAuthCoordinatorV1,
+        oauth: JiraOAuthFlowV1,
         credential_manager: JiraOAuthCredentialManagerV1 | None = None,
         provider_free_base_url: str | None = None,
         persist_setup_context: PersistJiraSetupContext | None = None,

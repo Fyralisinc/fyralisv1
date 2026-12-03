@@ -1,0 +1,14 @@
+{
+  "historical_sql_bytes_unchanged": {
+    "HEAD": 278,
+    "origin/codex/fyralisv1-consolidated": 277
+  },
+  "migration_count": 278,
+  "effective_database_policy_identical_to_ingestion": true,
+  "database_function_changes": [
+    "_inspect_database_access_policy",
+    "apply_database_access_policy"
+  ],
+  "all_other_ingestion_modified_python_asts_preserved": true,
+  "makefile_target_changes": "only existing release model/signature recipes; all incoming CI/test targets retained"
+}

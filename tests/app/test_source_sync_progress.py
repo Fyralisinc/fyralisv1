@@ -11,7 +11,11 @@ from fyralis.app.source_onboarding_admin_http import (
     SourceOnboardingAdminHttpApp,
     SourceOnboardingAdminHttpResponse,
 )
-from fyralis.app.source_sync_progress import PostgresSourceSyncProgress, SourceSyncProgress
+from fyralis.app.source_sync_progress import (
+    CodeSyncProgress,
+    PostgresSourceSyncProgress,
+    SourceSyncProgress,
+)
 from tests.app.test_source_onboarding_admin import service
 
 
@@ -105,3 +109,53 @@ def test_google_components_query_independent_snapshots_without_activating_other_
     assert detail is not None and detail.status == "Partial setup"
     assert [name for name, _ in detail.sync_progress] == ["gmail"]
     assert disabled.snapshot.state is SourceConnectionStateV1.SETUP
+
+
+def test_code_status_is_generation_scoped_metadata_and_has_no_completion_percentage():
+    cursor = Mock()
+    cursor.fetchone.side_effect = [
+        (0, 0, 0, 0, None),
+        (1, 40, 35, 200, 60, 0, 1, 1, 0, None, 0, 0, 0, 0),
+    ]
+    connection = Mock()
+    connection.cursor.return_value = nullcontext(cursor)
+    reader = PostgresSourceSyncProgress(
+        lambda: nullcontext(connection),
+        tenant_id="tenant-A",
+        code_connector_installation_id="slack-installation",
+    )
+    progress = reader(service()._bindings["slack"].lifecycle.snapshot)
+    assert progress.code == CodeSyncProgress(1, 40, 35, 200, 60, 0, 1, 1, 0, None)
+    query, params = cursor.execute.call_args.args
+    assert params == ("tenant-A", "slack-installation", 3)
+    assert "connector_installation_id, installation_generation" in query
+    assert not any(value in query for value in ("INSERT", "UPDATE", "DELETE", "code_chunks"))
+    detail = active_service(lambda _: progress).get_source("slack")
+    rendered = SourceOnboardingAdminHttpApp._source_page(detail, "csrf")
+    assert "40 files (35 analyzed)" in rendered
+    assert "Complete vector indexes: 0" in rendered
+    assert "1 queued, 1 running, 0 failed" in rendered
+    assert "keeps the completed lexical index available" in rendered
+    code_status = rendered.split("<b>GitHub code indexing</b>", 1)[1].split("</li>", 1)[0]
+    assert "%" not in code_status
+
+
+def test_capture_progress_is_visible_before_the_first_index_job_exists():
+    cursor = Mock()
+    cursor.fetchone.side_effect = [
+        (0, 0, 0, 0, None),
+        (0, 0, 0, 0, 0, 0, 0, 0, 0, None, 1, 0, 12, 20),
+    ]
+    connection = Mock()
+    connection.cursor.return_value = nullcontext(cursor)
+    reader = PostgresSourceSyncProgress(
+        lambda: nullcontext(connection),
+        tenant_id="tenant-A",
+        code_connector_installation_id="slack-installation",
+    )
+    result = reader(service()._bindings["slack"].lifecycle.snapshot)
+    assert result.code.acquiring_captures == 1 and result.code.repositories == 0
+    detail = active_service(lambda _: result).get_source("slack")
+    rendered = SourceOnboardingAdminHttpApp._source_page(detail, "csrf")
+    assert "12 of 20 discovered API steps saved" in rendered
+    assert "inventory can still expand" in rendered

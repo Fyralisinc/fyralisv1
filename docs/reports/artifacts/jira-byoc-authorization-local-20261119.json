@@ -1,0 +1,67 @@
+{
+  "date": "2026-11-19",
+  "status": "local_core_and_native_wiring_qualified",
+  "provider_mode": "synthetic; no real Atlassian consent/exchange",
+  "core_gate_before_persistence": {
+    "cases": 3,
+    "status": "passed"
+  },
+  "new_broker_service_native_cases": 16,
+  "shared_and_new_unique_passed": 84,
+  "existing_fixture_failures": [
+    {
+      "module": "tests.app.test_source_transport_recovery",
+      "test": "test_dropped_established_connection_recovers_when_server_is_accepting"
+    }
+  ],
+  "fixture_reason": "FaultProxy binds loopback but inherited Docker host DSN targets container IP at proxy ephemeral port; no unrelated fixture repair",
+  "ruff": "passed",
+  "mypy_source_files": 14,
+  "encrypted_store": "Fernet authenticated encryption, private SQLite, pending-before-side-effect",
+  "native_credential_schema": "jira-broker-access-v1",
+  "byoc_publisher_and_refresh_credentials": false,
+  "native_flow": [
+    "authorize",
+    "single_use_handoff",
+    "secret_projection",
+    "site_admin_discovery",
+    "bounded_canary",
+    "approval",
+    "activation",
+    "broker_refresh",
+    "cold_native_recompose",
+    "explicit_fresh_successor_consent"
+  ],
+  "recovery": [
+    "exclusive_rotation",
+    "known_revision_response_loss_recovery",
+    "unknown_rotation_requires_reauthorization",
+    "failed_durable_publication_fenced",
+    "expired_access_refresh",
+    "transient_native_lease_release",
+    "cold_store_restart",
+    "wrong_key_readiness_rejection",
+    "restored_state_fence"
+  ],
+  "live_deployment_specs_preserved": {
+    "fyralis-fresh-onboarding": true,
+    "fyralis-slack-onboarding": true,
+    "local-qualification": true,
+    "fyralis-github": true
+  },
+  "production_ui_switched_to_broker": false,
+  "provider_apps_grants_changed": false,
+  "human_credentials_consumed": false,
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "employee_access": "deferred",
+  "public_domain": "deferred",
+  "remaining": [
+    "Fyralis-hosted supervised deployment and managed key/backup/monitoring qualification",
+    "stable public trusted HTTPS callback and enrolled BYOC egress",
+    "production publisher distribution/policy and partner account acceptance",
+    "real target-cloud consent and bounded pre-Think qualification"
+  ],
+  "offline_restore_command": "fences then exits; normal serving is a separate startup",
+  "supplemental_restore_cli_checks": "3 passed after idempotent offline-maintenance correction"
+}

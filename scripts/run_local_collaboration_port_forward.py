@@ -1,6 +1,7 @@
 """Keep the qualification-only localhost forward bound to the current ready UI pod."""
 
 import argparse
+import ipaddress
 import json
 import signal
 import subprocess
@@ -14,7 +15,14 @@ def main() -> None:
     parser.add_argument("--log", required=True)
     parser.add_argument("--namespace", default="local-qualification")
     parser.add_argument("--local-port", type=int, default=8790)
+    parser.add_argument("--pod-selector", default="app=collaboration-onboarding")
+    parser.add_argument("--target-port", type=int, default=8443)
+    parser.add_argument("--local-address", type=ipaddress.ip_address, default="127.0.0.1")
     args = parser.parse_args()
+    if not args.local_address.is_loopback:
+        parser.error("local address must be loopback")
+    if not 1 <= args.target_port <= 65535:
+        parser.error("target port must be between 1 and 65535")
     if not 1024 <= args.local_port <= 65535:
         parser.error("local port must be between 1024 and 65535")
     stopped = Event()
@@ -37,7 +45,7 @@ def main() -> None:
         try:
             while not stopped.is_set():
                 result = subprocess.run(
-                    [*command, "get", "pods", "-l", "app=collaboration-onboarding", "-o", "json"],
+                    [*command, "get", "pods", "-l", args.pod_selector, "-o", "json"],
                     capture_output=True,
                     timeout=10,
                 )
@@ -64,8 +72,8 @@ def main() -> None:
                                 *command,
                                 "port-forward",
                                 "pod/" + pod["metadata"]["name"],
-                                f"{args.local_port}:8443",
-                                "--address=127.0.0.1",
+                                f"{args.local_port}:{args.target_port}",
+                                f"--address={args.local_address}",
                             ],
                             stdout=output,
                             stderr=output,

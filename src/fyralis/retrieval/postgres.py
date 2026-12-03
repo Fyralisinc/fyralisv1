@@ -3619,7 +3619,8 @@ def _exact_source_reads(
         # Retain the original explicit command shorthand for existing callers.
         match = re.fullmatch(
             r"\s*(?:read|open|fetch|show)\s+<?"
-            r"([a-z][a-z0-9+.-]*://[^\s<>]+|[A-Z][A-Z0-9]+-\d+)>?"
+            r"([a-z][a-z0-9+.-]*://[^\s<>]+|[A-Z][A-Z0-9]+-\d+|"
+            r"jira:issue:[^:\s<>]+(?::comment:[^:\s<>]+)?)>?"
             r"(?:\s+about\s+(.+))?\s*",
             question,
             flags=re.IGNORECASE,
@@ -3674,6 +3675,9 @@ def _exact_source_reads(
                              THEN item.source_locator ~* %s ELSE false END) OR
                        (%s NOT LIKE '%%://%%' AND
                         regexp_replace(item.source_locator, '^.*/', '')=%s) OR
+                       (%s AND item.source_locator ~ '^jira:issue:[^:]+$'
+                        AND item.attributes @> jsonb_build_array(
+                            jsonb_build_array('jira_issue_key',%s::text))) OR
                        EXISTS (
                            SELECT 1 FROM evidence.document_revision_sections AS section
                            JOIN evidence.document_revisions AS revision
@@ -3711,6 +3715,8 @@ def _exact_source_reads(
                 notion_id[:8] if notion_id is not None else None,
                 reference_pattern,
                 reference,
+                reference,
+                bool(re.fullmatch(r"[A-Z][A-Z0-9]+-\d+", reference)),
                 reference,
                 reference,
                 sorted(principal.compartments),
@@ -3863,7 +3869,12 @@ def _exact_source_reads(
                     sorted(principal.compartments),
                     request.snapshot.document_catalog_version,
                     request.snapshot.document_entitlement_version,
-                    root.get("scope_locator", root["source_locator"]) + "/comment/",
+                    root.get("scope_locator", root["source_locator"])
+                    + (
+                        ":comment:"
+                        if root["source_locator"].startswith("jira:issue:")
+                        else "/comment/"
+                    ),
                 ),
             )
             selected.extend(cursor.fetchall())

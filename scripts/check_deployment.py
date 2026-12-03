@@ -22,6 +22,7 @@ from fyralis.app.migrations import load_migration_bundle
 from fyralis.app.release import validate_release_manifest
 from scripts.build_release import source_tree_digest
 from scripts.check_release import check_manifest_artifacts
+from scripts.verify_signed_release import verify_signed_release
 
 ROOT = Path(__file__).resolve().parents[1]
 CHART = ROOT / "deploy" / "helm" / "fyralis"
@@ -2022,17 +2023,342 @@ def _source_onboarding_api_network_bundle(
     return documents, errors
 
 
+def _github_code_bundle(
+    documents: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], list[str]]:
+    """Validate native code inputs before the common role isolation checks.
+
+    Only the checked native extension is normalized to the generic role envelope;
+    rendered workloads never contain the generic source/custody placeholders.
+    """
+    code = next(
+        (
+            d
+            for d in documents
+            if d.get("kind") == "Deployment" and _labels(d).get("fyralis.io/role") == "code-index"
+        ),
+        None,
+    )
+    if code is None or code.get("spec", {}).get("replicas", 0) == 0:
+        return documents, []
+    documents = copy.deepcopy(documents)
+    code = next(
+        d
+        for d in documents
+        if d.get("kind") == "Deployment" and _labels(d).get("fyralis.io/role") == "code-index"
+    )
+    pod = _pod_spec(code) or {}
+    main: dict[str, Any] = next(iter(pod.get("containers", [])), {})
+    entries = main.get("env", [])
+    env = {e.get("name"): e for e in entries}
+    plain = {
+        "FYRALIS_SOURCE_ONBOARDING_CONFIG",
+        "FYRALIS_DATABASE_TLS_ROOT_CERT",
+        "FYRALIS_CODE_EMBEDDING_MODEL_ROOT",
+        "FYRALIS_CODE_WORKSPACE",
+        "FYRALIS_CODE_HEALTH_PORT",
+        "FYRALIS_CODE_REQUESTS_PER_TICK",
+        "FYRALIS_CODE_S3_BUCKET",
+        "FYRALIS_RAW_S3_BUCKET",
+        "FYRALIS_RAW_S3_REGION",
+        "FYRALIS_RAW_S3_RETENTION_CLASS",
+        "FYRALIS_RAW_S3_ADDRESSING_STYLE",
+        "FYRALIS_RAW_S3_SERVER_SIDE_ENCRYPTION",
+        "HTTPS_PROXY",
+        "AWS_EC2_METADATA_DISABLED",
+    }
+    optional = {"FYRALIS_RAW_S3_KMS_KEY_ID", "FYRALIS_RAW_S3_ENDPOINT_URL"}
+    secrets = {"AWS_ACCESS_KEY_ID": "access-key-id", "AWS_SECRET_ACCESS_KEY": "secret-access-key"}
+    errors = []
+
+    def require(ok: bool, message: str) -> None:
+        if not ok:
+            errors.append("code-index " + message)
+
+    require(
+        len(env) == len(entries)
+        and set(env) <= _PLAIN_ENV | plain | optional | set(secrets) | {"FYRALIS_DATABASE_URL"},
+        "has duplicate/unapproved environment",
+    )
+    require(plain <= set(env), "lacks native code runtime settings")
+    for name in plain | (optional & set(env)):
+        require(
+            set(env.get(name, {})) == {"name", "value"}
+            and isinstance(env.get(name, {}).get("value"), str),
+            "has malformed plain settings",
+        )
+
+    def value(name: str) -> str:
+        result = env.get(name, {}).get("value", "")
+        return result if isinstance(result, str) else ""
+
+    fixed = {
+        "FYRALIS_CODE_EMBEDDING_MODEL_ROOT": "/opt/fyralis/models/jina-code",
+        "FYRALIS_CODE_WORKSPACE": "/var/lib/fyralis/code",
+        "FYRALIS_DATABASE_TLS_ROOT_CERT": "/var/run/fyralis/database-trust/ca.pem",
+        "FYRALIS_CODE_HEALTH_PORT": "8799",
+        "AWS_EC2_METADATA_DISABLED": "true",
+        "FYRALIS_THINK_ENABLED": "false",
+        "FYRALIS_ROUTE_RELEASE_ENABLED": "false",
+        "FYRALIS_SOURCE_INTAKE_ENABLED": "true",
+        "FYRALIS_RAW_S3_RETENTION_CLASS": "raw-30d",
+        "FYRALIS_RAW_S3_ADDRESSING_STYLE": "auto",
+    }
+    require(
+        all(value(k) == v for k, v in fixed.items()), "has unsafe model/workspace/gate settings"
+    )
+    require(
+        bool(
+            re.fullmatch(
+                r"/etc/fyralis/source-onboarding/[A-Za-z0-9._-]+",
+                value("FYRALIS_SOURCE_ONBOARDING_CONFIG"),
+            )
+        ),
+        "has unsafe config path",
+    )
+    require(
+        bool(re.fullmatch(r"http://[a-z0-9.-]+:[0-9]+", value("HTTPS_PROXY"))),
+        "requires a credential-free private egress proxy",
+    )
+    try:
+        require(
+            1 <= int(value("FYRALIS_CODE_REQUESTS_PER_TICK")) <= 1000, "request budget is invalid"
+        )
+    except ValueError:
+        require(False, "request budget is invalid")
+    require(
+        bool(value("FYRALIS_RAW_S3_REGION"))
+        and all(
+            re.fullmatch(r"[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]", value(k))
+            for k in ["FYRALIS_RAW_S3_BUCKET", "FYRALIS_CODE_S3_BUCKET"]
+        )
+        and value("FYRALIS_RAW_S3_BUCKET") != value("FYRALIS_CODE_S3_BUCKET"),
+        "requires distinct raw/code buckets and region",
+    )
+    require(
+        value("FYRALIS_RAW_S3_SERVER_SIDE_ENCRYPTION") in {"AES256", "aws:kms"}
+        and (value("FYRALIS_RAW_S3_SERVER_SIDE_ENCRYPTION") == "aws:kms")
+        == bool(value("FYRALIS_RAW_S3_KMS_KEY_ID")),
+        "has incoherent S3 encryption",
+    )
+    require(
+        not value("FYRALIS_RAW_S3_ENDPOINT_URL")
+        or bool(
+            re.fullmatch(r"https://[^/@\s]+(?::[0-9]+)?/?", value("FYRALIS_RAW_S3_ENDPOINT_URL"))
+        ),
+        "S3 endpoint must use HTTPS without credentials",
+    )
+    release = _labels(code).get("app.kubernetes.io/instance", "")
+    require(bool(release), "lacks its release identity")
+    for name, key in secrets.items():
+        require(
+            env.get(name)
+            == {
+                "name": name,
+                "valueFrom": {
+                    "secretKeyRef": {
+                        "name": _resource_name(release, "code-index-raw-custody"),
+                        "key": key,
+                    }
+                },
+            },
+            "custody credentials must be exact role-scoped Secret refs",
+        )
+    volumes = pod.get("volumes", [])
+    config: dict[str, Any] = next((v for v in volumes if v.get("name") == "github-code-config"), {})
+    app: dict[str, Any] = next((v for v in volumes if v.get("name") == "github-code-app"), {})
+    secret: dict[str, Any] = app.get("secret", {})
+    items = secret.get("items", [])
+    require(
+        len(volumes) == 4
+        and config
+        == {
+            "name": "github-code-config",
+            "configMap": {"name": config.get("configMap", {}).get("name")},
+        }
+        and bool(config.get("configMap", {}).get("name")),
+        "requires exact config projection",
+    )
+    require(
+        set(app) == {"name", "secret"}
+        and set(secret) == {"secretName", "defaultMode", "items"}
+        and secret.get("defaultMode") == 0o440
+        and len(items) == 1
+        and set(items[0]) == {"key", "path"}
+        and items[0]["key"] == items[0]["path"]
+        and bool(re.fullmatch(r"[A-Za-z0-9._-]+", items[0]["key"]))
+        and bool(secret.get("secretName"))
+        and secret.get("secretName")
+        not in {
+            _resource_name(release, "code-index-database"),
+            _resource_name(release, "code-index-raw-custody"),
+        },
+        "requires an isolated App key projection",
+    )
+    trust: dict[str, Any] = next(
+        (v for v in volumes if v.get("name") == "github-code-database-trust"), {}
+    )
+    require(
+        trust
+        == {
+            "name": "github-code-database-trust",
+            "configMap": {"name": trust.get("configMap", {}).get("name")},
+        }
+        and bool(trust.get("configMap", {}).get("name")),
+        "requires public database CA projection",
+    )
+    require(
+        {"name": "github-code-workspace", "emptyDir": {"sizeLimit": "4Gi"}} in volumes,
+        "requires a bounded disposable workspace",
+    )
+    require(
+        main.get("volumeMounts")
+        == [
+            {
+                "name": "github-code-config",
+                "mountPath": "/etc/fyralis/source-onboarding",
+                "readOnly": True,
+            },
+            {
+                "name": "github-code-app",
+                "mountPath": "/var/run/secrets/fyralis/sources/github",
+                "readOnly": True,
+            },
+            {
+                "name": "github-code-database-trust",
+                "mountPath": "/var/run/fyralis/database-trust",
+                "readOnly": True,
+            },
+            {"name": "github-code-workspace", "mountPath": "/var/lib/fyralis"},
+        ],
+        "requires read-only authority and only a writable workspace",
+    )
+    require(
+        code["spec"].get("replicas") == 1
+        and code["spec"].get("strategy") == {"type": "Recreate"}
+        and pod.get("terminationGracePeriodSeconds") == 60,
+        "requires one non-overlapping owner",
+    )
+    for name, path in [
+        ("startupProbe", "/live"),
+        ("livenessProbe", "/live"),
+        ("readinessProbe", "/ready"),
+    ]:
+        probe = main.get(name, {})
+        require(
+            set(probe)
+            == {
+                "httpGet",
+                "initialDelaySeconds",
+                "periodSeconds",
+                "timeoutSeconds",
+                "failureThreshold",
+            }
+            and probe.get("httpGet") == {"path": path, "port": 8799},
+            "probes must address the running code process",
+        )
+        if isinstance(probe, dict):
+            probe.pop("httpGet", None)
+            probe["exec"] = {
+                "command": [
+                    "fyralis",
+                    "role",
+                    "probe",
+                    "code-index",
+                    "ready" if name == "readinessProbe" else "live",
+                ]
+            }
+    policy = next(
+        (
+            d
+            for d in documents
+            if d.get("kind") == "NetworkPolicy"
+            and _labels(d).get("fyralis.io/role") == "code-index"
+        ),
+        {},
+    )
+    spec = policy.get("spec", {})
+    egress = spec.get("egress", [])
+    dns = {
+        "to": [
+            {"namespaceSelector": {"matchLabels": {"kubernetes.io/metadata.name": "kube-system"}}}
+        ],
+        "ports": [{"protocol": "UDP", "port": 53}, {"protocol": "TCP", "port": 53}],
+    }
+    require(
+        spec.get("ingress") == [] and len(egress) == 4 and egress[0] == dns,
+        "network must be private and selector bounded",
+    )
+    for rule in egress[1:]:
+        target: dict[str, Any] = next(iter(rule.get("to", [])), {})
+        require(
+            set(rule) == {"to"}
+            and len(rule.get("to", [])) == 1
+            and set(target) == {"namespaceSelector", "podSelector"}
+            and set(target["namespaceSelector"]) == {"matchLabels"}
+            and set(target["podSelector"]) == {"matchLabels"}
+            and set(target["namespaceSelector"]["matchLabels"]) == {"kubernetes.io/metadata.name"}
+            and set(target["podSelector"]["matchLabels"]) == {"app.kubernetes.io/name"}
+            and all(
+                isinstance(v, str) and bool(v)
+                for v in [
+                    target["namespaceSelector"]["matchLabels"]["kubernetes.io/metadata.name"],
+                    target["podSelector"]["matchLabels"]["app.kubernetes.io/name"],
+                ]
+            ),
+            "egress cannot grant unbounded network access",
+        )
+    # Normalize checked fields; keep the common security/DB/identity/image checks.
+    code["spec"].pop("strategy", None)
+    pod["terminationGracePeriodSeconds"] = 30
+    pod.pop("volumes", None)
+    main.pop("volumeMounts", None)
+    main["env"] = [e for e in entries if e.get("name") in _PLAIN_ENV | {"FYRALIS_DATABASE_URL"}]
+    for name, suffix in [
+        ("FYRALIS_SOURCE_CREDENTIAL", "source"),
+        ("FYRALIS_RAW_CUSTODY_CREDENTIAL", "raw-custody"),
+    ]:
+        main["env"].append(
+            {
+                "name": name,
+                "valueFrom": {
+                    "secretKeyRef": {
+                        "name": _resource_name(release, "code-index-" + suffix),
+                        "key": "credential",
+                    }
+                },
+            }
+        )
+    other = next(
+        (
+            d
+            for d in documents
+            if d.get("kind") == "Deployment" and _labels(d).get("fyralis.io/role") == "webhook-api"
+        ),
+        {},
+    )
+    other_main: dict[str, Any] = next(iter((_pod_spec(other) or {}).get("containers", [])), {})
+    gates = {e.get("name"): e.get("value") for e in other_main.get("env", [])}
+    for e in main["env"]:
+        if e.get("name") in {"FYRALIS_ROUTE_RELEASE_ENABLED", "FYRALIS_THINK_ENABLED"}:
+            e["value"] = gates.get(e["name"], e.get("value"))
+    spec["egress"] = []
+    return documents, errors
+
+
 def validate_rendered_documents(
     documents: list[dict[str, Any]],
     *,
     expected_image: str | None = None,
 ) -> list[str]:
+    documents, code_violations = _github_code_bundle(documents)
     documents, api_network_violations = _source_onboarding_api_network_bundle(documents)
     documents, evidence_state_violations = _evidence_approved_state_bundle(documents)
     documents, miro_violations = _miro_app_setup_bundle(documents)
     documents, app_violations = _source_app_setup_bundle(documents, source="notion")
     documents, setup_violations = _notion_webhook_setup_bundle(documents)
     violations: list[str] = [
+        *code_violations,
         *api_network_violations,
         *evidence_state_violations,
         *miro_violations,
@@ -3029,6 +3355,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--values", type=Path, required=True)
     parser.add_argument("--chart", type=Path, default=CHART)
     parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--signature-bundle", type=Path, required=True)
     parser.add_argument("--wheel", type=Path, required=True)
     parser.add_argument("--sbom", type=Path, required=True)
     parser.add_argument("--scan-report", type=Path, required=True)
@@ -3048,6 +3375,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         if artifact_violations:
             raise RuntimeError(f"release artifact validation failed: {artifact_violations}")
+        verify_signed_release(
+            args.manifest,
+            args.signature_bundle,
+            wheel=args.wheel,
+            sbom=args.sbom,
+            scan_report=args.scan_report,
+        )
         source = cast(dict[str, str], manifest["source"])
         expected_source = (source["revision"], source["tree_digest"])
         if current_source_identity(ROOT) != expected_source:

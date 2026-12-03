@@ -1,0 +1,128 @@
+[
+  {
+    "path": "docs/learnings/journey.md",
+    "chunks": [
+      {
+        "ingestion_sha256": "b987399f912756ca846691efd9c0b03c179ba38587f9044169d26349d70f86fd",
+        "consolidated_sha256": "80c038bfbcff2d894d510c7fd00e7c6174e359e4c6ab96efecd3e02702a74f8e"
+      }
+    ]
+  },
+  {
+    "path": "docs/learnings/decisions.md",
+    "chunks": [
+      {
+        "ingestion_sha256": "5f817f50c41607e7056d525afcc35db9d59c5eb7e4ae37dea8083dbd03f033bf",
+        "consolidated_sha256": "a4030d6ac8355d87439c8630afc4be4b05bb4541998ce6569dd3346ac3b29c2f"
+      }
+    ]
+  },
+  {
+    "path": "docs/learnings/todo.md",
+    "chunks": [
+      {
+        "ingestion_sha256": "a19f23a6788cf40a3714cb1c698a39f96d0bd126b09d528002f38885e5332aa7",
+        "consolidated_sha256": "06975277cb78b2f3fa57d50636238eec55ff04c7256f6944ea13cdb2d872f9d8"
+      }
+    ]
+  },
+  {
+    "path": "docs/learnings/learnings.md",
+    "chunks": [
+      {
+        "ingestion_sha256": "24c9c0263256bd09337f96e6b210f6d13eb78c387ace5593d031cfcb09d24c60",
+        "consolidated_sha256": "19c87422bfe3de4fe49452ab7c1e4b78548b3104d94a177066fb2fd8a2bae3b6"
+      }
+    ]
+  },
+  {
+    "path": "src/fyralis/app/database_access.py",
+    "chunks": [
+      {
+        "ingestion_sha256": "66013e1d999de83f78498f608497dae8d97ea2989b770562ff5a8279697e2e5a",
+        "consolidated_sha256": "4d13a67fcfac8499a41e24f95b66eb4183545c06e042343b183b091d7241a38f"
+      },
+      {
+        "ingestion_sha256": "20075ebfeb780aa3fa3955f1288c42c505baa055d20f79f6bf52fb2337f0c032",
+        "consolidated_sha256": "13fb9eee949ba0ec2ada0d3c358544d4f23fa1f05d67877021a4b0e4a0504294"
+      },
+      {
+        "ingestion_sha256": "be5fb5915a7aa2a7eeb2ee958c07b239b5d0ac6fe53bee52df51be05eccdf56c",
+        "consolidated_sha256": "bd584c9c86d65257d1b5aebfefc2907d5e5a9904ba0c1c16d3d94130039e5cba"
+      },
+      {
+        "ingestion_sha256": "c30b8e86d3d02242512ab47a36f231436e10a8ee3a6406c57fea0e218f00df7a",
+        "consolidated_sha256": "1d2d8386fb85459a962d06380a874bebe6378ef5ecd2a3ddbf62c4fb4bf7d18d"
+      }
+    ]
+  },
+  {
+    "path": "tests/deployment/test_migration_bundle.py",
+    "chunks": [
+      {
+        "ingestion_sha256": "2aa55003184086d5d80d990c8f2d033b73b4a926255923d3d3ce1fa38b6f92eb",
+        "consolidated_sha256": "8262e2af823a6ab7fa110a01eed62aa1e2d505c497e9079268850ff1d97ca57a"
+      }
+    ]
+  },
+  {
+    "path": "tests/deployment/test_release_build.py",
+    "chunks": [
+      {
+        "ingestion_sha256": "ad4342753efc78bf8b5145400945579b73f58d1d9ec05060e725be6f86445594",
+        "consolidated_sha256": "40026b81aecd222c33b2fcad3a0cc8659c7a5293031a39f1dd45b2bd723b8125"
+      }
+    ]
+  },
+  {
+    "path": "tests/deployment/test_release_contract.py",
+    "chunks": [
+      {
+        "ingestion_sha256": "d2a1a55a0a440fe77b2ca49309aa4c5065f63ff50a320b47d66d66846eaa919f",
+        "consolidated_sha256": "53eb1ddcdac099609d6154b77ffd2cd74f0fd525ec1bf50d883e6926864a34d6"
+      }
+    ]
+  },
+  {
+    "path": "uv.lock",
+    "chunks": [
+      {
+        "ingestion_sha256": "574b4f39da87a73529f9ebd7e01b021a9278c33510d1d9bb43d368abc9073f39",
+        "consolidated_sha256": "d810970e609f6c983f98181677508783d18fd2ab1f13e8358f402b3b435d9502"
+      },
+      {
+        "ingestion_sha256": "37ef0fcc89f93f2c760adad457712f926f37f5122651ba8d330abbd25feddabd",
+        "consolidated_sha256": "174ca074304773dc6aa194601baa9bd66710334811a13f13489fecf0abf93c85"
+      }
+    ]
+  },
+  {
+    "path": "tests/app/test_evidence_coordinator_worker.py",
+    "resolution": "retain independent appended native authority/restart and empty control-page tests with full bodies"
+  },
+  {
+    "path": "src/fyralis/retrieval/postgres.py",
+    "chunks": [
+      {
+        "ingestion_sha256": "4ba2f992374b554fca24d63a54ddbff1ce7f2031710b2c57bc7be3b7feb5a620",
+        "consolidated_sha256": "4bf94d1f58ec6a058ed98079f592a1fb93d3dcf7f90d53bdc18bf3fa9dc6f297"
+      },
+      {
+        "ingestion_sha256": "5de59a7e2de95acf2916445401b690347150af416e30b2a858b45e7e02a0a2bf",
+        "consolidated_sha256": "4886fb69b67f4e2996928e4f0a78f2f1e534bfb02933c526f88a093fdb8b3e43"
+      },
+      {
+        "ingestion_sha256": "9813854d3c018ca82cda09a45f88449368588b0ad24689df19d81b16f7dc1747",
+        "consolidated_sha256": "3378df8c071a3fd035c5781c8f2f27bdf46ceb1f99a92e483150eb617f03f888"
+      },
+      {
+        "ingestion_sha256": "9ee05122551ca42a750712b879efad47250ac9e9aa2de9550ebc42a870357acf",
+        "consolidated_sha256": "56c6015ab0ea9910791b4a4359e776489a01719849ca4f6fdf37821e8fa50802"
+      },
+      {
+        "ingestion_sha256": "9032b4b365db578c2589bc4f7b9db705f61d6a9e560c518f838c0ce5956f760f",
+        "consolidated_sha256": "41c3bf405bd54ea458928fce2e239d8bac89fd9d5fd04a0895c3e0b82d6297bd"
+      }
+    ]
+  }
+]

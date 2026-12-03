@@ -17,10 +17,19 @@ Manual manifest creation/import remains available. If an outcome is unknown, che
 name displayed in Fyralis before confirming absence or importing that app; do not repeatedly create.
 Delete only unused test apps you own through Slack's portal after review, never shared old apps.
 
-Current limitation: Evidence and pre-Think workers were unready before the v51 UI rollout. Their
-specifications were preserved and they were not repaired/requalified in this onboarding-only task.
-The UI is healthy; current fresh ingestion readiness must be checked before claiming automatic
-end-to-end operation. See the versioned app-creation report for precise proof limits.
+2026-11-19 update: all nine roles are ready after address reconciliation, correct pre-Think
+principal binding and v52 Evidence superseded-generation handling. Onboarding remainsv51; other
+roles remainv49. Managed Evidence/pre-Think restart preserved four current records and eligibility.
+See the local-worker-recovery-slack-lab report; this is bounded recovery, not full cloud qualification.
+For fresh Slack app creation without touching the connected Slack here, use the separate
+[Slack test lab](../slack-onboarding/README.md).
+
+Docker container addresses can change after laptop restart. Start the three named fresh containers
+if needed, then run `scripts/recover_local_onboarding_transport.py` with namespace
+`fyralis-fresh-onboarding`, the existing kubectl/kubeconfig and a new protected `--receipt` path,
+plus `--apply`. This updates infrastructure addresses and restarts only affected roles, preserving
+provider credentials, principal identities, activation and loopback transport policy. A repeat run
+with current addresses changes nothing. Check readiness before starting the existing8791 forward.
 
 Start with **GitHub → Connect**, create a separate test App using the generated manifest, then
 install it only on a disposable repository. Continue with the other Connect cards, preferably

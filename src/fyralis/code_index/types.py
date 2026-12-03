@@ -272,7 +272,7 @@ class CodeIndexGenerationIdentityV1(Contract):
     installation_generation: PositiveInteger
     provider_repository_id: PositiveInteger
     repository_commit_sha: CommitSha
-    branch_role: Literal["default", "pull_request_head_overlay"]
+    branch_role: Literal["default", "pull_request_head_overlay", "pull_request_base"]
     file_selection_policy_digest: Sha256Hex
     tree_sitter_grammar_bundle_digest: Sha256Hex
     tree_sitter_grammars: Annotated[tuple[NonBlank, ...], Field(min_length=1)]
@@ -282,6 +282,8 @@ class CodeIndexGenerationIdentityV1(Contract):
     embedding_model_digest: Sha256Hex | None
     embedding_dimensions: PositiveInteger | None
     graph_schema_version: Literal[1]
+    # Omitted for legacy/default identities so their canonical bytes and IDs stay exact.
+    pull_context_digest: Sha256Hex | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @field_validator("tenant_id", "source_instance_id")
     @classmethod
@@ -303,6 +305,8 @@ class CodeIndexGenerationIdentityV1(Contract):
 
     @model_validator(mode="after")
     def embedding_fields_are_correlated(self) -> "CodeIndexGenerationIdentityV1":
+        if self.pull_context_digest is not None and self.branch_role != "pull_request_head_overlay":
+            raise ValueError("pull context belongs only to a pull-request overlay")
         if (self.embedding_model_digest is None) != (self.embedding_dimensions is None):
             raise ValueError("embedding model and dimensions must be configured together")
         return self

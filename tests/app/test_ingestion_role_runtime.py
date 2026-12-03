@@ -224,7 +224,7 @@ def test_cli_treats_clean_role_shutdown_as_success(monkeypatch: pytest.MonkeyPat
         readiness=lambda: True,
     )
     monkeypatch.setattr(
-        "fyralis.app.cli.compose_local_role_process",
+        "fyralis.app.local_role_entrypoint.compose_local_role_process",
         lambda _role, _environment, *, lifecycle: process,
     )
 

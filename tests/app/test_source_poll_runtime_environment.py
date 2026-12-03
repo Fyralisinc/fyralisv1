@@ -265,8 +265,9 @@ def test_jira_approved_configuration_is_required_and_private(tmp_path: Path) -> 
         _load_enabled_jira(active_path, approved_path=approved_path)
 
 
+@pytest.mark.parametrize("brokered", (False, True))
 def test_enabled_role_composes_jira_provider_with_durable_dependencies(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, brokered: bool
 ) -> None:
     import json
 
@@ -275,6 +276,14 @@ def test_enabled_role_composes_jira_provider_with_durable_dependencies(
     from tests.app.test_source_activation_jira import _lifecycle
 
     values = _config(tmp_path)
+    if brokered:
+        values["jira"].pop("oauth_client_id")
+        values["jira"].pop("oauth_client_secret_reference")
+        values["jira"]["byoc_broker"] = {
+            "base_url": "https://authorization.example",
+            "deployment_id": "qa",
+            "credential_reference": {"variable_name": "JIRA_ENROLLMENT"},
+        }
     config_path = tmp_path / "source-onboarding.json"
     config_path.write_text(json.dumps(values))
     closed: list[str] = []
@@ -305,7 +314,9 @@ def test_enabled_role_composes_jira_provider_with_durable_dependencies(
 
     class Resolver:
         def __init__(self, *args: object, **kwargs: object) -> None:
-            pass
+            if "configuration" in kwargs:
+                observed["broker_configuration"] = kwargs["configuration"]
+                observed["enrollment_credential"] = kwargs["credential"]()
 
         def resolve(self, reference: object) -> SecretStr:
             return SecretStr("bundle")
@@ -347,6 +358,7 @@ def test_enabled_role_composes_jira_provider_with_durable_dependencies(
         "KubernetesSourceCredentialStoreV1": Resolver,
         "InClusterKubernetesSecretPatchV1": Resolver,
         "JiraOAuthCoordinatorV1": Resolver,
+        "JiraBrokerOAuthCoordinatorV1": Resolver,
         "JiraOAuthCredentialManagerV1": Manager,
         "S3RawObjectStore": Closeable,
         "KafkaConfirmedPublisher": Closeable,
@@ -368,6 +380,9 @@ def test_enabled_role_composes_jira_provider_with_durable_dependencies(
         "FYRALIS_RAW_S3_REGION": "us-east-1",
         "FYRALIS_RAW_S3_RETENTION_CLASS": "raw-30d",
     }
+    if brokered:
+        environment.pop("JIRA_OAUTH_CLIENT_SECRET")
+        environment["JIRA_ENROLLMENT"] = "enrolled-only-no-publisher-secret"
     process = compose_environment_source_poll_role_process(
         environment,
         clock=SystemClock(),
@@ -377,6 +392,9 @@ def test_enabled_role_composes_jira_provider_with_durable_dependencies(
     )
 
     assert process.probe(ProbeKind.READY).status == "ready"
+    if brokered:
+        assert observed["broker_configuration"].deployment_id == "qa"
+        assert observed["enrollment_credential"] == "enrolled-only-no-publisher-secret"
     assert observed["owner_id"] == "poll-a"
     authority = jira_activation_authority_v1(_artifact())
     observed["record_authority"](authority, datetime(2026, 11, 8, tzinfo=UTC))

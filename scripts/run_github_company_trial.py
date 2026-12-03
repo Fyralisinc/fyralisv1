@@ -959,9 +959,8 @@ def _v2_code_search_factory(
     ):
         raise ValueError("hybrid code search requires complete vectors for every Repository")
     evidence_repository_ids = _github_evidence_repository_ids(connection_factory, bundle)
-    overlays = GitHubPullOverlayRegistryV1(connection_factory).active_overlays(
-        bundle.code_authority
-    )
+    registry = GitHubPullOverlayRegistryV1(connection_factory)
+    overlays = registry.active_overlays(bundle.code_authority)
     selector = GitHubPullOverlaySelectorV1(
         github_authority_reader=lambda: bundle.authority,
         code_authority_reader=lambda: bundle.code_authority,
@@ -971,6 +970,7 @@ def _v2_code_search_factory(
         if isinstance(composition, GitHubRepositoryCompositionReceiptV1)
         else composition,
         overlays=overlays,
+        pull_base_identities=registry.active_pull_base_identities(bundle.code_authority),
     )
     context = GitHubEffectiveCodeContextV2(
         selector=selector,

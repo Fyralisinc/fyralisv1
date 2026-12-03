@@ -1,0 +1,245 @@
+{
+  "check": "architecture",
+  "passed": false,
+  "inherited_unbaselined_violations": 47,
+  "owning_donor": "bb326925",
+  "checker_rules_baseline_and_all_violating_files_exact_donor_bytes": true,
+  "violations": [
+    {
+      "path": "src/fyralis/ingestion/sap_b1.py",
+      "line": 12,
+      "message": "ingestion cannot import later/unapproved component connectors"
+    },
+    {
+      "path": "src/fyralis/ingestion/sap_b1.py",
+      "line": 12,
+      "message": "cross-component import must use public package fyralis.connectors"
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_ingestion_capability.py",
+      "line": 17,
+      "message": "cross-component import must use public package fyralis.connectors"
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_ingestion_capability.py",
+      "line": 18,
+      "message": "cross-component import must use public package fyralis.connectors"
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_ingestion_capability.py",
+      "line": 19,
+      "message": "cross-component import must use public package fyralis.connectors"
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_ingestion_capability.py",
+      "line": 20,
+      "message": "cross-component import must use public package fyralis.connectors"
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_ingestion_capability.py",
+      "line": 22,
+      "message": "cross-component import must use public package fyralis.ingestion"
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_ingestion_capability.py",
+      "line": 23,
+      "message": "cross-component import must use public package fyralis.ingestion"
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_ingestion_capability.py",
+      "line": 24,
+      "message": "cross-component import must use public package fyralis.ingestion"
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_ingestion_capability.py",
+      "line": 29,
+      "message": "cross-component import must use public package fyralis.ingestion"
+    },
+    {
+      "path": "src/fyralis/app/evidence_coordinator.py",
+      "line": 47,
+      "message": "cross-component import must use public package fyralis.ingestion"
+    },
+    {
+      "path": "src/fyralis/app/evidence_coordinator.py",
+      "line": 48,
+      "message": "cross-component import must use public package fyralis.ingestion"
+    },
+    {
+      "path": "src/fyralis/app/evidence_coordinator.py",
+      "line": 496,
+      "message": "cross-component import must use public package fyralis.connectors"
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_sync.py",
+      "line": 12,
+      "message": "cross-component import must use public package fyralis.connectors"
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_sync.py",
+      "line": 13,
+      "message": "cross-component import must use public package fyralis.connectors"
+    },
+    {
+      "path": "src/fyralis/app/erp_synthetic_ingestion_capability.py",
+      "line": 19,
+      "message": "cross-component import must use public package fyralis.connectors"
+    },
+    {
+      "path": "src/fyralis/app/erp_synthetic_ingestion_capability.py",
+      "line": 20,
+      "message": "cross-component import must use public package fyralis.connectors"
+    },
+    {
+      "path": "src/fyralis/app/erp_synthetic_ingestion_capability.py",
+      "line": 21,
+      "message": "cross-component import must use public package fyralis.connectors"
+    },
+    {
+      "path": "src/fyralis/app/erp_synthetic_ingestion_capability.py",
+      "line": 22,
+      "message": "cross-component import must use public package fyralis.connectors"
+    },
+    {
+      "path": "src/fyralis/app/erp_synthetic_ingestion_capability.py",
+      "line": 24,
+      "message": "cross-component import must use public package fyralis.ingestion"
+    },
+    {
+      "path": "src/fyralis/app/erp_synthetic_ingestion_capability.py",
+      "line": 25,
+      "message": "cross-component import must use public package fyralis.ingestion"
+    },
+    {
+      "path": "src/fyralis/app/erp_synthetic_ingestion_capability.py",
+      "line": 26,
+      "message": "cross-component import must use public package fyralis.ingestion"
+    },
+    {
+      "path": "src/fyralis/app/erp_synthetic_ingestion_capability.py",
+      "line": 27,
+      "message": "cross-component import must use public package fyralis.ingestion"
+    },
+    {
+      "path": "src/fyralis/app/erp_synthetic_authority.py",
+      "line": 18,
+      "message": "cross-component import must use public package fyralis.connectors"
+    },
+    {
+      "path": "src/fyralis/app/erp_synthetic_authority.py",
+      "line": 22,
+      "message": "cross-component import must use public package fyralis.connectors"
+    },
+    {
+      "path": "src/fyralis/app/erp_synthetic_authority.py",
+      "line": 23,
+      "message": "cross-component import must use public package fyralis.connectors"
+    },
+    {
+      "path": "src/fyralis/app/erp_synthetic_authority.py",
+      "line": 24,
+      "message": "cross-component import must use public package fyralis.ingestion"
+    },
+    {
+      "path": "src/fyralis/app/erp_synthetic_authority.py",
+      "line": 31,
+      "message": "cross-component import must use public package fyralis.ingestion"
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_grounding.py",
+      "line": 15,
+      "message": "cross-component import must use public package fyralis.ingestion"
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_grounding.py",
+      "line": 18,
+      "message": "cross-component import must use public package fyralis.ingestion"
+    },
+    {
+      "path": "src/fyralis/app/whatsapp_media_runtime.py",
+      "line": 59,
+      "message": "cross-component import must use public package fyralis.providers"
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_runtime.py",
+      "line": 32,
+      "message": "cross-component import must use public package fyralis.connectors"
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_runtime.py",
+      "line": 42,
+      "message": "cross-component import must use public package fyralis.connectors"
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_runtime.py",
+      "line": 43,
+      "message": "cross-component import must use public package fyralis.connectors"
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_runtime.py",
+      "line": 266,
+      "message": "cross-component import must use public package fyralis.connectors"
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_runtime.py",
+      "line": 272,
+      "message": "cross-component import must use public package fyralis.connectors"
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_authority.py",
+      "line": 16,
+      "message": "cross-component import must use public package fyralis.connectors"
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_authority.py",
+      "line": 17,
+      "message": "cross-component import must use public package fyralis.ingestion"
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_authority.py",
+      "line": 25,
+      "message": "cross-component import must use public package fyralis.ingestion"
+    },
+    {
+      "path": "src/fyralis/connectors/erp_synthetic/normalization.py",
+      "line": 22,
+      "message": "cross-component import must use public package fyralis.ingestion"
+    },
+    {
+      "path": "src/fyralis/connectors/erp_synthetic/normalization.py",
+      "line": 23,
+      "message": "cross-component import must use public package fyralis.ingestion"
+    },
+    {
+      "path": "src/fyralis/connectors/erp_synthetic/normalization.py",
+      "line": 28,
+      "message": "cross-component import must use public package fyralis.ingestion"
+    },
+    {
+      "path": "src/fyralis/connectors/erp_synthetic/normalization.py",
+      "line": 47,
+      "message": "cross-component import must use public package fyralis.ingestion"
+    },
+    {
+      "path": "src/fyralis/connectors/sap_b1/normalization.py",
+      "line": 17,
+      "message": "cross-component import must use public package fyralis.ingestion"
+    },
+    {
+      "path": "src/fyralis/connectors/sap_b1/normalization.py",
+      "line": 18,
+      "message": "cross-component import must use public package fyralis.ingestion"
+    },
+    {
+      "path": "src/fyralis/connectors/sap_b1/normalization.py",
+      "line": 25,
+      "message": "cross-component import must use public package fyralis.ingestion"
+    },
+    {
+      "path": "src/fyralis/connectors/sap_b1/normalization.py",
+      "line": 37,
+      "message": "cross-component import must use public package fyralis.ingestion"
+    }
+  ],
+  "no_baseline_modified": true
+}

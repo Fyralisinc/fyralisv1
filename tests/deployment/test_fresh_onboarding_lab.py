@@ -95,6 +95,8 @@ def test_fresh_workloads_keep_native_managed_roles_but_isolate_credentials_and_n
         assert main["image"] == (
             "fyralis-collaboration-qualification:v51"
             if role == "onboarding"
+            else "fyralis-collaboration-qualification:v52"
+            if role == "evidence"
             else "fyralis-collaboration-qualification:v49"
         )
         env = {e["name"]: e.get("value") for e in main.get("env", [])}
@@ -125,3 +127,14 @@ def test_existing_github_authority_is_rejected_instead_of_cloned():
 
     with pytest.raises(ValueError, match="unbound guided policy"):
         fresh_profiles({}, {"authority": {"enabled": False, "github_app_id": 123}})
+
+
+def test_prethink_uses_existing_grounding_principal_not_acquisition_owner():
+    from fyralis.app.database_access import load_database_access_policy
+    from scripts.prepare_local_fresh_onboarding import DATABASE_PRINCIPALS
+
+    owner = DATABASE_PRINCIPALS["prethink-runtime"]
+    assert owner == "identity-repair-redrive"
+    policy = load_database_access_policy()["principals"]
+    assert "ingestion.primary_lifecycle_heads" in policy[owner]["table_overrides"]
+    assert "ingestion.primary_lifecycle_heads" not in policy["source-runtime"]["table_overrides"]

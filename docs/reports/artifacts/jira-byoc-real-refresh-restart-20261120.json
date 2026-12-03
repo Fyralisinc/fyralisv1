@@ -1,0 +1,26 @@
+{
+  "real_provider_rotations": 2,
+  "revisions": [
+    1,
+    2,
+    3
+  ],
+  "native_credential_versions": [
+    1,
+    2,
+    3
+  ],
+  "encrypted_successor_preserved_across_service_restart": true,
+  "post_restart_successor_accepted_by_provider": true,
+  "same_generation_and_project_scope": true,
+  "managed_secret_projection": true,
+  "poll_restart_and_live_checkpoint_resume": true,
+  "other_deployment_specs_unchanged": true,
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "natural_expiry_observed": false,
+  "production_cloud_qualified": false,
+  "existing_fresh_non_jira_lifecycles_unchanged": true,
+  "scope_count": 1,
+  "fresh_workers_ready": 9
+}

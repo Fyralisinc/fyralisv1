@@ -108,7 +108,8 @@ def enqueue_github_code_snapshot_v1(
     worker: CodeIndexWorker,
     embedding_model_digest: str | None = None,
     embedding_dimensions: int | None = None,
-    branch_role: Literal["default", "pull_request_head_overlay"] = "default",
+    branch_role: Literal["default", "pull_request_head_overlay", "pull_request_base"] = "default",
+    pull_context_digest: str | None = None,
 ) -> CodeIndexJob:
     """Seal before enqueue; generation, Git identity and authority stay immutable.
 
@@ -139,6 +140,7 @@ def enqueue_github_code_snapshot_v1(
         embedding_model_digest=embedding_model_digest,
         embedding_dimensions=embedding_dimensions,
         graph_schema_version=1,
+        pull_context_digest=pull_context_digest,
     )
     receipt = GitHubCodeSourceReceiptV1(
         installation_generation=capture.installation_generation,

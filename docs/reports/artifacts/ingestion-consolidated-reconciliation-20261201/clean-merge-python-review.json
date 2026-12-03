@@ -1,0 +1,5 @@
+{
+  "incoming_changes_to_ingestion_modified_python": [
+    "src/fyralis/app/database_access.py"
+  ]
+}

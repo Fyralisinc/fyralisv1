@@ -4,8 +4,8 @@ metadata:
   name: github-code
   namespace: fyralis-github
 spec:
-  # Full index OOM at existing 2Gi budget; preserve job/custody pending memory-bounded repair.
-  replicas: 0
+  # Representative local-model recovery passed at the unchanged 2Gi budget.
+  replicas: 1
   strategy:
     type: Recreate
   selector:
@@ -18,12 +18,22 @@ spec:
         fyralis-local-code: 'true'
     spec:
       automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile: {type: RuntimeDefault}
       terminationGracePeriodSeconds: 60
       containers:
       - name: role
-        image: fyralis-github-qualification:managed-code-v8
+        image: fyralis-github-qualification:code-cloud-v3
         imagePullPolicy: Never
-        command: [python, /app/scripts/run_local_github_role.py, code]
+        command: [fyralis, role, run, code-index]
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: {drop: [ALL]}
         env:
         - name: FYRALIS_DATABASE_URL
           valueFrom:
@@ -46,8 +56,14 @@ spec:
           value: 'false'
         - name: FYRALIS_ROUTE_RELEASE_ENABLED
           value: 'false'
+        - name: FYRALIS_CODE_EMBEDDING_MODEL_ROOT
+          value: /opt/fyralis/models/jina-code
         - name: FYRALIS_CODE_REQUESTS_PER_TICK
           value: '10'
+        - name: FYRALIS_CODE_HEALTH_PORT
+          value: '8799'
+        - name: FYRALIS_CODE_WORKSPACE
+          value: /var/lib/fyralis/code
         - name: FYRALIS_CODE_S3_BUCKET
           value: fyralis-github-code-qualification
         - name: AWS_ACCESS_KEY_ID
@@ -92,11 +108,16 @@ spec:
               key: FYRALIS_RAW_S3_RETENTION_CLASS
         startupProbe:
           httpGet:
-            path: /ready
+            path: /live
             port: 8799
           periodSeconds: 5
           timeoutSeconds: 10
           failureThreshold: 60
+        livenessProbe:
+          httpGet: {path: /live, port: 8799}
+          periodSeconds: 10
+          timeoutSeconds: 10
+          failureThreshold: 3
         readinessProbe:
           httpGet:
             path: /ready
@@ -110,6 +131,8 @@ spec:
         - name: app-key
           mountPath: /var/run/secrets/fyralis/github
           readOnly: true
+        - name: workspace
+          mountPath: /var/lib/fyralis
         resources:
           requests:
             cpu: 250m
@@ -124,6 +147,9 @@ spec:
       - name: app-key
         secret:
           secretName: github-app
+          defaultMode: 0440
           items:
           - key: private-key.pem
             path: private-key.pem
+      - name: workspace
+        emptyDir: {sizeLimit: 4Gi}

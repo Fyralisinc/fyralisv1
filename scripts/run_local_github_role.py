@@ -10,14 +10,12 @@ import socketserver
 import sys
 import threading
 from collections.abc import Callable
-from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import psycopg
 
 from fyralis import __version__
 from fyralis.app.commands import ROLE_SPECS, RuntimeRole
-from fyralis.app.github_code_runtime import compose_github_code_role_process
 from fyralis.app.github_ingestion_capability import github_v3_ingestion_capability
 from fyralis.app.github_installation_authority import PostgresGitHubInstallationAuthorityStore
 from fyralis.app.github_prethink import compose_github_prethink_role_process
@@ -37,7 +35,6 @@ from fyralis.app.source_raw_normalizer_runtime_environment import (
 from fyralis.app.source_webhook_runtime_environment import (
     compose_environment_source_webhook_role_process,
 )
-from fyralis.app.worker import ProbeKind
 from fyralis.connectors.runtime import KafkaConfirmedPublisher, S3RawObjectStore
 from fyralis.evidence import EvidenceLedger, RevisionCapability, SourceDescriptor
 from fyralis.foundation import SystemClock
@@ -60,35 +57,6 @@ def role_readiness(stopped: threading.Event, path: Path) -> Callable[[], bool]:
         return True
 
     return ready
-
-
-def start_code_readiness_server(
-    ready: Callable[[], bool], address: tuple[str, int] = ("0.0.0.0", 8799)
-) -> HTTPServer:
-    """Probe the running native process, with no fresh CLI import or cached ready file."""
-
-    class Handler(BaseHTTPRequestHandler):
-        def do_GET(self) -> None:
-            if self.path != "/ready":
-                self.send_error(404)
-                return
-            try:
-                healthy = ready()
-            except Exception:
-                healthy = False
-            body = b"ready\n" if healthy else b"not ready\n"
-            self.send_response(200 if healthy else 503)
-            self.send_header("Content-Type", "text/plain")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-
-        def log_message(self, format: str, *args: object) -> None:
-            pass
-
-    server = HTTPServer(address, Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    return server
 
 
 def main() -> None:
@@ -151,12 +119,9 @@ def main() -> None:
         "evidence": RuntimeRole.EVIDENCE_COORDINATOR,
         "webhook": RuntimeRole.WEBHOOK_API,
         "prethink": RuntimeRole.IDENTITY_REPAIR_REDRIVE,
-        "code": RuntimeRole.CODE_INDEX,
     }[mode]
     READY_FILE.unlink(missing_ok=True)
-    ready = (
-        (lambda: not stopped.is_set()) if mode == "code" else role_readiness(stopped, READY_FILE)
-    )
+    ready = role_readiness(stopped, READY_FILE)
     env.update(
         FYRALIS_ROLE=role.value,
         FYRALIS_RELEASE_VERSION=__version__,
@@ -168,17 +133,9 @@ def main() -> None:
     )
 
     def idle() -> None:
-        stopped.wait(5 if mode in {"prethink", "code"} else 0.2)
+        stopped.wait(5 if mode == "prethink" else 0.2)
 
-    if mode == "code":
-        process = compose_github_code_role_process(
-            env,
-            clock=clock,
-            idle_wait=idle,
-            shutdown_requested=stopped.is_set,
-            readiness=ready,
-        )
-    elif mode == "prethink":
+    if mode == "prethink":
         process = compose_github_prethink_role_process(
             env,
             clock=clock,
@@ -256,17 +213,9 @@ def main() -> None:
             readiness=ready,
         )
     print(f"GitHub local {mode}: composed", flush=True)
-    health = (
-        start_code_readiness_server(lambda: process.probe(ProbeKind.READY).ok)
-        if mode == "code"
-        else None
-    )
     try:
         process.run()
     finally:
-        if health is not None:
-            health.shutdown()
-            health.server_close()
         READY_FILE.unlink(missing_ok=True)
 
 

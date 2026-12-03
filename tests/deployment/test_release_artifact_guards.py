@@ -282,6 +282,7 @@ def test_release_configuration_is_pinned_and_donor_free() -> None:
     assert not any(line.startswith("RUN ") for line in runtime_stage.splitlines())
     assert "COPY wheel/requirements.txt" in dockerfile
     assert "COPY wheel/fyralis-*.whl" in dockerfile
+    assert "COPY code-model /opt/fyralis/models/jina-code" in dockerfile
     assert "org.fyralis.wheel.digest" in dockerfile
     assert "sha256sum /wheel/fyralis-*.whl" in dockerfile
 
@@ -290,6 +291,8 @@ def test_release_configuration_is_pinned_and_donor_free() -> None:
         "!Dockerfile",
         "!wheel/",
         "!wheel/**",
+        "!code-model/",
+        "!code-model/**",
     ]
 
 
@@ -371,3 +374,26 @@ def test_release_configuration_rejects_renamed_runtime_stage_with_run(tmp_path: 
 
     assert "Dockerfile stage declarations do not exactly match the release policy" in violations
     assert "Dockerfile distroless runtime stage is missing" in violations
+
+
+@pytest.mark.parametrize("change", ["mode", "condition", "image"])
+def test_only_exact_existing_notion_state_initializer_is_allowed(tmp_path, change):
+    chart = tmp_path / "chart"
+    (chart / "templates").mkdir(parents=True)
+    original = (ROOT / "deploy/helm/fyralis/templates/deployments.yaml").read_text()
+    target = chart / "templates/deployments.yaml"
+    target.write_text(original)
+    assert check_deployment_sources(chart) == []
+    if change == "mode":
+        altered = original.replace("p.chmod(0o700)", "p.chmod(0o777)")
+    elif change == "condition":
+        altered = original.replace(
+            'and (eq $role.name "webhook-api") $active $.Values.notionWebhookSetup.enabled',
+            'and (eq $role.name "poll-backfill") $active $.Values.notionWebhookSetup.enabled',
+        )
+    else:
+        altered = original.replace(
+            "- name: notion-webhook-state\n          image:", "- name: unapproved\n          image:"
+        )
+    target.write_text(altered)
+    assert any("initContainers" in error for error in check_deployment_sources(chart))

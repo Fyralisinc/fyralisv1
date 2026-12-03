@@ -9,8 +9,6 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import TextIO
 
-from fyralis.app.local_role_entrypoint import LocalRoleLifecycle, compose_local_role_process
-
 
 def _parser() -> argparse.ArgumentParser:
     from fyralis.app.commands import RuntimeRole
@@ -196,6 +194,7 @@ def main(
         return 0
     if args.command == "role":
         from fyralis.app.commands import RuntimeRole
+        from fyralis.app.local_role_entrypoint import LocalRoleLifecycle, compose_local_role_process
         from fyralis.app.worker import (
             ProbeKind,
             RoleDisabledError,
@@ -205,7 +204,11 @@ def main(
 
         try:
             role = RuntimeRole(args.role)
-            lifecycle = LocalRoleLifecycle()
+            lifecycle = (
+                LocalRoleLifecycle(idle_wait_seconds=5.0)
+                if role is RuntimeRole.CODE_INDEX
+                else LocalRoleLifecycle()
+            )
             if args.role_command == "probe":
                 process = (
                     compose_role_process(role, environment)

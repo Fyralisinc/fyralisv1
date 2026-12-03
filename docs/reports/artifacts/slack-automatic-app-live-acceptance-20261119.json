@@ -1,0 +1,52 @@
+{
+  "namespace": "fyralis-slack-onboarding",
+  "human_confirmed_app_create_authorize_activate": true,
+  "creation": {
+    "phase": "saved",
+    "creation_phases": [
+      "request_started",
+      "created",
+      "saved",
+      "saved"
+    ],
+    "recorded_created_app_count": 1,
+    "app_id_present": true
+  },
+  "generation": 1,
+  "lifecycle": "healthy",
+  "enabled": true,
+  "paused": false,
+  "credential_slots_populated": {
+    "slack-app": true,
+    "slack-token": true,
+    "slack-signing-secret": true
+  },
+  "managed_deployments_ready": 8,
+  "raw_capture_outcomes": {
+    "complete": 1
+  },
+  "canonical_evidence": 4,
+  "normalized_receipts": {
+    "EVIDENCE_STORED_PENDING_GROUNDING": 4
+  },
+  "grounding": {
+    "READY_FOR_THINK": 4
+  },
+  "resource_progress": [
+    {
+      "lane": "backfill",
+      "cycle_complete": true,
+      "cursor_version": 1,
+      "count": 1
+    }
+  ],
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "old_connections_reset": false,
+  "manual_provider_or_model_calls_by_verification": 0,
+  "management_token_read_by_verifier": false,
+  "live_update_marker_test": false,
+  "webhook_qualification": "deferred with public ingress",
+  "employee_access": "deferred",
+  "date": "2026-11-19"
+}

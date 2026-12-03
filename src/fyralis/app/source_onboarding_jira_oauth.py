@@ -7,6 +7,7 @@ import secrets
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from typing import Any, Protocol
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
@@ -39,6 +40,14 @@ class JiraOAuthSiteV1:
 class JiraOAuthGrantV1:
     token_bundle: SecretStr
     sites: tuple[JiraOAuthSiteV1, ...]
+
+
+class JiraOAuthFlowV1(Protocol):
+    def begin(self) -> str: ...
+    def deny(self, *, state: str) -> None: ...
+    def complete(self, *, state: str, code: str) -> JiraOAuthGrantV1: ...
+    def discover_sites(self, token_bundle: SecretStr) -> tuple[JiraOAuthSiteV1, ...]: ...
+    def refresh(self, token_bundle: SecretStr) -> SecretStr: ...
 
 
 class _NoRedirects(HTTPRedirectHandler):
@@ -193,6 +202,8 @@ class JiraOAuthCoordinatorV1:
         )
 
     def _bound_app(self, payload: Mapping[str, object]) -> JiraPublisherAppCredentialsV1 | None:
+        if payload.get("schema_version") == "jira-broker-access-v1":
+            raise JiraOAuthError("Jira broker credentials require the authorization service")
         app = self._app_credentials() if self._app_credentials else None
         if (app is not None and payload.get("publisher_app_binding") != app.binding) or (
             app is None and "publisher_app_binding" in payload
@@ -305,6 +316,10 @@ def jira_token_bundle_expiration(bundle: SecretStr, _now: datetime) -> datetime:
     try:
         payload = _bundle_payload(bundle)
         value = payload.get("expires_at")
+        if payload.get("schema_version") == "jira-broker-access-v1":
+            if not isinstance(value, (float, int)) or isinstance(value, bool):
+                raise ValueError("invalid broker expiration")
+            return datetime.fromtimestamp(float(value), UTC)
         if type(value) is not str:
             raise ValueError("missing expiration")
         expires_at = datetime.fromisoformat(value.replace("Z", "+00:00"))
@@ -315,11 +330,16 @@ def jira_token_bundle_expiration(bundle: SecretStr, _now: datetime) -> datetime:
         raise JiraOAuthError("stored Jira OAuth token expiration is malformed") from error
 
 
-def _bundle_payload(bundle: SecretStr) -> dict[str, str | int]:
+def _bundle_payload(bundle: SecretStr) -> dict[str, Any]:
     try:
         payload = json.loads(bundle.get_secret_value())
     except json.JSONDecodeError as error:
         raise ValueError("invalid token pair") from error
+    if isinstance(payload, dict) and payload.get("schema_version") == "jira-broker-access-v1":
+        from fyralis.app.jira_byoc_types import JiraBrokerAccessV1
+
+        JiraBrokerAccessV1.model_validate_json(bundle.get_secret_value())
+        return payload
     if (
         type(payload) is not dict
         or payload.get("schema_version") != "jira-oauth-token-pair-v1"

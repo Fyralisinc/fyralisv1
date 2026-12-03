@@ -706,7 +706,8 @@ release-check:
 	PYTHONPATH=src:. uv run python scripts/check_release.py
 
 release-candidate:
-	PYTHONPATH=src:. uv run python scripts/build_release.py
+	@test -n "$(CODE_MODEL_ROOT)" || (echo "CODE_MODEL_ROOT is required" && exit 2)
+	PYTHONPATH=src:. uv run python -m scripts.build_release --code-model-root "$(CODE_MODEL_ROOT)"
 
 deployment-check:
 	@test -n "$(HELM)" || (echo "HELM is required" && exit 2)
@@ -717,6 +718,7 @@ deployment-check:
 		--helm "$(HELM)" \
 		--values "$(DEPLOY_VALUES)" \
 		--manifest "$(RELEASE_DIR)/release-manifest.json" \
+		--signature-bundle "$(RELEASE_DIR)/manifest.sigstore.json" \
 		--wheel "$(WHEEL)" \
 		--sbom "$(RELEASE_DIR)/sbom.cdx.json" \
 		--scan-report "$(RELEASE_DIR)/grype-report.json"

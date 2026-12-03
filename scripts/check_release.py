@@ -301,6 +301,7 @@ def check_release_configuration(dockerfile_path: Path, policy_path: Path) -> lis
     required_build_contracts = (
         "COPY wheel/requirements.txt",
         "COPY wheel/fyralis-*.whl",
+        "COPY code-model /opt/fyralis/models/jina-code",
         "org.fyralis.wheel.digest",
     )
     for value in required_build_contracts:
@@ -325,7 +326,7 @@ def check_release_configuration(dockerfile_path: Path, policy_path: Path) -> lis
     for forbidden in _FORBIDDEN_NAMES:
         if forbidden in lowered:
             violations.append(f"Dockerfile contains forbidden donor reference: {forbidden}")
-    expected_ignore = "**\n!Dockerfile\n!wheel/\n!wheel/**\n"
+    expected_ignore = "**\n!Dockerfile\n!wheel/\n!wheel/**\n!code-model/\n!code-model/**\n"
     try:
         dockerignore = dockerfile_path.with_name(".dockerignore").read_text(encoding="utf-8")
     except OSError as error:
@@ -334,6 +335,27 @@ def check_release_configuration(dockerfile_path: Path, policy_path: Path) -> lis
         if dockerignore != expected_ignore:
             violations.append("Docker build context is not restricted to the wheel inputs")
     return violations
+
+
+def approved_notion_state_init_source(source: str) -> str | None:
+    """The existing closed state-directory initializer, also checked after rendering."""
+    marker = (
+        '      {{- if and (eq $role.name "webhook-api") $active '
+        "$.Values.notionWebhookSetup.enabled }}\n      initContainers:"
+    )
+    if source.count(marker) != 1:
+        return None
+    start = source.index(marker)
+    end = source.find("      containers:", start)
+    if end < 0:
+        return None
+    fragment = source[start:end]
+    if (
+        hashlib.sha256(fragment.encode()).hexdigest()
+        != "c5832801088f415511fcb109f7c438976ae4fe460b5cfcc3c891186872b12431"
+    ):
+        return None
+    return fragment
 
 
 def check_deployment_sources(chart_path: Path) -> list[str]:
@@ -374,8 +396,13 @@ def check_deployment_sources(chart_path: Path) -> list[str]:
                 violations.append(
                     f"deployment source {relative} contains forbidden donor reference: {forbidden}"
                 )
+        checked_source = lowered
+        if relative == "templates/deployments.yaml":
+            approved = approved_notion_state_init_source(source)
+            if approved is not None:
+                checked_source = source.replace(approved, "", 1).casefold()
         for escape_hatch in forbidden_escape_hatches:
-            if escape_hatch.casefold() in lowered:
+            if escape_hatch.casefold() in checked_source:
                 violations.append(
                     f"deployment source {relative} contains forbidden {escape_hatch} escape hatch"
                 )

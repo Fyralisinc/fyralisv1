@@ -13,6 +13,7 @@ from psycopg import Connection
 from fyralis.app.commands import RuntimeRole
 from fyralis.app.database_access import bind_tenant_session
 from fyralis.app.github_code_acquisition import DurableGitHubCodeAcquirer
+from fyralis.app.github_code_health import start_github_code_health
 from fyralis.app.github_code_ingestion import PostgresGitHubCodeAuthorityReader
 from fyralis.app.github_code_scheduler import GitHubCodeScheduler
 from fyralis.app.github_installation_authority import PostgresGitHubInstallationAuthorityStore
@@ -24,7 +25,7 @@ from fyralis.app.source_onboarding_credential_custody import (
 from fyralis.app.source_onboarding_runtime import load_source_onboarding_runtime_config_v1
 from fyralis.app.source_poll_runtime_environment import _object_configuration
 from fyralis.app.worker import PollingRoleRuntime, RoleProcess
-from fyralis.code_index import CodeIndexServiceV1
+from fyralis.code_index import CodeIndexServiceV1, PinnedJinaCodeEmbedderV1
 from fyralis.connectors.github import GitHubCloudAcquisitionConfigV1
 from fyralis.connectors.github.acquisition import GitHubRuntimeCredentialV1
 from fyralis.connectors.github.auth import (
@@ -52,12 +53,17 @@ def compose_github_code_role_process(
     shutdown_requested: Callable[[], bool],
     idle_wait: Callable[[], None],
     readiness: Callable[[], bool],
+    readiness_probe: bool = False,
 ) -> RoleProcess:
     settings = load_role_settings(RuntimeRole.CODE_INDEX, environment)
     if not settings.execution_enabled:
         return RoleProcess(settings=settings)
     if settings.think_enabled or environment.get("FYRALIS_ROUTE_RELEASE_ENABLED") != "false":
         raise ValueError("managed code requires Think and route release disabled")
+    thread_profile = environment.get("FYRALIS_CODE_INFERENCE_THREADS", "2")
+    if thread_profile not in ("2", "4"):
+        raise ValueError("code inference threads must use the qualified 2 or 4 thread profile")
+    inference_threads = int(thread_profile)
     runtime = load_source_onboarding_runtime_config_v1(
         Path(environment["FYRALIS_SOURCE_ONBOARDING_CONFIG"])
     )
@@ -65,12 +71,35 @@ def compose_github_code_role_process(
     if config is None or config.policy is None:
         raise ValueError("managed code requires guided GitHub policy")
     policy = config.policy
+    model_root = environment.get("FYRALIS_CODE_EMBEDDING_MODEL_ROOT", "").strip()
+    embedder = None
+    if model_root:
+        path = Path(model_root)
+        if not path.is_absolute() or path.is_symlink() or not path.is_dir():
+            raise ValueError("code embedding model root must be an absolute nonsymlink directory")
+        if not readiness_probe:
+            embedder = PinnedJinaCodeEmbedderV1(path, intra_op_threads=inference_threads)
+            print(f"GitHub code model ready: inference_threads={inference_threads}", flush=True)
     requests_per_tick = int(environment.get("FYRALIS_CODE_REQUESTS_PER_TICK", "10"))
     if not 1 <= requests_per_tick <= 1000:
         raise ValueError("code requests per tick must remain between one and 1000")
+    database_ca = environment.get("FYRALIS_DATABASE_TLS_ROOT_CERT", "")
+    if database_ca:
+        ca = Path(database_ca)
+        if not ca.is_absolute() or not ca.is_file():
+            raise ValueError("code database trust must be a mounted CA file")
 
     def connect() -> Connection[Any]:
-        c = psycopg.connect(environment["FYRALIS_DATABASE_URL"], connect_timeout=10)
+        c = (
+            psycopg.connect(
+                environment["FYRALIS_DATABASE_URL"],
+                connect_timeout=10,
+                sslmode="verify-full",
+                sslrootcert=database_ca,
+            )
+            if database_ca
+            else psycopg.connect(environment["FYRALIS_DATABASE_URL"], connect_timeout=10)
+        )
         try:
             bind_tenant_session(c, str(policy.tenant_id))
         except BaseException:
@@ -176,6 +205,7 @@ def compose_github_code_role_process(
                 code_objects=code_objects,
                 workspace=Path(environment.get("FYRALIS_CODE_WORKSPACE", "/tmp/fyralis-code")),
                 clock=clock,
+                embedding_model=embedder,
             )
             scheduler.tick(maximum_requests=requests_per_tick)
         except (GitHubAcquisitionError, PermissionError) as error:
@@ -197,7 +227,22 @@ def compose_github_code_role_process(
             return False
         return readiness()
 
+    health = None
+    health_port = environment.get("FYRALIS_CODE_HEALTH_PORT", "")
+    if health_port and not readiness_probe:
+        port = int(health_port)
+        if not 1 <= port <= 65535:
+            raise ValueError("code health port must be between 1 and 65535")
+        health = start_github_code_health(
+            ready,
+            alive=lambda: not shutdown_requested(),
+            address=("0.0.0.0", port),
+        )
+
     def close() -> None:
+        if health is not None:
+            health.shutdown()
+            health.server_close()
         raw.close()
         code_objects.close()
 

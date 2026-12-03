@@ -165,12 +165,12 @@ def test_built_runtime_inspection_must_match_the_release_policy() -> None:
     inspection = {
         "schema_version": "fyralis-release-inspection-v2",
         "version": "0.1.0",
-        "python_runtime": "3.12.14",
-        "target_python": "3.12.14",
+        "python_runtime": "3.12.16",
+        "target_python": "3.12.16",
         "target_platform": "linux/amd64",
         "image_repository": "ghcr.io/fyralisinc/fyralis",
         "commands": list(APPROVED_COMMANDS),
-        "migration_count": 276,
+        "migration_count": 284,
         "migration_set_digest": load_migration_bundle().migration_set_digest,
         "release_policy_digest": hashlib.sha256(
             (ROOT / "deploy" / "release" / "policy.json").read_bytes()
@@ -427,11 +427,24 @@ def test_scan_fails_closed_after_bounded_no_report_retries(
     assert not (tmp_path / "grype-report.json").exists()
 
 
-def test_image_context_accepts_an_existing_empty_temporary_directory(tmp_path: Path) -> None:
+def test_image_context_accepts_an_existing_empty_temporary_directory(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     wheel = tmp_path / "fyralis-0.1.0-py3-none-any.whl"
     requirements = tmp_path / "requirements.txt"
     wheel.write_bytes(b"wheel")
     requirements.write_bytes(b"requirements")
+    model = tmp_path / "pinned-model"
+    model.mkdir()
+    (model / "model.onnx").write_bytes(b"fixture model")
+    monkeypatch.setattr(
+        release_builder,
+        "PINNED_JINA_CODE_MODEL_FILES_V1",
+        {
+            "model.onnx": hashlib.sha256(b"fixture model").hexdigest(),
+        },
+    )
     destination = tmp_path / "context"
     destination.mkdir()
 
@@ -441,6 +454,7 @@ def test_image_context_accepts_an_existing_empty_temporary_directory(tmp_path: P
         requirements,
         wheel_digest=hashlib.sha256(wheel.read_bytes()).hexdigest(),
         requirements_digest=hashlib.sha256(requirements.read_bytes()).hexdigest(),
+        code_model_root=model,
     )
 
     assert {
@@ -450,6 +464,7 @@ def test_image_context_accepts_an_existing_empty_temporary_directory(tmp_path: P
         "Dockerfile",
         "wheel/fyralis-0.1.0-py3-none-any.whl",
         "wheel/requirements.txt",
+        "code-model/model.onnx",
     }
 
 
@@ -519,3 +534,75 @@ def test_cosign_verification_is_digest_only_and_identity_pinned() -> None:
     assert "--certificate-oidc-issuer" in command
     assert "--certificate-identity-regexp" in command
     assert not any("0.1.0" in item for item in command)
+
+
+@pytest.mark.parametrize("fault", ["tampered", "symlink", "missing"])
+def test_release_context_rejects_invalid_model_before_image_build(tmp_path, monkeypatch, fault):
+    model = tmp_path / "model"
+    model.mkdir()
+    expected = b"pinned fixture"
+    monkeypatch.setattr(
+        release_builder,
+        "PINNED_JINA_CODE_MODEL_FILES_V1",
+        {
+            "model.onnx": hashlib.sha256(expected).hexdigest(),
+        },
+    )
+    if fault == "tampered":
+        (model / "model.onnx").write_bytes(b"wrong")
+    elif fault == "symlink":
+        (tmp_path / "outside").write_bytes(expected)
+        (model / "model.onnx").symlink_to(tmp_path / "outside")
+    wheel = tmp_path / "fyralis-0.1.0-py3-none-any.whl"
+    wheel.write_bytes(b"wheel")
+    requirements = tmp_path / "requirements.txt"
+    requirements.write_bytes(b"locked")
+    with pytest.raises(RuntimeError, match="code model file"):
+        _prepare_image_context(
+            tmp_path / "context",
+            wheel,
+            requirements,
+            wheel_digest=hashlib.sha256(wheel.read_bytes()).hexdigest(),
+            requirements_digest=hashlib.sha256(requirements.read_bytes()).hexdigest(),
+            code_model_root=model,
+        )
+
+
+def test_pinned_model_fetch_correction_is_atomic_and_restart_reuses_verified_files(
+    tmp_path, monkeypatch
+):
+    from io import BytesIO
+
+    import scripts.fetch_pinned_code_model as fetcher
+
+    content = b"bounded public artifact fixture"
+    monkeypatch.setattr(
+        fetcher,
+        "PINNED_JINA_CODE_MODEL_FILES_V1",
+        {
+            "onnx/model.onnx": hashlib.sha256(content).hexdigest(),
+        },
+    )
+    root = tmp_path / "model"
+    calls = []
+
+    def corrupt(uri, **kwargs):
+        calls.append(uri)
+        return BytesIO(b"bad")
+
+    with pytest.raises(ValueError, match="not pinned"):
+        fetcher.fetch_pinned_code_model(root, opener=corrupt)
+    assert not list(root.rglob("*.onnx")) and not list(root.rglob(".model-*"))
+
+    def corrected(uri, **kwargs):
+        calls.append(uri)
+        return BytesIO(content)
+
+    receipt = fetcher.fetch_pinned_code_model(root, opener=corrected)
+    assert receipt["files"]["onnx/model.onnx"]["sha256"] == hashlib.sha256(content).hexdigest()
+
+    def no_network(*a, **k):
+        raise AssertionError("verified restart must reuse the artifact")
+
+    assert fetcher.fetch_pinned_code_model(root, opener=no_network) == receipt
+    assert all("/resolve/516f4baf13dec4ddddda8631e019b5737c8bc250/" in uri for uri in calls)
