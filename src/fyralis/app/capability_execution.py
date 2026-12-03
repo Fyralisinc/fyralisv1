@@ -542,6 +542,7 @@ class CapabilityExecutionService:
                         method=ref,
                         name=definition.name,
                         outcome=definition.outcome,
+                        outputs=definition.outputs,
                         inputs=definition.inputs,
                         conditions=definition.conditions,
                         exclusions=definition.exclusions,
