@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Any, cast
 from psycopg import Connection
 from psycopg.rows import dict_row
 
-from fyralis.answering.errors import QuestionNotAnswered
+from fyralis.answering.errors import QuestionAnsweringError, QuestionNotAnswered
 from fyralis.answering.goal_gap_store import gap_principal_digest
 from fyralis.answering.types import (
     GroundedAnswer,
@@ -213,7 +213,8 @@ class PostgresProductRequests:
             if row['status'] in {'pending','running'}:
                 raise ProductRequestConflict('The preceding reply is still pending')
             # Independent invoice expectations are private verifier inputs.
-            if "invoice_workflow_turn" in (row.get("control_request") or {}):
+            control = row.get("control_request") or {}
+            if "invoice_workflow_turn" in control or "ask_route" in control:
                 parts.append("Earlier invoice workflow instruction (private inputs omitted).")
                 continue
             request = row['question_request']
@@ -222,16 +223,25 @@ class PostgresProductRequests:
             message=request.get('display_message') or request.get('user_message')
             if message and original.startswith(message+'\n\nReading context ('):
                 parts.append('Earlier quoted selection (not independent evidence): '+original[len(message):])
-            if row.get('control_request'):
-                if resolve_control is None:
-                    raise PermissionError('Native view reading is unavailable')
-                parts.append('Current authorized view for earlier request: '+json.dumps(resolve_control(row['control_request'])))
-            elif row['status']=='completed':
-                answer = self.answer(service,principal,row)  # Fresh native source authorization.
-                if answer is not None:
-                    parts.append('Assistant (earlier interpretation, not company evidence): '+answer.rendered_text)
-            else:
-                parts.append('Reply status: '+row['status'])
+            try:
+                if row.get("control_request"):
+                    if resolve_control is None:
+                        raise PermissionError("Native view reading is unavailable")
+                    view = resolve_control(row["control_request"])
+                    parts.append("Current authorized view for earlier request: " + json.dumps(view))
+                elif row["status"] == "completed":
+                    answer = self.answer(service, principal, row)
+                    if answer is not None:
+                        parts.append(
+                            "Assistant (earlier interpretation, not company evidence): "
+                            + answer.rendered_text
+                        )
+                else:
+                    parts.append("Reply status: " + row["status"])
+            except (QuestionAnsweringError, PermissionError):
+                if routing_request_id is None:
+                    raise
+                parts.append("Earlier answer is unavailable under current access or source coverage.")
         context = '\n\n'.join(parts)
         if len(context)>48000:
             raise ProductRequestConflict('Conversation context is too long; start a focused conversation',error_code='conversation_context_limit')
@@ -240,6 +250,55 @@ class PostgresProductRequests:
     def record_control(self, request: QuestionRequest, digest: str, control: dict[str, Any]) -> dict[str, Any]:
         # One transaction: a host loss can never turn a native view into a model request.
         return self.submit(request,digest,None,control=control)
+
+    def record_ask_turn(
+        self, request: QuestionRequest, digest: str, submitted: dict[str, Any],
+    ) -> dict[str, Any]:
+        return self.submit(
+            request, digest, None,
+            control={"ask_route": {"stage": "pending", "submitted": submitted}},
+            pending_control=True,
+        )
+
+    def ask_turn_lock(self, principal: PrincipalContext, request_id: str):
+        return self._session_locks.try_lock(json.dumps([str(principal.tenant_id), request_id]))
+
+    def advance_ask_turn(
+        self,
+        principal: PrincipalContext,
+        row: dict[str, Any],
+        *,
+        status: str,
+        control: dict[str, Any] | None,
+        request: QuestionRequest | None = None,
+        selected: str | None = None,
+        error_code: str | None = None,
+    ) -> bool:
+        """Fence a native transition on the exact prior routing control."""
+        if row["status"] not in {"pending", "running"}:
+            return False
+        if request is not None and (
+            str(request.question_run_id) != row["request_id"] or request.principal != principal
+        ):
+            raise ProductRequestConflict("Ask handoff changed the admitted request")
+        with self._connect() as c:
+            updated = c.execute(
+                """
+                UPDATE semantic_runs.product_ask_requests
+                SET status=%s, control_request=%s::jsonb, error_code=%s,
+                    question_request=COALESCE(%s::jsonb, question_request),
+                    state_entry_version_id=%s, updated_at=clock_timestamp()
+                WHERE tenant_id=%s AND request_id=%s AND principal_digest=%s
+                  AND body_digest=%s AND status=%s AND control_request=%s::jsonb
+                """,
+                (
+                    status, None if control is None else json.dumps(control), error_code,
+                    None if request is None else request.model_dump_json(), selected,
+                    str(principal.tenant_id), row["request_id"], gap_principal_digest(principal),
+                    row["body_digest"], row["status"], json.dumps(row["control_request"]),
+                ),
+            )
+            return updated.rowcount == 1
 
     def replace_invoice_workflow_turn(
         self, principal: PrincipalContext, row: dict[str, Any], turn: dict[str, Any]
@@ -297,7 +356,8 @@ class PostgresProductRequests:
             )
 
     def submit(
-        self, request: QuestionRequest, body_digest: str, selected: str | None, *, control: dict[str, Any] | None = None
+        self, request: QuestionRequest, body_digest: str, selected: str | None, *,
+        control: dict[str, Any] | None = None, pending_control: bool = False,
     ) -> dict[str, Any]:
         with self._connect() as c:
             previous_request = None
@@ -342,7 +402,7 @@ class PostgresProductRequests:
                     body_digest,
                     request.model_dump_json(),
                     selected,
-                    'completed' if control is not None else 'pending',
+                    'completed' if control is not None and not pending_control else 'pending',
                     json.dumps(control) if control is not None else None,
                 ),
             )

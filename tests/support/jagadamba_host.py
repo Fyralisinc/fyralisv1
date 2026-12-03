@@ -6,7 +6,7 @@ from pathlib import Path
 from fyralis.app import GoalHostPolicy, compose_runtime
 from fyralis.app.capability_requests import CapabilityOperationGrant
 from fyralis.app.company_work_installation import CompanyWorkInstallation
-from fyralis.app.goal_declarations import GoalDeclarationGrant
+from fyralis.app.goal_declarations import CreateGoalRequest, GoalDeclarationGrant
 from fyralis.app.workflow_authoring import WorkflowAuthoringPolicy, WorkflowOperator
 from fyralis.connectors.operations.jagadamba_invoice import (
     ERP_RESOURCE,
@@ -47,6 +47,8 @@ REPORT_PROFILE = TrustedVerificationProfile(
     pointer="/valid",
     semantics="Independent exact invoice, original ERP quantities, cutoff, and report readback.",
 )
+SHARED_GOAL = "Confirm that the receiving dock can reconcile the approved winter steel transfers."
+ANALYTICS_RESOURCE = "erp-inventory"
 
 
 def _scope_for(role: str) -> dict[ToolRef, frozenset[str]]:
@@ -62,7 +64,7 @@ def _scope_for(role: str) -> dict[ToolRef, frozenset[str]]:
     return scope
 
 
-def mount(connect, directory: Path, models, mode: str):
+def mount(connect, directory: Path, models, mode: str, *, shared_ask: bool = False):
     """Compose installed components over a fresh database and separate scoped principals."""
     if mode not in {"deterministic", "real"}:
         raise ValueError("Choose the deterministic or real Jagadamba model profile")
@@ -91,6 +93,10 @@ def mount(connect, directory: Path, models, mode: str):
     workspaces = {
         resource: (directory / resource, AccessLabel(tenant_id=TENANT)) for resource in RESOURCES
     }
+    if shared_ask:
+        workspaces[ANALYTICS_RESOURCE] = (
+            directory / ANALYTICS_RESOURCE, AccessLabel(tenant_id=TENANT),
+        )
     for path, _ in workspaces.values():
         path.mkdir(parents=True, exist_ok=True)
 
@@ -200,6 +206,14 @@ def mount(connect, directory: Path, models, mode: str):
         ),
         scientific_learning_model=NoModel(),
         identity_model=NoModel(),
+        goal_declaration_authorizer=(
+            lambda principal, actor: (
+                GoalDeclarationGrant(actor_object_id=actors["operator"])
+                if principal == owner and actor == actors["operator"] else None
+            )
+        ) if shared_ask else None,
+        goal_gap_reader_authorizer=(lambda p, _goal: p == owner) if shared_ask else None,
+        goal_graph_reader_authorizer=(lambda p, _goal: p == owner) if shared_ask else None,
         capability_operation_authorizer=lambda principal, provider: (
             CapabilityOperationGrant(actor_object_id=actors["operator"])
             if principal == owner and provider == company_id
@@ -223,6 +237,10 @@ def mount(connect, directory: Path, models, mode: str):
     bindings = {binding.ref: binding for binding in host.bindings}
     for role, principal in principals.items():
         for tool, resources in _scope_for(role).items():
+            if shared_ask and role in {"operator", "importer"} and tool.tool_id in {
+                "artifact.preview", "artifact.index",
+            }:
+                resources = resources | {ANALYTICS_RESOURCE}
             host.authority.put_grant(
                 owner,
                 ToolGrant(
@@ -247,9 +265,18 @@ def mount(connect, directory: Path, models, mode: str):
                 company_name=COMPANY_NAME,
                 actor_object_id=actors[role],
                 capability_provider_object_id=company_id if role == "operator" else None,
+                product_goal_owner_object_ids=frozenset({actors["operator"]})
+                if shared_ask and role == "operator" else frozenset(),
             ),
             runtime,
         )
         for role in ROLES
     ]
+    if shared_ask:
+        runtime.goal_declarations.create(
+            owner, CreateGoalRequest(
+                command_id="shared-ask-receiving-goal",
+                owner_object_id=actors["operator"], desired_state=SHARED_GOAL,
+            ),
+        )
     return runtime, host, roles, company_id

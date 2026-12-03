@@ -717,6 +717,7 @@ export interface AskResponse {
     original: import("./api/work").ArtifactRef;
     sheet: string | null;
     data: Record<string, unknown>;
+    referenced_rows?: number[];
     disposition: string;
   };
   invoice_answer?: {

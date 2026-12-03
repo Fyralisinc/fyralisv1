@@ -9,6 +9,7 @@ from fyralis.execution.workflow_authoring import (
     WorkflowApplicabilityReason,
     WorkflowSelection,
 )
+from fyralis.providers.ask_turn import AskTurnIntent
 from fyralis.providers.codex_transport import CodexCliProviderError
 from fyralis.providers.workflow_authoring import (
     InvoiceConversationIntent,
@@ -31,6 +32,41 @@ TOOL_PROFILE = "jagadamba-invoice-report-v1"
 
 
 class Ask:
+    def __init__(self, author):
+        self.author = author
+        self.routed_messages = []
+
+    def interpret_ask_turn(self, *, message, context):
+        self.routed_messages.append(message)
+        if "selected_data" in context:
+            if "ERP stand for" in message:
+                return AskTurnIntent(route="answer", search_question=message)
+            aliases = {
+                "Which inventory transfers are overdue?": "TR-OVERDUE-1 is overdue by 7 t of unreceived stock.",
+                "Why are these inventory transfers overdue?": "The expected date passed and the export records zero received.",
+                "What does this mean for what we should do next?": "Check whether the receiving dock posted the receipt.",
+            }
+            if "send payment" in message:
+                return AskTurnIntent(route="clarify", reply="Which authorized action should be reviewed?")
+            assert context["selected_data"]["domain"] == "inventory"
+            assert any(
+                row["transfer_id"] == "TR-OVERDUE-1"
+                for row in context["selected_data"]["facts"]["transfers"]
+            )
+            return AskTurnIntent(route="data", reply=aliases[message], evidence_rows=(11,))
+        if "work" in context:
+            return AskTurnIntent(route="answer", search_question="Status of the selected invoice Work")
+        if "goal" in context:
+            return AskTurnIntent(route="saved_view", saved_view="goal")
+        if message in {"What does ERP stand for?", "What are the approved invoice workspaces?"}:
+            return AskTurnIntent(route="answer", search_question=message)
+        if "invoice_workflow" in context:
+            decision = self.author.interpret_invoice_conversation(
+                message=message, context=context["invoice_workflow"],
+            )
+            return AskTurnIntent(route="invoice_workflow", invoice_workflow=decision)
+        return AskTurnIntent(route="answer", search_question=message)
+
     def deliberate(self, request):
         message = request.question_user_message or ""
         allowed = tuple(str(tool) for tool in request.allowed_tools)
@@ -63,14 +99,19 @@ class Ask:
                 work_kind="execute",
                 work_values=_case_values(message),
             )
+        if request.question_work_id is not None:
+            answer = "The selected invoice work completed and its report was verified."
+        else:
+            answer = (
+                "Review the requested invoice work."
+                if message else "ERP stands for enterprise resource planning."
+            )
         return SemanticTurnResponse(
             calls=(
                 AnswerCall(
                     segments=(
                         AnswerSegment(
-                            text="Review the requested invoice work."
-                            if message
-                            else "ERP stands for enterprise resource planning.",
+                            text=answer,
                             factual=False,
                         ),
                     ),
@@ -366,8 +407,8 @@ class Author:
 
 class DeterministicModels:
     def __init__(self):
-        self.ask = Ask()
         self.author = Author()
+        self.ask = Ask(self.author)
         self.work = GenericWorkModel(SimpleNamespace(procedures={}))
 
     @staticmethod

@@ -14,7 +14,9 @@ def main():
     )
     parser.add_argument("--native-only", action="store_true", help="Exercise HTTP without Chrome")
     parser.add_argument(
-        "--journey", choices=("standard", "jagadamba-abc", "jagadamba-text"), default="standard"
+        "--journey",
+        choices=("standard", "jagadamba-abc", "jagadamba-text", "jagadamba-shared-ask"),
+        default="standard",
     )
     parser.add_argument("--model-mode", choices=("deterministic", "real"), default="deterministic")
     parser.add_argument("--proof", type=Path, help="Passing deterministic Jagadamba receipt")
@@ -35,7 +37,7 @@ def main():
         )
     sys.path.insert(0, str(release))
     sys.path.insert(1, str(source))
-    if args.journey in {"jagadamba-abc", "jagadamba-text"}:
+    if args.journey in {"jagadamba-abc", "jagadamba-text", "jagadamba-shared-ask"}:
         if args.native_only or args.skip_permission_tests:
             parser.error("Jagadamba A/B/C requires the signed browser and permission assertions")
         if (args.model_mode == "real") != (args.proof is not None):
@@ -49,6 +51,7 @@ def main():
             mode=args.model_mode,
             proof=args.proof,
             text_first=args.journey == "jagadamba-text",
+            shared_ask=args.journey == "jagadamba-shared-ask",
         )
         return
     if args.model_mode != "deterministic" or args.proof:

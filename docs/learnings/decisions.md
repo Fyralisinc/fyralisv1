@@ -18705,3 +18705,7 @@ budget. Require that complete window before contact; preserve known/unknown acco
 stops. Register the new core regression files and cheap critical cases in the standard native
 qualifier. Reuse the unchanged88-check/native-case proof only after exact source comparison;
 prove the one-line transport change and selector-only delta with the25 focused checks.
+
+## 2026-12-02 — Route new Ask messages before choosing a native view
+
+Use the installed Ask model to interpret free text in the existing request journal. The current view, Work, Goal, and authorized prior messages inform that decision. A route can change subject while retaining the thread. The native readers and command services own original facts, permissions, approvals, and replay. Withhold an earlier reply whose sources or coverage are unavailable while continuing a new authorized question. Analytics source rows must come from the authorized snapshot delivered to the model. [Shared Ask plan](../plans/shared-ask-pilot-20261202.md)

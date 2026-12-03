@@ -11,11 +11,13 @@ from contextlib import nullcontext
 from pathlib import Path
 
 from scripts.company_release import verify_release
+from tests.support.analytics_fixtures import FIXTURES
 from tests.support.jagadamba_browser import InvoiceJourney
 from tests.support.jagadamba_fixture_models import DeterministicModels
 from tests.support.jagadamba_fixtures import CASE_TIME, fixture_sha256
 from tests.support.jagadamba_host import mount
 from tests.support.jagadamba_model import open_real_models, write_deterministic_proof
+from tests.support.jagadamba_shared_ask_browser import SharedAskJourney
 from tests.support.jagadamba_text_browser import InvoiceLiveTextJourney, InvoiceTextJourney
 from tests.support.packaged_pilot.browser.browser_probe import PilotBrowser
 from tests.support.packaged_pilot.database import owned
@@ -24,9 +26,10 @@ from tests.support.packaged_pilot.pilot_host import Host
 ROLES = ("operator", "reviewer", "importer", "use-only")
 ASK_ROLES = ("operator", "use-only")
 ACCESS = {"operator": "read", "reviewer": "read", "importer": "import", "use-only": "read"}
+ANALYTICS_ACCESS = {"operator": {"inventory": "read"}, "importer": {"inventory": "import"}}
 
 
-def _configuration_sha256():
+def _configuration_sha256(*, shared_ask=False):
     return hashlib.sha256(
         json.dumps(
             {
@@ -38,6 +41,9 @@ def _configuration_sha256():
                 "senders": [],
                 "tool_profile": "jagadamba-invoice-report-v1",
                 "qualification_override": None,
+                **(
+                    {"analytics_access": ANALYTICS_ACCESS, "shared_ask": True} if shared_ask else {}
+                ),
             },
             sort_keys=True,
         ).encode()
@@ -56,7 +62,7 @@ def _guard_deterministic():
     sys.addaudithook(check)
 
 
-def rehearse_jagadamba(root, directory, *, source, mode, proof, text_first=False):
+def rehearse_jagadamba(root, directory, *, source, mode, proof, text_first=False, shared_ask=False):
     release = verify_release(root / "release.json", static_root=root / "web/dist")
     if release.profile != "jagadamba":
         raise ValueError("Use a release built with --profile jagadamba")
@@ -83,14 +89,19 @@ def rehearse_jagadamba(root, directory, *, source, mode, proof, text_first=False
             )
         ),
     )
-    runner_start = {path: hashlib.sha256(path.read_bytes()).digest() for path in runner_sources}
-    if text_first:
+    if text_first or shared_ask:
         runner_sources += (Path(__file__).with_name("jagadamba_text_browser.py"),)
-        runner_start = {path: hashlib.sha256(path.read_bytes()).digest() for path in runner_sources}
+    fixture = fixture_sha256()
+    if shared_ask:
+        runner_sources += (Path(__file__).with_name("jagadamba_shared_ask_browser.py"),)
+        fixture = hashlib.sha256(
+            fixture.encode() + (FIXTURES / "inventory.csv").read_bytes()
+        ).hexdigest()
+    runner_start = {path: hashlib.sha256(path.read_bytes()).digest() for path in runner_sources}
     scope = dict(
         release_root=root,
-        fixture_sha256=fixture_sha256(),
-        configuration_sha256=_configuration_sha256(),
+        fixture_sha256=fixture,
+        configuration_sha256=_configuration_sha256(shared_ask=shared_ask),
         runner_sources=runner_sources,
     )
     directory.mkdir(mode=0o700, parents=True, exist_ok=False)
@@ -103,7 +114,7 @@ def rehearse_jagadamba(root, directory, *, source, mode, proof, text_first=False
         "mode": mode,
         "status": "running",
         "last_step": "preflight",
-        "interaction": "text" if text_first else "review_controls",
+        "interaction": "shared_ask" if shared_ask else "text" if text_first else "review_controls",
     }
 
     def checkpoint(step):
@@ -134,15 +145,18 @@ def rehearse_jagadamba(root, directory, *, source, mode, proof, text_first=False
                     journey=(
                         (InvoiceLiveTextJourney if mode == "real" else InvoiceTextJourney)
                         if text_first
+                        else SharedAskJourney
+                        if shared_ask
                         else InvoiceJourney
                     ),
+                    shared_ask=shared_ask,
                 )
                 if any(
                     hashlib.sha256(path.read_bytes()).digest() != digest
                     for path, digest in runner_start.items()
                 ):
                     raise ValueError("The Jagadamba runner inputs changed during qualification")
-                if text_first and mode == "deterministic":
+                if text_first or shared_ask:
                     commands = result["evidence"]["signed_commands"]
                     from fyralis.product.invoice_workflow_text import model_invoice_message
 
@@ -151,7 +165,12 @@ def rehearse_jagadamba(root, directory, *, source, mode, proof, text_first=False
                         for command in commands.values()
                         if "message_text" in (command.get("input") or {})
                     ]
-                    assert models.author.routed_messages == expected
+                    routed = (
+                        models.ask.routed_messages
+                        if mode == "deterministic"
+                        else models.routed_messages
+                    )
+                    assert routed == expected, (expected, routed)
                 usage = models.usage() if mode == "deterministic" else models.verified_usage()
                 result["usage"] = usage
                 usage_key = "physical_model_calls" if mode == "deterministic" else "physical_calls"
@@ -171,14 +190,16 @@ def rehearse_jagadamba(root, directory, *, source, mode, proof, text_first=False
     checkpoint("complete")
 
 
-def _execute(root, directory, mode, models, release, checkpoint, *, journey):
+def _execute(root, directory, mode, models, release, checkpoint, *, journey, shared_ask=False):
     app = Host(directory, release, root, roles=ROLES)
     browser = None
     stop = threading.Event()
     worker_errors = []
 
     with owned(directory) as connect:
-        runtime, work, roles, provider = mount(connect, directory, models, mode)
+        runtime, work, roles, provider = mount(
+            connect, directory, models, mode, shared_ask=shared_ask
+        )
         principals = {
             (policy.principal.tenant_id, policy.principal.principal_id): policy.principal
             for _, policy, _ in roles
@@ -197,7 +218,12 @@ def _execute(root, directory, mode, models, release, checkpoint, *, journey):
         thread = threading.Thread(target=tick, name="jagadamba-work-runner", daemon=True)
         try:
             assert runtime.work_installation is work and work.workflow_qualify is None
-            app.start(roles, ask_roles=ASK_ROLES, invoice_access=ACCESS)
+            app.start(
+                roles,
+                ask_roles=ASK_ROLES,
+                invoice_access=ACCESS,
+                analytics_access=ANALYTICS_ACCESS if shared_ask else None,
+            )
             thread.start()
             browser = PilotBrowser(
                 directory / "browser",

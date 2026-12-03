@@ -178,10 +178,11 @@
       "activation_rule": "Excluded from current product composition; retained for the named qualification consumers, never an automatic fallback."
     },
     "product_ask_cli": {
-      "methods": [],
+      "methods": ["interpret_ask_turn"],
       "proof": [
         "tests/providers/test_product_ask_cli.py",
-        "tests/providers/test_product_ask_host_contract.py"
+        "tests/providers/test_product_ask_host_contract.py",
+        "tests/support/jagadamba_shared_ask_browser.py"
       ],
       "gap": "autonomous answer quality needs bounded live qualification",
       "description": "current Product Ask CLI transport with shared prompt and native admission",
@@ -249,6 +250,7 @@
     "CodexCliProvider.identify": "standalone_identity",
     "CodexCliProvider.deliberate": "generic_semantic_turn",
     "CodexCliProvider.deliberate_with_search": "generic_semantic_turn",
+    "CodexCliProvider.interpret_ask_turn": "product_ask_cli",
     "CodexCliProvider.review_goals": "goal_review",
     "CodexCliProvider.review_identities": "identity_review",
     "CodexCliProvider.prepare_person_goals": "personal_goals",

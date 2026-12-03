@@ -458,6 +458,7 @@ def compose_runtime(
             else scientific_learning_reader.authorize_completed_input(principal, reference)
         ),
         product_config=ask_config,
+        ask_turn_interpreter=getattr(model, "interpret_ask_turn", None),
         question_index=(
             None
             if question_embedding_transport is None

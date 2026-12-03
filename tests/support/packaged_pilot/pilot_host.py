@@ -40,8 +40,9 @@ class Host:
         self.port = self.sock.getsockname()[1]
         self.origin = f"http://127.0.0.1:{self.port}"
 
-    def start(self, roles, *, ask_roles=("operator",), invoice_access=None):
+    def start(self, roles, *, ask_roles=("operator",), invoice_access=None, analytics_access=None):
         invoice_access = invoice_access or {}
+        analytics_access = analytics_access or {}
         profiles = []
         for name, policy, runtime in roles:
             secret = SecretStr(self.credentials[name].read_text().strip())
@@ -55,6 +56,7 @@ class Host:
                 require_session_context=True,
                 release_id=self.release.release_id,
                 **({"invoice_access": invoice_access[name]} if name in invoice_access else {}),
+                **({"analytics_access": analytics_access[name]} if name in analytics_access else {}),
             )
             profiles.append((secret, app))
         package = preview_host(
@@ -63,6 +65,7 @@ class Host:
             work_writes=True,
             release_manifest=self.root / "release.json",
             **({"invoice_writes": True} if invoice_access else {}),
+            **({"analytics_writes": True} if analytics_access else {}),
         )
         self.server = uvicorn.Server(
             uvicorn.Config(

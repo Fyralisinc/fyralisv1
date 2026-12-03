@@ -71,7 +71,7 @@ function AnalyticsAnswerSource({
   const { context, data, original, sheet } = answer;
   if (context.revision === undefined) return null;
   const revision = context.revision;
-  const rows = analyticsRowReferences(data);
+  const rows = answer.referenced_rows ?? analyticsRowReferences(data);
   return (
     <div className="conversation-note">
       <ArtifactDownload

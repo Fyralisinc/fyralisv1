@@ -101,6 +101,8 @@ def stored_answer(
 
     if request.goal_saved_selection is not None:
         raise QuestionNotAnswered("Saved Goal context needs native preparation")
+    if request.interpreted_turn and state_entry_version_id is None:
+        return None
     # A State-only answer cannot account for an additional saved judgment. The
     # ordinary one-author synthesis owns the combined meaning and full receipt.
     if request.message_assignment_context is not None or (

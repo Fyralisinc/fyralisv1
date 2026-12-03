@@ -66,6 +66,23 @@ def _check_evidence(evidence: dict) -> None:
     if not isinstance(evidence, dict):
         raise ValueError("The deterministic proof has no invoice evidence")
     checks = evidence.get("checks")
+    if evidence.get("interaction") == "shared_ask":
+        required = {"company", "analytics", "work", "goals", "workflows", "reopen"}
+        if (
+            not isinstance(checks, dict) or checks.keys() != required
+            or any(value is not True for value in checks.values())
+            or type(evidence.get("physical_model_calls")) is not int
+            or evidence["physical_model_calls"] != 0
+            or not evidence.get("work")
+            or not all(
+                name in (evidence.get("signed_commands") or {}) for name in (
+                    "shared-company", "shared-goal", "shared-work", "shared-workflow-explain",
+                    "shared-analytics-which", "shared-analytics-why", "shared-analytics-next",
+                )
+            )
+        ):
+            raise ValueError("Shared Ask proof requires five signed scopes and call-free reopening")
+        return
     if (
         not isinstance(checks, dict)
         or checks.keys() != REQUIRED_CHECKS
@@ -193,6 +210,7 @@ class RealModels:
     author: CodexWorkflowAuthoringModel
     usage: Callable[[], dict]
     verified_usage: Callable[[], dict]
+    routed_messages: list[str]
 
 
 def _verified_usage(receipt_dir: Path, usage: dict) -> dict:
@@ -328,7 +346,18 @@ def open_real_models(
 
             return invoke
 
-        ask = runner("ask")
+        ask_transport = runner("ask")
+        routed_messages: list[str] = []
+
+        def ask(command, prompt, workspace, timeout, environment=None, abort=None):
+            response = ask_transport(command, prompt, workspace, timeout, environment, abort)
+            if (workspace / "ask-turn-response.schema.json").is_file():
+                _, line, payload = prompt.partition('\n{"message":')
+                if not line:
+                    raise ValueError("The shared Ask call did not receive the current message")
+                routed_messages.append(json.loads('{"message":' + payload)["message"])
+            return response
+
         authoring = runner("authoring_selection")
 
         def workflow_runner(command, prompt, workspace, timeout, environment=None, abort=None):
@@ -347,6 +376,7 @@ def open_real_models(
             author=CodexWorkflowAuthoringModel(config, runner=workflow_runner),
             usage=calls.budget.snapshot,
             verified_usage=lambda: _verified_usage(receipt_dir, calls.budget.snapshot()),
+            routed_messages=routed_messages,
         )
     finally:
         calls.close()

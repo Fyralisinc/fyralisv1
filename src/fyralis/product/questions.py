@@ -113,6 +113,7 @@ class ProductQuestionCoordinator:
         body_digest: str,
         state_entry_version_id: str | None = None,
         select_goal: Callable[[QuestionRequest], QuestionRequest] | None = None,
+        routed_row: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         store = self.store
         if store is None:
@@ -121,6 +122,12 @@ class ProductQuestionCoordinator:
         frozen = request.model_copy(update={"snapshot": snapshot})
         if select_goal is not None:
             frozen = select_goal(frozen)
+        if routed_row is not None:
+            store.advance_ask_turn(
+                request.principal, routed_row, request=frozen, status="pending", control=None,
+                selected=state_entry_version_id,
+            )
+            return self.read(request.principal, str(request.question_run_id))
         return cast(dict[str, Any], store.submit(frozen, body_digest, state_entry_version_id))
 
     def read(self, principal: PrincipalContext, request_id: str) -> dict[str, Any]:

@@ -103,6 +103,10 @@ class QuestionRequest(Contract):
     thread_id: str | None = Field(default=None, min_length=1, max_length=160, exclude_if=lambda v: v is None)
     parent_request_id: str | None = Field(default=None, min_length=1, max_length=200, exclude_if=lambda v: v is None)
     message_context: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    conversation_search_question: str | None = Field(
+        default=None, min_length=1, max_length=500, exclude_if=lambda v: v is None
+    )
+    interpreted_turn: bool = Field(default=False, exclude_if=lambda value: not value)
     # Product Ask resolves this operational reference through the native Work reader.
     message_work_id: str | None = Field(
         default=None, min_length=1, max_length=200, exclude_if=lambda v: v is None

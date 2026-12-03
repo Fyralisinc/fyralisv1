@@ -164,6 +164,7 @@ class QuestionAnsweringService:
         question_index: QuestionIndex | None = None,
         product_requests: PostgresProductRequests | None = None,
         product_config: SemanticExecutionConfig | None = None,
+        ask_turn_interpreter: Callable[..., Any] | None = None,
         capability_reader: PostgresCapabilityStore | None = None,
         learning_input_authorizer: Callable[[PrincipalContext, LearningRunInput], None]
         | None = None,
@@ -184,6 +185,7 @@ class QuestionAnsweringService:
         self._question_index = question_index
         self.product_requests = product_requests
         self.product_config = product_config or SemanticExecutionConfig()
+        self.ask_turn_interpreter = ask_turn_interpreter
 
     @contextmanager
     def authorization_boundary(self) -> Generator[object, None, None]:
@@ -287,7 +289,7 @@ class QuestionAnsweringService:
         try:
             ranked = self._question_index.nominate(
                 request.tenant_id,
-                state_retrieval_question(request.question),
+                request.conversation_search_question or state_retrieval_question(request.question),
                 answer_context=True,
                 limit=32 if comparison_question(request.question) else 8,
             )
@@ -339,7 +341,7 @@ class QuestionAnsweringService:
                 max_characters=min(100_000, request.config.bootstrap_max_characters),
             )
             retrieval_question = (
-                without_conversation_history(request.question)
+                (request.conversation_search_question or without_conversation_history(request.question))
                 if request.config.product_question
                 else request.question
             )
