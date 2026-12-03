@@ -187,6 +187,19 @@ def parse_whatsapp_ask_command_v1(text: str) -> WhatsAppAskCommandV1:
     return WhatsAppAskCommandV1(disposition="question", question=question)
 
 
+def parse_whatsapp_question_text_v1(text: str) -> WhatsAppAskCommandV1:
+    """Plain authenticated chat/caption request, retaining optional legacy syntax."""
+    command = parse_whatsapp_ask_command_v1(text)
+    if command.disposition != "non_command":
+        return command
+    question = text.strip()
+    if not question:
+        return WhatsAppAskCommandV1(disposition="usage")
+    if len(question) > 4_000:
+        return WhatsAppAskCommandV1(disposition="oversized")
+    return WhatsAppAskCommandV1(disposition="question", question=question)
+
+
 class WhatsAppGatewayStoreV1:
     """Durable inbound metadata and exact acknowledgement publication receipt."""
 
@@ -617,4 +630,5 @@ __all__ = [
     "acknowledgement_for_message_v1",
     "decoded_database_message_v1",
     "parse_whatsapp_ask_command_v1",
+    "parse_whatsapp_question_text_v1",
 ]

@@ -159,8 +159,14 @@ def _stored_evidence(answer: str, count: int) -> tuple[Evidence, ...]:
         ("bounded_pdf", "bounded.pdf", "application/pdf", False),
     ),
 )
+@pytest.mark.parametrize("caption_style", ("legacy", "plain", "absent"))
 def test_exact_persisted_media_ids_bind_ask_and_one_final_release(
-    fixture_id: str, asset_name: str, mime_type: str, voice: bool, outcome: str = "answer"
+    fixture_id: str,
+    asset_name: str,
+    mime_type: str,
+    voice: bool,
+    caption_style: str,
+    outcome: str = "answer",
 ) -> None:
     item = fixture(fixture_id)
     content = (ASSETS / asset_name).read_bytes()
@@ -175,14 +181,20 @@ def test_exact_persisted_media_ids_bind_ask_and_one_final_release(
         provider_message_id=f"provider-{fixture_id}",
         chat_jid="15550000000@s.whatsapp.net",
         sender_jid="15550000000@s.whatsapp.net",
-        admission_mode="self-chat" if self_chat else "bot",
+        admission_mode="company" if outcome == "company" else "self-chat" if self_chat else "bot",
         from_me=self_chat,
         paired_account_digest="a" * 64,
         sender_identity_digest=("a" if self_chat else "b") * 64,
         received_at=NOW,
         message_kind="audio" if voice else "file",
         voice_note=voice,
-        caption=None if voice else item.caption,
+        caption=(
+            None
+            if voice or caption_style == "absent"
+            else item.question
+            if caption_style == "plain"
+            else item.caption
+        ),
         media=WhatsAppGatewayMediaV1(
             object_key=(
                 f"whatsapp/v1/{PRINCIPAL.tenant_id}/company-whatsapp/generation-1/"
@@ -261,6 +273,8 @@ def test_exact_persisted_media_ids_bind_ask_and_one_final_release(
         Questions(item.answer),
         Publisher(),
     )
+    if outcome == "source_revoked":
+        evidence.values.clear()
     if outcome == "revoked":
 
         def denied(*_args: Any) -> Any:
@@ -283,11 +297,20 @@ def test_exact_persisted_media_ids_bind_ask_and_one_final_release(
         "occurrence": occurrence.model_dump(mode="json"),
         "interpretation": interpretation.model_dump(mode="json"),
         "evidence_ids": [str(value) for value in ids],
-        "command_disposition": "question",
-        "question": item.question,
+        "command_disposition": "non_command" if caption_style == "absent" else "question",
+        "question": None if caption_style == "absent" else item.question,
     }
 
     worker._process({**base, "state": "interpreted" if voice else "published"}, message)
+    if outcome in {"company", "source_revoked"}:
+        assert questions.submissions == []
+        reply = store.advances[-1][3]["reply_payload"]
+        assert reply["reply_kind"] == (
+            "unavailable" if outcome == "source_revoked" else "stored_reading"
+        )
+        if outcome == "source_revoked":
+            assert item.answer not in reply["reply_text"]
+        return
     if outcome in {"empty", "disabled"}:
         assert store.advances[-1][2] == "terminal_failed"
         assert questions.submissions == []
@@ -299,10 +322,14 @@ def test_exact_persisted_media_ids_bind_ask_and_one_final_release(
     assert questions.requests == [
         {
             "request_id": "whatsapp-ask:" + event_id,
-            "question": item.question,
+            "question": (
+                ask_values["question"] if caption_style == "absent" and not voice else item.question
+            ),
             **({} if voice else {"context_evidence_ids": ids}),
         }
     ]
+    if caption_style == "absent" and not voice:
+        assert "Summarize the attached media" in ask_values["question"]
     assert len(questions.submissions) == 1
     assert tuple(evidence.reads) == (() if voice else ids)
 
@@ -337,5 +364,27 @@ def test_exact_persisted_media_ids_bind_ask_and_one_final_release(
 @pytest.mark.parametrize("outcome", ("empty", "disabled", "revoked", "self_chat"))
 def test_voice_note_does_not_ask_on_unclear_speech_or_disabled_questions(outcome: str) -> None:
     test_exact_persisted_media_ids_bind_ask_and_one_final_release(
-        "audio_document", "audio_document.wav", "audio/wav", True, outcome
+        "audio_document", "audio_document.wav", "audio/wav", True, "legacy", outcome
+    )
+
+
+@pytest.mark.parametrize(
+    "fixture_id,asset_name,mime_type",
+    (
+        ("audio_document", "audio_document.wav", "audio/wav"),
+        ("image", "image.png", "image/png"),
+        ("bounded_pdf", "bounded.pdf", "application/pdf"),
+    ),
+)
+@pytest.mark.parametrize("outcome", ("self_chat", "source_revoked", "revoked", "company"))
+def test_no_caption_media_respects_source_and_answer_authority(
+    fixture_id, asset_name, mime_type, outcome
+):
+    test_exact_persisted_media_ids_bind_ask_and_one_final_release(
+        fixture_id,
+        asset_name,
+        mime_type,
+        False,
+        "absent",
+        outcome,
     )

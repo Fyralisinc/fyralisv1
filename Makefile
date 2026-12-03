@@ -1422,3 +1422,13 @@ SAP_B1_RUNTIME_EVIDENCE ?= docs/reports/artifacts/sap-b1-plugin-20261126/agent-r
 qualify-sap-b1:
 	@test -n "$(SAP_B1_OUTPUT)" || { echo 'Set SAP_B1_OUTPUT to a new qualification directory'; exit 2; }
 	PYTHONPATH=src:. .venv/bin/python scripts/qualify_sap_b1.py --output-dir "$(SAP_B1_OUTPUT)" --runtime-evidence "$(SAP_B1_RUNTIME_EVIDENCE)"
+
+# Supported media no-prefix routing, exact stored-source Ask, authority and durable recovery.
+.PHONY: test-whatsapp-media-ask
+test-whatsapp-media-ask:
+	PYTHONPATH=src:. uv run pytest -q \
+	  tests/app/test_whatsapp_questions.py \
+	  tests/app/test_whatsapp_media.py \
+	  tests/app/test_whatsapp_media_runtime.py \
+	  tests/app/test_whatsapp_media_ask_provider_free.py \
+	  tests/app/test_whatsapp_media_postgres.py

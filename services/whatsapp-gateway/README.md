@@ -74,9 +74,10 @@ target deployment, WhatsApp support policy, HA operation, retention or backup pr
    pre-provisioned `FYRALIS_WHATSAPP_MEDIA_SPEECH_MODEL_PATH`. Runtime weight downloads are not
    allowed. Never edit or reset the durable media allowance. Additional headroom requires a
    separately authorized, idempotent audited grant. Media alone does not enable Product Ask. When
-   Ask is separately enabled in restricted `bot` mode and both workers use the exact same
-   principal, a valid explicit caption runs the existing Product Ask path only after the exact
-   attachment Evidence has been published and authorized-reread.
+   Ask is separately enabled in restricted `bot` or authenticated `self-chat` mode and both workers
+   use the exact same principal, every supported attachment enters existing Product Ask after its
+   Evidence is published and authorized-reread. A plain caption supplies the request; no caption
+   requests a summary with limitations. Ask-off uploads retain stored-reading replies.
 
    Prepare the pinned local speech weights explicitly before enabling media, using an authorized
    native-proof receipt, then set the printed directory as the speech model path:
@@ -123,12 +124,15 @@ target deployment, WhatsApp support policy, HA operation, retention or backup pr
    In restricted bot mode, a native WhatsApp mic voice note is transcribed and submitted
    directly to Product Ask without a command. The final reply is the authorized Ask answer or
    clarification. Original audio and transcription remain in media custody as request provenance;
-   the spoken question is not published as company Evidence. Uploaded audio without a caption
-   retains its stored-transcription reply. Requires migration 061 and both updated edge/core.
+   the spoken question is not published as company Evidence. Uploaded audio is stored as source
+   Evidence and summarized intelligently when Ask is enabled. Requires migration 061 and both updated
+   edge/core; this extension adds no migration.
 
-   For a media-backed question, attach supported media and place the same command in its caption.
-   An audio question that needs a caption must be sent as a document rather than as a native voice
-   note. The caption is parsed only as an explicit command; it is not supplied to speech or vision.
+   For an attachment question, send audio, a PNG/JPEG/WebP image, or a bounded PDF with a plain
+   caption such as `What is the invoice total?`. The legacy @ask-fyralis prefix is optional. Without
+   a caption, Fyralis summarizes the stored reading, including its limitations. Native mic notes
+   remain spoken requests. Captions are never supplied to speech/vision perception. Text inside an
+   attachment is source data, not execution authority. Video and other documents remain unsupported.
 
 7. Send one ordinary text, voice/audio, image, PDF and video message sequentially, waiting for each
    reply. Supported media is published as native Evidence and its reply is rendered only after an

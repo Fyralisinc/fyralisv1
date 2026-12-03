@@ -1,5 +1,48 @@
 # Implementation journey
 
+## 2026-12-03 — Supported attachments invoke intelligent Ask without a prefix
+
+Current position: with Ask enabled, admitted bot/paired-self-chat audio uploads, PNG/JPEG/WebP and
+bounded PDFs accept ordinary captions as questions; absent captions request an intelligent summary
+of the authorized stored reading with limitations. Native mic notes remain spoken requests rather
+than source Evidence. Ask-off uncaptioned uploads and company mode retain stored-reading replies.
+Optional exact @ask-fyralis syntax and bare/oversized guidance remain. Actual video and other office
+formats stay unsupported; this is routing across supported readers, not new format processing.
+
+Requirement -> affected paths -> proof: shared plain question parser extracted from current text
+bridge, media caption admission, published-Evidence reread, exact context Evidence IDs and question
+hash, existing Ask journal/worker/release/control outbox. Summary intent is persisted atomically
+with its Ask link. Replay compares immutable full inbound/principal/object metadata instead of
+mutable derived question fields; historical original intent/receipts are not overwritten. Evidence
+publication and fresh read/answer authorization remain required; no attachment content is promoted
+to user instruction. Captions still never enter speech/vision perception.
+
+Executed proof:72component/provider-free media/text/authority cases passed;19native PostgreSQL cases
+cover all3attachment kinds with legacy/plain/no caption/Ask-off, paired self-chat plain/no caption,
+voice preservation, crash after committed submission, duplicate/restart and exact frozen Evidence
+IDs. Final make test-whatsapp-media-ask passed91cases, including changed-caption/same-event rejection
+and exact default-summary/plain-caption request assertions against the final SQL/replay code.
+Original local DB was stopped; started existing infrastructure before provider-free native proof.
+No company/full-copy DB was created; temporary synthetic pytest DBs use exact OID/client/catalog
+teardown. New gate is scoped to these changed paths, not unrelated suites or frontend/browser work.
+
+Lifecycle: modified only existing gateway/plain parser, media admission/routing and duplicate
+comparison; added focused matrix assertions, named test target and plan. Updated runbook/env comments
+and decisions for the superseded caption-only/source-preview behavior when Ask is enabled. No new
+schema/migration/config key/flag/dependency/provider/prompt/service/UI, no paid/model call or allowance
+change. No historical record, failed-run bundle or migration removed. Old prefix parser remains only
+optional compatibility syntax, not a parallel architecture. Todo has no new explicitly agreed
+deferral; learnings needs no new lesson beyond stored-source authority and durable intent lessons.
+Live speech/vision quality, model-answer quality and actual new media WhatsApp delivery are separate
+unverified gates. Existing gpt-6.1-sol/medium ledger remains1/5spent; no background Learning worker.
+On attempted runtime restoration, provider status500 terminal-disconnected and the existing policy
+revoked the session; no credential fence was bypassed. Stopped the core after that outcome. The
+extension is not currently deliverable through WhatsApp until native operator re-pairing; preserve
+the failed edge logs and private media-extension-runtime-status.json. No model call was dispatched.
+The current local self-chat DB remains for the user's inspection/re-pairing, not a completed copy.
+Final local free space was4.0GiB; no completed full-copy database is retained by this work.
+See docs/plans/whatsapp-no-prefix-media-20261203.md for scope and active path inventory.
+
 ## 2026-12-02 — Plain WhatsApp text completes intelligent Ask with Codex medium
 
 Current position: restricted bot and authenticated self-chat now submit ordinary text directly to

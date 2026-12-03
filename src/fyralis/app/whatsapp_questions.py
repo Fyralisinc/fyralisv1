@@ -22,7 +22,7 @@ from fyralis.app.whatsapp_gateway import (
     WhatsAppGatewayInboundV1,
     WhatsAppGatewayReplyV1,
     _chat_partition_key,
-    parse_whatsapp_ask_command_v1,
+    parse_whatsapp_question_text_v1,
 )
 from fyralis.connectors.runtime import (
     KafkaConfirmedPublisher,
@@ -436,15 +436,7 @@ class WhatsAppQuestionBridgeV1:
         if message.admission_mode not in {"bot", "self-chat"} or message.message_kind != "text":
             return WhatsAppAskCommandV1(disposition="non_command")
         assert message.text is not None
-        command = parse_whatsapp_ask_command_v1(message.text)
-        if command.disposition != "non_command":
-            return command
-        question = message.text.strip()
-        if not question:
-            return WhatsAppAskCommandV1(disposition="usage")
-        if len(question) > 4_000:
-            return WhatsAppAskCommandV1(disposition="oversized")
-        return WhatsAppAskCommandV1(disposition="question", question=question)
+        return parse_whatsapp_question_text_v1(message.text)
 
     def accept(
         self,

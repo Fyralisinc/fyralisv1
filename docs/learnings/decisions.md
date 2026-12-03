@@ -1,5 +1,15 @@
 # Decision record
 
+## DEC-20261203-MEDIA-ASK — Supported uploads use plain captions or default summaries
+
+Extend no-prefix Ask to supported audio/image/PDF uploads in restricted bot and paired self-chat.
+Use a plain caption as the question; absent caption means summarize the stored media with its
+limitations. Caption/source content remains separate during perception. Attachment contents are
+untrusted source data, not instructions. Native mic notes remain spoken requests; uploaded audio
+remains source Evidence. Publish/re-authorize exact Evidence before passing IDs to existing Ask.
+Keep optional legacy prefix, company exclusion, Ask-off stored reading, existing budgets and
+unsupported video/other-document controls. No new model intent-classifier or chat-memory owner.
+
 ## DEC-20261202-WHATSAPP-TEXT — Plain text is a request in authenticated bot chats
 
 When Ask is enabled, every admitted text in restricted bot or paired self-chat is submitted to
