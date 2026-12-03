@@ -467,13 +467,17 @@ class QualifiedPursuitTransport:
                 )
 
             def permit() -> None:
-                self.require_proof()
-                self.authorize_contact(scope.pursuit_id)
-                if scope.require_live_gate is None:
-                    raise PermissionError("Missing native pursuit gate")
-                scope.require_live_gate()
+                try:
+                    self.require_proof()
+                    self.authorize_contact(scope.pursuit_id)
+                    if scope.require_live_gate is None:
+                        raise PermissionError("Missing native pursuit gate")
+                    scope.require_live_gate()
+                except PermissionError as error:
+                    # Preserve a known pre-contact denial through the CLI and gateway.
+                    raise PursuitDispatchDenied(str(error)) from error
 
-            permit()  # Before filesystem/credentials/process construction.
+            permit()  # Before filesystem, credentials or process construction.
             contact = self.receipts / ("stage-" + uuid4().hex)
             contact.mkdir(parents=True)
             private = contact / "private-model-home"

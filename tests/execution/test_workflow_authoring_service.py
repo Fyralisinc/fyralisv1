@@ -135,6 +135,62 @@ def command(frame, identity, operation, **payload):
     )
 
 
+def test_denied_transport_proof_preserves_review_retry(
+    connection_factory, tmp_path, tenant, instant, monkeypatch
+):
+    from fyralis.providers.codex_transport import CodexCliConfig
+    from fyralis.providers.pursuit_dispatch import PursuitDispatch, pursuit_dispatch
+    from fyralis.providers.qualified_transport import QualifiedPursuitTransport
+    from fyralis.providers.workflow_authoring import CodexWorkflowAuthoringModel
+
+    _, _, principal, _, _, service, model = installed_authoring(
+        connection_factory, tmp_path, tenant, instant
+    )
+    started = begin(service, principal, "denied-proof-retry")
+    workflow_id = started["authoring_id"]
+
+    def reject():
+        raise PermissionError("The saved model qualification proof is stale")
+
+    def reject_contact(*_args, **_kwargs):
+        pytest.fail("The denied request attempted a model contact")
+
+    receipts = tmp_path / "model-receipts"
+    transport = QualifiedPursuitTransport(
+        model="synthetic",
+        require_proof=reject,
+        authorize_contact=reject_contact,
+        receipts=receipts,
+        auth_source=tmp_path / "must-not-read-auth",
+    )
+    cli_model = CodexWorkflowAuthoringModel(
+        CodexCliConfig(executable="synthetic", model="synthetic"),
+        runner=transport.runner("authoring_selection"),
+    )
+    scope = PursuitDispatch(
+        "denied-proof", reject_contact, reject_contact, reject_contact, False, lambda: None,
+    )
+    first = command(started, "first-plan", "advance")
+    with monkeypatch.context() as denial, pursuit_dispatch(scope):
+        denial.setattr(model, "propose", cli_model.propose)
+        blocked = service.command(principal, workflow_id, first)
+        assert blocked["phase"] == "blocked"
+        assert "qualification proof is stale" in blocked["message"]
+        assert service.store.read(principal, workflow_id).stage_command_id is None
+        assert service.command(principal, workflow_id, first) == blocked
+        assert not receipts.exists()
+
+    # Use the installed provider-free proposer after explicitly correcting the fixture setup.
+    proposed = service.command(
+        principal, workflow_id, command(blocked, "review-after-denial", "advance")
+    )
+    assert proposed["phase"] == "review"
+    assert proposed["review_digest"]
+    assert proposed["calls_reserved"] == blocked["calls_reserved"] + 1
+    assert len(model.requests) == 1
+    assert service.read(principal, workflow_id)["review_digest"] == proposed["review_digest"]
+
+
 def test_unsettled_proposal_survives_edit_and_saved_read(
     connection_factory, tmp_path, tenant, instant, monkeypatch
 ):

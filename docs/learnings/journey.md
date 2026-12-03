@@ -38523,3 +38523,7 @@ Reproduced the signed-browser failure where a question about trying B went to or
 The static consolidation gate passed. All 66 cases for the affected Ask witnesses passed. Provider classification passed. Two associated Learning input-limit cases also failed on the unchanged base.
 
 The sealed local build `jagadamba-guided-local-r5` passed both guided A/B/C browser journeys and the existing review-control journey. The real run used 44 settled model calls and selected the published version on C from “Use what we saved on invoice C.” The verified report contained C’s 0.25 t overdue line and its original receipt. All three runs used simulated data. Customer testing and rollout remain on hold.
+
+## 2026-12-02 — Separate refused Ask dispatch from an unknown model outcome
+
+The older Jagadamba tab used a proof tied to earlier runner files and an expired model window. Its workflow journal recorded a CLI start failure as unsettled even though the contact ledger recorded no new dispatch. The current synthetic preview produced a reviewable plan for the same instruction with the real model. The transport now preserves proof and permission denials as native dispatch denials before process startup and at the gateway's final check. Provider-free checks prove both denials occur before reservation, an explicit native retry produces a review, and a genuine unknown outcome keeps its hold. [Native review regression](../../tests/execution/test_workflow_authoring_service.py)

@@ -76,23 +76,33 @@ def test_sufficient_window_still_reserves_and_settles_the_same_contact():
     assert settled[0][1]["known"] is True
 
 
-def test_qualified_runner_preserves_typed_denial_from_gateway_reservation(tmp_path, monkeypatch):
+@pytest.mark.parametrize("reason", ["deadline", "stopped"])
+def test_qualified_runner_preserves_typed_denial_from_gateway_reservation(tmp_path, monkeypatch, reason):
     now = datetime.now(UTC)
     auth = tmp_path / "synthetic-auth.json"
     auth.write_text("{}")
     receipts = tmp_path / "receipts"
+    proof_revoked = False
+
+    def require_proof():
+        if proof_revoked:
+            raise PermissionError("Qualification proof was revoked before the model contact")
+
     transport = QualifiedPursuitTransport(
         model="synthetic",
-        require_proof=lambda: None,
+        require_proof=require_proof,
         authorize_contact=lambda _: None,
         receipts=receipts,
         auth_source=auth,
     )
 
     def deny(*_):
+        assert not proof_revoked, "Revoked proof must block before reservation"
         raise PursuitDispatchDenied("Contact window closed before dispatch", reason="deadline")
 
     def cli(args, *_args, **_kwargs):
+        nonlocal proof_revoked
+        proof_revoked = reason == "stopped"
         base = next(arg for arg in args if ".base_url=" in arg).split('"')[1]
         with pytest.raises(HTTPError) as response:
             urlopen(Request(base + "/responses", data=b'{"model":"synthetic"}'), timeout=2)
@@ -110,8 +120,10 @@ def test_qualified_runner_preserves_typed_denial_from_gateway_reservation(tmp_pa
     )
     with pursuit_dispatch(scope), pytest.raises(PursuitDispatchDenied) as stopped:
         transport.runner("ask")(("synthetic-cli", "-"), "", tmp_path, 120)
-    assert stopped.value.reason == "deadline"
-    assert "pursuit_deadline" in next(receipts.glob("*/transport.json")).read_text()
+    assert stopped.value.reason == reason
+    events = json.loads(next(receipts.glob("*/transport.json")).read_text())["events"]
+    assert any(event.get("code") == f"pursuit_{reason}" for event in events)
+    assert not any(event["event"] == "reserved" for event in events)
 
 
 @pytest.mark.parametrize(

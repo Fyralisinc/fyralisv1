@@ -161,7 +161,7 @@ def test_normal_qualified_runner_denies_before_credentials_or_process(tmp_path, 
         authorize_contact=(lambda _: reject()) if denied == "spending" else unexpected,
     )
     scope = PursuitDispatch("synthetic", unexpected, unexpected, unexpected, False, lambda: None)
-    with pursuit_dispatch(scope), pytest.raises(PermissionError):
+    with pursuit_dispatch(scope), pytest.raises(PursuitDispatchDenied, match="Not authorized"):
         transport.runner("ask")(("codex", "--final"), "synthetic", tmp_path, 1)
     assert not (tmp_path / "receipts").exists()
 
