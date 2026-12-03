@@ -1,5 +1,30 @@
 # Implementation journey
 
+## 2026-12-03 — Missing live reply traced to pre-custody ingress, not model failure
+
+Current position: after generation2 pairing, the user reported no reply. Read-only checks found
+no generation2 edge inbox, core message, question link or delivery row, and0physical calls in the
+new medium ledger. Session matched the requested paired-number digest and was active. This proves
+no durable intake, not whether WhatsApp delivered an event or which pre-admission guard rejected it.
+Do not blame the model, retry a paid request, replay old sends or relax identity checks from that.
+
+Requirement -> affected paths -> proof: Baileys messages.upsert notify filtering, self-chat alias
+binding, baseInbound admission, edge inbox. Add content/identifier-free diagnostics: batch type and
+count, self-chat alias-availability/fromMe booleans, and pre-custody admission/content/provider-ID
+presence booleans. No JID, message text, actual provider ID or auth/QR bytes are logged. Existing
+notify-only behavior and every authority/source fence remain unchanged. TypeScript build and5
+focused admission checks pass. Restored existing encrypted generation2 session with the edge only;
+an initial restart contended with previous-owner shutdown, so waited for release before relaunch.
+Actual fresh event/rejection diagnosis and reply remain pending user resend; no successful ingress
+claim is made. No model contact or budget mutation in this investigation.
+
+Lifecycle: modified logging at existing event/admission owners only. No new schema/migration,
+provider/dependency, runtime flag, alternate intake, frontend or changed model prompt. Preserve
+previous edge logs and all failures; no historical receipt removed. Decisions/todo/learnings need
+no new material decision, agreed deferral or reusable lesson beyond existing evidence-boundary
+rules. The existing full live matrix remains pending, not passed. The running private receipt
+bundle remains the user's current consumer; no database copy or proof DB was created.
+
 ## 2026-12-03 — Full media live matrix prepared; re-pairing of terminal sessions repaired
 
 Current position: user requested testing all supported flows and explicitly approved25total Ask

@@ -257,6 +257,7 @@ class WhatsAppGateway {
       }
     });
     socket.ev.on("messages.upsert", ({ messages, type }) => {
+      logger.info({ event_type: type, message_count: messages.length }, "WhatsApp message batch observed");
       if (type !== "notify") return;
       for (const message of messages) {
         this.#inboundTail = this.#inboundTail.then(() => this.#accept(message, socket))
@@ -328,7 +329,11 @@ class WhatsAppGateway {
       ? selfChatSender(message.key, pairedJid, socket.user?.lid)
       : resolvedPhoneSender(message.key)
         ?? jidNormalizedUser(message.key.participant ?? message.key.remoteJid);
-    if (!senderJid) return null;
+    if (!senderJid) {
+      logger.warn({ mode: this.config.mode, from_me: message.key.fromMe === true,
+        paired_lid_available: Boolean(socket.user?.lid) }, "WhatsApp self-chat route not authorized");
+      return null;
+    }
     const received = numberValue(message.messageTimestamp);
     return {
       schema_version: "whatsapp-gateway-inbound-v1",
@@ -352,7 +357,12 @@ class WhatsAppGateway {
 
   async #accept(message: WAMessage, socket: WASocket): Promise<void> {
     const inbound = this.#baseInbound(message, socket);
-    if (!inbound) return;
+    if (!inbound) {
+      logger.info({ mode: this.config.mode, from_me: message.key.fromMe === true,
+        has_content: Boolean(message.message), has_provider_id: Boolean(message.key.id),
+        admitted_direct: this.#admitted(message) }, "WhatsApp message filtered before custody");
+      return;
+    }
     await this.#custody.acceptInbound(Buffer.from(JSON.stringify(message, BufferJSON.replacer), "utf8"), inbound);
     logger.info({ event_id: inbound.event_id }, "inbound message durably accepted");
     void this.#drainInbound();
