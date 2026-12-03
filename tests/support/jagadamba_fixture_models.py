@@ -264,7 +264,10 @@ class Author:
         if text.startswith("create a reusable receiving exception workflow"):
             return InvoiceConversationIntent(action="teach", invoice="A")
         if "saved" in text and text.endswith("invoice c"):
-            return InvoiceConversationIntent(action="reuse", invoice="C")
+            # Replay the two decisions observed from the live model on the C requests.
+            return InvoiceConversationIntent(
+                action="run" if text.startswith("run ") else "reuse", invoice="invoice C"
+            )
         if text in {"validate on invoice b", "can we try it on b?", "b"}:
             return InvoiceConversationIntent(action="validate", invoice="B")
         if text.startswith("validate on invoice a"):

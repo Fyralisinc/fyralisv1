@@ -1,5 +1,6 @@
 """Decision, authority and context checks for the model-first invoice conversation."""
 
+from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import pytest
@@ -180,3 +181,34 @@ def test_a_binding_action_cannot_use_an_inferred_invoice_label():
             BASIS,
             interpreted=proposed,
         )
+
+
+@pytest.mark.parametrize(
+    ("message", "action"),
+    [
+        ("Use what we saved on invoice C.", "reuse"),
+        ("Run the saved receiving exception workflow on invoice C.", "run"),
+    ],
+)
+def test_saved_reuse_binds_a_natural_invoice_mention(monkeypatch, message, action):
+    reference = SimpleNamespace(artifact_id="erp-export-" + "a" * 64)
+    row = SimpleNamespace(invoice_id="ERP-INVOICE-C", revision=reference)
+    monkeypatch.setattr(
+        "fyralis.product.invoice_workflow_text.list_invoices",
+        lambda *args, **kwargs: SimpleNamespace(invoices=[row], next_offset=None),
+    )
+    service = SimpleNamespace(
+        host=SimpleNamespace(artifacts=object()),
+        clock=SimpleNamespace(now=lambda: datetime(2026, 12, 2, tzinfo=UTC)),
+        authoring_id=lambda *_: BASIS.authoring_id,
+    )
+    turn = plan_invoice_workflow(
+        service,
+        None,
+        message,
+        "turn",
+        None,
+        interpreted=InvoiceConversationIntent(action=action, invoice="invoice C"),
+    )
+    assert turn.kind == "reuse"
+    assert turn.preparation.values["invoice"] == reference.artifact_id

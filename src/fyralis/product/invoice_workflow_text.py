@@ -27,6 +27,7 @@ from fyralis.providers.workflow_authoring import InvoiceConversationIntent
 from fyralis.tools import ArtifactRef, canonical_json
 
 _INVOICE = r"[\w.:/@-]+"
+_INVOICE_MENTION = re.compile(r"(?:erp\s+)?invoice\s+(" + _INVOICE + r")", re.I)
 _TEACH = re.compile(
     r"create (?:a |an |new )?.*\bworkflow\b.*\bon invoice (?P<invoice>" + _INVOICE + r")", re.I
 )
@@ -144,6 +145,9 @@ def plan_invoice_workflow(
             return None
         return InvoiceWorkflowTurn(workflow_id=basis.authoring_id if basis else None, kind="route")
     action = interpreted.action
+    saved_request = _REUSE.fullmatch(text) if not question else None
+    if action == "run" and saved_request is not None:
+        action = "reuse"
     hint = interpreted.invoice if action in {"teach", "reuse", "validate"} else None
     if has_expected_labels and (basis is None or question):
         raise ValueError(
@@ -153,7 +157,7 @@ def plan_invoice_workflow(
         raise ValueError("Which ERP invoice should I use?")
     if action == "company":
         return InvoiceWorkflowTurn(kind="company")
-    start = (_TEACH.fullmatch(text) or _REUSE.fullmatch(text)) if not question else None
+    start = (_TEACH.fullmatch(text) or saved_request) if not question else None
     if action in {"teach", "reuse"}:
         name = start["invoice"] if start else hint
         if name is None:
@@ -614,7 +618,9 @@ def _qualification_payload(
 def _invoice(
     service: WorkflowAuthoringService, principal: PrincipalContext, name: str
 ) -> InvoiceChoice:
-    name = name.casefold().rstrip(".")
+    name = name.casefold().strip().rstrip(".")
+    mention = _INVOICE_MENTION.fullmatch(name)
+    labels = {name, mention[1]} if mention else {name}
     matches = []
     offset = 0
     while True:
@@ -622,8 +628,7 @@ def _invoice(
         matches.extend(
             row
             for row in page.invoices
-            if name
-            in {
+            if labels & {
                 row.invoice_id.casefold(),
                 row.invoice_id.casefold().removeprefix("erp-invoice-"),
             }
