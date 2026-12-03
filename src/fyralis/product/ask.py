@@ -1279,13 +1279,21 @@ class ProductAskHttpApp:
                     message = "Your current role cannot perform that invoice workflow action."
             try:
                 workflow = service.read(principal, turn.workflow_id)
+                if turn.readback is not None:
+                    readback = turn.readback
+                    if readback.independent and not workflow["can_promote"]:
+                        raise PermissionError("The independent report is unavailable")
+                    artifacts = service.host.artifacts
+                    manifest = artifacts.manifest(principal, readback.report)
+                    for source in (*manifest.sources, readback.source):
+                        artifacts.manifest(principal, source)
                 if turn.preview is not None:
                     if not workflow["can_promote"]:
                         raise PermissionError("The independent expectation is unavailable")
                     service.host.artifacts.manifest(principal, turn.preview.invoice)
             except AuthoringNotFound:
                 message = message or "The workflow instruction has no completed receipt. Reopen or submit it again."
-            except PermissionError:
+            except (KeyError, PermissionError):
                 message = "The invoice workflow is unavailable under current access."
         return {
             "conversation_id": row["request_id"],

@@ -53,6 +53,15 @@ class InvoiceTextJourney(InvoiceJourney):
         self.report("a-initial", self.completed(primary))
         self.phase("inline-a", [contains("A-overdue · 1.5 t")])
 
+        explanation = self.ask("explain-a", "what exactly did you do? explain simply")
+        assert "I compared the billed quantities" in explanation["answer"], explanation["answer"]
+        assert "A-future is short 1 t" in explanation["answer"]
+        assert "A-overdue is short 1.5 t" in explanation["answer"]
+        assert "even within the grace period" in explanation["answer"]
+        assert explanation["workflow"]["trial_work_id"] == primary
+        assert not explanation["workflow"]["qualification_trial_id"]
+        self.phase("explanation-visible", [contains("I compared the billed quantities")])
+
         missing = self.ask("text-ask-for-invoice-id", "Validate on invoice")
         assert "Which invoice should I validate?" in (missing.get("answer") or ""), missing
         assert missing["workflow"]["trial_work_id"] == primary
@@ -82,6 +91,10 @@ class InvoiceTextJourney(InvoiceJourney):
                 {**contains("Should the test expect only the overdue lines?"), "timeout": 75000},
             ],
         )
+        preview_explanation = self.ask("explain-pending-b", "What did you do so far?")
+        assert "I read the ERP export for the second invoice" in preview_explanation["answer"]
+        assert not preview_explanation["workflow"]["qualification_trial_id"]
+        assert not preview_explanation["workflow"]["qualification_expectation"]
         bad = self.ask("text-validate-b", "Yes, please.")["workflow"]
         expectation = bad["qualification_expectation"]
         assert expectation["invoice_key"] == b["key"]

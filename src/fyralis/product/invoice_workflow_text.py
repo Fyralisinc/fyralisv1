@@ -97,6 +97,14 @@ class InvoiceValidationPreview(Contract):
     rows: tuple[InvoiceReportRow, ...]
 
 
+class InvoiceWorkflowReadback(Contract):
+    """Original report and ERP source supporting a saved conversational answer."""
+
+    report: ArtifactRef
+    source: ArtifactRef
+    independent: bool
+
+
 class InvoiceWorkflowTurn(Contract):
     """A server-issued Ask turn. The read path never executes it."""
 
@@ -107,6 +115,7 @@ class InvoiceWorkflowTurn(Contract):
     message: str | None = None
     awaiting_invoice: bool = False
     preview: InvoiceValidationPreview | None = None
+    readback: InvoiceWorkflowReadback | None = None
 
 
 def plan_invoice_workflow(
@@ -182,7 +191,7 @@ def plan_invoice_workflow(
 
     current = service.read(principal, basis.authoring_id)
     if _SHOW.fullmatch(text) or action == "read":
-        return InvoiceWorkflowTurn(workflow_id=basis.authoring_id, message=_next_reply(current))
+        return _explain_workflow(current, previous)
     if (current["revision"], current["review_digest"]) != (basis.revision, basis.review_digest):
         raise ValueError("The workflow changed. Read the current plan before confirming again.")
     pending = previous.preview if previous else None
@@ -217,11 +226,7 @@ def plan_invoice_workflow(
             if current["selection_only"]:
                 return None
             return InvoiceWorkflowTurn(workflow_id=basis.authoring_id, kind="route")
-        return (
-            InvoiceWorkflowTurn(workflow_id=basis.authoring_id, message=_next_reply(current))
-            if interpreted
-            else None
-        )
+        return _explain_workflow(current, previous) if interpreted else None
 
     if (validating or saving or rerunning or confirm or change_expectation) and not current[
         "can_promote"
@@ -315,32 +320,90 @@ def plan_invoice_workflow(
     )
 
 
-def _next_reply(current: dict) -> str:
+def _explain_workflow(current: dict, previous: InvoiceWorkflowTurn | None) -> InvoiceWorkflowTurn:
+    workflow_id = current["authoring_id"]
+    if previous and previous.preview is not None:
+        preview = previous.preview
+        if (current["revision"], current["review_digest"]) == (
+            preview.basis.revision,
+            preview.basis.review_digest,
+        ):
+            return InvoiceWorkflowTurn(
+                workflow_id=workflow_id,
+                message=(
+                    "I read the ERP export for the second invoice to suggest an expected result. "
+                    "I will run the test after you confirm what to expect."
+                ),
+                preview=preview,
+            )
+    if previous and previous.awaiting_invoice:
+        return InvoiceWorkflowTurn(
+            workflow_id=workflow_id,
+            message="I am waiting for the invoice you want to use for the second test.",
+            awaiting_invoice=True,
+        )
+    comparison = current.get("invoice_comparison")
+    report = comparison["report"] if comparison else current.get("invoice_report")
+    if report:
+        work = current["qualification_work"] if comparison else current["trial_work"]
+        rule = {
+            "all_positive": "I counted every shortage, even within the grace period.",
+            "at_or_after": "I counted shortages at or past the grace deadline.",
+            "after": "I counted only shortages whose grace deadline had already passed.",
+        }[_report_request(work).grace_rule]
+        rows = report["rows"]
+        listed = ", ".join(f"{r['line_id']} is short {r['gap']} {r['unit']}" for r in rows[:3])
+        findings = f"The report found that {listed}." if listed else "No lines matched that rule."
+        if len(rows) > 3:
+            findings += " The report below has the full list."
+        verdict = ""
+        if comparison:
+            verdict = (
+                " The report differed from the result you confirmed for the test."
+                if comparison["differences"]
+                else " The report matched the result you confirmed."
+            )
+        return InvoiceWorkflowTurn(
+            workflow_id=workflow_id,
+            message=(
+                f"I compared the billed quantities on {report['invoice_id']} with the "
+                f"posted receipts in the ERP export. {rule} {findings} "
+                f"I saved the report and verified it against the export.{verdict}"
+            ),
+            readback=InvoiceWorkflowReadback(
+                report=ArtifactRef.model_validate(report["report"]),
+                source=ArtifactRef.model_validate(report["source"]),
+                independent=comparison is not None,
+            ),
+        )
     if current["phase"] == "review":
-        return "The plan is ready. You can run it or tell me what you'd like to change."
-    if current["phase"] == "needs_input" and current["question"]:
-        return current["question"]
-    return (
-        "Here's where the invoice workflow stands. "
-        "You can ask to test it on another invoice or tell me what to change."
-    )
+        message = "I prepared the plan below for review. It needs your approval before it runs."
+    elif current["question"] or current["message"]:
+        message = current["question"] or current["message"]
+    else:
+        message = "This workflow has no verified invoice report yet."
+    return InvoiceWorkflowTurn(workflow_id=workflow_id, message=message)
 
 
-def _report_cutoff(current: dict) -> datetime:
-    if current["phase"] != "save_review" or not current["invoice_report"]:
-        raise ValueError("Finish the first invoice run before testing a different invoice.")
-    work = current["trial_work"]
+def _report_request(work: dict) -> InvoiceReport:
     result = next(
         entry
         for entry in work["results"]
         if entry["tool"] == REPORT_INVOICE.model_dump(mode="json")
         and entry["status"] == "completed"
+        and entry["data_json"] is not None
         and entry["command_id"] not in work["invalidated_commands"]
     )
     invocation = next(
         entry for entry in work["invocations"] if entry["command_id"] == result["command_id"]
     )
-    return InvoiceReport.model_validate_json(invocation["arguments_json"]).as_of
+    return InvoiceReport.model_validate_json(invocation["arguments_json"])
+
+
+def _report_cutoff(current: dict) -> datetime:
+    if current["phase"] != "save_review" or not current["invoice_report"]:
+        raise ValueError("Finish the first invoice run before testing a different invoice.")
+    return _report_request(current["trial_work"]).as_of
 
 
 def _check_preview(
