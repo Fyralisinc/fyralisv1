@@ -8,7 +8,9 @@ plain text, native voice, uploaded audio plain/no caption, PNG plain/no caption,
 caption, PDF plain/no caption, unsupported video and unsupported text file. Expected hidden facts
 and exact fixture hashes are in protected all-media-live-20261203/manifest.json; test-files.zip is
 ready for the human's real WhatsApp sends. No model call was spent in preparation. Full matrix is
-not complete: generation2 QR is delivered inline; actual pairing/sends/answers/delivery are pending.
+not complete: generation2 QR was delivered inline and pairing is now confirmed active with a live
+lease; actual test sends/answers/delivery remain pending. Reading QR after pairing correctly returns
+unavailable because the native request is paired, not a new repair failure.
 
 Requirement -> paths -> proof: terminal revocation had fenced credentials, but native operator begin
 also rejected the latest revoked predecessor, stranding intended re-pairing. It now permits that
