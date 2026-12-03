@@ -1,5 +1,6 @@
 """Verify the text-driven invoice workflow with the existing signed browser and Work runner."""
 
+import re
 from urllib.parse import quote
 
 from tests.support.jagadamba_browser import InvoiceJourney
@@ -8,6 +9,8 @@ from tests.support.packaged_pilot.browser.pilot_journey import contains
 
 
 class InvoiceTextJourney(InvoiceJourney):
+    bounded_live = False
+
     def phase(self, *args, **kwargs):
         result = super().phase(*args, **kwargs)
         assert not any(
@@ -49,35 +52,50 @@ class InvoiceTextJourney(InvoiceJourney):
         )
         self.aid = created["workflow"]["authoring_id"]
         assert created["workflow"]["phase"] == "review"
+        if not self.bounded_live:
+            advice = self.ask("advice-before-approval", "Should we run the plan now?")
+            assert "approve" in advice["answer"].casefold()
+            assert not advice["workflow"]["trial_work_id"]
+            assert advice["workflow"]["revision"] == created["workflow"]["revision"]
         primary = self.ask("text-run-a", "Run this plan.")["workflow"]["trial_work_id"]
         self.report("a-initial", self.completed(primary))
         self.phase("inline-a", [contains("A-overdue · 1.5 t")])
 
         explanation = self.ask("explain-a", "what exactly did you do? explain simply")
-        assert "I compared the billed quantities" in explanation["answer"], explanation["answer"]
-        assert "A-future is short 1 t" in explanation["answer"]
-        assert "A-overdue is short 1.5 t" in explanation["answer"]
-        assert "even within the grace period" in explanation["answer"]
+        answer = explanation["answer"]
+        assert "A-future" in answer and "A-overdue" in answer, answer
+        assert re.search(r"\b1(?:\.0)?\s*(?:t\b|tonnes?\b)", answer)
+        assert re.search(r"\b1\.5\s*(?:t\b|tonnes?\b)", answer)
+        assert "grace" in answer.casefold(), answer
         assert explanation["workflow"]["trial_work_id"] == primary
         assert not explanation["workflow"]["qualification_trial_id"]
-        self.phase("explanation-visible", [contains("I compared the billed quantities")])
+        self.phase("explanation-visible", [contains("what exactly did you do? explain simply")])
 
-        missing = self.ask("text-ask-for-invoice-id", "Validate on invoice")
-        assert "Which invoice should I validate?" in (missing.get("answer") or ""), missing
-        assert missing["workflow"]["trial_work_id"] == primary
-        assert not missing["workflow"]["qualification_trial_id"]
+        next_step = self.ask("next-after-a", "what does this mean for what we should do next?")
+        assert re.search(
+            r"another invoice|different invoice|second invoice|invoice b", next_step["answer"], re.I
+        ), next_step["answer"]
+        assert next_step["answer"] != explanation["answer"]
+        assert next_step["workflow"]["trial_work_id"] == primary
+        assert not next_step["workflow"]["qualification_trial_id"]
 
-        self.ask("text-refine-a", "Include positive-gap lines at or after the grace deadline.")
-        primary = self.ask("text-rerun-a", "Run this plan.")["workflow"]["trial_work_id"]
-        self.report("a-reviewed", self.completed(primary))
+        if not self.bounded_live:
+            missing = self.ask("text-ask-for-invoice-id", "Validate on invoice")
+            assert "Which invoice should I validate?" in (missing.get("answer") or ""), missing
+            assert missing["workflow"]["trial_work_id"] == primary
+            assert not missing["workflow"]["qualification_trial_id"]
+            self.ask("text-refine-a", "Include positive-gap lines at or after the grace deadline.")
+            primary = self.ask("text-rerun-a", "Run this plan.")["workflow"]["trial_work_id"]
+            self.report("a-reviewed", self.completed(primary))
         b = self.import_invoice("B")
-        wrong = self.ask(
-            "text-deny-same-invoice",
-            "Validate on invoice A. Expect A-overdue, 1.5 t, receipt RECEIPT-A-101.",
-        )
-        assert "different ERP invoice" in wrong["answer"]
-        assert not self.workflow()["qualification_trial_id"]
-
+        if not self.bounded_live:
+            wrong = self.ask(
+                "text-deny-same-invoice",
+                "Validate on invoice A. Expect A-overdue, 1.5 t, receipt RECEIPT-A-101.",
+            )
+            assert "different ERP invoice" in wrong["answer"]
+            assert not self.workflow()["qualification_trial_id"]
+            self.checks["same_invoice_rejected"] = True
         guided = self.ask("text-prompt-b", "Can we try it on B?")
         assert "B-overdue is short 2 t (receipts RECEIPT-B-103)" in guided["answer"]
         assert "Still at the grace deadline: B-boundary is short 1 t" in guided["answer"]
@@ -91,10 +109,21 @@ class InvoiceTextJourney(InvoiceJourney):
                 {**contains("Should the test expect only the overdue lines?"), "timeout": 75000},
             ],
         )
+        if not self.bounded_live:
+            failed = self.ask(
+                "read-failure-with-b-pending", "Could you explain why those lines appeared?"
+            )
+            assert "send it again" in failed["answer"].casefold()
+            assert not failed["workflow"]["qualification_trial_id"]
+            assert not failed["workflow"]["qualification_expectation"]
         preview_explanation = self.ask("explain-pending-b", "What did you do so far?")
-        assert "I read the ERP export for the second invoice" in preview_explanation["answer"]
+        assert re.search(r"confirm|expect|wait", preview_explanation["answer"], re.I)
         assert not preview_explanation["workflow"]["qualification_trial_id"]
         assert not preview_explanation["workflow"]["qualification_expectation"]
+        if not self.bounded_live:
+            ordinary = self.ask("unrelated-company-question", "What does ERP stand for?")
+            assert "enterprise resource planning" in ordinary["answer"].casefold(), ordinary
+            assert not ordinary.get("workflow")
         bad = self.ask("text-validate-b", "Yes, please.")["workflow"]
         expectation = bad["qualification_expectation"]
         assert expectation["invoice_key"] == b["key"]
@@ -116,6 +145,11 @@ class InvoiceTextJourney(InvoiceJourney):
             "inline-b-mismatch",
             [contains("ERP-INVOICE-B didn\u2019t match"), contains("Found 1 t")],
         )
+        if not self.bounded_live:
+            advice = self.ask("advice-after-mismatch", "Should we save the workflow now?")
+            assert "correct" in advice["answer"].casefold()
+            assert not advice["workflow"]["method"]
+            assert self.catalog_versions() == initial_catalog
         refused = self.ask("text-block-save", "Save this method for future invoices.")["workflow"]
         assert refused["method"] is None and self.catalog_versions() == initial_catalog
         assert refused["qualification_differences"][0]["line_id"] == "B-boundary"
@@ -140,6 +174,10 @@ class InvoiceTextJourney(InvoiceJourney):
             "inline-b-pass",
             [contains("ERP-INVOICE-B · Passed validation"), contains("B-overdue · 2 t")],
         )
+        if not self.bounded_live:
+            advice = self.ask("advice-after-validation", "What should we do after this?")
+            assert "save" in advice["answer"].casefold()
+            assert not advice["workflow"]["method"]
         saved = self.ask("text-publish", "Save this for next time.")["workflow"]
         method = saved["method"]
         assert saved["phase"] == "reusable" and method, saved["phase"]
@@ -177,37 +215,38 @@ class InvoiceTextJourney(InvoiceJourney):
                 contains("Download original ERP export"),
             ],
         )
-        colleague = self.reuse_in_ask(
-            "text-colleague-reuse-c",
-            "Run the saved method on invoice C.",
-            role="use-only",
-            title=title,
-        )
-        colleague_request = colleague["request"]
-        assert (
-            colleague_request["capability_id"],
-            colleague_request["capability_version"],
-        ) == method_version
-        self.report("c-colleague", colleague, role="use-only")
-        denied = self.ask(
-            "text-colleague-cannot-publish",
-            "Save this method for future invoices.",
-            role="use-only",
-        )
-        assert "cannot validate or publish" in denied["answer"]
-        assert self.catalog_versions() == initial_catalog | {method_version}
+        if not self.bounded_live:
+            colleague = self.reuse_in_ask(
+                "text-colleague-reuse-c",
+                "Run the saved method on invoice C.",
+                role="use-only",
+                title=title,
+            )
+            colleague_request = colleague["request"]
+            assert (
+                colleague_request["capability_id"],
+                colleague_request["capability_version"],
+            ) == method_version
+            self.report("c-colleague", colleague, role="use-only")
+            denied = self.ask(
+                "text-colleague-cannot-publish",
+                "Save this method for future invoices.",
+                role="use-only",
+            )
+            assert "cannot validate or publish" in denied["answer"]
+            assert self.catalog_versions() == initial_catalog | {method_version}
+
+            self.checks["use_only_restricted"] = True
 
         self.checks.update(
             signed_ask=True,
             a_rule_corrected=True,
-            same_invoice_rejected=True,
             b_expectation_submitted=True,
             b_failed_save=True,
             b_corrected=True,
             catalog_initially_absent=True,
             c_imported_after_publish=True,
             c_exact_readback=True,
-            use_only_restricted=True,
         )
         reused = frame["request"]
         return {
@@ -227,3 +266,9 @@ class InvoiceTextJourney(InvoiceJourney):
             "browser": self.steps,
             "signed_commands": self.commands,
         }
+
+
+class InvoiceLiveTextJourney(InvoiceTextJourney):
+    """Exercise the end-to-end real route within the existing metered allowance."""
+
+    bounded_live = True

@@ -38531,3 +38531,7 @@ The older Jagadamba tab used a proof tied to earlier runner files and an expired
 ## 2026-12-02 — Explain a completed invoice run in Ask
 
 The real model routed “what exactly did you do? explain simply” as a question about the workflow. The installed Ask handler returned stock guidance with a report card. The read handler now gives a short answer based on the verified report and actual inclusion rule. It rechecks the supporting report and ERP revisions when reopening an explanation. A read-only question during the second-invoice preview preserves the pending confirmation. [Signed text workflow witness](../../tests/support/jagadamba_text_browser.py)
+
+## 2026-12-02 — Route Ask questions by workflow state
+
+The signed browser reproduced a next-step question repeating the invoice report. A real-model replay also exposed an invoice binding check applied to advice and an offer to publish before independent validation. Ask now gives the model verified report facts and allowed next actions, and only invoice-binding commands must name a source. A simulated interpretation failure during the B preview reproduced a lost confirmation. The correction keeps the preview bound to its original invoice and workflow revision so the next confirmation can start the correct B trial. [Signed browser procedure](../../tests/support/jagadamba_text_browser.py)

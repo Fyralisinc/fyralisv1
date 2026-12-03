@@ -47,24 +47,18 @@ _ROW = re.compile(
     r"\s*[, ]\s*(?:from )?receipts?\s+(?P<receipts>[\w.:/-]+(?:\s*,\s*[\w.:/-]+)*)",
     re.I,
 )
-_REVISE = re.compile(
-    r"(?:change|correct|update|revise)\b.*\b(?:method|workflow|rule|future)\b", re.I
-)
-_RULE = re.compile(r"(?:only include|include|exclude)\b.*\b(?:deadline|grace period)\b", re.I)
+_POLITE_REQUEST = re.compile(r"^(?:could|would) you\s+", re.I)
 _RUN = re.compile(
-    r"(?:go ahead and )?run (?:this (?:plan|trial)|the (?:plan|trial|revised version)|it)"
+    r"(?:(?:could|would) you )?(?:go ahead and )?(?:run|start) "
+    r"(?:this (?:plan|trial)|the (?:(?:reviewed|revised|corrected) plan|plan|trial|revised version)"
+    r"|it)"
     r"(?: on invoice (?P<invoice>" + _INVOICE + r"))?",
     re.I,
 )
 _SAVE = re.compile(
-    r"(?:save (?:this |the )?(?:corrected )?(?:method|workflow)"
+    r"(?:(?:could|would) you )?(?:save (?:this |the )?(?:corrected )?(?:method|workflow)"
     r"(?: for (?:future use|future invoices|next time))?"
     r"|(?:save|keep) (?:this|it) for next time|use this method next time)",
-    re.I,
-)
-_RERUN = re.compile(r"(?:rerun|retry) (?:the )?(?:independent (?:case|test)|validation)", re.I)
-_SHOW = re.compile(
-    r"(?:show (?:me )?(?:the )?(?:result|report|validation|status)|what did (?:it|the trial) find)",
     re.I,
 )
 _CONTINUE = re.compile(r"continue(?: the (?:recorded instruction|plan))?", re.I)
@@ -109,7 +103,7 @@ class InvoiceWorkflowTurn(Contract):
     """A server-issued Ask turn. The read path never executes it."""
 
     workflow_id: str | None = None
-    kind: Literal["teach", "reuse", "command", "read", "route", "routing"] = "read"
+    kind: Literal["teach", "reuse", "command", "read", "route", "routing", "company"] = "read"
     preparation: PreparationCommand | None = None
     command: WorkflowCommand | None = None
     message: str | None = None
@@ -126,6 +120,8 @@ def plan_invoice_workflow(
     basis: InvoiceWorkflowBasis | None,
     previous: InvoiceWorkflowTurn | None = None,
     interpreted: InvoiceConversationIntent | None = None,
+    *,
+    observed: dict | None = None,
 ) -> InvoiceWorkflowTurn | None:
     text = re.sub(r"^please\s+", "", text.strip(), flags=re.I)
     question = text.endswith("?")
@@ -134,21 +130,36 @@ def plan_invoice_workflow(
     has_expected_labels = bool(
         re.match(r"(?:validate|test)\b", text, re.I) and re.search(r"\bexpect", text, re.I)
     )
+    if interpreted is None:
+        candidate = (
+            basis is not None
+            or has_expected_labels
+            or (
+                _FRESH_WORKFLOW.search(text)
+                and not _NATIVE_INVOICE_INPUT.search(text)
+                and re.search(r"\binvoices?\b", text, re.I)
+            )
+        )
+        if not candidate:
+            return None
+        return InvoiceWorkflowTurn(workflow_id=basis.authoring_id if basis else None, kind="route")
+    action = interpreted.action
+    hint = interpreted.invoice if action in {"teach", "reuse", "validate"} else None
     if has_expected_labels and (basis is None or question):
         raise ValueError(
             "Open the reviewed workflow and state the invoice and expected rows to test."
         )
-    action = interpreted.action if interpreted else None
-    hint = interpreted.invoice if interpreted else None
     if hint and not re.search(r"(?<![\w-])" + re.escape(hint) + r"(?![\w-])", text, re.I):
         raise ValueError("Which ERP invoice should I use?")
+    if action == "company":
+        return InvoiceWorkflowTurn(kind="company")
     start = (_TEACH.fullmatch(text) or _REUSE.fullmatch(text)) if not question else None
-    if start or action in {"teach", "reuse"}:
+    if action in {"teach", "reuse"}:
         name = start["invoice"] if start else hint
         if name is None:
             return InvoiceWorkflowTurn(message="Which ERP invoice should I use for this workflow?")
         invoice = _invoice(service, principal, name)
-        reuse = action == "reuse" or (start is not None and start.re is _REUSE)
+        reuse = action == "reuse"
         instruction = f"{text}. Read from ERP invoices and save in Invoice reports."
         outcome = (
             "Apply the saved receiving-exception workflow to the selected ERP invoice "
@@ -175,34 +186,26 @@ def plan_invoice_workflow(
             preparation=prep,
         )
     if basis is None:
-        if (
-            interpreted is None
-            and _FRESH_WORKFLOW.search(text)
-            and not _NATIVE_INVOICE_INPUT.search(text)
-            and re.search(r"\binvoices?\b", text, re.I)
-            and callable(getattr(service.model, "interpret_invoice_conversation", None))
-        ):
-            return InvoiceWorkflowTurn(kind="route")
-        if interpreted is not None:
-            return InvoiceWorkflowTurn(
-                message="Tell me which invoice and what you want the workflow to do."
-            )
-        return None
-
+        return _workflow_reply(None, previous, interpreted)
+    if action in {"read", "advice", "clarify"}:
+        return _workflow_reply(
+            observed or service.read(principal, basis.authoring_id), previous, interpreted
+        )
     current = service.read(principal, basis.authoring_id)
-    if _SHOW.fullmatch(text) or action == "read":
-        return _explain_workflow(current, previous)
     if (current["revision"], current["review_digest"]) != (basis.revision, basis.review_digest):
         raise ValueError("The workflow changed. Read the current plan before confirming again.")
     pending = previous.preview if previous else None
-    confirm = pending is not None and not question and _CONFIRM.fullmatch(text)
-    run = None if question else _RUN.fullmatch(text)
-    revising = action == "revise" or (not question and (_REVISE.match(text) or _RULE.match(text)))
-    saving = not question and _SAVE.fullmatch(text)
-    rerunning = action == "rerun" or (not question and _RERUN.fullmatch(text))
-    continuing = not question and _CONTINUE.fullmatch(text)
-    answering = _ANSWER.fullmatch(text) if not question else None
-    validating = validation is not None or action == "validate"
+    confirm = (
+        action == "confirm" and pending is not None and not question and _CONFIRM.fullmatch(text)
+    )
+    direct_request = not question or _POLITE_REQUEST.match(text) is not None
+    run = _RUN.fullmatch(text) if action == "run" and direct_request else None
+    revising = action == "revise"
+    saving = action == "save" and direct_request and _SAVE.fullmatch(text)
+    rerunning = action == "rerun" and (current["qualification_expectation"] is not None)
+    continuing = action == "continue" and not question and _CONTINUE.fullmatch(text)
+    answering = _ANSWER.fullmatch(text) if action == "answer" and not question else None
+    validating = action == "validate"
     change_expectation = pending is not None and action in {"include_deadline", "overdue_only"}
     if not any(
         (
@@ -214,19 +217,17 @@ def plan_invoice_workflow(
             saving,
             rerunning,
             continuing,
-            answering,
             action == "answer",
         )
     ):
-        if has_expected_labels:
-            raise ValueError("Choose a different ERP invoice so I can suggest the expected result.")
-        if interpreted is None and callable(
-            getattr(service.model, "interpret_invoice_conversation", None)
-        ):
-            if current["selection_only"]:
-                return None
-            return InvoiceWorkflowTurn(workflow_id=basis.authoring_id, kind="route")
-        return _explain_workflow(current, previous) if interpreted else None
+        guidance = {
+            "run": "To approve and run the reviewed plan, say “Run this plan.”",
+            "save": "To publish the passing version, say “Save this for next time.”",
+            "confirm": "Please confirm the expected result after I show the second invoice.",
+            "continue": "To continue the recorded instruction, say “Continue.”",
+            "rerun": "Choose a second invoice and confirm the expected result before retrying it.",
+        }
+        return _workflow_reply(current, previous, interpreted, guidance=guidance.get(action))
 
     if (validating or saving or rerunning or confirm or change_expectation) and not current[
         "can_promote"
@@ -320,69 +321,160 @@ def plan_invoice_workflow(
     )
 
 
-def _explain_workflow(current: dict, previous: InvoiceWorkflowTurn | None) -> InvoiceWorkflowTurn:
-    workflow_id = current["authoring_id"]
-    if previous and previous.preview is not None:
-        preview = previous.preview
-        if (current["revision"], current["review_digest"]) == (
-            preview.basis.revision,
-            preview.basis.review_digest,
-        ):
-            return InvoiceWorkflowTurn(
-                workflow_id=workflow_id,
-                message=(
-                    "I read the ERP export for the second invoice to suggest an expected result. "
-                    "I will run the test after you confirm what to expect."
-                ),
-                preview=preview,
-            )
-    if previous and previous.awaiting_invoice:
-        return InvoiceWorkflowTurn(
-            workflow_id=workflow_id,
-            message="I am waiting for the invoice you want to use for the second test.",
-            awaiting_invoice=True,
-        )
+def model_invoice_message(message: str) -> str:
+    """Do not send explicitly supplied independent labels to the interpreter."""
+    if re.match(r"^\s*(?:please\s+)?(?:validate|test)\b", message, re.I):
+        return re.split(r"[.\s]+expect\b", message, maxsplit=1, flags=re.I)[0]
+    return message
+
+
+def _report_context(
+    current: dict,
+) -> tuple[dict | None, dict | None, InvoiceWorkflowReadback | None]:
     comparison = current.get("invoice_comparison")
     report = comparison["report"] if comparison else current.get("invoice_report")
-    if report:
-        work = current["qualification_work"] if comparison else current["trial_work"]
-        rule = {
-            "all_positive": "I counted every shortage, even within the grace period.",
-            "at_or_after": "I counted shortages at or past the grace deadline.",
-            "after": "I counted only shortages whose grace deadline had already passed.",
-        }[_report_request(work).grace_rule]
-        rows = report["rows"]
-        listed = ", ".join(f"{r['line_id']} is short {r['gap']} {r['unit']}" for r in rows[:3])
-        findings = f"The report found that {listed}." if listed else "No lines matched that rule."
-        if len(rows) > 3:
-            findings += " The report below has the full list."
-        verdict = ""
-        if comparison:
-            verdict = (
-                " The report differed from the result you confirmed for the test."
-                if comparison["differences"]
-                else " The report matched the result you confirmed."
+    if not report:
+        return None, None, None
+    work = current["qualification_work"] if comparison else current["trial_work"]
+    request = _report_request(work)
+    report_facts = {
+        "invoice_id": report["invoice_id"],
+        "grace_rule": request.grace_rule,
+        "rows": report["rows"][:10],
+        "row_count": len(report["rows"]),
+        "saved_and_verified": True,
+    }
+    comparison_facts = (
+        {
+            "matches_confirmed_result": not comparison["differences"],
+            "lines_that_differ": [row["line_id"] for row in comparison["differences"][:10]],
+        }
+        if comparison
+        else None
+    )
+    return (
+        report_facts,
+        comparison_facts,
+        InvoiceWorkflowReadback(
+            report=ArtifactRef.model_validate(report["report"]),
+            source=ArtifactRef.model_validate(report["source"]),
+            independent=comparison is not None,
+        ),
+    )
+
+
+def invoice_conversation_context(
+    current: dict | None, previous: InvoiceWorkflowTurn | None
+) -> dict:
+    if current is None:
+        return {
+            "phase": "no_active_workflow",
+            "available": ["create a workflow on a named ERP invoice", "run a saved workflow"],
+        }
+    pending = _pending_preview(current, previous)
+    report, comparison, _ = _report_context(current)
+    phase = current["phase"]
+    status = current["qualification_status"]
+    saved = current["method"]
+    available = []
+    if pending is not None and current["can_promote"]:
+        available.append("confirm or change the suggested result before running the second test")
+    elif previous and previous.awaiting_invoice and current["can_promote"]:
+        available.append("name which different invoice to test")
+    elif phase == "review" and current["can_continue"]:
+        available.append("review, change, or explicitly approve and run the plan")
+    elif phase == "needs_input" and current["question"]:
+        available.append("answer the open question")
+    elif phase == "save_review" and current["can_promote"]:
+        if status in {"starting", "queued", "running"}:
+            available.append("wait for the independent test to finish before publishing")
+        elif comparison and comparison["matches_confirmed_result"]:
+            available.append("explicitly save this passing version or change the method")
+        elif comparison:
+            available.append(
+                "correct the rule and retest against the saved expectation before saving"
             )
-        return InvoiceWorkflowTurn(
-            workflow_id=workflow_id,
-            message=(
-                f"I compared the billed quantities on {report['invoice_id']} with the "
-                f"posted receipts in the ERP export. {rule} {findings} "
-                f"I saved the report and verified it against the export.{verdict}"
-            ),
-            readback=InvoiceWorkflowReadback(
-                report=ArtifactRef.model_validate(report["report"]),
-                source=ArtifactRef.model_validate(report["source"]),
-                independent=comparison is not None,
-            ),
-        )
-    if current["phase"] == "review":
-        message = "I prepared the plan below for review. It needs your approval before it runs."
-    elif current["question"] or current["message"]:
-        message = current["question"] or current["message"]
-    else:
-        message = "This workflow has no verified invoice report yet."
-    return InvoiceWorkflowTurn(workflow_id=workflow_id, message=message)
+        elif current["qualification_expectation"]:
+            available.append("retry the independent test against the saved expectation")
+        else:
+            available.append("try the workflow on a different invoice before saving it")
+    elif phase == "blocked" and current["can_continue"]:
+        available.append("address the recorded blocker before asking to continue")
+    elif saved and current["can_continue"]:
+        available.append("reuse the saved version on another ERP invoice")
+    return {
+        "phase": phase,
+        "trial_status": (current["trial_work"] or {}).get("status"),
+        "qualification_status": status,
+        "awaiting": (
+            "expectation"
+            if pending
+            else "invoice"
+            if previous and previous.awaiting_invoice
+            else None
+        ),
+        "has_expectation": current["qualification_expectation"] is not None,
+        "independent_validation_needed": (
+            current.get("requires_qualification_case", True)
+            and saved is None
+            and (not comparison or not comparison["matches_confirmed_result"])
+        ),
+        "can_continue": current["can_continue"],
+        "can_promote": current["can_promote"],
+        "can_author": current["can_author"],
+        "open_question": current["question"],
+        "blocker": current["message"] if phase == "blocked" else None,
+        "saved_version": saved["capability_version"] if saved else None,
+        "plan_steps": [step["action"] for step in current["draft"]["method"]["steps"][:10]]
+        if current["draft"]
+        else [],
+        "report": report,
+        "comparison": comparison,
+        "available": available,
+    }
+
+
+def _pending_preview(
+    current: dict, previous: InvoiceWorkflowTurn | None
+) -> InvoiceValidationPreview | None:
+    preview = previous.preview if previous else None
+    if preview is None or (
+        current["authoring_id"],
+        current["revision"],
+        current["review_digest"],
+    ) != (preview.basis.authoring_id, preview.basis.revision, preview.basis.review_digest):
+        return None
+    return preview
+
+
+def _workflow_reply(
+    current: dict | None,
+    previous: InvoiceWorkflowTurn | None,
+    intent: InvoiceConversationIntent,
+    *,
+    guidance: str | None = None,
+) -> InvoiceWorkflowTurn:
+    message = guidance or intent.reply
+    if not message or not message.strip():
+        raise ValueError("Ask did not receive an answer for this question. Send it again to retry.")
+    if current is None:
+        return InvoiceWorkflowTurn(message=message)
+    if intent.action == "advice":
+        available = invoice_conversation_context(current, previous)["available"]
+        if available:
+            if intent.next_action in available:
+                message = f"{message} Next, {intent.next_action}."
+            else:
+                action = available[0]
+                message = action[0].upper() + action[1:] + "."
+    _, _, readback = _report_context(current)
+    return InvoiceWorkflowTurn(
+        workflow_id=current["authoring_id"],
+        message=message,
+        readback=readback,
+        awaiting_invoice=bool(previous and previous.awaiting_invoice),
+        preview=_pending_preview(current, previous),
+    )
 
 
 def _report_request(work: dict) -> InvoiceReport:

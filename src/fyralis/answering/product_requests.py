@@ -188,11 +188,16 @@ class PostgresProductRequests:
                 {work_id for _, _, work_id, _ in rows if work_id})
 
     def conversation_context(self, service: Any, principal: PrincipalContext, thread_id: str,
-                             goal_id: str | None, parent: str | None, resolve_control: Any = None) -> str:
+                             goal_id: str | None, parent: str | None, resolve_control: Any = None,
+                             *, routing_request_id: str | None = None) -> str:
         thread = self.thread(principal,thread_id)
         if thread['goal_id'] != goal_id:
             raise PermissionError('Conversation belongs to another Goal')
         ids = thread['request_ids']
+        if routing_request_id is not None:
+            if not ids or ids[-1] != routing_request_id:
+                raise ProductRequestConflict("Conversation changed while Ask was routing the question")
+            ids = ids[:-1]
         if not ids and parent:
             origin = self.read(principal,parent)
             if origin['question_request'].get('goal_id') != goal_id or origin['status']!='completed':
@@ -253,6 +258,28 @@ class PostgresProductRequests:
                     str(principal.tenant_id), row["request_id"],
                     gap_principal_digest(principal), row["body_digest"],
                     json.dumps(row["control_request"]),
+                ),
+            )
+            return updated.rowcount == 1
+
+    def handoff_invoice_workflow_question(
+        self, principal: PrincipalContext, row: dict[str, Any], request: QuestionRequest,
+    ) -> bool:
+        """Move the claimed turn to ordinary read-only Ask without a second thread entry."""
+        assert str(request.question_run_id) == row["request_id"] and request.user_message is None
+        with self._connect() as c:
+            updated = c.execute(
+                """
+                UPDATE semantic_runs.product_ask_requests
+                SET question_request=%s::jsonb, control_request=NULL, status='pending',
+                    updated_at=clock_timestamp()
+                WHERE tenant_id=%s AND request_id=%s AND principal_digest=%s
+                  AND body_digest=%s AND status='completed' AND control_request=%s::jsonb
+                """,
+                (
+                    request.model_dump_json(),
+                    str(principal.tenant_id), row["request_id"], gap_principal_digest(principal),
+                    row["body_digest"], json.dumps(row["control_request"]),
                 ),
             )
             return updated.rowcount == 1

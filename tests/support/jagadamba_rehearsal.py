@@ -16,7 +16,7 @@ from tests.support.jagadamba_fixture_models import DeterministicModels
 from tests.support.jagadamba_fixtures import CASE_TIME, fixture_sha256
 from tests.support.jagadamba_host import mount
 from tests.support.jagadamba_model import open_real_models, write_deterministic_proof
-from tests.support.jagadamba_text_browser import InvoiceTextJourney
+from tests.support.jagadamba_text_browser import InvoiceLiveTextJourney, InvoiceTextJourney
 from tests.support.packaged_pilot.browser.browser_probe import PilotBrowser
 from tests.support.packaged_pilot.database import owned
 from tests.support.packaged_pilot.pilot_host import Host
@@ -125,14 +125,33 @@ def rehearse_jagadamba(root, directory, *, source, mode, proof, text_first=False
         with provider_context as models:
             try:
                 result["evidence"] = _execute(
-                    root, directory, mode, models, release, checkpoint,
-                    journey=InvoiceTextJourney if text_first else InvoiceJourney,
+                    root,
+                    directory,
+                    mode,
+                    models,
+                    release,
+                    checkpoint,
+                    journey=(
+                        (InvoiceLiveTextJourney if mode == "real" else InvoiceTextJourney)
+                        if text_first
+                        else InvoiceJourney
+                    ),
                 )
                 if any(
                     hashlib.sha256(path.read_bytes()).digest() != digest
                     for path, digest in runner_start.items()
                 ):
                     raise ValueError("The Jagadamba runner inputs changed during qualification")
+                if text_first and mode == "deterministic":
+                    commands = result["evidence"]["signed_commands"]
+                    from fyralis.product.invoice_workflow_text import model_invoice_message
+
+                    expected = [
+                        model_invoice_message(command["input"]["message_text"])
+                        for command in commands.values()
+                        if "message_text" in (command.get("input") or {})
+                    ]
+                    assert models.author.routed_messages == expected
                 usage = models.usage() if mode == "deterministic" else models.verified_usage()
                 result["usage"] = usage
                 usage_key = "physical_model_calls" if mode == "deterministic" else "physical_calls"

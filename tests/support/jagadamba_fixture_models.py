@@ -9,6 +9,7 @@ from fyralis.execution.workflow_authoring import (
     WorkflowApplicabilityReason,
     WorkflowSelection,
 )
+from fyralis.providers.codex_transport import CodexCliProviderError
 from fyralis.providers.workflow_authoring import (
     InvoiceConversationIntent,
     WorkflowAuthoringProposal,
@@ -34,7 +35,9 @@ class Ask:
         message = request.question_user_message or ""
         allowed = tuple(str(tool) for tool in request.allowed_tools)
         if "answer" not in allowed and "search_memory" in allowed:
-            return SemanticTurnResponse(calls=(SearchCall(questions=(message[:1000],)),))
+            return SemanticTurnResponse(
+                calls=(SearchCall(questions=((message or request.instructions)[:1000],)),)
+            )
         intent = None
         if message.startswith("Create a new workflow"):
             intent = MessageInterpretation(
@@ -64,7 +67,12 @@ class Ask:
             calls=(
                 AnswerCall(
                     segments=(
-                        AnswerSegment(text="Review the requested invoice work.", factual=False),
+                        AnswerSegment(
+                            text="Review the requested invoice work."
+                            if message
+                            else "ERP stands for enterprise resource planning.",
+                            factual=False,
+                        ),
                     ),
                     coverage_statement="Controlled response over the installed Ask boundary.",
                     message_interpretation=intent,
@@ -229,21 +237,86 @@ def _method(rule):
 
 
 class Author:
-    def interpret_invoice_conversation(self, *, message, phase, awaiting, has_expectation):
-        scripted = {
-            "Can we try it on B?": ("validate", "B"),
-            "Next time, leave out lines that are still at the deadline. Show only lines already overdue.": (
-                "revise",
-                None,
-            ),
-            "Can we check that against the same invoice again?": ("rerun", None),
-            "Use what we saved on invoice C.": ("reuse", "C"),
+    def __init__(self):
+        self.routed_messages = []
+
+    def interpret_invoice_conversation(self, *, message, context):
+        # This fixture only supplies model decisions. The server still owns all authority.
+        self.routed_messages.append(message)
+        text = message.casefold().strip().rstrip(".")
+        commands = {
+            "run this plan": "run",
+            "run the plan": "run",
+            "go ahead and run the revised version": "run",
+            "could you run the revised plan?": "run",
+            "include positive-gap lines at or after the grace deadline": "revise",
+            (
+                "next time, leave out lines that are still at the deadline. "
+                "show only lines already overdue"
+            ): "revise",
+            "yes, please": "confirm",
+            "can we check that against the same invoice again?": "rerun",
+            "save this method for future invoices": "save",
+            "save this for next time": "save",
         }
-        action, invoice = scripted.get(message, ("read", None))
-        return InvoiceConversationIntent(action=action, invoice=invoice)
+        if text in commands:
+            return InvoiceConversationIntent(action=commands[text], invoice=None)
+        if text.startswith("create a reusable receiving exception workflow"):
+            return InvoiceConversationIntent(action="teach", invoice="A")
+        if "saved" in text and text.endswith("invoice c"):
+            return InvoiceConversationIntent(action="reuse", invoice="C")
+        if text in {"validate on invoice b", "can we try it on b?", "b"}:
+            return InvoiceConversationIntent(action="validate", invoice="B")
+        if text.startswith("validate on invoice a"):
+            assert "A-overdue" not in message and "RECEIPT-A" not in message
+            return InvoiceConversationIntent(action="validate", invoice="A")
+        if text == "validate on invoice":
+            return InvoiceConversationIntent(action="validate", invoice=None)
+        if text == "what does erp stand for?":
+            return InvoiceConversationIntent(action="company", invoice=None)
+        if text == "could you explain why those lines appeared?":
+            assert context["awaiting"] == "expectation"
+            raise CodexCliProviderError("Simulated interpreter outage")
+        if text == "what did you do so far?":
+            assert context["awaiting"] == "expectation"
+            return InvoiceConversationIntent(
+                action="read",
+                invoice=None,
+                reply="I read the ERP export for the second invoice. The test is waiting for you.",
+            )
+        if "what should" in text or "what we should" in text or "should we" in text:
+            available = context["available"]
+            assert available, context
+            return InvoiceConversationIntent(
+                action="advice",
+                # A real-model reply mentioned the current invoice during advice.
+                invoice="ERP-INVOICE-A",
+                reply="This keeps the decision tied to the reviewed workflow.",
+                next_action=available[0],
+            )
+        report = context.get("report")
+        if report:
+            findings = " and ".join(
+                f"{row['line_id']} is short {row['gap']} {row['unit']}" for row in report["rows"]
+            )
+            rule = (
+                "I counted shortages even within the grace period."
+                if report["grace_rule"] == "all_positive"
+                else "I applied the reviewed deadline rule."
+            )
+            return InvoiceConversationIntent(
+                action="read",
+                invoice=None,
+                reply=f"I compared the billed quantities with posted receipts. {findings}. {rule}",
+            )
+        return InvoiceConversationIntent(
+            action="clarify",
+            invoice=None,
+            reply="What would you like to do with the plan?",
+        )
 
     def propose(self, request):
-        message = request.employee_message or ""
+        message = request.employee_message or request.instruction
         rule = "all_positive"
         if "strictly after" in message or "already overdue" in message:
             rule = "after"
