@@ -1,5 +1,16 @@
 # Implementation journey
 
+## Current position — 2026-12-03 — Collaboration recovery dry-run ready; approval pending
+
+The existing native CLI dry-runs original Slack/Fresh endpoint correction: nine fields per
+namespace, eight/nine affected deployments. Original dependency IDs/mounts and credential-bound
+local S3 HEAD pass; all Secret/ConfigMap data and deployment specs remain unchanged. Applying the
+prepared change could resume existing provider polling, outside prior GitHub-only recovery approval;
+no apply/restart/reconnection occurs. Stopped local database remains stopped. At 07:41:00 UTC GitHub
+target cache is 18,038/85,181, zero vectors; no OOM/restarts at 07:40:50, 2 CPU/2 GiB and Think/release
+disabled. Full indexing and capacity/restore gates remain open. See
+[exact proposal, proof and post-apply gates](../reports/collaboration-transport-preflight-20261203.md).
+
 ## Current position — 2026-12-03 — Original storage mapped; capacity remains unqualified
 
 Read-only original-ID/mount-bound inventory identifies the stopped local-qualification PostgreSQL
@@ -39628,3 +39639,10 @@ consumer, measured object versions separately from current objects/physical byte
 policy-denied results as unknown. Stopped local owner remains stopped; stale collaboration endpoints
 are documented without reconnection. Indexing advances without publication; no capacity or recovery
 claim. [Executed proof and remaining gates](../reports/ingestion-storage-inventory-20261203.md)
+
+## 2026-12-03 — Prepare exact collaboration transport correction without applying it
+
+Existing native dry-run resolves all original dependencies and changed endpoint fields/consumers;
+before/after hashes prove no configuration mutation. Source-provider access, lifecycle correction
+and restart remain unapplied pending scoped approval. No runtime or compatibility path is added.
+[Requirement, proposed lifecycle and executed proof](../reports/collaboration-transport-preflight-20261203.md)

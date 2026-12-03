@@ -1,5 +1,14 @@
 # Explicitly deferred work
 
+## 2026-12-03 — Collaboration endpoint correction prepared; application awaits scoped approval
+
+COMPLETED native dry-run and unchanged-state proof for original Slack/Fresh transport correction.
+Nine fields per namespace affect eight/nine deployments. OPEN authorized application, all-consumer
+readiness, native custody/handoff/current reads and no-op/preservation proof; no source/provider
+fault or action_required state is cleared. Stopped local-qualification database remains excluded.
+GitHub full publication/read/restart and representative capacity/retention/restore remain open.
+[Exact proposal and authorization boundary](../reports/collaboration-transport-preflight-20261203.md).
+
 ## 2026-12-03 — Original storage inventory completed; policy and recovery gates remain open
 
 COMPLETED physical owner mapping for local-qualification and original-ID/mount-bound metadata
