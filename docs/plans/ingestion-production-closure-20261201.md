@@ -142,3 +142,10 @@ scope isolation has control and normalized canonical/handoff correction/replay p
 position fences remain. No live namespace is changed. [Exact one-field proposal and open historical recovery](../reports/fresh-broker-reconciliation-20261203.md).
 A current-log boundary, if approved, must not be described as restored historical Kafka or passed
 freshness/RPO/RTO. Full indexing and sustained memory remain separate gates.
+
+## December 3 — Current-log application and Slack artifact delta
+
+Human-approved one-field/six-consumer recovery applied with immutable historical rows, broker-bound
+current receipts and accepted Jira successor after cold restart. Slack decoder drift remains in
+the active image; a minimal exact-base local candidate is qualified but unpromoted. [Actual proof and single-role proposal](../reports/fresh-current-log-recovery-20261203.md).
+Historical restoration, new live canonical snapshot qualification and capacity/recovery remain open.

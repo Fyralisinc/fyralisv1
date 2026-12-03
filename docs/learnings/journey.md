@@ -1,5 +1,20 @@
 # Implementation journey
 
+## Current position — 2026-12-03 — Fresh current-log recovery applied; Slack artifact gap isolated
+
+Approved single-field namespace change and six consumer rollouts preserve all pinned historical
+rows, Secret fields, ConfigMaps and source states. Fresh 9/9 Ready at 10:13:36; all 18 new control
+receipts match broker bytes (9 Jira complete, 9 Slack invalid-control quarantines). A cold Evidence
+successor is Ready with zero restarts and a new accepted Jira control after restart. Four retained
+pre-Think rows stay READY_FOR_THINK with Think/release disabled. Actual Slack empty_page control
+reproduces the deployed v53 decoder gap; a one-branch local candidate passes actual-image native
+correction/replay and all ten reason contracts, six malformed denials and immutable-position fence.
+Six missing component parameters pass. Candidate loaded, not deployed; single-Evidence promotion
+awaits approval. At 10:14:32 GitHub target cache is 29,534/85,181, zero vectors; zero OOM/restarts
+at 10:14:19, unchanged 2 CPU/2 GiB and all 56 Think/release flags false. Historical Kafka/canonical
+completeness and full production gates remain open.
+[Operation, exact candidate proof, lifecycle and proposal](../reports/fresh-current-log-recovery-20261203.md).
+
 ## Current position — 2026-12-03 — Fresh raw custody verified; recovery-namespace core proved
 
 All 389 complete Fresh captures in the 09:50 snapshot pass native receipt/wire reconstruction and
@@ -39690,3 +39705,12 @@ retaining incompatible position history. Added control and normalized native cor
 regressions; preserve original denial, canonical handoff and raw recovery pointer. No live scope
 or durable state is changed; failed diagnostic/test setup and final proof remain separate.
 [Executed proof and unapplied recovery proposal](../reports/fresh-broker-reconciliation-20261203.md)
+
+## 2026-12-03 — Apply reviewed current-log scope and prepare exact Slack decoder promotion
+
+Atomic field-only application, row/credential/spec preservation and live broker/durable/cold checks
+restore current Jira control progress. Preserve Slack invalid-control failures; compare actual
+queued bytes with deployed and checkout validators. Prepare only the missing existing branch on
+exact active base; provider-free native artifact proof passes, no production image promotion.
+Preserve failed build and ID-representation checks; retire both owned synthetic databases.
+[Proof and remaining gates](../reports/fresh-current-log-recovery-20261203.md)

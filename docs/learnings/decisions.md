@@ -1,5 +1,19 @@
 # Decision record
 
+## 2026-12-03 — Explicit Fresh current-log receipt namespace after history discontinuity
+
+The human approved the prepared one-field change to
+fyralis-fresh-onboarding-20261203-recovery-1 and replacement of six Fresh transport consumers.
+Confirmed same-position/different-byte history cannot reuse the old delivery scope. Preserve the
+old namespace, all receipts/raw objects/canonical work and source generations/authority unchanged;
+use the existing FYRALIS_KAFKA_CLUSTER_ID contract for current-log processing only. No broker or
+offset reset, message skip, source reconnection, automatic epoch selection or historical replay.
+The all-389-capture raw audit and control/normalized native core proof support this bounded
+choice, not complete historical Kafka restoration or RPO/RTO qualification. Old receipt data is
+historical evidence, not a dual-write runtime; its retention remains subject to the separate
+human retention decision and existing recovery references. Future continuity conflicts still fail
+closed. Think/release remain disabled and GitHub remains 2 CPU/2 GiB.
+
 ## 2026-12-03 — Admit rendered env structure before bundle normalization
 
 Validate current Deployment/Job environment list/object/name/value/reference shapes once at the

@@ -826,6 +826,12 @@ def test_github_empty_page_control_completes_without_evidence_registration() -> 
         "attachment_only_message",
         "media_captured_pending_interpretation",
         "media_file_lifecycle_captured",
+        "empty_file",
+        "empty_message",
+        "empty_page",
+        "file_too_large_for_text",
+        "unsupported_binary_file",
+        "unsupported_message",
     ),
 )
 def test_slack_resource_control_completes_and_rejects_unknown_reasons(reason: str) -> None:

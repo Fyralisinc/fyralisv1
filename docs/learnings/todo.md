@@ -1,5 +1,18 @@
 # Explicitly deferred work
 
+## 2026-12-03 — Current-log scope applied/cold-checked; Slack decoder promotion pending
+
+COMPLETED explicit namespace choice/application, six consumer replacements, preserved historical
+row/source/credential checks and broker-matched Jira control successor after cold Evidence restart.
+Fresh 9/9 Ready; current Slack controls still terminally quarantine due to deployed decoder drift.
+Prepared one-branch exact-base candidate with actual-image native SQL correction/replay, all ten
+reason contracts and six malformed denials; six missing component parameters pass. OPEN explicit
+single-Evidence image promotion and subsequent real Slack control/cold proof, full historical
+capture disposition/canonical completeness and freshness/RPO/RTO qualification. Do not rewrite
+terminal receipts. One local/node candidate is retained for this pending review; maintainer retires
+only its unreferenced refs if declined/superseded, retaining proof and original images. No owned
+synthetic DB/copy/observer remains. [Exact proposal and proof](../reports/fresh-current-log-recovery-20261203.md).
+
 ## 2026-12-03 — Fresh custody and recovery-scope core checked; live reconciliation pending
 
 COMPLETED native byte/receipt audit for all 389 complete pinned captures and provider-free

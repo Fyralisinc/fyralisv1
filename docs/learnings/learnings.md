@@ -1,5 +1,16 @@
 # Engineering learnings
 
+## LRN-20261203-DECODER-ARTIFACT — Ready plus durable quarantine is not protocol success
+
+The November 6/19 Slack control failure recurred in a deployed image despite the current checkout's
+closed validator. Check actual producer bytes against the actual decoder; preserve old terminal
+quarantines. Copy only the evidenced existing branch to the exact active base, then require native
+SQL corrected completion/cold artifact replay, malformed/position denials and all producer reason
+contracts. Six missing standard regression parameters now cover the remaining closed reasons.
+Pin both Docker/imported node representations and compare rootfs/runtime configuration before
+assuming ID inequality means content drift. Local artifact proof still needs live promotion and
+next-record broker/durable correction; it does not relabel historical quarantines as complete.
+
 ## LRN-20261203-RECOVERY-SCOPE — Verify raw custody and preserve both delivery histories
 
 A reconstructed raw message plus read_verified object bytes can establish retained custody even
